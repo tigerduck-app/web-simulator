@@ -10,7 +10,7 @@
 .tabbar-tint { display: none; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
 :root[data-theme='dark'] .tabbar-tint { display: block; }
 .tabbar-tint > * { position: absolute; left: 4px; top: 4px; height: 54px; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 0 / 0.15); box-shadow: 0 0 0 400px rgb(255 255 255 / 0.12); }
-:root[data-theme='dark'] .tabbar-edge { position: absolute; top: -0.67px; left: 0; right: 0; height: 0; }
+.tabbar-edge { position: absolute; top: -0.67px; left: 0; right: 0; height: 0; }
 .menu-lifted:has(> .tabbar-edge) { box-shadow: none; }
 .tabbar-tab { position: absolute; top: 4px; height: 54px; display: block; text-align: center; }
 .tabbar-icon { position: absolute; top: 4px; left: 0; right: 0; height: 32px; display: grid; place-items: center; }
