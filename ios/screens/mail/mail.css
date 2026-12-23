@@ -46,14 +46,6 @@
 .mail-tile { display: grid; justify-items: center; gap: 4px; padding: 12px 4px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); }
 .mail-tile .sf { color: var(--accent); }
 
-/* A list in a sheet of half the height lies on glass, on its own background once the sheet is large. */
-.sheet:has(> .glass-sheet) { --sheet-bg: transparent; }
-.glass-sheet { container-type: size; }
-.glass-sheet::before { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / 0.53); -webkit-backdrop-filter: blur(12px) saturate(2); backdrop-filter: blur(12px) saturate(2); transition: background-color 0.25s; }
-:root[data-theme='dark'] .glass-sheet::before { background: rgb(255 255 255 / 0.125); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-@container (max-height: 780px) { .glass-sheet .list { --grouped: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.075)); --red: light-dark(#ed2b30, #ff5f62); --ios-red: var(--red); } }
-@container (min-height: 780px) { .glass-sheet.glass-sheet.glass-sheet::before { background: var(--bg); } }
-
 /* A mail */
 .message-body { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 32px; }
 .message-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -74,8 +66,9 @@
 .message-banner > div { flex: 1; display: grid; gap: 4px; justify-items: start; }
 .message-banner button { color: var(--accent); }
 .message-head h1:lang(en) { letter-spacing: -0.026px; }
-/* iOS sets a Chinese title smaller and lower than its size says. */
+/* iOS sets the Chinese of a title smaller and lower than its size says, but not its figures. */
 .message-head h1:lang(zh) { font-size: 21.25px; position: relative; top: 0.38px; }
+.message-head h1 .figures { font-size: 22px; line-height: 0; }
 .message-from:has(.mail-external) ~ * { position: relative; top: 0.36px; }
 .message-from:has(.mail-external) ~ h1:lang(zh) { top: 0.74px; }
 /* Their glyphs stand closer in a title than in a line of text. */
@@ -92,7 +85,8 @@
 
 .message-source { display: grid; gap: 8px; justify-items: start; }
 .message-source > button { color: var(--accent); }
-.message-source pre { margin: 0; width: 100%; font: 12px / 14.33px ui-monospace, 'SF Mono', Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.message-source > div { position: relative; top: -0.67px; width: 100%; }
+.message-source pre { margin: 0; min-height: 16px; font: 12px / 16px ui-monospace, 'SF Mono', Menlo, monospace; white-space: pre-wrap; outline: 0; }
 
 /* The page the app makes around a mail's own HTML, with a browser's own look of each tag. */
 .message-html { margin: 0 -16px; overflow: hidden; color-scheme: light; background: #fff; color: #000; padding: 16px; line-height: 1.2953; overflow-wrap: anywhere;
@@ -101,12 +95,17 @@
 .message-html :is(p, ul, ol, pre) { margin: 1em 0; }
 .message-html :is(ul, ol) { padding-left: 40px; list-style: disc; }
 .message-html ol { list-style: decimal; }
+/* A font of the mail's own has its own lines, unlike iOS's. The mail has no language there, by which WebKit would choose a Chinese font. */
+.message-html [style*='sans-serif'] { font-family: Helvetica, Arial, sans-serif !important; line-height: normal; }
 .message-html h2 { font-size: 1.5em; font-weight: 700; margin: 0.83em 0; }
 .message-html h4 { font-weight: 700; margin: 1.33em 0; }
 .message-html table { max-width: 100%; border-spacing: 2px; }
 .message-html :is(td, th) { padding: 1px; }
 .message-html [data-url] { color: var(--mail-link); text-decoration: underline; cursor: pointer; }
-.message-html img { max-width: 100%; }
+.message-html .unloaded { display: inline-block; max-width: 100%; overflow: hidden; padding: 1.67px 2.67px 2.33px 1.67px; box-shadow: inset 0 0 0 0.33px #c1c1c1; }
+/* Another text size leaves that box as it was, and a larger name no longer fits into it. */
+.message-html .unloaded { zoom: calc(1 / var(--zoom)); }
+.message-html [data-larger] .unloaded { color: transparent; }
 .message-html > div :first-child:not(.message-html > div :not(:first-child) *) { margin-top: 0 !important; }
 
 .message-files { display: grid; gap: 8px; }
@@ -117,15 +116,21 @@
 
 /* Writing */
 .text-editor.text-editor[data-full] { padding-right: 1px; }
-.text-editor { display: block; width: 100%; padding: 8px 5px; resize: none; overflow: hidden; line-height: 22px; }
+/* Once the keyboard has been up, the app's text stands a little higher. */
+[data-typed] .text-editor.text-editor { padding-block: 7.33px 8.67px; }
+/* A text longer than the editor's least height scrolls in it by a little. */
+.text-editor.text-editor[data-long] { padding: 7.33px 5px 9.67px; }
+.text-editor.text-editor[data-long]:lang(en) { padding-bottom: 8.67px; }
+.text-editor { display: block; width: 100%; padding: 7.77px 5px 8.23px; resize: none; overflow: hidden; line-height: 22px; }
 .compose .list { padding-bottom: 17.33px; }
 .compose-people { align-items: baseline; gap: 4px; }
-.compose-people:has(.compose-token) { padding-bottom: 15.34px; }
-.compose-flow:has(.compose-token) { position: relative; top: 0.33px; }
+.compose-people:has(.compose-token) { padding-bottom: 15.57px; }
+.compose-flow:has(.compose-token) { position: relative; top: 0.56px; }
 .compose-label { color: rgb(from var(--label) r g b / 0.5); flex: none; }
 .compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: flex-start; }
 .compose-token { display: flex; align-items: center; border-radius: 12px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.25); max-width: 100%; overflow-wrap: anywhere; }
 .compose-token > :first-child { padding: 4px 4px 4px 8px; }
+.compose-token .lines { display: block; width: fit-content; }
 .compose-token > :last-child { padding: 4px 8px 4px 0; }
 .compose-token[data-wrong] { color: var(--ios-red); background: rgb(from var(--ios-red) r g b / 0.15); box-shadow: inset 0 0 0 1px rgb(from var(--ios-red) r g b / 0.6); }
 .compose-typing { flex: none; width: 120px; }

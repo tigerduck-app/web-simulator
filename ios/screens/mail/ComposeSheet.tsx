@@ -5,6 +5,7 @@ import { useSettings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
 import { BarButton } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
+import { LinesSpan } from '../../ui/Lines';
 import { List, Row, Section } from '../../ui/list';
 import { useOverlays, useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -119,7 +120,7 @@ export function ComposeSheet(context: ComposeContext) {
     hold.hold({ draft: from, deliver: () => box.file(mail, from), composer: <ComposeSheet {...context} written={draft} /> });
     sheet?.dismiss();
   };
-  const cancel = () => {
+  const cancel = (button: HTMLButtonElement) => {
     if (!changed) return sheet?.dismiss();
     overlays.dialog({
       title: t('school_mail_leave_title'),
@@ -136,7 +137,7 @@ export function ComposeSheet(context: ComposeContext) {
         { label: t('school_mail_discard'), role: 'destructive', onSelect: () => sheet?.dismiss() },
         { label: t('school_mail_keep_editing'), role: 'cancel' },
       ],
-    });
+    }, button.closest('.sheet'));
   };
 
   const people = (key: 'to' | 'cc' | 'bcc', label: string) => (
@@ -152,7 +153,7 @@ export function ComposeSheet(context: ComposeContext) {
       leading={<BarButton label={t('action_cancel')} onClick={cancel} />}
       trailing={<BarButton label={t('school_mail_send')} strong onClick={send} />}
     >
-      <List>
+      <div onFocus={(event) => void event.currentTarget.toggleAttribute('data-typed', true)}><List>
         <Section>
           {people('to', t('school_mail_to'))}
           {draft.copies ? [people('cc', t('school_mail_cc')), people('bcc', t('school_mail_bcc'))] : (
@@ -181,7 +182,7 @@ export function ComposeSheet(context: ComposeContext) {
           <Row icon={sf('photo', 'regular', 'large')} title={t('school_mail_add_attachment')} tint="accent" onClick={() => pick(picker.current!, 'image/*')} />
         </Section>
         {error ? <Section><div className="list-row compose-error caption"><Icon name={sf('xmark.circle')} size={12} /><span className="lines">{error}</span></div></Section> : null}
-      </List>
+      </List></div>
       {/* Only the names and sizes of what the visitor picks are read. */}
       <input
         ref={picker}
@@ -223,6 +224,7 @@ function TextEditor({ label, value, onChange, ref }: { label: string; value: str
   useLayoutEffect(() => {
     const node = ref.current!;
     node.style.height = '0';
+    node.toggleAttribute('data-long', node.scrollHeight > 240);
     node.style.height = `${Math.max(240, node.scrollHeight)}px`;
   }, [value, ref]);
   return <textarea ref={ref} className="text-editor" data-full={FULL_LINE.test(value) ? '' : undefined} aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} />;
@@ -261,7 +263,7 @@ function Recipients({ label, value, onChange, known, others }: { label: string; 
                   input.current?.focus();
                 }}
               >
-                {token}
+                <LinesSpan>{token}</LinesSpan>
               </Pressable>
               <Pressable
                 aria-label={`${token} ×`}

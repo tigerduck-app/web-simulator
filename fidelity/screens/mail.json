@@ -22,7 +22,7 @@
     "mail-search-typing": { "title": "輸入搜尋", "from": "mail-search", "steps": [{ "type": "co", "into": { "key": "school_mail_search_prompt", "kind": "field" } }] },
     "mail-search-results": { "title": "搜尋結果", "from": "mail-search", "steps": [{ "type": "coursera\n", "into": { "key": "school_mail_search_prompt", "kind": "field" } }] },
     "mail-search-empty": { "title": "找不到郵件", "from": "mail-search", "steps": [{ "type": "xyz\n", "into": { "key": "school_mail_search_prompt", "kind": "field" } }] },
-    "mail-message": { "title": "HTML 郵件", "from": "mail", "steps": [{ "tap": { "label": "教務處", "match": "contains", "kind": "button" } }, { "waitFor": "school_mail_load_images" }] },
+    "mail-message": { "title": "HTML 郵件", "from": "mail", "steps": [{ "tap": { "label": "教務處", "match": "contains", "kind": "button" } }, { "waitFor": "school_mail_load_images" }, { "waitFor": { "label": "NTUST" } }, { "wait": 1500 }] },
     "mail-message-plain": { "title": "純文字", "from": "mail-message-menu", "steps": [{ "tap": "school_mail_view_plain" }] },
     "mail-message-menu": { "title": "郵件的更多操作", "from": "mail-message", "steps": [{ "tap": "school_mail_message_actions" }] },
     "mail-message-reply-menu": { "title": "回覆選項", "from": "mail-message", "steps": [{ "tap": "school_mail_reply_menu" }] },

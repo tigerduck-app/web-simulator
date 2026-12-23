@@ -18,10 +18,19 @@
 .sheet:has(> .sheet-over-dim) > .sheet-grabber { opacity: 0; }
 .sheet-grabber::after { content: ''; position: absolute; top: 10px; left: 20px; width: 60px; height: 4px; border-radius: 2px; background: var(--label-3); }
 
+/* A list in a sheet of half the height lies on glass, on its own background once the sheet is large. */
+.sheet:has(> .glass-sheet) { --sheet-bg: transparent; }
+.glass-sheet { container-type: size; }
+.glass-sheet::before { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / 0.53); -webkit-backdrop-filter: blur(12px) saturate(2); backdrop-filter: blur(12px) saturate(2); transition: background-color 0.25s; }
+:root[data-theme='dark'] .glass-sheet::before { background: rgb(255 255 255 / 0.125); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+@container (max-height: 780px) { .glass-sheet .list { --grouped: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.075)); --red: light-dark(#ed2b30, #ff5f62); --ios-red: var(--red); } }
+@container (min-height: 780px) { .glass-sheet.glass-sheet.glass-sheet::before { background: var(--bg); } }
+
 .menu {
   position: absolute; z-index: 1; width: 250px; padding: 10px 0; border-radius: 33px; outline: 0; }
 .menu:not(.menu-beside, .dialog) { margin-top: 0.67px; }
-.menu-glass { position: absolute !important; inset: 0; box-shadow: 0 10px 44px rgb(0 0 0 / 0.13); }
+.menu-glass { position: absolute !important; inset: 0; box-shadow: 0 10px 44px rgb(0 0 0 / calc(0.13 * var(--seen, 1))); }
+.menu-glass::after, .menu-blur::before { opacity: var(--seen, 1); }
 :is(.menu, .alert) > .menu-glass { border-radius: calc(33px * var(--smooth)); corner-shape: var(--smooth-shape); }
 /* On its way out of its button the glass is a drop. */
 .menu.menu > .menu-pouring { corner-shape: round; }
@@ -35,24 +44,30 @@
 .dialog .menu-content { margin: -22px -16px -16px; padding: 22px 16px 16px; }
 /* The blur reaches past the menu's edge, so that what lies beside it shades the rim as in the app. */
 .menu-glass::before { display: none; }
-.menu-blur::before, .dialog-tail::before { content: ''; position: absolute; inset: -40px; -webkit-backdrop-filter: blur(11px) saturate(1.5); backdrop-filter: blur(11px) saturate(1.5); }
+.menu-blur::before, .dialog-tail::before { content: ''; position: absolute; inset: -40px; -webkit-backdrop-filter: blur(11px) saturate(2.1) contrast(0.55) brightness(1.27); backdrop-filter: blur(11px) saturate(2.1) contrast(0.55) brightness(1.27); }
 :root[data-theme='dark'] :is(.menu-blur, .dialog-tail)::before { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); }
 :root[data-theme='dark'] .menu-glass::after { box-shadow: inset 0 0 0 0.34px rgb(255 255 255 / 0.03), inset 0 0.34px rgb(255 255 255 / 0.1), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.09), inset 0 -0.34px rgb(255 255 255 / 0.1), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.08); }
+/* Dark glass takes no more than this of a light page under it: the first brightness runs into white, the second brings it down. */
+:root[data-theme='dark']:has([data-light-page]) :is(.menu-blur, .dialog-tail)::before { -webkit-backdrop-filter: blur(16px) saturate(1.2) brightness(2.04) brightness(0.402); backdrop-filter: blur(16px) saturate(1.2) brightness(2.04) brightness(0.402); }
+:root[data-theme='dark']:has([data-light-page]) .glass-sheet::before { -webkit-backdrop-filter: blur(12px) brightness(2.6) brightness(0.385); backdrop-filter: blur(12px) brightness(2.6) brightness(0.385); }
+:root[data-theme='dark']:has([data-light-page]) .sheet:has(> .glass-sheet) > .sheet-grabber::after { background: rgb(235 235 245 / 0.6); }
+/* WebKit has no white to run into between two filters, but unlike Chromium it blends with what a filter drew. It clips nothing around a blended layer, so each has its corners itself. */
+@supports (font: -apple-system-body) {
+  :root[data-theme='dark']:has([data-light-page]) .menu-glass::before { display: block; z-index: 0; opacity: 1; background: rgb(122 122 122); mix-blend-mode: darken; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-theme='dark']:has([data-light-page]) .glass-sheet { border-radius: inherit; corner-shape: inherit; }
+  :root[data-theme='dark']:has([data-light-page]) .glass-sheet::before { z-index: -2; border-radius: inherit; corner-shape: inherit; }
+  :root[data-theme='dark']:has([data-light-page]) .glass-sheet::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; corner-shape: inherit; background: rgb(118 118 118); mix-blend-mode: darken; pointer-events: none; }
+}
 :root[data-theme='light'] :is(.menu-blur, .dialog-tail)::before { background: rgb(255 255 255 / 0.6); }
-.menu-beside { animation: menu-in 0.42s cubic-bezier(0.2, 1.25, 0.4, 1); }
 .menu-row[data-over], .menu-row[data-pressed] { background: var(--fill-3); }
 .menu-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); animation: fade-in 0.25s; }
 :root[data-theme='dark'] .menu-dim { background: rgb(0 0 0 / 0.48); }
+.menu-dim-lifts { animation: none; }
 .menu-dim-leaving { animation: fade-in 0.25s reverse forwards; }
-.menu-lifted { position: absolute; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: 0 10px 36px rgb(0 0 0 / 0.25); animation: menu-lift 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.menu-lifted { position: absolute; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: 0 10px 36px rgb(0 0 0 / calc(0.25 * var(--up, 1))); }
 /* The app shows a held element's texts paler in the light. */
 :root[data-theme='light'] .menu-lifted:has(> .card)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(255 255 255 / 0.25); }
 .menu-lifted > * { width: 100%; height: 100%; margin: 0; }
-.menu-lifted-leaving { scale: 1 !important; box-shadow: none; transition: box-shadow 0.25s, scale 0.25s; }
-@keyframes menu-lift { from { scale: 0.96; box-shadow: none; } }
-.menu-leaving { animation: menu-out 0.25s cubic-bezier(0.4, 0, 0.6, 1) forwards; }
-@keyframes menu-in { from { opacity: 0; scale: 0.15; } 30% { opacity: 1; } }
-@keyframes menu-out { to { opacity: 0; scale: 0.15; } }
 .menu-section + .menu-section { padding-top: 21px; position: relative; }
 .menu-section + .menu-section::before { content: ''; position: absolute; top: 10.33px; left: 24px; right: 24px; height: 1px; background: rgb(0 0 0 / 0.08); }
 :root[data-theme='dark'] .menu-section + .menu-section::before { background: rgb(255 255 255 / 0.08); }
@@ -71,7 +86,7 @@
 .menu-destructive { color: var(--red-on-glass); }
 .menu-label { flex: 1; min-width: 0; }
 /* UIKit keeps this much for the text beside a symbol. */
-.menu-icon + .menu-label { max-width: 160px; }
+.menu-icon + .menu-label { max-width: 157px; }
 .menu-label > span { display: block; }
 .menu-label:lang(en) > span { text-wrap: pretty; }
 .menu-label small { display: block; position: relative; top: 1.33px; font-size: 13px; line-height: 18px; color: var(--label-2); }
@@ -121,6 +136,9 @@
 :root[data-theme='dark'] .dialog .alert-button-destructive { color: #ff7679; }
 .dialog .alert-message { --pitch: 20px; --cut: -1px; margin: 6.67px 0 -1px; }
 .dialog .alert-buttons { margin-top: 20.33px; }
+.dialog h2 + .alert-buttons { margin-top: 18.33px; }
+/* A question without a message under it is set like one. */
+.dialog h2:has(+ .alert-buttons) { font-weight: 400; }
 /* The tail is glass of its own, and the panel's rim leaves room for it. */
 .dialog-tail { position: absolute; z-index: 1; left: calc(var(--tail) - 17px); bottom: 100%; width: 34px; height: 13px; }
 .dialog-over .dialog-tail { top: 100%; bottom: auto; scale: 1 -1; }
@@ -129,6 +147,8 @@
 :root[data-theme='dark'] .dialog-tail svg { stroke: rgb(255 255 255 / 0.2); }
 .dialog .menu-glass::after { --l: calc(var(--tail) - 15px); --r: calc(var(--tail) + 15px); clip-path: polygon(-60px -60px, var(--l) -60px, var(--l) 2px, var(--r) 2px, var(--r) -60px, 300px -60px, 300px calc(100% + 60px), -60px calc(100% + 60px)); }
 .dialog-over .menu-glass::after { clip-path: polygon(-60px -60px, 300px -60px, 300px calc(100% + 60px), var(--r) calc(100% + 60px), var(--r) calc(100% - 2px), var(--l) calc(100% - 2px), var(--l) calc(100% + 60px), -60px calc(100% + 60px)) !important; }
+.dialog-inside .menu-glass::after { clip-path: none !important; }
+.dialog-inside .dialog-tail { display: none; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes alert-in { from { opacity: 0; scale: 1.12; } 50% { opacity: 1; } }
 @keyframes alert-out { to { opacity: 0; } }
@@ -137,7 +157,7 @@
 .sheet > .toast.card { bottom: 58px; }
 :root[data-instant] *, :root[data-instant] *::before, :root[data-instant] *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 @media (prefers-reduced-motion: reduce) {
-  .menu, .menu-leaving, .alert, .alert-leaving { animation-name: fade-in; }
+  .menu, .alert, .alert-leaving { animation-name: fade-in; }
 }
 /* Glass lies flat and gray under a sheet. */
 [data-under-sheet] .glass::before { background: rgb(0 0 0 / 0.045); }

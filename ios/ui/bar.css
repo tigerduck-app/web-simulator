@@ -3,7 +3,7 @@
 .sheet:not(.sheet-full) :is(.bar-back, .bar-glass) { margin-top: 0; }
 /* iOS gives each button 36 pt inside the glass, and the glass's edge still takes the touch. */
 .bar-glass { height: 44px; margin-top: -4px; padding: 4px; display: flex; flex: none; border-radius: 22px; corner-shape: var(--capsule); transition: scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.bar-item { position: relative; z-index: 1; height: 36px; padding: 0 12.2px; display: grid; place-content: center; color: var(--accent); font-weight: 500; white-space: nowrap; }
+.bar-item { position: relative; z-index: 1; height: 36px; padding: 0.67px 12.2px 0; display: grid; place-content: center; color: var(--accent); font-weight: 500; white-space: nowrap; }
 /* On dark glass a symbol, unlike a word, takes on some of the light behind it. */
 :root[data-theme='dark'] .sheet .bar-symbol:not(:disabled) .sf { --lift: 36; background: rgb(from var(--accent) calc(r + var(--lift)) calc(g + var(--lift)) calc(b + var(--lift))); }
 .bar-item::after { content: ''; position: absolute; inset: -4px; }

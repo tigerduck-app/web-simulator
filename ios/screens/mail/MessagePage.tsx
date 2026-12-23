@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
@@ -89,18 +89,18 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
   const actions = (): MenuSection[] => [
     ...(view === 'source' ? [] : [{ controls: useTextSize(), items: [] }]),
     { items: VIEWS.filter(({ id }) => html || id !== 'formatted').map(({ id, title }) => ({ label: t(title), checked: view === id, onSelect: () => setView(id) })) },
-    ...(view === 'formatted' && isDark() ? [{ items: [{ label: t('school_mail_view_light_mode'), icon: sf('sun.max', 'regular', 'large'), checked: light, onSelect: () => setLight(!light) }] }] : []),
+    ...(view === 'formatted' && isDark() ? [{ items: [{ label: t('school_mail_view_light_mode'), icon: sf('sun.max'), checked: light, onSelect: () => setLight(!light) }] }] : []),
     {
       items: [
         {
           label: t(mail.seen ? k('school_mail_mark_unread') : k('school_mail_mark_read')),
-          icon: mail.seen ? sf('envelope.badge', 'regular', 'large') : sf('envelope.open', 'regular', 'large'),
+          icon: mail.seen ? sf('envelope.badge') : sf('envelope.open'),
           onSelect: () => box.change(mail.id, { seen: !mail.seen }),
         },
-        { label: t('school_mail_move_to'), icon: sf('folder', 'regular', 'large'), onSelect: move },
+        { label: t('school_mail_move_to'), icon: sf('folder'), onSelect: move },
       ],
     },
-    { items: [{ label: t('school_mail_delete'), icon: sf('trash', 'regular', 'large'), destructive: true, onSelect: askDelete }] },
+    { items: [{ label: t('school_mail_delete'), icon: sf('trash'), destructive: true, onSelect: askDelete }] },
   ];
 
   const zoom = settings.mailTextZoom / 100;
@@ -145,7 +145,8 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
             >
               {t('school_mail_copy_all')}
             </Pressable>
-            <pre tabIndex={0}>{source}</pre>
+            {/* iOS reads each line of it as a field of its own. */}
+            <div>{source.split('\n').map((line, i) => <pre key={i}>{line ? <span role="textbox" aria-readonly tabIndex={-1}>{line}</span> : null}</pre>)}</div>
           </div>
         ) : null}
         {view !== 'source' && mail.attachments.length ? <Attachments mail={mail} /> : null}
@@ -154,7 +155,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
   );
 }
 
-const REPLY_ICONS: Symbol[] = [sf('arrowshape.turn.up.left', 'regular', 'large'), sf('arrowshape.turn.up.left.2', 'regular', 'large'), sf('arrowshape.turn.up.right', 'regular', 'large')];
+const REPLY_ICONS: Symbol[] = [sf('arrowshape.turn.up.left'), sf('arrowshape.turn.up.left.2'), sf('arrowshape.turn.up.right')];
 
 const [SMALLEST, LARGEST, STEP] = [50, 200, 10];
 /** The app's TextSizeControl, whose menu stays open. */
@@ -162,9 +163,9 @@ export function useTextSize(): NonNullable<MenuSection['controls']> {
   const { t } = useLocale();
   const { settings: { mailTextZoom: zoom }, set } = useSettings();
   return [
-    { label: t('text_size_smaller'), icon: sf('textformat.size.smaller', 'regular', 'large'), disabled: zoom <= SMALLEST, onSelect: () => set('mailTextZoom', zoom - STEP) },
+    { label: t('text_size_smaller'), icon: sf('textformat.size.smaller'), disabled: zoom <= SMALLEST, onSelect: () => set('mailTextZoom', zoom - STEP) },
     { label: `${t('text_size_reset')}, ${zoom}%`, text: `${zoom}%`, onSelect: () => set('mailTextZoom', 100) },
-    { label: t('text_size_larger'), icon: sf('textformat.size.larger', 'regular', 'large'), disabled: zoom >= LARGEST, onSelect: () => set('mailTextZoom', zoom + STEP) },
+    { label: t('text_size_larger'), icon: sf('textformat.size.larger'), disabled: zoom >= LARGEST, onSelect: () => set('mailTextZoom', zoom + STEP) },
   ];
 }
 
@@ -179,7 +180,7 @@ function Head({ mail }: { mail: Mail }) {
         <span className="message-date caption secondary">{detailDate(mail.date)}</span>
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
-      <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 semibold lines">{setText(subject)}</h1>
+      <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 semibold lines">{locale === 'zh' ? subject.split(/(\d+)/).map((part, i) => (i % 2 ? <span key={i} className="figures">{part}</span> : <Fragment key={i}>{setText(part)}</Fragment>)) : setText(subject)}</h1>
       <People label={t('school_mail_details_to', '').trim()} people={mail.to} />
       <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />
     </div>
@@ -242,15 +243,15 @@ function follows(onLink: FollowLink) {
  * script, no address to load and no link the browser could follow.
  */
 function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean; zoom: number; onLink: FollowLink }) {
-  // A colour too dark for the dark page is lifted there, as the app does.
-  const shown = useMemo(() => ({ __html: html.replace(/(style="(?:[^"]*; )?color: )(#[0-9a-f]{6})\b/gi, (_, before, color) => `${before}light-dark(${color}, ${readableOnBlack(color)})`) }), [html]);
+  // A colour too dark for the dark page is lifted there, as the app does. A picture that is not loaded is a box with its name, which other browsers draw otherwise.
+  const shown = useMemo(() => ({ __html: html.replace(/<img alt="([^"]*)">/g, '<span role="img" aria-label="$1" class="unloaded">$1</span>').replace(/(style="(?:[^"]*; )?color: )(#[0-9a-f]{6})\b/gi, (_, before, color) => `${before}light-dark(${color}, ${readableOnBlack(color)})`) }), [html]);
   return (
     <div
       className="message-html"
       data-light-page={light ? '' : undefined}
       {...follows(onLink)}
     >
-      <div style={{ zoom }} dangerouslySetInnerHTML={shown} />
+      <div style={{ zoom, '--zoom': zoom } as CSSProperties} data-larger={zoom > 1 ? '' : undefined} dangerouslySetInnerHTML={shown} />
     </div>
   );
 }
