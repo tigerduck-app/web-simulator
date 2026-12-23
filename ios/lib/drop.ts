@@ -59,7 +59,7 @@ export function between(from: Sides, to: Sides, seconds: number): Sides {
 }
 
 /** The drop back in a thumb's place, from wherever it was when the finger let go. */
-export function settling(from: Sides, to: Sides, seconds: number): Sides {
+export function settled(from: Sides, to: Sides, seconds: number): Sides {
   const left = (1 - at(TRAIL, seconds)) / (1 - at(TRAIL, UP));
   return { left: to.left + (from.left - to.left) * left, right: to.right + (from.right - to.right) * left };
 }

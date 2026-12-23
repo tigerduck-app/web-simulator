@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
-import { between, END, look, settling, UP, type Sides } from '../lib/drop';
+import { between, END, look, settled, UP, type Sides } from '../lib/drop';
 import { panClaims } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { animateTo, prefersReducedMotion } from '../lib/springs';
@@ -45,8 +45,12 @@ export function HeaderMenu({ label, sections }: { label?: string; sections: Menu
 const INSET = 2;
 const THUMB = 28;
 /** What a lifted drop is wider than its segment, and how far it may reach past the control's ends. */
-const WIDER = 42;
-const PAST = 1.5;
+const WIDER = 20;
+const PAST = 4;
+/** A drag draws the drop out by this much as it starts. */
+const DRAWN_OUT = 13;
+/** How long a page waits before it hands a touch on. */
+const SCROLLS_MS = 150;
 const SLOP = 6;
 
 /** UISegmentedControl: a touch lifts the thumb into a drop of glass, which swims to the finger's segment. */
@@ -56,8 +60,10 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   const drop = useRef<HTMLDivElement>(null);
   const time = useMotionValue(0);
   const sides = useRef<Sides>(null);
-  /** The segment under the finger, until the drop has settled. */
+  /** The segment that has the drop, until it has settled. */
   const [under, setUnder] = useState<number | null>(null);
+  /** Another segment than the chosen one under a finger: only its label answers, until the finger lifts. */
+  const [touched, setTouched] = useState<number | null>(null);
   const byPointer = useRef(false);
   const stop = useRef<() => void>(undefined);
   useEffect(() => () => stop.current?.(), []);
@@ -73,27 +79,32 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     stop.current?.();
     byPointer.current = true;
     const node = box.current!;
+    const labels = node.querySelectorAll('button');
     const id = event.pointerId;
-    const down = [event.clientX, event.clientY];
-    const zoom = node.getBoundingClientRect().width / node.offsetWidth;
-    const segmentAt = (x: number) => Math.min(options.length - 1, Math.max(0, Math.floor(((x - node.getBoundingClientRect().left) / zoom / node.offsetWidth) * options.length)));
-    let to = segmentAt(down[0]);
+    const down = event.clientX;
+    const { left: edge, width: drawn } = node.getBoundingClientRect();
+    const zoom = drawn / node.offsetWidth;
+    const segmentAt = (x: number) => Math.min(options.length - 1, Math.max(0, Math.floor((x / node.offsetWidth) * options.length)));
+    let to = segmentAt((down - edge) / zoom);
+    /** The finger has the thumb itself. */
+    const holds = to === index;
     let from = sides.current ?? placeOf(index);
-    let follows = false;
-    let up = false;
-    let path = to === index ? held(placeOf(to)) : null;
+    let by = 0;
+    /** When the thumb began to follow, for the glass is drawn out as it sets off. */
+    let since = 0;
+    let settling = false;
+    let gone = false;
 
-    function held({ left, right }: Sides, middle = (left + right) / 2): Sides {
-      const half = (right - left + WIDER) / 2;
-      const at = Math.min(node.offsetWidth + PAST - half, Math.max(half - PAST, middle));
-      return { left: at - half, right: at + half };
-    }
+    const middle = () => (placeOf(index).left + placeOf(index).right) / 2 + by;
+    const underFinger = (lift: number): Sides => {
+      const drag = since ? (performance.now() - since) / 1000 : 0;
+      const longer = DRAWN_OUT * (drag < 0.15 ? drag / 0.15 : Math.max(0, 1 - (drag - 0.15) / 0.45));
+      const half = (placeOf(index).right - placeOf(index).left + (WIDER + longer) * lift) / 2;
+      return { left: Math.max(-PAST, middle() - half), right: Math.min(node.offsetWidth + PAST, middle() + half) };
+    };
     const draw = (seconds: number) => {
       const { swell, fill } = look(seconds);
-      const lift = Math.min(1, swell / 7);
-      const now = seconds > UP && (path || follows) ? settling(from, placeOf(to), seconds)
-        : path ? { left: from.left + (path.left - from.left) * lift, right: from.right + (path.right - from.right) * lift }
-        : between(from, placeOf(to), seconds);
+      const now = !holds ? between(from, placeOf(to), seconds) : settling ? settled(from, placeOf(to), seconds) : underFinger(Math.min(1, swell / 7));
       sides.current = now;
       const style = drop.current!.style;
       style.transform = `translate(${now.left}px, ${INSET - swell}px)`;
@@ -101,28 +112,69 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       style.height = `${THUMB + 2 * swell}px`;
       style.setProperty('--fill', `${fill}`);
       style.setProperty('--glass-on', `${Math.min(1, (1 - fill) * 1.6)}`);
-      // The label fades a little with the thumb's colour.
-      node.style.setProperty('--faded', `${1 - 0.18 * Math.max(0, 1 - Math.abs(fill - 0.73) / 0.2)}`);
+      // With the thumb's colour the label it leaves fades a little, and then the one it comes to.
+      const faded = Math.max(0, 1 - Math.abs(fill - 0.73) / 0.2);
+      labels.forEach((button, i) => button.style.setProperty('--faded', `${i === (seconds < UP ? index : to) ? faded : 0}`));
     };
+    const run = (until: number, then?: () => void) => animateTo(time, until, { duration: (until - time.get()) * 1000, ease: 'linear', onComplete: then });
     const settle = () => {
-      if (path || follows) from = sides.current!;
-      void animateTo(time, END, { duration: (END - UP) * 1000, ease: 'linear', onComplete: () => {
+      if (settling) return;
+      settling = true;
+      from = sides.current!;
+      setUnder(to);
+      void run(END, () => {
         stop.current?.();
         sides.current = null;
         setUnder(null);
-      } });
+      });
+    };
+    const begin = () => {
+      setTouched(null);
+      if (still) return;
+      time.jump(0);
+      draw(0);
+      setUnder(holds ? index : to);
+      // The thumb comes up for as long as the finger stays; a tap elsewhere sends it all the way.
+      if (holds) void run(UP, () => gone && settle());
+      else void run(END, () => {
+        stop.current?.();
+        sides.current = null;
+        setUnder(null);
+      });
     };
     const move = (e: PointerEvent) => {
-      if (e.pointerId !== id || (!follows && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < SLOP)) return;
-      const next = segmentAt(e.clientX);
-      if (!follows && next === to) return;
-      follows = true;
-      from = { ...sides.current! };
+      if (e.pointerId !== id) return;
+      const far = (e.clientX - down) / zoom;
+      if (!holds) {
+        to = segmentAt((e.clientX - edge) / zoom);
+        if (to !== touched) setTouched(to === index ? null : to);
+        return;
+      }
+      if (!since && Math.abs(far) < SLOP) return;
+      if (!since) {
+        since = performance.now();
+        if (waits) begin();
+        clearTimeout(waits);
+        waits = 0;
+      }
+      by = far;
+      const next = segmentAt(middle());
+      if (next !== to && !still) setUnder(next);
       to = next;
-      if (!still) setUnder(to);
-      const width = placeOf(to);
-      path = held(width, (e.clientX - node.getBoundingClientRect().left) / zoom);
-      draw(UP);
+      if (!still && !time.isAnimating()) draw(time.get());
+    };
+    /** The finger has chosen `to`, or nothing. */
+    const letGo = () => {
+      off();
+      gone = true;
+      setTouched(null);
+      if (!holds) {
+        if (to !== index) begin();
+      } else if (waits) {
+        clearTimeout(waits);
+        waits = 0;
+        begin();
+      } else if (!still && !time.isAnimating()) settle();
     };
     const lift = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
@@ -131,18 +183,18 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       if (to !== index) onChange(options[to].value);
       setTimeout(() => (byPointer.current = false), 250);
     };
-    const letGo = () => {
-      up = true;
-      off();
-      if (!still) setUnder(to);
-      if (!time.isAnimating()) settle();
-    };
     // The page scrolls with the finger; one that has hardly moved still clicks.
     const claimed = () => {
-      if (follows) return;
+      if (since) return;
+      clearTimeout(waits);
+      const lifted = holds && !waits;
       to = index;
       byPointer.current = false;
-      letGo();
+      if (lifted) letGo();
+      else {
+        off();
+        setTouched(null);
+      }
     };
     const off = () => {
       removeEventListener('pointermove', move);
@@ -153,6 +205,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     const unsubscribe = time.on('change', draw);
     stop.current = () => {
       off();
+      clearTimeout(waits);
       unsubscribe();
       time.stop();
       stop.current = undefined;
@@ -161,9 +214,13 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     addEventListener('pointerup', lift);
     addEventListener('pointercancel', lift);
     panClaims.addEventListener('claim', claimed);
-    time.jump(0);
-    if (!still) setUnder(to);
-    void animateTo(time, UP, { duration: UP * 1000, ease: 'linear', onComplete: () => up && settle() });
+    // A page waits to see whether the finger scrolls; a label's fade does so in its style.
+    let waits = 0;
+    if (!holds) setTouched(to);
+    else waits = window.setTimeout(() => {
+      waits = 0;
+      begin();
+    }, SCROLLS_MS);
   };
 
   return (
@@ -171,7 +228,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       <div className="segmented-thumb" style={{ width: `calc(${100 / options.length}% - 4px)`, transform: `translateX(calc(${index * 100}% + ${index * 4}px))` }} />
       <div ref={drop} className="segmented-drop" />
       {options.map((option, i) => (
-        <button key={option.value} type="button" aria-pressed={i === index} data-under={i === (under ?? index) || undefined}
+        <button key={option.value} type="button" aria-pressed={i === index} data-under={i === (under ?? index) || undefined} data-touched={i === touched || undefined}
           // A finger chose when it lifted; the click serves the keyboard and assistive technology.
           onClick={() => !byPointer.current && onChange(option.value)}>
           <span>{option.label}</span>
