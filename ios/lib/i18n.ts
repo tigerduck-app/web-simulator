@@ -46,3 +46,6 @@ export const LocaleContext = createContext<AppLocale>({ locale: 'zh', t: transla
 export function useLocale(): AppLocale {
   return useContext(LocaleContext);
 }
+
+/** Switches the app's language, which in the app iOS's own settings do. */
+export const LocaleSwitch = createContext<(locale: Locale) => void>(() => {});

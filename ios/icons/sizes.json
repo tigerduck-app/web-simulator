@@ -1,110 +1,1706 @@
 {
+  "archivebox@regular" : [
+    1.22619,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "arrow.clockwise@semibold" : [
+    1.05952,
+    1.36905,
+    1.25,
+    0.05952
+  ],
+  "arrow.clockwise@semibold~21" : [
+    1.06349,
+    1.38095,
+    1.25397,
+    0.06349
+  ],
+  "arrow.down.circle.fill@semibold" : [
+    1.20238,
+    1.20238,
+    1.20238,
+    0
+  ],
+  "arrow.down.circle@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "arrow.down.circle@regular~17" : [
+    1.17647,
+    1.17647,
+    1.17647,
+    0
+  ],
+  "arrow.down.circle@regular~22" : [
+    1.18182,
+    1.18182,
+    1.18182,
+    -0
+  ],
+  "arrow.down.circle@regular~48" : [
+    1.17361,
+    1.17361,
+    1.17361,
+    0
+  ],
+  "arrow.left.arrow.right@bold" : [
+    1.22619,
+    1.38095,
+    1.38095,
+    -0
+  ],
+  "arrow.left.arrow.right@bold~8.38" : [
+    1.23309,
+    1.3922,
+    1.3922,
+    0
+  ],
   "arrow.left.arrow.right@semibold" : [
-    1.2143,
-    1.369
+    1.21429,
+    1.36905,
+    1.36905,
+    -0
+  ],
+  "arrow.right@bold" : [
+    1.20238,
+    0.96429,
+    0.96429,
+    0
+  ],
+  "arrow.triangle.2.circlepath@regular" : [
+    1.21429,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "arrow.triangle.2.circlepath@regular~17" : [
+    1.21569,
+    1.17647,
+    1.17647,
+    0
+  ],
+  "arrow.up.right.square.fill@regular" : [
+    1.15476,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "arrow.up.right.square.fill@regular~22" : [
+    1.15152,
+    1.09091,
+    1.09091,
+    -0
+  ],
+  "arrow.up.right.square@bold" : [
+    1.19048,
+    1.11905,
+    1.11905,
+    0
+  ],
+  "arrow.up.right.square@medium+large" : [
+    1.4881,
+    1.39286,
+    1.39286,
+    -0
+  ],
+  "arrow.up.right.square@regular" : [
+    1.15476,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "arrow.up.right@regular" : [
+    0.97619,
+    0.91667,
+    0.90476,
+    -0.00595
+  ],
+  "arrow.up.right@semibold" : [
+    1.0119,
+    0.95238,
+    0.94048,
+    -0.00595
+  ],
+  "arrow.up.right@semibold~13" : [
+    1.02564,
+    0.94872,
+    0.94872,
+    -0
   ],
   "arrow.uturn.backward@regular" : [
-    1.1786,
-    1.0952
+    1.17857,
+    1.09524,
+    1.09524,
+    -0
+  ],
+  "arrowshape.turn.up.left.2@regular" : [
+    1.4881,
+    1.08333,
+    1.08333,
+    0
+  ],
+  "arrowshape.turn.up.left.2@regular+large" : [
+    1.90476,
+    1.36905,
+    1.36905,
+    0
+  ],
+  "arrowshape.turn.up.left@regular" : [
+    1.2381,
+    1.08333,
+    1.08333,
+    0
+  ],
+  "arrowshape.turn.up.left@regular+large" : [
+    1.58333,
+    1.36905,
+    1.36905,
+    0
+  ],
+  "arrowshape.turn.up.right@regular" : [
+    1.2381,
+    1.08333,
+    1.08333,
+    0
+  ],
+  "arrowshape.turn.up.right@regular+large" : [
+    1.59524,
+    1.36905,
+    1.36905,
+    0
+  ],
+  "bell.badge@regular+large" : [
+    1.46429,
+    1.69048,
+    1.60714,
+    0.04167
+  ],
+  "book.closed@regular" : [
+    1.07143,
+    1.22619,
+    1.22619,
+    -0
+  ],
+  "book.closed@regular~48" : [
+    1.07639,
+    1.22222,
+    1.22222,
+    0
+  ],
+  "book.fill@regular" : [
+    1.38095,
+    1.08333,
+    1.08333,
+    0
+  ],
+  "book.fill@regular+large" : [
+    1.75,
+    1.36905,
+    1.36905,
+    0
+  ],
+  "book.fill@regular~8" : [
+    1.375,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "books.vertical.fill@medium+large" : [
+    1.84524,
+    1.65476,
+    1.63095,
+    0.0119
+  ],
+  "books.vertical.fill@medium+large~18" : [
+    1.85185,
+    1.64815,
+    1.62963,
+    0.00926
   ],
   "books.vertical.fill@regular" : [
-    1.4167,
-    1.2738
+    1.41667,
+    1.29762,
+    1.27381,
+    0.0119
+  ],
+  "books.vertical.fill@regular~22" : [
+    1.42424,
+    1.30303,
+    1.27273,
+    0.01515
+  ],
+  "bubble.left.and.bubble.right@regular" : [
+    1.65476,
+    1.29762,
+    1.29762,
+    -0
+  ],
+  "bubble.left.fill@regular" : [
+    1.33333,
+    1.27381,
+    1.20238,
+    -0.03571
+  ],
+  "bubble.left.fill@regular~10" : [
+    1.33333,
+    1.26667,
+    1.2,
+    -0.03333
+  ],
+  "bubble.left@regular" : [
+    1.33333,
+    1.25,
+    1.19048,
+    -0.02976
+  ],
+  "building.2.fill@medium+large" : [
+    1.55952,
+    1.86905,
+    1.86905,
+    0
   ],
   "building.2.fill@regular" : [
-    1.2024,
-    1.4643
+    1.20238,
+    1.46429,
+    1.46429,
+    0
+  ],
+  "building.2.fill@regular+large" : [
+    1.52381,
+    1.83333,
+    1.83333,
+    0
+  ],
+  "building.2.fill@regular~22" : [
+    1.21212,
+    1.4697,
+    1.4697,
+    0
+  ],
+  "building.2@regular" : [
+    1.20238,
+    1.32143,
+    1.32143,
+    0
+  ],
+  "building.columns.fill@medium+large" : [
+    1.7381,
+    1.59524,
+    1.59524,
+    0
   ],
   "building.columns.fill@regular" : [
-    1.3452,
-    1.2262
+    1.34524,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "building.columns.fill@regular~22" : [
+    1.33333,
+    1.22727,
+    1.22727,
+    0
+  ],
+  "calendar.badge.checkmark@regular" : [
+    1.53571,
+    1.39286,
+    1.2381,
+    -0.07738
+  ],
+  "calendar.badge.checkmark@regular~48" : [
+    1.52778,
+    1.39583,
+    1.23611,
+    -0.07986
+  ],
+  "calendar.day.timeline.left@medium+large" : [
+    1.95238,
+    1.40476,
+    1.40476,
+    0
+  ],
+  "calendar.day.timeline.left@medium+large~18" : [
+    1.96296,
+    1.40741,
+    1.40741,
+    0
   ],
   "calendar.day.timeline.left@regular" : [
-    1.4762,
-    1.0833
+    1.5119,
+    1.08333,
+    1.08333,
+    0
+  ],
+  "calendar.day.timeline.left@regular~22" : [
+    1.51515,
+    1.09091,
+    1.09091,
+    0
+  ],
+  "calendar@medium+large" : [
+    1.59524,
+    1.39286,
+    1.39286,
+    -0
   ],
   "calendar@regular" : [
-    1.2262,
-    1.0833
+    1.22619,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "calendar@regular~17" : [
+    1.23529,
+    1.07843,
+    1.07843,
+    -0
+  ],
+  "calendar@regular~22" : [
+    1.22727,
+    1.09091,
+    1.09091,
+    -0
+  ],
+  "chart.bar.fill@medium+large" : [
+    1.92857,
+    1.42857,
+    1.41667,
+    0.00595
   ],
   "chart.bar.fill@regular" : [
     1.4881,
-    1.0952
+    1.10714,
+    1.09524,
+    0.00595
+  ],
+  "chart.bar.fill@regular+large" : [
+    1.89286,
+    1.41667,
+    1.40476,
+    0.00595
+  ],
+  "chart.bar.fill@regular~22" : [
+    1.4697,
+    1.12121,
+    1.10606,
+    0.00758
+  ],
+  "chart.bar@regular" : [
+    1.5,
+    1.10714,
+    1.10714,
+    0
+  ],
+  "checklist@medium+large" : [
+    1.75,
+    1.5119,
+    1.5119,
+    -0
   ],
   "checklist@regular" : [
-    1.3452,
-    1.1667
+    1.34524,
+    1.16667,
+    1.16667,
+    -0
+  ],
+  "checklist@regular+large" : [
+    1.72619,
+    1.5,
+    1.5,
+    -0
+  ],
+  "checklist@regular~22" : [
+    1.34848,
+    1.18182,
+    1.18182,
+    -0
   ],
   "checkmark.circle.fill@regular" : [
-    1.1786,
-    1.1786
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "checkmark.circle.fill@regular~17" : [
+    1.17647,
+    1.17647,
+    1.17647,
+    0
+  ],
+  "checkmark.circle.fill@regular~20" : [
+    1.16667,
+    1.16667,
+    1.16667,
+    0
   ],
   "checkmark.circle@regular" : [
-    1.1786,
-    1.1786
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "checkmark.circle@regular~17" : [
+    1.17647,
+    1.17647,
+    1.17647,
+    0
+  ],
+  "checkmark@bold" : [
+    1.15476,
+    1.05952,
+    1.04762,
+    -0.00595
+  ],
+  "checkmark@medium+large" : [
+    1.41667,
+    1.33333,
+    1.30952,
+    -0.0119
+  ],
+  "checkmark@regular" : [
+    1.09524,
+    1.04762,
+    1.02381,
+    -0.0119
   ],
   "checkmark@semibold" : [
-    1.131,
-    1.0357
+    1.13095,
+    1.05952,
+    1.03571,
+    -0.0119
+  ],
+  "checkmark@semibold~12" : [
+    1.13889,
+    1.05556,
+    1.02778,
+    -0.01389
   ],
   "chevron.backward@medium" : [
     0.75,
-    1.0476
+    1.04762,
+    1.04762,
+    0
+  ],
+  "chevron.backward@medium~17" : [
+    0.7451,
+    1.05882,
+    1.05882,
+    0
+  ],
+  "chevron.backward@semibold" : [
+    0.7619,
+    1.05952,
+    1.05952,
+    0
+  ],
+  "chevron.backward@semibold+large" : [
+    0.96429,
+    1.33333,
+    1.33333,
+    0
+  ],
+  "chevron.backward@semibold~20" : [
+    0.76667,
+    1.05,
+    1.05,
+    0
+  ],
+  "chevron.down@bold" : [
+    1.15476,
+    0.75,
+    0.71429,
+    -0.01786
+  ],
+  "chevron.down@bold~9" : [
+    1.18519,
+    0.77778,
+    0.74074,
+    -0.01852
+  ],
+  "chevron.down@regular" : [
+    1.10714,
+    0.71429,
+    0.66667,
+    -0.02381
   ],
   "chevron.down@semibold" : [
-    1.131,
-    0.6905
+    1.13095,
+    0.72619,
+    0.69048,
+    -0.01786
+  ],
+  "chevron.down@semibold~13" : [
+    1.15385,
+    0.71795,
+    0.69231,
+    -0.01282
+  ],
+  "chevron.down@semibold~17" : [
+    1.13725,
+    0.7451,
+    0.70588,
+    -0.01961
+  ],
+  "chevron.forward@semibold" : [
+    0.7619,
+    1.05952,
+    1.05952,
+    0
+  ],
+  "chevron.forward@semibold~20" : [
+    0.76667,
+    1.05,
+    1.05,
+    0
+  ],
+  "chevron.left@regular" : [
+    0.72619,
+    1.03571,
+    1.03571,
+    0
+  ],
+  "chevron.left@regular~17" : [
+    0.72549,
+    1.03922,
+    1.03922,
+    0
+  ],
+  "chevron.right@bold" : [
+    0.78571,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "chevron.right@regular" : [
+    0.72619,
+    1.03571,
+    1.03571,
+    0
+  ],
+  "chevron.right@regular~12" : [
+    0.72222,
+    1.02778,
+    1.02778,
+    0
+  ],
+  "chevron.right@regular~17" : [
+    0.72549,
+    1.03922,
+    1.03922,
+    0
   ],
   "chevron.right@semibold" : [
     0.7619,
-    1.0595
+    1.05952,
+    1.05952,
+    0
+  ],
+  "chevron.right@semibold~13" : [
+    0.76923,
+    1.07692,
+    1.07692,
+    -0
+  ],
+  "chevron.up.chevron.down@regular" : [
+    0.90476,
+    1.11905,
+    1.11905,
+    -0
+  ],
+  "chevron.up.chevron.down@regular~13.3" : [
+    0.90226,
+    1.12782,
+    1.12782,
+    0
+  ],
+  "chevron.up@regular" : [
+    1.10714,
+    0.70238,
+    0.66667,
+    0.01786
+  ],
+  "chevron.up@semibold" : [
+    1.13095,
+    0.72619,
+    0.69048,
+    0.01786
+  ],
+  "chevron.up@semibold~17" : [
+    1.13725,
+    0.7451,
+    0.70588,
+    0.01961
+  ],
+  "circle@bold" : [
+    1.21429,
+    1.21429,
+    1.21429,
+    -0
+  ],
+  "circle@bold~11" : [
+    1.24242,
+    1.24242,
+    1.24242,
+    0
+  ],
+  "circle@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "clock@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "clock@regular~17" : [
+    1.17647,
+    1.17647,
+    1.17647,
+    0
+  ],
+  "doc.fill@regular" : [
+    1.07143,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "doc.on.doc@regular" : [
+    1.25,
+    1.41667,
+    1.41667,
+    0
+  ],
+  "doc.richtext.fill@regular" : [
+    1.07143,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "doc.richtext.fill@regular.zh" : [
+    1.07143,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "doc.richtext.fill@regular~22" : [
+    1.07576,
+    1.24242,
+    1.24242,
+    -0
+  ],
+  "doc.richtext.fill@regular~22.zh" : [
+    1.07576,
+    1.24242,
+    1.24242,
+    -0
+  ],
+  "doc.text@regular" : [
+    1.07143,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "doc.text@regular~17" : [
+    1.07843,
+    1.23529,
+    1.23529,
+    0
+  ],
+  "doc.zipper@regular" : [
+    1.07143,
+    1.38095,
+    1.30952,
+    0.03571
+  ],
+  "doc@regular" : [
+    1.07143,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "ellipsis.circle.fill@medium+large" : [
+    1.52381,
+    1.52381,
+    1.52381,
+    0
+  ],
+  "ellipsis.circle.fill@medium+large~18" : [
+    1.51852,
+    1.51852,
+    1.51852,
+    0
   ],
   "ellipsis.circle.fill@regular" : [
-    1.1786,
-    1.1786
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "ellipsis.circle@medium+large" : [
+    1.52381,
+    1.52381,
+    1.52381,
+    0
+  ],
+  "ellipsis.circle@regular+large" : [
+    1.5,
+    1.5,
+    1.5,
+    0
+  ],
+  "ellipsis@bold" : [
+    1.14286,
+    0.40476,
+    0.40476,
+    -0
   ],
   "ellipsis@medium+large" : [
-    1.3929,
-    0.4762
+    1.39286,
+    0.47619,
+    0.47619,
+    0
+  ],
+  "ellipsis@medium+large~15" : [
+    1.4,
+    0.46667,
+    0.46667,
+    0
+  ],
+  "ellipsis@semibold" : [
+    1.11905,
+    0.39286,
+    0.39286,
+    0
+  ],
+  "ellipsis@semibold~20" : [
+    1.11667,
+    0.38333,
+    0.38333,
+    0
+  ],
+  "envelope.badge.fill@regular" : [
+    1.58333,
+    1.33333,
+    1.17857,
+    0.07738
+  ],
+  "envelope.badge@regular" : [
+    1.58333,
+    1.33333,
+    1.17857,
+    0.07738
+  ],
+  "envelope.badge@regular+large" : [
+    2,
+    1.69048,
+    1.5,
+    0.09524
+  ],
+  "envelope.fill@medium+large" : [
+    1.85714,
+    1.32143,
+    1.32143,
+    -0
+  ],
+  "envelope.fill@medium+large~18" : [
+    1.85185,
+    1.31481,
+    1.31481,
+    0
   ],
   "envelope.fill@regular" : [
-    1.4286,
-    1.0238
+    1.42857,
+    1.02381,
+    1.02381,
+    -0
+  ],
+  "envelope.fill@regular~22" : [
+    1.42424,
+    1.0303,
+    1.0303,
+    -0
+  ],
+  "envelope.fill@semibold" : [
+    1.46429,
+    1.04762,
+    1.04762,
+    -0
+  ],
+  "envelope.open.fill@regular" : [
+    1.42857,
+    1.5119,
+    1.32143,
+    0.09524
+  ],
+  "envelope.open.fill@regular~20" : [
+    1.43333,
+    1.48333,
+    1.3,
+    0.09167
+  ],
+  "envelope.open@regular" : [
+    1.42857,
+    1.5119,
+    1.32143,
+    0.09524
+  ],
+  "envelope.open@regular+large" : [
+    1.83333,
+    1.94048,
+    1.69048,
+    0.125
+  ],
+  "exclamationmark.triangle.fill@regular" : [
+    1.22619,
+    1.11905,
+    1.10714,
+    0.00595
   ],
   "eye.fill@regular" : [
-    1.5357,
-    1.0119
+    1.53571,
+    1.0119,
+    1.0119,
+    0
   ],
   "eye.slash.fill@regular" : [
-    1.5357,
-    1.2143
+    1.53571,
+    1.2381,
+    1.21429,
+    0.0119
+  ],
+  "eye.slash.fill@regular~20" : [
+    1.53333,
+    1.21667,
+    1.2,
+    0.00833
   ],
   "eye.slash@regular" : [
-    1.5476,
-    1.2262
+    1.54762,
+    1.25,
+    1.22619,
+    0.0119
+  ],
+  "eye.slash@regular~17" : [
+    1.54902,
+    1.2549,
+    1.23529,
+    0.0098
   ],
   "eye@regular" : [
-    1.5476,
-    1.0238
+    1.54762,
+    1.02381,
+    1.02381,
+    -0
+  ],
+  "figure.stairs@semibold" : [
+    1.20238,
+    1.4881,
+    1.4881,
+    0
+  ],
+  "figure.walk@semibold" : [
+    0.96429,
+    1.38095,
+    1.36905,
+    -0.00595
+  ],
+  "flag.fill@regular" : [
+    1.13095,
+    1.14286,
+    1.14286,
+    -0
+  ],
+  "flag.slash.fill@regular" : [
+    1.13095,
+    1.46429,
+    1.29762,
+    0.08333
+  ],
+  "flag.slash@regular" : [
+    1.13095,
+    1.46429,
+    1.29762,
+    0.08333
+  ],
+  "flag@regular" : [
+    1.13095,
+    1.14286,
+    1.14286,
+    -0
+  ],
+  "folder.fill@regular" : [
+    1.36905,
+    1.09524,
+    1.08333,
+    0.00595
+  ],
+  "folder.fill@semibold" : [
+    1.38095,
+    1.11905,
+    1.10714,
+    0.00595
+  ],
+  "folder@regular" : [
+    1.36905,
+    1.09524,
+    1.08333,
+    0.00595
+  ],
+  "folder@regular+large" : [
+    1.75,
+    1.38095,
+    1.36905,
+    0.00595
   ],
   "gearshape.fill@medium+large" : [
-    1.5595,
-    1.5595
+    1.55952,
+    1.55952,
+    1.55952,
+    0
+  ],
+  "gearshape.fill@medium+large~15" : [
+    1.55556,
+    1.55556,
+    1.55556,
+    -0
   ],
   "gearshape@regular" : [
-    1.2262,
-    1.2262
+    1.22619,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "gearshape@regular~17" : [
+    1.23529,
+    1.23529,
+    1.23529,
+    0
+  ],
+  "globe@semibold" : [
+    1.20238,
+    1.20238,
+    1.20238,
+    0
+  ],
+  "graduationcap.fill@regular" : [
+    1.57143,
+    1.60714,
+    1.36905,
+    -0.11905
+  ],
+  "hand.raised.fill@regular+large" : [
+    1.5119,
+    1.60714,
+    1.55952,
+    0.02381
+  ],
+  "house.fill@medium+large" : [
+    1.83333,
+    1.55952,
+    1.55952,
+    0
+  ],
+  "house.fill@medium+large~18" : [
+    1.83333,
+    1.55556,
+    1.55556,
+    0
   ],
   "house.fill@regular" : [
-    1.4167,
-    1.2143
+    1.41667,
+    1.21429,
+    1.21429,
+    0
+  ],
+  "house.fill@regular~22" : [
+    1.40909,
+    1.21212,
+    1.21212,
+    0
+  ],
+  "info.circle@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "keyboard@regular" : [
+    1.4881,
+    0.95238,
+    0.95238,
+    0
+  ],
+  "keyboard@regular~17" : [
+    1.4902,
+    0.96078,
+    0.96078,
+    0
+  ],
+  "line.3.horizontal.decrease.circle.fill@medium+large" : [
+    1.52381,
+    1.52381,
+    1.52381,
+    0
+  ],
+  "line.3.horizontal.decrease.circle.fill@regular+large+layers" : [
+    1.5,
+    1.5,
+    1.5,
+    0
+  ],
+  "line.3.horizontal.decrease.circle@medium+large" : [
+    1.52381,
+    1.52381,
+    1.52381,
+    0
+  ],
+  "line.3.horizontal.decrease.circle@regular+large+layers" : [
+    1.5,
+    1.5,
+    1.5,
+    0
+  ],
+  "line.3.horizontal.decrease.circle@regular+large+layers~17" : [
+    1.4902,
+    1.4902,
+    1.4902,
+    0
+  ],
+  "line.3.horizontal@bold" : [
+    1.27381,
+    0.7619,
+    0.7619,
+    -0
+  ],
+  "line.3.horizontal@regular" : [
+    1.2381,
+    0.67857,
+    0.67857,
+    -0
+  ],
+  "line.3.horizontal@regular~17" : [
+    1.2549,
+    0.68627,
+    0.68627,
+    -0
+  ],
+  "link@medium+large" : [
+    1.63095,
+    1.65476,
+    1.64286,
+    0.00595
+  ],
+  "link@medium+large~17" : [
+    1.64706,
+    1.66667,
+    1.64706,
+    0.0098
+  ],
+  "link@regular" : [
+    1.27381,
+    1.29762,
+    1.28571,
+    0.00595
+  ],
+  "lock@regular" : [
+    0.94048,
+    1.16667,
+    1.14286,
+    0.0119
+  ],
+  "magnifyingglass@medium" : [
+    1.19048,
+    1.15476,
+    1.15476,
+    0
+  ],
+  "magnifyingglass@medium~17" : [
+    1.19608,
+    1.15686,
+    1.15686,
+    0
+  ],
+  "magnifyingglass@regular" : [
+    1.19048,
+    1.14286,
+    1.14286,
+    -0
+  ],
+  "magnifyingglass@regular~17" : [
+    1.17647,
+    1.15686,
+    1.15686,
+    0
+  ],
+  "magnifyingglass@semibold" : [
+    1.20238,
+    1.16667,
+    1.16667,
+    0
+  ],
+  "magnifyingglass@semibold~16" : [
+    1.20833,
+    1.16667,
+    1.16667,
+    0
+  ],
+  "magnifyingglass@semibold~20" : [
+    1.2,
+    1.15,
+    1.15,
+    0
+  ],
+  "megaphone.fill@medium+large" : [
+    1.7381,
+    1.58333,
+    1.58333,
+    0
   ],
   "megaphone.fill@regular" : [
-    1.3452,
-    1.2262
+    1.34524,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "megaphone.fill@regular+large" : [
+    1.70238,
+    1.55952,
+    1.55952,
+    0
+  ],
+  "megaphone.fill@regular~22" : [
+    1.33333,
+    1.22727,
+    1.22727,
+    0
+  ],
+  "megaphone@regular" : [
+    1.34524,
+    1.2381,
+    1.22619,
+    -0.00595
+  ],
+  "megaphone@regular~17" : [
+    1.35294,
+    1.23529,
+    1.23529,
+    -0
+  ],
+  "minus.circle.fill@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "minus.circle.fill@regular~20" : [
+    1.16667,
+    1.16667,
+    1.16667,
+    0
+  ],
+  "minus.circle@medium" : [
+    1.19048,
+    1.19048,
+    1.19048,
+    0
+  ],
+  "minus.circle@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "number@regular" : [
+    1.13095,
+    1.13095,
+    1.13095,
+    -0
+  ],
+  "paintpalette@regular" : [
+    1.35714,
+    1.17857,
+    1.16667,
+    0.00595
+  ],
+  "paperclip@regular" : [
+    1.15476,
+    1.30952,
+    1.28571,
+    -0.0119
+  ],
+  "paperclip@semibold" : [
+    1.19048,
+    1.34524,
+    1.32143,
+    -0.0119
+  ],
+  "paperplane.fill@semibold" : [
+    1.25,
+    1.27381,
+    1.22619,
+    -0.02381
   ],
   "pencil@regular" : [
     1.0119,
-    0.9643
+    0.96429,
+    0.96429,
+    0
+  ],
+  "pencil@regular~17" : [
+    1.01961,
+    0.96078,
+    0.96078,
+    0
+  ],
+  "pencil@semibold" : [
+    1.07143,
+    1.03571,
+    1.03571,
+    0
+  ],
+  "person.2@regular" : [
+    1.61905,
+    1.22619,
+    1.15476,
+    -0.03571
+  ],
+  "person.2@regular~17" : [
+    1.62745,
+    1.21569,
+    1.15686,
+    -0.02941
+  ],
+  "person.badge.minus@regular" : [
+    1.46429,
+    1.54762,
+    1.32143,
+    -0.1131
+  ],
+  "person.badge.minus@regular~17" : [
+    1.47059,
+    1.54902,
+    1.31373,
+    -0.11765
+  ],
+  "person.crop.circle.fill@semibold" : [
+    1.20238,
+    1.20238,
+    1.20238,
+    0
+  ],
+  "photo.on.rectangle@regular" : [
+    1.46429,
+    1.17857,
+    1.17857,
+    -0
+  ],
+  "photo.on.rectangle@regular~17" : [
+    1.47059,
+    1.17647,
+    1.17647,
+    0
+  ],
+  "photo@regular" : [
+    1.40476,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "pin.fill@regular" : [
+    1.15476,
+    1.35714,
+    1.32143,
+    -0.01786
+  ],
+  "play.rectangle.on.rectangle.fill@regular" : [
+    1.47619,
+    1.30952,
+    1.2381,
+    -0.03571
+  ],
+  "plus.circle.fill@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "plus.circle@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "plus.circle@regular~17" : [
+    1.17647,
+    1.17647,
+    1.17647,
+    0
+  ],
+  "plus@medium+large" : [
+    1.36905,
+    1.27381,
+    1.27381,
+    0
+  ],
+  "plus@regular" : [
+    1.05952,
+    0.9881,
+    0.9881,
+    -0
+  ],
+  "plus@regular~17" : [
+    1.07843,
+    1,
+    1,
+    0
+  ],
+  "printer@regular" : [
+    1.35714,
+    1.25,
+    1.2381,
+    -0.00595
+  ],
+  "printer@regular~17" : [
+    1.37255,
+    1.2549,
+    1.23529,
+    -0.0098
+  ],
+  "qrcode.viewfinder@medium+large" : [
+    1.55952,
+    1.46429,
+    1.46429,
+    -0
+  ],
+  "qrcode.viewfinder@medium+large~17" : [
+    1.54902,
+    1.45098,
+    1.45098,
+    -0
+  ],
+  "qrcode.viewfinder@regular" : [
+    1.21429,
+    1.14286,
+    1.14286,
+    -0
+  ],
+  "qrcode.viewfinder@regular~17" : [
+    1.21569,
+    1.13725,
+    1.13725,
+    -0
+  ],
+  "qrcode@medium+large" : [
+    1.4881,
+    1.39286,
+    1.39286,
+    -0
+  ],
+  "qrcode@medium+large~17" : [
+    1.4902,
+    1.39216,
+    1.39216,
+    -0
+  ],
+  "qrcode@regular" : [
+    1.15476,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "qrcode@regular~17" : [
+    1.15686,
+    1.07843,
+    1.07843,
+    -0
+  ],
+  "qrcode@regular~56" : [
+    1.14881,
+    1.07738,
+    1.07738,
+    -0
+  ],
+  "rectangle.stack.fill@regular" : [
+    1.28571,
+    1.42857,
+    1.34524,
+    -0.04167
+  ],
+  "server.rack@regular+large" : [
+    1.80952,
+    1.38095,
+    1.38095,
+    -0
+  ],
+  "square.and.arrow.up@medium+large" : [
+    1.45238,
+    1.96429,
+    1.75,
+    0.10714
+  ],
+  "square.and.arrow.up@regular" : [
+    1.11905,
+    1.52381,
+    1.35714,
+    0.08333
+  ],
+  "square.and.arrow.up@regular~17" : [
+    1.13725,
+    1.52941,
+    1.35294,
+    0.08824
+  ],
+  "square.and.arrow.up@semibold" : [
+    1.15476,
+    1.55952,
+    1.39286,
+    0.08333
+  ],
+  "square.and.arrow.up@semibold~17" : [
+    1.15686,
+    1.54902,
+    1.39216,
+    0.07843
+  ],
+  "square.and.pencil@regular" : [
+    1.22619,
+    1.36905,
+    1.22619,
+    0.07143
+  ],
+  "square.grid.2x2.fill@regular" : [
+    1.15476,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "square.grid.2x2.fill@regular+large" : [
+    1.47619,
+    1.38095,
+    1.38095,
+    -0
+  ],
+  "sun.max@regular+large" : [
+    1.58333,
+    1.59524,
+    1.59524,
+    0
+  ],
+  "tablecells.fill@regular" : [
+    1.40476,
+    1.08333,
+    1.08333,
+    -0
+  ],
+  "text.bubble@regular" : [
+    1.33333,
+    1.25,
+    1.19048,
+    -0.02976
+  ],
+  "textformat.size.larger@medium" : [
+    0.86905,
+    0.91667,
+    0.91667,
+    -0
+  ],
+  "textformat.size.larger@medium.zh" : [
+    1.03571,
+    1,
+    1,
+    -0
+  ],
+  "textformat.size.larger@medium~17" : [
+    0.88235,
+    0.92157,
+    0.92157,
+    0
+  ],
+  "textformat.size.larger@medium~17.zh" : [
+    1.03922,
+    1,
+    1,
+    0
+  ],
+  "textformat.size.larger@regular" : [
+    0.84524,
+    0.90476,
+    0.90476,
+    0
+  ],
+  "textformat.size.larger@regular+large" : [
+    1.08333,
+    1.16667,
+    1.16667,
+    0
+  ],
+  "textformat.size.larger@regular+large.zh" : [
+    1.2619,
+    1.22619,
+    1.22619,
+    -0
+  ],
+  "textformat.size.larger@regular.zh" : [
+    1.0119,
+    0.97619,
+    0.97619,
+    -0
+  ],
+  "textformat.size.smaller@medium" : [
+    0.71429,
+    0.71429,
+    0.71429,
+    -0
+  ],
+  "textformat.size.smaller@medium.zh" : [
+    0.86905,
+    0.78571,
+    0.78571,
+    -0
+  ],
+  "textformat.size.smaller@medium~17" : [
+    0.72549,
+    0.72549,
+    0.72549,
+    0
+  ],
+  "textformat.size.smaller@medium~17.zh" : [
+    0.86275,
+    0.78431,
+    0.78431,
+    -0
+  ],
+  "textformat.size.smaller@regular" : [
+    0.69048,
+    0.70238,
+    0.70238,
+    -0
+  ],
+  "textformat.size.smaller@regular+large" : [
+    0.88095,
+    0.89286,
+    0.89286,
+    0
+  ],
+  "textformat.size.smaller@regular+large.zh" : [
+    1.02381,
+    0.9881,
+    0.97619,
+    -0.00595
+  ],
+  "textformat.size.smaller@regular.zh" : [
+    0.82143,
+    0.77381,
+    0.7619,
+    -0.00595
+  ],
+  "trash.fill@regular" : [
+    1.10714,
+    1.35714,
+    1.27381,
+    0.04167
+  ],
+  "trash@regular" : [
+    1.10714,
+    1.35714,
+    1.27381,
+    0.04167
+  ],
+  "trash@regular+large" : [
+    1.40476,
+    1.7381,
+    1.63095,
+    0.05357
+  ],
+  "trash@regular~17" : [
+    1.11765,
+    1.35294,
+    1.27451,
+    0.03922
+  ],
+  "tray.fill@semibold" : [
+    1.42857,
+    1.04762,
+    1.04762,
+    -0
+  ],
+  "tray@regular" : [
+    1.40476,
+    1.02381,
+    1.02381,
+    -0
+  ],
+  "wand.and.rays@regular" : [
+    1.22619,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "wifi.exclamationmark@regular" : [
+    1.32143,
+    1.25,
+    1.19048,
+    0.02976
+  ],
+  "wifi.exclamationmark@regular~48" : [
+    1.3125,
+    1.24306,
+    1.1875,
+    0.02778
+  ],
+  "wifi@regular" : [
+    1.32143,
+    1,
+    0.97619,
+    0.0119
+  ],
+  "xmark.circle.fill@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "xmark.circle@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
+  "xmark@bold" : [
+    1.07143,
+    1.0119,
+    1.0119,
+    -0
+  ],
+  "xmark@bold~16" : [
+    1.0625,
+    1,
+    1,
+    -0
+  ],
+  "xmark@medium+large" : [
+    1.33333,
+    1.25,
+    1.25,
+    -0
+  ],
+  "xmark@medium+large~17" : [
+    1.33333,
+    1.23529,
+    1.23529,
+    -0
+  ],
+  "xmark@semibold" : [
+    1.04762,
+    0.9881,
+    0.9881,
+    -0
   ]
 }

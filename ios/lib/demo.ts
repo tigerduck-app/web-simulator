@@ -245,6 +245,18 @@ export interface DemoPortalEntry {
   url: string;
 }
 
+export interface DemoEvaluations {
+  courses: { courseNo: string; name: DemoText; teacher: DemoText; done?: boolean }[];
+  /** A question without options is answered in words. */
+  questions: { section: DemoText; title: DemoText; options?: DemoText[] }[];
+}
+
+/** Moodle's own notification preferences, on or off for each way it can send them. */
+export interface DemoMoodleNotifications {
+  methods: { id: string; name: DemoText }[];
+  components: { name: DemoText; preferences: { key: string; name: DemoText; enabled: string[] }[] }[];
+}
+
 export interface DemoData {
   /** The day the data was written as "today". */
   anchor: string;
@@ -257,13 +269,14 @@ export interface DemoData {
   assignments?: DemoAssignment[];
   bulletins?: DemoBulletin[];
   calendar?: DemoCalendarEntry[];
-  moodle?: { ownMemberId?: number; courses?: MoodleCourse[] };
+  moodle?: { ownMemberId?: number; courses?: MoodleCourse[]; notifications?: DemoMoodleNotifications };
   emptyClassroom?: {
     buildings?: Record<string, string>;
     classes?: { name: DemoText; teacher?: DemoText }[];
     rooms?: Record<string, Record<string, string>>;
   };
   informationSystem?: DemoPortalEntry[];
+  courseEvaluations?: DemoEvaluations;
   courseChanges?: DemoCourseChange[];
   scores?: DemoScores;
   clubs?: DemoClub[];

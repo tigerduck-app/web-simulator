@@ -4,3 +4,5 @@
 .swipe-leading { left: 0; }
 .swipe-trailing { right: 0; flex-direction: row-reverse; }
 .swipe-action { flex: 1 0 0; min-width: 0; height: 50px; border-radius: 25px; color: #fff; display: grid; place-items: center; overflow: hidden; }
+.swipe-listed .swipe-action { height: 44px; border-radius: 22px; corner-shape: var(--capsule); }
+.swipe-listed[data-swiped] > .swipe-content { border-radius: 0 calc(26px * var(--smooth)) calc(26px * var(--smooth)) 0; corner-shape: var(--smooth-shape); background: light-dark(#e5e5ea, #2c2c2e); }

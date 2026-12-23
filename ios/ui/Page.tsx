@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useLocale } from '../lib/i18n';
-import { usePan } from '../lib/gesture';
+import { panClaims, usePan } from '../lib/gesture';
 import { animateTo, decay, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
 import { GlassCircle } from './controls';
 import { sf } from './Icon';
@@ -86,7 +86,7 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
   usePan(scroller, {
     axis: 'y',
     pointerTypes: ['mouse', 'pen'],
-    canStart: (info) => !sheet || (sheet.isLargest() && !(scroller.current!.scrollTop <= 0 && info.dy > 0)),
+    canStart: (info) => !sheet || (sheet.isLargest() && (!!refresh.current || !(scroller.current!.scrollTop <= 0 && info.dy > 0))),
     onStart: () => {
       fling.stop();
       pull.stop();
@@ -109,15 +109,17 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
   });
   useEffect(() => fling.on('change', place), [fling]);
 
-  // At the top, a finger's pull refreshes the page or moves the sheet it is in.
+  // At the top, a finger's pull moves the sheet the page is in, unless that is at its largest and the page refreshes.
   useEffect(() => {
     const node = scroller.current!;
     let startY: number | null = null;
     let pulling = false;
+    let moved: typeof sheet = null;
     let last = { y: 0, t: 0, v: 0 };
     const start = (event: TouchEvent) => {
       fling.stop();
-      startY = node.scrollTop <= 0 ? event.touches[0].clientY : null;
+      const kept = event.target instanceof Element && event.target.closest('[data-no-sheet-drag]');
+      startY = node.scrollTop <= 0 && !kept ? event.touches[0].clientY : null;
       pulling = false;
       last = { y: event.touches[0].clientY, t: event.timeStamp, v: 0 };
     };
@@ -132,16 +134,19 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
           return;
         }
         pulling = true;
-        sheet?.drag.start();
+        // The press under the finger lets go of it.
+        panClaims.dispatchEvent(new Event('claim'));
+        moved = sheet && !(refresh.current && sheet.isLargest() && dy > 0) ? sheet : null;
+        moved?.drag.start();
       }
       if (event.cancelable) event.preventDefault();
       if (event.timeStamp > last.t) last = { y, t: event.timeStamp, v: ((y - last.y) / (event.timeStamp - last.t)) * 1000 };
-      if (sheet) sheet.drag.move(dy);
+      if (moved) moved.drag.move(dy);
       else pullTo(rubberBand(Math.max(0, dy), HEIGHT));
     };
-    const end = () => {
+    const end = (event: TouchEvent) => {
       if (pulling) {
-        if (sheet) sheet.drag.end(last.v);
+        if (moved) moved.drag.end(event.timeStamp - last.t > 90 ? 0 : last.v);
         else void letGo();
       }
       startY = null;

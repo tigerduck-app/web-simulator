@@ -28,7 +28,7 @@ function labelWidth(label: string): number {
 
 /** Each tab's left edge and width. Equal cells, unless a label needs more: then the others share the rest and all overlap further. */
 function layout(labels: string[]): { left: number; width: number }[] {
-  const needs = labels.map((label) => labelWidth(label) + 24.4);
+  const needs = labels.map((label) => labelWidth(label) + 23.87);
   const wide = needs.some((need) => need > (SPAN - 8.25) / labels.length);
   const overlap = wide ? 20 : 8.25;
   const equal = (SPAN - overlap) / labels.length;
@@ -145,7 +145,9 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
           // A finger chose when it lifted; the click serves the keyboard and assistive technology.
           onClick={() => !byPointer.current && onSelect(tab.id)}
         >
-          <span className="tabbar-icon"><Icon name={tab.icon} size={23.4} /></span>
+          {/* What a held tab's menu grows from: iOS lifts nothing of the bar. */}
+          <i className="tabbar-edge" />
+          <span className="tabbar-icon"><Icon name={tab.icon} size={18} /></span>
           <span className="tabbar-label">{tab.label}</span>
         </button>
       ))}

@@ -7,18 +7,18 @@
 
 .page { position: absolute; inset: 0; }
 .page-scroll {
-  position: absolute; inset: 0; overflow: hidden auto; padding: 116px 0 83px; scrollbar-width: none;
+  position: absolute; inset: 0; overflow: hidden auto; padding: 116px 0 83px; scrollbar-width: none; touch-action: pan-y;
   -webkit-overflow-scrolling: touch; overscroll-behavior-x: none;
 }
 .page-scroll::-webkit-scrollbar { display: none; }
-.sheet .page-scroll { padding-top: 70px; padding-bottom: 34px; }
+.sheet:not(.sheet-full) .page-scroll { padding-top: 70px; padding-bottom: 34px; }
 .page-bar { position: absolute; z-index: 10; top: 62px; left: 0; right: 0; height: 54px; padding: 4px 16px 0; display: flex; align-items: flex-start; gap: 12px; pointer-events: none; }
-.sheet .page-bar { top: 0; height: 70px; padding-top: 16px; }
+.sheet:not(.sheet-full) .page-bar { top: 0; height: 70px; padding-top: 16px; }
 .page-bar > * { pointer-events: auto; }
 .page-bar-space { flex: 1; pointer-events: none; }
 .page-heading { width: 180px; padding-top: 4.7px; }
 .page-title { position: absolute; left: 80px; right: 80px; top: 4px; line-height: 36px; text-align: center; font-weight: 600; }
-.sheet .page-title { top: 20px; }
+.sheet:not(.sheet-full) .page-title { top: 20px; }
 /* What scrolls under the bar softens and fades into the page, as iOS 26's scroll edge. */
 .page-edge { position: absolute; z-index: 9; top: 0; left: 0; right: 0; height: 116px; pointer-events: none; opacity: 0;
   background: linear-gradient(var(--bg) 40%, transparent); }

@@ -44,14 +44,18 @@ export const hex = (rgb: number) => `#${rgb.toString(16).padStart(6, '0')}`;
 /** A colour of the accent as each theme shows it. */
 export const accentColor = (rgb: number) => (readableOnLight(rgb) === rgb ? hex(rgb) : `light-dark(${hex(readableOnLight(rgb))}, ${hex(rgb)})`);
 
-/** The accent as a CSS background. */
-export function accentFill({ stops, style, direction }: Accent): string {
+/** The accent as a CSS background of something `aspect` times as wide as it is high. SwiftUI blends in Oklab. */
+export function accentFill({ stops, style, direction }: Accent, aspect = 1): string {
   if (stops.length === 1) return accentColor(stops[0]);
   const colors = stops.map(accentColor);
-  if (style === 'radial') return `radial-gradient(closest-side, ${colors.join(', ')})`;
-  if (style === 'angular') return `conic-gradient(${[...colors, colors[0]].join(', ')})`;
-  // CSS counts from the bottom up; its corner angles keep 45 degrees where SwiftUI goes from corner to corner.
-  if (style === 'linear') return `linear-gradient(${['to right', 'to bottom right', 'to bottom', 'to bottom left', 'to left', 'to top left', 'to top', 'to top right'][direction]}, ${colors.join(', ')})`;
+  if (style === 'radial') return `radial-gradient(closest-side in oklab, ${colors.join(', ')})`;
+  if (style === 'angular') return `conic-gradient(in oklab, ${[...colors, colors[0]].join(', ')})`;
+  if (style === 'linear') {
+    // SwiftUI runs from corner to corner; CSS's "to bottom right" would turn with the other diagonal.
+    const [x, y] = [Math.cos((direction * Math.PI) / 4), Math.sin((direction * Math.PI) / 4)];
+    const angle = (Math.atan2(y, x * aspect) * 180) / Math.PI + 90;
+    return `linear-gradient(${angle.toFixed(2)}deg in oklab, ${colors.join(', ')})`;
+  }
   return mesh(stops);
 }
 
@@ -77,3 +81,6 @@ function mesh(stops: number[]): string {
   const spotsOf = colors.map((rgb, i) => `radial-gradient(circle at ${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%, ${accentColor(rgb)}, transparent 50%)`);
   return `${spotsOf.join(', ')}, ${accentColor(colors[4])}`;
 }
+
+/** What fills a tinted control: a mesh cannot, so the app gives those its colours from corner to corner. */
+export const tintFill = (accent: Accent, aspect?: number) => accentFill(accent.style === 'mesh' ? { ...accent, style: 'linear', direction: 1 } : accent, aspect);

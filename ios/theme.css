@@ -12,6 +12,12 @@
 
 /* The app's colours (UI/Theme) and iOS's own, and iOS's text styles at the default size. 1 pt is 1 px. */
 :root {
+  /* iOS's corners bend sooner and slower than a circle's: write `border-radius: calc(18px * var(--smooth))`
+     with `corner-shape: var(--smooth-shape)`, and `corner-shape: var(--capsule)` for a side that is all round.
+     A browser without corner-shape draws the plain circle. */
+  --smooth: 1;
+  --smooth-shape: superellipse(1.742);
+  --capsule: superellipse(1.045);
   --bg: #f2f2f7;
   --card: #fff;
   --grouped: #fff;
@@ -32,9 +38,11 @@
   --red-on-glass: #f53034;
   --orange: #ff9500;
   --green: #34c759;
+  --indigo: #6155f5;
   --blue: #007aff;
   --red-text: #d70015;
   --change-ink: #7c2d12;
+  --assessment: #a8473f;
   --tint-green: #196f3d;
   --tint-blue: #216794;
   --tint-yellow: #785f00;
@@ -48,8 +56,9 @@
   --tint-purple: #824b99;
   --card-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
   --glass: rgb(255 255 255 / 0.45);
-  --glass-shadow: inset 0 0.67px #fff, inset 0 -0.67px #fff, inset 0 1px rgb(255 255 255 / 0.5), inset 0 -1px rgb(255 255 255 / 0.5), inset 0 2px 7px rgb(10 10 40 / 0.03),
-    0 0 0 0.34px rgb(0 0 20 / 0.05), 0 0 0 0.67px rgb(0 0 20 / 0.06), -0.34px 0 rgb(0 0 20 / 0.16), 0.34px 0 rgb(0 0 20 / 0.16),
+  --tint-spread: 0.67px;
+  --glass-shadow: inset 0 0.67px #fff, inset 0 -0.67px #fff, inset 0 1px rgb(255 255 255 / 0.5), inset 0 -1px rgb(255 255 255 / 0.5), inset 0 2px 7px rgb(10 10 40 / 0.03);
+  --glass-line: 0 0 0 0.34px rgb(0 0 20 / 0.05), 0 0 0 0.67px rgb(0 0 20 / 0.06), -0.34px 0 rgb(0 0 20 / 0.16), 0.34px 0 rgb(0 0 20 / 0.16),
     -0.67px 0 rgb(0 0 20 / 0.115), 0.67px 0 rgb(0 0 20 / 0.115), 0 3px 10px rgb(0 0 20 / 0.02);
 }
 :root[data-theme='dark'] {
@@ -71,9 +80,11 @@
   --red-on-glass: #ff595c;
   --orange: #ff9f0a;
   --green: #30d158;
+  --indigo: #6d7cff;
   --blue: #0a84ff;
   --red-text: #ff7a72;
   --change-ink: #fdba74;
+  --assessment: #efaaa2;
   --tint-green: #2ecc71;
   --tint-blue: #3498db;
   --tint-yellow: #f7dc6f;
@@ -86,8 +97,11 @@
   --tint-orange: #e67e22;
   --tint-purple: #bb8fce;
   --glass: rgb(255 255 255 / 0.122);
-  --glass-shadow: inset 0 0 0 0.34px rgb(255 255 255 / 0.27), inset 0 0 0 0.67px rgb(255 255 255 / 0.1),
-    inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 0 4px rgb(255 255 255 / 0.07);
+  --tint-spread: 0px;
+  --glass-line: 0 0 transparent;
+  /* In the dark only the top and the bottom edge shine. */
+  --glass-shadow: inset 0 0.34px rgb(255 255 255 / 0.085), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.07), inset 0 4px 4px -3px rgb(255 255 255 / 0.075),
+    inset 0 -0.34px rgb(255 255 255 / 0.085), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.07), inset 0 -4px 4px -3px rgb(255 255 255 / 0.075);
 }
 
 * {
@@ -190,7 +204,9 @@ textarea {
    what lies under it is mostly blurred with a faint sharp rest, and the rim is drawn over all. */
 .glass {
   position: relative;
+  isolation: isolate;
   border-radius: 999px;
+  corner-shape: var(--capsule);
 }
 .glass::before,
 .glass::after {
@@ -198,14 +214,20 @@ textarea {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   pointer-events: none;
 }
 .glass::before {
+  z-index: -1;
   opacity: 0.96;
   background: var(--glass);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
 .glass::after {
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--glass-shadow), var(--glass-line);
+}
+
+@supports (corner-shape: superellipse(1.7)) {
+  :root { --smooth: 1.528; }
 }

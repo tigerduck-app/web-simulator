@@ -4,27 +4,32 @@
 .slider-now { position: absolute; right: 0; top: -4px; height: 28px; padding: 0 12px; color: var(--accent); }
 .slider-empty { padding: 32px 0 24px; display: grid; justify-items: center; gap: 8px; opacity: 0.5; }
 .slider-cards { display: flex; gap: 8px; margin: 8px 0 12px; }
-.slider-card { position: relative; flex: 1; min-width: 0; height: 85px; padding: 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 4px; }
-.slider-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--course) 60%, transparent); }
-.slider-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--glass-shadow); pointer-events: none; }
-.slider-card > * { position: relative; }
+.slider-card { position: relative; isolation: isolate; flex: 1; min-width: 0; min-height: 85px; padding: 14px; border-radius: calc(16px * var(--smooth)); corner-shape: var(--smooth-shape); display: flex; flex-direction: column; gap: 4px; }
+.slider-card::before, .slider-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; pointer-events: none; }
+.slider-card::before { background: var(--glass); box-shadow: var(--glass-shadow), var(--glass-line); }
+/* The course's colour lies over the glass and its rim, the hairline outside included. */
+.slider-card::after { background: var(--course); box-shadow: 0 0 0 var(--tint-spread) var(--course); opacity: 0.6; }
+.slider-card > * { position: relative; z-index: 1; }
 /* The app fades the glass and each text on it, not the card as one. */
-.slider-card[data-dim]::before, .slider-card[data-dim]::after, .slider-card[data-dim] > * { opacity: 0.5; }
+.slider-card[data-dim]::before, .slider-card[data-dim] > * { opacity: 0.5; }
+.slider-card[data-dim]::after { opacity: 0.3; }
 .slider-card-top { display: flex; justify-content: space-between; gap: 4px; }
 .slider-card-top b { opacity: 0.7; font-weight: 600; }
 .slider-card-top small { font-size: 11px; opacity: 0.5; }
-.slider-card-place { color: rgb(from var(--text) r g b / 0.6); }
+/* Room for the line under an assessment's name, which `one-line` would cut. */
+.slider-card .headline { padding-bottom: 3px; margin-bottom: -3px; }
+.slider-card-place { display: flex; align-items: center; white-space: pre; color: rgb(from var(--text) r g b / 0.6); }
 .slider-time { opacity: 0.9; margin-bottom: 6px; }
 .slider-track { height: 36px; touch-action: pan-y; }
-.slider-clip { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; }
+.slider-clip { position: absolute; inset: 0; border-radius: 18px; corner-shape: var(--capsule); overflow: hidden; }
 .slider-clip i { position: absolute; }
 .slider-quarter { top: 16.5px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: var(--text); opacity: 0.1; }
 .slider-hour { top: 11px; width: 1px; height: 14px; margin-left: -0.5px; background: var(--text); opacity: 0.15; }
-.slider-item { top: 8px; height: 20px; border-radius: 4px; }
+.slider-item { top: 8px; height: 20px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
 .slider-hand { position: absolute; left: 184px; top: 4px; width: 2px; height: 28px; border-radius: 1px; background: var(--text); opacity: 0.7; }
 .slider-knob { position: absolute; left: 181px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
-.changed-room { display: inline-flex; gap: 3px; align-items: center; color: var(--change-ink); font-weight: 600; }
-.assessment-name { text-decoration: underline dashed; text-underline-offset: 3px; }
+.changed-room { height: 16px; display: inline-flex; gap: 3px; align-items: center; color: var(--change-ink); font-weight: 600; }
+.assessment-name { background: repeating-linear-gradient(90deg, var(--assessment) 0 4px, transparent 4px 6px) 0 calc(100% - 0.33px) / 100% 2px no-repeat; }
 .home-filter { padding: 8px 16px 0; }
 .slider + .section-header { padding-top: 28px; }
 .home-row { padding: 4px 16px; }

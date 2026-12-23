@@ -4,30 +4,40 @@
 
 .sheet-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); }
 :root[data-theme='dark'] .sheet-dim { background: rgb(0 0 0 / 0.48); }
-.sheet { position: absolute; top: 0; overflow: hidden; background: var(--sheet-bg, var(--bg)); outline: 0; }
+.sheet { position: absolute; top: 0; left: 0; width: 402px; transform-origin: 50% 0; corner-shape: var(--smooth-shape); overflow: hidden; background: var(--sheet-bg, var(--bg)); outline: 0; }
+/* Of its own: WebKit cuts off the shadow of an element that clips to a corner-shape. */
+.sheet-shadow { position: absolute; top: 0; left: 0; width: 402px; transform-origin: 50% 0; corner-shape: var(--smooth-shape); pointer-events: none; box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.15), 0 0 0 0.67px rgb(0 0 0 / 0.07), 0 0 30px rgb(0 0 0 / 0.1); }
 .sheet-full { inset: 0; }
 .sheet .nav-page { background: var(--sheet-bg, var(--bg)); }
-.sheet-grabber { position: absolute; z-index: 12; top: 5px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--label-3); }
+.sheet-grabber { touch-action: none; position: absolute; z-index: 12; top: -4px; left: 151px; width: 100px; height: 24px; }
+.sheet-grabber::after { content: ''; position: absolute; top: 10px; left: 20px; width: 60px; height: 4px; border-radius: 2px; background: var(--label-3); }
 
 .menu {
   position: absolute; z-index: 1; width: 250px; max-height: 760px; padding: 10px 0; border-radius: 33px; outline: 0; }
 .menu:not(.menu-beside, .dialog) { margin-top: 0.67px; }
-.menu-glass { position: absolute !important; inset: 0; border-radius: 33px !important; box-shadow: 0 10px 44px rgb(0 0 0 / 0.13); }
+.menu-glass { position: absolute !important; inset: 0; border-radius: calc(33px * var(--smooth)) !important; corner-shape: var(--smooth-shape) !important; box-shadow: 0 10px 44px rgb(0 0 0 / 0.13); }
+.menu-blur { position: absolute; z-index: -1; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: clip; }
+/* A menu of one row is a capsule and hardly throws a shadow. */
+.menu-of-one { margin-top: -0.67px !important; }
+.menu-of-one .menu-glass { border-radius: 31px !important; corner-shape: superellipse(1.03) !important; box-shadow: 0 6px 20px rgb(0 0 0 / 0.02); }
 .menu-content { position: relative; margin: -10px 0; padding: 10px 0; }
-.menu-glass::before { opacity: 1; -webkit-backdrop-filter: blur(11px) saturate(1.5); backdrop-filter: blur(11px) saturate(1.5); }
-:root[data-theme='dark'] .menu-glass::before { -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15); }
+.dialog .menu-content { margin: -18px -14px -14px; padding: 18px 14px 14px; }
+/* The blur reaches past the menu's edge, so that what lies beside it shades the rim as in the app. */
+.menu-glass::before { display: none; }
+.menu-blur::before { content: ''; position: absolute; inset: -40px; -webkit-backdrop-filter: blur(11px) saturate(1.5); backdrop-filter: blur(11px) saturate(1.5); }
+:root[data-theme='dark'] .menu-blur::before { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); }
 :root[data-theme='dark'] .menu-glass::after { box-shadow: inset 0 0 0 0.34px rgb(255 255 255 / 0.03), inset 0 0.34px rgb(255 255 255 / 0.1), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.09), inset 0 -0.34px rgb(255 255 255 / 0.1), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.08); }
-:root[data-theme='light'] .menu-glass::before { background: rgb(255 255 255 / 0.6); }
+:root[data-theme='light'] .menu-blur::before { background: rgb(255 255 255 / 0.6); }
 .menu-beside { animation: menu-in 0.42s cubic-bezier(0.2, 1.25, 0.4, 1); }
 .menu-row[data-over], .menu-row[data-pressed] { background: var(--fill-3); }
 .menu-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); animation: fade-in 0.25s; }
 :root[data-theme='dark'] .menu-dim { background: rgb(0 0 0 / 0.48); }
 .menu-dim-leaving { animation: fade-in 0.25s reverse forwards; }
-.menu-lifted { position: absolute; border-radius: 18px; box-shadow: 0 10px 36px rgb(0 0 0 / 0.25); animation: menu-lift 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.menu-lifted { position: absolute; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: 0 10px 36px rgb(0 0 0 / 0.25); animation: menu-lift 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
 /* The app shows a held element's texts paler in the light. */
-:root[data-theme='light'] .menu-lifted::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(255 255 255 / 0.25); }
+:root[data-theme='light'] .menu-lifted:has(> .card)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(255 255 255 / 0.25); }
 .menu-lifted > * { width: 100%; height: 100%; margin: 0; }
-.menu-lifted-leaving { box-shadow: none; transition: box-shadow 0.25s; }
+.menu-lifted-leaving { scale: 1 !important; box-shadow: none; transition: box-shadow 0.25s, scale 0.25s; }
 @keyframes menu-lift { from { scale: 0.96; box-shadow: none; } }
 .menu-leaving { animation: menu-out 0.25s cubic-bezier(0.4, 0, 0.6, 1) forwards; }
 @keyframes menu-in { from { opacity: 0; scale: 0.15; } 30% { opacity: 1; } }
@@ -37,46 +47,66 @@
 :root[data-theme='dark'] .menu-section + .menu-section::before { background: rgb(255 255 255 / 0.08); }
 .menu-title { padding: 6px 24px; color: var(--label-2); }
 /* Every row leaves room for a check mark when one of the menu can have it. */
-.menu-with-checks { --check: 15.33px; }
+.menu-with-checks { --check: 15px; }
 .menu-row { position: relative; width: 100%; min-height: 42px; padding: 11px 24px 11px calc(28px + var(--check, 0px)); display: flex; align-items: center; line-height: 20px; }
 .menu-row:disabled { color: rgb(from var(--label) r g b / 0.32); }
 .menu-row:disabled small { color: rgb(from var(--label) r g b / 0.42); }
-.menu-controls { display: flex; }
-.menu-control { flex: 1; justify-content: center; }
+.menu-controls { display: flex; height: 57px; margin: 0 8px; }
+.menu-control { position: relative; flex: 1; height: 77px; margin: -10px 0; display: grid; place-items: center; color: var(--label); font-size: 12px; }
+/* It takes touches from the menu's edge down to the line under the row. */
+.menu-control .sf { position: absolute; top: 28.3px; left: 50%; translate: -50% -50%; color: var(--accent); }
+.menu-control .caption { position: absolute; top: 44.6px; left: 0; right: 0; text-align: center; }
+.menu-control:disabled, .menu-control:disabled .sf { color: rgb(from var(--label) r g b / 0.32); }
 .menu-destructive { color: var(--red-on-glass); }
 .menu-label { flex: 1; min-width: 0; text-wrap: balance; }
 .menu-label > span { display: block; }
-.menu-label small { display: block; font-size: 13px; line-height: 18px; color: var(--label-2); }
-.menu-icon { width: 38px; margin: 0 5.33px 0 -7px; height: 20px; display: grid; place-content: center; color: var(--accent); }
+.menu-label small { display: block; position: relative; top: 1.33px; font-size: 13px; line-height: 18px; color: var(--label-2); }
+.menu-icon .sf { translate: 0.1px 0.4px; }
+.menu-icon { width: 38px; margin: 0 5px 0 -7px; height: 20px; display: grid; place-content: center; color: var(--accent); }
 .menu-beside .menu-icon, .menu-destructive .menu-icon { color: inherit; }
 .menu-check { position: absolute; left: 21px; }
 
-.alert-layer { display: grid; place-items: center; background: rgb(0 0 0 / 0.2); animation: fade-in 0.2s; }
-:root[data-theme='dark'] .alert-layer { background: rgb(0 0 0 / 0.48); }
-.layer-leaving { opacity: 0; transition: opacity 0.2s; }
-.alert { width: 300px; padding: 22px 14px 14px; border-radius: 34px; outline: 0; background: rgb(250 250 252 / 0.9); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); animation: alert-in 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
-:root[data-theme='dark'] .alert { background: rgb(36 36 38 / 0.9); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14); }
-.layer-leaving .alert { animation: alert-out 0.2s forwards; }
-.alert h2, .alert-message { padding: 0 8px; }
+/* The tabs pale under an alert, and the selected one loses the app's color. */
+:root:has(.alert) .tabbar-tab.tabbar-tab { color: rgb(from var(--text) r g b / 0.74); }
+:root[data-theme='dark']:has(.alert) .tabbar-tab.tabbar-tab { color: rgb(from var(--text) r g b / 0.78); }
+:root:has(.alert) .tabbar-tab.tabbar-tab[aria-selected='true'] { color: rgb(from var(--label-2) r g b / 0.37); }
+:root[data-theme='dark']:has(.alert) .tabbar-tab.tabbar-tab[aria-selected='true'] { color: rgb(from var(--label-2) r g b / 0.26); }
+.alert-place { position: absolute; inset: 0; padding: 62px 0 34px; display: grid; place-items: center; }
+.alert { position: relative; width: 320px; padding: 22px 16px 16px; outline: 0; animation: alert-in 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
+.alert-leaving { animation: alert-out 0.2s forwards; }
+.alert > * { position: relative; }
+.alert > .menu-glass { box-shadow: none; border-radius: 35px !important; }
+:root[data-theme='light'] .alert > .menu-glass > .menu-blur::before { background: rgb(255 255 255 / 0.54); }
+.alert h2, .alert .alert-message { padding: 0 14px; }
+.alert .alert-message { margin: 6.33px 0 -0.67px; text-wrap: pretty; }
+.alert-title { margin-top: -0.33px; text-align: center; }
+.alert-field { width: 290px; height: 48px; margin: 16px -1px 0; padding: 7px 15px; display: block; border-radius: 24px; background: var(--alert-fill); }
+.alert-field input { width: 100%; height: 35px; display: block; outline: 0; }
+.alert-field input::placeholder { color: var(--label-3); }
 .alert-message { margin-top: 6px; font-size: 15px; line-height: 20px; color: var(--label-2); white-space: pre-line; }
-/* The keyboard's place: an alert with a field stands in the middle of what is left above it. */
-.alert-field { width: 100%; height: 40px; margin-top: 16px; padding: 0 14px; border-radius: 20px; background: var(--fill-3); }
-.alert-field::placeholder { color: var(--label-3); }
 .alert-buttons { margin-top: 20px; display: grid; gap: 8px; }
 .alert-buttons-row { grid-template-columns: 1fr 1fr; }
 .alert-button { height: 48px; border-radius: 24px; background: var(--fill-3); text-align: center; font-weight: 500; }
+.alert { --alert-fill: rgb(0 0 0 / 0.135); }
+:root[data-theme='dark'] .alert { --alert-fill: rgb(255 255 255 / 0.125); }
+.alert .alert-button { background: var(--alert-fill); color: var(--accent); }
 .alert-button[data-pressed] { background: var(--fill); }
-.alert-button-primary { background: var(--accent); color: #fff; }
 .alert-button-destructive { color: var(--red); }
-.alert-button:disabled { color: var(--label-3); }
+.alert .alert-button-destructive { color: var(--red-on-glass); }
+.alert .alert-button:disabled { color: var(--label-3); }
 .dialog { width: 280px; padding: 18px 14px 14px; }
 .dialog h2, .dialog .alert-message { padding: 0 8px; }
 @keyframes fade-in { from { opacity: 0; } }
-@keyframes alert-in { from { opacity: 0; scale: 1.12; } }
+@keyframes alert-in { from { opacity: 0; scale: 1.12; } 50% { opacity: 1; } }
 @keyframes alert-out { to { opacity: 0; } }
 
 .toast { position: absolute; z-index: 60; left: 50%; bottom: 104px; translate: -50% 0; padding: 10px 16px; display: flex; gap: 8px; align-items: center; white-space: nowrap; animation: fade-in 0.25s; }
 :root[data-instant] *, :root[data-instant] *::before, :root[data-instant] *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 @media (prefers-reduced-motion: reduce) {
-  .menu, .menu-leaving, .alert, .layer-leaving .alert { animation-name: fade-in; }
+  .menu, .menu-leaving, .alert, .alert-leaving { animation-name: fade-in; }
 }
+/* Glass lies flat and gray under a sheet. */
+[data-under-sheet] .glass::before { background: rgb(0 0 0 / 0.045); }
+[data-under-sheet] .glass::after { box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.08); }
+[data-under-sheet] .slider-card { --tint-spread: 0.34px; }
+[data-under-sheet] .slider-card::before { background: rgb(0 0 0 / 0.045); box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.14); }

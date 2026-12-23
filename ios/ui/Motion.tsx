@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
 import type { MotionValue } from 'motion/react';
 
 type Live = number | string | MotionValue<number> | MotionValue<string>;
-type Styles = Partial<Record<'x' | 'y' | 'scale' | 'opacity' | 'width' | 'height' | 'top' | 'left' | 'borderRadius' | 'transformOrigin' | 'filter', Live>>;
+const STYLES = ['x', 'y', 'scale', 'opacity', 'width', 'height', 'top', 'left', 'borderRadius', 'transformOrigin', 'filter'] as const;
+type Styles = Partial<Record<(typeof STYLES)[number], Live>>;
 
 const isLive = (value: Live | undefined): value is MotionValue => typeof value === 'object';
 const read = (value: Live) => (isLive(value) ? value.get() : value);
@@ -27,13 +28,13 @@ export function Motion({ live, ref, ...props }: Omit<HTMLAttributes<HTMLDivEleme
     if (opacity !== undefined) node.style.opacity = String(read(opacity));
     for (const [name, value] of Object.entries(rest)) node.style[name as 'width'] = px(read(value!));
   };
-  const values = Object.values(live).filter(isLive);
   useLayoutEffect(paint);
   useLayoutEffect(() => {
-    const stops = values.map((value) => value.on('change', paint));
+    const stops = Object.values(live).filter(isLive).map((value) => value.on('change', paint));
     return () => stops.forEach((stop) => stop());
+    // One slot per style, so that a style which starts or stops to move is noticed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, values);
+  }, STYLES.map((name) => (isLive(live[name]) ? live[name] : undefined)));
   return (
     <div
       {...props}

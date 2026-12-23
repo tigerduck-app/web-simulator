@@ -10,11 +10,6 @@ import { install, play, type Step } from './steps';
 const asked = new URLSearchParams(location.search);
 const root = document.documentElement;
 
-function show(theme: Theme) {
-  root.dataset.theme = theme;
-  root.style.colorScheme = theme === 'dark' ? 'only dark' : 'only light';
-}
-
 const tell = (event: SimulatorMessage['event'], ping?: number) => {
   if (parent !== window) parent.postMessage({ type: MARK, event, ping } satisfies SimulatorMessage, '*');
 };
@@ -35,6 +30,8 @@ async function open(id: string, lang: Locale) {
 
 function Root() {
   const [locale, setLocale] = useState<Locale>(asked.get('lang') === 'en' ? 'en' : 'zh');
+  // index.html shows the asked theme before the first paint.
+  const [theme, setTheme] = useState<Theme>(root.dataset.theme === 'dark' ? 'dark' : 'light');
   // Another screen starts the app again, so its steps always begin at Home.
   const [run, setRun] = useState({ count: 0, screen: asked.get('screen') ?? 'home' });
 
@@ -54,7 +51,7 @@ function Root() {
       if (event.source !== parent || !isMessage<HostMessage>(event.data)) return;
       const { lang, theme, screen, ping } = event.data;
       if (lang === 'zh' || lang === 'en') setLocale(lang);
-      if (theme === 'light' || theme === 'dark') show(theme);
+      if (theme === 'light' || theme === 'dark') setTheme(theme);
       if (typeof screen === 'string') setRun(({ count }) => ({ count: count + 1, screen }));
       if (ping !== undefined) tell('pong', ping);
     };
@@ -70,7 +67,7 @@ function Root() {
     };
   }, []);
 
-  return <App key={run.count} locale={locale} />;
+  return <App key={run.count} locale={locale} setLocale={setLocale} theme={theme} />;
 }
 
 guard();

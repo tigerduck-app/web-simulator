@@ -1,4 +1,4 @@
-import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { createContext, createElement, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 export type Axis = 'x' | 'y';
 
@@ -50,12 +50,16 @@ const VELOCITY_WINDOW_MS = 90;
 interface Gestures {
   tracked: Map<number, Tracked>;
   swallowClickUntil: number;
+  /** When what the dropped click ends began to be let go; a finger that comes down later clicks. */
+  swallowedAt: number;
+  downAt: number;
 }
 
-function info(entry: Tracked): PanInfo {
+/** `now`: when the finger lifts, for one that stood still before it has no speed left. */
+function info(entry: Tracked, now?: number): PanInfo {
   const first = entry.samples[0];
   const last = entry.samples[entry.samples.length - 1];
-  const recent = entry.samples.filter((s) => last.t - s.t <= VELOCITY_WINDOW_MS);
+  const recent = entry.samples.filter((s) => (now ?? last.t) - s.t <= VELOCITY_WINDOW_MS);
   const from = recent[0] ?? last;
   const dt = Math.max(1, last.t - from.t);
   return {
@@ -101,11 +105,12 @@ function onEnd(gestures: Gestures, event: PointerEvent) {
   if (!entry.owner) return;
   // The click that follows a drag must not also tap whatever is under the pointer.
   gestures.swallowClickUntil = event.timeStamp + 400;
-  entry.owner.onEnd(info(entry), event.type === 'pointercancel');
+  gestures.swallowedAt = event.timeStamp;
+  entry.owner.onEnd(info(entry, event.timeStamp), event.type === 'pointercancel');
 }
 
 function onClick(gestures: Gestures, event: MouseEvent) {
-  if (event.timeStamp > gestures.swallowClickUntil) return;
+  if (event.timeStamp > gestures.swallowClickUntil || gestures.downAt > gestures.swallowedAt) return;
   gestures.swallowClickUntil = 0;
   event.preventDefault();
   event.stopPropagation();
@@ -115,16 +120,19 @@ const GestureContext = createContext<Gestures | null>(null);
 
 /** Tracks the pointers of the phone inside it, which follow a drag past its edges. */
 export function GestureScope({ children }: { children: ReactNode }) {
-  const [gestures] = useState<Gestures>(() => ({ tracked: new Map(), swallowClickUntil: 0 }));
-  useEffect(() => {
+  const [gestures] = useState<Gestures>(() => ({ tracked: new Map(), swallowClickUntil: 0, swallowedAt: 0, downAt: 0 }));
+  useLayoutEffect(() => {
     const move = (event: PointerEvent) => onMove(gestures, event);
+    const down = (event: PointerEvent) => (gestures.downAt = event.timeStamp);
     const end = (event: PointerEvent) => onEnd(gestures, event);
     const click = (event: MouseEvent) => onClick(gestures, event);
+    window.addEventListener('pointerdown', down, true);
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     window.addEventListener('click', click, true);
     return () => {
+      window.removeEventListener('pointerdown', down, true);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
@@ -156,6 +164,7 @@ export function useSwallowNextClick(): (event: Event) => void {
   const gestures = useGestures();
   return useCallback((event) => {
     gestures.swallowClickUntil = event.timeStamp + 1000;
+    gestures.swallowedAt = event.timeStamp;
   }, [gestures]);
 }
 
@@ -174,7 +183,8 @@ export function usePan(
   const { capture = false, enabled = true } = options;
   const { tracked } = useGestures();
 
-  useEffect(() => {
+  // Before the page is painted, for a finger may come down on the first frame.
+  useLayoutEffect(() => {
     const element = ref.current;
     if (!element || !enabled) return;
     const proxy: PanHandlers = {
@@ -218,19 +228,6 @@ export function usePan(
       });
     };
   }, [ref, capture, enabled, tracked]);
-}
-
-/**
- * Takes every pointer that is down and not yet dragging anything away from the pans: what it
- * started has become something else (a long press opened a menu), and moving it now drags nothing.
- */
-export function useClaimPointers(): () => void {
-  const { tracked } = useGestures();
-  return useCallback(() => {
-    tracked.forEach((entry) => {
-      if (!entry.owner) entry.unclaimed = true;
-    });
-  }, [tracked]);
 }
 
 /** Screen pixels per phone point: the device is drawn at 402 points wide and scaled to fit. */

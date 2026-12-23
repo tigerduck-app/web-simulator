@@ -58,7 +58,7 @@ export function prefersReducedMotion(): boolean {
 }
 
 /** Counts what still moves outside CSS, for whoever waits until the screen is still. */
-function busy(step: 1 | -1) {
+export function busy(step: 1 | -1) {
   const page = window as { __busy?: number };
   page.__busy = (page.__busy ?? 0) + step;
 }

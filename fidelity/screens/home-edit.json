@@ -1,0 +1,16 @@
+{
+  "title": "編輯首頁",
+  "order": 2,
+  "screens": {
+    "home-edit": { "title": "編輯首頁", "from": "home-menu", "steps": [{ "tap": "home_edit" }] },
+    "home-edit-add": { "title": "新增區塊", "from": "home-edit", "steps": [{ "tap": "home_add_section_title" }] },
+    "home-edit-removed": { "title": "移除時光機", "from": "home-edit", "steps": [{ "tap": { "key": "action_remove", "index": 0 } }] },
+    "home-edit-add-removed": { "title": "加回內建區塊", "from": "home-edit-removed", "steps": [{ "tap": "home_add_section_title" }] },
+    "home-edit-shortcut": { "title": "加入快捷功能", "from": "home-edit-add", "steps": [{ "tap": { "key": "feature_announcements", "kind": "button" } }] },
+    "home-edit-shortcuts": { "title": "三個快捷功能", "from": "home-edit-shortcut", "steps": [{ "tap": "home_add_section_title" }, { "tap": { "key": "feature_empty_classroom", "kind": "button" } }, { "tap": "home_add_section_title" }, { "tap": { "key": "feature_score", "kind": "button" } }] },
+    "home-edit-shortcuts-end": { "title": "三個快捷功能（底部）", "from": "home-edit-shortcuts", "steps": [{ "drag": [201, 650], "to": [201, 300] }] },
+    "home-edit-add-none": { "title": "沒有可加的快捷功能", "from": "home-edit-shortcuts", "steps": [{ "tap": "home_add_section_title" }] },
+    "home-edit-done": { "title": "有快捷功能的首頁", "from": "home-edit-shortcuts", "steps": [{ "tap": "action_done" }, { "drag": [201, 650], "to": [201, 100] }] },
+    "home-edit-custom": { "title": "自訂區塊", "from": "home-edit-add", "steps": [{ "type": "Tiger", "into": "home_section_name" }, { "tap": { "label": "", "kind": "button" } }] }
+  }
+}

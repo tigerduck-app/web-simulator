@@ -1,7 +1,7 @@
 import { Suspense, createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useMotionValue, useTransform } from 'motion/react';
 import { usePan, type PanHandlers } from '../lib/gesture';
-import { animateTo, spring } from '../lib/springs';
+import { animateTo, busy, spring } from '../lib/springs';
 import { useSheet } from './overlays';
 import { Motion } from './Motion';
 import './nav.css';
@@ -28,8 +28,20 @@ const EDGE = 28;
 const PARALLAX = 0.3;
 const within = (p: number) => Math.min(1, Math.max(0, p));
 
-/** UINavigationController: pages slide in from the right; a swipe from the edge, or anywhere on the page, goes back. */
-export function NavStack({ root }: { root: ReactNode }) {
+/** Nothing to see: a page's code comes in a moment. */
+function Loading() {
+  useLayoutEffect(() => {
+    busy(1);
+    return () => busy(-1);
+  }, []);
+  return null;
+}
+
+/**
+ * UINavigationController: pages slide in from the right; a swipe from the edge, or anywhere on the page,
+ * goes back. A sheet grows to its largest height with a page pushed in it, unless `expands` is false.
+ */
+export function NavStack({ root, expands = true }: { root: ReactNode; expands?: boolean }) {
   const [entries, setEntries] = useState<Entry[]>([{ key: 0, page: null }]);
   // 0: the top page is in place. 1: it is off to the right.
   const progress = useMotionValue(0);
@@ -46,9 +58,9 @@ export function NavStack({ root }: { root: ReactNode }) {
     if (busy.current) return;
     busy.current = true;
     pushing.current = true;
-    sheet?.expand();
+    if (expands) sheet?.expand();
     setEntries((list) => [...list, { key: nextKey.current++, page, opener: document.activeElement }]);
-  }, [sheet]);
+  }, [sheet, expands]);
 
   const drop = useCallback((count: number) => {
     busy.current = false;
@@ -135,7 +147,7 @@ export function NavStack({ root }: { root: ReactNode }) {
             data-away={index < count - 2 ? '' : undefined}
             live={{ x: top && count > 1 ? topX : below ? belowX : 0 }}
           >
-            <NavContext.Provider value={apis[index]}><Suspense>{index === 0 ? root : entry.page}</Suspense></NavContext.Provider>
+            <NavContext.Provider value={apis[index]}><Suspense fallback={<Loading />}>{index === 0 ? root : entry.page}</Suspense></NavContext.Provider>
             {below ? <Motion className="nav-dim" live={{ opacity: dim }} /> : null}
           </Motion>
         );

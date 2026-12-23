@@ -1,0 +1,9 @@
+.side-scroll { overflow: auto hidden; scrollbar-width: none; touch-action: pan-y; }
+.side-scroll::-webkit-scrollbar { display: none; }
+.side-scroll-row { position: relative; display: flex; gap: 8px; width: max-content; padding: 0 16px; }
+
+/* The app's preset chip: a capsule of thin material, filled with the tint when it is on. */
+.chip { flex: none; padding: 8px 12px; border-radius: 999px; corner-shape: var(--capsule); white-space: nowrap; background: var(--chip); }
+.chip[aria-pressed='true'] { color: #fff; background: var(--accent); }
+:root { --chip: rgb(255 255 255 / 0.5); }
+:root[data-theme='dark'] { --chip: rgb(255 255 255 / 0.12); }

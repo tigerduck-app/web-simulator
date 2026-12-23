@@ -1,6 +1,8 @@
-// Renders every symbol the iOS simulator names with sf('name', 'weight', 'large'), and drops the unused ones.
+// Renders every symbol the iOS simulator names with sf('name', 'weight', 'large'), once for any size and once for
+// each size it is drawn at, and drops the unused ones. used.json lists the sizes: what the shots of
+// fidelity/shoot.mjs held is added to it.
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,8 +11,18 @@ const source = dirname(folder);
 const names = new Set(
   readdirSync(source, { recursive: true })
     .filter((name) => /\.tsx?$/.test(name))
-    .flatMap((name) => [...readFileSync(join(source, name), 'utf8').matchAll(/\bsf\(\s*'([a-z0-9.]+)'(?:,\s*'([a-z]+)')?(?:,\s*'(large)')?\s*\)/g)])
-    .map(([, name, weight = 'regular', scale]) => `${name}@${weight}${scale ? '+large' : ''}`)
+    .flatMap((name) => [...readFileSync(join(source, name), 'utf8').matchAll(/\bsf\(\s*'([a-z0-9.]+)'(?:,\s*'([a-z]+)')?(?:,\s*'(large|layers|large\+layers)')?\s*\)/g)])
+    .map(([, name, weight = 'regular', drawn]) => `${name}@${weight}${drawn ? `+${drawn}` : ''}`)
 );
-for (const file of readdirSync(folder)) if (file.endsWith('.png') && !names.has(file.slice(0, -4))) rmSync(join(folder, file));
+// What is new in the app comes with its symbols.
+const about = JSON.parse(readFileSync(join(source, '../demo/about.json'), 'utf8'));
+for (const { symbol } of about.whatsNew.en.items) if (symbol) names.add(`${symbol}@regular`);
+const shots = join(source, '../.cache/shots');
+const shot = existsSync(shots) ? readdirSync(shots, { recursive: true }).filter((name) => name.endsWith('.json')) : [];
+const seen = shot.flatMap((name) => readFileSync(join(shots, name), 'utf8').match(/(?<="kind":"symbol","label":")[^"]+/g) ?? []);
+const list = join(folder, 'used.json');
+const used = [...new Set([...JSON.parse(readFileSync(list, 'utf8')), ...seen])].filter((name) => names.has(name.split('~')[0])).sort();
+writeFileSync(list, `${JSON.stringify(used, null, 2)}\n`);
+for (const name of used) names.add(name);
+for (const file of readdirSync(folder)) if (file.endsWith('.png') && !names.has(file.slice(0, -4).replace(/\.zh$/, ''))) rmSync(join(folder, file));
 process.stdout.write(execFileSync('swift', [join(folder, 'render.swift'), folder, ...[...names].sort()]));

@@ -4,31 +4,70 @@
 import AppKit
 import ImageIO
 
-let pointSize = 84.0
+/// Of a picture for any size. A name that ends in `~17` gets one of its own for 17 points at three pixels a point,
+/// whose edges lie on whole pixels as iOS's do.
+let anySize = 84.0
 let folder = URL(fileURLWithPath: CommandLine.arguments[1])
 let weights: [String: NSFont.Weight] = [
   "light": .light, "regular": .regular, "medium": .medium, "semibold": .semibold, "bold": .bold, "heavy": .heavy,
 ]
 var sizes: [String: [Double]] = [:]
-for name in CommandLine.arguments.dropFirst(2) {
-  let parts = name.split(whereSeparator: { "@+".contains($0) }).map(String.init)
-  let config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: weights[parts[1]]!, scale: parts.count > 2 ? .large : .medium)
-  guard let image = NSImage(systemSymbolName: parts[0], accessibilityDescription: nil)?.withSymbolConfiguration(config) else {
-    print("no symbol \(parts[0])")
-    exit(1)
+
+/// The symbol as a mask, drawn as an app in this language gets it.
+func mask(_ name: String, _ language: String) -> (image: CGImage, height: Double, drop: Double, pointSize: Double) {
+  let named = name.split(separator: "~")
+  let pointSize = named.count > 1 ? Double(named[1])! * 3 : anySize
+  let parts = named[0].split(whereSeparator: { "@+".contains($0) }).map(String.init)
+  let layers = parts.contains("layers")
+  let drawn = { (points: Double) -> NSImage in
+    var config = NSImage.SymbolConfiguration(pointSize: points, weight: weights[parts[1]]!, scale: parts.contains("large") ? .large : .medium)
+    if layers { config = config.applying(NSImage.SymbolConfiguration(hierarchicalColor: .white)) }
+    guard let image = NSImage(systemSymbolName: parts[0], accessibilityDescription: nil)?.withSymbolConfiguration(config)?.withLocale(Locale(identifier: language)) else {
+      print("no symbol \(parts[0])")
+      exit(1)
+    }
+    return image
   }
-  let (width, height) = (Int(image.size.width.rounded(.up)), Int(image.size.height.rounded(.up)))
-  var rect = CGRect(x: 0, y: 0, width: width, height: height)
+  let image = drawn(pointSize)
+  // iOS centres a symbol by its alignment rectangle, so the picture has that in its middle. AppKit rounds the
+  // rectangle, which a picture ten times as large makes up for.
+  let large = drawn(pointSize * 10)
+  let right = ((large.alignmentRect.midX - large.size.width / 2) / 5).rounded()
+  let up = ((large.alignmentRect.midY - large.size.height / 2) / 5).rounded()
+  let (width, height) = (Int(image.size.width + abs(right)), Int(image.size.height + abs(up)))
+  let rect = CGRect(x: max(0, -right), y: max(0, -up), width: image.size.width, height: image.size.height)
   let context = CGContext(
     data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
     space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-  context.clip(to: rect, mask: image.cgImage(forProposedRect: &rect, context: nil, hints: nil)!)
+  var whole = CGRect(origin: .zero, size: image.size)
+  let picture = image.cgImage(forProposedRect: &whole, context: nil, hints: nil)!
+  // Layers differ only in how clear they are, which a clip would lose.
+  if layers {
+    context.draw(picture, in: rect)
+    return (context.makeImage()!, image.size.height, -up / 2, pointSize)
+  }
+  context.clip(to: rect, mask: picture)
   context.setFillColor(gray: 1, alpha: 1)
   context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+  return (context.makeImage()!, image.size.height, -up / 2, pointSize)
+}
+
+/// The picture's width and height, the height a layout counts, and how far above the picture's middle the middle
+/// of that height lies, each as a share of the point size.
+func write(_ symbol: (image: CGImage, height: Double, drop: Double, pointSize: Double), _ name: String) {
+  let image = symbol.image
   let file = CGImageDestinationCreateWithURL(folder.appendingPathComponent("\(name).png") as CFURL, "public.png" as CFString, 1, nil)!
-  CGImageDestinationAddImage(file, context.makeImage()!, nil)
+  CGImageDestinationAddImage(file, image, nil)
   CGImageDestinationFinalize(file)
-  sizes[name] = [Double(width) / pointSize, Double(height) / pointSize].map { ($0 * 10000).rounded() / 10000 }
+  sizes[name] = [Double(image.width), Double(image.height), symbol.height, symbol.drop].map { ($0 / symbol.pointSize * 100000).rounded() / 100000 }
+}
+
+for name in CommandLine.arguments.dropFirst(2) {
+  let (english, chinese) = (mask(name, "en"), mask(name, "zh-Hant"))
+  write(english, name)
+  // A few symbols are letters, which Chinese has its own of.
+  let bytes = { (image: CGImage) in image.dataProvider!.data! as Data }
+  if bytes(english.image) != bytes(chinese.image) { write(chinese, "\(name).zh") } else { try? FileManager.default.removeItem(at: folder.appendingPathComponent("\(name).zh.png")) }
 }
 let encoder = JSONEncoder()
 encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

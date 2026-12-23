@@ -21,6 +21,11 @@ const DEFAULTS = {
   mailNotifications: true,
   flipToLibrary: true,
   mailTextZoom: 100,
+  /** How source code is shown, its size in percent. */
+  codeWraps: true,
+  codeNumbers: true,
+  codeDark: true,
+  codeZoom: 100,
   pinTodayCourses: false,
   showClassroom: true,
   outlineRequiredCourses: false,

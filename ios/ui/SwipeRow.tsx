@@ -1,5 +1,5 @@
 import { createContext, createElement, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useMotionValue, useTransform } from 'motion/react';
+import { useMotionValue, useMotionValueEvent, useTransform } from 'motion/react';
 import { usePan, useSwallowNextClick } from '../lib/gesture';
 import { animateTo, spring } from '../lib/springs';
 import { Icon, type Symbol } from './Icon';
@@ -22,18 +22,22 @@ export function SwipeScope({ children }: { children: ReactNode }) {
 
 const BUTTON = 50;
 const GAP = 10;
-const widthOf = (actions: SwipeAction[]) => (actions.length ? actions.length * (BUTTON + GAP) + GAP : 0);
+/** A `List`'s own. */
+const LIST_BUTTON = 60;
 
 /** A list row with swipe actions. The first action of a side also answers a full swipe. */
-export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, className, children }: {
+export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList, className, children }: {
   leading?: SwipeAction[];
   trailing?: SwipeAction[];
   fullSwipe?: boolean;
+  /** A row of a `List`, which greys, rounds its end and has wider buttons. */
+  inList?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   const x = useMotionValue(0);
   const row = useRef<HTMLDivElement>(null);
+  const widthOf = (actions: SwipeAction[]) => (actions.length ? actions.length * ((inList ? LIST_BUTTON : BUTTON) + GAP) + GAP : 0);
   const from = useRef(0);
   const open = useContext(OpenRow);
   const swallow = useSwallowNextClick();
@@ -43,6 +47,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, classN
   const close = useRef(() => {
     void animateTo(x, 0, spring('swipe'));
   }).current;
+  useMotionValueEvent(x, 'change', (at) => row.current?.toggleAttribute('data-swiped', at !== 0));
 
   useEffect(() => {
     const outside = (event: PointerEvent) => {
@@ -99,7 +104,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, classN
     ) : null;
 
   return (
-    <div ref={row} className={className ? `swipe-row ${className}` : 'swipe-row'}>
+    <div ref={row} className={['swipe-row', inList && 'swipe-listed', className].filter(Boolean).join(' ')}>
       {side(leading, 'leading')}
       {side(trailing, 'trailing')}
       <Motion className="swipe-content" live={{ x }}>{children}</Motion>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, useMemo, useState } from 'react';
 import { AssignmentMarks, assignments, IgnoredCourses, type Assignment, type Mark } from '../../lib/assignments';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
@@ -6,12 +6,20 @@ import { hhmm, monthDay, taipei, useNow } from '../../lib/time';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
 import { sf } from '../../ui/Icon';
+import { useNav } from '../../ui/NavStack';
 import type { MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SwipeRow } from '../../ui/SwipeRow';
+import { useOpenClub } from '../clubs/ClubSheet';
+import { useOpenCourse } from '../course/CourseSheet';
+import { usePageSettings } from '../settings/pageSettings';
+import { HomeEditPage, Shortcuts, useHomeEdit } from './HomeEdit';
+import { titleOf, useHomeLayout } from './layout';
 import { TimeSlider } from './TimeSlider';
 import './home.css';
+
+const AssignmentPage = lazy(async () => ({ default: (await import('../course/AssignmentPage')).AssignmentPage }));
 
 const TOGGLES = [
   ['invertSlider', k('settings_invert_slider_direction')],
@@ -40,6 +48,12 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const [filter, setFilter] = useState<Filter>('incomplete');
   const [marks, setMarks] = AssignmentMarks.useValue();
   const { settings, set } = useSettings();
+  const openClub = useOpenClub();
+  const openCourse = useOpenCourse();
+  const nav = useNav();
+  const openSettings = usePageSettings();
+  const { sections } = useHomeLayout();
+  const { editing, turn, root } = useHomeEdit();
   const [ignored, setIgnored] = IgnoredCourses.useValue();
   const all = useMemo(() => assignments(locale), [locale]);
 
@@ -88,42 +102,55 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
     ].filter(({ items }) => items.length);
   };
 
+  if (editing) return <HomeEditPage title={t(greeting(now))} hidesBack={embedded} root={root} onDone={() => turn(false)} />;
   return (
     <Page
       title={t(greeting(now))}
       hidesBack={embedded}
+      scrollRef={root}
       trailing={
         <HeaderMenu
           label={t('home_more_actions')}
           sections={[
-            { items: [{ label: t('home_edit'), icon: sf('pencil') }] },
+            { items: [{ label: t('home_edit'), icon: sf('pencil'), onSelect: () => turn(true) }] },
             { items: TOGGLES.map(([key, label]) => {
               const closed = key !== 'invertSlider' && !settings.tigerSync;
               return { label: t(label), checked: settings[key], disabled: closed, subtitle: closed ? t('settings_gate_tigersync') : undefined, onSelect: () => set(key, !settings[key]) };
             }) },
-            { items: [{ label: t('action_settings'), icon: sf('gearshape') }] },
+            { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('home') }] },
           ]}
         />
       }
     >
-      <TimeSlider now={now} onOpen={() => {}} />
-      <SectionHeader title={t('live_activity_status_assignment_short')} />
-      <div className="home-filter">
-        <Segmented
-          value={filter}
-          onChange={setFilter}
-          options={[
-            { value: 'incomplete', label: t('assignment_filter_incomplete') },
-            { value: 'all', label: t('assignment_filter_all') },
-          ]}
-        />
-      </div>
-      {shown.map((item) => (
-        <SwipeRow key={item.id} className="home-row" {...rowActions(item)}>
-          <ContextMenu sections={() => rowMenu(item)}>
-            <AssignmentRow item={item} now={now} mark={marks.get(item.id)} />
-          </ContextMenu>
-        </SwipeRow>
+      {sections.map((section) => (
+        <div key={section.id} data-section={section.id} className="home-section">
+          {section.type === 'todayCourses' ? (
+            <TimeSlider now={now} onOpen={(item) => ('clubId' in item ? openClub(item) : openCourse(item.course, item))} />
+          ) : section.type === 'upcomingAssignments' ? (
+            <>
+            <SectionHeader title={titleOf(section, t)} />
+            <div className="home-filter">
+              <Segmented
+                value={filter}
+                onChange={setFilter}
+                options={[
+                  { value: 'incomplete', label: t('assignment_filter_incomplete') },
+                  { value: 'all', label: t('assignment_filter_all') },
+                ]}
+              />
+            </div>
+            {shown.map((item) => (
+              <SwipeRow key={item.id} className="home-row" {...rowActions(item)}>
+                <ContextMenu sections={() => rowMenu(item)}>
+                  <AssignmentRow item={item} now={now} mark={marks.get(item.id)} onClick={() => nav.push(<AssignmentPage assignment={item} />)} />
+                </ContextMenu>
+              </SwipeRow>
+            ))}
+            </>
+          ) : (
+            <><SectionHeader title={titleOf(section, t)} /><Shortcuts section={section} /></>
+          )}
+        </div>
       ))}
     </Page>
   );
@@ -138,7 +165,7 @@ function relative(t: ReturnType<typeof useLocale>['t'], ms: number): string {
   return t('assignment_time_minutes_with_suffix', Math.max(1, minutes), suffix);
 }
 
-function AssignmentRow({ item, now, mark }: { item: Assignment; now: number; mark?: Mark }) {
+function AssignmentRow({ item, now, mark, onClick }: { item: Assignment; now: number; mark?: Mark; onClick: () => void }) {
   const { t, locale } = useLocale();
   const star = mark ? '*' : '';
   const past = item.due <= now;
@@ -157,7 +184,7 @@ function AssignmentRow({ item, now, mark }: { item: Assignment; now: number; mar
   // One time stands beside both lines; two go one to each.
   if (past) {
     return (
-      <Pressable press="card" className="home-assignment home-single card" aria-label={[item.title, item.courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
+      <Pressable press="card" className="home-assignment home-single card" onClick={onClick} aria-label={[item.title, item.courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
         <span>
           {title}
           <span className="caption secondary one-line">{item.courseName}</span>
@@ -168,7 +195,7 @@ function AssignmentRow({ item, now, mark }: { item: Assignment; now: number; mar
   }
   const left = relative(t, item.due - now);
   return (
-    <Pressable press="card" className="home-assignment card" aria-label={[item.title, item.courseName, left, absolute, status].filter(Boolean).join(', ')}>
+    <Pressable press="card" className="home-assignment card" onClick={onClick} aria-label={[item.title, item.courseName, left, absolute, status].filter(Boolean).join(', ')}>
       <span className="home-line">
         {title}
         <span className="caption" style={{ color }}>{left}{star}</span>

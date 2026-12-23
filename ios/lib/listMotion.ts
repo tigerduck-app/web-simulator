@@ -1,0 +1,62 @@
+import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { prefersReducedMotion } from './springs';
+
+/** SwiftUI's spring(response:dampingFraction:) as an easing for the Web Animations API. */
+function springEasing(response: number, damping: number): { duration: number; easing: string } {
+  const [omega, seconds] = [(2 * Math.PI) / response, response * 1.8];
+  const wave = omega * Math.sqrt(1 - damping * damping);
+  const at = (t: number) => 1 - Math.exp(-damping * omega * t) * (Math.cos(wave * t) + ((damping * omega) / wave) * Math.sin(wave * t));
+  return { duration: seconds * 1000, easing: `linear(${Array.from({ length: 41 }, (_, i) => (i === 40 ? 1 : at((seconds * i) / 40)).toFixed(4)).join(', ')})` };
+}
+/** The app's smoothSpring. */
+const SMOOTH = springEasing(0.35, 0.8);
+
+interface Place {
+  element: HTMLElement;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Animates what SwiftUI does by itself when a list changes: every element of `box` with the attribute `name`, which must be
+ * positioned, slides from its last place to its new one, a new one fades in and a gone one fades out where it was.
+ */
+export function useListMotion(box: RefObject<HTMLElement | null>, order: string, name = 'data-item') {
+  const places = useRef<Map<string, Place> | null>(null);
+  const last = useRef(order);
+  useLayoutEffect(() => {
+    const parent = box.current!;
+    const before = places.current;
+    const now = new Map<string, Place>();
+    const origin = parent.getBoundingClientRect();
+    for (const element of parent.querySelectorAll<HTMLElement>(`[${name}]`)) {
+      if (element.dataset.ghost !== undefined) continue;
+      let [x, y] = [0, 0];
+      for (let at: HTMLElement | null = element; at && at !== parent; at = at.offsetParent as HTMLElement | null) [x, y] = [x + at.offsetLeft, y + at.offsetTop];
+      now.set(element.getAttribute(name)!, { element, x, y, width: element.offsetWidth, height: element.offsetHeight });
+    }
+    places.current = now;
+    const changed = last.current !== order;
+    last.current = order;
+    if (!before || !changed || prefersReducedMotion() || !origin.width) return;
+    for (const [id, place] of now) {
+      const old = before.get(id);
+      if (!old) place.element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+      else if (old.x !== place.x || old.y !== place.y) {
+        place.element.animate([{ transform: `translate(${old.x - place.x}px, ${old.y - place.y}px)` }, { transform: 'none' }], { ...SMOOTH, composite: 'add' });
+      }
+    }
+    for (const [id, old] of before) {
+      if (now.has(id)) continue;
+      const ghost = old.element;
+      ghost.dataset.ghost = '';
+      ghost.inert = true;
+      ghost.setAttribute('aria-hidden', 'true');
+      Object.assign(ghost.style, { position: 'absolute', left: `${old.x}px`, top: `${old.y}px`, width: `${old.width}px`, height: `${old.height}px`, margin: '0' });
+      parent.appendChild(ghost);
+      ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' }).finished.finally(() => ghost.remove());
+    }
+  });
+}

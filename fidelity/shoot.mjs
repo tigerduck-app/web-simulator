@@ -186,8 +186,9 @@ async function shoot(phone, job, { page, steps: each }) {
   const url = `${SERVER}${page}?lang=${lang}&theme=${theme}`;
   const [first, ...others] = each ? [[], ...job.steps.map((step) => [step])] : [job.steps];
   let answer = await play(first, url);
-  // Vite may have rebuilt its packages under the page, or a file may have been half written.
-  if (answer.absent) answer = await play(first, url);
+  // Vite may have rebuilt its packages under the page, or a file may have been half written or swapped for a
+  // new one, whose context no provider on the page belongs to.
+  if (answer.absent || answer.errors.some((error) => error.includes('above it'))) answer = await play(first, url);
   const errors = [...answer.errors];
   for (const [index, next] of others.entries()) {
     if (answer.error) break;

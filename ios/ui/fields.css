@@ -1,0 +1,39 @@
+.text-field { display: block; width: 100%; min-width: 0; height: 22px; line-height: 22px; text-overflow: ellipsis; }
+/* The caret says where the focus is, as on iOS. */
+.text-field:focus-visible, .text-editor:focus-visible { outline: none; }
+.text-field::placeholder { color: var(--label-3); opacity: 1; }
+.text-field::-webkit-search-cancel-button { display: none; }
+.password-field { display: flex; align-items: center; gap: 4px; }
+.password-field button { width: 24px; height: 24px; flex: none; display: grid; place-content: center; color: var(--label-2); }
+
+.search-field { display: flex; align-items: center; gap: 8px; height: 38.33px; padding: 0 12px; border-radius: 999px; corner-shape: var(--capsule); background: var(--fill-3); }
+.search-field > .sf, .search-field button { color: var(--text-2); }
+.search-field button { flex: none; }
+/* The List gives its row two points more than the field needs. */
+.search-row:has(> .search-field) { padding: 13px 16px 1px; }
+.search-row { animation: search-row-in 0.3s ease-out; }
+.search-rest { position: relative; }
+@keyframes search-row-in { from { opacity: 0; } }
+
+/* The field makes room for the button beside it with its own width: the text in it must not be squeezed. */
+.bar-search { display: flex; padding: 0 16px 10px; }
+.bar-search-field { position: relative; flex: 1; min-width: 0; height: 44px; border-radius: 22px; corner-shape: var(--capsule); }
+.bar-search-field:not(.glass) { background: var(--fill-3); }
+/* As in UIKit the field is all of the capsule, with its symbols over it. */
+.bar-search-field .text-field { position: absolute; z-index: 1; inset: 0; height: 44px; padding: 0 40px 0 40.2px; }
+.bar-search-field > .sf { position: absolute; z-index: 2; top: 12px; left: 12px; pointer-events: none; }
+.bar-search-field button { position: absolute; z-index: 2; top: 0; right: 0; width: 40px; height: 44px; display: grid; place-content: center; color: var(--label-2); }
+.bar-search ::placeholder { color: var(--label-2); }
+.bar-search-end { width: 44px; height: 44px; display: grid; place-content: center; flex: none; margin-right: -44px; opacity: 0; scale: 0.6; transition: margin 0.35s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.25s, scale 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
+.bar-search[data-active] .bar-search-end { margin: 0 0 0 11px; opacity: 1; scale: 1; }
+
+/* The app's sign-in cards */
+.login-card { display: grid; justify-items: center; gap: 16px; margin: 12px 16px 0; padding: 16px; text-align: center; }
+.login-card > .sf { color: var(--accent); }
+.login-fields { display: grid; gap: 8px; width: 100%; text-align: left; }
+.login-field { padding: 12px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.067)); }
+/* SwiftUI's glassProminent. */
+.login-button { padding: 7px 11.5px; border-radius: 999px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
+.login-button:disabled { background: light-dark(#c9c9c9, #434343); color: light-dark(#7b7b7b, #777);
+  box-shadow: 0 0 0 0.33px light-dark(#b9b9b9, #0c0c0c), inset 0 0.67px light-dark(#e8e8e8, #6a6a6a), inset 0 -0.67px light-dark(#e8e8e8, #6a6a6a); }
+.login-link { color: var(--accent); }

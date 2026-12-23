@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Copies the app's demo account data, its files and the labels the simulators use.
 // Usage: npm run sync-demo [-- <path to the tigerduck-app repository>]
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import qrcode from 'qrcode-generator';
 import { takeBodies } from './files.mjs';
 import { stripDemo } from './html.mjs';
+import { qrModules } from './qr.mjs';
 
 const OUT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(OUT_DIR);
@@ -22,16 +23,6 @@ function readJson(file) {
   } catch (error) {
     fail(`Cannot read ${file}: ${error.message}`);
   }
-}
-
-function qrModules(content) {
-  const qr = qrcode(0, 'M');
-  qr.addData(content);
-  qr.make();
-  const size = qr.getModuleCount();
-  return Array.from({ length: size }, (_, row) =>
-    Array.from({ length: size }, (_, col) => (qr.isDark(row, col) ? '1' : '0')).join('')
-  );
 }
 
 function files(dir, pattern) {
@@ -84,6 +75,15 @@ try {
 if (!/^\d{4}-\d{2}-\d{2}$/.test(data.anchor ?? '')) fail('demo.json has no top-level anchor day (yyyy-MM-dd)');
 if (data.libraryQr?.content) data.libraryQr.modules = qrModules(data.libraryQr.content);
 
+/** What the app says of itself: its version, what is new in it, and the licences it shows. */
+const project = readFileSync(path.join(repo, 'swift/TigerDuck.xcodeproj/project.pbxproj'), 'utf8');
+const newest = (name) => [...project.matchAll(new RegExp(`${name} = ([\\d.]+);`, 'g'))].map((match) => match[1]).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1);
+const version = newest('MARKETING_VERSION');
+const news = readJson(path.join(repo, 'swift/TigerDuck/whatsnew.json'))[version];
+if (!news?.en?.items) fail(`whatsnew.json has no items for ${version}`);
+const about = { version, build: newest('CURRENT_PROJECT_VERSION'), whatsNew: { zh: news['zh-TW'], en: news.en } };
+const licenses = readJson(path.join(repo, 'swift/TigerDuck/licenses.json'));
+
 const keys = usedKeys();
 const strings = { zh: pickStrings(zh, keys, 'zh-Hant.json'), en: pickStrings(en, keys, 'en.json') };
 
@@ -93,5 +93,13 @@ mkdirSync(FILES, { recursive: true });
 for (const name of readdirSync(FILES)) if (!bodies.has(name)) rmSync(path.join(FILES, name));
 for (const [name, body] of bodies) writeFileSync(path.join(FILES, name), body);
 writeFileSync(path.join(OUT_DIR, 'academic-calendar.json'), `${JSON.stringify({ terms: days(calendar.terms), holidays: days(calendar.holidays) }, null, 1)}\n`);
+writeFileSync(path.join(OUT_DIR, 'about.json'), `${JSON.stringify(about, null, 1)}\n`);
+writeFileSync(path.join(OUT_DIR, 'licenses.json'), `${JSON.stringify(licenses, null, 1)}\n`);
+const ICONS = path.join(OUT_DIR, 'app-icons');
+const previews = path.join(repo, 'swift/AppIcons/Previews.xcassets');
+mkdirSync(ICONS, { recursive: true });
+for (const file of readdirSync(previews, { recursive: true }).filter((name) => name.endsWith('.png'))) {
+  execFileSync('sips', ['-s', 'format', 'avif', '-s', 'formatOptions', '80', path.join(previews, file), '--out', path.join(ICONS, `${path.basename(file, '.png')}.avif`)], { stdio: 'ignore' });
+}
 writeFileSync(path.join(OUT_DIR, 'strings.json'), `${JSON.stringify(strings, null, 1)}\n`);
 console.log(`demo.json: anchored on ${data.anchor}; strings.json: ${keys.length} keys; files: ${bodies.size}`);

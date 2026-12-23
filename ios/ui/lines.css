@@ -1,0 +1,4 @@
+/* What `setText` sets. */
+.words { word-break: keep-all; }
+.bracket-opens { margin-left: -0.13em; }
+.bracket-closes { margin-right: -0.13em; }

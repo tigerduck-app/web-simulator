@@ -25,7 +25,7 @@ export type Step =
 
 export type Kind = 'button' | 'link' | 'switch' | 'field' | 'tab' | 'slider' | 'image' | 'header' | 'text' | 'other';
 export interface ScreenElement {
-  kind: Kind;
+  kind: Kind | 'symbol';
   label: string;
   value: string;
   frame: [x: number, y: number, width: number, height: number];
@@ -83,7 +83,7 @@ const ROLES: Record<string, Kind> = {
   link: 'link', switch: 'switch', checkbox: 'switch', textbox: 'field', searchbox: 'field', tab: 'tab', slider: 'slider', img: 'image', heading: 'header',
 };
 const TAGS: Record<string, Kind> = { BUTTON: 'button', SUMMARY: 'button', SELECT: 'button', TEXTAREA: 'field', IMG: 'image' };
-const INPUTS: Record<string, Kind> = { checkbox: 'switch', radio: 'button', button: 'button', submit: 'button', range: 'slider' };
+const INPUTS: Record<string, Kind> = { checkbox: 'switch', radio: 'button', button: 'button', submit: 'button', color: 'button', range: 'slider' };
 
 function kindOf(element: Element): Kind | null {
   const role = element.getAttribute('role');
@@ -126,12 +126,13 @@ function labelOf(element: Element, kind = kindOf(element)): string {
 }
 
 /** Every element iOS would name, in the page's order, seen or not. A control's insides belong to it. */
-function* accessible(root: Element): Generator<{ element: Element; kind: Kind }> {
+/** `inside` also gives the texts in a button, which only the app's test tells apart from it. */
+function* accessible(root: Element, inside = false): Generator<{ element: Element; kind: Kind }> {
   for (const element of root.children) {
     if (hidden(element)) continue;
     const kind = kindOf(element);
     if (kind) yield { element, kind };
-    if (!kind || kind === 'other') yield* accessible(element);
+    if (!kind || kind === 'other' || (inside && kind === 'button')) yield* accessible(element, inside);
     // A link or a button may stand in the middle of a text.
     else if (kind === 'text' || kind === 'header') yield* [...accessible(element)].filter((inner) => inner.kind !== 'text');
   }
@@ -178,7 +179,11 @@ function valueOf(element: Element, kind: Kind): string {
 /** What the screen shows, in the form of the reference shots' .json. */
 export function elements(): ScreenElement[] {
   const round = (value: number) => Math.round(value * 100) / 100;
-  return [...accessible(document.body)].filter(({ element }) => shows(element)).map(({ element, kind }) => {
+  // The sizes `npm run icons` draws symbols at.
+  const symbols = [...document.querySelectorAll<HTMLElement>('[data-symbol]')].map((icon): ScreenElement => (
+    { kind: 'symbol', label: icon.dataset.symbol!, value: '', frame: [0, 0, 0, 0], enabled: true, selected: false }
+  ));
+  return [...accessible(document.body)].filter(({ element }) => shows(element)).map(({ element, kind }): ScreenElement => {
     const { x, y, width, height } = element.getBoundingClientRect();
     return {
       kind,
@@ -189,7 +194,7 @@ export function elements(): ScreenElement[] {
       selected: ['aria-selected', 'aria-current', 'aria-pressed'].some((name) => !['false', null].includes(element.getAttribute(name)))
         || (kind === 'button' && element.getAttribute('aria-checked') === 'true'),
     };
-  });
+  }).concat(symbols);
 }
 
 const KINDS: Record<string, readonly Kind[]> = { button: ['button', 'link', 'tab'], text: ['text', 'header'], field: ['field'], switch: ['switch'] };
@@ -219,7 +224,7 @@ async function find(target: Target, lang: Locale, usable: (element: Element) => 
   const fits = fitting(target, lang);
   const end = performance.now() + FIND_MS;
   for (;;) {
-    const found = [...accessible(document.body)].filter((one) => (!allowed || allowed.includes(one.kind)) && fits(labelOf(one.element, one.kind)) && usable(one.element));
+    const found = [...accessible(document.body, kind === 'text')].filter((one) => (!allowed || allowed.includes(one.kind)) && fits(labelOf(one.element, one.kind)) && usable(one.element));
     // The tab bar is the lowest of what has tabs.
     const element = kinds ? found.at(-1) : found[index];
     if (element) return element.element;
@@ -291,26 +296,39 @@ const scrolls = (element: Element, axis: 'x' | 'y') => {
 
 /** What the browser itself would scroll for a drag that starts on an element. */
 function scrollerUnder(element: Element | null, axis: 'x' | 'y'): Element | null {
+  let still: Element | null = null;
   for (let at = element; at; at = at.parentElement) {
-    const allowed = getComputedStyle(at).touchAction;
-    if (!/auto|manipulation/.test(allowed) && !allowed.includes(`pan-${axis}`)) return null;
+    const { touchAction, overflowY } = getComputedStyle(at);
+    if (!/auto|manipulation/.test(touchAction) && !touchAction.includes(`pan-${axis}`)) return still;
     if (scrolls(at, axis)) return at;
+    // A browser takes the drag for a scroll of a page that has nothing to scroll too.
+    if (axis === 'y' && /auto|scroll/.test(overflowY)) still ??= at;
   }
-  return null;
+  return still;
 }
 
 async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number) {
   const finger = touch(x, y);
   const scroller = scrollerUnder(finger.start, Math.abs(toX - x) > Math.abs(toY - y) ? 'x' : 'y');
   if (scroller) finger.end('pointercancel');
+  // A page that takes the touch itself, to pull its sheet or its search, keeps the browser from scrolling.
+  const tell = (type: string, clientX: number, clientY: number) => {
+    if (!scroller || !finger.start || typeof Touch === 'undefined') return true;
+    const now = [new Touch({ identifier: POINTER, target: finger.start, clientX, clientY })];
+    const down = type === 'touchend' ? [] : now;
+    return finger.start.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: down, targetTouches: down, changedTouches: now }));
+  };
+  tell('touchstart', x, y);
   const moves = Math.max(4, Math.ceil(Math.hypot(toX - x, toY - y) / DRAG_STEP));
   for (let i = 1; i <= moves; i += 1) {
     await frame();
-    if (scroller) scroller.scrollBy({ left: (x - toX) / moves, top: (y - toY) / moves, behavior: 'instant' });
-    else finger.move(x + ((toX - x) * i) / moves, y + ((toY - y) * i) / moves);
+    const [atX, atY] = [x + ((toX - x) * i) / moves, y + ((toY - y) * i) / moves];
+    if (!scroller) finger.move(atX, atY);
+    else if (tell('touchmove', atX, atY)) scroller.scrollBy({ left: (x - toX) / moves, top: (y - toY) / moves, behavior: 'instant' });
   }
   await sleep(holdMs);
-  if (!scroller) finger.end();
+  if (scroller) tell('touchend', toX, toY);
+  else finger.end();
   lastDrag = performance.now();
 }
 
@@ -325,11 +343,15 @@ function scrollIntoReach(element: Element, fits: (label: string) => boolean, app
   if (scroller) scroller.scrollTop = Math.round(scroller.scrollTop + (same ? top - same.frame[1] : least));
 }
 
-function type(field: HTMLInputElement | HTMLTextAreaElement, text: string) {
+function type(field: HTMLInputElement | HTMLTextAreaElement, typed: string) {
+  // As in the app's own test, a line break at the end presses return in a field of one line.
+  const submits = field instanceof HTMLInputElement && typed.endsWith('\n');
+  const text = submits ? typed.slice(0, -1) : typed;
   // React watches the value property of the element itself and would take a plain assignment for its own.
   const prototype = field instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
   Object.getOwnPropertyDescriptor(prototype, 'value')!.set!.call(field, field.value + text);
   field.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: 'insertText' }));
+  if (submits) field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 }
 
 async function perform(step: Step, lang: Locale, app: readonly ScreenElement[]) {

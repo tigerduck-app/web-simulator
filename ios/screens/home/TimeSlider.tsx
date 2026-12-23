@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { JSAnimation } from 'motion/react';
 import { clubOccurrences, useClubSubscriptions, type ClubOccurrence } from '../../lib/clubs';
-import { demo } from '../../lib/demo';
 import { usePan } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { changedRoom, isAssessment, meetingsAround, tint, type Meeting } from '../../lib/schedule';
@@ -11,6 +10,7 @@ import { dayWeekday, hhmm, monthDay, startOfTaipeiDay, taipei } from '../../lib/
 import { POINTS_PER_MINUTE, timeFor, timelineAnchors, xFor } from '../../lib/timeline';
 import { Icon, sf } from '../../ui/Icon';
 import { Pressable } from '../../ui/Pressable';
+import { useOwnCourses } from '../classtable/tables';
 import { CourseName } from '../course/CourseName';
 
 /** A class, or an activity of a subscribed club: the app's TimeSliderItem. */
@@ -32,10 +32,11 @@ function around(items: TimeItem[], at: number): { items: TimeItem[]; dim: boolea
 export function TimeSlider({ now, onOpen }: { now: number; onOpen: (item: TimeItem) => void }) {
   const { t, locale } = useLocale();
   const { settings } = useSettings();
-  const clubs = useClubSubscriptions().ids;
+  const clubs = useClubSubscriptions();
+  const courses = useOwnCourses();
   const items = useMemo<TimeItem[]>(
-    () => [...meetingsAround(demo.courses ?? [], now, locale), ...clubOccurrences(clubs, now, locale)].sort((a, b) => a.start - b.start),
-    [now, locale, clubs]
+    () => [...meetingsAround(courses, now, locale), ...clubOccurrences(clubs.ids, now, locale, clubs).filter((club) => !club.ignored)].sort((a, b) => a.start - b.start),
+    [now, locale, clubs, courses]
   );
   const anchors = useMemo(() => timelineAnchors(items), [items]);
   const [picked, setPicked] = useState<number | null>(null);
