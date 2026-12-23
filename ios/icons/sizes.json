@@ -89,6 +89,12 @@
     0.96429,
     0
   ],
+  "arrow.right@bold~13" : [
+    1.23077,
+    0.97436,
+    0.97436,
+    0
+  ],
   "arrow.triangle.2.circlepath@regular" : [
     1.21429,
     1.17857,
@@ -161,6 +167,12 @@
     0.90476,
     -0.00595
   ],
+  "arrow.up.right@regular~12" : [
+    1,
+    0.91667,
+    0.91667,
+    -0
+  ],
   "arrow.up.right@semibold" : [
     1.0119,
     0.95238,
@@ -191,10 +203,10 @@
     1.08333,
     0
   ],
-  "arrowshape.turn.up.left.2@regular+large" : [
-    1.90476,
-    1.36905,
-    1.36905,
+  "arrowshape.turn.up.left.2@regular~17" : [
+    1.4902,
+    1.07843,
+    1.07843,
     0
   ],
   "arrowshape.turn.up.left.2@regular~20" : [
@@ -221,22 +233,16 @@
     1.08333,
     0
   ],
-  "arrowshape.turn.up.left@regular+large" : [
-    1.58333,
-    1.36905,
-    1.36905,
-    0
-  ],
-  "arrowshape.turn.up.left@regular+large~17" : [
-    1.58824,
-    1.37255,
-    1.37255,
-    0
-  ],
   "arrowshape.turn.up.left@regular~12" : [
     1.25,
     1.08333,
     1.08333,
+    0
+  ],
+  "arrowshape.turn.up.left@regular~17" : [
+    1.2549,
+    1.07843,
+    1.07843,
     0
   ],
   "arrowshape.turn.up.left@regular~20" : [
@@ -251,10 +257,10 @@
     1.08333,
     0
   ],
-  "arrowshape.turn.up.right@regular+large" : [
-    1.59524,
-    1.36905,
-    1.36905,
+  "arrowshape.turn.up.right@regular~17" : [
+    1.2549,
+    1.07843,
+    1.07843,
     0
   ],
   "arrowshape.turn.up.right@regular~20" : [
@@ -299,10 +305,22 @@
     1.36905,
     0
   ],
+  "book.fill@regular+large~17" : [
+    1.7451,
+    1.35294,
+    1.35294,
+    0
+  ],
   "book.fill@regular~11" : [
     1.39394,
     1.09091,
     1.09091,
+    0
+  ],
+  "book.fill@regular~14" : [
+    1.38095,
+    1.07143,
+    1.07143,
     0
   ],
   "book.fill@regular~8" : [
@@ -328,6 +346,12 @@
     1.29762,
     1.27381,
     0.0119
+  ],
+  "books.vertical.fill@regular~17" : [
+    1.43137,
+    1.29412,
+    1.27451,
+    0.0098
   ],
   "books.vertical.fill@regular~20" : [
     1.43333,
@@ -395,6 +419,18 @@
     1.83333,
     0
   ],
+  "building.2.fill@regular+large~17" : [
+    1.5098,
+    1.82353,
+    1.82353,
+    0
+  ],
+  "building.2.fill@regular~17" : [
+    1.21569,
+    1.47059,
+    1.47059,
+    0
+  ],
   "building.2.fill@regular~22" : [
     1.21212,
     1.4697,
@@ -413,6 +449,12 @@
     1.33333,
     0
   ],
+  "building.2@regular~34" : [
+    1.19608,
+    1.32353,
+    1.32353,
+    0
+  ],
   "building.columns.fill@medium+large" : [
     1.7381,
     1.59524,
@@ -423,6 +465,12 @@
     1.34524,
     1.22619,
     1.22619,
+    0
+  ],
+  "building.columns.fill@regular~17" : [
+    1.35294,
+    1.23529,
+    1.23529,
     0
   ],
   "building.columns.fill@regular~22" : [
@@ -497,6 +545,12 @@
     1.09091,
     -0
   ],
+  "calendar@regular~30" : [
+    1.22222,
+    1.07778,
+    1.07778,
+    -0
+  ],
   "calendar@regular~34" : [
     1.22549,
     1.07843,
@@ -521,11 +575,29 @@
     1.40476,
     0.00595
   ],
+  "chart.bar.fill@regular+large~17" : [
+    1.88235,
+    1.39216,
+    1.39216,
+    0
+  ],
+  "chart.bar.fill@regular~17" : [
+    1.4902,
+    1.09804,
+    1.09804,
+    0
+  ],
   "chart.bar.fill@regular~22" : [
     1.4697,
     1.12121,
     1.10606,
     0.00758
+  ],
+  "chart.bar.fill@regular~28" : [
+    1.4881,
+    1.10714,
+    1.09524,
+    0.00595
   ],
   "chart.bar@regular" : [
     1.5,
@@ -646,6 +718,12 @@
     1.33333,
     1.30952,
     -0.0119
+  ],
+  "checkmark@medium+large~17" : [
+    1.41176,
+    1.33333,
+    1.31373,
+    -0.0098
   ],
   "checkmark@regular" : [
     1.09524,
@@ -797,6 +875,12 @@
     1.07692,
     -0
   ],
+  "chevron.right@bold~17" : [
+    0.80392,
+    1.07843,
+    1.07843,
+    0
+  ],
   "chevron.right@regular" : [
     0.72619,
     1.03571,
@@ -862,6 +946,12 @@
     0.72619,
     0.69048,
     0.01786
+  ],
+  "chevron.up@semibold~13" : [
+    1.15385,
+    0.71795,
+    0.69231,
+    0.01282
   ],
   "chevron.up@semibold~17" : [
     1.13725,
@@ -1079,6 +1169,12 @@
     1.16667,
     0.075
   ],
+  "envelope.badge@regular" : [
+    1.58333,
+    1.33333,
+    1.17857,
+    0.07738
+  ],
   "envelope.badge@regular+large" : [
     2,
     1.69048,
@@ -1090,6 +1186,12 @@
     1.68627,
     1.4902,
     0.09804
+  ],
+  "envelope.badge@regular~17" : [
+    1.58824,
+    1.33333,
+    1.17647,
+    0.07843
   ],
   "envelope.fill@medium+large" : [
     1.85714,
@@ -1186,6 +1288,18 @@
     1.11765,
     1.11765,
     0
+  ],
+  "exclamationmark.triangle@semibold" : [
+    1.25,
+    1.13095,
+    1.13095,
+    -0
+  ],
+  "exclamationmark.triangle@semibold~15" : [
+    1.24444,
+    1.13333,
+    1.13333,
+    -0
   ],
   "eye.fill@regular" : [
     1.53571,
@@ -1523,6 +1637,12 @@
     0.7619,
     -0
   ],
+  "line.3.horizontal@bold~12" : [
+    1.27778,
+    0.75,
+    0.75,
+    0
+  ],
   "line.3.horizontal@regular" : [
     1.2381,
     0.67857,
@@ -1649,6 +1769,18 @@
     1.55952,
     0
   ],
+  "megaphone.fill@regular+large~17" : [
+    1.70588,
+    1.54902,
+    1.54902,
+    0
+  ],
+  "megaphone.fill@regular~17" : [
+    1.35294,
+    1.23529,
+    1.23529,
+    0
+  ],
   "megaphone.fill@regular~22" : [
     1.33333,
     1.22727,
@@ -1678,6 +1810,12 @@
     1.16667,
     1.16667,
     0
+  ],
+  "minus.circle.fill@regular~22" : [
+    1.18182,
+    1.18182,
+    1.18182,
+    -0
   ],
   "minus.circle@medium" : [
     1.19048,
@@ -1943,6 +2081,18 @@
     1.17857,
     0
   ],
+  "plus.circle.fill@regular~17" : [
+    1.17647,
+    1.17647,
+    1.17647,
+    0
+  ],
+  "plus.circle.fill@regular~28" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
   "plus.circle@regular" : [
     1.17857,
     1.17857,
@@ -1959,6 +2109,12 @@
     1.36905,
     1.27381,
     1.27381,
+    0
+  ],
+  "plus@medium+large~17" : [
+    1.37255,
+    1.27451,
+    1.27451,
     0
   ],
   "plus@regular" : [
@@ -2123,6 +2279,12 @@
     1.22619,
     0.07143
   ],
+  "square.and.pencil@regular~20" : [
+    1.23333,
+    1.36667,
+    1.21667,
+    0.075
+  ],
   "square.and.pencil@regular~22" : [
     1.22727,
     1.37879,
@@ -2141,10 +2303,22 @@
     1.38095,
     -0
   ],
-  "sun.max@regular+large" : [
-    1.58333,
-    1.59524,
-    1.59524,
+  "square.grid.2x2.fill@regular+large~17" : [
+    1.47059,
+    1.37255,
+    1.37255,
+    -0
+  ],
+  "sun.max@regular" : [
+    1.2381,
+    1.2381,
+    1.2381,
+    -0
+  ],
+  "sun.max@regular~17" : [
+    1.23529,
+    1.23529,
+    1.23529,
     0
   ],
   "tablecells.fill@regular" : [
@@ -2201,18 +2375,6 @@
     0.90476,
     0
   ],
-  "textformat.size.larger@regular+large" : [
-    1.08333,
-    1.16667,
-    1.16667,
-    0
-  ],
-  "textformat.size.larger@regular+large.zh" : [
-    1.2619,
-    1.22619,
-    1.22619,
-    -0
-  ],
   "textformat.size.larger@regular.zh" : [
     1.0119,
     0.97619,
@@ -2260,18 +2422,6 @@
     0.70238,
     0.70238,
     -0
-  ],
-  "textformat.size.smaller@regular+large" : [
-    0.88095,
-    0.89286,
-    0.89286,
-    0
-  ],
-  "textformat.size.smaller@regular+large.zh" : [
-    1.02381,
-    0.9881,
-    0.97619,
-    -0.00595
   ],
   "textformat.size.smaller@regular.zh" : [
     0.82143,
@@ -2399,6 +2549,12 @@
     0.97619,
     0.0119
   ],
+  "wifi@regular~30" : [
+    1.32222,
+    1,
+    0.97778,
+    0.01111
+  ],
   "xmark.circle.fill@regular" : [
     1.17857,
     1.17857,
@@ -2415,6 +2571,12 @@
     1.17647,
     1.17647,
     1.17647,
+    0
+  ],
+  "xmark.circle.fill@regular~20" : [
+    1.16667,
+    1.16667,
+    1.16667,
     0
   ],
   "xmark.circle@regular" : [
