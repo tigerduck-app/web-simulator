@@ -1,0 +1,256 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { holidaysOn, TERMS } from '../../lib/academicCalendar';
+import type { ClubOccurrence } from '../../lib/clubs';
+import type { DemoCourse } from '../../lib/demo';
+import { k, useLocale } from '../../lib/i18n';
+import { changedRoom, comingDay, isAssessment, meetingsOn, PERIODS, tint, type Meeting, type Term } from '../../lib/schedule';
+import { useSettings } from '../../lib/settings';
+import { DAY_MS, hhmm, MINUTE_MS, minutesOf, startOfTaipeiDay, taipei } from '../../lib/time';
+import { text } from '../../lib/demo';
+import { ContextMenu } from '../../ui/ContextMenu';
+import { Icon, sf } from '../../ui/Icon';
+import type { MenuSection } from '../../ui/overlays';
+import { Pressable } from '../../ui/Pressable';
+import { CourseName } from '../course/CourseName';
+
+const WEEKDAYS = [
+  k('weekday_mon_short'), k('weekday_tue_short'), k('weekday_wed_short'), k('weekday_thu_short'), k('weekday_fri_short'),
+  k('weekday_sat_short'), k('weekday_sun_short'),
+];
+const ALWAYS = ['1', '2', '3', '4', '6', '7', '8', '9', '10'];
+const CELL = 52;
+const PITCH = 55;
+/** The app shows only a room that is a code, such as TR-513 or 國際101. */
+const ROOM_CODE = /^([A-Za-z0-9]{2}-[A-Za-z0-9]{3}(-[A-Za-z0-9])?|[A-Za-z0-9]{2} [A-Za-z0-9] [A-Za-z0-9]{3}|\p{Script=Han}{1,3}[A-Za-z]?\d{2,4}(-\d)?)$/u;
+/** The size of a block's name, in points. */
+const NAME = 12.32;
+const FADE_OUT_MS = 100;
+
+const minutes = (ms: number) => (ms - startOfTaipeiDay(ms)) / MINUTE_MS;
+
+type Row = (typeof PERIODS)[number];
+/** Where a minute of the day is under the first row's top: the breaks between periods take up the gaps between rows. */
+function offsetOf(minute: number, rows: Row[]): number {
+  for (const [index, row] of rows.entries()) {
+    const [start, end] = [minutesOf(row.start), minutesOf(row.end)];
+    if (minute < start) {
+      if (index === 0) return 0;
+      const before = minutesOf(rows[index - 1].end);
+      return index * PITCH - (PITCH - CELL) * (1 - (minute - before) / (start - before));
+    }
+    if (minute <= end) return index * PITCH + (CELL * (minute - start)) / (end - start);
+  }
+  return rows.length * PITCH - (PITCH - CELL);
+}
+
+/** The week of the term `day` is in, from the Monday of its first day's week. */
+function weekOf(term: Term, day: number): number | null {
+  const span = TERMS.find((one) => one.code === `${term.year}${term.semester}`);
+  if (!span || day < span.start || day >= span.end + DAY_MS) return null;
+  const monday = span.start - (taipei(span.start).weekday - 1) * DAY_MS;
+  return Math.floor((day - monday) / (7 * DAY_MS)) + 1;
+}
+
+/** `book.fill` struck through, as the app draws the symbol that SF Symbols lacks. */
+function IgnoredMark() {
+  return <span className="tt-struck"><Icon name={sf('book.fill')} size={8} /></span>;
+}
+
+interface TimetableProps {
+  courses: DemoCourse[];
+  clubs: ClubOccurrence[];
+  term: Term;
+  now: number;
+  /** Courses with something still to hand in, and those whose assignments are ignored. */
+  due: ReadonlySet<string>;
+  ignored: ReadonlySet<string>;
+  onCourse: (course: DemoCourse, meeting: Meeting) => void;
+  onClub: (club: ClubOccurrence) => void;
+  /** The rows of a held course's or club's menu; without them nothing answers a hold. */
+  courseMenu?: (course: DemoCourse) => MenuSection[];
+  clubMenu?: (club: ClubOccurrence) => MenuSection[];
+}
+
+/** The app's TimetableGridView in its block style. The demo account has no two classes at once, so there is no cell for a conflict. */
+export function Timetable({ courses, clubs, term, now, due, ignored, onCourse, onClub, courseMenu, clubMenu }: TimetableProps) {
+  const { t, locale } = useLocale();
+  const { settings } = useSettings();
+  const size = settings.courseNameSize;
+  const today = taipei(now).weekday;
+
+  const { days, rows, meetings } = useMemo(() => {
+    const meetings = [1, 2, 3, 4, 5, 6, 7].flatMap((weekday) => meetingsOn(courses, comingDay(weekday, now), locale));
+    const busy = new Set([...meetings, ...clubs].map((item) => taipei(item.start).weekday));
+    const used = new Set([...ALWAYS, ...(settings.showAllPeriods ? PERIODS.map(({ id }) => id) : []), ...meetings.flatMap((meeting) => meeting.periods)]);
+    for (const club of clubs) {
+      for (const period of PERIODS) if (minutes(club.start) < minutesOf(period.end) && minutesOf(period.start) < minutes(club.end)) used.add(period.id);
+    }
+    return { days: [1, 2, 3, 4, 5, 6, 7].filter((day) => day < 6 || busy.has(day)), rows: PERIODS.filter(({ id }) => used.has(id)), meetings };
+  }, [courses, clubs, now, locale, settings.showAllPeriods]);
+
+  const holidays = new Set(days.filter((day) => holidaysOn(comingDay(day, now)).length > 0));
+  const week = weekOf(term, startOfTaipeiDay(now));
+  const minute = minutes(now);
+  const line = minute >= minutesOf(rows[0].start) && minute <= minutesOf(rows.at(-1)!.end) ? offsetOf(minute, rows) : null;
+
+  /** The line of the time over a block, for the copy that lifts when the block is held: iOS takes the line with it. */
+  const lineOver = (weekday: number, top: number, height: number) =>
+    line === null || line < top || line > top + height ? null : <i className="tt-now tt-now-held" style={{ top: line - top - 0.75, left: days.indexOf(weekday) === 0 ? 0 : -10 }} />;
+
+  const cells = meetings.map((meeting) => {
+    const { course, weekday, periods } = meeting;
+    // The app shows the course's one room only when it has no list of rooms by period.
+    const place = Object.keys(course.classroomMap ?? {}).length ? course.classroomMap![`${weekday}-${periods[0]}`] ?? '' : meeting.room;
+    const code = ROOM_CODE.test(place) ? place : null;
+    const moved = settings.showClassroom ? changedRoom(meeting.changes, t) : null;
+    const room = settings.showClassroom ? moved ?? code : null;
+    const assessment = isAssessment(meeting.changes);
+    const notes = meeting.changes.filter((change) => change.kind === 'note').map((change) => text(change.note, locale)).filter(Boolean);
+    const mark = due.has(course.courseNo) ? 'due' : ignored.has(course.courseNo) ? 'ignored' : null;
+    const spoken = [
+      meeting.title, assessment && t('course_change_assessment'), moved ?? code, ...notes,
+      mark && t(mark === 'due' ? k('a11y_class_table_cell_assignment_indicator') : k('a11y_class_table_cell_assignments_ignored')),
+    ].filter(Boolean).join(', ');
+    const first = rows.findIndex(({ id }) => id === periods[0]);
+    const button = (
+      <Pressable
+        press="none"
+        className="tt-course"
+        style={{ background: `linear-gradient(${tint(meeting.color, 0.3)} 0 0), var(--bg)` }}
+        aria-label={t('a11y_timetable_cell', t(WEEKDAYS[weekday - 1]), periods[0], spoken)}
+        onClick={() => onCourse(course, meeting)}
+      >
+        <BlockName name={meeting.title} assessment={assessment} over={room !== null} lines={periods.length > 1 ? 3 : 2} size={size} />
+        {room ? (
+          <span className={moved ? 'tt-room tt-moved' : 'tt-room'} data-marked={mark ? '' : undefined}>
+            {moved ? <Icon name={sf('arrow.left.arrow.right', 'bold')} size={8.38 * size} /> : null}
+            <span className="one-line">{room}</span>
+          </span>
+        ) : null}
+        {notes.length ? <span className="tt-note"><Icon name={sf('bubble.left.fill')} size={10} /></span> : null}
+        {mark ? <span className="tt-mark">{mark === 'due' ? <Icon name={sf('book.fill')} size={8} /> : <IgnoredMark />}</span> : null}
+        {lineOver(weekday, first * PITCH, periods.length * PITCH - (PITCH - CELL))}
+      </Pressable>
+    );
+    return {
+      key: `${course.courseNo} ${weekday}-${periods[0]} ${periods.length} ${meeting.title} ${room}`,
+      weekday, period: periods[0], span: periods.length,
+      node: courseMenu ? <ContextMenu className="tt-hold" sections={() => courseMenu(course)}>{button}</ContextMenu> : button,
+      first,
+    };
+  });
+  const leaving = useLeaving(cells);
+
+  const place = (weekday: number, first: number, span: number) => ({ gridColumn: days.indexOf(weekday) + 2, gridRow: `${first + 2} / span ${span}` });
+  return (
+    <div className="tt" style={{ ['--size' as string]: size, gridTemplateColumns: `36px repeat(${days.length}, minmax(0, 1fr))` }}>
+      <span className="tt-day secondary" style={{ gridArea: '1 / 1' }} aria-label={week === null ? undefined : t('a11y_class_table_week', week)}>{week === null ? null : `W${week}`}</span>
+      {days.map((day, index) => (
+        <span key={day} className={holidays.has(day) ? 'tt-day secondary tt-holiday' : day === today ? 'tt-day tt-today' : 'tt-day secondary'} style={{ gridArea: `1 / ${index + 2}` }}>{t(WEEKDAYS[day - 1])}</span>
+      ))}
+      {rows.map((row, index) => (
+        <div key={row.id} className="tt-period" data-period={row.id} style={{ gridArea: `${index + 2} / 1` }}>
+          <span className="secondary">{row.start}</span>
+          <b>{row.id}</b>
+          <span className="secondary">{row.end}</span>
+        </div>
+      ))}
+      {rows.flatMap((row, index) => days.map((day) => {
+        const covered = cells.some((cell) => cell.weekday === day && cell.first <= index && index < cell.first + cell.span);
+        return covered ? null : <i key={`${day}-${row.id}`} className={holidays.has(day) ? 'tt-empty tt-empty-holiday' : 'tt-empty'} style={place(day, index, 1)} />;
+      }))}
+      {leaving.map((cell) => {
+        const first = rows.findIndex(({ id }) => id === cell.period);
+        return first < 0 || !days.includes(cell.weekday) ? null : <div key={`out ${cell.key}`} className="tt-cell tt-out" inert style={place(cell.weekday, first, cell.span)}>{cell.node}</div>;
+      })}
+      {cells.map((cell) => (
+        <div key={cell.key} className={holidays.has(cell.weekday) ? 'tt-cell tt-cell-holiday' : 'tt-cell'} style={place(cell.weekday, cell.first, cell.span)}>{cell.node}</div>
+      ))}
+      {clubs.map((club) => {
+        const top = offsetOf(minutes(club.start), rows);
+        const height = offsetOf(minutes(club.end), rows) - top;
+        const block = (
+          <Pressable
+            press="none"
+            className="tt-club"
+            data-ignored={club.ignored ? '' : undefined}
+            style={{ ['--club' as string]: club.color, background: `linear-gradient(${tint(club.color, club.ignored ? 0.12 : 0.3)} 0 0), var(--bg)` }}
+            aria-label={[club.clubName, club.ignored && t('a11y_class_table_club_ignored'), club.name, t('a11y_time_range', hhmm(club.start), hhmm(club.end)), club.location].filter(Boolean).join(', ')}
+            onClick={() => onClub(club)}
+          >
+            <BlockName name={club.clubName} over lines={3} size={size} />
+            <span className="tt-room one-line">{club.location}</span>
+            {lineOver(taipei(club.start).weekday, top, height)}
+          </Pressable>
+        );
+        const style = { gridColumn: days.indexOf(taipei(club.start).weekday) + 2, marginTop: top, height };
+        return clubMenu
+          ? <ContextMenu key={club.id} className="tt-club-place" style={style} sections={() => clubMenu(club)}>{block}</ContextMenu>
+          : <div key={club.id} className="tt-club-place" style={style}>{block}</div>;
+      })}
+      {line === null ? null : <i className="tt-now" style={{ top: 33 + line - 0.75 }} />}
+    </div>
+  );
+}
+
+/** A block's name, which shrinks to 0.7 of its size before it is cut. */
+function BlockName({ name, ...rest }: BlockNameProps) {
+  // iOS leaves no Chinese character alone on the last line.
+  const kept = name.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}$)/u, '\u2060');
+  return <FittedName key={`${kept} ${rest.size} ${rest.lines} ${rest.over}`} name={kept} {...rest} />;
+}
+
+interface BlockNameProps {
+  name: string;
+  assessment?: boolean;
+  /** Whether a room stands under it. */
+  over: boolean;
+  lines: number;
+  size: number;
+}
+
+function FittedName({ name, assessment = false, over, lines, size }: BlockNameProps) {
+  const block = useRef<HTMLSpanElement>(null);
+  /** Where the last line of a name that is cut begins: iOS cuts it between two letters, a browser between two words. */
+  const [last, setLast] = useState(name.length);
+  useLayoutEffect(() => {
+    const node = block.current!;
+    for (let scale = 1; scale >= 0.7; scale = Math.round((scale - 0.05) * 100) / 100) {
+      // A shrunk size is a whole number of half points, as iOS's.
+      node.style.fontSize = `${scale === 1 ? NAME * size : Math.floor(NAME * size * scale * 2) / 2}px`;
+      if (node.scrollHeight <= node.clientHeight + 1) return;
+    }
+    const letters = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;
+    const range = document.createRange();
+    const tops = new Set<number>();
+    for (let i = 0; i < name.length; i += 1) {
+      range.setStart(letters, i);
+      range.setEnd(letters, i + 1);
+      if (/\S/.test(name[i])) tops.add(Math.round(range.getBoundingClientRect().top));
+      if (tops.size === lines) return setLast(i);
+    }
+  }, [name, lines, size]);
+  const cut = last < name.length;
+  return (
+    <span ref={block} className={`tt-name${over ? ' tt-name-over' : ''}${cut ? ' tt-name-cut' : ''}`} style={{ WebkitLineClamp: lines }}>
+      <CourseName name={name.slice(0, last)} assessment={assessment} />
+      {cut ? <span className="tt-last"><CourseName name={name.slice(last)} assessment={assessment} /></span> : null}
+    </span>
+  );
+}
+
+/** The cells that were there before the last change, for as long as they fade. */
+function useLeaving<Cell extends { key: string; node: ReactNode }>(cells: Cell[]): Cell[] {
+  const before = useRef(cells);
+  const [leaving, setLeaving] = useState<Cell[]>([]);
+  const keys = cells.map(({ key }) => key).join('\n');
+  useEffect(() => {
+    const gone = before.current.filter(({ key }) => !keys.split('\n').includes(key));
+    before.current = cells;
+    if (!gone.length) return;
+    setLeaving(gone);
+    const timer = setTimeout(() => setLeaving([]), FADE_OUT_MS);
+    return () => clearTimeout(timer);
+  }, [keys]);
+  return leaving;
+}

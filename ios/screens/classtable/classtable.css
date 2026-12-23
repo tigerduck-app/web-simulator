@@ -1,0 +1,171 @@
+.classtable { padding: 12px 0 32px; display: grid; gap: 16px; }
+
+/* The app gives this page's bar iOS's ultra thin material. */
+.classtable-page > .page-edge { background: rgb(243 243 246 / 0.8); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+:root[data-theme='dark'] .classtable-page > .page-edge { background: rgb(45 45 45 / 0.8); }
+
+/* The term and whose table it is. */
+.tt-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; }
+.tt-bar button { color: var(--accent); }
+/* iOS's picker loses its color under a sheet or an alert, the app's own menu beside it does not. */
+:root:has(.alert) .tt-bar .tt-term, [data-under-sheet] .tt-bar .tt-term { color: var(--label-3); }
+.tt-term { height: 34.33px; padding: 0 12px 0 11.67px; display: flex; align-items: center; gap: 4.67px; }
+.tt-switcher { min-width: 0; padding-right: 0.33px; display: flex; align-items: center; gap: 4.15px; }
+
+/* The timetable: 52 pt rows, 3 pt apart. */
+.tt { position: relative; margin: 0 4px; display: grid; gap: 3px; grid-auto-rows: 52px; grid-template-rows: 30px; }
+.tt-day { padding-left: 0.6px; display: grid; place-items: center; font-size: 12px; line-height: 14.33px; font-weight: 600; }
+.tt-day:first-child { padding-left: 0.25px; }
+.tt-today { color: var(--accent); }
+.tt-holiday { opacity: 0.45; }
+.tt-period { padding-left: 0.25px; display: grid; place-content: center; justify-items: center; font-size: 9px; line-height: 10.67px; }
+.tt-period b { margin-bottom: 0.33px; font-size: 12px; line-height: 14.33px; }
+.tt-empty { border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--empty-cell); }
+.tt-empty-holiday { opacity: 0.75; }
+.tt-cell { position: relative; min-width: 0; animation: tt-in 0.15s 0.1s ease-out both; }
+.tt-cell-holiday { filter: grayscale(1); opacity: 0.45; }
+.tt-out { animation: tt-out 0.1s ease-in both; }
+@keyframes tt-in { from { opacity: 0; } }
+@keyframes tt-out { to { opacity: 0; } }
+.tt-hold { height: 100%; }
+.tt-course, .tt-club { position: relative; display: block; width: 100%; height: 100%; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: hidden; color: var(--text); }
+.tt-name {
+  position: absolute; inset: -0.4px 0 0; margin: auto; height: fit-content; max-height: 100%; padding: 2px; text-align: center; line-height: 1.19; font-weight: 600;
+  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.tt-name-cut { display: block; }
+.tt-last { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt-name-over { bottom: calc(10.47px * var(--size) + 1.93px); }
+.tt-room { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: calc(10.47px * var(--size)); line-height: 1.21; color: var(--text-2); display: flex; align-items: center; gap: 2px; }
+.tt-room[data-marked] { right: 14px; }
+.tt-name .assessment-name { padding-bottom: 1px; }
+.tt-moved { bottom: 2.1px; color: var(--change-ink); font-weight: 600; }
+.tt-note { position: absolute; top: 4px; right: 4px; color: var(--change-ink); }
+.tt-mark { position: absolute; right: 4px; bottom: 4px; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
+.tt-struck { position: relative; display: block; }
+.tt-struck::after { content: ''; position: absolute; left: -1px; right: -1px; top: 50%; height: 1px; background: currentColor; rotate: 45deg; }
+
+/* Clubs lie over the grid by the minute. */
+.tt-club-place { grid-row: 2; align-self: start; min-width: 0; position: relative; }
+.tt-club::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--club); }
+.tt-club .tt-name { left: 3px; }
+.tt-club .tt-room { left: 6px; bottom: 2.3px; display: block; }
+.tt-club[data-ignored]::before { opacity: 0.4; }
+.tt-club[data-ignored] > span { opacity: 0.45; }
+
+.tt-now { position: absolute; left: 39px; right: 0; height: 1.5px; background: var(--accent); pointer-events: none; }
+.tt-now::before { content: ''; position: absolute; left: -3.5px; top: -2.75px; width: 7px; height: 7px; border-radius: 50%; background: inherit; }
+.tt-now-held { display: none; }
+.menu-lifted .tt-now-held { display: block; }
+.menu-lifted:has(> :is(.tt-course, .tt-club)) { border-radius: calc(8px * var(--smooth)); }
+.tt-none { padding: 32px 0; }
+
+/* Today's courses, pinned to the top. */
+.today { display: grid; gap: 8px; }
+.today .section-header { padding-top: 0; }
+.today-row { display: flex; gap: 12px; padding: 0 16px; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+.today-row::-webkit-scrollbar { display: none; }
+.today-card { position: relative; flex: none; width: 172px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(var(--tint) 0 0), var(--card); }
+.today-now { width: 232px; }
+.today-live { display: flex; align-items: center; gap: 6px; }
+.today-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.today-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.today-space { flex: 1; margin-top: -8px; }
+.today-progress { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.today-progress i { display: block; height: 100%; border-radius: 3px; }
+.today-badge { position: absolute; right: 7px; bottom: 7px; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
+
+/* ColorPickerSheet */
+.color-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 0; }
+.color-head i { width: 36px; height: 36px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); flex: none; }
+.color-head > span { min-width: 0; display: grid; gap: 2px; }
+.color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; padding: 16px 16px 0; }
+/* A cell is 50 pt high, and its swatch alone is the button. */
+.color-grid button { justify-self: center; margin: 4px 0; border-radius: 50%; }
+.color-dot { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.color-dot-chosen { outline: 2.5px solid var(--text); outline-offset: 1.5px; }
+.color-custom { margin: 16px 16px 0; }
+.color-row { display: flex; align-items: center; gap: 12px; padding: 8px 16px 0; }
+.color-well { position: relative; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(red, #ff0, lime, cyan, blue, #f0f, red); }
+.color-well::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--picked); box-shadow: 0 0 0 2px var(--bg); }
+.color-well input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+.color-hex { font-family: ui-monospace, Menlo, monospace; }
+.color-badge { margin-left: auto; padding: 3px 8px; border-radius: 99px; corner-shape: var(--capsule); box-shadow: inset 0 0 0 0.5px rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
+
+/* The codes. */
+.qr { display: block; width: 260px; height: 260px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); image-rendering: pixelated; }
+.pairing { padding: 16px 12px; display: grid; justify-items: center; gap: 12px; }
+.pairing-qr { position: relative; }
+.pairing-icon { position: absolute; left: 101.4px; top: 101.4px; width: 57.2px; height: 57.2px; padding: 4px; border-radius: calc(14.87px * var(--smooth)); corner-shape: var(--smooth-shape); background: #fff; }
+.pairing-icon img { display: block; width: 100%; height: 100%; border-radius: calc(12.58px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.pairing-time { display: flex; align-items: center; gap: 8px; }
+.export-code { background: none; border-radius: 0; padding: 15px 20px; display: grid; justify-items: center; gap: 12px; }
+
+/* The scanner is dark in either theme. */
+.scanner { background: #000; color: #fff; --label: #fff; --accent: #0a84ff; --glass: rgb(255 255 255 / 0.122); --glass-line: 0 0 transparent;
+  --glass-shadow: inset 0 0.34px rgb(255 255 255 / 0.085), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.07), inset 0 4px 4px -3px rgb(255 255 255 / 0.075),
+    inset 0 -0.34px rgb(255 255 255 / 0.085), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.07), inset 0 -4px 4px -3px rgb(255 255 255 / 0.075); }
+.sheet .scanner .page-bar { top: 62px; height: 54px; padding-top: 4px; }
+.sheet .scanner .page-title { top: 4px; }
+.scanner-sources { position: absolute; bottom: 50px; left: 0; right: 0; display: flex; justify-content: center; gap: 16px; transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* They stand on iOS's keyboard, which a link is typed with. */
+:root:has(.alert-field) .scanner-sources { translate: 0 -300px; }
+.sheet .scanner-sources .bar-glass { height: 58px; margin: 0; padding: 0; border-radius: 29px; }
+.scanner-sources .bar-item { width: 58px; height: 58px; }
+
+/* Whose tables there are. */
+.people-row { position: relative; touch-action: pan-y; }
+.people-row:not(:last-child)::after { content: ''; position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
+.people-row .list-row::after, .people-row:has([data-swiped])::after, .people-row:has(+ .people-row [data-swiped])::after { display: none; }
+/* A swiped row bares the page behind the card. */
+.list-card.row-cards { background: none; }
+.row-cards > .list-row, .people-row:not(:has([data-swiped])) { background-color: var(--grouped); }
+.people-row[data-dragged] { z-index: 2; background: var(--grouped); border-radius: 26px; box-shadow: 0 4px 24px rgb(0 0 0 / 0.2); }
+.list-card:has([data-dragged]) { overflow: visible; }
+.people-line { display: flex; align-items: center; }
+.people-line .list-row { flex: 1; min-width: 0; padding-right: 0; }
+.people-place + .people-place .list-section { margin-top: 17.5px; }
+.people-place .list-row { min-height: 52px; }
+.people-info { position: relative; flex: none; width: 19.67px; height: 19.67px; display: grid; place-content: center; color: var(--accent); }
+.people-info::after { content: ''; position: absolute; inset: -12px -8px; }
+/* UIKit's reorder control. */
+.people-handle { flex: none; width: 53.5px; height: 52px; padding: 17.5px 0 0 11.17px; touch-action: none; }
+.people-handle i, .people-handle i::before, .people-handle i::after { content: ''; display: block; position: relative; width: 21.5px; height: 1.5px; border-radius: 1px; background: var(--label-3); }
+.people-handle i { margin-top: 7.75px; }
+.people-handle i::before { position: absolute; top: -4.8px; }
+.people-handle i::after { position: absolute; top: 4.8px; }
+.people-place .list-card:empty { display: none; }
+.penpal-head { background: none; padding: 15px 20px; display: grid; justify-items: center; gap: 4px; }
+.row-centered .list-texts { text-align: center; }
+
+/* A sheet that searches: its field stays under the bar. */
+.keeps-focus { display: contents; }
+.sheet .searched .page-scroll { padding-top: 124px; }
+.sheet-search { position: absolute; z-index: 11; top: 70px; left: 0; right: 0; }
+/* As the app centers it over iOS's keyboard, which is lower in Chinese. */
+.nothing-found { height: 358.33px; padding: 0 40px; display: grid; justify-items: center; align-content: center; text-align: center; color: var(--label-2); }
+.nothing-found:lang(en) { height: 364.33px; }
+.nothing-found .sf { margin-bottom: 17.33px; }
+.nothing-found .title-2 { color: var(--label); }
+.nothing-found .subheadline { margin-top: 3px; }
+/* Such a sheet has the plain background, not a list's. */
+.sheet .nav-page:has(.nothing-found) { --bg: light-dark(#fff, #1c1c1e); }
+.searching { justify-content: center; }
+.search-failed { color: var(--red); }
+
+/* The periods to search in. */
+.sheet .periods .page-scroll { overflow: hidden; }
+.sheet .periods .page-content { height: 100%; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.period-grid { width: 100%; flex: 1; min-height: 0; display: grid; grid-template: 24px / 28px repeat(6, 1fr); grid-auto-rows: minmax(0, 38px); touch-action: none; }
+.period-grid > span { display: grid; place-content: center; }
+.period-grid button { padding: 2px; }
+.period-grid i { height: 100%; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--empty-cell); display: grid; place-content: center; color: #fff; }
+.period-grid [data-busy] i { background: rgb(from var(--label-2) r g b / calc(alpha * 0.35)); }
+.period-grid [aria-pressed='true'] i { background: var(--accent); }
+.free-periods { height: 50px; padding: 0 20px; border-radius: 25px; corner-shape: var(--capsule); background: var(--fill-3); color: var(--accent); flex: none; }
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--fill); border-top-color: var(--label-2); animation: refresh 0.8s linear infinite; }
+
+.level-row { padding-block: 10px; }
+.level-row .segmented { flex: none; }
+.level-row .segmented button { padding: 0 11px; white-space: nowrap; }
+:root:has(.scanner) .status { color: #fff; }

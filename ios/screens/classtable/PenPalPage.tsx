@@ -1,0 +1,47 @@
+import { useEffect } from 'react';
+import { k, useLocale } from '../../lib/i18n';
+import { BackButton } from '../../ui/bar';
+import { List, Row, Section, ToggleRow } from '../../ui/list';
+import { useNav } from '../../ui/NavStack';
+import { Page } from '../../ui/Page';
+import { usePersonDialogs } from './menus';
+import { useClassTables, type Shared } from './tables';
+import './classtable.css';
+
+const SHARED: [Shared, string][] = [
+  ['classTable', k('pen_pal_switch_live')],
+  ['clubs', k('pen_pal_switch_clubs')],
+  ['assignments', k('pen_pal_switch_assignments')],
+];
+
+/** The app's PenPalSwitchesView: what a pen pal may see of the student. */
+export function PenPalPage({ id }: { id: string }) {
+  const { t } = useLocale();
+  const { pop } = useNav();
+  const { people, allow } = useClassTables();
+  const { end } = usePersonDialogs();
+  const person = people.find((one) => one.id === id);
+  const gone = !person;
+  useEffect(() => {
+    if (gone) pop();
+  }, [gone, pop]);
+  if (!person?.allows) return <Page title="" heading="center" leading={<BackButton label={t('class_table_list_title')} onClick={pop} />}>{null}</Page>;
+  const { allows } = person;
+
+  return (
+    <Page title={person.name} heading="center" leading={<BackButton label={t('class_table_list_title')} onClick={pop} />}>
+      <List>
+        <Section className="penpal-head">
+          <p className="title-2 bold">{person.fallback}</p>
+          <p className="secondary">{person.id}</p>
+        </Section>
+        <Section header={t('pen_pal_allow_section')}>
+          {SHARED.map(([shared, label]) => <ToggleRow key={shared} label={t(label)} on={allows[shared]} onChange={(on) => allow(id, shared, on)} />)}
+        </Section>
+        <Section>
+          <Row className="row-centered" title={t('pen_pal_end')} tint="destructive" onClick={(event) => end(person, event.currentTarget)} />
+        </Section>
+      </List>
+    </Page>
+  );
+}

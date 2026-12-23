@@ -1,0 +1,16 @@
+.sheet .club-sheet .page-scroll { padding-top: 24px; }
+.club-sheet h1, .club-activity, .club-kind, .club-content { padding: 0 16px; }
+.club-activity { margin-top: 4px; }
+.club-bar { display: block; height: 6px; margin: 16px 16px 0; border-radius: 8px; }
+.club-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px; }
+.club-fact { min-width: 0; padding: 12px; display: grid; gap: 4px; border-radius: 18px; transition: opacity 0.2s; }
+.club-fact[data-held] { opacity: 0.6; }
+.club-value { height: 26.33px; display: grid; place-items: center; overflow: hidden; }
+.club-value span { font: 600 22px / 26.33px ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.club-kind { display: flex; justify-content: space-between; gap: 8px; }
+.club-content { margin: 16px 16px 0; padding: 16px 0 0; border-top: 0.33px solid var(--separator); }
+
+.club-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.list-row.club-own { gap: 12px; }
+.club-own button { flex: none; }
+.club-own i { display: block; width: 22px; height: 22px; border-radius: 5px; }
