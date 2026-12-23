@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
 import { between, END, look, settling, UP, type Sides } from '../lib/drop';
+import { panClaims } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { animateTo, prefersReducedMotion } from '../lib/springs';
 import { Icon, sf, type Symbol } from './Icon';
@@ -67,7 +68,8 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   };
 
   const press = (event: ReactPointerEvent) => {
-    if (event.button !== 0 || prefersReducedMotion()) return;
+    if (event.button !== 0) return;
+    const still = prefersReducedMotion();
     stop.current?.();
     byPointer.current = true;
     const node = box.current!;
@@ -117,25 +119,36 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       follows = true;
       from = { ...sides.current! };
       to = next;
-      setUnder(to);
+      if (!still) setUnder(to);
       const width = placeOf(to);
       path = held(width, (e.clientX - node.getBoundingClientRect().left) / zoom);
       draw(UP);
     };
     const lift = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
-      up = true;
-      off();
       if (e.type === 'pointercancel') to = index;
-      setUnder(to);
+      letGo();
       if (to !== index) onChange(options[to].value);
       setTimeout(() => (byPointer.current = false), 250);
+    };
+    const letGo = () => {
+      up = true;
+      off();
+      if (!still) setUnder(to);
       if (!time.isAnimating()) settle();
+    };
+    // The page scrolls with the finger; one that has hardly moved still clicks.
+    const claimed = () => {
+      if (follows) return;
+      to = index;
+      byPointer.current = false;
+      letGo();
     };
     const off = () => {
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', lift);
       removeEventListener('pointercancel', lift);
+      panClaims.removeEventListener('claim', claimed);
     };
     const unsubscribe = time.on('change', draw);
     stop.current = () => {
@@ -147,8 +160,9 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     addEventListener('pointermove', move);
     addEventListener('pointerup', lift);
     addEventListener('pointercancel', lift);
+    panClaims.addEventListener('claim', claimed);
     time.jump(0);
-    setUnder(to);
+    if (!still) setUnder(to);
     void animateTo(time, UP, { duration: UP * 1000, ease: 'linear', onComplete: () => up && settle() });
   };
 
