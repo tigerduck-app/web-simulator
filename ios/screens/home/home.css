@@ -6,9 +6,10 @@
 .slider-cards { display: flex; gap: 8px; margin: 8px 0 12px; }
 .slider-card { position: relative; flex: 1; min-width: 0; height: 85px; padding: 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 4px; }
 .slider-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--course) 60%, transparent); }
+.slider-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--glass-shadow); pointer-events: none; }
 .slider-card > * { position: relative; }
 /* The app fades the glass and each text on it, not the card as one. */
-.slider-card[data-dim]::before, .slider-card[data-dim] > * { opacity: 0.5; }
+.slider-card[data-dim]::before, .slider-card[data-dim]::after, .slider-card[data-dim] > * { opacity: 0.5; }
 .slider-card-top { display: flex; justify-content: space-between; gap: 4px; }
 .slider-card-top b { opacity: 0.7; font-weight: 600; }
 .slider-card-top small { font-size: 11px; opacity: 0.5; }
@@ -28,7 +29,11 @@
 .slider + .section-header { padding-top: 28px; }
 .home-row { padding: 4px 16px; }
 .home-filter + .home-row { padding-top: 7px; }
+.home-row:last-child { padding-bottom: 0; }
 .home-assignment { width: 370px; padding: 16px; display: grid; gap: 2px; }
 .home-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
 .home-line > :last-child { flex: none; }
+.home-single { display: flex; justify-content: space-between; align-items: center; gap: 28px; }
+.home-single > :first-child { min-width: 0; display: grid; gap: 2px; }
+.home-single > :last-child { flex: none; }
 .home-name { min-width: 0; overflow-wrap: anywhere; }

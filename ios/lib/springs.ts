@@ -29,6 +29,8 @@ export const SPRINGS = {
    * response 0.28 with SwiftUI's snappy bounce of 0.15.
    */
   listChange: swiftSpring(0.28, 0.85),
+  /** SwiftUI's `.snappy`: a spring of half a second with a bounce of 0.15. */
+  snappy: swiftSpring(0.5, 0.85),
   /** The calendar's month turn: the app's `Animation.pageTurn`, `.smooth(duration: 0.4)` (no bounce). */
   pageTurn: swiftSpring(0.4, 1),
   /** The time machine's return to now: the app's `.bouncy(duration: 0.6)` (TimeSliderViewModel.returnToNow), bounce 0.3. */

@@ -1,17 +1,38 @@
 // Prepares the demo's data for the site, which renders its HTML fields as is.
 import { parseFragment } from 'parse5';
 
-// Only these tags are kept, written again without any attribute. Any other tag or attribute
+// Only these tags are kept, written again without their attributes. Any other tag or attribute
 // throws, so a change to the demo's HTML is reviewed before the site allows it.
 const TAGS = new Set([
   'a', 'b', 'br', 'code', 'pre', 'div', 'em', 'h2', 'h4', 'li', 'ol', 'p', 'span', 'strong', 'ul',
   'table', 'thead', 'tbody', 'tr', 'th', 'td',
 ]);
 const VOID_TAGS = new Set(['br']);
-// Links go nowhere and the site fetches nothing from other servers, so these are dropped quietly.
+// A link becomes a name for its address, which the page's own browser shows, and the site fetches
+// nothing from other servers, so these are dropped quietly.
 const DROPPED_ATTRIBUTES = new Set(['href', 'style']);
 
-const escapeText = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escapeText = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** What `<a>` carries: the address of a web page, never as a link the browser would follow. */
+function linkAttributes(node) {
+  const href = node.attrs.find((attribute) => attribute.name === 'href')?.value ?? '';
+  return URL.canParse(href) && /^https?:$/.test(new URL(href).protocol) ? ` role="link" tabindex="0" data-url="${escapeText(new URL(href).href)}"` : '';
+}
+
+// Mail keeps its sender's looks: these styles, with values that can name nothing to load.
+const STYLES = new Set(['border', 'border-collapse', 'color', 'font-family', 'padding']);
+const STYLE_VALUE = /^[#\w .,%-]+$/;
+
+function styleAttribute(node, where) {
+  const styles = (node.attrs.find((attribute) => attribute.name === 'style')?.value ?? '').split(';').filter((style) => style.trim());
+  const kept = styles.map((style) => {
+    const [name, value = ''] = style.split(/:(.*)/s).map((part) => part.trim());
+    if (!STYLES.has(name) || !STYLE_VALUE.test(value)) throw new Error(`${where}: the style "${style.trim()}" is not allowed`);
+    return `${name}: ${value}`;
+  });
+  return kept.length ? ` style="${kept.join('; ')}"` : '';
+}
 
 function rewrite(nodes, where, found) {
   return nodes
@@ -20,18 +41,19 @@ function rewrite(nodes, where, found) {
       if (node.nodeName === '#comment') return '';
       if (node.tagName === 'img') {
         found.images += 1;
-        return '';
+        // Without its address, which the app blocks too, an image shows its words.
+        return found.looks ? `<img alt="${escapeText(node.attrs.find((attribute) => attribute.name === 'alt')?.value ?? '')}">` : '';
       }
       if (!TAGS.has(node.tagName)) throw new Error(`${where}: <${node.nodeName}> is not allowed`);
       const unknown = node.attrs.find((attribute) => !DROPPED_ATTRIBUTES.has(attribute.name));
       if (unknown) throw new Error(`${where}: <${node.tagName} ${unknown.name}> is not allowed`);
       if (VOID_TAGS.has(node.tagName)) return `<${node.tagName}>`;
-      return `<${node.tagName}>${rewrite(node.childNodes, where, found)}</${node.tagName}>`;
+      return `<${node.tagName}${node.tagName === 'a' ? linkAttributes(node) : ''}${found.looks ? styleAttribute(node, where) : ''}>${rewrite(node.childNodes, where, found)}</${node.tagName}>`;
     })
     .join('');
 }
 
-/** The allowed part of `html`; `found.images` counts the images it leaves out. */
+/** The allowed part of `html`. `found.images` counts its images, none of which is loaded; `found.looks` keeps what mail shows. */
 export function cleanHtml(html, where = 'html', found = { images: 0 }) {
   return html.includes('<') ? rewrite(parseFragment(html).childNodes, where, found) : html;
 }
@@ -55,6 +77,8 @@ const HTML_FIELDS = new Set([
   'moodle.courses[].assignments[].submission.comments[].content',
 ]);
 
+const FIELDS_WITH_LOOKS = new Set(['mail.messages[].html']);
+
 // Plain-text fields allowed to hold text that looks like markup. Any other string that does fails
 // the sync, so a new HTML field is listed before it ships.
 const PLAIN_FIELDS = new Set();
@@ -77,7 +101,9 @@ export function stripDemo(value, where = '') {
       .filter(([key]) => !DROPPED_KEYS.has(key))
       .map(([key, inner]) => {
         const at = where ? `${where}.${key}` : key;
-        if (!HTML_FIELDS.has(at.replace(/\[\d+\]/g, '[]'))) return [key, stripDemo(inner, at)];
+        const field = at.replace(/\[\d+\]/g, '[]');
+        if (!HTML_FIELDS.has(field)) return [key, stripDemo(inner, at)];
+        found.looks = FIELDS_WITH_LOOKS.has(field);
         // An HTML field is one string or a localized object of them.
         if (typeof inner === 'string') return [key, cleanHtml(inner, at, found)];
         return [key, Object.fromEntries(Object.entries(inner).map(([lang, html]) => [lang, cleanHtml(html, `${at}.${lang}`, found)]))];

@@ -3,11 +3,13 @@ import { AssignmentMarks, assignments, IgnoredCourses, type Assignment, type Mar
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { hhmm, monthDay, taipei, useNow } from '../../lib/time';
+import { ContextMenu } from '../../ui/ContextMenu';
 import { HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
 import { sf } from '../../ui/Icon';
+import type { MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
-import { SwipeRow, type SwipeAction } from '../../ui/SwipeRow';
+import { SwipeRow } from '../../ui/SwipeRow';
 import { TimeSlider } from './TimeSlider';
 import './home.css';
 
@@ -16,6 +18,14 @@ const TOGGLES = [
   ['assignmentReminders', k('settings_assignment_due_reminder')],
   ['liveActivity', k('live_activity_settings_nav_title')],
 ] as const;
+
+/** A row's swipe actions, which its menu lists too. iOS fills the symbols of swipe actions. */
+const ACTIONS = {
+  done: { label: k('assignment_mark_complete'), icon: sf('checkmark.circle.fill'), menuIcon: sf('checkmark.circle'), color: 'var(--green)' },
+  undone: { label: k('assignment_mark_complete_undo'), icon: sf('arrow.uturn.backward'), menuIcon: sf('arrow.uturn.backward'), color: 'var(--gray)' },
+  ignore: { label: k('assignment_ignore'), icon: sf('eye.slash.fill'), menuIcon: sf('eye.slash'), color: 'var(--gray)' },
+  unignore: { label: k('assignment_ignore_undo'), icon: sf('eye.fill'), menuIcon: sf('eye'), color: 'var(--gray)' },
+};
 
 type Filter = 'incomplete' | 'all' | 'ignored';
 
@@ -30,11 +40,13 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const [filter, setFilter] = useState<Filter>('incomplete');
   const [marks, setMarks] = AssignmentMarks.useValue();
   const { settings, set } = useSettings();
-  const [ignored] = IgnoredCourses.useValue();
+  const [ignored, setIgnored] = IgnoredCourses.useValue();
   const all = useMemo(() => assignments(locale), [locale]);
 
   const isIgnored = (item: Assignment) => marks.get(item.id) === 'ignored' || ignored.has(item.courseNo);
-  const shown = all.filter((item) =>
+  // What is due comes first, the soonest on top, then what is past, the latest on top.
+  const ordered = [...all.filter((item) => item.due > now), ...all.filter((item) => item.due <= now).reverse()];
+  const shown = ordered.filter((item) =>
     filter === 'incomplete' ? !item.submitted && !marks.has(item.id) && !isIgnored(item) : filter === 'all' ? !isIgnored(item) || item.submitted : isIgnored(item)
   );
   const mark = (item: Assignment, next?: Mark) =>
@@ -44,21 +56,36 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
       else changed.delete(item.id);
       return changed;
     });
-  const actions = (item: Assignment): { leading: SwipeAction[]; trailing: SwipeAction[] } => {
+  // Neither a submitted assignment nor one that its course ignores takes a mark.
+  const rowActions = (item: Assignment) => {
     if (item.submitted || ignored.has(item.courseNo)) return { leading: [], trailing: [] };
     const now = marks.get(item.id);
+    const action = (name: keyof typeof ACTIONS, next?: Mark) => ({ ...ACTIONS[name], label: t(ACTIONS[name].label), onSelect: () => mark(item, next) });
     return {
-      leading: [
-        now === 'done'
-          ? { label: t('assignment_mark_complete_undo'), icon: sf('arrow.uturn.backward', 'semibold'), color: 'var(--gray)', onSelect: () => mark(item) }
-          : { label: t('assignment_mark_complete'), icon: sf('checkmark.circle', 'semibold'), color: 'var(--green)', onSelect: () => mark(item, 'done') },
-      ],
-      trailing: [
-        now === 'ignored'
-          ? { label: t('assignment_ignore_undo'), icon: sf('eye', 'semibold'), color: 'var(--gray)', onSelect: () => mark(item) }
-          : { label: t('assignment_ignore'), icon: sf('eye.slash', 'semibold'), color: 'var(--gray)', onSelect: () => mark(item, 'ignored') },
-      ],
+      leading: [now === 'done' ? action('undone') : action('done', 'done')],
+      trailing: [now === 'ignored' ? action('unignore') : action('ignore', 'ignored')],
     };
+  };
+  const rowMenu = (item: Assignment): MenuSection[] => {
+    const { leading, trailing } = rowActions(item);
+    const byCourse = ignored.has(item.courseNo);
+    const ignoreCourse = () =>
+      setIgnored((courses) => {
+        const changed = new Set(courses);
+        if (byCourse) changed.delete(item.courseNo);
+        else changed.add(item.courseNo);
+        return changed;
+      });
+    return [
+      { items: [...leading, ...trailing].map(({ label, menuIcon, onSelect }) => ({ label, icon: menuIcon, onSelect })) },
+      {
+        items: [
+          byCourse
+            ? { label: t('assignment_ignore_course_undo'), icon: sf('eye'), onSelect: ignoreCourse }
+            : { label: t('assignment_ignore_course'), icon: sf('eye.slash'), destructive: true, onSelect: ignoreCourse },
+        ],
+      },
+    ].filter(({ items }) => items.length);
   };
 
   return (
@@ -92,8 +119,10 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
         />
       </div>
       {shown.map((item) => (
-        <SwipeRow key={item.id} className="home-row" {...actions(item)}>
-          <AssignmentRow item={item} now={now} mark={marks.get(item.id)} />
+        <SwipeRow key={item.id} className="home-row" {...rowActions(item)}>
+          <ContextMenu sections={() => rowMenu(item)}>
+            <AssignmentRow item={item} now={now} mark={marks.get(item.id)} />
+          </ContextMenu>
         </SwipeRow>
       ))}
     </Page>
@@ -110,21 +139,43 @@ function relative(t: ReturnType<typeof useLocale>['t'], ms: number): string {
 }
 
 function AssignmentRow({ item, now, mark }: { item: Assignment; now: number; mark?: Mark }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const star = mark ? '*' : '';
+  const past = item.due <= now;
   const absolute = `${monthDay(item.due)} ${hhmm(item.due)}`;
-  const color = item.submitted || mark === 'done' ? 'var(--green)' : mark === 'ignored' ? 'var(--text-2)' : item.due <= now ? 'var(--red-text)' : 'var(--text)';
-  const times = item.due > now ? [relative(t, item.due - now), absolute] : [absolute];
-  const bold = item.submitted || item.due <= now;
+  const color = item.submitted || mark === 'done' ? 'var(--green)' : mark === 'ignored' ? 'var(--text-2)' : past ? 'var(--badge-red)' : 'var(--text)';
+  const status = item.submitted
+    ? t('assignment_status_submitted')
+    : mark === 'done'
+      ? t('assignment_mark_complete')
+      : mark === 'ignored'
+        ? t('assignment_filter_ignored')
+        : past
+          ? t('assignment_status_overdue')
+          : '';
+  const title = <span className="home-name lines" style={{ color: mark === 'ignored' ? 'var(--text-2)' : undefined }}>{item.title}</span>;
+  // One time stands beside both lines; two go one to each.
+  if (past) {
+    return (
+      <Pressable press="card" className="home-assignment home-single card" aria-label={[item.title, item.courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
+        <span>
+          {title}
+          <span className="caption secondary one-line">{item.courseName}</span>
+        </span>
+        <span className="caption" style={{ color }}>{absolute}{star}</span>
+      </Pressable>
+    );
+  }
+  const left = relative(t, item.due - now);
   return (
-    <Pressable press="card" className="home-assignment card" aria-label={[item.title, item.courseName, ...times].join(', ')}>
+    <Pressable press="card" className="home-assignment card" aria-label={[item.title, item.courseName, left, absolute, status].filter(Boolean).join(', ')}>
       <span className="home-line">
-        <span className="home-name lines" style={{ color: mark === 'ignored' ? 'var(--text-2)' : undefined }}>{item.title}</span>
-        <span className="caption" style={{ color, fontWeight: bold ? 700 : 400 }}>{times[0]}{star}</span>
+        {title}
+        <span className="caption" style={{ color }}>{left}{star}</span>
       </span>
       <span className="home-line caption secondary">
         <span className="one-line">{item.courseName}</span>
-        <span>{times[1]}{times[1] ? star : ''}</span>
+        <span>{absolute}{star}</span>
       </span>
     </Pressable>
   );

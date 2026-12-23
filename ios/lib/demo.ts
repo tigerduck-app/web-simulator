@@ -24,6 +24,15 @@ export interface DemoClassmate {
   courses?: DemoCourse[];
 }
 
+/** The student whose class table, clubs and assignments the demo account sees live. */
+export interface DemoPenPal {
+  studentId: string;
+  name: DemoText;
+  courses?: DemoCourse[];
+  clubs?: { id: number; colorHex?: string }[];
+  assignments?: { id: number; courseNo: string; title: DemoText; due: string; description?: DemoText }[];
+}
+
 export interface DemoAssignment {
   id: string;
   courseNo: string;
@@ -73,6 +82,9 @@ export interface MoodleFile {
   size?: number;
   mime?: string;
   modified?: string;
+  /** The file of demo/files that shows it, or what is in it when it is an archive. */
+  body?: string;
+  entries?: { name: string; size: number; modified: string; body: string }[];
 }
 
 export interface MoodlePost {
@@ -80,6 +92,7 @@ export interface MoodlePost {
   parent?: number;
   created: string;
   author: DemoText;
+  authorId?: number;
   message: DemoText;
   attachments?: MoodleFile[];
   unread?: boolean;
@@ -92,6 +105,7 @@ export interface MoodleAnnouncement {
   pinned?: boolean;
   unread?: boolean;
   author: DemoText;
+  authorId?: number;
   title: DemoText;
   message: DemoText;
   attachments?: MoodleFile[];
@@ -118,17 +132,21 @@ export interface MoodleMaterialItem {
   file?: MoodleFile;
   files?: MoodleFile[];
   url?: string;
+  /** A label's text; its picture is `file`. */
+  html?: DemoText;
 }
 
 export interface MoodleSection {
   id: number;
   name: DemoText;
+  summary?: DemoText;
   items?: MoodleMaterialItem[];
 }
 
 export interface MoodleGrade {
   name?: DemoText;
   module?: string;
+  cmid?: number;
   type?: string;
   grade?: string;
   max?: number;
@@ -139,6 +157,7 @@ export interface MoodleMember {
   id: number;
   name: DemoText;
   role?: string;
+  idNumber?: string;
   email?: string;
   description?: DemoText;
   interests?: string[];
@@ -146,9 +165,18 @@ export interface MoodleMember {
 
 export interface MoodleAssignment {
   id: number;
+  cmid?: number;
   intro?: DemoText;
   attachments?: MoodleFile[];
-  submission?: { status?: string; time?: string; text?: DemoText };
+  submission?: {
+    status?: string;
+    time?: string;
+    text?: DemoText;
+    files?: MoodleFile[];
+    group?: { id: number; name: DemoText };
+    comments?: { author: DemoText; time: string; content: DemoText }[];
+    grade?: { grade?: string; gradedAt?: string; feedback?: DemoText };
+  };
 }
 
 export interface MoodleCourse {
@@ -225,6 +253,7 @@ export interface DemoData {
   libraryQr?: { content: string; modules?: string[] };
   courses?: DemoCourse[];
   classmates?: DemoClassmate[];
+  penPal?: DemoPenPal;
   assignments?: DemoAssignment[];
   bulletins?: DemoBulletin[];
   calendar?: DemoCalendarEntry[];

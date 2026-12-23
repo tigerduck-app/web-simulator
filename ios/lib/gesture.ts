@@ -140,6 +140,17 @@ function useGestures(): Gestures {
   return gestures;
 }
 
+/** Returns what makes every pan let go of the fingers now down, for a long press that has taken them. */
+export function useForgetPointers(): () => void {
+  const { tracked } = useGestures();
+  return useCallback(() => {
+    tracked.forEach((entry) => {
+      entry.candidates = [];
+      entry.unclaimed = true;
+    });
+  }, [tracked]);
+}
+
 /** Drops the click that ends the tap `event` starts, as a tap that only closes something. */
 export function useSwallowNextClick(): (event: Event) => void {
   const gestures = useGestures();

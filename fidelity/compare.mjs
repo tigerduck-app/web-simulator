@@ -79,7 +79,7 @@ function visibleControls(elements, bar) {
   return elements.filter(({ kind, label }) => CONTROLS.has(kind) && plain(label)).map((element) => {
     const { kind, label, frame: [x, y, w, h] } = element;
     const bottom = tabs.has(element) ? HEIGHT : bar;
-    return { kind, label: plain(label), sides: [Math.max(0, x), Math.max(0, y), Math.min(WIDTH, x + w), Math.min(bottom, y + h)] };
+    return { kind, label: plain(label), row: w === WIDTH, sides: [Math.max(0, x), Math.max(0, y), Math.min(WIDTH, x + w), Math.min(bottom, y + h)] };
   }).filter(({ sides: [left, top, right, bottom] }) => right - left > NEAR && bottom - top > NEAR);
 }
 
@@ -88,11 +88,11 @@ export function compareControls(app, web) {
   const bar = Math.min(HEIGHT, ...[...tabsOf(app), ...tabsOf(web)].map(({ frame }) => frame[1]));
   const others = visibleControls(web, bar);
   const gap = (a, b) => Math.max(...a.map((side, i) => Math.abs(side - b[i])));
-  return visibleControls(app, bar).flatMap(({ kind, label, sides }) => {
+  return visibleControls(app, bar).flatMap(({ kind, label, row, sides }) => {
     const [nearest] = others.filter((other) => other.label === label).sort((a, b) => gap(sides, a.sides) - gap(sides, b.sides));
     if (!nearest) return [{ problem: 'missing', kind, label, app: sides }];
     // The app gives a button that is a row of a list the frame of its whole row, which takes no touches around the button.
-    const inRow = sides[0] === 0 && sides[2] === WIDTH && nearest.sides[1] > sides[1] - NEAR && nearest.sides[3] < sides[3] + NEAR;
+    const inRow = row && nearest.sides.every((side, i) => (i < 2 ? side > sides[i] - NEAR : side < sides[i] + NEAR));
     if (inRow) return [];
     return gap(sides, nearest.sides) > NEAR ? [{ problem: 'moved', kind, label, app: sides, web: nearest.sides }] : [];
   });

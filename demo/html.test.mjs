@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cleanHtml, stripDemo } from './html.mjs';
 
-test('keeps allowed tags without attributes', () => {
-  const html = '<h2 style="color:#1a4f8b">Hi</h2><p><a href="https://x.example">a &amp; b</a></p><table><tr><td style="border:1px">1</td></tr></table>';
-  assert.equal(cleanHtml(html), '<h2>Hi</h2><p><a>a &amp; b</a></p><table><tbody><tr><td>1</td></tr></tbody></table>');
+test('keeps allowed tags without attributes, and a link by its address', () => {
+  const html = '<h2 style="color:#1a4f8b">Hi</h2><p><a href="https://x.example/?a=1&amp;b=%22">a &amp; b</a></p><table><tr><td style="border:1px">1</td></tr></table>';
+  assert.equal(cleanHtml(html), '<h2>Hi</h2><p><a role="link" tabindex="0" data-url="https://x.example/?a=1&amp;b=%22">a &amp; b</a></p><table><tbody><tr><td>1</td></tr></tbody></table>');
 });
 
 test('drops images and counts them', () => {
@@ -34,9 +34,21 @@ for (const html of [
   test(`refuses ${html}`, () => assert.throws(() => cleanHtml(html), /is not allowed/));
 }
 
-test('keeps no link target, encoded or not', () => {
+test('keeps no link target but a web page, encoded or not', () => {
   assert.equal(cleanHtml('<a href="jav&#x61;script:alert(1)">x</a><a href="data:text/html,x">y</a>'), '<a>x</a><a>y</a>');
 });
+
+test('keeps the looks of mail', () => {
+  const looks = (html) => cleanHtml(html, 'mail', { images: 0, looks: true });
+  assert.equal(looks('<h2 style="color:#1a4f8b;padding: 4px">Hi</h2>'), '<h2 style="color: #1a4f8b; padding: 4px">Hi</h2>');
+  assert.equal(looks('<img src="https://x.example/a.png" alt="A &quot;b&quot;">'), '<img alt="A &quot;b&quot;">');
+});
+
+for (const style of ['background:url(https://x.example/a.png)', 'color:expression(alert(1))', 'position:fixed', 'color:\\75rl(x)', 'color']) {
+  test(`refuses the style ${style} in mail`, () => {
+    assert.throws(() => cleanHtml(`<p style="${style}">x</p>`, 'mail', { images: 0, looks: true }), /is not allowed/);
+  });
+}
 
 test('cleans HTML fields and leaves plain text as it is', () => {
   const demo = {
@@ -60,7 +72,7 @@ test('cleans HTML fields and leaves plain text as it is', () => {
           subject: 'a < b',
           from: { name: 'Wang < 3' },
           plain: { zh: 'a < b', en: 'a <= b' },
-          html: { zh: '<p>a</p>', en: '<p>a &lt; b</p>' },
+          html: { zh: '<p>a</p><img alt="">', en: '<p>a &lt; b</p>' },
           remoteImages: true,
         },
         { plain: 'x' },

@@ -20,8 +20,8 @@ export function SwipeScope({ children }: { children: ReactNode }) {
   return createElement(OpenRow.Provider, { value: row }, children);
 }
 
-const BUTTON = 64;
-const GAP = 8;
+const BUTTON = 50;
+const GAP = 10;
 const widthOf = (actions: SwipeAction[]) => (actions.length ? actions.length * (BUTTON + GAP) + GAP : 0);
 
 /** A list row with swipe actions. The first action of a side also answers a full swipe. */

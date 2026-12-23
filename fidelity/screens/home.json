@@ -8,7 +8,6 @@
     "home-swipe-ignore": { "title": "左滑忽略", "from": "home", "steps": [{ "swipe": { "label": "Lab 2", "match": "prefix" }, "dir": "left", "by": 100 }] },
     "home-swipe-complete": { "title": "右滑完成", "from": "home", "steps": [{ "swipe": { "label": "Lab 2", "match": "prefix" }, "dir": "right", "by": 100 }] },
     "home-context": { "title": "長按作業", "from": "home", "steps": [{ "hold": { "label": "Lab 2", "match": "prefix" } }] },
-    "home-slider": { "title": "拖時光機", "from": "home", "steps": [{ "drag": [300, 308], "to": [120, 308] }] },
-    "home-edit": { "title": "編輯首頁", "from": "home-menu", "steps": [{ "tap": "home_edit" }] }
+    "home-slider": { "title": "拖時光機", "from": "home", "steps": [{ "drag": [300, 308], "to": [120, 308] }] }
   }
 }

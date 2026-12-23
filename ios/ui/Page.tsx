@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { useMotionValue, useTransform } from 'motion/react';
+import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useLocale } from '../lib/i18n';
 import { usePan } from '../lib/gesture';
 import { animateTo, decay, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
@@ -21,16 +21,18 @@ interface PageProps {
   overlay?: ReactNode;
   onRefresh?: () => Promise<void>;
   scrollRef?: Ref<HTMLDivElement>;
+  /** Hears how far the page is scrolled as iOS counts it: below zero while it is pulled past its top. */
+  onOffset?: (offset: number) => void;
   className?: string;
   children: ReactNode;
 }
 
-const REFRESH_AT = 92;
-const REFRESH_REST = 60;
+/** The app refreshes a page pulled this far (its PullRefresh), and shows how far in a ring in the header. */
+const REFRESH_AT = 110;
 const HEIGHT = 874;
 
 /** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
-export function Page({ title, heading = 'leading', leading, trailing, hidesBack, overlay, onRefresh, scrollRef, className, children }: PageProps) {
+export function Page({ title, heading = 'leading', leading, trailing, hidesBack, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
@@ -38,23 +40,34 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
   const scrollY = useMotionValue(0);
   const pull = useMotionValue(0);
   const edge = useTransform(scrollY, [0, 16], [0, 1]);
+  /** How full the pull is, while a finger holds it. */
+  const holds = useMotionValue(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [again, setAgain] = useState(false);
   const refresh = useRef(onRefresh);
   refresh.current = onRefresh;
+  const heard = useRef(onOffset);
+  heard.current = onOffset;
   const running = useRef(false);
 
   const letGo = async () => {
-    if (!refresh.current || running.current || pull.get() < REFRESH_AT) {
-      void animateTo(pull, running.current ? REFRESH_REST : 0, spring('rubber'));
-      return;
-    }
+    const pulled = pull.get();
+    holds.set(0);
+    setAgain(false);
+    void animateTo(pull, 0, spring('rubber'));
+    if (!refresh.current || running.current || pulled < REFRESH_AT) return;
     running.current = true;
     setRefreshing(true);
-    void animateTo(pull, REFRESH_REST, spring('rubber'));
     await refresh.current();
     running.current = false;
     setRefreshing(false);
-    void animateTo(pull, 0, spring('rubber'));
+  };
+  /** Follows a finger that pulls the page down from its top. */
+  const pullTo = (by: number) => {
+    pull.set(by);
+    if (by > 0) heard.current?.(-by);
+    holds.set(refresh.current && !running.current ? Math.max(0, by) / REFRESH_AT : 0);
+    setAgain(running.current && by > 0);
   };
 
   /** Puts an offset that may lie past either end onto the scroller and the pull. */
@@ -62,9 +75,9 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
     const node = scroller.current!;
     const max = node.scrollHeight - node.clientHeight;
     node.scrollTop = Math.min(max, Math.max(0, offset));
-    if (offset < 0) pull.set((running.current ? REFRESH_REST : 0) + rubberBand(-offset, HEIGHT));
+    if (offset < 0) pullTo(rubberBand(-offset, HEIGHT));
     else if (offset > max) pull.set(-rubberBand(offset - max, HEIGHT));
-    else pull.set(running.current ? REFRESH_REST : 0);
+    else pullTo(0);
   };
 
   // A mouse drags the page as a finger does; a finger scrolls it natively.
@@ -109,7 +122,7 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
       last = { y: event.touches[0].clientY, t: event.timeStamp, v: 0 };
     };
     const move = (event: TouchEvent) => {
-      if (startY === null || (!refresh.current && !sheet)) return;
+      if (startY === null) return;
       const y = event.touches[0].clientY;
       const dy = y - startY;
       if (!pulling) {
@@ -124,7 +137,7 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
       if (event.cancelable) event.preventDefault();
       if (event.timeStamp > last.t) last = { y, t: event.timeStamp, v: ((y - last.y) / (event.timeStamp - last.t)) * 1000 };
       if (sheet) sheet.drag.move(dy);
-      else pull.set(rubberBand(Math.max(0, dy), HEIGHT));
+      else pullTo(rubberBand(Math.max(0, dy), HEIGHT));
     };
     const end = () => {
       if (pulling) {
@@ -156,9 +169,12 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
           else if (scrollRef) scrollRef.current = node;
         }}
         className="page-scroll"
-        onScroll={(event) => scrollY.set(event.currentTarget.scrollTop)}
+        onScroll={(event) => {
+          scrollY.set(event.currentTarget.scrollTop);
+          heard.current?.(event.currentTarget.scrollTop);
+        }}
       >
-        {onRefresh ? <Spinner pull={pull} spinning={refreshing} /> : null}
+        {onRefresh ? <div className="refresh-again caption" data-shown={again ? '' : undefined}>{t('refreshing_message')}</div> : null}
         <Motion className="page-content" live={{ y: pull }}>
           {children}
         </Motion>
@@ -170,21 +186,37 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
         {heading === 'leading' ? <h1 className="page-heading title-2 bold one-line">{title}</h1> : null}
         {heading === 'center' ? <h1 className="page-title one-line">{title}</h1> : null}
         <span className="page-bar-space" />
-        {trailing ? <div className="page-tools">{trailing}</div> : null}
+        {onRefresh || trailing ? (
+          <div className="page-tools">
+            {onRefresh ? <RefreshRing pulled={holds} refreshing={refreshing} /> : null}
+            {trailing}
+          </div>
+        ) : null}
       </div>
       {overlay}
     </div>
   );
 }
 
-function Spinner({ pull, spinning }: { pull: ReturnType<typeof useMotionValue<number>>; spinning: boolean }) {
-  const opacity = useTransform(pull, [16, REFRESH_AT * 0.7], [0, 1]);
-  const y = useTransform(pull, (p) => Math.max(0, p / 2 - 20));
+/** The app's SyncStatusMark: fills as the page is pulled, then turns until the page is fresh. */
+function RefreshRing({ pulled, refreshing }: { pulled: MotionValue<number>; refreshing: boolean }) {
+  const ring = useRef<SVGCircleElement>(null);
+  useEffect(
+    () =>
+      pulled.on('change', (share) => {
+        ring.current!.style.strokeDashoffset = `${1 - Math.min(1, share)}`;
+        ring.current!.style.opacity = share > 0 ? '1' : '0';
+      }),
+    [pulled]
+  );
   return (
-    <Motion className="refresh" live={{ opacity, y }} data-spinning={spinning ? '' : undefined} aria-hidden="true">
-      {Array.from({ length: 8 }, (_, i) => (
-        <i key={i} style={{ transform: `rotate(${i * 45}deg)`, opacity: 1 - i * 0.1 }} />
-      ))}
-    </Motion>
+    <span className="refresh-ring" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28">
+        <circle ref={ring} cx="14" cy="14" r="9" pathLength="1" strokeDasharray="1 1" transform="rotate(-90 14 14)" opacity="0" />
+      </svg>
+      <svg className="refresh-turning" data-shown={refreshing ? '' : undefined} width="28" height="28" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="6" pathLength="1" strokeDasharray="0.8 1" />
+      </svg>
+    </span>
   );
 }

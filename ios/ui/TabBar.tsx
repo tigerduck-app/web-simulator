@@ -131,6 +131,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
         event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next].focus();
       }}
     >
+      <div className="tabbar-tint"><Motion live={{ x, width }} /></div>
       <Motion className={lifted ? 'tabbar-pill tabbar-pill-lifted' : 'tabbar-pill'} live={{ x, width }} />
       {tabs.map((tab, i) => (
         <button

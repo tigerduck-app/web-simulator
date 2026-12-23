@@ -20,8 +20,8 @@
     "date": "2026-10-12T09:00:00+08:00",
     "seen": false,
     "html": {
-     "zh": "<div><h2>期中考試時間</h2><p>各位同學好：</p><p>本學期期中考試週將至，<b>各科考試時間</b>請留意各課程公告。</p><table><tbody><tr><td>期中考試週</td><td>詳見學校行事曆</td></tr></tbody></table><p>教務處 敬啟</p></div>",
-     "en": "<div><h2>Midterm exams</h2><p>Dear students,</p><p>Midterm week is coming up. Please check each course's announcements for <b>its exam time</b>.</p><table><tbody><tr><td>Midterm week</td><td>See the academic calendar</td></tr></tbody></table><p>Office of Academic Affairs</p></div>"
+     "zh": "<div style=\"font-family: sans-serif\"><img alt=\"NTUST\"><h2 style=\"color: #1a4f8b\">期中考試時間</h2><p>各位同學好：</p><p>本學期期中考試週將至，<b>各科考試時間</b>請留意各課程公告。</p><table style=\"border-collapse: collapse\"><tbody><tr><td style=\"border: 1px solid #ccc; padding: 4px\">期中考試週</td><td style=\"border: 1px solid #ccc; padding: 4px\">詳見學校行事曆</td></tr></tbody></table><p>教務處 敬啟</p></div>",
+     "en": "<div style=\"font-family: sans-serif\"><img alt=\"NTUST\"><h2 style=\"color: #1a4f8b\">Midterm exams</h2><p>Dear students,</p><p>Midterm week is coming up. Please check each course's announcements for <b>its exam time</b>.</p><table style=\"border-collapse: collapse\"><tbody><tr><td style=\"border: 1px solid #ccc; padding: 4px\">Midterm week</td><td style=\"border: 1px solid #ccc; padding: 4px\">See the academic calendar</td></tr></tbody></table><p>Office of Academic Affairs</p></div>"
     },
     "remoteImages": true
    },
@@ -47,7 +47,8 @@
        "en": "opening-hours.pdf"
       },
       "type": "application/pdf",
-      "size": 686
+      "size": 686,
+      "body": "opening-hours.svg"
      }
     ]
    },
@@ -79,8 +80,8 @@
     "date": "2026-10-14T08:05:00+08:00",
     "seen": false,
     "html": {
-     "zh": "<p>您的信箱容量已滿，24 小時內未完成驗證將停用帳號。</p><p>請點選 <a>https://mail.ntust.edu.tw</a> 重新登入並輸入密碼。</p>",
-     "en": "<p>Your mailbox is full. Accounts not verified within 24 hours will be suspended.</p><p>Click <a>https://mail.ntust.edu.tw</a> to sign in again and enter your password.</p>"
+     "zh": "<p>您的信箱容量已滿，24 小時內未完成驗證將停用帳號。</p><p>請點選 <a role=\"link\" tabindex=\"0\" data-url=\"https://ntust-mail-verify.com/login\">https://mail.ntust.edu.tw</a> 重新登入並輸入密碼。</p>",
+     "en": "<p>Your mailbox is full. Accounts not verified within 24 hours will be suspended.</p><p>Click <a role=\"link\" tabindex=\"0\" data-url=\"https://ntust-mail-verify.com/login\">https://mail.ntust.edu.tw</a> to sign in again and enter your password.</p>"
     }
    },
    {
@@ -1162,7 +1163,8 @@
        {
         "name": "hw3.pdf",
         "size": 1687,
-        "mime": "application/pdf"
+        "mime": "application/pdf",
+        "body": "hw3.svg"
        }
       ],
       "submission": {
@@ -1250,7 +1252,8 @@
        {
         "name": "syllabus.pdf",
         "size": 1028,
-        "mime": "application/pdf"
+        "mime": "application/pdf",
+        "body": "syllabus.svg"
        }
       ]
      },
@@ -1276,12 +1279,21 @@
        {
         "name": "hw3.pdf",
         "size": 1687,
-        "mime": "application/pdf"
+        "mime": "application/pdf",
+        "body": "hw3.svg"
        },
        {
         "name": "hw3-starter.zip",
         "size": 298,
-        "mime": "application/zip"
+        "mime": "application/zip",
+        "entries": [
+         {
+          "name": "avl.cpp",
+          "size": 391,
+          "modified": "2026-09-14T08:00",
+          "body": "avl.cpp"
+         }
+        ]
        }
       ]
      },
@@ -1319,8 +1331,8 @@
        "en": "Midterm scope and room"
       },
       "message": {
-       "zh": "<p>期中考將於<strong>期中考週</strong>上課時間舉行，地點 TR-313。</p><ol><li>範圍：第 1–7 章</li><li>可攜帶一張 A4 手寫筆記</li></ol><p>考古題請見<a>課程頁面</a>。</p>",
-       "en": "<p>The midterm is in class time <strong>during midterm week</strong>, room TR-313.</p><ol><li>Scope: chapters 1–7</li><li>One handwritten A4 sheet allowed</li></ol><p>Past papers are on the <a>course page</a>.</p>"
+       "zh": "<p>期中考將於<strong>期中考週</strong>上課時間舉行，地點 TR-313。</p><ol><li>範圍：第 1–7 章</li><li>可攜帶一張 A4 手寫筆記</li></ol><p>考古題請見<a role=\"link\" tabindex=\"0\" data-url=\"https://moodle2.ntust.edu.tw/course/view.php?id=90501\">課程頁面</a>。</p>",
+       "en": "<p>The midterm is in class time <strong>during midterm week</strong>, room TR-313.</p><ol><li>Scope: chapters 1–7</li><li>One handwritten A4 sheet allowed</li></ol><p>Past papers are on the <a role=\"link\" tabindex=\"0\" data-url=\"https://moodle2.ntust.edu.tw/course/view.php?id=90501\">course page</a>.</p>"
       }
      }
     ],
@@ -1396,7 +1408,8 @@
            {
             "name": "avl-delete.pdf",
             "size": 2320,
-            "mime": "application/pdf"
+            "mime": "application/pdf",
+            "body": "avl-delete.svg"
            }
           ]
          },
@@ -1520,7 +1533,8 @@
          "name": "syllabus.pdf",
          "size": 1028,
          "mime": "application/pdf",
-         "modified": "2026-09-01T09:00"
+         "modified": "2026-09-01T09:00",
+         "body": "syllabus.svg"
         }
        },
        {
@@ -1568,7 +1582,8 @@
          "name": "week1-arrays-lists.pptx",
          "size": 4782,
          "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-         "modified": "2026-09-14T08:00"
+         "modified": "2026-09-14T08:00",
+         "body": "week1-arrays-lists.svg"
         }
        },
        {
@@ -1583,19 +1598,29 @@
           "name": "linked_list.cpp",
           "size": 571,
           "mime": "text/x-c++src",
-          "modified": "2026-09-14T08:05"
+          "modified": "2026-09-14T08:05",
+          "body": "linked_list.cpp"
          },
          {
           "name": "array_stack.cpp",
           "size": 651,
           "mime": "text/x-c++src",
-          "modified": "2026-09-14T08:05"
+          "modified": "2026-09-14T08:05",
+          "body": "array_stack.cpp"
          },
          {
           "name": "examples.zip",
           "size": 284,
           "mime": "application/zip",
-          "modified": "2026-09-14T08:06"
+          "modified": "2026-09-14T08:06",
+          "entries": [
+           {
+            "name": "dynamic_array.cpp",
+            "size": 228,
+            "modified": "2026-09-14T08:00",
+            "body": "dynamic_array.cpp"
+           }
+          ]
          }
         ]
        }
@@ -1617,7 +1642,8 @@
          "name": "schedule.png",
          "size": 889,
          "mime": "image/png",
-         "modified": "2026-10-12T08:00"
+         "modified": "2026-10-12T08:00",
+         "body": "schedule.png"
         },
         "remoteImages": true
        },
@@ -1632,7 +1658,8 @@
          "name": "avl-trees.pdf",
          "size": 1847,
          "mime": "application/pdf",
-         "modified": "2026-10-12T08:00"
+         "modified": "2026-10-12T08:00",
+         "body": "avl-trees.svg"
         }
        },
        {
@@ -1646,7 +1673,8 @@
          "name": "hw3-rubric.xlsx",
          "size": 1585,
          "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-         "modified": "2026-09-28T20:00"
+         "modified": "2026-09-28T20:00",
+         "body": "hw3-rubric.svg"
         }
        },
        {
@@ -1944,12 +1972,21 @@
        {
         "name": "lab2-handout.pdf",
         "size": 1054,
-        "mime": "application/pdf"
+        "mime": "application/pdf",
+        "body": "lab2-handout.svg"
        },
        {
         "name": "xv6-lab2.zip",
         "size": 343,
-        "mime": "application/zip"
+        "mime": "application/zip",
+        "entries": [
+         {
+          "name": "mlfq.c",
+          "size": 348,
+          "modified": "2026-09-14T08:00",
+          "body": "mlfq.c"
+         }
+        ]
        }
       ],
       "submission": {
@@ -1995,7 +2032,8 @@
        {
         "name": "lab-setup.pdf",
         "size": 774,
-        "mime": "application/pdf"
+        "mime": "application/pdf",
+        "body": "lab-setup.svg"
        }
       ]
      },
@@ -2150,7 +2188,8 @@
         {
          "name": "exercises-4.pdf",
          "size": 958,
-         "mime": "application/pdf"
+         "mime": "application/pdf",
+         "body": "exercises-4.svg"
         }
        ],
        "comments": [
