@@ -59,6 +59,8 @@
   :root[data-theme='dark']:has([data-light-page]) .glass-sheet::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; corner-shape: inherit; background: rgb(118 118 118); mix-blend-mode: darken; pointer-events: none; }
 }
 :root[data-theme='light'] :is(.menu-blur, .dialog-tail)::before { background: rgb(255 255 255 / 0.6); }
+/* A menu of one row lets more of the page through. */
+:root[data-theme='light'] .menu-of-one .menu-blur::before { background: rgb(255 255 255 / 0.36); }
 .menu-row[data-over], .menu-row[data-pressed] { background: var(--fill-3); }
 .menu-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); animation: fade-in 0.25s; }
 :root[data-theme='dark'] .menu-dim { background: rgb(0 0 0 / 0.48); }

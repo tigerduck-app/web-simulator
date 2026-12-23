@@ -232,6 +232,7 @@ const comparisons = [];
 const most = Math.min(MOST, Number(values.simulators) || 2);
 const taken = new Set();
 
+const again = [];
 async function work() {
   let phone;
   while (queue.length && !phone) {
@@ -255,6 +256,8 @@ async function work() {
     }
     const time = `${((performance.now() - began) / 1000).toFixed(1)} s`;
     comparisons.push(compareScreen(pixels, job, { diff: values.diff, error: shot.error }).then(({ pass, text }) => {
+      // The Xcode simulator now and then draws its black island into a picture. A second picture tells it from a difference of ours.
+      if (!pass && !job.again && text.includes(' at 176,0 ')) return void again.push({ ...job, again: true });
       const [line, ...rest] = text.split('\n');
       console.log([`${line}  ${time}`, ...rest, ...new Set(shot.errors.map((error) => `    page: ${error}`))].join('\n'));
       if (!pass) process.exitCode = 1;
@@ -263,6 +266,11 @@ async function work() {
   phone?.free();
 }
 
-await Promise.all(Array.from({ length: Math.min(most, jobs.length) }, work));
-await Promise.all(comparisons);
+const round = async () => {
+  taken.clear();
+  await Promise.all(Array.from({ length: Math.min(most, queue.length) }, work));
+  await Promise.all(comparisons);
+};
+await round();
+if (queue.push(...again)) await round();
 pixels.end();
