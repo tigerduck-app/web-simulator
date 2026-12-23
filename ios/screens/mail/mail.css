@@ -1,0 +1,105 @@
+/* The list */
+.mail-chips { display: flex; gap: 8px; padding: 4px 16px; margin-inline: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mail-chips::-webkit-scrollbar { display: none; }
+.mail-chip { flex: none; padding: 12px 24px; border-radius: 999px; corner-shape: var(--capsule); color: var(--text-2); background: var(--fill-4); white-space: nowrap; }
+.mail-chip[aria-pressed='true'] { background: var(--accent); color: #fff; font-weight: 600; }
+.mail-row { margin: 8px 16px 0; }
+.mail-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; padding: 16px; }
+.mail-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mail-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+.mail-sender { min-width: 0; }
+.mail-sender[data-seen] { font-weight: 400; }
+.mail-external { flex: none; padding: 2px 6px; border-radius: 999px; corner-shape: var(--capsule); color: var(--tint-orange); background: rgb(from var(--tint-orange) r g b / 0.12); }
+.mail-marks { display: flex; align-items: center; gap: 4px; margin-left: auto; flex: none; color: var(--text-2); }
+.mail-flag { color: var(--orange); }
+.mail-subject { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.mail-subject[data-seen] { color: var(--text-2); }
+.secondary { color: var(--text-2); }
+
+.mail-bottom { position: absolute; z-index: 11; left: 0; right: 0; bottom: 83px; display: flex; align-items: center; pointer-events: none; }
+.mail-bottom > * { pointer-events: auto; }
+.mail-compose { width: 56px; height: 56px; margin: 0 16px 8px auto; border-radius: 50%; display: grid; place-content: center; flex: none; color: #fff; background: var(--accent); }
+.mail-compose .sf { translate: 0 -2px; }
+.mail-compose { transition: opacity 0.3s, scale 0.45s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.mail-compose[data-away] { opacity: 0; scale: 0; }
+
+/* What waits to be sent */
+.hold-bar { flex: 1; min-width: 0; padding: 0 16px 8px; opacity: 0; translate: 0 100%; visibility: hidden; transition: opacity 0.35s, translate 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), visibility 0s 0.35s; }
+.hold-bar[data-shown] { opacity: 1; translate: 0; visibility: visible; transition-delay: 0s; }
+.hold-card { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 4px 4px 4px 12px; border-radius: calc(24px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.hold-ring { position: relative; width: 30px; height: 30px; display: grid; place-content: center; color: var(--accent); flex: none; }
+.hold-ring svg { position: absolute; inset: 0; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.hold-ring circle:first-child { stroke: var(--text-2); opacity: 0.3; }
+.hold-text { flex: 1; min-width: 0; }
+.hold-undo { flex: none; min-height: 44px; padding: 0 12px; color: var(--accent); }
+
+/* A row's actions */
+.mail-actions-head { display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.mail-actions-head > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mail-close { width: 30px; height: 30px; border-radius: 50%; display: grid; place-content: center; flex: none; background: rgb(from var(--text) r g b / 0.12); }
+.mail-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 16px 16px 0; }
+.mail-tile { display: grid; justify-items: center; gap: 4px; padding: 12px 4px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); }
+.mail-tile .sf { color: var(--accent); }
+
+/* A mail */
+.message-body { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 32px; }
+.message-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.message-head .lines { overflow-wrap: anywhere; }
+.message-from { display: flex; align-items: baseline; gap: 8px; }
+.message-from .headline { color: var(--accent); }
+.message-date { margin-left: auto; flex: none; }
+.message-select, .message-plain, .message-source pre { user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+.message-row { display: flex; align-items: baseline; gap: 4px; width: 100%; }
+.message-row-more { padding: 14px 0; }
+.message-people { flex: 1; white-space: pre-wrap; }
+.message-people [data-own] { color: var(--accent); }
+.message-chevron { transition: rotate 0.35s cubic-bezier(0.2, 1.1, 0.4, 1); }
+[aria-expanded='true'] > .message-chevron { rotate: 180deg; }
+.message-banner { display: flex; align-items: flex-start; gap: 8px; padding: 16px; }
+.message-banner > .sf { color: #ff9500; }
+.message-banner > div { flex: 1; display: grid; gap: 4px; justify-items: start; }
+.message-banner button { color: var(--accent); }
+.message-line { height: 0.33px; background: var(--separator); }
+:root:not([data-theme='dark']) .message-line:not(:has(+ .message-plain, + .message-source)), .message-line[data-light-page] { display: none; }
+.message-plain { white-space: pre-wrap; line-height: 22px; }
+.message-link { display: inline; color: var(--accent); }
+
+.message-source { display: grid; gap: 8px; justify-items: start; }
+.message-source > button { color: var(--accent); }
+.message-source pre { margin: 0; width: 100%; font: 12px / 14.33px ui-monospace, 'SF Mono', Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+
+/* The page the app makes around a mail's own HTML, with a browser's own look of each tag. */
+.message-html { margin: 0 -16px; overflow: hidden; color-scheme: light; background: #fff; color: #000; padding: 16px; line-height: normal; overflow-wrap: anywhere;
+  text-autospace: no-autospace; user-select: text; -webkit-user-select: text; box-shadow: inset 0 12px 12px -12px rgb(0 0 0 / 0.5), inset 0 -12px 12px -12px rgb(0 0 0 / 0.5); --mail-link: #0000ee; }
+:root[data-theme='dark'] .message-html:not([data-light-page]) { color-scheme: dark; background: #000; color: #fff; padding: 0 16px; box-shadow: none; --mail-link: #9e9eff; }
+.message-html :is(p, ul, ol, pre) { margin: 1em 0; }
+.message-html :is(ul, ol) { padding-left: 40px; list-style: disc; }
+.message-html ol { list-style: decimal; }
+.message-html h2 { font-size: 1.5em; font-weight: 700; margin: 0.83em 0; }
+.message-html h4 { font-weight: 700; margin: 1.33em 0; }
+.message-html table { max-width: 100%; border-spacing: 2px; }
+.message-html :is(td, th) { padding: 1px; }
+.message-html [data-url] { color: var(--mail-link); text-decoration: underline; cursor: pointer; }
+.message-html img { max-width: 100%; }
+.message-html > div :first-child:not(.message-html > div :not(:first-child) *) { margin-top: 0 !important; }
+
+.message-files { display: grid; gap: 8px; }
+.message-file { display: flex; align-items: center; gap: 8px; padding: 16px; color: var(--text-2); }
+.message-file-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.message-file-name > :first-child { color: var(--text); }
+.message-file button { color: var(--accent); }
+
+/* Writing */
+.text-editor { display: block; width: 100%; resize: none; overflow: hidden; line-height: 22px; }
+.compose-people { align-items: baseline; }
+.compose-label { color: var(--text-2); flex: none; }
+.compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.compose-token { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: rgb(from var(--accent) r g b / 0.25); max-width: 100%; overflow-wrap: anywhere; }
+.compose-token[data-wrong] { background: rgb(from var(--red) r g b / 0.25); color: var(--red); }
+.compose-typing { flex: 1; min-width: 80px; width: 80px; }
+.compose-found { display: grid; gap: 0; padding-block: 8px; }
+.compose-found button { display: grid; gap: 2px; padding: 8px 0; text-align: left; }
+/* The row inside is the only child of what swipes, so it draws the line of a row that is not the last. */
+.compose-file .list-row::after { content: ''; position: absolute; left: var(--line); right: 20px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
+.compose-size { flex: none;  color: var(--text-2); }
+.compose-error { color: var(--red); align-items: baseline; }

@@ -1,0 +1,188 @@
+import { useMemo, useState } from 'react';
+import { k, useLocale, type Translate } from '../../lib/i18n';
+import { useSettings } from '../../lib/settings';
+import { useNow } from '../../lib/time';
+import { HeaderMenu } from '../../ui/controls';
+import { EmptyState } from '../../ui/EmptyState';
+import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
+import { Icon, sf } from '../../ui/Icon';
+import { useNav } from '../../ui/NavStack';
+import { useOverlays } from '../../ui/overlays';
+import { Page } from '../../ui/Page';
+import { Pressable } from '../../ui/Pressable';
+import { SwipeRow, type SwipeAction } from '../../ui/SwipeRow';
+import { UnreadFilter } from '../../ui/UnreadFilter';
+import { usePageSettings } from '../settings/pageSettings';
+import { ActionsSheet, MoveSheet } from './ActionsSheet';
+import { ComposeSheet, type ComposeContext } from './ComposeSheet';
+import { HoldBar, useSendHold } from './sendHold';
+import { inFolder, isExternal, listDate, matches, ROLES, senderOf, subjectOf, useMailbox, type Folder, type Mail } from './mailbox';
+import { MailLogin } from './MailLogin';
+import { MessagePage } from './MessagePage';
+import './mail.css';
+
+const FOLDERS: { id: Folder; title: string }[] = [{ id: 'all', title: k('school_mail_folder_all') }, ...ROLES];
+
+export function MailScreen({ embedded }: { embedded?: boolean }) {
+  const { settings } = useSettings();
+  return settings.mailSignedIn ? <MailList embedded={embedded} /> : <MailLogin embedded={embedded} />;
+}
+
+function MailList({ embedded }: { embedded?: boolean }) {
+  const { t, locale } = useLocale();
+  const now = useNow();
+  const nav = useNav();
+  const overlays = useOverlays();
+  const { settings, set } = useSettings();
+  const openSettings = usePageSettings();
+  const box = useMailbox();
+  const { hidden } = useSendHold();
+  const [folder, setFolder] = useState<Folder>('all');
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [text, setText] = useState('');
+  const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
+  const search = usePullSearch(focused || text !== '');
+
+  const shown = useMemo(
+    () => inFolder(box.mails, folder).filter((mail) => mail.id !== hidden && !(unreadOnly && mail.seen) && (!query || matches(mail, query, locale))),
+    [box.mails, folder, hidden, unreadOnly, query, locale]
+  );
+  const unread = shown.filter((mail) => !mail.seen);
+  const compose = (context: ComposeContext) => overlays.sheet(<ComposeSheet {...context} />);
+  const open = (mail: Mail) => (mail.folder === 'drafts' ? compose({ mode: 'draft', mail }) : nav.push(<MessagePage mail={mail} />));
+
+  const remove = (mail: Mail) => {
+    if (mail.folder !== 'trash') return box.move(mail.id, 'trash');
+    overlays.dialog({
+      title: t('school_mail_delete_forever_title'),
+      message: t('school_mail_delete_forever_message'),
+      buttons: [
+        { label: t('school_mail_delete'), role: 'destructive', onSelect: () => box.remove(mail.id) },
+        { label: t('action_cancel'), role: 'cancel' },
+      ],
+    });
+  };
+  const more = (mail: Mail) => {
+    // The sheet leaves before what it chose comes, as the app's does.
+    let next: (() => void) | undefined;
+    overlays.sheet(
+      <ActionsSheet
+        mail={mail}
+        onChoose={(action) => {
+          next = {
+            read: () => box.change(mail.id, { seen: !mail.seen }),
+            flag: () => box.change(mail.id, { flagged: !mail.flagged }),
+            move: () => overlays.sheet(<MoveSheet mail={mail} onMove={(to) => box.move(mail.id, to)} />, { detents: ['medium', 'large'] }),
+            trash: () => remove(mail),
+            reply: () => compose({ mode: 'reply', mail }),
+            replyAll: () => compose({ mode: 'replyAll', mail }),
+            forward: () => compose({ mode: 'forward', mail }),
+          }[action];
+        }}
+      />,
+      { detents: ['medium', 'large'], onDismiss: () => next?.() }
+    );
+  };
+
+  return (
+    <Page
+      title={t('feature_school_mail')}
+      hidesBack={embedded}
+      className="mail"
+      onRefresh={REFRESH}
+      onOffset={search.onOffset}
+      trailing={
+        <>
+          <UnreadFilter
+            on={unreadOnly}
+            onToggle={() => setUnreadOnly((on) => !on)}
+            label={t('school_mail_unread_only')}
+            readAllLabel={t('school_mail_mark_all_read')}
+            readAll={unread.length ? () => box.readAll(new Set(unread.map((mail) => mail.id))) : undefined}
+          />
+          <HeaderMenu
+            sections={[
+              { items: [{ label: t('school_mail_settings_notifications'), checked: settings.mailNotifications, onSelect: () => set('mailNotifications', !settings.mailNotifications) }] },
+              { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('schoolMail') }] },
+            ]}
+          />
+        </>
+      }
+      overlay={
+        <div className="mail-bottom">
+          <HoldBar />
+          <Pressable press="glass" className="mail-compose" data-away={focused ? '' : undefined} inert={focused} aria-label={t('school_mail_compose')} onClick={() => compose({ mode: 'new' })}>
+            <Icon name={sf('square.and.pencil')} size={22} />
+          </Pressable>
+        </div>
+      }
+    >
+      <PullSearch
+        shown={search.shown}
+        field={
+          <SearchField
+            value={text}
+            prompt={t('school_mail_search_prompt')}
+            onChange={(value) => {
+              setText(value);
+              if (!value) setQuery('');
+            }}
+            onSubmit={() => setQuery(text.trim())}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+          />
+        }
+      >
+        <div className="mail-chips" data-scrolls-x>
+          {FOLDERS.map(({ id, title }) => (
+            <Pressable key={id} className="mail-chip subheadline" aria-pressed={folder === id} onClick={() => setFolder(id)}>{t(title)}</Pressable>
+          ))}
+        </div>
+        {shown.map((mail) => (
+          <SwipeRow key={mail.id} className="mail-row" {...swipes(mail, t, box.change, remove, more)}>
+            <MailRow mail={mail} now={now} onOpen={() => open(mail)} />
+          </SwipeRow>
+        ))}
+        {shown.length ? null : <EmptyState icon={unreadOnly ? sf('envelope.open') : sf('tray')} title={t('school_mail_empty_title')} message={t('school_mail_empty_message')} height={200} />}
+      </PullSearch>
+    </Page>
+  );
+}
+
+/** The demo's mailbox is on the phone, so a refresh takes no longer than its ring needs to show. */
+const REFRESH = () => new Promise<void>((done) => setTimeout(done, 300));
+
+function swipes(mail: Mail, t: Translate, change: ReturnType<typeof useMailbox>['change'], remove: (mail: Mail) => void, more: (mail: Mail) => void): { leading: SwipeAction[]; trailing: SwipeAction[] } {
+  return {
+    leading: [mail.seen
+      ? { label: t('school_mail_mark_unread'), icon: sf('envelope.badge.fill'), color: 'var(--accent)', onSelect: () => change(mail.id, { seen: false }) }
+      : { label: t('school_mail_mark_read'), icon: sf('envelope.open.fill'), color: 'var(--accent)', onSelect: () => change(mail.id, { seen: true }) }],
+    trailing: [
+      { label: t('school_mail_delete'), icon: sf('trash.fill'), color: 'var(--red)', onSelect: () => remove(mail) },
+      mail.flagged
+        ? { label: t('school_mail_unflag'), icon: sf('flag.slash.fill'), color: 'var(--orange)', onSelect: () => change(mail.id, { flagged: false }) }
+        : { label: t('school_mail_flag'), icon: sf('flag.fill'), color: 'var(--orange)', onSelect: () => change(mail.id, { flagged: true }) },
+      { label: t('school_mail_message_actions'), icon: sf('ellipsis.circle.fill'), color: 'var(--gray)', onSelect: () => more(mail) },
+    ],
+  };
+}
+
+function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () => void }) {
+  const { t, locale } = useLocale();
+  return (
+    <Pressable className="mail-card card" onClick={onOpen}>
+      <span className="mail-head">
+        {mail.seen ? null : <i className="mail-dot" role="img" aria-label={t('bulletin_unread_dot_label')} />}
+        <span className="mail-sender headline one-line" data-seen={mail.seen ? '' : undefined}>{senderOf(mail, t)}</span>
+        {isExternal(mail.from.address) ? <span className="mail-external caption-2">{t('school_mail_external_badge')}</span> : null}
+        <span className="mail-marks caption">
+          {mail.flagged ? <span role="img" aria-label={t('school_mail_flagged')} className="mail-flag"><Icon name={sf('flag.fill')} size={12} /></span> : null}
+          {mail.attachments.length ? <span role="img" aria-label={t('school_mail_attachments')}><Icon name={sf('paperclip')} size={12} /></span> : null}
+          <span>{listDate(mail.date, now)}</span>
+        </span>
+      </span>
+      <span className="mail-subject lines" data-seen={mail.seen ? '' : undefined}>{subjectOf(mail, t, locale)}</span>
+    </Pressable>
+  );
+}
