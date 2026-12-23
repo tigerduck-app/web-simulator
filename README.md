@@ -30,8 +30,7 @@ The element takes its size from its width.
 | `label` | The name assistive technology reads |
 
 It fires `ready`, `touched`, `escape` and `failed`, and has `start()` and `stop()`. The phone runs in a page of
-its own, so it neither slows
-the page around it nor is restyled by it; if it cannot start, the picture stays.
+its own, so it neither slows the page around it nor is restyled by it; if it cannot start, the picture stays.
 
 ## Working on it
 
