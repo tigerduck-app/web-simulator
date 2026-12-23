@@ -49,6 +49,7 @@ export function FindBar({ find }: { find: ReturnType<typeof useFind> }) {
         <Pressable
           className="find-mode"
           aria-label={t(MODES[find.mode])}
+          aria-haspopup="menu"
           onClick={(event) => menu(event.currentTarget, [{ items: (['plain', 'regex'] as const).map((mode) => ({ label: t(MODES[mode]), checked: mode === find.mode, onSelect: () => find.setMode(mode) })) }])}
         >
           <Icon name={sf('magnifyingglass', 'semibold')} size={16} />

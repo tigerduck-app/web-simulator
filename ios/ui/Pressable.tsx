@@ -1,8 +1,15 @@
 import { useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type Ref } from 'react';
-import { panClaims } from '../lib/gesture';
+import { panClaims, useForgetPointers, useSwallowNextClick } from '../lib/gesture';
 
 /** How far a finger may leave a control and still press it, as UIKit allows. */
 const REACH = 70;
+/** A finger that stays on a button with a menu opens it after this long. */
+const OPENS_MS = 330;
+/** How much larger a finger makes a piece of glass, in points. */
+const SWELLS = 16;
+
+/** When a finger last came down, and on what: a menu waits for its button's glass to swell. */
+export const lastPress = { on: null as Element | null, at: -Infinity };
 
 export type Press = 'fade' | 'glass' | 'row' | 'card' | 'none';
 
@@ -19,22 +26,38 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Pressable({ press = 'fade', className, onPointerDown, ...props }: Props) {
   const [pressed, setPressed] = useState(false);
   const down = useRef(false);
+  const swallow = useSwallowNextClick();
+  const forget = useForgetPointers();
 
   const follow = (event: PointerEvent<HTMLButtonElement>) => {
     onPointerDown?.(event);
     if (event.button !== 0 || props.disabled) return;
     const button = event.currentTarget;
     const id = event.pointerId;
+    const glass = press === 'glass' ? button : button.closest<HTMLElement>('.bar-glass');
+    glass?.style.setProperty('--swell', `${1 + SWELLS / Math.max(glass.offsetWidth, glass.offsetHeight)}`);
+    lastPress.on = button;
+    lastPress.at = performance.now();
+    const opens = props['aria-haspopup'] !== 'menu' ? undefined : setTimeout(() => {
+      end();
+      panClaims.dispatchEvent(new Event('claim'));
+      forget();
+      window.addEventListener('pointerup', swallow, { capture: true, once: true });
+      button.click();
+    }, OPENS_MS);
     const near = (e: globalThis.PointerEvent) => {
       const box = button.getBoundingClientRect();
       return e.clientX > box.left - REACH && e.clientX < box.right + REACH && e.clientY > box.top - REACH && e.clientY < box.bottom + REACH;
     };
     const move = (e: globalThis.PointerEvent) => {
-      if (e.pointerId === id) setPressed(near(e));
+      if (e.pointerId !== id) return;
+      setPressed(near(e));
+      if (!near(e)) clearTimeout(opens);
     };
     const end = (e?: globalThis.PointerEvent) => {
       if (e && e.pointerId !== id) return;
       down.current = false;
+      clearTimeout(opens);
       setPressed(false);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);

@@ -16,10 +16,10 @@ export function ContextMenu({ sections, className, style, children }: { sections
   const swallow = useSwallowNextClick();
   const forget = useForgetPointers();
 
-  const open = () => {
+  const open = (target: EventTarget) => {
     const child = box.current?.firstElementChild;
     const list = sections();
-    if (child && list.length) contextMenu(child as HTMLElement, list);
+    if (child && list.length) contextMenu(child as HTMLElement, list, (target as Element).closest('button'));
   };
 
   return (
@@ -30,11 +30,11 @@ export function ContextMenu({ sections, className, style, children }: { sections
       onContextMenu={(event) => {
         event.preventDefault();
         // A mouse's second button or the menu key. A finger's long press comes from the timer.
-        if ((event.nativeEvent as PointerEvent).pointerType !== 'touch') open();
+        if ((event.nativeEvent as PointerEvent).pointerType !== 'touch') open(event.target);
       }}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
-        const { pointerId, clientX, clientY } = event;
+        const { pointerId, clientX, clientY, target } = event;
         const end = () => {
           clearTimeout(timer);
           removeEventListener('pointermove', move);
@@ -50,7 +50,7 @@ export function ContextMenu({ sections, className, style, children }: { sections
           panClaims.dispatchEvent(new Event('claim'));
           forget();
           addEventListener('pointerup', swallow, { capture: true, once: true });
-          open();
+          open(target);
         }, HOLD_MS);
         addEventListener('pointermove', move);
         addEventListener('pointerup', up);

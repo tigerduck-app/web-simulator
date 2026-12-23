@@ -11,16 +11,22 @@ import { highlight, type Token } from './highlight';
 
 const ZOOMS = { least: 50, most: 200, step: 10 };
 const COVERS_MS = 500;
-/** SF Mono's line for its size, which Core Text rounds up to the screen's pixels. */
+/** SF Mono's line and ascent for its size. */
 const LINE = 1.1934;
 const ASCENT = 0.952;
-const pixels = (points: number) => Math.ceil(points * 3) / 3;
-/** An empty line of the app is this high at any size. Beside a number it hangs below the number's baseline, on whole pixels. */
-const BLANK = 13.93;
-const HUNG = 13.67;
+/** The app rounds each line up to a whole pixel, and two rows of a wrapped one together. */
+const roundUp = (points: number, parts: number) => Math.ceil(points * parts) / parts;
+/** An empty line of the app is this high at any size, and hangs from the baseline of its number. */
+const BLANK = 14;
 
-/** iOS breaks no line before these, not even after a space. */
-const joined = (text: string) => text.split(/(\S+ +[!)\]}]\S*)/).map((part, i) => (i % 2 ? <span key={i} className="code-joined">{part}</span> : part));
+/** The line's tokens, together where iOS breaks no line: before these marks, not even after a space. */
+const joined = (line: Token[]) =>
+  line.reduce<Token[][]>((groups, token) => {
+    const [, stays, rest] = (groups.length && token[0].match(/^( +[!)\]}]\S*)(.*)$/)) || ['', '', token[0]];
+    if (stays) groups[groups.length - 1].push([stays, token[1]]);
+    if (rest) groups.push([[rest, token[1]]]);
+    return groups;
+  }, []);
 
 /** The app's TextFileViewer: source code in a theme of its own, the dark one at first. */
 export default function CodeViewer({ name, body }: { name: string; body: string }) {
@@ -49,7 +55,7 @@ export default function CodeViewer({ name, body }: { name: string; body: string 
           <BarButtons
             items={[
               { icon: sf('square.and.arrow.up', 'medium', 'large'), label: t('file_viewer_share'), onClick: () => {} },
-              { icon: sf('ellipsis.circle', 'medium', 'large'), label: t('action_more_actions'), onClick: (button) => menu(button, useCodeMenu) },
+              { icon: sf('ellipsis.circle', 'medium', 'large'), label: t('action_more_actions'), menu: true, onClick: (button) => menu(button, useCodeMenu) },
             ]}
           />
         }
@@ -57,13 +63,15 @@ export default function CodeViewer({ name, body }: { name: string; body: string 
         <div
           className="code-lines"
           data-wraps={settings.codeWraps ? '' : undefined}
-          style={{ fontSize: size, '--line': `${pixels(size * LINE)}px`, '--blank': `${settings.codeNumbers ? HUNG + pixels(size * ASCENT) : BLANK}px` } as CSSProperties}
+          style={{ fontSize: size, '--row': `${roundUp(size * LINE, 6)}px`, '--line': `${roundUp(size * LINE, 3)}px`, '--blank': `${BLANK + (settings.codeNumbers ? size * ASCENT : 0)}px` } as CSSProperties}
         >
           {lines.map((line, index) => (
             <div key={index} className="code-line" data-blank={line.length ? undefined : ''}>
-              {settings.codeNumbers ? <span className="code-number" style={{ minWidth: `${String(lines.length).length}ch` }} aria-hidden="true">{index + 1}</span> : null}
+              {settings.codeNumbers ? <span className="code-number" style={{ minWidth: `round(up, ${String(lines.length).length}ch, 0.3333px)` }} aria-hidden="true">{index + 1}</span> : null}
               <span className="code-text">
-                {line.length ? line.map(([text, kind], run) => <span key={run} data-kind={kind}>{joined(text)}</span>) : ' '}
+                {line.length ? joined(line).map((group, at) => (
+                  <span key={at} className={group.length > 1 ? 'code-joined' : undefined}>{group.map(([text, kind], run) => <span key={run} data-kind={kind}>{text}</span>)}</span>
+                )) : ' '}
               </span>
             </div>
           ))}

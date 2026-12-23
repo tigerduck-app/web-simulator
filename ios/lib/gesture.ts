@@ -110,6 +110,8 @@ function onEnd(gestures: Gestures, event: PointerEvent) {
 }
 
 function onClick(gestures: Gestures, event: MouseEvent) {
+  // Only a pointer's click has a count; one from the keyboard or `click()`, as of a row slid to, is meant.
+  if (event.detail === 0) return;
   if (event.timeStamp > gestures.swallowClickUntil || gestures.downAt > gestures.swallowedAt) return;
   gestures.swallowClickUntil = 0;
   event.preventDefault();

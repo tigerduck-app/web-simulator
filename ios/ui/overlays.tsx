@@ -5,16 +5,18 @@ import { morph } from './morph';
 import { trapTab } from '../lib/focus';
 import { usePan } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
-import { animateTo, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
+import { animateTo, busy, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
 import { Icon, sf, type Symbol } from './Icon';
 import { setText, useWrap } from './Lines';
 import { Motion } from './Motion';
-import { Pressable } from './Pressable';
+import { lastPress, Pressable } from './Pressable';
 import './overlays.css';
 
 const HEIGHT = 874;
 /** UIKit's alerts break Chinese anywhere, but leave no character alone on a paragraph's last line. */
 const inAlert = (message: string) => (/\p{Script=Han}/u.test(message) ? message.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}\p{P}*$)/gmu, '\u2060') : message);
+/** A menu pours out of its button this long after the finger came down on it. */
+const POURS_MS = 250;
 /** UIKit takes no touches while a sheet comes up. */
 const PRESENTING_MS = 400;
 
@@ -70,14 +72,16 @@ export interface AlertOptions {
 }
 
 type MenuSections = MenuSection[] | (() => MenuSection[]);
+/** The held row of a plain list, which VoiceOver still finds at its place while the list's cell is lifted. */
+type HeldRow = { label: string; box: DOMRect };
 export interface Overlays {
   sheet: (content: ReactNode, options?: SheetOptions) => void;
   /** `sections` as a function is called on every render of the menu and may use hooks, for a menu that changes while open. */
   /** `picker`: the control stands at a row's end, and its menu covers it from that end. `held`: the finger is still
       on it, so the menu starts from it as large as the press has made it. */
   menu: (anchor: Element, sections: MenuSections, from?: 'picker' | 'held') => void;
-  /** The menu of a held element, which lifts off the page. Use `ContextMenu`. */
-  contextMenu: (element: HTMLElement, sections: MenuSection[]) => void;
+  /** The menu of a held element, which lifts off the page. `row`: the control in it that is held. Use `ContextMenu`. */
+  contextMenu: (element: HTMLElement, sections: MenuSection[], row?: HTMLElement | null) => void;
   alert: (options: AlertOptions) => void;
   /** SwiftUI's `confirmationDialog`, which iOS 26 grows out of the control that asked. */
   dialog: (options: AlertOptions, anchor?: Element | null) => void;
@@ -119,7 +123,7 @@ export const useSheet = () => useContext(SheetContext);
 
 type Layer = { key: number; opener: Element | null } & (
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
-  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; from?: 'picker' | 'held' }
+  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' }
   | { kind: 'alert'; options: AlertOptions }
   | { kind: 'dialog'; options: AlertOptions; anchor: DOMRect | null }
 );
@@ -129,14 +133,30 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   const [layers, setLayers] = useState<Layer[]>([]);
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const nextKey = useRef(1);
+  const opening = useRef(false);
 
   const api = useMemo<Overlays>(() => {
     const add = (layer: Record<string, unknown>) =>
       setLayers((list) => [...list, { ...layer, key: nextKey.current++, opener: document.activeElement } as Layer]);
     return {
       sheet: (content, options = {}) => add({ kind: 'sheet', content, options }),
-      menu: (anchor, sections, from) => add({ kind: 'menu', source: control(anchor), anchor: atRest(control(anchor)), sections, from }),
-      contextMenu: (element, sections) => add({ kind: 'menu', source: element, anchor: atRest(element), sections, lifts: true }),
+      menu: (anchor, sections, from) => {
+        const source = control(anchor);
+        const open = () => add({ kind: 'menu', source, anchor: atRest(source), sections, from });
+        const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? lastPress.at + POURS_MS - performance.now() : 0;
+        if (wait <= 0) return open();
+        if (opening.current) return;
+        opening.current = true;
+        source.setAttribute('data-opening', '');
+        busy(1);
+        setTimeout(() => {
+          busy(-1);
+          opening.current = false;
+          source.removeAttribute('data-opening');
+          open();
+        }, wait);
+      },
+      contextMenu: (element, sections, row) => add({ kind: 'menu', source: element, anchor: atRest(element), sections, lifts: true, row: row && element.offsetWidth > 370 ? { label: row.getAttribute('aria-label') ?? row.innerText, box: atRest(row) } : undefined }),
       alert: (options) => add({ kind: 'alert', options }),
       dialog: (options, anchor) => add({ kind: 'dialog', options, anchor: anchor ? atRest(anchor) : null }),
       toast: (message) => setToasts((list) => [...list.map((one) => ({ ...one, leaving: true })), { key: nextKey.current++, message, leaving: false }]),
@@ -164,7 +184,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       {layers.map((layer, index) => {
         const props = { gone: () => remove(layer), inert: index < layers.length - 1 };
         if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} content={layer.content} toasts={layer === top ? shownToasts : null} />;
-        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} from={layer.from} />;
+        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} from={layer.from} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
         return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} />;
       })}
@@ -195,7 +215,13 @@ const STACKED_LOWER = 10;
 const PUSHED = (402 - 2 * 16) / 402;
 /** How far each open sheet is pushed back by the one over it, from 0 to 1. */
 const pushes = new WeakMap<Element, MotionValue<number>>();
-const topOf = (detent: Detent, stacked: boolean) => (detent === 'large' ? LARGE_TOP + (stacked ? STACKED_LOWER : 0) : HEIGHT - FLOAT - (heightOf(detent) - (stacked && detent === 'medium' ? STACKED_LESS : 0)) * SHRINK);
+/** A sheet too low for its corners stands further inside, as a capsule and without room for the home indicator.
+    shortcut: seen at 58 pt, and not at 460; where iOS changes over is a guess, measure when a sheet between the two comes up. */
+const LOW = 107;
+const LOW_FLOAT = 28;
+const LOW_SHRINK = (402 - 2 * LOW_FLOAT) / 402;
+const isLow = (detent: Detent): detent is number => typeof detent === 'number' && detent < LOW;
+const topOf = (detent: Detent, stacked: boolean) => isLow(detent) ? HEIGHT - LOW_FLOAT - detent * LOW_SHRINK : (detent === 'large' ? LARGE_TOP + (stacked ? STACKED_LOWER : 0) : HEIGHT - FLOAT - (heightOf(detent) - (stacked && detent === 'medium' ? STACKED_LESS : 0)) * SHRINK);
 
 function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode; toasts: ReactNode }) {
   const [detents, resize] = useState(first);
@@ -223,10 +249,12 @@ function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onD
   const large = topOf('large', stacked);
   const floats = (top: number) => (largest === 0 ? 0 : Math.min(1, Math.max(0, (top - large) / 120)));
   const floating = useTransform(y, floats);
+  const low = !full && detents.every(isLow);
+  const [float, shrink] = low ? [LOW_FLOAT, LOW_SHRINK] : [FLOAT, SHRINK];
   const pushed = useMotionValue(0);
-  const scale = useTransform([floating, pushed], ([f, p]: number[]) => (1 - f * (1 - SHRINK)) * (1 - p * (1 - PUSHED)));
-  const height = useTransform(y, (v) => (HEIGHT - floats(v) * FLOAT - Math.min(v, lowest)) / (1 - floats(v) * (1 - SHRINK)));
-  const radius = useTransform(floating, (f) => [38.5, 38.5, f * 53.4, f * 53.4].map((r) => `calc(${r}px * var(--smooth))`).join(' '));
+  const scale = useTransform([floating, pushed], ([f, p]: number[]) => (1 - f * (1 - shrink)) * (1 - p * (1 - PUSHED)));
+  const height = useTransform(y, (v) => (HEIGHT - floats(v) * float - Math.min(v, lowest)) / (1 - floats(v) * (1 - shrink)));
+  const radius = useTransform(floating, (f) => low ? `${LOW / 2}px` : [38.5, 38.5, f * 53.4, f * 53.4].map((r) => `calc(${r}px * var(--smooth))`).join(' '));
   const dim = useTransform(y, [lowest, HEIGHT], [1, 0]);
   useLayoutEffect(() => void pushes.set(panel.current!, pushed), [pushed]);
   // The sheet below goes back as this one comes to its full height, also under a finger.
@@ -308,10 +336,10 @@ function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onD
       {below && !full ? createPortal(<Motion className="sheet-over-dim" live={{ opacity: dim }} />, below) : null}
       {full ? null : <Motion className={below ? 'sheet-dim sheet-dim-clear' : 'sheet-dim'} live={{ opacity: dim }} onClick={(event) => kept.current || event.timeStamp - opened.current < PRESENTING_MS || settle(HEIGHT)} />}
       {/* Only a floating one throws a shadow. */}
-      {full ? null : <Motion className="sheet-shadow" live={{ y, scale, height, borderRadius: radius, opacity: floating }} />}
+      {full ? null : <Motion className={low ? 'sheet-shadow sheet-low' : 'sheet-shadow'} live={{ y, scale, height, borderRadius: radius, opacity: floating }} />}
       <Motion
         ref={panel}
-        className={full ? 'sheet sheet-full' : 'sheet'}
+        className={full ? 'sheet sheet-full' : low ? 'sheet sheet-low' : 'sheet'}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
@@ -419,6 +447,10 @@ function useSlideToChoose(panel: RefObject<HTMLElement | null>) {
       const row = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.menu-row:not(:disabled)');
       mark(row && panel.current?.contains(row) ? row : null);
     };
+    // The page below must not take the same finger for a scroll.
+    const keep = (event: TouchEvent) => {
+      if (!pressedHere && event.cancelable) event.preventDefault();
+    };
     const up = () => {
       const row = over;
       mark(null);
@@ -427,10 +459,12 @@ function useSlideToChoose(panel: RefObject<HTMLElement | null>) {
     };
     addEventListener('pointerdown', down, true);
     addEventListener('pointermove', move);
+    addEventListener('touchmove', keep, { passive: false });
     addEventListener('pointerup', up);
     addEventListener('pointercancel', up);
     return () => {
       removeEventListener('pointerdown', down, true);
+      removeEventListener('touchmove', keep);
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);
       removeEventListener('pointercancel', up);
@@ -438,10 +472,14 @@ function useSlideToChoose(panel: RefObject<HTMLElement | null>) {
   }, [panel]);
 }
 
-/** A held element lifts to this much of its size, or as far as the screen's edges let it: a list's whole row shrinks. */
+/** A held element lifts to this much of its size, by no more points than `LIFT_MOST` on its longer side, or as far as the screen's edges let it: a list's whole row shrinks. */
+const LIFT = 1.15;
+const LIFT_MOST = 26;
+/** 16 pt under the status bar. */
+const LIFT_TOP = 78;
 function grow(box: DOMRect): DOMRect {
-  const by = Math.min(1.15, 370 / box.width);
-  return new DOMRect(box.x - (box.width * (by - 1)) / 2, box.y - (box.height * (by - 1)) / 2, box.width * by, box.height * by);
+  const by = Math.min(LIFT, 1 + LIFT_MOST / Math.max(box.width, box.height), 370 / box.width);
+  return new DOMRect(box.x - (box.width * (by - 1)) / 2, Math.max(LIFT_TOP, box.y - (box.height * (by - 1)) / 2), box.width * by, box.height * by);
 }
 
 /** How close to the screen's sides a menu comes. */
@@ -453,7 +491,7 @@ const PICKER = 17.2;
 /** iOS puts views on whole pixels, three to a point. */
 const toPixel = (points: number) => Math.round(points * 3) / 3;
 
-function Menu({ source, anchor, sections: first, lifts, from, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; from?: 'picker' | 'held' }) {
+function Menu({ source, anchor, sections: first, lifts, row, from, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' }) {
   const { leaving, leave, done } = useLeave(gone);
   /** The submenus gone into, by their items' labels. */
   const [path, setPath] = useState<string[]>([]);
@@ -488,7 +526,7 @@ function Menu({ source, anchor, sections: first, lifts, from, gone, inert }: Lay
     }
     setPlace({
       left,
-      top: Math.min(HEIGHT - 34 - height, Math.max(61.33, lifts ? toPixel(top + 0.33) : top)),
+      top: Math.min(HEIGHT - 34 - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : below && grown.width === anchor.width ? 0.33 : 0)) : Math.ceil(top * 3 - 0.1) / 3)),
       origin: `${middle - left}px ${lifts ? (below ? 0 : height) : below ? anchor.height / 2 : height - anchor.height / 2}px`,
     });
     node.focus({ preventScroll: true });
@@ -496,6 +534,7 @@ function Menu({ source, anchor, sections: first, lifts, from, gone, inert }: Lay
 
   // The held element's copy above the dimmed page.
   const lifted = useRef<HTMLDivElement>(null);
+  const up = grow(anchor);
   useLayoutEffect(() => {
     if (!lifts) return;
     const copy = source.cloneNode(true) as HTMLElement;
@@ -520,17 +559,18 @@ function Menu({ source, anchor, sections: first, lifts, from, gone, inert }: Lay
           <div
             ref={lifted}
             className={leaving ? 'menu-lifted menu-lifted-leaving' : 'menu-lifted'}
-            style={{ left: anchor.left, top: anchor.top + 0.1, width: anchor.width, height: anchor.height, scale: grow(anchor).width / anchor.width }}
+            style={{ left: anchor.left, top: up.top + (up.height - anchor.height) / 2 + 0.1, width: anchor.width, height: anchor.height, scale: up.width / anchor.width }}
             aria-hidden="true"
             inert
           />
+          {row ? <button type="button" tabIndex={-1} aria-label={row.label} style={{ position: 'absolute', left: row.box.left, top: row.box.top, width: row.box.width, height: row.box.height }} onClick={() => leave()} /> : null}
         </>
       ) : null}
       <div
         ref={panel}
         role="menu"
         tabIndex={-1}
-        className={['menu', lifts && 'menu-beside', single && !lifts && 'menu-of-one', checks && 'menu-with-checks', lifts && leaving && 'menu-leaving'].filter(Boolean).join(' ')}
+        className={['menu', lifts && 'menu-beside', single && 'menu-of-one', checks && 'menu-with-checks', lifts && leaving && 'menu-leaving'].filter(Boolean).join(' ')}
         style={place ? { left: place.left, top: place.top, transformOrigin: place.origin } : { visibility: 'hidden' }}
         onAnimationEnd={(event) => lifts && leaving && event.target === event.currentTarget && done()}
         onKeyDown={(event) => {

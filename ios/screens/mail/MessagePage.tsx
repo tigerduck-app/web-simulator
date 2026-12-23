@@ -116,9 +116,9 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
             {
               label: t('school_mail_reply_menu'),
               icon: sf('arrowshape.turn.up.left', 'medium', 'large'),
-              onClick: (button) => overlays.menu(button, [{ items: REPLIES.map(({ action, label }, index) => ({ label: t(label), icon: REPLY_ICONS[index], onSelect: () => compose({ mode: action, mail }) })) }]),
+              menu: true, onClick: (button) => overlays.menu(button, [{ items: REPLIES.map(({ action, label }, index) => ({ label: t(label), icon: REPLY_ICONS[index], onSelect: () => compose({ mode: action, mail }) })) }]),
             },
-            { label: t('school_mail_message_actions'), icon: sf('ellipsis.circle', 'medium', 'large'), onClick: (button) => overlays.menu(button, actions) },
+            { label: t('school_mail_message_actions'), icon: sf('ellipsis.circle', 'medium', 'large'), menu: true, onClick: (button) => overlays.menu(button, actions) },
           ]}
         />
       }

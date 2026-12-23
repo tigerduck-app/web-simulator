@@ -42,7 +42,7 @@
     "mail-compose-no-recipient": { "title": "沒有收件者", "from": "mail-compose", "steps": [{ "tap": "school_mail_send" }] },
     "mail-compose-draft": { "title": "編輯草稿", "from": "mail-drafts", "steps": [{ "tap": { "label": { "zh": "詢問轉系申請截止日期", "en": "Question about the transfer" }, "match": "contains" } }, { "waitFor": { "label": "cs-office@mail.ntust.edu.tw", "match": "contains" } }] },
     "mail-compose-leave": { "title": "存成草稿嗎", "from": "mail-compose-draft", "steps": [{ "tap": { "label": "×", "match": "contains" } }, { "type": "\n", "into": { "key": "school_mail_to", "kind": "field" } }, { "tap": "action_cancel" }] },
-    "mail-reply": { "title": "回覆", "from": "mail-message-reply-menu", "steps": [{ "tap": "school_mail_reply" }, { "waitFor": { "label": "Re: ", "match": "contains" } }] },
-    "mail-forward": { "title": "轉寄", "from": "mail-message-reply-menu", "steps": [{ "tap": "school_mail_forward" }, { "waitFor": { "label": "Fwd: ", "match": "contains" } }] }
+    "mail-reply": { "title": "回覆", "from": "mail-message-reply-menu", "steps": [{ "tap": "school_mail_reply" }, { "waitFor": "school_mail_send" }, { "wait": 1000 }] },
+    "mail-forward": { "title": "轉寄", "from": "mail-message-reply-menu", "steps": [{ "tap": "school_mail_forward" }, { "waitFor": "school_mail_send" }, { "wait": 1000 }] }
   }
 }

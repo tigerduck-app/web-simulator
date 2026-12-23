@@ -43,7 +43,7 @@
     "settings-assignment-reminders": { "title": "作業到期提醒（TigerSync 關閉）", "from": "settings", "steps": [{ "scrollTo": { "key": "moodle_notification_settings_title", "kind": "button" } }, { "tap": { "key": "settings_assignment_due_reminder", "kind": "button" } }] },
     "settings-sync-end": { "title": "TigerSync（底部）", "from": "settings-sync", "steps": [{ "drag": [201, 650], "to": [201, 100] }] },
     "settings-class-table-size": { "title": "課名字體大小", "from": "settings-class-table", "steps": [{ "tap": { "key": "settings_font_size_title", "match": "prefix", "kind": "button" } }] },
-    "settings-class-table-colors": { "title": "重新分配課程顏色", "from": "settings-class-table", "steps": [{ "tap": { "key": "settings_reset_course_colors", "kind": "button" } }] },
+    "settings-class-table-colors": { "title": "重新分配課程顏色", "from": "settings-class-table", "steps": [{ "scrollTo": { "key": "settings_reset_course_colors", "kind": "button" } }, { "tap": { "key": "settings_reset_course_colors", "kind": "button" } }] },
     "settings-mail-quiet": { "title": "勿擾時段", "from": "settings-mail-notifications", "steps": [{ "drag": [336, 359], "to": [337, 359] }] },
     "settings-mail-quiet-days": { "title": "勿擾時段的日子", "from": "settings-mail-quiet", "steps": [{ "tap": { "key": "school_mail_quiet_hours_days", "match": "prefix", "kind": "button" } }] },
     "settings-mail-rule": { "title": "新增不通知規則", "from": "settings-mail-notifications", "steps": [{ "tap": { "key": "school_mail_filter_add", "kind": "button" } }] },
