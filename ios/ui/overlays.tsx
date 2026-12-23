@@ -521,7 +521,6 @@ function Menu({ source, anchor, sections: first, lifts, row, from, gone, inert }
       const y = anchor.top + anchor.height / 2;
       const over = y > HEIGHT / 2;
       setPlace({ left: middle < 201 ? Math.round(anchor.left) : Math.round(anchor.right) - width, top: toPixel((over ? y + PICKER - height : y - PICKER) - 0.67), origin: `${middle < 201 ? 0 : width}px ${over ? height : 0}px` });
-      node.focus({ preventScroll: true });
       return;
     }
     setPlace({
@@ -529,8 +528,11 @@ function Menu({ source, anchor, sections: first, lifts, row, from, gone, inert }
       top: Math.min(HEIGHT - 34 - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : below && grown.width === anchor.width ? 0.33 : 0)) : Math.ceil(top * 3 - 0.1) / 3)),
       origin: `${middle - left}px ${lifts ? (below ? 0 : height) : below ? anchor.height / 2 : height - anchor.height / 2}px`,
     });
-    node.focus({ preventScroll: true });
   }, [anchor, path, lifts, from]);
+  // Before it has its place it is hidden, and takes no focus.
+  useLayoutEffect(() => {
+    if (place) panel.current!.focus({ preventScroll: true });
+  }, [place]);
 
   // The held element's copy above the dimmed page.
   const lifted = useRef<HTMLDivElement>(null);
