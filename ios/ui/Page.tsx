@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useLocale } from '../lib/i18n';
-import { panClaims, usePan } from '../lib/gesture';
+import { UIKIT_SLOP, panClaims, past, usePan } from '../lib/gesture';
 import { animateTo, decay, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
 import { BackButton } from './bar';
 import { Motion } from './Motion';
@@ -35,6 +35,19 @@ const REFRESH_AT = 110;
 const HEIGHT = 874;
 
 const HEADING_WIDTH = 180;
+
+/** iOS ends a page at a third of a point, the browser at a whole one: at its end the content moves by what is between them. */
+function endAsInIOS(node: HTMLElement) {
+  const content = node.querySelector<HTMLElement>(':scope > .page-content')!;
+  const most = node.scrollHeight - node.clientHeight;
+  let by = 0;
+  if (most > 0 && node.scrollTop >= most - 0.5) {
+    const { paddingTop, paddingBottom } = getComputedStyle(node);
+    const exact = parseFloat(paddingTop) + parseFloat(getComputedStyle(content).height) + parseFloat(paddingBottom) - node.clientHeight;
+    by = most - Math.round(exact * 3) / 3;
+  }
+  content.style.translate = Math.abs(by) > 0.1 && Math.abs(by) < 1 ? `0 ${by}px` : '';
+}
 
 const BARS = { leading: 'material', center: 'edge', none: 'soft' } as const;
 
@@ -131,6 +144,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
   const from = useRef(0);
   usePan(scroller, {
     axis: 'y',
+    slop: UIKIT_SLOP,
     pointerTypes: ['mouse', 'pen'],
     canStart: (info) => !sheet || (sheet.isLargest() && (!!refresh.current || !(scroller.current!.scrollTop <= 0 && info.dy > 0))),
     onStart: () => {
@@ -138,7 +152,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       pull.stop();
       from.current = scroller.current!.scrollTop - Math.max(0, pull.get());
     },
-    onMove: (info) => place(from.current - info.dy),
+    onMove: (info) => place(from.current - past(info.dy)),
     onEnd: (info) => {
       const node = scroller.current!;
       if (Math.abs(pull.get()) > 0.5) {
@@ -159,6 +173,8 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
   useEffect(() => {
     const node = scroller.current!;
     let startY: number | null = null;
+    /** The browser is kept from scrolling with this finger. */
+    let held = false;
     let pulling = false;
     let moved: typeof sheet = null;
     let last = { y: 0, t: 0, v: 0 };
@@ -166,29 +182,33 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       fling.stop();
       const kept = event.target instanceof Element && event.target.closest('[data-no-sheet-drag]');
       startY = node.scrollTop <= 0 && !kept ? event.touches[0].clientY : null;
-      pulling = false;
+      held = pulling = false;
       last = { y: event.touches[0].clientY, t: event.timeStamp, v: 0 };
     };
     const move = (event: TouchEvent) => {
       if (startY === null) return;
       const y = event.touches[0].clientY;
       const dy = y - startY;
-      if (!pulling) {
-        const moves = dy > 2 || (dy < -2 && sheet && !sheet.isLargest());
-        if (!moves || node.scrollTop > 0) {
+      if (!held) {
+        // It would begin to scroll before iOS does.
+        held = node.scrollTop <= 0 && (dy > 2 || (dy < -2 && !!sheet && !sheet.isLargest()));
+        if (!held) {
           if (dy < -2) startY = null;
           return;
         }
+      }
+      if (event.cancelable) event.preventDefault();
+      if (!pulling) {
+        if (Math.abs(dy) < UIKIT_SLOP) return;
         pulling = true;
         // The press under the finger lets go of it.
         panClaims.dispatchEvent(new Event('claim'));
         moved = sheet && !(refresh.current && sheet.isLargest() && dy > 0) ? sheet : null;
         moved?.drag.start();
       }
-      if (event.cancelable) event.preventDefault();
       if (event.timeStamp > last.t) last = { y, t: event.timeStamp, v: ((y - last.y) / (event.timeStamp - last.t)) * 1000 };
-      if (moved) moved.drag.move(dy);
-      else pullTo(rubberBand(Math.max(0, dy), HEIGHT));
+      if (moved) moved.drag.move(past(dy));
+      else place(-past(dy));
     };
     const end = (event: TouchEvent) => {
       if (pulling) {
@@ -196,7 +216,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         else void letGo();
       }
       startY = null;
-      pulling = false;
+      held = pulling = false;
     };
     node.addEventListener('touchstart', start, { passive: true });
     node.addEventListener('touchmove', move, { passive: false });
@@ -236,6 +256,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         onScroll={(event) => {
           // The bar blurs only while something is under it: a page at its top costs nothing.
           event.currentTarget.parentElement!.toggleAttribute('data-scrolled', event.currentTarget.scrollTop > 0);
+          endAsInIOS(event.currentTarget);
           scrollY.set(event.currentTarget.scrollTop);
           heard.current?.(event.currentTarget.scrollTop);
         }}

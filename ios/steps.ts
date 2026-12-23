@@ -1,3 +1,4 @@
+import { cubicBezier } from 'motion/react';
 import table from '../demo/strings.json';
 import { format, type Locale } from './lib/i18n';
 import { settingOf } from './ui/Lines';
@@ -16,6 +17,7 @@ export type Step =
   | { tab: string }
   | { tap: Target }
   | { hold: Target }
+  | { press: Target; ms: number }
   | { swipe: Target; dir: 'left' | 'right' | 'up' | 'down'; by: number }
   | { drag: Point; to: Point }
   | { scrollTo: Target }
@@ -52,6 +54,11 @@ const FIND_MS = 2000;
 /** Points a drag moves per frame, about 600 a second. */
 const DRAG_STEP = 10;
 const SCROLL_STARTS = 10;
+/** The finger of the app's own test: XCTest's pace, read from its recordings, points per second for a drag and for a swipe back, and its rest at the end. */
+const PACE = cubicBezier(0.254, 0.17, 0.759, 0.892);
+const SLOW = 250;
+const BACK = 500;
+const HOLD_MS = 500;
 /** The app drops a click this soon after a drag (lib/gesture.ts). */
 const AFTER_DRAG_MS = 450;
 /** No finger or mouse has this id. */
@@ -59,9 +66,9 @@ const POINTER = 9041;
 
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 /** A background tab draws no frames, so the timer goes on without one. */
-const frame = () => new Promise<void>((done) => {
-  requestAnimationFrame(() => done());
-  setTimeout(done, 100);
+const frame = () => new Promise<number>((done) => {
+  requestAnimationFrame(done);
+  setTimeout(() => done(performance.now()), 100);
 });
 
 const moving = () => (window.__busy ?? 0) > 0 || document.getAnimations().some((animation) =>
@@ -152,10 +159,11 @@ function visible(element: Element): DOMRect | null {
   return right - left >= 1 && bottom - top >= 1 ? new DOMRect(left, top, right - left, bottom - top) : null;
 }
 
-/** Whether nothing covers an element there. One that takes no pointers lets its parents be hit. */
+/** Whether nothing covers an element there. One that takes no pointers lets its parents or the rest of its page be hit. */
 function open(element: Element, x: number, y: number): boolean {
   const hit = document.elementFromPoint(x, y);
-  return hit !== null && (element.contains(hit) || hit.contains(element));
+  if (hit === null) return false;
+  return element.contains(hit) || hit.contains(element) || (getComputedStyle(element).pointerEvents === 'none' && element.closest('.page')?.contains(hit) === true);
 }
 
 function middle(element: Element): Point | null {
@@ -313,7 +321,8 @@ function scrollerUnder(element: Element | null, axis: 'x' | 'y'): Element | null
   return still;
 }
 
-async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number) {
+/** `pace`, in points a second: goes as the app's own test, not just fast. `late`: starts this share of a frame after one. */
+async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, late = 0) {
   const finger = touch(x, y);
   const scroller = scrollerUnder(finger.start, Math.abs(toX - x) > Math.abs(toY - y) ? 'x' : 'y');
   if (scroller) finger.end('pointercancel');
@@ -328,15 +337,17 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number) {
   const from = [scroller?.scrollLeft ?? 0, scroller?.scrollTop ?? 0];
   const far = Math.hypot(toX - x, toY - y);
   // iOS begins to scroll when the finger has gone this far, and does not make up for it.
-  const share = Math.max(0, 1 - SCROLL_STARTS / far);
-  const moves = Math.max(4, Math.ceil(far / DRAG_STEP));
-  for (let i = 1; i <= moves; i += 1) {
+  const makes = Math.max(0, 1 - SCROLL_STARTS / far);
+  const moves = pace ? (far / pace) * 60 : Math.max(4, Math.ceil(far / DRAG_STEP));
+  for (let i = 1; i < moves + late + 1; i += 1) {
     await frame();
-    const [atX, atY] = [x + ((toX - x) * i) / moves, y + ((toY - y) * i) / moves];
+    const share = Math.min(1, (i - late) / moves);
+    const gone = pace ? PACE(share) : share;
+    const [atX, atY] = [x + (toX - x) * gone, y + (toY - y) * gone];
     if (!scroller) finger.move(atX, atY);
-    else if (tell('touchmove', atX, atY)) scroller.scrollTo({ left: from[0] + ((x - toX) * share * i) / moves, top: from[1] + ((y - toY) * share * i) / moves, behavior: 'instant' });
+    else if (tell('touchmove', atX, atY)) scroller.scrollTo({ left: from[0] + (x - toX) * makes * gone, top: from[1] + (y - toY) * makes * gone, behavior: 'instant' });
   }
-  await sleep(holdMs);
+  if (holdMs) await sleep(holdMs);
   if (scroller) tell('touchend', toX, toY);
   else {
     finger.end();
@@ -368,7 +379,8 @@ function type(field: HTMLInputElement | HTMLTextAreaElement, typed: string) {
   if (submits) field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 }
 
-async function perform(step: Step, lang: Locale, app: readonly ScreenElement[]) {
+async function perform(step: Step, lang: Locale, app: readonly ScreenElement[], late?: number) {
+  const paced = late !== undefined;
   const reach = async (target: Target, kinds?: readonly Kind[]) => middle(await find(target, lang, middle, kinds))!;
   if ('tab' in step) await tap(await reach(step.tab, ['tab']));
   else if ('tap' in step) await tap(await reach(step.tap));
@@ -376,11 +388,16 @@ async function perform(step: Step, lang: Locale, app: readonly ScreenElement[]) 
     const finger = touch(...await reach(step.hold));
     await sleep(1000);
     finger.end();
+  } else if ('press' in step) {
+    const finger = touch(...await reach(step.press));
+    await sleep(step.ms);
+    finger.end();
+    finger.click();
   } else if ('swipe' in step) {
     const [x, y] = await reach(step.swipe);
     const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[step.dir];
-    await drag([x, y], [x + dx * step.by, y + dy * step.by], 0);
-  } else if ('drag' in step) await drag(step.drag, step.to, 300);
+    await drag([x, y], [x + dx * step.by, y + dy * step.by], 0, paced ? SLOW : 0, late);
+  } else if ('drag' in step) await drag(step.drag, step.to, paced ? HOLD_MS : 300, paced ? SLOW : 0, late);
   else if ('scrollTo' in step) scrollIntoReach(await find(step.scrollTo, lang, () => true), fitting(step.scrollTo, lang), app);
   else if ('type' in step) {
     const element = await find(step.into, lang, middle);
@@ -389,7 +406,7 @@ async function perform(step: Step, lang: Locale, app: readonly ScreenElement[]) 
     const field = isField(element) ? element : document.activeElement;
     if (!isField(field)) throw new Error('there is no field to type into');
     type(field, step.type);
-  } else if ('back' in step) await drag([1, HEIGHT / 2], [WIDTH - 60, HEIGHT / 2], 0);
+  } else if ('back' in step) await drag([1, HEIGHT / 2], [WIDTH - 60, HEIGHT / 2], 0, paced ? BACK : 0, late);
   else if ('waitFor' in step) await find(step.waitFor, lang, shows);
   else if ('wait' in step) await sleep(step.wait);
   else throw new Error('no such step');
@@ -401,17 +418,19 @@ interface PlayOptions {
   instant?: boolean;
   /** What the app's shot of the screen shows: scrollTo then scrolls as far as the app did. */
   app?: readonly ScreenElement[];
+  /** Drags at the pace of the app's own test, which starts this share of a frame after one. */
+  late?: number;
 }
 
 /** Performs steps on the page. */
-export async function play(steps: readonly Step[], { lang, instant = false, app = [] }: PlayOptions): Promise<void> {
+export async function play(steps: readonly Step[], { lang, instant = false, app = [], late }: PlayOptions): Promise<void> {
   const root = document.documentElement;
   const before = root.dataset.instant;
   if (instant) root.dataset.instant = '';
   try {
     for (const step of steps) {
       try {
-        await perform(step, lang, app);
+        await perform(step, lang, app, late);
       } catch (error) {
         throw new Error(`${JSON.stringify(step)}: ${error instanceof Error ? error.message : error}`);
       }
