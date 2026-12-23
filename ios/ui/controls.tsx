@@ -103,7 +103,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       return { left: Math.max(-PAST, middle() - half), right: Math.min(node.offsetWidth + PAST, middle() + half) };
     };
     const draw = (seconds: number) => {
-      const { swell, fill } = look(seconds);
+      const { swell, fill } = look(seconds, to < index);
       const now = !holds ? between(from, placeOf(to), seconds) : settling ? settled(from, placeOf(to), seconds) : underFinger(Math.min(1, swell / 7));
       sides.current = now;
       const style = drop.current!.style;
