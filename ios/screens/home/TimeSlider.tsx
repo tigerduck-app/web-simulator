@@ -28,8 +28,11 @@ function around(items: TimeItem[], at: number): { items: TimeItem[]; dim: boolea
   return { items: [previous, next].filter((item) => item !== undefined), dim: true };
 }
 
+/** What the app compares to see whether its cards changed: of a class only which one it is, not its name, room or color. */
+const cardsOf = ({ items, dim }: { items: TimeItem[]; dim: boolean }) => JSON.stringify([dim, items.map((item) => (isClub(item) ? item : item.id))]);
+
 /** Home's time machine: the class at a moment, and a track to drag through the days around it. */
-export function TimeSlider({ now, onOpen }: { now: number; onOpen: (item: TimeItem) => void }) {
+export function TimeSlider({ now, opened, onOpen }: { now: number; opened: number; onOpen: (item: TimeItem) => void }) {
   const { t, locale } = useLocale();
   const { settings } = useSettings();
   const clubs = useClubSubscriptions();
@@ -67,6 +70,10 @@ export function TimeSlider({ now, onOpen }: { now: number; onOpen: (item: TimeIt
   };
 
   const shown = around(items, selected);
+  // So a course renamed or recolored elsewhere keeps its old card until other classes show, the minute changes or Home opens a page.
+  const drawnFor = [cardsOf(shown), now, opened, locale].join();
+  const cards = useRef({ drawnFor, items: shown.items });
+  if (cards.current.drawnFor !== drawnFor) cards.current = { drawnFor, items: shown.items };
   const place = (time: number) => WIDTH / 2 + xFor(anchors, time) - xFor(anchors, selected);
   const reach = (WIDTH / POINTS_PER_MINUTE) * 60_000;
   const ticks: { time: number; x: number }[] = [];
@@ -93,7 +100,7 @@ export function TimeSlider({ now, onOpen }: { now: number; onOpen: (item: TimeIt
       ) : (
         <>
           <div className="slider-cards">
-            {shown.items.map((item) => <TimeCard key={isClub(item) ? `club-${item.id}` : item.id} item={item} now={now} dim={shown.dim} onOpen={onOpen} />)}
+            {cards.current.items.map((item, order) => <TimeCard key={isClub(item) ? `club-${item.id}` : item.id} item={item} now={now} dim={shown.dim} onOpen={() => onOpen(shown.items[order])} />)}
           </div>
           <div className="slider-time caption semibold" aria-hidden="true">{label}</div>
           <div
@@ -133,7 +140,7 @@ export function TimeSlider({ now, onOpen }: { now: number; onOpen: (item: TimeIt
   );
 }
 
-function TimeCard({ item, now, dim, onOpen }: { item: TimeItem; now: number; dim: boolean; onOpen: (item: TimeItem) => void }) {
+function TimeCard({ item, now, dim, onOpen }: { item: TimeItem; now: number; dim: boolean; onOpen: () => void }) {
   const { t, locale } = useLocale();
   const otherDay = startOfTaipeiDay(item.start) !== startOfTaipeiDay(now);
   const date = otherDay ? dayWeekday(item.start, locale) : '';
@@ -142,7 +149,7 @@ function TimeCard({ item, now, dim, onOpen }: { item: TimeItem; now: number; dim
   const title = isClub(item) ? item.name || item.clubName : item.title;
   const spoken = [t('a11y_time_range', hhmm(item.start), hhmm(item.end)), date, title, places.filter(Boolean).join(' · ')].filter(Boolean).join(locale === 'zh' ? '、' : ', ');
   return (
-    <Pressable press="card" className="slider-card" aria-label={spoken} data-dim={dim ? '' : undefined} style={{ ['--course' as string]: item.color }} onClick={() => onOpen(item)}>
+    <Pressable press="card" className="slider-card" aria-label={spoken} data-dim={dim ? '' : undefined} style={{ ['--course' as string]: item.color }} onClick={onOpen}>
       <span className="slider-card-top caption">
         <b>{hhmm(item.start)}–{hhmm(item.end)}</b>
         {otherDay ? <small>{monthDay(item.start)} {date.split(' ')[1]}</small> : null}

@@ -48,6 +48,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
   const now = useNow();
   const [filter, setFilter] = useState<Filter>('incomplete');
+  const [opened, setOpened] = useState(0);
   const [marks, setMarks] = AssignmentMarks.useValue();
   const { settings, set } = useSettings();
   const openClub = useOpenClub();
@@ -127,7 +128,15 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
       {sections.map((section) => (
         <div key={section.id} data-section={section.id} className="home-section">
           {section.type === 'todayCourses' ? (
-            <TimeSlider now={now} onOpen={(item) => ('clubId' in item ? openClub(item) : openCourse(item.course, item))} />
+            <TimeSlider
+              now={now}
+              opened={opened}
+              onOpen={(item) => {
+                setOpened(opened + 1);
+                if ('clubId' in item) openClub(item);
+                else openCourse(item.course, item);
+              }}
+            />
           ) : section.type === 'upcomingAssignments' ? (
             <>
             <SectionHeader title={titleOf(section, t)} />
@@ -144,7 +153,10 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
             {shown.map((item) => (
               <SwipeRow key={item.id} className="home-row" {...rowActions(item)}>
                 <ContextMenu sections={() => rowMenu(item)}>
-                  <AssignmentRow item={item} now={now} mark={marks.get(item.id)} onClick={() => nav.push(<AssignmentPage assignment={item} from={t('feature_home')} />)} />
+                  <AssignmentRow item={item} now={now} mark={marks.get(item.id)} onClick={() => {
+                    setOpened(opened + 1);
+                    nav.push(<AssignmentPage assignment={item} from={t('feature_home')} />);
+                  }} />
                 </ContextMenu>
               </SwipeRow>
             ))}

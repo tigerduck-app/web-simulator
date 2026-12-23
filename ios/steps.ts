@@ -364,8 +364,12 @@ function scrollIntoReach(element: Element, fits: (label: string) => boolean, app
   const { top, bottom } = element.getBoundingClientRect();
   const same = app.find(({ kind, label, frame }) => kind === kindOf(element) && fits(plain(label)) && frame[1] >= SCROLL_TOP && frame[1] + frame[3] <= SCROLL_BOTTOM);
   const least = top < SCROLL_TOP ? top - SCROLL_TOP : Math.max(0, Math.min(bottom - SCROLL_BOTTOM, top - SCROLL_TOP));
-  // iOS drops the fraction of a scroll position.
-  if (scroller) scroller.scrollTop = Math.round(scroller.scrollTop + (same ? top - same.frame[1] : least));
+  if (!scroller) return;
+  const wanted = scroller.scrollTop + (same ? top - same.frame[1] : least);
+  scroller.scrollTop = Math.round(wanted);
+  // The app rests at a third of a point, and a browser scrolls by whole ones.
+  const content = same && scroller.querySelector<HTMLElement>(':scope > .page-content');
+  if (content && Math.abs(wanted - scroller.scrollTop) < 0.6) Object.assign(content.style, { position: 'relative', top: `${Math.round((scroller.scrollTop - wanted) * 3) / 3}px` });
 }
 
 function type(field: HTMLInputElement | HTMLTextAreaElement, typed: string) {
