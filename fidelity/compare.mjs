@@ -99,7 +99,9 @@ const INDICATOR = [128, 860, 146, 7];
 /** The app's controls that the simulator lacks or has elsewhere. */
 export function compareControls(all, web) {
   const [, keys] = keyboardOf(all) ?? [0, HEIGHT];
-  const app = all.filter(({ frame }) => frame[1] < keys);
+  // SwiftUI lists the text inside some controls as a control again, right after the whole.
+  const inner = ({ label, frame }, whole) => whole && String(frame) === String(whole.frame) && plain(whole.label).includes(plain(label));
+  const app = all.filter((element, i) => element.frame[1] < keys && !(CONTROLS.has(all[i - 1]?.kind) && inner(element, all[i - 1])));
   const bar = Math.min(HEIGHT, ...[...tabsOf(app), ...tabsOf(web)].map(({ frame }) => frame[1]));
   const others = visibleControls(web, bar);
   const gap = (a, b) => Math.max(...a.map((side, i) => Math.abs(side - b[i])));

@@ -38,7 +38,8 @@ same ids, so an id is not renamed once a host uses it.
 ```
 
 `from` runs another screen's steps first. `ignore` lists rectangles in points, `[x, y, width, height]`,
-that change by themselves, such as a countdown. `scroll` lists nothing: use a step.
+that change by themselves, such as a countdown. `last` is for a screen that signs out of something: the keychain
+keeps that until the simulator starts again, so it is shot after all others.
 
 | Step | Does |
 |---|---|

@@ -96,6 +96,13 @@ test('controls are matched by label with the nearest one', () => {
   ]);
 });
 
+test('a text listed again inside its control is not a control of its own', () => {
+  const day = element('button', 'Tuesday, December 1, 2026', [143, 193, 8, 33]);
+  assert.deepEqual(compareControls([day, element('button', '1', [143, 193, 8, 33])], [day]), []);
+  assert.equal(compareControls([day, element('button', '1', [143, 193, 8, 20])], [day]).length, 1);
+  assert.equal(compareControls([day, element('button', 'Next', [143, 193, 8, 33])], [day]).length, 1);
+});
+
 test('controls are cut at the screen and at the tab bar', () => {
   const rows = [element('button', 'Row', [-300, 760, 1000, 90]), element('button', 'Under', [100, 800, 100, 40])];
   const app = [...rows, element('tabbar', '', [21, 791, 360, 62]), element('button', '首頁', [25, 795, 72, 54])];

@@ -39,6 +39,19 @@ async function deviceOf(variant) {
 
 const launchdOf = async (udid) => (await run('pgrep', ['-f', `launchd_sim.*${udid}`])).stdout.trim().split('\n');
 
+/** Copies the keychain, where the app keeps its sign-ins, to or from the variant's state. The simulator must be off. */
+function copyKeychain({ dataPath }, variant, save) {
+  const live = join(dataPath, 'Library/Keychains'), kept = join(stateOf(variant), 'keychain');
+  const [from, to] = save ? [live, kept] : [kept, live];
+  // A state from before the keychain was kept has none.
+  if (!existsSync(from)) return;
+  mkdirSync(to, { recursive: true });
+  for (const file of ['keychain-2-debug.db', 'keychain-2-debug.db-shm', 'keychain-2-debug.db-wal']) {
+    rmSync(join(to, file), { force: true });
+    if (existsSync(join(from, file))) cpSync(join(from, file), join(to, file), { preserveTimestamps: true });
+  }
+}
+
 /** Copies the app's containers to or from the variant's state. */
 async function copyState(udid, variant, save) {
   await simctl('terminate', udid, BUNDLE).catch(() => {});
@@ -95,6 +108,8 @@ export async function withSimulator(variant, work) {
   try {
     const device = await deviceOf(variant);
     if (!device || !existsSync(join(stateOf(variant), 'version'))) throw new Error(`run fidelity/reference/setup.sh first: ${variant} is not ready`);
+    if (device.state === 'Booted') await simctl('shutdown', device.udid);
+    copyKeychain(device, variant, false);
     try {
       await boot(device.udid);
       await simctl('status_bar', device.udid, 'override', ...STATUS_BAR);
@@ -132,9 +147,15 @@ export async function prepare(variant) {
     await runTest(udid, variant, 'testPrepare', { output: stateOf(variant), screens: [] }, (line) => {
       if (line.screen) error = line.error;
     });
-    if (!error) await copyState(udid, variant, true);
+    if (!error) {
+      await copyState(udid, variant, true);
+      // Neither iOS's question for the camera nor the keyboard's introduction belongs to a screen.
+      await simctl('privacy', udid, 'grant', 'camera', BUNDLE);
+      await simctl('spawn', udid, 'defaults', 'write', 'com.apple.keyboard.preferences', 'DidShowContinuousPathIntroduction', '-bool', 'true');
+    }
     await simctl('shutdown', udid);
     if (error) throw new Error(`${variant}: ${error}`);
+    copyKeychain(await deviceOf(variant), variant, true);
     writeFileSync(done, version());
   } finally {
     release();

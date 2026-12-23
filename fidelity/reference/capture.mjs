@@ -20,7 +20,9 @@ for (const variant of variants) if (!VARIANTS.includes(variant)) throw new Error
 const screens = readScreens(values.screens);
 // Sorted by their steps, a screen comes after the one it goes on from.
 const order = (id) => screens[id].steps.map((step) => JSON.stringify(step)).join('\n');
-const names = pick(Object.keys(screens), positionals).sort((a, b) => (order(a) < order(b) ? -1 : 1));
+// What a `last` screen does to the keychain stays until the simulator starts again.
+const late = (id) => Number(screens[id].last ?? false);
+const names = pick(Object.keys(screens), positionals).sort((a, b) => late(a) - late(b) || (order(a) < order(b) ? -1 : 1));
 if (values.list) {
   for (const name of names) console.log(`${name}  ${screens[name].title}`);
   process.exit();
