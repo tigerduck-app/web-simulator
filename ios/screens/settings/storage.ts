@@ -1,3 +1,4 @@
+import type { Locale } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
 
 export type StorageKind = 'moodleFiles' | 'moodleData' | 'mailAttachments' | 'mailCache' | 'mail' | 'browserDownloads' | 'websiteData';
@@ -13,4 +14,4 @@ export function useStorage() {
 }
 
 /** Apple's ByteCountFormatter for the sizes that come up here. */
-export const bytes = (size: number) => `${Math.round(size / 1000)} KB`;
+export const bytes = (size: number, locale: Locale) => (size || locale === 'zh' ? `${Math.round(size / 1000)} KB` : 'Zero KB');

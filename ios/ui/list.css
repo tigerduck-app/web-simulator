@@ -13,7 +13,7 @@
 .list-footer .lines { --pitch: 16px; --cut: -0.17px; }
 .list-card { margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
 /* A single row is no higher than its two corners, which iOS then rounds like a capsule's. */
-.list-card:has(> .list-row:only-child > :is(.list-texts, .list-picker)) { border-radius: 26.17px; corner-shape: var(--capsule); }
+.list-card:has(> .list-row:only-child > :is(.list-texts, .list-picker, .text-field)) { border-radius: 26.17px; corner-shape: var(--capsule); }
 
 .list-row { position: relative; width: 100%; min-height: 52.33px; padding: 15px 20px; display: flex; align-items: center; gap: 8px; }
 :where(:lang(en)) .list-row { min-height: 52px; }

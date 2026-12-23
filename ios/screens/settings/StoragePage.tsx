@@ -23,7 +23,7 @@ export const STORAGE_SECTIONS: { title: string; kinds: StorageKind[] }[] = [
 export const storageTitle = (kind: StorageKind) => KINDS[kind].title;
 
 function StorageRow({ kind }: { kind: StorageKind }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { alert } = useOverlays();
   const { sizes, clear } = useStorage();
   const { title, icon, color, ask } = KINDS[kind];
@@ -39,7 +39,7 @@ function StorageRow({ kind }: { kind: StorageKind }) {
     <Row className="settings-storage">
       <span className="settings-tile" style={{ background: color }}><Icon name={icon} size={15} /></span>
       <span className="list-texts"><span className="lines">{t(title)}</span></span>
-      <span className="list-value digits">{bytes(sizes[kind])}</span>
+      <span className="list-value digits">{bytes(sizes[kind], locale)}</span>
       <Pressable className="settings-trash" aria-label={t('settings_storage_delete_kind', t(title))} disabled={!sizes[kind]} onClick={remove}><Icon name={sf('trash')} size={17} /></Pressable>
     </Row>
   );
@@ -50,7 +50,7 @@ export const StorageSection = ({ header, kinds }: { header: string; kinds: Stora
 );
 
 export function StoragePage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const joined = useJoined();
   const { sizes, total } = useStorage();
   const used = (Object.keys(KINDS) as StorageKind[]).filter((kind) => sizes[kind]);
@@ -59,10 +59,10 @@ export function StoragePage() {
       <Section>
         <Row mark={t('settings_storage_total')}>
           <span className="settings-total">
-            <span className="settings-total-texts" role="group" aria-label={joined(t('settings_storage_total'), bytes(total))}>
-              <span>{t('settings_storage_total')}</span><span className="title-2 bold digits">{bytes(total)}</span>
+            <span className="settings-total-texts" role="group" aria-label={joined(t('settings_storage_total'), bytes(total, locale))}>
+              <span>{t('settings_storage_total')}</span><span className="title-2 bold digits">{bytes(total, locale)}</span>
             </span>
-            <span className="settings-bar" role={used.length ? 'img' : undefined} aria-hidden={!used.length} aria-label={joined(...used.map((kind) => `${t(KINDS[kind].title)} ${bytes(sizes[kind])}`))}>
+            <span className="settings-bar" role={used.length ? 'img' : undefined} aria-hidden={!used.length} aria-label={joined(...used.map((kind) => `${t(KINDS[kind].title)} ${bytes(sizes[kind], locale)}`))}>
               {used.map((kind) => <i key={kind} style={{ width: `${(sizes[kind] / total) * 100}%`, background: KINDS[kind].color }} />)}
             </span>
           </span>

@@ -1,6 +1,6 @@
 import { lazy, useCallback, type ReactNode } from 'react';
 import type { Feature } from '../../features';
-import { demo, text } from '../../lib/demo';
+import { demo } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings, type Settings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
@@ -165,14 +165,17 @@ export function CourseNameSizePage() {
   );
 }
 
+/** The app takes the name from the mail that was sent, which has one name in both languages. */
+const FOUND_NAME = demo.mail?.messages?.find(({ folder }) => folder === 'sent')?.from.name ?? '';
+
 function MailSettings() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const { settings, set } = useSettings();
   const label = t('school_mail_settings_display_name');
   return (
     <>
       <Section header={label} footer={t('school_mail_settings_display_name_hint')}>
-        <Row mark={label}><TextField value={settings.mailDisplayName ?? text(demo.mail?.displayName, locale)} onChange={(name) => set('mailDisplayName', name)} onSubmit={() => set('mailDisplayName', settings.mailDisplayName?.trim() ?? null)} placeholder={label} aria-label={label} enterKeyHint="done" /></Row>
+        <Row mark={label}><TextField value={settings.mailDisplayName ?? FOUND_NAME} onChange={(name) => set('mailDisplayName', name)} onSubmit={() => set('mailDisplayName', settings.mailDisplayName?.trim() ?? null)} placeholder={label} aria-label={label} enterKeyHint="done" /></Row>
       </Section>
       <StorageSection header={t('settings_storage_title')} kinds={['mailAttachments', 'mailCache', 'mail']} />
     </>

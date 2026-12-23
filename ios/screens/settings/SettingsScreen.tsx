@@ -126,7 +126,7 @@ export default function SettingsScreen() {
       <Section header={t('settings_section_other_settings')}>
         <Row title={t('settings_app_icon')} value={t(ICONS.find(({ id }) => id === settings.appIcon)!.name)} navigates onClick={() => nav.push(<AppIconPage />)} />
         <Row title={t('settings_api_endpoint')} navigates onClick={() => nav.push(<EndpointPage />)} />
-        <Row title={t('settings_storage_title')} value={<span className="digits">{bytes(storage.total)}</span>} label={joined(t('settings_storage_title'), bytes(storage.total))} navigates onClick={() => nav.push(<StoragePage />)} />
+        <Row title={t('settings_storage_title')} value={<span className="digits">{bytes(storage.total, locale)}</span>} label={joined(t('settings_storage_title'), bytes(storage.total, locale))} navigates onClick={() => nav.push(<StoragePage />)} />
         {(['browser', 'moodle'] as const).map((page) => (
           <Row key={page} title={t(PAGE_SETTINGS[page].title)} navigates onClick={() => nav.push(<PageSettingsPage page={page} />)} />
         ))}
