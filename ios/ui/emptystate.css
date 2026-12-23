@@ -3,4 +3,3 @@
 .empty-state .sf, .empty-state .body { color: var(--text-2); }
 .empty-state .body.lines { text-wrap: wrap; }
 /* iOS centers a line without the empty part of the comma at its end. */
-.empty-comma { margin-right: -0.24em; }

@@ -16,7 +16,8 @@
 .sheet:not(.sheet-full) .page-bar { top: 0; height: 70px; padding-top: 16px; }
 .page-bar > * { pointer-events: auto; }
 .page-bar-space { flex: 1; pointer-events: none; }
-.page-heading { width: 180px; padding-top: 4.7px; }
+/* It shrinks until it fits, to a fraction of a point. */
+.page-heading { width: 180px; padding-top: 4.7px; text-overflow: clip; }
 .page-heading:lang(zh) { padding-top: 5.03px; }
 .page-title { position: absolute; top: 4.33px; line-height: 36px; font-weight: 600; pointer-events: none; }
 .sheet:not(.sheet-full) .page-title { top: 20.33px; }

@@ -4,15 +4,16 @@ import breaks from '../lines.json';
 import './lines.css';
 
 const BRACKETS: Record<string, string> = { '「': 'bracket-opens', '」': 'bracket-closes', '【': 'lens-opens', '】': 'lens-closes', '（': 'round-opens', '）': 'round-ends' };
-const MARKS = /([「」【】]|(?<=[\d\s])（)/u;
-const MARKS_AT_END = /([「」【】]|(?<=[\d\s])（|[。？！）]$)/u;
+const MARKS = /([「」【】]|(?<=[\d\s\p{L}])（)/u;
+const MARKS_AT_END = /([「」【】]|(?<=[\d\s\p{L}])（|[。？！）]$)/u;
 
-/** `after`: the figure or space before the part, if there is one. */
+/** `after`: the letter, figure or space before the part, if there is one. */
 const set = (part: string, after: string, ends: boolean): ReactNode => (after + part).split(ends ? MARKS_AT_END : MARKS).map((piece, i, all) => {
   // Only to see what the part follows.
   const text = i ? piece : piece.slice(after.length);
   const next = all.slice(i + 1).join('')[0];
-  const look = i % 2 === 0 ? undefined : text === '」' && next === '？' ? 'bracket-meets' : BRACKETS[text] ?? 'mark-ends';
+  const last = all.slice(0, i).join('').at(-1) ?? '';
+  const look = i % 2 === 0 ? undefined : text === '」' && next === '？' ? 'bracket-meets' : text === '（' && /\p{L}/u.test(last) ? (/\p{Script=Han}/u.test(last) ? 'round-after-han' : 'round-after-latin') : BRACKETS[text] ?? 'mark-ends';
   return look ? <span key={i} className={look}>{text}</span> : text;
 });
 
@@ -38,7 +39,7 @@ function breaksOf(text: string, node: Element): number[] | undefined {
 }
 
 const partsOf = (text: string, shortest?: number): ReactNode => {
-  if (/\p{Script=Han}/u.test(text)) return words(text, shortest).map((part, i, all) => <Fragment key={i}>{i ? <wbr /> : null}{set(part, all[i - 1]?.match(/[\d\s]$/)?.[0] ?? '', i === all.length - 1)}</Fragment>);
+  if (/\p{Script=Han}/u.test(text)) return words(text, shortest).map((part, i, all) => <Fragment key={i}>{i ? <wbr /> : null}{set(part, all[i - 1]?.match(/[\d\s\p{L}]$/u)?.[0] ?? '', i === all.length - 1)}</Fragment>);
   const [, start, before, last] = text.match(/^(.*[\s-])([^\s-]+[\s-])([^\s-]+)$/su) ?? [];
   return last ? <>{start}{before}<span className="last-word">{last}</span></> : text;
 };
