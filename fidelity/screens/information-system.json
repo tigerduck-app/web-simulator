@@ -1,0 +1,12 @@
+{
+  "title": "資訊系統",
+  "order": 10,
+  "screens": {
+    "information-system": { "title": "資訊系統", "from": "more", "steps": [{ "tap": "feature_information_system" }, { "waitFor": "information_system_all_services" }] },
+    "information-system-end": { "title": "資訊系統結尾", "from": "information-system", "steps": [{ "scrollTo": { "label": { "zh": "圖書館", "en": "Library" }, "kind": "button" } }] },
+    "information-system-category": { "title": "一類服務", "from": "information-system", "steps": [{ "tap": { "key": "information_system_category_personal_info", "kind": "button" } }] },
+    "information-system-search": { "title": "搜尋服務", "from": "information-system", "steps": [{ "drag": [201, 300], "to": [201, 430] }, { "waitFor": "information_system_search_prompt" }] },
+    "information-system-search-results": { "title": "搜尋結果", "from": "information-system-search", "steps": [{ "type": "s\n", "into": { "key": "information_system_search_prompt", "kind": "field" } }] },
+    "information-system-search-none": { "title": "找不到服務", "from": "information-system-search", "steps": [{ "type": "xyz\n", "into": { "key": "information_system_search_prompt", "kind": "field" } }] }
+  }
+}

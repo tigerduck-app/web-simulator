@@ -1,0 +1,23 @@
+.evaluation-header { display: flex; justify-content: space-between; align-items: center; }
+.evaluation-header button { color: var(--accent); }
+.evaluation-header button:disabled { color: var(--label-3); }
+.evaluation-about { color: var(--text-2); }
+.evaluation-done { color: var(--green); }
+.evaluation-form .page-scroll { padding-bottom: 150px; }
+.evaluation-actions { position: absolute; z-index: 11; bottom: 91px; left: 16px; right: 16px; display: flex; justify-content: flex-end; gap: 8px; pointer-events: none; }
+.evaluation-actions > * { pointer-events: auto; }
+.evaluation-best { width: 44px; height: 44px; display: grid; place-content: center; color: var(--accent); }
+.evaluation-send { height: 44px; padding: 0 20px; border-radius: 22px; corner-shape: var(--capsule); background: var(--accent); color: #fff; font-weight: 600; }
+.evaluation-send:disabled { opacity: 0.5; }
+.evaluation-text { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.evaluation-text textarea { width: 100%; min-height: 66px; max-height: 176px; resize: none; line-height: 22px; display: block; }
+/* UIActivityIndicatorView: eight spokes that light up in turn. */
+.evaluation-sending { flex: none; width: 20px; height: 20px; border-radius: 50%; animation: evaluation-sending 0.8s steps(8) infinite;
+  background: conic-gradient(rgb(from var(--label-2) r g b / 0.2), var(--label-2));
+  mask: repeating-conic-gradient(from -9deg, #000 0 18deg, transparent 18deg 45deg) intersect, radial-gradient(transparent 4.5px, #000 5px); }
+@keyframes evaluation-sending { to { rotate: 360deg; } }
+/* 34.33 pt of answer in 52.33; below the question 4 pt from it, and 15 pt to the row's edges. */
+.evaluation-choice { flex-wrap: wrap; gap: 0 8px; padding-block: 9px; }
+.evaluation-question { flex: 1 0 auto; max-width: 100%; display: grid; }
+.evaluation-choice .list-picked { height: 34.33px; margin-right: -12px; padding: 0 12px; }
+.evaluation-choice[data-below] { padding-block: 15px; row-gap: 4px; }

@@ -1,0 +1,22 @@
+.bulletin-row { padding: 4px 16px; }
+.bulletin { width: 100%; padding: 16px; display: grid; gap: 8px; }
+.bulletin-top { display: flex; align-items: center; gap: 8px; }
+.bulletin-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.bulletin-org { padding: 4px 10px; border-radius: 13px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
+.bulletin-date { margin-left: auto; color: var(--text-2); }
+.bulletin-summary { color: var(--text-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.bulletin-tags { display: flex; justify-content: flex-end; gap: 6px; color: var(--text-2); }
+
+/* The app hides the bar, and the page starts under the status bar. */
+.bulletin-page { margin-top: -54px; padding: 32px 16px 120px; display: grid; gap: 16px; }
+.bulletin-page hr { margin: 0; border: 0; height: 0.33px; background: linear-gradient(var(--separator) 0 0), var(--text-2); }
+.bulletin-page footer hr { background: linear-gradient(var(--separator) 0 0), rgb(from var(--text) r g b / 0.24); }
+.bulletin-page p { line-height: 24.33px; margin-block: -2px; }
+.bulletin-meta { display: flex; justify-content: space-between; align-items: center; }
+.bulletin-meta .footnote { color: var(--accent); }
+.bulletin-meta .caption { color: var(--text-2); }
+.bulletin-page footer { padding-top: 12px; display: grid; gap: 4px; }
+.bulletin-page footer div { display: flex; flex-wrap: wrap; gap: 6px; }
+.bulletin-page footer span { padding: 3px 8px; border-radius: 11px; corner-shape: var(--capsule); color: var(--accent); background: rgb(from var(--accent) r g b / 0.12); }
+/* These texts are Chinese in the English app too, where iOS draws them with its Simplified Chinese font. */
+:lang(en) .bulletin, :lang(en) .bulletin-page { -webkit-locale: 'zh-Hans'; }

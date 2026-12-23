@@ -1,0 +1,47 @@
+.scores { padding: 12px 16px 32px; display: grid; gap: 16px; }
+.score-lines { min-width: 0; display: grid; gap: 2px; justify-items: start; }
+.score-lines > .caption { color: var(--text-2); }
+.score-student { padding: 12px; display: flex; align-items: center; gap: 12px; }
+.score-cap { width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; color: var(--accent); background: rgb(from var(--accent) r g b / 0.15); }
+.score-credits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.score-credit { padding: 12px; display: grid; gap: 4px; }
+.score-credit > .caption, .score-credit .caption-2 { color: var(--text-2); }
+.score-credit > span:last-child { display: flex; align-items: baseline; gap: 4px; }
+.scores .large-title, .score-detail .large-title { font-family: ui-rounded, -apple-system, 'Inter Variable', sans-serif; font-weight: 700; }
+
+.score-trend { padding: 12px; display: grid; gap: 8px; }
+.score-trend-top { display: flex; justify-content: space-between; align-items: center; }
+.score-trend-top .segmented { width: 140px; }
+.gpa-chart { height: 160px; touch-action: none; }
+.gpa-chart svg { display: block; overflow: visible; }
+.gpa-chart text { font-size: 10px; fill: var(--label-2); }
+.gpa-grid { stroke: var(--separator); stroke-width: 0.5; }
+.gpa-line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.gpa-spot { fill: var(--accent); }
+.gpa-rule { stroke: rgb(from var(--text) r g b / 0.21); stroke-dasharray: 3 3; }
+.gpa-picked { fill: var(--text); }
+.gpa-summary { display: flex; gap: 16px; }
+.gpa-cell { display: grid; gap: 2px; }
+.gpa-cell .caption-2 { color: var(--text-2); }
+.gpa-cell .headline { animation: gpa-number 0.35s ease-out; }
+@keyframes gpa-number { from { opacity: 0; transform: translateY(8px); } }
+
+.score-terms { display: grid; gap: 12px; }
+.score-term { width: 100%; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.score-term > .sf { color: var(--text-2); }
+.score-facts { display: flex; gap: 8px; color: var(--text-2); }
+.score-facts > span { display: flex; align-items: center; gap: 3px; }
+.score-course { position: relative; width: 100%; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.score-course::before { content: ''; position: absolute; top: 0; left: 12px; right: 0; height: 0.33px; background: var(--separator); }
+.score-course:first-child::before { left: 0; }
+.score-course .score-lines { gap: 4px; }
+.score-code { display: flex; align-items: center; gap: 4px; color: var(--text-2); }
+.score-code .caption:first-child { font-family: ui-monospace, 'SF Mono', monospace; }
+.score-grade { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: calc(10px * var(--smooth)); corner-shape: var(--smooth-shape); font-family: ui-rounded, -apple-system, 'Inter Variable', sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; background: rgb(from currentColor r g b / 0.15); }
+
+.score-detail { margin-top: -46px; display: grid; gap: 16px; padding: 0 16px 16px; }
+.score-detail-head { padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.score-info { display: grid; gap: 12px; }
+.score-info-row { display: flex; justify-content: space-between; }
+.score-info-row > :first-child { color: var(--text-2); }
+.score-no-roster { padding: 12px; display: flex; align-items: center; gap: 8px; color: var(--text-2); }

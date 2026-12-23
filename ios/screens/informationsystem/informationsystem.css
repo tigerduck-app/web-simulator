@@ -1,0 +1,7 @@
+.services-filter { padding: 8px 0; }
+.services-title { padding: 8px 20px; color: var(--label-2); font-size: 15px; line-height: 20px; font-weight: 600; }
+.service { position: relative; width: 100%; min-height: 44px; padding: 11px 20px; display: flex; align-items: center; gap: 12px; }
+.service .body { flex: 1; }
+.service .sf { color: var(--text-2); }
+.service::after { content: ''; position: absolute; left: 20px; right: 20px; bottom: 0; height: 0.33px; background: var(--separator); }
+.services-none .nothing-found { padding: 16px; }

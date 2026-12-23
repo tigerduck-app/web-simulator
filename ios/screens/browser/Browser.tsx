@@ -1,0 +1,199 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { demo, text } from '../../lib/demo';
+import { k, useLocale } from '../../lib/i18n';
+import { useSettings } from '../../lib/settings';
+import { prefersReducedMotion } from '../../lib/springs';
+import { ContextMenu } from '../../ui/ContextMenu';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { useOverlays, useSheet } from '../../ui/overlays';
+import { Pressable } from '../../ui/Pressable';
+import { usePageSettings } from '../settings/pageSettings';
+import { AddressSheet, CertificateSheet, MoreSheet } from './BrowserSheets';
+import { FindBar, useFind } from './FindBar';
+import './browser.css';
+
+/** Opens the app's browser on a school page. The app hands any other link to the system, so nothing happens. */
+export function useBrowser(): (url: string, title?: string) => void {
+  const { sheet } = useOverlays();
+  return useCallback((url, title) => {
+    const { protocol, hostname } = new URL(url, 'about:blank');
+    if (protocol === 'https:' && hostname.endsWith('.ntust.edu.tw')) sheet(<Browser url={url} title={title} />, { full: true });
+  }, [sheet]);
+}
+
+export const CATEGORIES: Record<string, string> = {
+  'service-1': k('information_system_category_curriculum'),
+  'service-2': k('information_system_category_personal_info'),
+  'service-3': k('information_system_category_campus_life'),
+  'service-4': k('information_system_category_financial_support'),
+  'service-5': k('information_system_category_activities'),
+  'service-6': k('information_system_category_resources'),
+};
+
+const LOAD_MS = 350;
+
+/** A page that loads for a moment, as the demo account's own pages do; nothing is fetched. */
+function useLoading() {
+  const [run, setRun] = useState({ count: 0, loading: !prefersReducedMotion() });
+  useEffect(() => {
+    if (!run.loading) return;
+    const timer = setTimeout(() => setRun((now) => ({ ...now, loading: false })), LOAD_MS);
+    return () => clearTimeout(timer);
+  }, [run]);
+  return {
+    loading: run.loading,
+    reloadOrStop: () => setRun(({ count, loading }) => ({ count: count + 1, loading: !loading && !prefersReducedMotion() })),
+  };
+}
+
+/** Shows the browser, and what it opens, in the appearance chosen for its pages. */
+function useAppearance(chosen: 'automatic' | 'light' | 'dark') {
+  useEffect(() => {
+    if (chosen === 'automatic') return;
+    const root = document.documentElement;
+    let own = root.dataset.theme;
+    const apply = () => {
+      if (root.dataset.theme === chosen) return;
+      own = root.dataset.theme;
+      root.dataset.theme = chosen;
+    };
+    apply();
+    // The page around the simulator may change its theme meanwhile, which counts again afterwards.
+    const watch = new MutationObserver(apply);
+    watch.observe(root, { attributeFilter: ['data-theme'] });
+    return () => {
+      watch.disconnect();
+      root.dataset.theme = own;
+    };
+  }, [chosen]);
+}
+
+function Browser({ url, title }: { url: string; title?: string }) {
+  const { t, locale } = useLocale();
+  const { settings } = useSettings();
+  const { sheet } = useOverlays();
+  const { dismiss } = useSheet()!;
+  const openSettings = usePageSettings();
+  const { loading, reloadOrStop } = useLoading();
+  const [copied, setCopied] = useState(0);
+  const { host } = new URL(url);
+  // The demo account's browser has a page of its own for each service, and reaches nothing else.
+  const service = demo.informationSystem?.find((entry) => entry.url === url);
+  const name = service ? text(service.name, locale) : title ?? '';
+  const texts = useMemo(() => (service ? [t(CATEGORIES[service.category]), name] : []), [service, name, t]);
+  const find = useFind(texts);
+  useAppearance(settings.browserAppearance);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(0), 1400);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const top = settings.addressBar === 'top';
+  const usable = service !== undefined;
+  const more = () => {
+    // What a row starts waits until the sheet has gone, as in the app.
+    let after: (() => void) | undefined;
+    sheet(
+      <MoreSheet host={host} usable={usable} navigates={!top} onFind={() => (after = find.start)} onSettings={() => (after = () => openSettings('browser'))} onReload={reloadOrStop} />,
+      { detents: [160], grabber: true, onDismiss: () => after?.() }
+    );
+  };
+  const address = (
+    <ContextMenu
+      className="browser-address-place"
+      sections={() => [{
+        items: [
+          { label: t('browser_copy'), icon: sf('doc.on.doc'), onSelect: () => setCopied((n) => n + 1) },
+          { label: t('browser_share'), icon: sf('square.and.arrow.up') },
+          { label: t('browser_certificate'), icon: sf('lock'), onSelect: () => sheet(<CertificateSheet url={url} />, { detents: ['large'], grabber: true }) },
+        ],
+      }]}
+    >
+      <Pressable
+        press="glass"
+        className="browser-address glass"
+        aria-label={t('browser_address', host)}
+        onClick={() => sheet(<AddressSheet url={url} />, { detents: [160], grabber: true })}
+      >
+        <span className="browser-host one-line" data-raised={top && name && usable ? '' : undefined}>{host}</span>
+        {top && usable ? <span className="browser-title one-line">{name}</span> : null}
+        <span className="browser-progress" data-shown={loading ? '' : undefined} />
+      </Pressable>
+    </ContextMenu>
+  );
+  const close = (
+    <Pressable press="glass" className="browser-circle glass" aria-label={t('browser_close')} onClick={dismiss}><Icon name={sf('xmark', 'bold')} size={16} /></Pressable>
+  );
+  const reload = (size: number) => (
+    <Tool icon={loading ? sf('xmark', 'semibold') : sf('arrow.clockwise', 'semibold')} size={size} label={t(loading ? k('browser_stop') : k('browser_reload'))} onClick={reloadOrStop} />
+  );
+
+  return (
+    <div className="browser" data-bar={settings.addressBar}>
+      {service ? (
+        <div className="browser-page" data-loading={loading ? '' : undefined} style={{ zoom: (settings.browserZoom[host] ?? 100) / 100 }}>
+          <p><Marked piece={0} find={find} /></p>
+          <h1><Marked piece={1} find={find} /></h1>
+        </div>
+      ) : loading ? null : (
+        <div className="browser-failure">
+          <Icon name={sf('wifi.exclamationmark')} size={48} />
+          <h2 className="title-2 bold lines">{t('browser_error_title')}</h2>
+          <p className="subheadline lines">{t('browser_error_message', host)}</p>
+          <Pressable className="browser-retry" onClick={reloadOrStop}>{t('action_retry')}</Pressable>
+        </div>
+      )}
+      {top ? (
+        <div className="browser-top">
+          {close}
+          {address}
+          <Pressable press="glass" className="browser-circle glass" aria-label={t('browser_share')}><Icon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
+        </div>
+      ) : null}
+      {copied ? (
+        <div key={copied} className="browser-notice glass subheadline semibold" role="status">
+          <Icon name={sf('checkmark', 'semibold')} size={15} />
+          <span>{t('browser_copied')}</span>
+        </div>
+      ) : null}
+      {find.active ? <FindBar find={find} /> : top ? (
+        <div className="browser-tools glass">
+          <Tool icon={sf('chevron.backward', 'semibold')} size={20} label={t('browser_back')} disabled />
+          <Tool icon={sf('chevron.forward', 'semibold')} size={20} label={t('browser_forward')} disabled />
+          {reload(21)}
+          <Tool icon={sf('magnifyingglass', 'semibold')} size={20} label={t('browser_find')} disabled={!usable} onClick={find.start} />
+          <Tool icon={sf('ellipsis', 'semibold')} size={20} label={t('browser_more')} onClick={more} />
+        </div>
+      ) : (
+        <div className="browser-bottom">
+          {close}
+          <div className="browser-address-row">
+            {address}
+            <Tool icon={sf('magnifyingglass', 'semibold')} size={16} label={t('browser_find')} disabled={!usable} onClick={find.start} />
+            {reload(16)}
+          </div>
+          <Pressable press="glass" className="browser-circle browser-tinted glass" aria-label={t('browser_more')} onClick={more}><Icon name={sf('ellipsis', 'bold')} size={19} /></Pressable>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Tool({ icon, size, label, disabled, onClick }: { icon: Symbol; size: number; label: string; disabled?: boolean; onClick?: () => void }) {
+  return <Pressable className="browser-tool" aria-label={label} disabled={disabled} onClick={onClick}><Icon name={icon} size={size} /></Pressable>;
+}
+
+/** One of the page's texts, with what the find bar found in it. */
+function Marked({ piece, find }: { piece: number; find: ReturnType<typeof useFind> }) {
+  const whole = find.texts[piece];
+  let at = 0;
+  const parts = find.matches.flatMap(({ text: of, start, end }, index) => {
+    if (of !== piece) return [];
+    const before = whole.slice(at, start);
+    at = end;
+    return [before, <mark key={index} data-current={index === find.index ? '' : undefined}>{whole.slice(start, end)}</mark>];
+  });
+  return <>{parts}{whole.slice(at)}</>;
+}

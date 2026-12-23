@@ -1,0 +1,91 @@
+/* A finger on the page or the bars must not move the sheet: the browser covers the screen. */
+.browser { position: absolute; inset: 0; overflow: hidden; background: var(--browser-page); }
+:root { --browser-page: #fff; }
+:root[data-theme='dark'] { --browser-page: #000; }
+.browser-page { position: absolute; left: 0; right: 0; top: 122px; padding: 24px; transition: opacity 0.2s; }
+.browser-page[data-loading] { opacity: 0; }
+.browser[data-bar='bottom'] .browser-page { top: 62px; }
+.browser-page p { color: var(--label-3); }
+.browser-page h1 { margin-top: 22.78px; font-size: 34px; line-height: 41px; font-weight: 700; }
+.browser-page mark { color: #000; background: #ffe8a3; }
+.browser-page mark[data-current] { background: #ffb340; }
+
+.browser-failure { position: absolute; inset: 62px 0 34px; padding: 0 16px; display: grid; justify-items: center; align-content: center; text-align: center; }
+.browser-failure .sf { color: var(--label-2); margin-bottom: 16px; }
+.browser-failure p { margin-top: 8px; color: var(--label-2); white-space: pre-line; }
+.browser-retry { margin-top: 24px; height: 34px; padding: 0 14px; border-radius: 17px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
+
+.browser-top { position: absolute; top: 66px; left: 16px; right: 16px; display: flex; gap: 12px; }
+.browser-circle { width: 44px; height: 44px; flex: none; display: grid; place-content: center; }
+.browser-tinted { color: var(--accent); }
+.browser-address-place { flex: 1; min-width: 0; }
+.browser-address { width: 100%; height: 44px; display: grid; justify-items: center; align-content: center; overflow: hidden; }
+.browser-host { max-width: 100%; font-size: 15px; line-height: 18px; font-weight: 600; }
+.browser-host[data-raised] { translate: 0 -6px; }
+.browser-title { position: absolute; bottom: 6px; left: 14px; right: 14px; text-align: center; font-size: 11px; line-height: 13.33px; color: var(--label-2); }
+.browser-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent); opacity: 0; transform-origin: 0 0; transition: opacity 0.3s ease-out; }
+.browser-progress[data-shown] { opacity: 1; transition: none; animation: browser-load 0.35s ease-out; }
+@keyframes browser-load { from { transform: scaleX(0.1); } }
+
+.browser-tools { position: absolute !important; bottom: 34px; left: 16px; right: 16px; height: 56px; display: flex; align-items: center; }
+.browser-tool { flex: 1; height: 44px; display: grid; place-content: center; color: var(--accent); }
+.browser-tool:disabled { color: var(--label-3); }
+.browser-bottom { position: absolute; bottom: 34px; left: 16px; right: 16px; display: flex; gap: 12px; }
+.browser-address-row { position: relative; flex: 1; min-width: 0; }
+.browser-address-row .browser-tool { position: absolute; top: 0; left: 0; width: 40px; color: var(--label); }
+.browser-address-row .browser-tool:last-child { left: auto; right: 0; }
+.browser-address-row .browser-tool:disabled { color: var(--label-3); }
+.browser-address-row .browser-address { padding: 0 40px; }
+
+.browser-notice { position: absolute !important; top: 122px; left: 50%; translate: -50% 0; height: 48px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px; white-space: nowrap; animation: browser-notice 0.35s ease-out; }
+.browser[data-bar='bottom'] .browser-notice { top: 66px; }
+.browser-notice .sf { color: var(--green); }
+@keyframes browser-notice { from { opacity: 0; transform: translateY(-48px); } }
+
+.find-bar { position: absolute; bottom: 34px; left: 16px; right: 16px; display: flex; gap: 8px; animation: find-bar 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes find-bar { from { opacity: 0; transform: translateY(48px); } }
+.find-close { width: 48px; height: 48px; flex: none; display: grid; place-content: center; }
+.find-field { flex: 1; min-width: 0; height: 48px; padding: 0 14px 0 4px; display: flex; align-items: center; gap: 4px; }
+.find-mode { flex: none; height: 40px; padding: 0 6px 0 8px; display: flex; align-items: center; gap: 2px; color: var(--label-2); }
+.find-count { flex: none; color: var(--label-2); }
+.find-steps { flex: none; height: 48px; display: flex; align-items: center; }
+.find-steps button { width: 44px; height: 48px; display: grid; place-content: center; color: var(--accent); }
+.find-steps button:disabled { color: var(--label-3); }
+.find-steps i { width: 0.33px; height: 24px; background: var(--separator); }
+
+/* ---------- Its sheets ---------- */
+.browser-sheet { padding: 24px 16px 16px; display: grid; gap: 16px; background: var(--bg); }
+.browser-url { padding: 0 4px; color: var(--label-2); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.browser-card { border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
+.browser-row { position: relative; width: 100%; min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.browser-row + .browser-row::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: 0.33px; background: var(--separator); }
+.browser-row .segmented { flex: none; }
+.browser-row .segmented button { padding: 0 12px; }
+.browser-actions .browser-row { justify-content: flex-start; }
+.browser-actions .browser-row + .browser-row::before { left: 52px; }
+.browser-action-icon { width: 24px; display: grid; place-content: center; color: var(--accent); }
+.browser-actions .browser-row:disabled { color: var(--label-3); }
+.browser-opens { margin-left: auto; color: var(--label-3); }
+.browser-zoom { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 19px; corner-shape: var(--capsule); background: var(--fill-3); }
+.browser-zoom button { width: 40px; height: 32px; display: grid; place-content: center; }
+.browser-zoom .browser-zoom-reset { width: 52px; }
+.browser-zoom button:disabled { color: var(--label-3); }
+.browser-more-row { display: flex; gap: 12px; }
+.browser-more-row button { flex: 1; height: 52px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); display: grid; place-content: center; color: var(--accent); }
+.browser-more-row button:disabled { color: var(--label-3); }
+.browser-clear { height: 36px; padding: 0 12px; }
+.browser-clear:disabled { color: var(--label-3); }
+.browser-empty { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; gap: 16px; text-align: center; padding: 0 16px; }
+.browser-empty .sf { color: var(--label-2); }
+
+/* While the page behind shows its new size, the sheet is gone but for its zoom buttons. */
+.layer[data-peeking] .sheet-dim, .layer[data-peeking] .sheet, .layer[data-peeking] .sheet * { transition: background-color 0.25s, color 0.25s; }
+.layer[data-peeking] .sheet-dim { visibility: hidden; }
+.layer[data-peeking] .sheet { background: transparent; box-shadow: none; }
+.layer[data-peeking] .sheet::before, .layer[data-peeking] .sheet::after { visibility: hidden; }
+.layer[data-peeking] .sheet * { visibility: hidden; }
+.layer[data-peeking] .browser-zoom, .layer[data-peeking] .browser-zoom * { visibility: visible; }
+.layer[data-peeking] .browser-zoom { background: var(--grouped); }
+/* Over the glass of their bars. */
+.browser-host, .browser-notice > *, .browser-clear > *, .find-field > * { position: relative; }
+.browser-row .toggle { display: flex; flex: none; }

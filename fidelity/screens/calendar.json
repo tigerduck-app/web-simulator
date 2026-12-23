@@ -1,0 +1,14 @@
+{
+  "title": "行事曆",
+  "order": 7,
+  "screens": {
+    "calendar": { "title": "行事曆", "from": "more", "steps": [{ "tap": "feature_calendar" }, { "waitFor": "calendar_today" }] },
+    "calendar-day": { "title": "選另一天", "from": "calendar", "steps": [{ "tap": { "label": { "zh": "12月20日", "en": "December 20" }, "match": "contains", "kind": "button" } }] },
+    "calendar-exam": { "title": "考試日", "from": "calendar", "steps": [{ "tap": { "label": { "zh": "12月19日", "en": "December 19" }, "match": "contains", "kind": "button" } }] },
+    "calendar-empty": { "title": "沒有事件的一天", "from": "calendar", "steps": [{ "tap": { "label": { "zh": "12月16日", "en": "December 16" }, "match": "contains", "kind": "button" } }] },
+    "calendar-holiday": { "title": "假日", "from": "calendar", "steps": [{ "tap": { "label": { "zh": "12月25日", "en": "December 25" }, "match": "contains", "kind": "button" } }] },
+    "calendar-holiday-on": { "title": "假日還要上課", "from": "calendar-holiday", "steps": [{ "tap": { "key": "calendar_holiday_notify_title", "kind": "switch" } }] },
+    "calendar-next": { "title": "下個月", "from": "calendar", "steps": [{ "tap": "a11y_calendar_nav_next" }] },
+    "calendar-swipe": { "title": "滑到上個月", "from": "calendar", "steps": [{ "drag": [80, 330], "to": [350, 330] }] }
+  }
+}
