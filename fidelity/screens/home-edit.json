@@ -11,6 +11,6 @@
     "home-edit-shortcuts-end": { "title": "三個快捷功能（底部）", "from": "home-edit-shortcuts", "steps": [{ "drag": [201, 650], "to": [201, 300] }] },
     "home-edit-add-none": { "title": "沒有可加的快捷功能", "from": "home-edit-shortcuts", "steps": [{ "tap": "home_add_section_title" }] },
     "home-edit-done": { "title": "有快捷功能的首頁", "from": "home-edit-shortcuts", "steps": [{ "tap": "action_done" }, { "drag": [201, 650], "to": [201, 100] }] },
-    "home-edit-custom": { "title": "自訂區塊", "from": "home-edit-add", "steps": [{ "type": "Tiger", "into": "home_section_name" }, { "tap": { "label": "", "kind": "button" } }] }
+    "home-edit-custom": { "title": "自訂區塊", "from": "home-edit-add", "steps": [{ "type": "Tiger", "into": "home_section_name" }, { "wait": 1000 }, { "tap": { "label": { "zh": "加號", "en": "Add" }, "kind": "button" } }] }
   }
 }

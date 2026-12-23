@@ -4,7 +4,7 @@
 :root[data-theme='dark'] .tabbar-pill::before { background: rgb(255 255 255 / 0.037); }
 /* What is dark under the bar, such as text, shades its glass less than a plain blur would. */
 :root[data-theme='light'] .tabbar.glass::before { -webkit-backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); }
-:root[data-theme='dark'] .tabbar.glass::before { background: none; -webkit-backdrop-filter: blur(16px) saturate(1.1) brightness(0.95); backdrop-filter: blur(16px) saturate(1.1) brightness(0.95); }
+:root[data-theme='dark'] .tabbar.glass::before { background: none; -webkit-backdrop-filter: blur(16px) saturate(1.7) brightness(0.95); backdrop-filter: blur(16px) saturate(1.7) brightness(0.95); }
 :root[data-theme='dark'] .tabbar.glass::before { opacity: 0.955; }
 .tabbar-tint { display: none; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
 :root[data-theme='dark'] .tabbar-tint { display: block; }

@@ -162,7 +162,7 @@ const BUILT_IN: SectionType[] = ['todayCourses', 'upcomingAssignments', 'quickWi
 
 /** The app's AddSectionSheet. */
 function AddSection() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const sheet = useSheet()!;
   const { sections, add, addShortcut } = useHomeLayout();
   const [name, setName] = useState('');
@@ -173,7 +173,7 @@ function AddSection() {
     sheet.dismiss();
   };
   return (
-    <Page title={t('home_add_section_title')} heading="center" leading={<BarButton label={t('action_cancel')} onClick={sheet.dismiss} />}>
+    <Page title={t('home_add_section_title')} heading="center" className="glass-sheet" leading={<BarButton label={t('action_cancel')} onClick={sheet.dismiss} />}>
       <List>
         {missing.length ? (
           <Section header={t('home_builtin_sections')}>
@@ -183,7 +183,8 @@ function AddSection() {
         <Section header={t('home_custom_section')}>
           <Row>
             <TextField value={name} onChange={setName} placeholder={t('home_section_name')} aria-label={t('home_section_name')} />
-            <Pressable className="home-add" aria-label={t('action_add')} disabled={!name} onClick={then(() => add('custom', name))}><Icon name={sf('plus.circle.fill')} size={17} /></Pressable>
+            {/* iOS names the symbol. */}
+            <Pressable className="home-add" aria-label={locale === 'zh' ? '加號' : 'Add'} disabled={!name} onClick={then(() => add('custom', name))}><Icon name={sf('plus.circle.fill')} size={17} /></Pressable>
           </Row>
         </Section>
         <Section header={t('home_section_add_quick_features')}>
