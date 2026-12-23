@@ -1,10 +1,15 @@
 import { useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type Ref } from 'react';
 import { panClaims, useForgetPointers, useSwallowNextClick } from '../lib/gesture';
+import { busy } from '../lib/springs';
 
 /** How far a finger may leave a control and still press it, as UIKit allows. */
 const REACH = 70;
 /** A finger that stays on a button with a menu opens it after this long. */
 const OPENS_MS = 330;
+/** In a page that scrolls a press shows only now, as the finger may still begin to scroll (UIScrollView's delaysContentTouches). */
+export const SCROLL_WAITS_MS = 150;
+/** A tap that is over before that shows as it lifts, for a frame, and fades. */
+const FLASH_MS = 25;
 /** How much larger a finger makes a piece of glass, in points. */
 const SWELLS = 16;
 
@@ -20,12 +25,13 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * A button that follows a finger as iOS does: it answers at once, lets go when the finger leaves by
+ * A button that follows a finger as iOS does: it answers at once or, in a page that scrolls, a little later, lets go when the finger leaves by
  * more than `REACH` or starts a scroll, and answers again when the finger comes back.
  */
 export function Pressable({ press = 'fade', className, onPointerDown, ...props }: Props) {
   const [pressed, setPressed] = useState(false);
   const down = useRef(false);
+  const flash = useRef<() => void>(undefined);
   const swallow = useSwallowNextClick();
   const forget = useForgetPointers();
 
@@ -45,19 +51,27 @@ export function Pressable({ press = 'fade', className, onPointerDown, ...props }
       window.addEventListener('pointerup', swallow, { capture: true, once: true });
       button.click();
     }, OPENS_MS);
+    let isNear = true;
+    let shows = !button.closest('.page-scroll, .side-scroll');
+    const waiting = shows ? undefined : setTimeout(() => {
+      shows = true;
+      setPressed(isNear);
+    }, SCROLL_WAITS_MS);
     const near = (e: globalThis.PointerEvent) => {
       const box = button.getBoundingClientRect();
       return e.clientX > box.left - REACH && e.clientX < box.right + REACH && e.clientY > box.top - REACH && e.clientY < box.bottom + REACH;
     };
     const move = (e: globalThis.PointerEvent) => {
       if (e.pointerId !== id) return;
-      setPressed(near(e));
-      if (!near(e)) clearTimeout(opens);
+      isNear = near(e);
+      if (shows) setPressed(isNear);
+      if (!isNear) clearTimeout(opens);
     };
     const end = (e?: globalThis.PointerEvent) => {
       if (e && e.pointerId !== id) return;
       down.current = false;
       clearTimeout(opens);
+      clearTimeout(waiting);
       setPressed(false);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
@@ -71,10 +85,25 @@ export function Pressable({ press = 'fade', className, onPointerDown, ...props }
       const outside = !button.contains(document.elementFromPoint(e.clientX, e.clientY));
       const presses = near(e);
       end();
+      if (presses && !shows) {
+        setPressed(true);
+        busy(1);
+        const over = () => {
+          clearTimeout(timer);
+          flash.current = undefined;
+          busy(-1);
+        };
+        const timer = setTimeout(() => {
+          over();
+          setPressed(false);
+        }, FLASH_MS);
+        flash.current = over;
+      }
       if (outside && presses) button.click();
     };
     down.current = true;
-    setPressed(true);
+    flash.current?.();
+    setPressed(shows);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', end);

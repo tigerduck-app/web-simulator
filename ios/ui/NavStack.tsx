@@ -1,20 +1,26 @@
 import { Suspense, createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useMotionValue, useTransform } from 'motion/react';
-import { usePan, type PanHandlers } from '../lib/gesture';
+import { UIKIT_SLOP, usePan, type PanHandlers } from '../lib/gesture';
 import { animateTo, busy, spring } from '../lib/springs';
 import { useSheet } from './overlays';
 import { Motion } from './Motion';
+import { useNavBars } from './navBars';
 import './nav.css';
 
 export interface Nav {
   push: (page: ReactNode) => void;
   pop: () => void;
   popToRoot: () => void;
+  /** Goes back over several pages at once. */
+  popTo: (depth: number) => void;
+  /** What the pages under this one are called, the nearest first. */
+  titles: () => string[];
   /** 0 on the stack's first page. */
   depth: number;
 }
 
-const NavContext = createContext<Nav>({ push: () => {}, pop: () => {}, popToRoot: () => {}, depth: 0 });
+const NavContext = createContext<Nav>({ push: () => {}, pop: () => {}, popToRoot: () => {}, popTo: () => {}, titles: () => [], depth: 0 });
 export const useNav = () => useContext(NavContext);
 
 interface Entry {
@@ -24,9 +30,12 @@ interface Entry {
 }
 
 const EDGE = 28;
-/** The page underneath sits this share of the width to the left, as UIKit's parallax. */
-const PARALLAX = 0.3;
+/** The page underneath sits this share of the width to the left, as UIKit's parallax: 0.3 of it, to the next point. */
+const PARALLAX = 121 / 402;
 const within = (p: number) => Math.min(1, Math.max(0, p));
+
+/** In its first moments a page that is swiped back is behind the finger. */
+const CATCHES_UP_MS = 52;
 
 /** Nothing to see: a page's code comes in a moment. */
 function Loading() {
@@ -48,15 +57,18 @@ export function NavStack({ root, expands = true }: { root: ReactNode; expands?: 
   const topX = useTransform(progress, (p) => `${within(p) * 100}%`);
   const belowX = useTransform(progress, (p) => `${(within(p) - 1) * PARALLAX * 100}%`);
   const dim = useTransform(progress, (p) => (1 - within(p)) * 0.1);
-  const busy = useRef(false);
+  const busy = useRef<false | 'stays' | 'leaves'>(false);
   const nextKey = useRef(1);
   const pushing = useRef(false);
   const frame = useRef<HTMLDivElement>(null);
+  /** Where the finger was when the swipe started, when, and where the page was. */
+  const from = useRef({ x: 0, at: 0, progress: 0 });
   const sheet = useSheet();
+  const { copies, fade, clear } = useNavBars(frame, progress);
 
   const push = useCallback((page: ReactNode) => {
     if (busy.current) return;
-    busy.current = true;
+    busy.current = 'stays';
     pushing.current = true;
     if (expands) sheet?.expand();
     setEntries((list) => [...list, { key: nextKey.current++, page, opener: document.activeElement }]);
@@ -73,43 +85,58 @@ export function NavStack({ root, expands = true }: { root: ReactNode; expands?: 
     });
   }, []);
 
-  const pop = useCallback((velocity = 0) => {
+  const pop = useCallback(() => {
     if (busy.current || entries.length < 2) return;
-    busy.current = true;
-    void animateTo(progress, 1, { ...spring('navigation'), velocity, onComplete: () => drop(1) });
-  }, [drop, entries.length, progress]);
-
-  const popToRoot = useCallback(() => {
-    if (busy.current || entries.length < 2) return;
-    busy.current = true;
-    setEntries((list) => [list[0], list[list.length - 1]]);
+    busy.current = 'leaves';
+    fade('pop');
     void animateTo(progress, 1, { ...spring('navigation'), onComplete: () => drop(1) });
-  }, [drop, entries.length, progress]);
+  }, [drop, entries.length, fade, progress]);
+
+  const popTo = useCallback((depth: number) => {
+    if (busy.current || entries.length < 2) return;
+    busy.current = 'leaves';
+    flushSync(() => setEntries((list) => [...list.slice(0, depth + 1), list[list.length - 1]]));
+    fade('pop');
+    void animateTo(progress, 1, { ...spring('navigation'), onComplete: () => drop(1) });
+  }, [drop, entries.length, fade, progress]);
 
   useLayoutEffect(() => {
     if (!pushing.current) {
-      if (!busy.current) progress.set(0);
+      if (!busy.current) {
+        progress.set(0);
+        clear();
+      }
       return;
     }
     pushing.current = false;
     progress.set(1);
+    fade('push');
     void animateTo(progress, 0, { ...spring('navigation'), onComplete: () => (busy.current = false) });
-  }, [entries, progress]);
+  }, [clear, entries, fade, progress]);
 
   const swipe = (edgeOnly: boolean): PanHandlers => ({
     axis: 'x',
+    slop: UIKIT_SLOP,
     canStart: (info) => {
-      if (entries.length < 2 || busy.current || info.dx <= 0) return false;
+      if (entries.length < 2 || busy.current === 'leaves' || info.dx <= 0) return false;
       return !edgeOnly || info.startX - frame.current!.getBoundingClientRect().left < EDGE;
     },
-    onStart: () => {
-      busy.current = true;
+    onStart: (info) => {
+      busy.current = 'stays';
       progress.stop();
+      from.current = { x: info.dx, at: performance.now(), progress: progress.get() };
     },
-    onMove: (info) => progress.set(within(info.dx / frame.current!.offsetWidth)),
+    onMove: (info) => {
+      const left = Math.max(0, 1 - (performance.now() - from.current.at) / CATCHES_UP_MS);
+      progress.set(within(from.current.progress + ((info.dx - from.current.x) * (1 - left * left)) / frame.current!.offsetWidth));
+    },
     onEnd: (info, cancelled) => {
       const velocity = info.vx / frame.current!.offsetWidth;
       const leaves = !cancelled && (velocity > 0.5 || (progress.get() > 0.5 && velocity > -0.2));
+      if (leaves) {
+        busy.current = 'leaves';
+        fade('pop');
+      }
       void animateTo(progress, leaves ? 1 : 0, {
         ...spring('swipeBack'),
         velocity,
@@ -121,10 +148,10 @@ export function NavStack({ root, expands = true }: { root: ReactNode; expands?: 
   usePan(frame, swipe(false));
 
   const count = entries.length;
-  const apis = useMemo(
-    () => entries.map((_, depth): Nav => ({ push, pop: () => pop(), popToRoot, depth })),
-    [entries, push, pop, popToRoot]
-  );
+  const apis = useMemo(() => {
+    const titles = (depth: number) => [...frame.current!.querySelectorAll<HTMLElement>(':scope > .nav-page')].slice(0, depth).reverse().map((page) => page.querySelector('h1')?.textContent ?? '');
+    return entries.map((_, depth): Nav => ({ push, pop: () => pop(), popToRoot: () => popTo(0), popTo, titles: () => titles(depth), depth }));
+  }, [entries, push, pop, popTo]);
 
   return (
     <div
@@ -142,7 +169,7 @@ export function NavStack({ root, expands = true }: { root: ReactNode; expands?: 
         return (
           <Motion
             key={entry.key}
-            className={top && count > 1 ? 'nav-page nav-page-top' : 'nav-page'}
+            className={top && count > 1 ? 'nav-page nav-page-top' : below ? 'nav-page nav-page-below' : 'nav-page'}
             inert={!top}
             data-away={index < count - 2 ? '' : undefined}
             live={{ x: top && count > 1 ? topX : below ? belowX : 0 }}
@@ -152,6 +179,7 @@ export function NavStack({ root, expands = true }: { root: ReactNode; expands?: 
           </Motion>
         );
       })}
+      <div ref={copies} className="nav-bars" aria-hidden="true" inert />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { createContext, createElement, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { createContext, createElement, useCallback, useContext, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 
 export type Axis = 'x' | 'y';
 
@@ -17,6 +17,8 @@ export interface PanInfo {
 
 export interface PanHandlers {
   axis: Axis;
+  /** How far the finger goes before the drag starts. */
+  slop?: number;
   /** Asked once the pointer has moved along `axis`; false hands the drag to the next candidate. */
   canStart?: (info: PanInfo) => boolean;
   onStart?: (info: PanInfo) => void;
@@ -42,6 +44,10 @@ interface Tracked {
 }
 
 const SLOP_PX = 6;
+/** UIKit's own drags and scrolls start after this many points, and never make them up. */
+export const UIKIT_SLOP = 10;
+/** A drag's way without what it took to start. */
+export const past = (way: number) => Math.sign(way) * Math.max(0, Math.abs(way) - UIKIT_SLOP);
 
 /** Tells whoever waits on a press (a long press) that a drag has taken a pointer: `claim`. */
 export const panClaims = new EventTarget();
@@ -81,16 +87,18 @@ function onMove({ tracked }: Gestures, event: PointerEvent) {
   if (entry.samples.length > 24) entry.samples.splice(1, entry.samples.length - 24);
   const now = info(entry);
   if (!entry.owner) {
-    if (Math.hypot(now.dx, now.dy) < SLOP_PX) return;
+    const far = Math.hypot(now.dx, now.dy);
+    if (far < SLOP_PX) return;
     const axis: Axis = Math.abs(now.dx) > Math.abs(now.dy) ? 'x' : 'y';
     // A pan follows one pointer at a time: a second finger on the same row or sheet does not take it too.
     const busy = new Set([...tracked.values()].map((other) => other.owner));
-    entry.owner =
-      entry.candidates.find((c) => c.axis === axis && !busy.has(c) && (c.canStart?.(now) ?? true)) ?? null;
-    if (!entry.owner) {
+    const next = entry.candidates.find((c) => c.axis === axis && !busy.has(c) && (c.canStart?.(now) ?? true));
+    if (!next) {
       entry.unclaimed = true;
       return;
     }
+    if (far < (next.slop ?? SLOP_PX)) return;
+    entry.owner = next;
     entry.owner.onStart?.(now);
     panClaims.dispatchEvent(new Event('claim'));
   }
@@ -161,6 +169,30 @@ export function useForgetPointers(): () => void {
   }, [tracked]);
 }
 
+/** Calls `held` when a finger has stayed on the element for `ms`; the press, a scroll and the click then let go of it. */
+export function useHold(ms: number, held: (element: HTMLElement) => void): (event: ReactPointerEvent<HTMLElement>) => void {
+  const swallow = useSwallowNextClick();
+  const forget = useForgetPointers();
+  return (event) => {
+    if (event.button !== 0) return;
+    const { pointerId, clientX, clientY, currentTarget: element } = event;
+    const end = (e?: Event) => {
+      if (e instanceof PointerEvent && e.pointerId !== pointerId) return;
+      if (e?.type === 'pointermove' && Math.hypot((e as PointerEvent).clientX - clientX, (e as PointerEvent).clientY - clientY) <= UIKIT_SLOP) return;
+      clearTimeout(timer);
+      for (const type of ['pointermove', 'pointerup', 'pointercancel']) removeEventListener(type, end);
+    };
+    const timer = setTimeout(() => {
+      end();
+      panClaims.dispatchEvent(new Event('claim'));
+      forget();
+      addEventListener('pointerup', swallow, { capture: true, once: true });
+      held(element);
+    }, ms);
+    for (const type of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(type, end);
+  };
+}
+
 /** Drops the click that ends the tap `event` starts, as a tap that only closes something. */
 export function useSwallowNextClick(): (event: Event) => void {
   const gestures = useGestures();
@@ -192,6 +224,9 @@ export function usePan(
     const proxy: PanHandlers = {
       get axis() {
         return latest.current.axis;
+      },
+      get slop() {
+        return latest.current.slop;
       },
       canStart: (i) => latest.current.canStart?.(i) ?? true,
       onStart: (i) => latest.current.onStart?.(i),

@@ -1,6 +1,6 @@
-import { createContext, createElement, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useMotionValue, useMotionValueEvent, useTransform } from 'motion/react';
-import { usePan, useSwallowNextClick } from '../lib/gesture';
+import { createContext, createElement, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react';
+import { UIKIT_SLOP, usePan, useSwallowNextClick } from '../lib/gesture';
 import { animateTo, spring } from '../lib/springs';
 import { Icon, type Symbol } from './Icon';
 import { Motion } from './Motion';
@@ -24,6 +24,38 @@ const BUTTON = 50;
 const GAP = 10;
 /** A `List`'s own. */
 const LIST_BUTTON = 60;
+/** The row follows a finger that has gone this far, and does not make up for it. */
+const FOLLOWS = 30.3;
+/** A button appears once this much of its place is free. */
+const APPEARS = 39.5;
+/** Once it has come so far, the row gains this much on the finger at once, in every recording. */
+const AHEAD = 1;
+const AHEAD_AT = 47;
+/** A finger that leaves slower than this throws nothing: the row settles from rest. */
+const THROWS = 300;
+
+/** An action's button. It grows by itself in its place once the row has left that, however fast the finger goes. */
+function ActionButton({ action, open, appears, onClick }: { action: SwipeAction; open: MotionValue<number>; appears: number; onClick: () => void }) {
+  const size = useMotionValue(0);
+  const opacity = useTransform(size, (now) => 1 - (1 - Math.min(1, Math.max(0, now * 2))) ** 2);
+  useLayoutEffect(() => {
+    let shown = false;
+    const follow = (width: number) => {
+      if (shown === width >= appears) return;
+      shown = !shown;
+      void animateTo(size, shown ? 1 : 0, spring(shown ? 'swipeButton' : 'swipe'));
+    };
+    follow(open.get());
+    return open.on('change', follow);
+  }, [appears, open, size]);
+  return (
+    <Motion className="swipe-action" live={{ scale: size, opacity }}>
+      <button type="button" style={{ background: action.color }} aria-label={action.label} onClick={onClick}>
+        <Icon name={action.icon} size={20} />
+      </button>
+    </Motion>
+  );
+}
 
 /** A list row with swipe actions. The first action of a side also answers a full swipe. */
 export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList, className, children }: {
@@ -68,6 +100,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
 
   usePan(row, {
     axis: 'x',
+    slop: UIKIT_SLOP,
     canStart: (info) => (info.dx > 0 ? leading.length > 0 || x.get() < 0 : trailing.length > 0 || x.get() > 0),
     onStart: () => {
       if (open.close && open.close !== close) open.close();
@@ -75,7 +108,8 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
       from.current = x.get();
     },
     onMove: (info) => {
-      const to = from.current + info.dx;
+      const far = Math.abs(info.dx) - (from.current ? UIKIT_SLOP : FOLLOWS);
+      const to = from.current + Math.sign(info.dx) * Math.max(0, far + (!from.current && far > AHEAD_AT ? AHEAD : 0));
       const limit = to > 0 ? widthOf(leading) : widthOf(trailing);
       if (!limit) return x.set(0);
       const over = Math.abs(to) - limit;
@@ -86,19 +120,17 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
       const width = widthOf(side);
       const toward = Math.sign(x.get()) * info.vx;
       if (!cancelled && fullSwipe && side.length && Math.abs(x.get()) > row.current!.offsetWidth * 0.55) return run(side[0]);
-      const opens = !cancelled && side.length > 0 && (Math.abs(x.get()) > width / 2 || toward > 300) && toward > -300;
+      const opens = !cancelled && side.length > 0 && (Math.abs(x.get()) > width / 2 || toward > THROWS) && toward > -THROWS;
       open.close = opens ? close : null;
-      void animateTo(x, opens ? Math.sign(x.get()) * width : 0, { ...spring('swipe'), velocity: info.vx });
+      void animateTo(x, opens ? Math.sign(x.get()) * width : 0, { ...spring('swipe'), velocity: Math.abs(info.vx) > THROWS ? info.vx : 0 });
     },
   });
 
   const side = (actions: SwipeAction[], edge: 'leading' | 'trailing') =>
     actions.length ? (
       <Motion className={`swipe-side swipe-${edge}`} live={{ width: edge === 'leading' ? right : left }}>
-        {actions.map((action) => (
-          <button key={action.label} type="button" className="swipe-action" style={{ background: action.color }} aria-label={action.label} onClick={() => run(action)}>
-            <Icon name={action.icon} size={20} />
-          </button>
+        {actions.map((action, i) => (
+          <ActionButton key={action.label} action={action} open={edge === 'leading' ? right : left} appears={APPEARS + i * (widthOf([action]) - GAP)} onClick={() => run(action)} />
         ))}
       </Motion>
     ) : null;

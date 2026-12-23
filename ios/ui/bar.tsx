@@ -1,4 +1,7 @@
 import { Icon, sf, type Symbol } from './Icon';
+import { useHold } from '../lib/gesture';
+import { useNav } from './NavStack';
+import { useOverlays } from './overlays';
 import { Pressable } from './Pressable';
 import './bar.css';
 
@@ -32,10 +35,15 @@ export function BarButtons({ items }: { items: BarItem[] }) {
 /** One bar button. */
 export const BarButton = (item: BarItem) => <BarButtons items={[item]} />;
 
-/** The round back button of a page, which iOS names after the page below. */
+const HOLD_MS = 600;
+
+/** The round back button of a page, which iOS names after the page below. Held, it lists all pages below. */
 export function BackButton({ label, onClick }: { label: string; onClick: () => void }) {
+  const { titles, popTo, depth } = useNav();
+  const { menu } = useOverlays();
+  const hold = useHold(HOLD_MS, (button) => menu(button, [{ items: titles().map((title, i) => ({ label: title, onSelect: () => popTo(depth - 1 - i) })) }], 'back'));
   return (
-    <Pressable press="glass" className="bar-back glass" aria-label={label} onClick={onClick}>
+    <Pressable press="glass" className="bar-back glass" aria-label={label} onClick={onClick} onPointerDown={hold} onContextMenu={(event) => event.preventDefault()}>
       <Icon name={sf('chevron.backward', 'semibold', 'large')} size={17} />
     </Pressable>
   );
