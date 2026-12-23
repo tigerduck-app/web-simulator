@@ -52,6 +52,37 @@ func mask(_ name: String, _ language: String) -> (image: CGImage, height: Double
   return (context.makeImage()!, image.size.height, -up / 2, pointSize)
 }
 
+/// A menu's symbol of 17 points, drawn as UIKit does: each pixel is as clear as the part of it that is covered, and
+/// the symbol begins between two pixels, `x` right of and `y` below one.
+func menuMask(_ name: String, x: Double, y: Double) -> (image: CGImage, height: Double, drop: Double, pointSize: Double) {
+  let (pointSize, fine) = (51.0, 20)
+  let parts = name.split(separator: "@").map(String.init)
+  let config = NSImage.SymbolConfiguration(pointSize: pointSize * 10, weight: weights[parts[1]]!, scale: .medium)
+  let image = NSImage(systemSymbolName: parts[0], accessibilityDescription: nil)!.withSymbolConfiguration(config)!
+  let (left, down) = ((x * Double(fine)).rounded(), (y * Double(fine)).rounded())
+  let (wide, high) = (image.size.width * 2, image.size.height * 2)
+  let (width, height) = (Int(((wide + left) / Double(fine)).rounded(.up)), Int(((high + down) / Double(fine)).rounded(.up)))
+  let large = CGContext(
+    data: nil, width: width * fine, height: height * fine, bitsPerComponent: 8, bytesPerRow: width * fine,
+    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue)!
+  var whole = CGRect(origin: .zero, size: image.size)
+  large.draw(image.cgImage(forProposedRect: &whole, context: nil, hints: nil)!, in: CGRect(x: left, y: Double(height * fine) - down - high, width: wide, height: high))
+  let seen = large.data!.assumingMemoryBound(to: UInt8.self)
+  let context = CGContext(
+    data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 2,
+    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+  let pixels = context.data!.assumingMemoryBound(to: UInt8.self)
+  for row in 0..<height {
+    for column in 0..<width {
+      var sum = 0
+      for i in 0..<fine { for j in 0..<fine { sum += Int(seen[(row * fine + i) * width * fine + column * fine + j]) } }
+      let alpha = UInt8((sum + fine * fine / 2) / (fine * fine))
+      (pixels[(row * width + column) * 2], pixels[(row * width + column) * 2 + 1]) = (alpha, alpha)
+    }
+  }
+  return (context.makeImage()!, Double(height), 0, pointSize)
+}
+
 /// The picture's width and height, the height a layout counts, and how far above the picture's middle the middle
 /// of that height lies, each as a share of the point size.
 func write(_ symbol: (image: CGImage, height: Double, drop: Double, pointSize: Double), _ name: String) {
@@ -62,6 +93,8 @@ func write(_ symbol: (image: CGImage, height: Double, drop: Double, pointSize: D
   sizes[name] = [Double(image.width), Double(image.height), symbol.height, symbol.drop].map { ($0 / symbol.pointSize * 100000).rounded() / 100000 }
 }
 
+let places = try JSONDecoder().decode([String: [Double]].self, from: Data(contentsOf: folder.appendingPathComponent("menu.json")))
+for (name, place) in places { write(menuMask(name, x: place[0] - place[0].rounded(.down), y: place[1] - place[1].rounded(.down)), "\(name)~menu") }
 for name in CommandLine.arguments.dropFirst(2) {
   let (english, chinese) = (mask(name, "en"), mask(name, "zh-Hant"))
   write(english, name)

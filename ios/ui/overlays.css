@@ -90,7 +90,7 @@
 .menu-label > span { display: block; }
 .menu-label:lang(en) > span { text-wrap: pretty; }
 .menu-label small { display: block; position: relative; top: 1.33px; font-size: 13px; line-height: 18px; color: var(--label-2); }
-.menu-icon { width: 38px; margin: 0 5px 0 -7px; height: 20px; display: grid; place-content: center; color: var(--accent); }
+.menu-icon { position: relative; width: 38px; margin: 0 5px 0 -7px; height: 20px; display: grid; place-content: center; color: var(--accent); }
 .menu-beside .menu-icon { color: inherit; }
 .menu-check { position: absolute; left: 21px; }
 

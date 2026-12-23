@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import menu from '../icons/menu.json';
 import sizes from '../icons/sizes.json';
 import { useLocale } from '../lib/i18n';
 
@@ -37,14 +38,6 @@ export const iconSize = (name: Symbol, size: number) => {
   return [width * size, height * size] as const;
 };
 
-/** Puts a symbol of a menu, which is centered in its room and a third of a point below, on whole pixels, as UIKit does.
-    No `translate`: WebKit rounds the place first, and adds half a pixel to it then. */
-export const iconOnPixels = (name: Symbol, size: number): CSSProperties => {
-  const [width, height] = iconSize(name, size);
-  const half = (length: number) => (Math.round(length * 3) % 2) / 6;
-  return { position: 'relative', left: half(width), top: 1 / 3 - half(height) };
-};
-
 /** A symbol that stands in a stack by itself, in the room SwiftUI gives it there. */
 export const StackedIcon = ({ name, size }: { name: Symbol; size: number }) => (
   <span style={{ display: 'grid', placeContent: 'center', height: iconHeight(name, size) }}><Icon name={name} size={size} style={{ translate: `0 ${iconDrop(name, size)}px` }} /></span>
@@ -67,4 +60,11 @@ export function Icon({ name, size, className, style }: { name: Symbol; size: num
       style={{ width: width * size, height: height * size, maskImage: `url("${url}")`, WebkitMaskImage: `url("${url}")`, ...style }}
     />
   );
+}
+
+/** A menu's symbol in its room of 38 x 20 pt, where and as UIKit draws it there. */
+export function MenuIcon({ name }: { name: Symbol }) {
+  const place = (menu as unknown as Record<string, [number, number]>)[name];
+  const style: CSSProperties | undefined = place && { position: 'absolute', left: Math.floor(place[0]) / 3, top: 10 + Math.floor(place[1]) / 3 };
+  return <span className="menu-icon"><Icon name={place ? (`${name}~menu` as Symbol) : name} size={17} style={style} /></span>;
 }

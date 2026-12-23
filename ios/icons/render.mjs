@@ -1,5 +1,6 @@
 // Renders every symbol the iOS simulator names with sf('name', 'weight', 'large'), once for any size and once for
-// each size it is drawn at, and drops the unused ones. used.json lists the sizes: what the shots of
+// each size it is drawn at, and drops the unused ones. menu.json holds where a menu's symbols begin in the app's shots,
+// in pixels from the left of their room and from its middle down; one it lacks is drawn as any other. used.json lists the sizes: what the shots of
 // fidelity/shoot.mjs held is added to it.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,8 +22,9 @@ const shots = join(source, '../.cache/shots');
 const shot = existsSync(shots) ? readdirSync(shots, { recursive: true }).filter((name) => name.endsWith('.json')) : [];
 const seen = shot.flatMap((name) => readFileSync(join(shots, name), 'utf8').match(/(?<="kind":"symbol","label":")[^"]+/g) ?? []);
 const list = join(folder, 'used.json');
-const used = [...new Set([...JSON.parse(readFileSync(list, 'utf8')), ...seen])].filter((name) => names.has(name.split('~')[0])).sort();
+const used = [...new Set([...JSON.parse(readFileSync(list, 'utf8')), ...seen])].filter((name) => names.has(name.split('~')[0]) && !name.includes('~menu')).sort();
 writeFileSync(list, `${JSON.stringify(used, null, 2)}\n`);
 for (const name of used) names.add(name);
-for (const file of readdirSync(folder)) if (file.endsWith('.png') && !names.has(file.slice(0, -4).replace(/\.zh$/, ''))) rmSync(join(folder, file));
+const kept = new Set([...names, ...Object.keys(JSON.parse(readFileSync(join(folder, 'menu.json'), 'utf8'))).map((name) => `${name}~menu`)]);
+for (const file of readdirSync(folder)) if (file.endsWith('.png') && !kept.has(file.slice(0, -4).replace(/\.zh$/, ''))) rmSync(join(folder, file));
 process.stdout.write(execFileSync('swift', [join(folder, 'render.swift'), folder, ...[...names].sort()]));

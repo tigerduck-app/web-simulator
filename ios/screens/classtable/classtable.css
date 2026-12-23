@@ -47,6 +47,7 @@
 .tt-club-place { grid-row: 2; align-self: start; min-width: 0; position: relative; }
 .tt-club::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--club); }
 .tt-club .tt-name { left: 3px; }
+.tt-club .tt-name:lang(zh) { line-height: 1.215; }
 .tt-club .tt-room { left: 6px; bottom: 2.3px; display: block; }
 .tt-club[data-ignored]::before { opacity: 0.4; }
 .tt-club[data-ignored] > span { opacity: 0.45; }
@@ -55,7 +56,8 @@
 .tt-now::before { content: ''; position: absolute; left: -3.5px; top: -2.75px; width: 7px; height: 7px; border-radius: 50%; background: inherit; }
 .tt-now-held { display: none; }
 .menu-lifted .tt-now-held { display: block; }
-.menu-lifted:has(> :is(.tt-course, .tt-club)) { border-radius: calc(8px * var(--smooth)); }
+/* A layer grows as a picture, as iOS's does, and its texts are not set anew. */
+.menu-lifted:has(> :is(.tt-course, .tt-club)) { border-radius: calc(8px * var(--smooth)); will-change: transform; }
 .tt-none { padding: 50.67px 0 32px; }
 
 /* Today's courses, pinned to the top. */

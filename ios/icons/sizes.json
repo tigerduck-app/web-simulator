@@ -11,6 +11,12 @@
     1.07843,
     -0
   ],
+  "archivebox@regular~menu" : [
+    1.2549,
+    1.09804,
+    1.09804,
+    0
+  ],
   "arrow.clockwise@semibold" : [
     1.05952,
     1.36905,
@@ -107,6 +113,12 @@
     1.17647,
     0
   ],
+  "arrow.triangle.2.circlepath@regular~menu" : [
+    1.21569,
+    1.19608,
+    1.19608,
+    0
+  ],
   "arrow.up.right.square.fill@regular" : [
     1.15476,
     1.08333,
@@ -197,6 +209,12 @@
     1.09804,
     -0
   ],
+  "arrow.uturn.backward@regular~menu" : [
+    1.19608,
+    1.09804,
+    1.09804,
+    0
+  ],
   "arrowshape.turn.up.left.2@regular" : [
     1.4881,
     1.08333,
@@ -213,6 +231,12 @@
     1.5,
     1.06667,
     1.06667,
+    0
+  ],
+  "arrowshape.turn.up.left.2@regular~menu" : [
+    1.5098,
+    1.09804,
+    1.09804,
     0
   ],
   "arrowshape.turn.up.left@medium+large" : [
@@ -251,6 +275,12 @@
     1.06667,
     0
   ],
+  "arrowshape.turn.up.left@regular~menu" : [
+    1.2549,
+    1.09804,
+    1.09804,
+    0
+  ],
   "arrowshape.turn.up.right@regular" : [
     1.2381,
     1.08333,
@@ -267,6 +297,12 @@
     1.25,
     1.06667,
     1.06667,
+    0
+  ],
+  "arrowshape.turn.up.right@regular~menu" : [
+    1.2549,
+    1.09804,
+    1.09804,
     0
   ],
   "bell.badge@regular+large" : [
@@ -557,6 +593,12 @@
     1.07843,
     0
   ],
+  "calendar@regular~menu" : [
+    1.2549,
+    1.09804,
+    1.09804,
+    0
+  ],
   "chart.bar.fill@medium+large" : [
     1.92857,
     1.42857,
@@ -681,6 +723,12 @@
     1.17647,
     1.17647,
     1.17647,
+    0
+  ],
+  "checkmark.circle@regular~menu" : [
+    1.19608,
+    1.19608,
+    1.19608,
     0
   ],
   "checkmark@bold" : [
@@ -1019,6 +1067,12 @@
     1.41176,
     0
   ],
+  "doc.on.doc@regular~menu" : [
+    1.27451,
+    1.43137,
+    1.43137,
+    0
+  ],
   "doc.richtext.fill@regular" : [
     1.07143,
     1.22619,
@@ -1193,6 +1247,12 @@
     1.17647,
     0.07843
   ],
+  "envelope.badge@regular~menu" : [
+    1.52941,
+    1.19608,
+    1.19608,
+    0
+  ],
   "envelope.fill@medium+large" : [
     1.85714,
     1.32143,
@@ -1331,6 +1391,12 @@
     1.23529,
     0.0098
   ],
+  "eye.slash@regular~menu" : [
+    1.56863,
+    1.23529,
+    1.23529,
+    0
+  ],
   "eye@regular" : [
     1.54762,
     1.02381,
@@ -1342,6 +1408,12 @@
     1.01961,
     1.01961,
     -0
+  ],
+  "eye@regular~menu" : [
+    1.56863,
+    1.03922,
+    1.03922,
+    0
   ],
   "figure.stairs@semibold" : [
     1.20238,
@@ -1463,6 +1535,12 @@
     1.07843,
     0
   ],
+  "folder@regular~menu" : [
+    1.37255,
+    1.07843,
+    1.07843,
+    0
+  ],
   "gearshape.fill@medium+large" : [
     1.55952,
     1.55952,
@@ -1482,6 +1560,12 @@
     0
   ],
   "gearshape@regular~17" : [
+    1.23529,
+    1.23529,
+    1.23529,
+    0
+  ],
+  "gearshape@regular~menu" : [
     1.23529,
     1.23529,
     1.23529,
@@ -1691,6 +1775,12 @@
     1.13725,
     0.0098
   ],
+  "lock@regular~menu" : [
+    0.94118,
+    1.15686,
+    1.15686,
+    0
+  ],
   "magnifyingglass@medium" : [
     1.19048,
     1.15476,
@@ -1841,6 +1931,12 @@
     1.17647,
     0
   ],
+  "minus.circle@regular~menu" : [
+    1.19608,
+    1.19608,
+    1.19608,
+    0
+  ],
   "number@regular" : [
     1.13095,
     1.13095,
@@ -1870,6 +1966,12 @@
     1.17647,
     1.15686,
     0.0098
+  ],
+  "paintpalette@regular~menu" : [
+    1.37255,
+    1.17647,
+    1.17647,
+    0
   ],
   "paperclip@regular" : [
     1.15476,
@@ -1949,6 +2051,12 @@
     0.96078,
     0
   ],
+  "pencil@regular~menu" : [
+    1.01961,
+    0.98039,
+    0.98039,
+    0
+  ],
   "pencil@semibold" : [
     1.07143,
     1.03571,
@@ -1984,6 +2092,12 @@
     1.21569,
     1.15686,
     -0.02941
+  ],
+  "person.2@regular~menu" : [
+    1.62745,
+    1.17647,
+    1.17647,
+    0
   ],
   "person.badge.minus@regular" : [
     1.46429,
@@ -2129,6 +2243,12 @@
     1,
     0
   ],
+  "plus@regular~menu" : [
+    1.07843,
+    1,
+    1,
+    0
+  ],
   "printer.inverse@regular" : [
     1.35714,
     1.25,
@@ -2177,6 +2297,12 @@
     1.13725,
     -0
   ],
+  "qrcode.viewfinder@regular~menu" : [
+    1.23529,
+    1.15686,
+    1.15686,
+    0
+  ],
   "qrcode@medium+large" : [
     1.4881,
     1.39286,
@@ -2206,6 +2332,12 @@
     1.07738,
     1.07738,
     -0
+  ],
+  "qrcode@regular~menu" : [
+    1.17647,
+    1.09804,
+    1.09804,
+    0
   ],
   "rectangle.stack.fill@regular" : [
     1.28571,
@@ -2260,6 +2392,12 @@
     1.52941,
     1.35294,
     0.08824
+  ],
+  "square.and.arrow.up@regular~menu" : [
+    1.13725,
+    1.37255,
+    1.37255,
+    0
   ],
   "square.and.arrow.up@semibold" : [
     1.15476,
@@ -2476,6 +2614,12 @@
     1.35294,
     1.27451,
     0.03922
+  ],
+  "trash@regular~menu" : [
+    1.11765,
+    1.27451,
+    1.27451,
+    0
   ],
   "tray.fill@semibold" : [
     1.42857,
