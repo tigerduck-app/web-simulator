@@ -32,6 +32,14 @@ const InformationSystemScreen = lazy(() => import('./screens/informationsystem/I
 const BulletinsScreen = lazy(() => import('./screens/bulletins/BulletinsScreen'));
 const EmptyClassroomsScreen = lazy(() => import('./screens/emptyclassrooms/EmptyClassroomsScreen'));
 
+/** Fetches what the first taps open. */
+export const fetchScreens = () => Promise.all([
+  import('./screens/classtable/ClassTableScreen'),
+  import('./screens/mail/MailScreen'),
+  import('./screens/library/LibraryScreen'),
+  import('./screens/settings/SettingsScreen'),
+]);
+
 /** The app's AppFeature: what a tab or a card of More opens. */
 export const FEATURES: Record<Feature, Entry> = {
   home: { title: k('feature_home'), short: k('feature_home_short'), icon: sf('house.fill'), tab: sf('house.fill', 'medium', 'large'), page: () => <HomeScreen /> },

@@ -1,11 +1,13 @@
 import './theme.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage, type Theme } from '../embed/messages';
 import { App } from './App';
+import { fetchScreens } from './features';
 import { guard } from './lib/guard';
 import type { Locale } from './lib/i18n';
 import { install, play, type Step } from './steps';
+import { fetchSymbols } from './ui/Icon';
 
 const asked = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -35,7 +37,9 @@ function Root() {
   // Another screen starts the app again, so its steps always begin at Home.
   const [run, setRun] = useState({ count: 0, screen: asked.get('screen') ?? 'home' });
 
+  const speaks = useRef(locale);
   useEffect(() => {
+    speaks.current = locale;
     root.lang = locale === 'en' ? 'en' : 'zh-Hant';
   }, [locale]);
 
@@ -43,23 +47,34 @@ function Root() {
     void open(run.screen, locale)
       .catch((error) => console.error(error))
       .then(() => requestAnimationFrame(() => tell('ready')));
-    // A new language starts the app at Home, as iOS does, and opens nothing.
+    // A language chosen in the simulator's own settings starts it at Home, as iOS does.
   }, [run]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== parent || !isMessage<HostMessage>(event.data)) return;
       const { lang, theme, screen, ping } = event.data;
-      if (lang === 'zh' || lang === 'en') setLocale(lang);
+      // iOS starts an app again for a new language; the host then still wants the screen it asked for.
+      if ((lang === 'zh' || lang === 'en') && lang !== speaks.current) {
+        setLocale(lang);
+        setRun(({ count, screen: last }) => ({ count: count + 1, screen: last }));
+      }
       if (theme === 'light' || theme === 'dark') setTheme(theme);
       if (typeof screen === 'string') setRun(({ count }) => ({ count: count + 1, screen }));
       if (ping !== undefined) tell('pong', ping);
     };
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !event.defaultPrevented && tell('escape');
-    const onTouch = (event: PointerEvent) => event.isTrusted && tell('touched');
+    const onTouch = (event: PointerEvent) => {
+      // The steps that open a screen press too.
+      if (!event.isTrusted) return;
+      removeEventListener('pointerdown', onTouch, { capture: true });
+      tell('touched');
+      // Only a visitor who plays with the phone pays for more than its first screen.
+      setTimeout(() => void fetchScreens().then(fetchSymbols), 300);
+    };
     addEventListener('message', onMessage);
     addEventListener('keydown', onKey);
-    addEventListener('pointerdown', onTouch, { capture: true, once: true });
+    addEventListener('pointerdown', onTouch, { capture: true });
     return () => {
       removeEventListener('message', onMessage);
       removeEventListener('keydown', onKey);
