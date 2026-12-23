@@ -1,0 +1,182 @@
+/* The app's colours (UI/Theme) and iOS's own, and iOS's text styles at the default size. 1 pt is 1 px. */
+:root {
+  --bg: #f2f2f7;
+  --card: #fff;
+  --grouped: #fff;
+  --text: #000;
+  --text-2: rgb(0 0 0 / 0.6);
+  --label: #000;
+  --label-2: rgb(60 60 67 / 0.6);
+  --label-3: rgb(60 60 67 / 0.3);
+  --separator: rgb(60 60 67 / 0.29);
+  --fill: rgb(120 120 128 / 0.2);
+  --fill-2: rgb(120 120 128 / 0.16);
+  --fill-3: rgb(118 118 128 / 0.12);
+  --fill-4: rgb(116 116 128 / 0.08);
+  --gray: #8e8e93;
+  --empty-cell: rgb(0 0 0 / 0.05);
+  --accent: #007aff;
+  --red: #ff3b30;
+  --orange: #ff9500;
+  --green: #34c759;
+  --blue: #007aff;
+  --red-text: #d70015;
+  --change-ink: #7c2d12;
+  --tint-green: #196f3d;
+  --tint-blue: #216794;
+  --tint-yellow: #785f00;
+  --tint-coral: #af3427;
+  --tint-red: #af3427;
+  --tint-grey: #576565;
+  --tint-sky: #1f618d;
+  --tint-teal: #0c6d67;
+  --tint-cyan: #1b6984;
+  --tint-orange: #9c4900;
+  --tint-purple: #824b99;
+  --card-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  --glass: rgb(255 255 255 / 0.45);
+  --glass-shadow: inset 0 0 0 0.67px #fff, inset 0 0 0 1px rgb(255 255 255 / 0.5), inset 0 2px 7px rgb(10 10 40 / 0.03),
+    0 0 0 0.34px rgb(0 0 20 / 0.1), 0 0 0 0.67px rgb(0 0 20 / 0.06), 0 3px 10px rgb(0 0 20 / 0.02);
+}
+:root[data-theme='dark'] {
+  --bg: #000;
+  --card: #1f1f1f;
+  --grouped: #1c1c1e;
+  --text: #fff;
+  --text-2: rgb(255 255 255 / 0.6);
+  --label: #fff;
+  --label-2: rgb(235 235 245 / 0.6);
+  --label-3: rgb(235 235 245 / 0.3);
+  --separator: rgb(84 84 88 / 0.6);
+  --fill: rgb(120 120 128 / 0.36);
+  --fill-2: rgb(120 120 128 / 0.32);
+  --fill-3: rgb(118 118 128 / 0.24);
+  --fill-4: rgb(118 118 128 / 0.18);
+  --empty-cell: rgb(255 255 255 / 0.1);
+  --red: #ff453a;
+  --orange: #ff9f0a;
+  --green: #30d158;
+  --blue: #0a84ff;
+  --red-text: #ff7a72;
+  --change-ink: #fdba74;
+  --tint-green: #2ecc71;
+  --tint-blue: #3498db;
+  --tint-yellow: #f7dc6f;
+  --tint-coral: #ff6b6b;
+  --tint-red: #ff7a72;
+  --tint-grey: #95a5a6;
+  --tint-sky: #85c1e9;
+  --tint-teal: #4ecdc4;
+  --tint-cyan: #45b7d1;
+  --tint-orange: #e67e22;
+  --tint-purple: #bb8fce;
+  --glass: rgb(255 255 255 / 0.122);
+  --glass-shadow: inset 0 0 0 0.34px rgb(255 255 255 / 0.27), inset 0 0 0 0.67px rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 0 4px rgb(255 255 255 / 0.07);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  /* A page filter is how tools that darken or invert pages work. */
+  filter: none !important;
+  forced-color-adjust: none;
+}
+body,
+button,
+input,
+textarea {
+  font: 17px / 20.33px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+  color: var(--text);
+}
+body {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  list-style: none;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+  touch-action: manipulation;
+  cursor: inherit;
+}
+input,
+textarea {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  outline: 0;
+  appearance: none;
+  user-select: text;
+  -webkit-user-select: text;
+  caret-color: var(--accent);
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+
+.large-title { font-size: 34px; line-height: 40.67px; }
+.title-1 { font-size: 28px; line-height: 33.67px; }
+.title-2 { font-size: 22px; line-height: 26.33px; }
+.title-3 { font-size: 20px; line-height: 24px; }
+.headline { font-size: 17px; line-height: 20.33px; font-weight: 600; }
+.body { font-size: 17px; line-height: 20.33px; }
+.callout { font-size: 16px; line-height: 19.33px; }
+.subheadline { font-size: 15px; line-height: 18px; }
+.footnote { font-size: 13px; line-height: 15.67px; }
+.caption { font-size: 12px; line-height: 14.33px; }
+.caption-2 { font-size: 11px; line-height: 13.33px; }
+.medium { font-weight: 500; }
+.semibold { font-weight: 600; }
+.bold { font-weight: 700; }
+.digits { font-variant-numeric: tabular-nums; }
+.one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf { display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
+
+/* iOS 27's glass. The layer lies behind the content so that its blur never takes the content in. */
+.glass {
+  position: relative;
+  border-radius: 999px;
+}
+.glass::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}

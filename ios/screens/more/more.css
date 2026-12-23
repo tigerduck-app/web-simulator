@@ -1,0 +1,4 @@
+.more { display: grid; gap: 16px; padding-bottom: 32px; }
+.more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 16px 0; }
+.more-card { height: 88px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+.more-card .sf { color: var(--accent); }

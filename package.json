@@ -1,0 +1,30 @@
+{
+  "name": "tigerduck-simulator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test '**/*.test.mjs' '**/*.test.ts'",
+    "sync-demo": "node demo/sync.mjs",
+    "icons": "node ios/icons/render.mjs"
+  },
+  "dependencies": {
+    "motion": "14.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "parse5": "8.0.1",
+    "playwright-core": "1.66.1",
+    "qrcode-generator": "^2.0.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

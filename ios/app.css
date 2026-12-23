@@ -1,0 +1,9 @@
+#app { position: relative; width: 402px; height: 874px; overflow: hidden; background: var(--bg); }
+.tab-page { position: absolute; inset: 0; }
+.tab-page[data-away] { visibility: hidden; }
+.status { position: absolute; z-index: 90; inset: 0 0 auto; height: 62px; pointer-events: none; }
+.status-time { position: absolute; top: 22px; left: 0; width: 163px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status-icons { position: absolute; top: 26px; left: 292px; }
+
+.card { border-radius: 18px; background: var(--card); box-shadow: var(--card-shadow); }
+:root[data-theme='dark'] .card { box-shadow: none; }

@@ -1,0 +1,58 @@
+.stage, .layer { position: absolute; inset: 0; }
+.layer { z-index: 50; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.sheet-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); }
+:root[data-theme='dark'] .sheet-dim { background: rgb(0 0 0 / 0.48); }
+.sheet { position: absolute; top: 0; overflow: hidden; background: var(--sheet-bg, var(--bg)); outline: 0; }
+.sheet-full { inset: 0; }
+.sheet .nav-page { background: var(--sheet-bg, var(--bg)); }
+.sheet-grabber { position: absolute; z-index: 12; top: 5px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--label-3); }
+
+.menu {
+  position: absolute; width: 250px; padding: 10px 0; border-radius: 34px; outline: 0; overflow: hidden;
+  background: rgb(250 250 252 / 0.78); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.12), 0 8px 40px rgb(0 0 0 / 0.16);
+  animation: menu-in 0.42s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+:root[data-theme='dark'] .menu { background: rgb(36 36 38 / 0.78); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14), 0 8px 40px rgb(0 0 0 / 0.4); }
+.menu-leaving { animation: menu-out 0.25s cubic-bezier(0.4, 0, 0.6, 1) forwards; }
+@keyframes menu-in { from { opacity: 0; scale: 0.15; } 30% { opacity: 1; } }
+@keyframes menu-out { to { opacity: 0; scale: 0.15; } }
+.menu-section + .menu-section { margin-top: 10px; padding-top: 10px; position: relative; }
+.menu-section + .menu-section::before { content: ''; position: absolute; top: 0; left: 24px; right: 24px; height: 0.67px; background: var(--separator); }
+.menu-title { padding: 6px 24px; color: var(--label-2); }
+.menu-row { width: 100%; min-height: 44px; padding: 8px 24px; display: flex; align-items: center; gap: 10px; }
+.menu-row:disabled { color: var(--label-3); }
+.menu-destructive { color: var(--red); }
+.menu-label { flex: 1; min-width: 0; }
+.menu-label small { display: block; color: var(--label-2); }
+.menu-icon { width: 26px; display: grid; place-items: center; }
+.menu-check { width: 18px; margin-left: -6px; }
+
+.alert-layer { display: grid; place-items: center; background: rgb(0 0 0 / 0.2); animation: fade-in 0.2s; }
+:root[data-theme='dark'] .alert-layer { background: rgb(0 0 0 / 0.48); }
+.layer-leaving { opacity: 0; transition: opacity 0.2s; }
+.alert { width: 300px; padding: 22px 14px 14px; border-radius: 34px; outline: 0; background: rgb(250 250 252 / 0.9); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); animation: alert-in 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
+:root[data-theme='dark'] .alert { background: rgb(36 36 38 / 0.9); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14); }
+.layer-leaving .alert { animation: alert-out 0.2s forwards; }
+.alert h2, .alert-message { padding: 0 8px; }
+.alert-message { margin-top: 6px; font-size: 15px; line-height: 20px; color: var(--label-2); white-space: pre-line; }
+.alert-buttons { margin-top: 20px; display: grid; gap: 8px; }
+.alert-buttons-row { grid-template-columns: 1fr 1fr; }
+.alert-button { height: 48px; border-radius: 24px; background: var(--fill-3); text-align: center; font-weight: 500; }
+.alert-button[data-pressed] { background: var(--fill); }
+.alert-button-primary { background: var(--accent); color: #fff; }
+.alert-button-destructive { color: var(--red); }
+.alert-button:disabled { color: var(--label-3); }
+.dialog { width: 280px; padding: 18px 14px 14px; }
+.dialog h2, .dialog .alert-message { padding: 0 8px; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes alert-in { from { opacity: 0; scale: 1.12; } }
+@keyframes alert-out { to { opacity: 0; } }
+
+.toast { position: absolute; z-index: 60; left: 50%; bottom: 104px; translate: -50% 0; padding: 10px 16px; display: flex; gap: 8px; align-items: center; white-space: nowrap; animation: fade-in 0.25s; }
+:root[data-instant] *, :root[data-instant] *::before, :root[data-instant] *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+@media (prefers-reduced-motion: reduce) {
+  .menu, .menu-leaving, .alert, .layer-leaving .alert { animation-name: fade-in; }
+}

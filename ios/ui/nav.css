@@ -1,0 +1,31 @@
+.nav { position: absolute; inset: 0; overflow: hidden; }
+.nav-page { position: absolute; inset: 0; background: var(--bg); }
+.nav-page-top { box-shadow: -8px 0 24px rgb(0 0 0 / 0.08); }
+.nav-page[data-away] { visibility: hidden; }
+.nav-dim { position: absolute; inset: 0; z-index: 20; background: #000; pointer-events: none; }
+.nav-page:not(:only-child)[inert] { pointer-events: none; }
+
+.page { position: absolute; inset: 0; }
+.page-scroll {
+  position: absolute; inset: 0; overflow: hidden auto; padding: 116px 0 83px; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: none;
+}
+.page-scroll::-webkit-scrollbar { display: none; }
+.sheet .page-scroll { padding-top: 70px; padding-bottom: 34px; }
+.page-bar { position: absolute; z-index: 10; top: 62px; left: 0; right: 0; height: 54px; padding: 4px 16px 0; display: flex; align-items: flex-start; gap: 12px; pointer-events: none; }
+.sheet .page-bar { top: 0; height: 70px; padding-top: 16px; }
+.page-bar > * { pointer-events: auto; }
+.page-bar-space { flex: 1; pointer-events: none; }
+.page-heading { width: 180px; padding-top: 4.7px; }
+.page-title { position: absolute; left: 80px; right: 80px; top: 4px; line-height: 36px; text-align: center; font-weight: 600; }
+.sheet .page-title { top: 20px; }
+/* What scrolls under the bar softens and fades into the page, as iOS 26's scroll edge. */
+.page-edge { position: absolute; z-index: 9; top: 0; left: 0; right: 0; height: 116px; pointer-events: none; opacity: 0;
+  background: linear-gradient(var(--bg) 40%, transparent); }
+.page-tools { display: flex; gap: 12px; }
+.page-overlay { position: absolute; z-index: 11; }
+
+.refresh { position: absolute; z-index: 1; top: 128px; left: 191px; width: 20px; height: 20px; opacity: 0; }
+.refresh i { position: absolute; left: 9px; top: 0; width: 2.5px; height: 6px; border-radius: 2px; background: var(--gray); transform-origin: 1.25px 10px; }
+.refresh[data-spinning] { animation: refresh 0.8s steps(8) infinite; }
+@keyframes refresh { to { rotate: 360deg; } }

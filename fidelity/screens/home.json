@@ -1,0 +1,8 @@
+{
+  "title": "首頁",
+  "order": 1,
+  "screens": {
+    "home": { "title": "首頁", "steps": [] },
+    "home-menu": { "title": "更多選單", "from": "home", "steps": [{ "tap": "action_more_actions" }] }
+  }
+}
