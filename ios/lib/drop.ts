@@ -13,8 +13,25 @@ const SWELL = [0, 0.4, 1.6, 3.2, 4.4, 5.2, 5.8, 6.3, 6.8, 7.2, 7.4, 7.3, 7, 6.2,
 /** How much of the thumb's own colour is left. */
 const FILL = [1, 0.74, 0.71, 0.66, 0.48, 0.3, 0.18, 0.1, 0.06, 0.02, 0, 0, 0, 0, 0, 0, 0.03, 0.12, 0.22, 0.3, 0.4, 0.48, 0.56, 0.64, 0.7, 0.72, 0.72, 0.72, 0.72, 0.73, 0.75, 0.78, 0.81, 0.85, 0.89, 0.92, 0.95, 0.97, 0.98, 1];
 
-function at(curve: number[], seconds: number): number {
-  const place = Math.max(0, seconds / FRAME);
+/*
+ * The tab bar's drop, which shows what lies under it in the accent colour: a tap from the first tab to the third,
+ * every 40 ms. It flattens as it stretches, and the whole bar swells with it.
+ */
+const TAB_FRAME = 0.04;
+const TAB_LEAD = [0, 0.11, 0.36, 0.62, 0.92, 1.08, 1.18, 1.25, 1.285, 1.3, 1.29, 1.255, 1.19, 1.135, 1.08, 1.05, 1.03, 1.015, 1.005, 1];
+const TAB_TRAIL = [0, 0.08, 0.25, 0.44, 0.67, 0.79, 0.865, 0.92, 0.948, 0.958, 0.957, 0.951, 0.955, 0.965, 0.983, 0.993, 0.998, 1];
+const TAB_HEIGHT = [0, 3.6, 4, 3.7, 0.9, -1.5, -4.1, -6, -7.3, -8, -7, -4.4, 0.9, 0.3, -3, -4, -2.5, -1, 0];
+const BAR = [0, 0.1, 0.42, 0.72, 0.94, 1, 1, 0.97, 0.95, 0.92, 0.8, 0.56, 0.22, -0.02, -0.1, -0.1, -0.05, 0];
+/** What is left of a dragged drop's size after it is let go. */
+const TAB_LETS_GO = [1, 0.6, 0.27, 0.06, -0.05, -0.07, -0.04, 0];
+export const TAB_UP = 0.36;
+export const TAB_END = 0.76;
+/** What a still drop is wider and higher than its tab, and the bar larger than itself. */
+export const TAB_WIDER = 21;
+export const BAR_SWELLS = 0.042;
+
+function at(curve: number[], seconds: number, frame = FRAME): number {
+  const place = Math.max(0, seconds / frame);
   const i = Math.floor(place);
   if (i >= curve.length - 1) return curve[curve.length - 1];
   return curve[i] + (curve[i + 1] - curve[i]) * (place - i);
@@ -42,3 +59,19 @@ export function settling(from: Sides, to: Sides, seconds: number): Sides {
 }
 
 export const look = (seconds: number) => ({ swell: at(SWELL, seconds), fill: at(FILL, seconds) });
+
+export function tabBetween(from: Sides, to: Sides, seconds: number): Sides {
+  const right = to.left + to.right >= from.left + from.right;
+  return {
+    left: from.left + (to.left - from.left) * at(right ? TAB_TRAIL : TAB_LEAD, seconds, TAB_FRAME),
+    right: from.right + (to.right - from.right) * at(right ? TAB_LEAD : TAB_TRAIL, seconds, TAB_FRAME),
+  };
+}
+export const tabLook = (seconds: number) => ({
+  height: at(TAB_HEIGHT, seconds, TAB_FRAME),
+  bar: at(BAR, seconds, TAB_FRAME),
+  fill: seconds < TAB_UP ? Math.max(0, 1 - seconds / 0.13) : Math.min(1, Math.max(0, (seconds - TAB_UP - 0.09) / 0.1)),
+});
+export const tabLetsGo = (seconds: number) => at(TAB_LETS_GO, seconds - TAB_UP, TAB_FRAME);
+/** A drop that rises where it is, before the finger drags it. */
+export const rises = (seconds: number) => 1 - (1 + 21 * seconds) * Math.exp(-21 * seconds);

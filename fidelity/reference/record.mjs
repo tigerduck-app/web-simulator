@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node record.mjs <name in motions.json> [--variant zh-light]
+// node record.mjs <name in motions.json> [--variant en-light]; another variant's movie has it in its name
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,14 +10,15 @@ import { CACHE, VARIANTS, runTest, version, withSimulator } from './simulator.mj
 
 const { values: { variant }, positionals: [name] } = parseArgs({
   allowPositionals: true,
-  options: { variant: { type: 'string', default: 'zh-light' } },
+  options: { variant: { type: 'string', default: 'en-light' } },
 });
 const motions = JSON.parse(readFileSync(join(import.meta.dirname, 'motions.json'), 'utf8'));
 if (!motions[name]) throw new Error(`no motion ${name}; there are ${Object.keys(motions).join(', ')}`);
 if (!VARIANTS.includes(variant)) throw new Error(`no variant ${variant}`);
 
 const folder = join(CACHE, 'reference', version(), 'motion');
-const movie = join(folder, `${name}.mov`);
+const file = variant === 'en-light' ? name : `${name}.${variant}`;
+const movie = join(folder, `${file}.mov`);
 mkdirSync(folder, { recursive: true });
 const signals = join(CACHE, 'runs', `${variant}-motion`);
 rmSync(signals, { recursive: true, force: true });
@@ -53,7 +54,7 @@ await withSimulator(variant, async (udid) => {
 });
 if (!result || result.error) throw new Error(result?.error ?? `the test did not run; see .cache/runs/${variant}/xcodebuild.log`);
 const at = (time) => Math.round((time - startedAt) * 1000) / 1000;
-writeFileSync(join(folder, `${name}.json`), JSON.stringify({
+writeFileSync(join(folder, `${file}.json`), JSON.stringify({
   variant, startedAt, steps: steps.map(({ start, end, ...step }) => ({ ...step, start, end, from: at(start), until: at(end) })),
 }, null, 2));
 console.log(movie);

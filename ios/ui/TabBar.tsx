@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useMotionValue } from 'motion/react';
-import { animateTo, spring } from '../lib/springs';
+import { BAR_SWELLS, rises, TAB_END, TAB_UP, TAB_WIDER, tabBetween, tabLetsGo, tabLook, type Sides } from '../lib/drop';
+import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { Icon, type Symbol } from './Icon';
 import { Motion } from './Motion';
 import './tabbar.css';
@@ -14,6 +15,7 @@ export interface Tab<T extends string> {
 const INSET = 4;
 /** What the tabs share: the bar without its insets. */
 const SPAN = 352;
+const TALL = 54;
 /** How far above or below the bar a finger may lift and still choose. */
 const REACH = 44;
 const HOLD_MS = 500;
@@ -44,7 +46,7 @@ function layout(labels: string[]): { left: number; width: number }[] {
 }
 
 /**
- * iOS's floating tab bar. A finger lifts the selection into a lens that follows it along the bar;
+ * iOS's floating tab bar. A finger lifts the selection into a drop of glass that follows it along the bar;
  * the tab under it when it lifts is chosen. A long press on a tab with quick actions opens them.
  */
 export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, label }: {
@@ -61,69 +63,161 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
   const x = useMotionValue(places[index].left);
   const width = useMotionValue(places[index].width);
   const bar = useRef<HTMLDivElement>(null);
-  const [lifted, setLifted] = useState(false);
-  const holding = useRef<number>(0);
+  const drop = useRef<HTMLDivElement>(null);
+  const seen = useRef<HTMLDivElement>(null);
+  const time = useMotionValue(0);
+  const sides = useRef<Sides>(null);
+  /** While the drop is up, and until it has settled. */
+  const [wet, setWet] = useState(false);
   const byPointer = useRef(false);
+  const stop = useRef<() => void>(undefined);
+  useEffect(() => () => stop.current?.(), []);
 
   useEffect(() => {
-    if (lifted) return;
+    if (wet) return;
     void animateTo(x, places[index].left, spring('smooth'));
     void animateTo(width, places[index].width, spring('smooth'));
-  }, [index, lifted, places, x, width]);
+  }, [index, wet, places, x, width]);
 
-  const nearest = (clientX: number) => {
-    const at = clientX - bar.current!.getBoundingClientRect().left - INSET;
-    const away = places.map((place) => Math.abs(at - place.left - place.width / 2));
-    const i = away.indexOf(Math.min(...away));
-    return { i, at: Math.min(SPAN - places[i].width, Math.max(0, at - places[i].width / 2)) };
+  const placeOf = (i: number): Sides => ({ left: places[i].left, right: places[i].left + places[i].width });
+
+  const press = (event: ReactPointerEvent) => {
+    if (event.button !== 0) return;
+    stop.current?.();
+    const node = bar.current!;
+    const id = event.pointerId;
+    const { left: edge, top, bottom, width: drawn } = node.getBoundingClientRect();
+    const zoom = drawn / node.offsetWidth;
+    const inBar = (clientX: number) => (clientX - edge) / zoom - INSET;
+    const nearest = (at: number) => {
+      const away = places.map((place) => Math.abs(at - place.left - place.width / 2));
+      return away.indexOf(Math.min(...away));
+    };
+    const start = inBar(event.clientX);
+    const first = nearest(start);
+    const still = prefersReducedMotion();
+    let to = first;
+    const from = sides.current ?? placeOf(index);
+    /** How far the finger has dragged the drop, once it does. */
+    let dragged: number | null = null;
+    let letGo: Sides | null = null;
+    let up = false;
+    byPointer.current = true;
+
+    const middleOf = ({ left, right }: Sides) => (left + right) / 2;
+    const draw = (seconds: number) => {
+      const target = placeOf(to);
+      const { height, bar: swollen, fill } = tabLook(seconds);
+      let now: Sides;
+      let higher = height;
+      let shift = 0;
+      if (letGo) {
+        const left = tabLetsGo(seconds);
+        now = { left: target.left + (letGo.left - target.left) * left, right: target.right + (letGo.right - target.right) * left };
+        higher = TAB_WIDER * left;
+      } else if (dragged !== null || to === index) {
+        const middle = middleOf(placeOf(first)) + (dragged ?? 0);
+        const { width: tab } = places[nearest(middle)];
+        const risen = rises(seconds);
+        const half = (tab + TAB_WIDER * risen) / 2;
+        now = { left: middle - half, right: middle + half };
+        higher = TAB_WIDER * risen;
+        shift = 2.2 * Math.tanh((dragged ?? 0) / 150);
+      } else now = tabBetween(from, target, seconds);
+      sides.current = now;
+      const scale = 1 + BAR_SWELLS * swollen;
+      node.style.transform = scale === 1 && !shift ? '' : `translateX(${shift}px) scale(${scale})`;
+      // The curves are the screen's, and the drop is drawn in the bar.
+      const inside = (place: number) => (place - SPAN / 2) / scale + SPAN / 2;
+      const [left, right] = [inside(now.left), inside(now.right)];
+      const high = (TALL + higher) / scale;
+      x.set(left);
+      width.set(right - left);
+      const over = INSET + (TALL - high) / 2;
+      const { style } = drop.current!;
+      style.transform = `translate(${left + INSET}px, ${over}px)`;
+      style.width = `${right - left}px`;
+      style.height = `${high}px`;
+      node.style.setProperty('--fill', `${fill}`);
+      node.style.setProperty('--nearer', `${1 + 0.145 * (1 - fill)}`);
+      seen.current!.style.clipPath = `inset(${over}px ${SPAN + 2 * INSET - right - INSET}px ${over}px ${left + INSET}px round ${high / 2}px)`;
+    };
+    const settle = () => {
+      if (dragged !== null || to === first && to === index) letGo = sides.current;
+      void animateTo(time, TAB_END, { duration: (TAB_END - TAB_UP) * 1000, ease: 'linear', onComplete: () => {
+        stop.current?.();
+        sides.current = null;
+        node.style.transform = '';
+        setWet(false);
+      } });
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      const by = inBar(e.clientX) - start;
+      if (dragged === null && Math.abs(by) < 8) return;
+      clearTimeout(holding);
+      if (still) return;
+      if (dragged === null) time.set(Math.max(time.get(), TAB_UP / 2));
+      dragged = by;
+      if (!time.isAnimating()) draw(time.get());
+    };
+    const lift = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      off();
+      up = true;
+      setTimeout(() => (byPointer.current = false), 250);
+      const near = e.type === 'pointerup' && e.clientY > top - REACH && e.clientY < bottom + REACH;
+      to = near ? nearest(dragged === null ? inBar(e.clientX) : middleOf(placeOf(first)) + dragged) : index;
+      if (near) onSelect(tabs[to].id);
+      if (!still && !time.isAnimating()) settle();
+    };
+    const off = () => {
+      clearTimeout(holding);
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', lift);
+      removeEventListener('pointercancel', lift);
+    };
+    const holding = window.setTimeout(() => {
+      if (!onHold?.(tabs[first].id, node.querySelectorAll<HTMLElement>('[role="tab"]')[first])) return;
+      off();
+      to = index;
+      up = true;
+      setTimeout(() => (byPointer.current = false), 250);
+      if (!still && !time.isAnimating()) settle();
+    }, HOLD_MS);
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', lift);
+    addEventListener('pointercancel', lift);
+    const unsubscribe = time.on('change', draw);
+    stop.current = () => {
+      off();
+      unsubscribe();
+      time.stop();
+      stop.current = undefined;
+    };
+    if (still) return;
+    time.jump(0);
+    draw(0);
+    setWet(true);
+    void animateTo(time, TAB_UP, { duration: TAB_UP * 1000, ease: 'linear', onComplete: () => up && settle() });
   };
+
+  /** What a tab shows, once as the bar's and once as the drop shows it. */
+  const face = (tab: Tab<T>) => (
+    <>
+      <span className="tabbar-icon"><Icon name={tab.icon} size={18} /></span>
+      <span className="tabbar-label">{tab.label}</span>
+    </>
+  );
 
   return (
     <div
       ref={bar}
-      className="tabbar glass"
+      className={wet ? 'tabbar tabbar-wet glass' : 'tabbar glass'}
       role="tablist"
       aria-label={label}
       onContextMenu={(event) => event.preventDefault()}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return;
-        const id = event.pointerId;
-        const start = event.clientX;
-        const first = nearest(start);
-        byPointer.current = true;
-        setLifted(true);
-        void animateTo(x, places[first.i].left, spring('smooth'));
-        void animateTo(width, places[first.i].width, spring('smooth'));
-        const button = event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[first.i];
-        let dragging = false;
-        const stop = () => {
-          clearTimeout(holding.current);
-          setLifted(false);
-          removeEventListener('pointermove', move);
-          removeEventListener('pointerup', end);
-          removeEventListener('pointercancel', end);
-          setTimeout(() => (byPointer.current = false), 250);
-        };
-        const move = (e: PointerEvent) => {
-          if (e.pointerId !== id || (!dragging && Math.abs(e.clientX - start) < 8)) return;
-          dragging = true;
-          clearTimeout(holding.current);
-          x.stop();
-          x.set(nearest(e.clientX).at);
-        };
-        const end = (e: PointerEvent) => {
-          if (e.pointerId !== id) return;
-          stop();
-          const box = bar.current?.getBoundingClientRect();
-          if (e.type === 'pointerup' && box && e.clientY > box.top - REACH && e.clientY < box.bottom + REACH) onSelect(tabs[nearest(e.clientX).i].id);
-        };
-        holding.current = window.setTimeout(() => {
-          if (onHold?.(tabs[first.i].id, button)) stop();
-        }, HOLD_MS);
-        addEventListener('pointermove', move);
-        addEventListener('pointerup', end);
-        addEventListener('pointercancel', end);
-      }}
+      onPointerDown={press}
       onKeyDown={(event) => {
         if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
         const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
@@ -132,7 +226,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       }}
     >
       <div className="tabbar-tint"><Motion live={{ x, width }} /></div>
-      <Motion className={lifted ? 'tabbar-pill tabbar-pill-lifted' : 'tabbar-pill'} live={{ x, width }} />
+      <Motion className="tabbar-pill" live={{ x, width }} />
       {tabs.map((tab, i) => (
         <button
           key={tab.id}
@@ -147,10 +241,13 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
         >
           {/* What a held tab's menu grows from: iOS lifts nothing of the bar. */}
           <i className="tabbar-edge" />
-          <span className="tabbar-icon"><Icon name={tab.icon} size={18} /></span>
-          <span className="tabbar-label">{tab.label}</span>
+          {face(tab)}
         </button>
       ))}
+      <div ref={seen} className="tabbar-seen" aria-hidden="true">
+        {wet ? tabs.map((tab, i) => <div key={tab.id} className="tabbar-tab" style={{ left: INSET + places[i].left, width: places[i].width }}>{face(tab)}</div>) : null}
+      </div>
+      <div ref={drop} className="tabbar-drop" />
     </div>
   );
 }

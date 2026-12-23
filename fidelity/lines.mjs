@@ -17,7 +17,8 @@ const known = existsSync(target) ? JSON.parse(readFileSync(target, 'utf8')) : {}
 const before = Object.entries(known).flatMap(([text, settings]) => Object.keys(settings).map((setting) => `${setting} ${text}`));
 const asks = [...new Set([...before, ...seen])].sort().map((one) => {
   const [, lang, size, weight, width, text] = one.match(/^(\S+) (\S+) (\S+) (\S+) (.*)$/s);
-  return { text, lang, size: +size, weight: +weight, width: +width };
+  // A text that its box hugs must fit iOS's width of it too.
+  return { text, lang, size: +size, weight: +weight, width: +width, room: +width + 0.5 };
 }).filter(({ width }) => width > 0);
 
 const devices = Object.values(JSON.parse(run('simctl', 'list', 'devices', '--json')).devices).flat()

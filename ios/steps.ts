@@ -338,7 +338,11 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number) {
   }
   await sleep(holdMs);
   if (scroller) tell('touchend', toX, toY);
-  else finger.end();
+  else {
+    finger.end();
+    // So short a way is a tap.
+    if (far < SCROLL_STARTS) finger.click();
+  }
   lastDrag = performance.now();
 }
 

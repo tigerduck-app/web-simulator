@@ -1,6 +1,6 @@
 .tabbar.glass { border-radius: 31px; corner-shape: superellipse(1.03); position: absolute; z-index: 30; left: 21px; top: 791px; width: 360px; height: 62px; touch-action: none; }
 .tabbar-pill { position: absolute; left: 4px; top: 4px; height: 54px; }
-.tabbar-pill::before { content: ''; position: absolute; inset: 0; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 20 / 0.08); transition: scale 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), background-color 0.2s, box-shadow 0.2s; }
+.tabbar-pill::before { content: ''; position: absolute; inset: 0; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 20 / 0.08); }
 :root[data-theme='dark'] .tabbar-pill::before { background: rgb(255 255 255 / 0.037); }
 /* In the dark the bar's tint leaves the selection out. */
 /* What is dark under the bar, such as text, shades its glass less than a plain blur would. */
@@ -10,9 +10,7 @@
 .tabbar-tint { display: none; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
 :root[data-theme='dark'] .tabbar-tint { display: block; }
 .tabbar-tint > * { position: absolute; left: 4px; top: 4px; height: 54px; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 0 / 0.15); box-shadow: 0 0 0 400px rgb(255 255 255 / 0.12); }
-.tabbar-pill-lifted::before { scale: 1.22 1.3; background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 0.67px rgb(255 255 255 / 0.9), inset 0 0 8px rgb(255 255 255 / 0.5), 0 0 0 0.34px rgb(0 0 0 / 0.12), 0 4px 14px rgb(0 0 0 / 0.08); }
-:root[data-theme='dark'] .tabbar-pill-lifted::before { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.4), inset 0 0 8px rgb(255 255 255 / 0.12); }
-.tabbar-edge { position: absolute; top: -0.67px; left: 0; right: 0; height: 0; }
+:root[data-theme='dark'] .tabbar-edge { position: absolute; top: -0.67px; left: 0; right: 0; height: 0; }
 .menu-lifted:has(> .tabbar-edge) { box-shadow: none; }
 .tabbar-tab { position: absolute; top: 4px; height: 54px; display: block; text-align: center; }
 .tabbar-icon { position: absolute; top: 4px; left: 0; right: 0; height: 32px; display: grid; place-items: center; }
@@ -26,3 +24,15 @@
 .tabbar-tab.tabbar-tab[aria-selected='true'] { color: var(--accent); }
 /* The bar's texts take light from what lies under them; this is between a page's empty and full end. */
 :root[data-theme='dark'] .tabbar-tab.tabbar-tab[aria-selected='true'] { color: color-mix(in srgb, var(--accent) 91%, white); }
+/* The drop: what it shows of the bar, and its glass. */
+.tabbar-seen, .tabbar-drop { visibility: hidden; position: absolute; pointer-events: none; }
+.tabbar-seen { inset: 0; border-radius: inherit; corner-shape: inherit; background: linear-gradient(rgb(0 0 20 / calc(0.08 * var(--fill))) 0 0) #fcfcfd; }
+:root[data-theme='dark'] .tabbar-seen { background: linear-gradient(rgb(0 0 0 / calc(0.4 * var(--fill))) 0 0) #2a2a2c; }
+:root .tabbar-seen .tabbar-tab.tabbar-tab { color: var(--accent); scale: var(--nearer); }
+.tabbar-seen .tabbar-label { font-weight: 600; }
+.tabbar-drop { top: 0; left: 0; border-radius: 50vh; corner-shape: superellipse(1.03); opacity: calc(1 - var(--fill)); box-shadow: inset 0 0 0 0.67px rgb(70 60 80 / 0.28), inset 0 0 2px 1.2px rgb(255 255 255 / 0.7), inset 0 7px 6px -3px rgb(0 0 0 / 0.045), inset 0 -7px 6px -4px rgb(0 0 0 / 0.03), 0 5px 14px rgb(0 0 0 / 0.07); }
+:root[data-theme='dark'] .tabbar-drop { box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.4), inset 0 0 8px rgb(255 255 255 / 0.12); }
+.tabbar-wet > :is(.tabbar-seen, .tabbar-drop) { visibility: visible; }
+.tabbar-wet > .tabbar-pill { visibility: hidden; }
+:root[data-theme] .tabbar.tabbar-wet > .tabbar-tab.tabbar-tab { color: rgb(from var(--text) r g b / 0.94); }
+.tabbar-wet > .tabbar-tab .tabbar-label { font-weight: 500; }
