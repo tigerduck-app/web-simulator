@@ -77,6 +77,7 @@ export function MailNotificationsPage() {
   const { t } = useLocale();
   const { settings, set } = useSettings();
   const { sheet } = useOverlays();
+  const joined = useJoined();
   const nav = useNav();
   const off = !settings.mailNotifications;
   const quiet = settings.quietHours;
@@ -104,7 +105,7 @@ export function MailNotificationsPage() {
           <SwipeRow key={rule.id} trailing={off ? [] : [{ label: t('action_delete'), icon: sf('trash.fill'), color: 'var(--ios-red)', onSelect: () => set('muteRules', settings.muteRules.filter(({ id }) => id !== rule.id)) }]}>
             <Row
               className="settings-rule"
-              label={[t(FIELDS[rule.field]), t(OPERATORS[rule.op]), rule.value].join(', ')}
+              label={joined(t(FIELDS[rule.field]), t(OPERATORS[rule.op]), rule.value)}
               disabled={off}
               trailing={<Icon className="list-out" name={sf('chevron.right')} size={12} />}
               onClick={() => sheet(<MuteRuleSheet rule={rule} onSave={save} />)}

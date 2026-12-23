@@ -5,7 +5,7 @@ import './lines.css';
 
 const BRACKETS: Record<string, string> = { '「': 'bracket-opens', '」': 'bracket-closes', '【': 'lens-opens', '】': 'lens-closes', '（': 'round-opens', '）': 'round-ends' };
 const MARKS = /([「」【】]|(?<=[\d\s\p{L}])（)/u;
-const MARKS_AT_END = /([「」【】]|(?<=[\d\s\p{L}])（|[。？！）]$)/u;
+const MARKS_AT_END = /([「」【】]|(?<=[\d\s\p{L}])（|[，。？！）]$)/u;
 
 /** `after`: the letter, figure or space before the part, if there is one. */
 const set = (part: string, after: string, ends: boolean): ReactNode => (after + part).split(ends ? MARKS_AT_END : MARKS).map((piece, i, all) => {
@@ -51,7 +51,7 @@ function Words({ text, shortest }: { text: string; shortest?: number }) {
   return (
     <span ref={node} className="words" data-text={text}>
       {useMemo(() => at
-        ? [0, ...at].map((start, i) => <Fragment key={i}>{i ? <br /> : null}{set(text.slice(start, at[i]), '', i === at.length)}</Fragment>)
+        ? [0, ...at].map((start, i) => <Fragment key={i}>{i ? <br /> : null}{set(text.slice(start, at[i]).replace(/\n$/, ''), '', true)}</Fragment>)
         : partsOf(text, shortest), [text, shortest, at])}
     </span>
   );
@@ -67,17 +67,17 @@ export const setText = (text: string, shortest?: number): ReactNode => <Words te
 /** iOS leaves no word alone on the last line that fills less of it than this. */
 const LONELY = 0.25;
 
-/** For the element of a `setText`: in the English app keeps the last two words of a text together if the last is short. */
-export function useWrap<T extends HTMLElement>(text: unknown) {
+/** For the element of a `setText`: in the English app keeps the last two words of a text together if the last is short. `lonely`: how short. */
+export function useWrap<T extends HTMLElement>(text: unknown, lonely = LONELY) {
   const node = useRef<T>(null);
   useLayoutEffect(() => {
     const last = node.current?.querySelector<HTMLElement>('.last-word');
     if (!last || document.documentElement.lang !== 'en') return;
     const before = last.previousSibling as Text;
     // Not `white-space: nowrap`, before which WebKit does not break either.
-    const joins = last.offsetWidth < LONELY * node.current!.clientWidth;
+    const joins = last.offsetWidth < lonely * node.current!.clientWidth;
     before.data = before.data.replace(/[\s\u2060]$/u, '') + (/-\u2060?$/u.test(before.data) ? (joins ? '\u2060' : '') : joins ? '\u00a0' : ' ');
-  }, [text]);
+  }, [text, lonely]);
   return node;
 }
 

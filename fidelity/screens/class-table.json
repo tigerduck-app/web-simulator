@@ -37,6 +37,8 @@
     "class-table-color": { "title": "編輯課程顏色", "from": "class-table-course-menu", "steps": [{ "tap": "course_color_picker_title" }] },
     "class-table-color-large": { "title": "編輯課程顏色拉高", "from": "class-table-color", "steps": [{ "drag": [201, 450], "to": [201, 80] }] },
     "class-table-recolored": { "title": "改色後", "from": "class-table-color", "steps": [{ "tap": { "key": "a11y_course_color_swatch", "args": [7] } }] },
+    "class-table-recolored-home": { "title": "改色後的首頁", "from": "class-table-recolored", "steps": [{ "tab": "feature_home_short" }] },
+    "class-table-recolored-home-course": { "title": "改色後從首頁開啟課程", "from": "class-table-recolored-home", "steps": [{ "tap": { "label": { "zh": "資料結構", "en": "Data Structures" }, "match": "contains", "kind": "button" } }, { "waitFor": "course_detail_time_label" }] },
     "class-table-settings": { "title": "課表頁設定", "from": "class-table-menu", "steps": [{ "tap": "action_settings" }, { "waitFor": "action_done" }] },
     "class-table-names-kept": { "title": "關閉英文課名縮寫", "from": "class-table-settings", "steps": [{ "drag": [336, 713], "to": [337, 713] }, { "tap": "action_done" }] },
     "class-table-names-again": { "title": "重新開啟英文課名縮寫", "from": "class-table-settings", "steps": [{ "drag": [336, 713], "to": [337, 713] }, { "drag": [336, 713], "to": [337, 713] }, { "tap": "action_done" }] },

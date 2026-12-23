@@ -14,7 +14,7 @@ export function WhatsNew() {
   const { title, items } = about.whatsNew[locale];
   return (
     <Page title={title} heading="none" className="news" overlay={<Pressable press="fade" className="news-go semibold" onClick={sheet.dismiss}>{t('whats_new_continue')}</Pressable>}>
-      <h1 className="large-title bold news-title">{title}</h1>
+      <h1 className="large-title bold news-title">{title.split(/(\p{Script=Han}+)/u).map((part, i) => (i % 2 ? <span key={i}>{part}</span> : part))}</h1>
       <div className="news-items">
         {items.map((item, index) => (
           <div key={item.title} role="group" aria-label={joined(item.title, item.body)} style={{ animationDelay: `${0.1 + index * 0.07}s` }}>

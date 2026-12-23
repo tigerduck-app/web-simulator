@@ -13,7 +13,6 @@ export interface MuteRule {
 /** What the settings pages and the page menus switch, at the demo account's start. */
 const DEFAULTS = {
   invertSlider: false,
-  tigerSync: false,
   assignmentReminders: true,
   liveActivity: true,
   mailSignedIn: true,
@@ -31,8 +30,8 @@ const DEFAULTS = {
   showAllPeriods: false,
   /** The class table's course names, as a multiple of their usual size. */
   courseNameSize: 1,
-  englishCourseNames: false,
-  englishClassroomNames: false,
+  englishCourseNames: true,
+  englishClassroomNames: true,
   mandarinClassroomNames: 'original' as 'original' | 'pinyin' | 'translated',
 
   theme: 'system' as 'system' | 'light' | 'dark',

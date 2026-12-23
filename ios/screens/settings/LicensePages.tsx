@@ -1,6 +1,6 @@
-import { Fragment } from 'react';
 import catalog from '../../../demo/licenses.json';
 import { useLocale } from '../../lib/i18n';
+import { Lines, LinesSpan } from '../../ui/Lines';
 import { Row, Section } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { LinkRow, SettingsPage } from './parts';
@@ -42,8 +42,8 @@ function PackagePage({ entry }: { entry: Package }) {
           <Row>
             <span className="settings-stack callout">
               {entry.version ? <span className="settings-second">{entry.version}</span> : null}
-              {entry.note ? <span className="lines">{entry.note}</span> : null}
-              {entry.copyright.map((line) => <span key={line} className="lines">{slashed(line)}</span>)}
+              {entry.note ? <LinesSpan>{entry.note}</LinesSpan> : null}
+              {entry.copyright.map((line) => <LinesSpan key={line}>{line}</LinesSpan>)}
             </span>
           </Row>
         ) : null}
@@ -54,10 +54,10 @@ function PackagePage({ entry }: { entry: Package }) {
   );
 }
 
-/** iOS may break a line after a slash, as in an address; Chrome does not. */
-const slashed = (text: string) => text.split(/(?<=\/)(?=\p{L})/u).map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}{part}</Fragment>);
+/** Of a licence, the paragraphs whose lines break as in iOS. shortcut: the first page only, as ios/lines.json comes with the app; more once it is split. */
+const SET = 24;
 
 function LicenseText({ file, text }: { file: string; text: string }) {
-  const markdown = file.toLowerCase().endsWith('.md');
-  return <Row><p className={markdown ? 'settings-markdown' : 'settings-license footnote'}>{slashed(reflow(text))}</p></Row>;
+  if (file.toLowerCase().endsWith('.md')) return <Row><p className="settings-markdown">{reflow(text)}</p></Row>;
+  return <Row><div className="settings-license footnote">{reflow(text).split('\n').map((line, i) => (line && i < SET ? <Lines key={i}>{line}</Lines> : <p key={i}>{line}</p>))}</div></Row>;
 }

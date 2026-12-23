@@ -102,6 +102,8 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: FieldProps 
             onActive?.(true);
           }}
           onBlur={() => {
+            // Such a field loses its focus only to another page, and its search goes on.
+            if (props.keepsFocus) return;
             setFocused(false);
             if (!props.value) onActive?.(false);
           }}
@@ -115,6 +117,7 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: FieldProps 
         onClick={() => {
           props.onChange('');
           field.current!.blur();
+          setFocused(false);
           onActive?.(false);
         }}
       >

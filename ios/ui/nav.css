@@ -1,6 +1,14 @@
 .nav { position: absolute; inset: 0; overflow: hidden; }
 .nav-page { position: absolute; inset: 0; background: var(--bg); }
-.nav-page-top { box-shadow: -8px 0 24px rgb(0 0 0 / 0.08); }
+.nav-page-top { box-shadow: 0 0 26px rgb(0 0 0 / 0.037); }
+/* The page that slides has the screen's corners. In a sheet nobody has measured them. */
+.nav[data-moving] > .nav-page-top { border-radius: calc(62px * var(--smooth)) 0 0 calc(62px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.nav[data-moving] > .nav-page-top :is(.page, .page-scroll, .page-edge) { border-radius: inherit; corner-shape: inherit; }
+.sheet .nav[data-moving] > .nav-page-top { border-radius: 0; }
+/* A copy of its bar shows while the top page moves. */
+.nav-page-below .page-bar { visibility: hidden; }
+.nav-bars { position: absolute; inset: 0; pointer-events: none; }
+.nav-bars > .page { background: none; }
 .nav-page[data-away] { visibility: hidden; }
 .nav-dim { position: absolute; inset: 0; z-index: 20; background: #000; pointer-events: none; }
 .nav-page:not(:only-child)[inert] { pointer-events: none; }
@@ -11,6 +19,8 @@
   -webkit-overflow-scrolling: touch; overscroll-behavior-x: none;
 }
 .page-scroll::-webkit-scrollbar { display: none; }
+/* Holds a list's margin, which the end of the page is measured with. */
+.page-content { display: flow-root; }
 .sheet:not(.sheet-full) .page-scroll { padding-top: 70px; padding-bottom: 34px; }
 .page-bar { position: absolute; z-index: 10; top: 62px; left: 0; right: 0; height: 54px; padding: 4px 16px 0; display: flex; align-items: flex-start; gap: 12px; pointer-events: none; }
 .sheet:not(.sheet-full) .page-bar { top: 0; height: 70px; padding-top: 16px; }

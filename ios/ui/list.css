@@ -12,6 +12,8 @@
 /* A footer's lines stand closer than the same text elsewhere. */
 .list-footer .lines { --pitch: 16px; --cut: -0.17px; }
 .list-card { margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
+/* A single row is no higher than its two corners, which iOS then rounds like a capsule's. */
+.list-card:has(> .list-row:only-child > :is(.list-texts, .list-picker)) { border-radius: 26.17px; corner-shape: var(--capsule); }
 
 .list-row { position: relative; width: 100%; min-height: 52.33px; padding: 15px 20px; display: flex; align-items: center; gap: 8px; }
 :where(:lang(en)) .list-row { min-height: 52px; }
@@ -52,12 +54,10 @@
 .switch[data-disabled] { opacity: 0.5; }
 .list-switch { padding-right: 18px; }
 .list-picker { flex: 1; display: flex; align-items: center; min-height: 34.33px; margin: -7px 0; }
-.list-row:has(> .list-picker) { min-height: 52.5px; }
-:where(:lang(en)) .list-row:has(> .list-picker) { min-height: 52px; }
 .list-picked { display: flex; align-items: center; gap: 4.4px; color: var(--picked); }
 
 .slide { position: relative; height: 24px; touch-action: pan-y; }
 .slide[data-disabled] { opacity: 0.5; }
-.slide-track { position: absolute; top: 9px; left: 0; right: 0; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: var(--fill); overflow: hidden; }
+.slide-track { position: absolute; top: 9px; left: 0; right: 0; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--label) r g b / 0.1); overflow: hidden; }
 .slide-fill { height: 100%; background: var(--accent); }
-.slide-thumb { position: absolute; top: 0; width: 37px; height: 24px; border-radius: 12px; corner-shape: var(--capsule); background: #fff; box-shadow: 0 0.5px 4px rgb(0 0 0 / 0.12), 0 6px 13px rgb(0 0 0 / 0.12); }
+.slide-thumb { position: absolute; top: 0; width: 37px; height: 24px; border-radius: 12px; corner-shape: var(--capsule); background: #fff; box-shadow: 0 1px 12px rgb(0 0 0 / 0.11); }

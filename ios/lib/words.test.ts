@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import breaks from '../lines.json' with { type: 'json' };
 import { words } from './words.ts';
 
 test('a line breaks between Chinese words, never before a mark or after an opening bracket', () => {
@@ -17,4 +18,10 @@ test('the last line keeps five characters', () => {
 test('leaves spaces, numbers and other languages to the browser', () => {
   assert.deepEqual(words('Turn on push'), ['Turn on push']);
   assert.ok(words('近日凌晨 02:00–06:00 進行').includes('凌晨 02:00–06:00 進行'));
+});
+
+test('iOS’s lines start one after the other, within the text', () => {
+  for (const [text, settings] of Object.entries(breaks)) {
+    for (const starts of Object.values(settings)) assert.ok([0, ...starts, text.length].every((at, i, all) => !i || at > all[i - 1]!), text);
+  }
 });

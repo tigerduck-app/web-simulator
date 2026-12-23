@@ -1,10 +1,12 @@
 import { lazy, useCallback, type ReactNode } from 'react';
 import type { Feature } from '../../features';
+import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings, type Settings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { Row, Section, Slider, ToggleRow } from '../../ui/list';
+import { setText } from '../../ui/Lines';
 import { NavStack, useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
@@ -41,10 +43,10 @@ export function usePageSettings(): (page: Feature | SettingsOf) => void {
 }
 
 type Switched = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
-function Switches({ rows }: { rows: readonly (readonly [Switched, string])[] }) {
+function Switches({ rows, onChange }: { rows: readonly (readonly [Switched, string])[]; onChange?: (key: Switched, on: boolean) => void }) {
   const { t } = useLocale();
   const { settings, set } = useSettings();
-  return rows.map(([key, label]) => <ToggleRow key={key} label={t(label)} on={settings[key]} onChange={(on) => set(key, on)} />);
+  return rows.map(([key, label]) => <ToggleRow key={key} label={t(label)} on={settings[key]} onChange={(on) => { set(key, on); onChange?.(key, on); }} />);
 }
 
 const HomeSettings = () => <Section><Switches rows={[['invertSlider', k('settings_invert_slider_direction')]]} /></Section>;
@@ -64,7 +66,7 @@ function ClassTableSettings() {
   const { alert } = useOverlays();
   const nav = useNav();
   const courses = useOwnCourses();
-  const { resetColors } = useClassTables();
+  const { resetColors, relabel } = useClassTables();
   return (
     <>
       <Section>
@@ -77,9 +79,12 @@ function ClassTableSettings() {
       </Section>
       {locale === 'en' ? (
         <Section header={t('settings_section_abbreviation')}>
-          <Switches rows={[['englishCourseNames', k('settings_use_english_course_abbreviation')], ['englishClassroomNames', k('settings_use_english_classroom_abbreviation')]]} />
+          <Switches
+            rows={[['englishCourseNames', k('settings_use_english_course_abbreviation')], ['englishClassroomNames', k('settings_use_english_classroom_abbreviation')]]}
+            onChange={(key, on) => relabel(key === 'englishCourseNames' ? on : settings.englishCourseNames)}
+          />
           {settings.englishClassroomNames ? (
-            <Row title={t('settings_classroom_mandarin_display')} value={t(MANDARIN[settings.mandarinClassroomNames])} navigates onClick={() => nav.push(<MandarinNamesPage />)} />
+            <Row title={t('settings_classroom_mandarin_display')} label={t('settings_classroom_mandarin_display')} value={t(MANDARIN[settings.mandarinClassroomNames])} navigates onClick={() => nav.push(<MandarinNamesPage />)} />
           ) : null}
         </Section>
       ) : null}
@@ -101,6 +106,7 @@ function ClassTableSettings() {
 function MandarinNamesPage() {
   const { t } = useLocale();
   const { settings, set } = useSettings();
+  const { relabel } = useClassTables();
   const nav = useNav();
   return (
     <SettingsPage title={t('settings_classroom_mandarin_display')} back={t('feature_class_table')}>
@@ -112,6 +118,7 @@ function MandarinNamesPage() {
             selected={value === settings.mandarinClassroomNames}
             trailing={value === settings.mandarinClassroomNames ? <Icon name={sf('checkmark', 'semibold')} size={17} style={{ color: 'var(--accent)' }} /> : null}
             onClick={() => {
+              if (value !== settings.mandarinClassroomNames) relabel(settings.englishCourseNames);
               set('mandarinClassroomNames', value);
               nav.pop();
             }}
@@ -126,8 +133,8 @@ export function CourseNameSizePage() {
   const { t } = useLocale();
   const { settings, set } = useSettings();
   const scale = settings.courseNameSize;
-  // The app draws the preview's names at 8 pt times the size.
-  const name = (text: string, color: string) => <span style={{ background: color }}><span className="medium" style={{ fontSize: 8 * scale, lineHeight: 1.2 }}>{text}</span></span>;
+  // The app draws the preview's names at 8 pt times 1.54 times the size.
+  const name = (title: string, color: string) => <span style={{ background: color }}><span className="medium" style={{ fontSize: 12.32 * scale, lineHeight: 1.2 }}>{setText(title)}</span></span>;
   return (
     <SettingsPage title={t('settings_font_size_title')} back={t('feature_class_table')}>
       <Section header={t('settings_font_size_preview_section')} footer={t('settings_font_size_preview_footer')}>
@@ -136,7 +143,7 @@ export function CourseNameSizePage() {
             {name(t('settings_font_size_preview_course_name'), 'rgb(from var(--accent) r g b / 0.35)')}
             <span>
               {name(t('settings_font_size_preview_course_name_alt_1'), 'rgb(from var(--green) r g b / 0.4)')}
-              {name(t('settings_font_size_preview_course_name_alt_2'), 'rgb(from var(--orange) r g b / 0.4)')}
+              {name(t('settings_font_size_preview_course_name_alt_2'), 'rgb(from var(--ios-orange) r g b / 0.4)')}
             </span>
           </span>
         </Row>
@@ -152,20 +159,20 @@ export function CourseNameSizePage() {
             <span className="callout digits settings-second">{times(scale)}</span>
           </span>
         </Row>
-        <Row title={t('settings_font_size_reset_button')} tint="accent" disabled={scale === 1} onClick={() => set('courseNameSize', 1)} />
+        <Row title={t('settings_font_size_reset_button')} className="settings-reset" disabled={scale === 1} onClick={() => set('courseNameSize', 1)} />
       </Section>
     </SettingsPage>
   );
 }
 
 function MailSettings() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { settings, set } = useSettings();
   const label = t('school_mail_settings_display_name');
   return (
     <>
       <Section header={label} footer={t('school_mail_settings_display_name_hint')}>
-        <Row mark={label}><TextField value={settings.mailDisplayName ?? ''} onChange={(name) => set('mailDisplayName', name)} onSubmit={() => set('mailDisplayName', settings.mailDisplayName?.trim() || null)} placeholder={label} aria-label={label} enterKeyHint="done" /></Row>
+        <Row mark={label}><TextField value={settings.mailDisplayName ?? text(demo.mail?.displayName, locale)} onChange={(name) => set('mailDisplayName', name)} onSubmit={() => set('mailDisplayName', settings.mailDisplayName?.trim() ?? null)} placeholder={label} aria-label={label} enterKeyHint="done" /></Row>
       </Section>
       <StorageSection header={t('settings_storage_title')} kinds={['mailAttachments', 'mailCache', 'mail']} />
     </>
