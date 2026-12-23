@@ -73,6 +73,9 @@ function Credits({ label, value, color }: { label: string; value: number; color:
   );
 }
 
+/** To the whole point nearest the app's rest in its shot of a folded term of six courses; the browser scrolls by no less. */
+const OVERSHOOT = 4;
+
 function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; startsOpen: boolean; fold: MotionValue<number>; above: MotionValue<number>[] }) {
   const { t } = useLocale();
   const joined = useJoined();
@@ -95,6 +98,11 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
   useLayoutEffect(() => {
     if (!filled) fold.set(0);
   }, [filled, fold]);
+  // The spring's overshoot leaves a page that was held at its end a little short of it; placed at once, it goes there too.
+  useLayoutEffect(() => {
+    const page = card.current!.closest('.page-scroll')!;
+    if (!open && !filled && page.scrollTop && page.scrollTop >= page.scrollHeight - page.clientHeight - 1) page.scrollTop -= OVERSHOOT;
+  }, [open, filled]);
 
   useEffect(() => fold.on('change', (hidden) => {
     const node = card.current!;
@@ -146,7 +154,7 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
                 <span className="score-grade-place">
                   <span className="score-grade title-3" style={{ color: gradeColor(course) }}>
                     {course.passed ? <Icon name={sf('checkmark')} size={11} /> : null}
-                    {course.passed ? t('score_grade_passed') : course.grade}
+                    {course.passed ? <span className="score-passed">{t('score_grade_passed')}</span> : course.grade}
                   </span>
                 </span>
               </Pressable>

@@ -21,10 +21,13 @@ print "${tag}" > "${cache}/reference/version"
 test_file=SimulatorReferenceTests.swift
 copy="${app}/swift/TigerDuckUITests/${test_file}"
 built="${cache}/dd/built"
-if [[ "$(cat "${built}" 2>/dev/null)" != "${tag}" ]] || ! cmp -s "${here}/${test_file}" "${copy}"; then
+settings="${app}/swift/TigerDuck/Features/Settings/SettingsView.swift"
+if [[ "$(cat "${built}" 2>/dev/null)" != "${tag}" ]] || ! cmp -s "${here}/${test_file}" "${copy}" || grep -q SettingsDeveloperSection "${settings}"; then
   print "building ${tag}"
   rm -f "${built}"
   cp "${here}/${test_file}" "${copy}"
+  # The app that people have ends its settings without this section of a debug build.
+  sed -i '' /SettingsDeveloperSection/d "${settings}"
   nice -n 15 xcodebuild build-for-testing -project "${app}/swift/TigerDuck.xcodeproj" -scheme TigerDuck \
     -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "${cache}/dd" \
     -clonedSourcePackagesDirPath "${cache}/spm" -packageCachePath "${cache}/spm-cache" -jobs 6 \

@@ -3,7 +3,7 @@
 .rooms-day { padding: 8px 12px; display: flex; align-items: center; gap: 4px; }
 .rooms-hours { color: var(--text-2); }
 .rooms-periods { margin-top: 12px; }
-.period { display: grid; justify-items: center; min-width: 54px; }
+.period { display: grid; justify-items: center; min-width: 57px; }
 .period[data-current] .headline { color: var(--accent); }
 .period .caption-2 { color: var(--text-2); }
 .period[aria-pressed='true'] .headline { color: #fff; }
@@ -12,6 +12,7 @@
 
 .rooms-state { margin: 24px 16px 0; padding: 24px 16px; display: grid; justify-items: center; gap: 12px; text-align: center; }
 .rooms-state .sf { color: var(--text-2); }
+.rooms-state :is(.rooms-next, .rooms-next-day) .sf { color: #fff; }
 .rooms-next-day { height: 32px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 16px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 
 .rooms-best { margin: 24px 16px 0; display: grid; gap: 8px; }
@@ -24,7 +25,9 @@
 .route-room { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgb(from var(--green) r g b / 0.2); }
 .route-leg { flex: 1; min-width: 0; padding: 0 8px; display: flex; align-items: center; gap: 4px; }
 .route-track { flex: 1; height: 2px; border-radius: 1px; background: rgb(from var(--text) r g b / 0.24); }
-.route-walked { height: 3px; border-radius: 0; background: radial-gradient(circle at 1.5px 1.5px, rgb(from var(--text) r g b / 0.42) 1.5px, transparent 1.8px) 0 0 / 6px 3px; }
+.route-walked { position: relative; height: 3px; background: none; }
+/* A round-ended stroke puts half a dot before its start, and only whole dots after it. */
+.route-walked::before { content: ''; position: absolute; left: -1.5px; width: calc(round(down, 100%, 6px) + 3px); height: 3px; background: radial-gradient(circle at 1.5px 1.5px, rgb(from var(--text) r g b / 0.42) 1.35px, transparent 1.65px) 0 0 / 6px 3px; }
 .route-move { flex: none; display: flex; align-items: center; gap: 3px; color: rgb(from var(--text) r g b / 0.85); }
 .route-names { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
 
@@ -32,7 +35,8 @@
 .room-row + .room-row { margin-top: 0.33px; }
 .room-row + .room-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; height: 0.33px; background: var(--separator); }
 /* As wide as TR-000. */
-.room-name { flex: none; width: 61.67px; white-space: nowrap; }
+/* The tenth makes up for thirds of a point, which WebKit rounds down to its 64ths. */
+.room-name { position: relative; top: 0.1px; flex: none; width: 61.67px; white-space: nowrap; }
 .room-bar { position: relative; flex: 1; height: 14px; }
 .room-bar i { position: absolute; top: 4px; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--green) r g b / 0.32); }
 .room-bar i[data-now] { background: var(--green); }
@@ -45,7 +49,8 @@
 .rooms-building > .side-scroll { margin-top: 12px; }
 .rooms-floor { padding: 16px 16px 0; display: grid; gap: 4px; }
 .rooms-floor h3 { padding: 0 4px; color: var(--text-2); }
-.rooms-code { display: flex; align-items: center; gap: 8px; }
+/* iOS rounds a text's width up to a pixel. */
+.rooms-code { padding-inline: 12.07px; display: flex; align-items: center; gap: 8px; }
 .rooms-count { min-width: 24px; padding: 3px 7px; border-radius: 11px; corner-shape: var(--capsule); text-align: center; color: var(--tint-green); background: rgb(from var(--tint-green) r g b / 0.18); }
 .rooms-count[data-none] { color: var(--text-2); background: rgb(from var(--text) r g b / 0.08); }
 .chip[aria-pressed='true'] .rooms-count { color: #fff; background: rgb(255 255 255 / 0.24); }
@@ -71,8 +76,19 @@
 .room-lane[data-opens] { margin-top: 6px; border-radius: 4px 4px 0 0; corner-shape: var(--capsule); }
 .room-lane[data-closes] { margin-bottom: 6px; border-radius: 0 0 4px 4px; corner-shape: var(--capsule); }
 .room-lane[data-opens][data-closes] { border-radius: 4px; corner-shape: var(--capsule); }
+/* Below its full height the sheet is glass, on which iOS draws these more vivid. */
+.page:has(> .page-scroll .room-day) { container-type: size; }
+@container (max-height: 780px) {
+  :root[data-theme='dark'] .room-lane[data-use] { --lift: 23; }
+  :root[data-theme='dark'] .room-hour[data-on] .room-lane[data-use] { --lift: 36; }
+  :root[data-theme='dark'] .room-lane[data-use='free'] { background: rgb(from var(--green) calc(r + var(--lift)) calc(g + var(--lift)) calc(b + var(--lift))); }
+  :root[data-theme='dark'] .room-lane[data-use='booked'] { background: rgb(from var(--orange) calc(r + var(--lift)) calc(g + var(--lift)) calc(b + var(--lift))); }
+  :root[data-theme='light'] .room-hour[data-on] .room-lane[data-use='free'] { background: #2abe54; }
+}
 .room-booked { color: var(--orange); }
-.room-class { min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.room-class { min-width: 0; margin-right: 12px; display: flex; align-items: baseline; gap: 8px; }
+.room-class-name { min-width: 0; overflow: hidden; white-space: nowrap; }
+.room-class-name[data-cut] { margin-right: 1px; }
 .room-class .footnote { flex: none; color: var(--text-2); }
 .room-now { position: absolute; left: 8px; right: 8px; top: 8px; height: 2px; border-radius: 1px; background: var(--accent); }
 .room-now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }

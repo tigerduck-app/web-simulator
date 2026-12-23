@@ -17,9 +17,9 @@
 .browser-page mark[data-current] { background: #ffb340; }
 
 .browser-failure { position: absolute; inset: 62px 0 34px; padding: 0 16px; display: grid; justify-items: center; align-content: center; text-align: center; }
-.browser-failure .sf { color: var(--label-2); margin-bottom: 16px; }
-.browser-failure p { margin-top: 8px; color: var(--label-2); white-space: pre-line; }
-.browser-retry { margin-top: 24px; height: 34px; padding: 0 14px; border-radius: 17px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
+.browser-failure .sf { color: var(--label-2); margin-bottom: 15.33px; }
+.browser-failure p { margin-top: 2px; color: var(--label-2); white-space: pre-line; }
+.browser-retry { margin-top: 24px; height: 34.33px; padding: 0 12px; border-radius: 17px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 
 .browser-top { position: absolute; top: 66px; left: 16px; right: 16px; display: flex; gap: 12px; }
 .browser-circle { width: 44px; height: 44px; flex: none; display: grid; place-content: center; }
@@ -49,6 +49,9 @@
 .browser-notice { position: absolute !important; top: 122px; left: 50%; translate: -50% 0; height: 48px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px; white-space: nowrap; animation: browser-notice 0.35s ease-out; }
 .browser[data-bar='bottom'] .browser-notice { top: 66px; }
 .browser-notice .sf { color: var(--green); }
+.browser-refused .sf { color: var(--red-on-glass); }
+.browser-refused > button:first-child { position: absolute; inset: 0; pointer-events: none; }
+.browser-refused .browser-retry { margin: 0; height: 32px; font: inherit; }
 @keyframes browser-notice { from { opacity: 0; transform: translateY(-48px); } }
 
 .find-bar { position: absolute; bottom: 34px; left: 16px; right: 16px; display: flex; gap: 8px; animation: find-bar 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -74,7 +77,7 @@
 .browser-row + .browser-row { margin-top: 0.33px; }
 .browser-row + .browser-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; height: 0.33px; background: var(--separator); }
 .browser-row .segmented { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-:root[data-theme='dark'] .browser-row .segmented-thumb { background: #717178; }
+:root[data-theme='dark'] .browser-row .segmented { --segment: #717178; }
 .browser-row .segmented button { padding: 0 9px; }
 .browser-row .segmented button:lang(en) { padding: 0 9.75px; }
 .browser-actions .browser-row { justify-content: flex-start; }

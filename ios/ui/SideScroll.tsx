@@ -60,7 +60,7 @@ export function SideScroll({ at = 0, starts = 'center', follows = 'center', clas
       if (over.get()) return void animateTo(over, 0, spring('rubber'));
       if (prefersReducedMotion() || Math.abs(info.vx) < 60) return;
       offset.jump(now);
-      decay(offset, { velocity: -info.vx, power: 0.5, timeConstant: 500, min: 0, max: most(), bounceStiffness: 320, bounceDamping: 36, restDelta: 0.5 });
+      decay(offset, { velocity: -info.vx, min: 0, max: most() });
     },
   });
 

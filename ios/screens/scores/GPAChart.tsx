@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { usePan } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
+import { setText } from '../../ui/Lines';
 import { monotone, ticks } from './chart';
 import { shortTerm, termName, type TermScores } from './scores';
 
@@ -61,7 +62,7 @@ export function GPAChart({ terms, scope }: { terms: TermScores[]; scope: 'semest
           {ticks(low, high).map((value) => (
             <g key={value}>
               <line x1={PLOT.left} x2={PLOT.left + PLOT.width} y1={yOf(value)} y2={yOf(value)} className="gpa-grid" />
-              <text x="0" y={yOf(value) + 3.87}>{value.toFixed(1)}</text>
+              <text x="0.6" y={yOf(value) + 3.54}>{value.toFixed(1)}</text>
             </g>
           ))}
           {spots.map(({ x }, i) => (
@@ -89,7 +90,7 @@ export function GPAChart({ terms, scope }: { terms: TermScores[]; scope: 'semest
 function Cell({ title, value }: { title: string; value: string | number }) {
   return (
     <div className="gpa-cell">
-      <span className="caption-2">{title}</span>
+      <span className="caption-2">{setText(title)}</span>
       <span key={value} className="headline digits">{value}</span>
     </div>
   );

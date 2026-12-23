@@ -6,7 +6,9 @@ import { prefersReducedMotion } from '../../lib/springs';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
 import { useOverlays, useSheet } from '../../ui/overlays';
+import { useJoined } from '../../ui/list';
 import { Pressable } from '../../ui/Pressable';
+import { moodlePage } from '../course/moodle';
 import { usePageSettings } from '../settings/pageSettings';
 import { AddressSheet, CertificateSheet, MoreSheet } from './BrowserSheets';
 import { FindBar, useFind } from './FindBar';
@@ -32,9 +34,9 @@ export const CATEGORIES: Record<string, string> = {
 
 const LOAD_MS = 350;
 
-/** A page that loads for a moment, as the demo account's own pages do; nothing is fetched. */
-function useLoading() {
-  const [run, setRun] = useState({ count: 0, loading: !prefersReducedMotion() });
+/** A page that loads for a moment, as the demo account's own pages do; nothing is fetched. A page that is `refused` never starts. */
+function useLoading(refused: boolean) {
+  const [run, setRun] = useState({ count: 0, loading: !refused && !prefersReducedMotion() });
   useEffect(() => {
     if (!run.loading) return;
     const timer = setTimeout(() => setRun((now) => ({ ...now, loading: false })), LOAD_MS);
@@ -42,7 +44,7 @@ function useLoading() {
   }, [run]);
   return {
     loading: run.loading,
-    reloadOrStop: () => setRun(({ count, loading }) => ({ count: count + 1, loading: !loading && !prefersReducedMotion() })),
+    reloadOrStop: () => setRun(({ count, loading }) => ({ count: count + 1, loading: !refused && !loading && !prefersReducedMotion() })),
   };
 }
 
@@ -73,14 +75,17 @@ function useAppearance(browser: RefObject<HTMLDivElement | null>, chosen: 'autom
 
 function Browser({ url, title }: { url: string; title?: string }) {
   const { t, locale } = useLocale();
+  const joined = useJoined();
   const { settings } = useSettings();
   const { sheet } = useOverlays();
   const { dismiss } = useSheet()!;
   const openSettings = usePageSettings();
-  const { loading, reloadOrStop } = useLoading();
   const [copied, setCopied] = useState(0);
   // The demo account's browser has a page of its own for each service, which has no address, and reaches nothing else.
-  const service = demo.informationSystem?.find((entry) => entry.url === url);
+  const service = demo.informationSystem?.find((entry) => entry.url === new URL(url).href);
+  // Moodle asks for a session first, which the demo account has not: the app never loads the page, and a retry ends the same.
+  const refused = url.startsWith(moodlePage(''));
+  const { loading, reloadOrStop } = useLoading(refused);
   const shown = service ? 'about:blank' : url;
   const { host } = new URL(shown);
   const name = service ? text(service.name, locale) : title ?? '';
@@ -143,7 +148,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
           <p><Marked piece={0} find={find} /></p>
           <h1><Marked piece={1} find={find} /></h1>
         </div>
-      ) : loading ? null : (
+      ) : loading || refused ? null : (
         <div className="browser-failure">
           <Icon name={sf('wifi.exclamationmark')} size={48} />
           <h2 className="title-2 bold lines">{t('browser_error_title')}</h2>
@@ -158,7 +163,15 @@ function Browser({ url, title }: { url: string; title?: string }) {
           <Pressable press="glass" className="browser-circle glass" aria-label={t('browser_share')}><StackedIcon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
         </div>
       ) : null}
-      {copied ? (
+      {refused ? (
+        <div className="browser-notice browser-refused glass subheadline semibold" role="status">
+          {/* The app reads the notice as one button; only its own button takes a touch. */}
+          <button type="button" aria-label={joined(t('browser_sign_in_failed_short'), t('action_retry'))} />
+          <Icon name={sf('exclamationmark.triangle', 'semibold')} size={15} />
+          <span>{t('browser_sign_in_failed_short')}</span>
+          <Pressable className="browser-retry" tabIndex={-1}>{t('action_retry')}</Pressable>
+        </div>
+      ) : copied ? (
         <div key={copied} className="browser-notice glass subheadline semibold" role="status">
           <Icon name={sf('checkmark', 'semibold')} size={15} />
           <span>{t('browser_copied')}</span>

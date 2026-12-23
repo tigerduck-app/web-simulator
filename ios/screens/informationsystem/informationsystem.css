@@ -4,7 +4,8 @@
 .service { position: relative; width: 100%; padding: 16px; display: flex; align-items: center; gap: 12px; }
 .service .body { flex: 1; }
 .service .sf { color: var(--text-2); }
-.service::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
+.service::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: light-dark(rgb(0 0 0 / 0.09), rgb(84 84 88 / 0.5)); }
 /* Chinese rows are the higher ones, as in iOS's other lists. */
 .services:lang(en) .service { padding-bottom: 15.67px; }
-.services-none .nothing-found { height: 149.67px; }
+.services-none .nothing-found { height: 151.17px; }
+.services-none .nothing-found:lang(en) { height: 150.33px; }

@@ -36,4 +36,4 @@
 :lang(zh) .calendar-date > span:first-child { margin-left: 0; }
 :lang(zh) .calendar-date[data-after] { margin-left: 2.13px; }
 :lang(zh) .calendar-suffix { margin-left: -2.4px; }
-.calendar-event .toggle { display: flex; flex: none; margin: 4px -2px 4px 0; }
+.calendar-event .toggle { display: flex; flex: none; margin-right: -2px; padding: 4px 0; }
