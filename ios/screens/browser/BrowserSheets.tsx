@@ -2,8 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { Segmented } from '../../ui/controls';
+import { BarButton } from '../../ui/bar';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
-import { List, Row, Section, Toggle } from '../../ui/list';
+import { LinesSpan } from '../../ui/Lines';
+import { List, Row, Section, ToggleRow } from '../../ui/list';
 import { NavStack, useNav } from '../../ui/NavStack';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -91,7 +93,8 @@ function More({ host, usable, navigates, onFind, onSettings, onReload }: Paramet
   const zoom = settings.browserZoom[host] ?? 100;
   const larger = ZOOMS.find((step) => step > zoom);
   const smaller = ZOOMS.findLast((step) => step < zoom);
-  const zoomTo = (percent: number) => peek(() => set('browserZoom', { ...settings.browserZoom, [host]: percent }));
+  // The app keeps both choices by site, so on a page without an address nothing changes.
+  const zoomTo = (percent: number) => peek(() => host && set('browserZoom', { ...settings.browserZoom, [host]: percent }));
   const closing = (then?: () => void) => () => {
     then?.();
     sheet.dismiss();
@@ -130,11 +133,11 @@ function More({ host, usable, navigates, onFind, onSettings, onReload }: Paramet
               />
             </div>
             <div className="browser-row">
-              <span>{t('browser_desktop_site')}</span>
-              <Toggle
+              <ToggleRow
                 label={t('browser_desktop_site')}
                 on={settings.browserDesktopSites.includes(host)}
                 onChange={(on) => {
+                  if (!host) return;
                   set('browserDesktopSites', on ? [...settings.browserDesktopSites, host] : settings.browserDesktopSites.filter((other) => other !== host));
                   onReload();
                 }}
@@ -143,7 +146,7 @@ function More({ host, usable, navigates, onFind, onSettings, onReload }: Paramet
           </div>
           <div className="browser-card browser-actions">
             <Action icon={sf('magnifyingglass')} label={t('browser_find')} disabled={!usable} onClick={closing(onFind)} />
-            <Action icon={sf('printer')} label={t('browser_print')} disabled={!usable} onClick={closing()} />
+            <Action icon={sf('printer.inverse')} byNight={sf('printer')} label={t('browser_print')} disabled={!usable} onClick={closing()} />
             <Action icon={sf('arrow.down.circle')} label={t('browser_downloads')} opens onClick={() => push(<Downloads />)} />
           </div>
           <div className="browser-card browser-actions">
@@ -155,10 +158,13 @@ function More({ host, usable, navigates, onFind, onSettings, onReload }: Paramet
   );
 }
 
-function Action({ icon, label, opens, disabled, onClick }: { icon: Symbol; label: string; opens?: boolean; disabled?: boolean; onClick: () => void }) {
+function Action({ icon, byNight, label, opens, disabled, onClick }: { icon: Symbol; byNight?: Symbol; label: string; opens?: boolean; disabled?: boolean; onClick: () => void }) {
   return (
     <Pressable className="browser-row" disabled={disabled} onClick={onClick}>
-      <span className="browser-action-icon"><Icon name={icon} size={17} /></span>
+      <span className="browser-action-icon">
+        <Icon className={byNight && 'browser-by-day'} name={icon} size={17} />
+        {byNight ? <Icon className="browser-by-night" name={byNight} size={17} /> : null}
+      </span>
       <span>{label}</span>
       {opens ? <Icon className="browser-opens" name={sf('chevron.right', 'semibold')} size={13} /> : null}
     </Pressable>
@@ -186,10 +192,10 @@ function usePeek() {
 function Downloads() {
   const { t } = useLocale();
   return (
-    <Page title={t('browser_downloads')} heading="center" trailing={<Pressable className="browser-clear glass" disabled><span>{t('browser_downloads_clear')}</span></Pressable>}>
+    <Page title={t('browser_downloads')} heading="center" trailing={<BarButton label={t('browser_downloads_clear')} disabled onClick={() => {}} />}>
       <div className="browser-empty">
         <Icon name={sf('arrow.down.circle')} size={48} />
-        <h2 className="title-2 bold lines">{t('browser_downloads_empty')}</h2>
+        <h2 className="title-2 bold"><LinesSpan>{t('browser_downloads_empty')}</LinesSpan></h2>
       </div>
     </Page>
   );

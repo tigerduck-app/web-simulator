@@ -11,6 +11,7 @@
 .search-field button { flex: none; }
 /* The List gives its row two points more than the field needs. */
 .search-row:has(> .search-field) { padding: 13px 16px 1px; }
+.search-row:lang(en):has(> .search-field) { padding-top: 12.67px; }
 .search-row { animation: search-row-in 0.3s ease-out; }
 .search-rest { position: relative; }
 @keyframes search-row-in { from { opacity: 0; } }
@@ -24,8 +25,12 @@
 .bar-search-field > .sf { position: absolute; z-index: 2; top: 12px; left: 12px; pointer-events: none; }
 .bar-search-field button { position: absolute; z-index: 2; top: 11.67px; right: 14.33px; width: 20px; height: 20px; display: grid; place-content: center; color: var(--label); }
 .bar-search-field button::after { content: ''; position: absolute; inset: -12px; }
+/* UIKit's search field sets Latin letters wider apart. */
+.bar-search input, .bar-search-prompt:lang(en) { letter-spacing: 0.22px; }
 .bar-search ::placeholder { color: transparent; }
-.bar-search-prompt { position: absolute; z-index: 1; left: 40.2px; right: 12px; top: 11px; line-height: 22px; color: var(--label-2); pointer-events: none; }
+.bar-search-prompt { position: absolute; z-index: 1; left: 39.87px; right: 12px; top: 11px; line-height: 22px; color: var(--label-2); pointer-events: none; }
+/* On glass it takes on some of the light behind it. */
+:root[data-theme='light'] .glass > .bar-search-prompt { color: rgb(from var(--label-2) r g b / 0.555); }
 .bar-search-end { width: 44px; height: 44px; display: grid; place-content: center; flex: none; margin-right: -44px; opacity: 0; scale: 0.6; transition: margin 0.35s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.25s, scale 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
 .bar-search[data-active] .bar-search-end { margin: 0 0 0 11px; opacity: 1; scale: 1; }
 

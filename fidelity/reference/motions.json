@@ -91,5 +91,10 @@
       {"drag": [200, 300], "to": [200, 600]},
       {"wait": 900}
     ]
-  }
+  },
+  "segments-hold": {"steps": [{"wait": 500}, {"press": "assignment_filter_all", "ms": 1200}, {"wait": 900}]},
+  "segments-drag": {"steps": [{"wait": 500}, {"drag": [108, 398], "to": [294, 398]}, {"wait": 900}]},
+  "tab-hold": {"steps": [{"wait": 500}, {"press": {"label": {"zh": "圖書館", "en": "Library"}}, "ms": 1200}, {"wait": 900}]},
+  "back-hold": {"steps": [{"tab": "feature_more_short"}, {"wait": 500}, {"tap": "feature_calendar"}, {"wait": 900}, {"press": "action_back", "ms": 1200}, {"wait": 900}]},
+  "tool-hold": {"steps": [{"tab": "feature_class_table_short"}, {"wait": 700}, {"press": "class_table_more_actions", "ms": 1200}, {"wait": 900}]}
 }

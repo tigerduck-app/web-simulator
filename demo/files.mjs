@@ -3,13 +3,14 @@ import { inflateRawSync } from 'node:zlib';
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const svg = (width, height, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/>${body}</svg>\n`;
-const label = (x, y, size, text, more = '') => `<text x="${x}" y="${y}" font-family="Helvetica, Arial, sans-serif" font-size="${size}" xml:space="preserve"${more}>${escape(text)}</text>`;
+const label = (x, y, size, text, more = '', font = 'Helvetica, Arial, sans-serif') => `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" xml:space="preserve"${more}>${escape(text)}</text>`;
 
-/** The one page of a PDF as simple as the demo's: lines, curves, boxes and Helvetica, not compressed. */
+/** The one page of a PDF as simple as the demo's: lines, curves, boxes and one font, Helvetica or Courier, not compressed. */
 export function pdfToSvg(data) {
   const source = data.toString('latin1');
   const [, width, height] = source.match(/\/MediaBox \[0 0 (\d+) (\d+)\]/).map(Number);
   const content = source.match(/stream\r?\n([\s\S]*?)\r?\nendstream/)[1];
+  const font = source.includes('/BaseFont /Courier') ? 'Courier, monospace' : undefined;
   const color = (values) => `rgb(${values.map((value) => Math.round(value * 255)).join()})`;
   let [stroke, fill, line, path, size, leading, at, out] = ['#000', '#000', 1, '', 0, 0, [0, 0], ''];
   let stack = [];
@@ -35,7 +36,7 @@ export function pdfToSvg(data) {
     TL: () => { [leading] = stack; },
     Td: () => { at = [at[0] + stack[0], at[1] + stack[1]]; },
     'T*': () => { at = [at[0], at[1] - leading]; },
-    Tj: () => { out += label(at[0], height - at[1], size, stack[0], fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`); },
+    Tj: () => { out += label(at[0], height - at[1], size, stack[0], fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`, font); },
   };
   for (const [token, text] of content.matchAll(/\(((?:[^()]|\([^()]*\))*)\)|[^\s()]+/g)) {
     if (text !== undefined) stack.push(text);

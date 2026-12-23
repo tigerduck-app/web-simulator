@@ -13,7 +13,7 @@
   font-family: 'Chinese large title';
   src: local('PingFangTC-Semibold'), local('PingFang TC Semibold');
   font-weight: 700;
-  size-adjust: 96.5%;
+  size-adjust: 94.7%;
   unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF;
 }
 
@@ -215,8 +215,7 @@ textarea {
 .medium { font-weight: 500; }
 .semibold { font-weight: 600; }
 .bold { font-weight: 700; }
-/* In English it would keep WebKit from wrapping prettily. */
-:lang(zh) .title-1.bold { font-family: 'Chinese large title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
+.title-1.bold { font-family: 'Chinese large title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
 .title-2.bold { font-family: 'Chinese title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
 .digits { font-variant-numeric: tabular-nums; }
 .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

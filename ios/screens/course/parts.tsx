@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
@@ -94,14 +94,20 @@ export function Avatar({ name, size }: { name: string; size: number }) {
 }
 
 const HAN = /\p{Script=Han}/u;
-/** iOS leaves a quarter of an em more after a full stop that a space follows. */
-const spaced = (text: string) => text.replace(/。 /g, '。\u2005 ');
-const wrapping = (text: string) => (HAN.test(text) ? spaced(text) : setText(text));
+/** iOS leaves a quarter of an em more after a full stop that a space follows, and ends no line at a hyphen before a figure. */
+const spaced = (text: string) => text.replace(/。 /g, '。\u2005 ').replace(/-(?=\d)(?![^<>]*>)/g, '-\u2060');
+/** A round bracket stands closer to the Chinese before it when a Latin letter follows. */
+const wrapping = (text: string, shortest?: number) =>
+  text.split(/(（)(?=[A-Za-z])/).map((part, i) => (i % 2 ? <span key={i} className="round-near">{part}</span> : <Fragment key={i}>{setText(spaced(part), shortest)}</Fragment>));
 
-/** A text that can wrap, inside a row, a card or a heading. iOS breaks its Chinese between any two characters. */
+/** iOS's Chinese marks are a little wider than its characters. */
+const MARK = /([，。：？、！；])(?![^<>]*>)/g;
+const marked = (text: string) => text.split(MARK).map((part, i) => (i % 2 ? <span key={i} className="wide-mark">{part}</span> : part));
+
+/** A text that can wrap, inside a row, a card or a heading. */
 export const Wrapped = ({ children, className = '' }: { children: string; className?: string }) => <span ref={useWrap<HTMLSpanElement>(children)} className={`lines ${className}`}>{wrapping(children)}</span>;
 
-/** Where the last of `lines` lines of a text begins, if more would follow it. */
+/** Where the last of `lines` lines of a text begins, if more would follow it. Before a long name that finds no room on it, iOS ends the line above early. */
 function lastLine(text: Text, lines: number): number | null {
   const range = document.createRange();
   let start = 0;
@@ -113,7 +119,7 @@ function lastLine(text: Text, lines: number): number | null {
     const box = range.getClientRects()[0];
     if (!box?.width) continue;
     if (top !== undefined && box.top > top + box.height / 2) {
-      if (++line > lines) return start;
+      if (++line > lines) return /^\w{8}/.test(text.data.slice(i)) ? text.data.lastIndexOf('。', start) + 1 || start : start;
       start = i;
     }
     top = box.top;
@@ -131,12 +137,12 @@ function Cut({ text, lines, className, onCut }: { text: string; lines: number; c
   }, []);
   return (
     <span ref={node} className={`lines clamped ${className}`}>
-      {start === undefined ? spaced(text) : start === null ? wrapping(text) : <>{spaced(text).slice(0, start)}<span className="one-line">{spaced(text).slice(start)}</span></>}
+      {start === undefined ? spaced(text) : start === null ? wrapping(text, 3) : <>{marked(spaced(text).slice(0, start))}<span className="one-line">{marked(spaced(text).slice(start))}</span></>}
     </span>
   );
 }
 
-/** A text of two lines at most. iOS fills the last to the letter before it cuts, where CSS would stop at a word. */
+/** A text of two lines at most. One that iOS cuts breaks between any two Chinese characters, and its last line is full to the letter, where CSS would stop at a word. */
 export const Clamped = ({ children, lines = 2, className = '', onCut }: { children: string; lines?: number; className?: string; onCut?: (cut: boolean) => void }) => (
   <Cut key={children} text={children} lines={lines} className={className} onCut={onCut} />
 );
@@ -229,7 +235,7 @@ export function MoodleText({ html, className }: { html: string; className?: stri
     event.stopPropagation();
     open(url);
   };
-  const content = useMemo(() => ({ __html: spaced(html) }), [html]);
+  const content = useMemo(() => ({ __html: spaced(html).replace(/<\/a>(?=。)/g, '<span class="link-tail">\u2005</span></a>').replace(MARK, '<span class="wide-mark">$1</span>') }), [html]);
   return <div className={className ? `moodle-text ${className}` : 'moodle-text'} onClick={follow} onKeyDown={follow} dangerouslySetInnerHTML={content} />;
 }
 

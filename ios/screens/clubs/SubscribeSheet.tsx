@@ -6,6 +6,7 @@ import { BarSearch } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { List, Section } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
+import { LinesSpan } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SwipeRow } from '../../ui/SwipeRow';
@@ -37,7 +38,7 @@ export function SubscribeSheet() {
   const matches = clubs.filter((club) => words(query).every((word) => [text(club.name, 'zh'), text(club.name, 'en')].some((name) => name.toLowerCase().includes(word))));
   const label = (club: Club) => (
     <span className="club-name">
-      <span className="lines">{nameOf(club)}</span>
+      <LinesSpan>{nameOf(club)}</LinesSpan>
       {text(club.tagline ?? undefined, locale) ? <span className="subheadline secondary one-line">{text(club.tagline ?? undefined, locale)}</span> : null}
     </span>
   );

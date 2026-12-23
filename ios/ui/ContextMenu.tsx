@@ -18,7 +18,8 @@ export function ContextMenu({ sections, className, style, children }: { sections
 
   const open = () => {
     const child = box.current?.firstElementChild;
-    if (child) contextMenu(child as HTMLElement, sections());
+    const list = sections();
+    if (child && list.length) contextMenu(child as HTMLElement, list);
   };
 
   return (

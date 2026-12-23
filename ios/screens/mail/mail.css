@@ -1,26 +1,29 @@
 /* The list. A row of iOS's lists is 52.33 pt high at least, with what it holds in its middle. */
-.mail-chips { display: flex; gap: 8px; padding: 5.17px 16px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mail-chips { display: flex; gap: 8px; padding: 5px 16px 5.33px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .mail-chips::-webkit-scrollbar { display: none; }
-.mail-chip { flex: none; padding: 12px 24px; border-radius: 999px; corner-shape: var(--capsule); color: var(--text-2); background: var(--fill-4); white-space: nowrap; }
+/* iOS rounds each text's width up. */
+.mail-chip { flex: none; padding: 12px 24.18px 12px 24px; border-radius: 999px; corner-shape: var(--capsule); color: var(--text-2); background: var(--fill-4); white-space: nowrap; }
 .mail-chip[aria-pressed='true'] { background: var(--accent); color: #fff; font-weight: 600; }
+/* A list's rows start at 52 pt in English. */
+.mail-chips:lang(en) { padding-bottom: 5px; }
 /* The whole row takes the touch, not only its card. */
 .mail-cell { display: block; width: 100%; padding: 4px 16px; }
 .mail-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; padding: 16px; }
 .mail-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .mail-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
 .mail-sender { min-width: 0; }
-.mail-sender[data-seen] { font-weight: 400; }
+[data-seen] .mail-sender { font-weight: 400; }
 .mail-external { flex: none; padding: 2px 6px; border-radius: 999px; corner-shape: var(--capsule); color: var(--tint-orange); background: rgb(from var(--tint-orange) r g b / 0.12); }
 .mail-marks { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; color: var(--text-2); }
 .mail-flag { color: var(--ios-orange); }
 .mail-subject { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.mail-subject[data-seen] { color: var(--text-2); }
+[data-seen] > .mail-subject { color: var(--text-2); }
 .secondary { color: var(--text-2); }
 
 .mail-bottom { position: absolute; z-index: 11; left: 0; right: 0; bottom: 83px; display: flex; align-items: center; pointer-events: none; }
 .mail-bottom > * { pointer-events: auto; }
 .mail-compose { width: 56px; height: 56px; margin: 0 16px 8px auto; border-radius: 50%; display: grid; place-content: center; flex: none; color: #fff; background: var(--accent);
-  box-shadow: 0 0 0 0.67px rgb(from var(--accent) calc(r * 0.9) calc(g * 0.9) calc(b * 0.94)), inset 0 1px 1px -0.33px rgb(from var(--accent) calc(r + 16) calc(g + 48) b), inset 0 -1px 1px -0.33px rgb(from var(--accent) calc(r + 16) calc(g + 48) b); }
+  box-shadow: 0 0 0 0.67px light-dark(rgb(from var(--accent) calc(r * 0.9) calc(g * 0.9) calc(b * 0.94)), transparent), inset 0 1px 1px -0.33px rgb(from var(--accent) calc(r + 16) calc(g + 48) b), inset 0 -1px 1px -0.33px rgb(from var(--accent) calc(r + 16) calc(g + 48) b); }
 .mail-compose { transition: opacity 0.3s, scale 0.45s cubic-bezier(0.3, 1.2, 0.5, 1); }
 .mail-compose[data-away] { opacity: 0; scale: 0; }
 
@@ -37,7 +40,7 @@
 /* A row's actions */
 .mail-actions.mail-actions .page-scroll { padding-top: 0; }
 .mail-actions-head { display: flex; align-items: flex-start; gap: 12px; padding: 10px 36px 18px; }
-.mail-actions-head > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mail-actions-head > span { flex: 1; min-width: 0; margin-right: 14px; display: grid; gap: 2px; }
 .mail-close { width: 30px; height: 30px; border-radius: 50%; display: grid; place-content: center; flex: none; color: var(--text-2); background: rgb(from var(--text) r g b / 0.12); }
 .mail-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: clip; }
 .mail-tile { display: grid; justify-items: center; gap: 4px; padding: 12px 4px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); }
@@ -48,7 +51,7 @@
 .glass-sheet { container-type: size; }
 .glass-sheet::before { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / 0.53); -webkit-backdrop-filter: blur(12px) saturate(2); backdrop-filter: blur(12px) saturate(2); transition: background-color 0.25s; }
 :root[data-theme='dark'] .glass-sheet::before { background: rgb(255 255 255 / 0.125); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-@container (max-height: 780px) { .glass-sheet .list { --grouped: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.075)); } }
+@container (max-height: 780px) { .glass-sheet .list { --grouped: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.075)); --red: light-dark(#ed2b30, #ff5f62); --ios-red: var(--red); } }
 @container (min-height: 780px) { .glass-sheet.glass-sheet.glass-sheet::before { background: var(--bg); } }
 
 /* A mail */
@@ -66,18 +69,26 @@
 .message-chevron { transition: rotate 0.35s cubic-bezier(0.2, 1.1, 0.4, 1); }
 [aria-expanded='true'] > .message-chevron { rotate: 180deg; }
 .message-banner { display: flex; align-items: flex-start; gap: 8px; padding: 16px; }
-.message-banner > .sf { color: var(--ios-orange); }
+/* The app's own orange, the same in both themes. */
+.message-banner > .sf { color: #ff9500; }
 .message-banner > div { flex: 1; display: grid; gap: 4px; justify-items: start; }
 .message-banner button { color: var(--accent); }
-.message-head h1 { font-family: 'Chinese title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
+.message-head h1:lang(en) { letter-spacing: -0.026px; }
+/* iOS sets a Chinese title smaller and lower than its size says. */
+.message-head h1:lang(zh) { font-size: 21.25px; position: relative; top: 0.38px; }
+.message-from:has(.mail-external) ~ * { position: relative; top: 0.36px; }
+.message-from:has(.mail-external) ~ h1:lang(zh) { top: 0.74px; }
 /* Their glyphs stand closer in a title than in a line of text. */
 .message-head h1 .words > .lens-opens:first-child { margin-left: -0.44em; }
-.message-head h1 .lens-closes { margin-right: -0.37em; }
+.message-head h1 .lens-closes { margin-right: -0.4em; }
 .message-line { height: 0.33px; background: linear-gradient(var(--separator) 0 0) var(--text-2); }
 :root:not([data-theme='dark']) .message-line:not(:has(+ .message-plain, + .message-source)), .message-line[data-light-page] { display: none; }
-.message-plain { white-space: pre-wrap; line-height: 20.29px; }
+.message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
 /* A link takes touches a little past its end. */
-.message-link { display: inline; padding-right: 4.24px; margin-right: -4.24px; color: var(--accent); }
+.message-link { color: var(--accent); cursor: pointer; }
+/* The kerning of a w and its full stop, which no browser does across the end of an element. */
+.message-link[data-dot] { margin-right: -0.078em; }
+.message-link:lang(zh) { padding-right: 4.24px; margin-right: -4.24px; }
 
 .message-source { display: grid; gap: 8px; justify-items: start; }
 .message-source > button { color: var(--accent); }
@@ -105,6 +116,7 @@
 .message-file button { color: var(--accent); }
 
 /* Writing */
+.text-editor.text-editor[data-full] { padding-right: 1px; }
 .text-editor { display: block; width: 100%; padding: 8px 5px; resize: none; overflow: hidden; line-height: 22px; }
 .compose .list { padding-bottom: 17.33px; }
 .compose-people { align-items: baseline; gap: 4px; }

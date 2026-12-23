@@ -18,8 +18,9 @@
 .page-bar-space { flex: 1; pointer-events: none; }
 .page-heading { width: 180px; padding-top: 4.7px; }
 .page-heading:lang(zh) { padding-top: 5.03px; }
-.page-title { position: absolute; top: 4px; line-height: 36px; font-weight: 600; pointer-events: none; }
-.sheet:not(.sheet-full) .page-title { top: 20px; }
+.page-title { position: absolute; top: 4.33px; line-height: 36px; font-weight: 600; pointer-events: none; }
+.sheet:not(.sheet-full) .page-title { top: 20.33px; }
+:is(.page-title, .list-header):lang(en) { letter-spacing: -0.018px; }
 /* Between the bar and what scrolls under it. */
 .page-edge { position: absolute; z-index: 9; top: 0; left: 0; right: 0; height: 116px; pointer-events: none; opacity: 0; }
 .sheet:not(.sheet-full) .page-edge { height: 70px; }

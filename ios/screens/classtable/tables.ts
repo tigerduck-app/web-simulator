@@ -139,8 +139,8 @@ export function useClassTables() {
       setColor: (courseNo: string, color: string) => update((all) => ({ colors: assignColor(all.colors, courseNo, color) })),
       resetColors: () => update((all) => ({ colors: freshColors((demo.courses ?? []).map(({ courseNo }) => courseNo).filter((courseNo) => !all.deleted.has(courseNo))) })),
       deleteCourse: (courseNo: string) => update((all) => ({ deleted: new Set([...all.deleted, courseNo]) })),
-      /** Back to what the school has. */
-      reset: () => update(() => ({ deleted: new Set(), names: {} })),
+      /** The app clears the term and asks the school for it again, which never answers the demo account. */
+      reset: () => update(() => ({ deleted: new Set((demo.courses ?? []).map(({ courseNo }) => courseNo)), names: {} })),
     };
   }, [update]);
 

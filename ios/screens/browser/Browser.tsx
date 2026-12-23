@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { prefersReducedMotion } from '../../lib/springs';
 import { ContextMenu } from '../../ui/ContextMenu';
-import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
 import { useOverlays, useSheet } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
 import { usePageSettings } from '../settings/pageSettings';
@@ -47,14 +47,16 @@ function useLoading() {
 }
 
 /** Shows the browser, and what it opens, in the appearance chosen for its pages. */
-function useAppearance(chosen: 'automatic' | 'light' | 'dark') {
+function useAppearance(browser: RefObject<HTMLDivElement | null>, chosen: 'automatic' | 'light' | 'dark') {
   useEffect(() => {
     if (chosen === 'automatic') return;
+    const node = browser.current!;
     const root = document.documentElement;
     let own = root.dataset.theme;
     const apply = () => {
       if (root.dataset.theme === chosen) return;
       own = root.dataset.theme;
+      node.dataset.phone = own;
       root.dataset.theme = chosen;
     };
     apply();
@@ -64,8 +66,9 @@ function useAppearance(chosen: 'automatic' | 'light' | 'dark') {
     return () => {
       watch.disconnect();
       root.dataset.theme = own;
+      delete node.dataset.phone;
     };
-  }, [chosen]);
+  }, [browser, chosen]);
 }
 
 function Browser({ url, title }: { url: string; title?: string }) {
@@ -76,13 +79,15 @@ function Browser({ url, title }: { url: string; title?: string }) {
   const openSettings = usePageSettings();
   const { loading, reloadOrStop } = useLoading();
   const [copied, setCopied] = useState(0);
-  const { host } = new URL(url);
-  // The demo account's browser has a page of its own for each service, and reaches nothing else.
+  // The demo account's browser has a page of its own for each service, which has no address, and reaches nothing else.
   const service = demo.informationSystem?.find((entry) => entry.url === url);
+  const shown = service ? 'about:blank' : url;
+  const { host } = new URL(shown);
   const name = service ? text(service.name, locale) : title ?? '';
   const texts = useMemo(() => (service ? [t(CATEGORIES[service.category]), name] : []), [service, name, t]);
   const find = useFind(texts);
-  useAppearance(settings.browserAppearance);
+  const box = useRef<HTMLDivElement>(null);
+  useAppearance(box, settings.browserAppearance);
 
   useEffect(() => {
     if (!copied) return;
@@ -101,13 +106,13 @@ function Browser({ url, title }: { url: string; title?: string }) {
     );
   };
   const address = (
+    <div className="browser-address-place">
     <ContextMenu
-      className="browser-address-place"
       sections={() => [{
         items: [
           { label: t('browser_copy'), icon: sf('doc.on.doc'), onSelect: () => setCopied((n) => n + 1) },
           { label: t('browser_share'), icon: sf('square.and.arrow.up') },
-          { label: t('browser_certificate'), icon: sf('lock'), onSelect: () => sheet(<CertificateSheet url={url} />, { detents: ['large'], grabber: true }) },
+          { label: t('browser_certificate'), icon: sf('lock'), onSelect: () => sheet(<CertificateSheet url={shown} />, { detents: ['large'], grabber: true }) },
         ],
       }]}
     >
@@ -115,13 +120,14 @@ function Browser({ url, title }: { url: string; title?: string }) {
         press="glass"
         className="browser-address glass"
         aria-label={t('browser_address', host)}
-        onClick={() => sheet(<AddressSheet url={url} />, { detents: [160], grabber: true })}
+        onClick={() => sheet(<AddressSheet url={shown} />, { detents: [160], grabber: true })}
       >
         <span className="browser-host one-line" data-raised={top && name && usable ? '' : undefined}>{host}</span>
-        {top && usable ? <span className="browser-title one-line">{name}</span> : null}
-        <span className="browser-progress" data-shown={loading ? '' : undefined} />
+        <span className="browser-clip"><span className="browser-progress" data-shown={loading ? '' : undefined} /></span>
       </Pressable>
     </ContextMenu>
+    {top && usable ? <span className="browser-title one-line" aria-hidden="true">{name}</span> : null}
+    </div>
   );
   const close = (
     <Pressable press="glass" className="browser-circle glass" aria-label={t('browser_close')} onClick={dismiss}><Icon name={sf('xmark', 'bold')} size={16} /></Pressable>
@@ -131,7 +137,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
   );
 
   return (
-    <div className="browser" data-bar={settings.addressBar}>
+    <div ref={box} className="browser" data-bar={settings.addressBar}>
       {service ? (
         <div className="browser-page" data-loading={loading ? '' : undefined} style={{ zoom: (settings.browserZoom[host] ?? 100) / 100 }}>
           <p><Marked piece={0} find={find} /></p>
@@ -149,7 +155,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
         <div className="browser-top">
           {close}
           {address}
-          <Pressable press="glass" className="browser-circle glass" aria-label={t('browser_share')}><Icon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
+          <Pressable press="glass" className="browser-circle glass" aria-label={t('browser_share')}><StackedIcon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
         </div>
       ) : null}
       {copied ? (
@@ -182,7 +188,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
 }
 
 function Tool({ icon, size, label, disabled, onClick }: { icon: Symbol; size: number; label: string; disabled?: boolean; onClick?: () => void }) {
-  return <Pressable className="browser-tool" aria-label={label} disabled={disabled} onClick={onClick}><Icon name={icon} size={size} /></Pressable>;
+  return <Pressable className="browser-tool" aria-label={label} disabled={disabled} onClick={onClick}><StackedIcon name={icon} size={size} /></Pressable>;
 }
 
 /** One of the page's texts, with what the find bar found in it. */

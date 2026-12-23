@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test '**/*.test.mjs' '**/*.test.ts'",
     "sync-demo": "node demo/sync.mjs",
-    "icons": "node ios/icons/render.mjs"
+    "icons": "node ios/icons/render.mjs",
+    "lines": "node fidelity/lines.mjs"
   },
   "dependencies": {
     "motion": "14.14.0",

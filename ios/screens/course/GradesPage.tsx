@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
@@ -14,30 +14,35 @@ export function GradesPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
   const open = useBrowser();
   const { total, listed } = gradesOf(course, locale);
+  const held = useRef<string>(undefined);
   return (
     <MoodleList title={t('course_detail_moodle_grades_label')} page={moodlePage(`/grade/report/user/index.php?id=${course.moodleId}`)}>
-      <div className="grades">
-        {total ? (
-          <div className="card grade-total">
-            <span className="caption secondary">{t('score_credit_total')}</span>
-            <span className="grade-total-line">
-              <span className="title-2 semibold rounded digits">{total.grade}</span>
-              {total.max ? <span className="caption secondary digits">/ {total.max}</span> : null}
-            </span>
-          </div>
-        ) : null}
-        <Rows>
-          {listed.map((grade) => ({
-            key: grade.id,
-            inset: FILE_INSET,
-            row: grade.page ? (
-              <ContextMenu sections={() => [{ items: [{ label: t('action_open_in_moodle'), icon: OPEN_ICON, onSelect: () => open(grade.page!) }] }]}>
-                <GradeRow grade={grade} />
-              </ContextMenu>
-            ) : <GradeRow grade={grade} />,
-          }))}
-        </Rows>
-      </div>
+      {/* The whole list is one cell, which lifts whichever row is held. */}
+      <ContextMenu
+        sections={() => {
+          const page = listed.find((grade) => String(grade.id) === held.current)?.page;
+          return page ? [{ items: [{ label: t('action_open_in_moodle'), icon: OPEN_ICON, onSelect: () => open(page) }] }] : [];
+        }}
+      >
+        <div className="grades" onPointerDownCapture={(event) => (held.current = (event.target as Element).closest<HTMLElement>('[data-grade]')?.dataset.grade)}>
+          {total ? (
+            <div className="card grade-total">
+              <span className="caption secondary">{t('score_credit_total')}</span>
+              <span className="grade-total-line">
+                <span className="title-2 semibold rounded digits">{total.grade}</span>
+                {total.max ? <span className="caption secondary digits">/ {total.max}</span> : null}
+              </span>
+            </div>
+          ) : null}
+          <Rows>
+            {listed.map((grade) => ({
+              key: grade.id,
+              inset: FILE_INSET,
+              row: <div data-grade={grade.id}><GradeRow grade={grade} /></div>,
+            }))}
+          </Rows>
+        </div>
+      </ContextMenu>
     </MoodleList>
   );
 }
@@ -51,14 +56,16 @@ function GradeRow({ grade }: { grade: Grade }) {
   const spoken = spokenGrade(grade, t);
   const line = (
     <span className="grade">
-      <span className="grade-icon"><Icon name={grade.symbol} size={17} /></span>
-      <span className="grade-name">
-        <Clamped>{grade.name}</Clamped>
-        {feedback ? <Icon className="secondary" name={sf('text.bubble')} size={12} /> : null}
-      </span>
-      <span className="grade-points">
-        <span className="title-3 semibold digits" style={grade.grade === null ? { color: 'var(--text-2)' } : undefined}>{grade.grade ?? '—'}</span>
-        {grade.max ? <span className="caption secondary digits">/ {grade.max}</span> : null}
+      <span className="grade-line">
+        <span className="grade-icon"><Icon name={grade.symbol} size={17} /></span>
+        <span className="grade-name">
+          <Clamped>{grade.name}</Clamped>
+          {feedback ? <Icon className="secondary" name={sf('text.bubble')} size={12} /> : null}
+        </span>
+        <span className="grade-points">
+          <span className="title-3 semibold digits" style={grade.grade === null ? { color: 'var(--text-2)' } : undefined}>{grade.grade ?? '—'}</span>
+          {grade.max ? <span className="caption secondary digits">/ {grade.max}</span> : null}
+        </span>
       </span>
       {assignment ? <Chevron /> : null}
     </span>

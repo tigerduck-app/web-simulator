@@ -15,8 +15,12 @@ const COVERS_MS = 500;
 const LINE = 1.1934;
 const ASCENT = 0.952;
 const pixels = (points: number) => Math.ceil(points * 3) / 3;
-/** An empty line of the app is this high at any size, and hangs below the baseline of its number. */
-const BLANK = 13.67;
+/** An empty line of the app is this high at any size. Beside a number it hangs below the number's baseline, on whole pixels. */
+const BLANK = 13.93;
+const HUNG = 13.67;
+
+/** iOS breaks no line before these, not even after a space. */
+const joined = (text: string) => text.split(/(\S+ +[!)\]}]\S*)/).map((part, i) => (i % 2 ? <span key={i} className="code-joined">{part}</span> : part));
 
 /** The app's TextFileViewer: source code in a theme of its own, the dark one at first. */
 export default function CodeViewer({ name, body }: { name: string; body: string }) {
@@ -53,13 +57,13 @@ export default function CodeViewer({ name, body }: { name: string; body: string 
         <div
           className="code-lines"
           data-wraps={settings.codeWraps ? '' : undefined}
-          style={{ fontSize: size, '--line': `${pixels(size * LINE)}px`, '--blank': `${BLANK + (settings.codeNumbers ? pixels(size * ASCENT) : 0)}px` } as CSSProperties}
+          style={{ fontSize: size, '--line': `${pixels(size * LINE)}px`, '--blank': `${settings.codeNumbers ? HUNG + pixels(size * ASCENT) : BLANK}px` } as CSSProperties}
         >
           {lines.map((line, index) => (
             <div key={index} className="code-line" data-blank={line.length ? undefined : ''}>
               {settings.codeNumbers ? <span className="code-number" style={{ minWidth: `${String(lines.length).length}ch` }} aria-hidden="true">{index + 1}</span> : null}
               <span className="code-text">
-                {line.length ? line.map(([text, kind], run) => <span key={run} data-kind={kind}>{text}</span>) : ' '}
+                {line.length ? line.map(([text, kind], run) => <span key={run} data-kind={kind}>{joined(text)}</span>) : ' '}
               </span>
             </div>
           ))}

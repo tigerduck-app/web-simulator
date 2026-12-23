@@ -1,20 +1,24 @@
 .secondary { color: var(--text-2); }
 .accent { color: var(--accent); }
 .rounded { font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
-.clamped { overflow-wrap: anywhere; }
+.clamped { min-width: 0; overflow-wrap: anywhere; }
 .clamped > .one-line { display: block; }
+.wide-mark { letter-spacing: 0.0137em; }
+.clamped .mark-ends { margin-right: -0.5em; }
+.round-near { margin-left: -0.18em; }
 
 /* ---------- The course sheet ---------- */
 
 .course-root .page-content { padding: 24px 0 16px; }
 .sheet .course-root .page-scroll { padding-top: 0; }
-.course-stack { display: grid; gap: 16px; }
+.course-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .course-stack > header, .course-cards, .course-facts, .course-changes { margin: 0 16px; }
 .course-inset { margin-left: 16px; margin-right: 16px; }
 .course-title { display: flex; align-items: flex-start; gap: 12px; }
 .course-title h1 { flex: 1; min-width: 0; }
-/* iOS draws the title's Chinese a little smaller than its Latin. */
-.course-title h1:lang(zh) { position: relative; top: 0.36px; font-family: -apple-system, system-ui, sans-serif; font-size: 27.05px; letter-spacing: -0.03px; }
+/* From 20 points on iOS takes PingFang's display cut, which is smaller and closer; a page gets the text cut only. */
+.course-title h1:lang(zh) { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 27.32px; letter-spacing: -0.42px; }
+.post .title-3:lang(zh) { font-size: 19.36px; letter-spacing: -0.04px; }
 :is(h1, h2) > .lines { display: block; }
 /* On the first line's baseline. */
 .course-title button { flex: none; margin: 6.85px -0.08px 0 0; color: var(--accent); }
@@ -36,7 +40,7 @@
 .course-assignment { display: flex; align-items: center; gap: 8px; padding: 16px; width: calc(100% - 32px); }
 .course-assignment-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .course-moodle { margin-top: 16px; }
-.course-summary { display: grid; gap: 12px; }
+.course-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .course-summary-closed { display: flex; align-items: center; gap: 12px; }
 .course-summary-closed > :first-child { flex: 1; }
 .course-summary-open { display: flex; align-items: flex-start; }
@@ -49,7 +53,7 @@
 
 .moodle-body, .moodle-inset, .grades { padding: 4px 16px; }
 .moodle-body > .moodle-inset, .moodle-body > .grades { padding: 0; }
-.moodle-body:has(> :is(.files-section, .discussion-cell, .members-section)) { padding-block: 0; }
+.moodle-body:has(> :is(.files-section, .discussion-cell, .members-section), > * > .grades) { padding-block: 0; }
 .members-list .search-row:has(> .search-field) { padding: 4px 16px; }
 .files-list .search-row:has(> .search-field) { padding: 4px 16px 12px; }
 .discussions-list .search-row:has(> .search-field) { padding: 7px 16px; }
@@ -59,6 +63,11 @@
 .moodle-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--accent); }
 .moodle-rows { overflow: hidden; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
+/* A held row of a card lifts without a ground of its own, a held cell of a list with the page's. */
+.menu-lifted:has(> .moodle-button) { box-shadow: none; }
+.menu-lifted:has(> :is(.discussion-slot, .grades)) { border-radius: calc(12px * var(--smooth)); }
+.menu-lifted > :is(.discussion-slot, .grades) { width: 100%; margin: 0; background: var(--bg); border-radius: inherit; corner-shape: inherit; }
+.layer:has(.moodle-body) ~ .layer .menu-beside .menu-icon { color: var(--accent); }
 .moodle-avatar { flex: none; display: grid; place-content: center; border-radius: 50%; background: rgb(from var(--text-2) r g b / calc(alpha * 0.25)); color: var(--text); font-weight: 600; line-height: 1; }
 /* iOS draws a large Chinese letter a little smaller. */
 .moodle-avatar[data-large] > span { scale: 0.966; translate: 0.3px 0.58px; }
@@ -86,8 +95,11 @@
 .moodle-text ol > li::before { content: counter(item) '.'; position: absolute; left: 0; width: 1.5em; text-align: right; font-variant-numeric: tabular-nums; }
 .moodle-text ul > li::before { content: ''; position: absolute; left: 1.137em; top: 0.569em; width: 0.353em; height: 0.353em; border-radius: 50%; background: currentColor; }
 .moodle-text strong, .moodle-text b { font-weight: 700; }
-.moodle-text em { font-style: italic; }
+/* iOS has no slanted Chinese. */
+.moodle-text em { font-style: italic; font-synthesis: none; }
 .moodle-text [data-url] { color: var(--accent); text-decoration: underline; }
+/* iOS draws the line on under the empty part of the full stop that follows. */
+[data-url]:has(> .link-tail) { margin-right: -0.25em; }
 .moodle-text pre, .moodle-text code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
 .moodle-article .page-content { padding: 32px 16px 120px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -124,13 +136,14 @@
 /* ---------- Announcements and forums ---------- */
 
 .discussion-slot { display: block; width: calc(100% + 32px); margin: 0 -16px; padding: 4px 16px; text-align: inherit; }
-.discussion-card { width: 100%; padding: 16px; display: grid; gap: 8px; }
+.discussion-card { width: 100%; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .discussion-first { display: flex; align-items: baseline; gap: 8px; }
 .discussion-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+.discussion-title > .clamped { flex: 1; }
 .discussion-title .moodle-dot { translate: 0 -2.5px; }
 .discussion-pin { color: #ff9500; }
 /* A symbol's foot is under the line its text stands on. */
-.discussion-pin, .discussion-time .sf { margin-bottom: -3.67px; }
+.discussion-pin, .discussion-time .sf { translate: 0 3.5px; }
 .discussion-time { flex: none; display: flex; align-items: baseline; gap: 4px; }
 .discussion-footer { display: flex; align-items: center; gap: 6px; }
 .discussion-replies { flex: none; margin-left: auto; display: flex; align-items: center; gap: 3px; }
@@ -138,7 +151,7 @@
 .article-date { flex: none; margin-left: auto; }
 .article-files { display: grid; gap: 12px; padding-top: 8px; }
 .material-text { min-height: 44px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; }
-.material-text > :first-child { flex: 1; }
+.material-text > :first-child { flex: 1; min-width: 0; }
 .material-picture { display: block; max-width: 100%; }
 
 .discussion .page-content { padding-top: 16px; gap: 0; }
@@ -148,27 +161,48 @@
 .post-text { padding: 12px; display: grid; gap: 8px; }
 .post-text[data-first] { padding: 16px; }
 .post-head { display: flex; align-items: center; gap: 8px; }
-.post-answers { display: flex; align-items: center; gap: 4px; }
-.post-deleted { font-style: italic; color: var(--text-2); }
+.post-answers { display: flex; align-items: center; gap: 8px; }
+.post-deleted { font-style: italic; font-synthesis: none; color: var(--text-2); }
 
 /* ---------- Files ---------- */
 
 .files-section { display: grid; gap: 8px; padding: 4px 0; }
-.files-section h2 { padding: 0 16px; margin-top: calc(8px + var(--cut)); }
-.files-section:first-child h2 { margin-top: var(--cut); }
+.files-section h2 { padding: 0 16px; margin-top: 8px; }
+.files-section:first-child h2 { margin-top: 0; }
 .archive { padding: 12px 16px; }
-.preview .page-content { padding: 12px; }
-.preview img { display: block; width: 100%; background: #fff; }
+
+/* ---------- Quick Look ---------- */
+
+.sheet:has(> .preview) { --sheet-bg: light-dark(#fff, #000); }
+.preview { --accent: var(--label); }
+.preview .page-scroll { padding: 0; }
+.preview .page-content { min-height: 874px; display: grid; place-content: center; }
+.preview-page { padding: 4.75px 4px 5.25px; visibility: hidden; }
+.preview-page[data-loaded] { visibility: visible; }
+.preview-page img { display: block; background: #fff; }
+/* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
+.preview-title { position: absolute; top: 11.67px; left: 72px; right: 98px; display: grid; justify-content: center; }
+.preview-title button { position: relative; min-width: 0; height: 20.67px; font-weight: 600; line-height: 22px; }
+.preview-title .one-line { display: block; margin-top: -0.33px; }
+.preview-more { position: absolute; left: calc(100% + 7.33px); top: 2px; width: 17.33px; height: 17.33px; display: grid; place-content: center; border-radius: 50%; color: var(--label-2); background: var(--fill-3); }
+.preview-pages { position: absolute; z-index: 11; top: 132px; left: 20px; width: 84.67px; height: 40.33px; display: flex; align-items: center; padding-left: 17.85px; gap: 4.82px; color: #000; }
+.preview-pages.glass::before { background: rgb(133 133 133); }
+.preview-tools { position: absolute; z-index: 11; left: 28px; right: 28px; bottom: 28px; display: flex; justify-content: space-between; }
+.preview-tools .bar-glass { height: 48px; margin-top: 0; padding: 5px; gap: 14px; border-radius: 24px; }
+.preview-tools .bar-glass .bar-item { width: 41.83px; height: 38px; padding: 0.67px 0 0; }
+.preview-tools .bar-glass .bar-item:only-child { width: 38px; }
 
 /* ---------- Grades ---------- */
 
-.grades { display: grid; gap: 16px; }
+.grades { display: grid; gap: 16px; margin: 0 -16px; padding: 4px 16px 16px; }
 .grade-total { padding: 12px 16px; display: grid; gap: 4px; }
 .grade-total-line { display: flex; align-items: baseline; gap: 8px; }
 .grade-total-line > :first-child { flex: 1; }
 .grade { min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-.grade-icon { width: 28px; flex: none; display: grid; place-content: center; color: var(--accent); }
+.grade-line { flex: 1; min-width: 0; margin-bottom: -0.17px; display: flex; align-items: baseline; gap: 12px; }
+.grade-icon { width: 28px; height: 26px; margin-bottom: -4px; flex: none; align-self: flex-start; display: grid; place-content: center; color: var(--accent); }
 .grade-name { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.grade-name > .sf { margin-block: -0.33px; }
 .grade-points { flex: none; display: grid; justify-items: end; gap: 2px; }
 .grade-feedback { padding: 0 16px 12px 56px; font-size: 14.96px; }
 
@@ -191,6 +225,10 @@
 .assignment-group > :first-child { display: flex; align-items: center; gap: 8px; }
 .assignment-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .assignment-part-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* Outside a date Safari's own gap is iOS's. */
+.dated { text-autospace: no-autospace; }
+.dated > span { margin-right: 0.5px; }
+.dated > span:not(:first-child) { margin-left: 0.67px; }
 .assignment-badge { display: flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; corner-shape: var(--capsule); }
 .assignment-time { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .assignment-time[data-inset] { padding: 12px 16px 0; }
@@ -205,7 +243,13 @@
 .assignment-feedback { display: grid; gap: 4px; }
 .assignment-submit { position: absolute; z-index: 11; left: 16px; right: 16px; bottom: 91px; }
 .sheet .assignment-submit { bottom: 42px; }
-.assignment-submit-button { width: 100%; height: 50px; border-radius: 25px; corner-shape: var(--capsule); text-align: center; background: var(--accent); color: #fff; }
+.assignment-submit-button {
+  width: 100%; height: 50.33px; border-radius: 25.17px; corner-shape: var(--capsule); text-align: center; background: var(--accent); color: #fff;
+  --rim: 0 0 0 0.34px rgb(from var(--accent) r calc(g * 0.925) calc(b * 0.94)), 0 0 0 0.67px rgb(from var(--accent) r calc(g * 0.925) calc(b * 0.94) / 0.62);
+  --shine-1: rgb(from var(--accent) calc(r * 1.41 + 16) calc(g * 1.41) calc(b * 1.41)); --shine-2: rgb(from var(--accent) calc(r * 1.29 + 11) calc(g * 1.29) calc(b * 1.29)); --shine-3: rgb(from var(--accent) calc(r * 1.18 + 7) calc(g * 1.18) calc(b * 1.18));
+  box-shadow: var(--rim), inset 0 0.34px var(--shine-1), inset 0 -0.34px var(--shine-1), inset 0 0.67px var(--shine-2), inset 0 -0.67px var(--shine-2), inset 0 1px var(--shine-3), inset 0 -1px var(--shine-3);
+}
+:root[data-theme='dark'] .assignment-submit-button { --rim: 0 0 transparent; }
 .assignment .page-scroll { padding-bottom: 149.33px; }
 .sheet .assignment .page-scroll { padding-bottom: 100.33px; }
 
@@ -222,7 +266,8 @@
 .code-line[data-blank] { height: var(--blank); min-height: 0; }
 .code-number { flex: none; text-align: right; color: var(--text-2); user-select: none; -webkit-user-select: none; }
 .code-text { flex: 1; white-space: pre; }
-[data-wraps] .code-text { min-width: 0; white-space: break-spaces; overflow-wrap: anywhere; }
+[data-wraps] .code-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-joined { white-space: nowrap; }
 .code-text [data-kind='doctag'] { font-weight: 700; }
 [data-theme='light'] .code-text { --comment: #007400; --keyword: #aa0d91; --string: #c41a16; --number: #1c00cf; --meta: #643820; --type: #5c2699; --class: #5c2699; }
 [data-theme='dark'] .code-text { --comment: #6c7986; --keyword: #fc5fa3; --string: #fc6a5d; --number: #41a1c0; --meta: #fc5fa3; --type: #d0a8ff; --class: #41a1c0; }

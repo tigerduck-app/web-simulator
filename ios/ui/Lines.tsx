@@ -1,5 +1,6 @@
-import { Fragment, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { words } from '../lib/words';
+import breaks from '../lines.json';
 import './lines.css';
 
 const BRACKETS: Record<string, string> = { '「': 'bracket-opens', '」': 'bracket-closes', '【': 'lens-opens', '】': 'lens-closes', '（': 'round-opens', '）': 'round-ends' };
@@ -15,21 +16,52 @@ const set = (part: string, after: string, ends: boolean): ReactNode => (after + 
   return look ? <span key={i} className={look}>{text}</span> : text;
 });
 
-const kept = new Map<string, ReactNode>();
+/** What iOS answered, by text and then by `settingOf`: where its lines after the first begin (`npm run lines`). */
+const BREAKS: Record<string, Record<string, number[]>> = breaks;
+
+/** How a text is set: language, size, weight and the width it has. */
+export function settingOf(node: Element): string {
+  let box = node;
+  while (getComputedStyle(box).display === 'inline' && box.parentElement) box = box.parentElement;
+  const { fontSize, fontWeight } = getComputedStyle(node);
+  const { width, boxSizing, paddingLeft, paddingRight } = getComputedStyle(box);
+  const room = parseFloat(width) - (boxSizing === 'border-box' ? parseFloat(paddingLeft) + parseFloat(paddingRight) : 0);
+  return `${document.documentElement.lang.slice(0, 2)} ${parseFloat(fontSize)} ${fontWeight} ${Math.round(room * 100) / 100 || 0}`;
+}
+
+function breaksOf(text: string, node: Element): number[] | undefined {
+  const known = BREAKS[text];
+  if (!known) return;
+  const cut = (setting: string) => [setting.slice(0, setting.lastIndexOf(' ')), Number(setting.slice(setting.lastIndexOf(' ')))] as const;
+  const [font, width] = cut(settingOf(node));
+  return Object.entries(known).find(([setting]) => cut(setting)[0] === font && Math.abs(cut(setting)[1] - width) < 1)?.[1];
+}
+
+const partsOf = (text: string, shortest?: number): ReactNode => {
+  if (/\p{Script=Han}/u.test(text)) return words(text, shortest).map((part, i, all) => <Fragment key={i}>{i ? <wbr /> : null}{set(part, all[i - 1]?.match(/[\d\s]$/)?.[0] ?? '', i === all.length - 1)}</Fragment>);
+  const [, start, before, last] = text.match(/^(.*[\s-])([^\s-]+[\s-])([^\s-]+)$/su) ?? [];
+  return last ? <>{start}{before}<span className="last-word">{last}</span></> : text;
+};
+
+function Words({ text, shortest }: { text: string; shortest?: number }) {
+  const node = useRef<HTMLSpanElement>(null);
+  const [at, setAt] = useState<number[]>();
+  useLayoutEffect(() => setAt(breaksOf(text, node.current!)), [text]);
+  return (
+    <span ref={node} className="words" data-text={text}>
+      {useMemo(() => at
+        ? [0, ...at].map((start, i) => <Fragment key={i}>{i ? <br /> : null}{set(text.slice(start, at[i]), '', i === at.length)}</Fragment>)
+        : partsOf(text, shortest), [text, shortest, at])}
+    </span>
+  );
+}
 
 /**
- * A text for a `.lines` element, set as iOS sets Chinese: lines break between words, and corner brackets stand closer.
+ * A text for a `.lines` element, set as iOS sets it: lines break where iOS breaks them, or between words where that is
+ * not known, and corner brackets stand closer.
  * `shortest`: what the last line has at least, which is less in UIKit's menus and alerts.
  */
-export function setText(text: string, shortest?: number): ReactNode {
-  if (!/\p{Script=Han}/u.test(text)) {
-    const [, start, before, last] = text.match(/^(.*\s)(\S+\s)(\S+)$/su) ?? [];
-    return last ? <>{start}{before}<span className="last-word">{last}</span></> : text;
-  }
-  const key = `${shortest} ${text}`;
-  if (!kept.has(key)) kept.set(key, <span className="words">{words(text, shortest).map((part, i, all) => <Fragment key={i}>{i ? <wbr /> : null}{set(part, all[i - 1]?.match(/[\d\s]$/)?.[0] ?? '', i === all.length - 1)}</Fragment>)}</span>);
-  return kept.get(key);
-}
+export const setText = (text: string, shortest?: number): ReactNode => <Words text={text} shortest={shortest} />;
 
 /** iOS leaves no word alone on the last line that fills less of it than this. */
 const LONELY = 0.25;
@@ -42,7 +74,8 @@ export function useWrap<T extends HTMLElement>(text: unknown) {
     if (!last || document.documentElement.lang !== 'en') return;
     const before = last.previousSibling as Text;
     // Not `white-space: nowrap`, before which WebKit does not break either.
-    before.data = before.data.trimEnd() + (last.offsetWidth < LONELY * node.current!.clientWidth ? '\u00a0' : ' ');
+    const joins = last.offsetWidth < LONELY * node.current!.clientWidth;
+    before.data = before.data.replace(/[\s\u2060]$/u, '') + (/-\u2060?$/u.test(before.data) ? (joins ? '\u2060' : '') : joins ? '\u00a0' : ' ');
   }, [text]);
   return node;
 }

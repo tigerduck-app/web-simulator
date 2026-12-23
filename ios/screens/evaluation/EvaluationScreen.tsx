@@ -4,7 +4,7 @@ import { k, useLocale } from '../../lib/i18n';
 import { words } from '../../lib/words';
 import { BackButton } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
-import { useWrap } from '../../ui/Lines';
+import { LinesSpan } from '../../ui/Lines';
 import { List, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
@@ -76,7 +76,7 @@ export default function EvaluationScreen({ embedded }: { embedded?: boolean }) {
                 trailing={isDone ? <Icon className="evaluation-done" name={sf('checkmark.circle.fill')} size={17} /> : isSending ? <i className="evaluation-sending" /> : null}
               >
                 <span className="list-texts">
-                  <span className="evaluation-name lines">{course.name}</span>
+                  <LinesSpan className="evaluation-name">{course.name}</LinesSpan>
                   <span className="evaluation-about subheadline lines"><span>{course.courseNo}</span>・{course.teacher}</span>
                 </span>
               </Row>
@@ -189,9 +189,10 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
     const lines = document.createRange();
     lines.selectNodeContents(question);
     const scale = node.getBoundingClientRect().height / node.offsetHeight || 1;
-    // iOS counts a full stop at the end of a line only up to its ink.
-    const stop = title.endsWith('。') && question.offsetHeight < 30 ? 5.3 : 0;
-    node.style.width = `${Math.ceil(Math.max(lines.getBoundingClientRect().width / scale - stop, answer.current!.offsetWidth))}px`;
+    // iOS counts the mark that ends a single line only up to its ink, and in English some of the space a line breaks at.
+    const wraps = question.offsetHeight > 30;
+    const more = !/\p{Script=Han}/u.test(title) ? (wraps ? 3.5 : -1.5) : /[。：]$/.test(title) && !wraps ? -5.3 : 0;
+    node.style.width = `${Math.max(lines.getBoundingClientRect().width / scale + more, answer.current!.offsetWidth)}px`;
   }, [title, chosen]);
   return (
     <div className="evaluation-choice list-row">
@@ -211,9 +212,10 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
 
 /** A text set as iOS sets it: a quarter of an em between a Chinese full stop and a narrow bracket, an eighth around a slash. */
 function Question({ text }: { text: string }) {
+  if (!/\p{Script=Han}/u.test(text)) return <LinesSpan>{text}</LinesSpan>;
   const parts = words(text.replace(/。(?=[()])/g, '。\u2005'), 3);
   return (
-    <span ref={useWrap<HTMLSpanElement>(text)} className="lines">
+    <span className="lines">
       <span className="words">
         {parts.map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}{parts.length > 1 && part === '/' ? <span className="evaluation-slash">/</span> : part}</Fragment>)}
       </span>

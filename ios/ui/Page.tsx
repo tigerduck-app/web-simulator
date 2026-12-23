@@ -6,6 +6,7 @@ import { animateTo, decay, prefersReducedMotion, rubberBand, spring } from '../l
 import { BackButton } from './bar';
 import { Motion } from './Motion';
 import { useNav } from './NavStack';
+import { setText } from './Lines';
 import { useSheet } from './overlays';
 
 interface PageProps {
@@ -63,16 +64,18 @@ function InlineTitle({ children }: { children: string }) {
     const title = node.current!;
     const bar = title.parentElement!;
     const before = title.previousElementSibling as HTMLElement | null;
-    const tools = bar.querySelector<HTMLElement>('.page-tools');
+    const tools = bar.querySelector<HTMLElement>('.page-tools > .bar-glass');
     const left = before ? before.offsetLeft + before.offsetWidth + GAP : SIDE;
-    const right = tools ? bar.offsetWidth - tools.offsetLeft + GAP : SIDE;
-    const middle = (bar.offsetWidth - (title.firstElementChild as HTMLElement).offsetWidth) / 2;
+    const right = tools ? bar.offsetWidth - tools.offsetLeft - (tools.offsetParent === bar ? 0 : (tools.offsetParent as HTMLElement).offsetLeft) + GAP : SIDE;
+    // A sheet that comes up may be drawn smaller.
+    const drawn = bar.getBoundingClientRect().width / bar.offsetWidth;
+    // UIKit starts a text on a whole pixel, at or before the middle's.
+    const middle = Math.floor((3 * (bar.offsetWidth - title.firstElementChild!.getBoundingClientRect().width / drawn)) / 2) / 3;
     const fits = middle >= Math.max(left, right);
-    title.style.left = `${fits ? 0 : left}px`;
+    title.style.left = `${fits ? middle : left}px`;
     title.style.right = `${fits ? 0 : right}px`;
-    title.style.textAlign = fits ? 'center' : 'left';
   });
-  return <h1 ref={node} className="page-title one-line"><span>{children}</span></h1>;
+  return <h1 ref={node} className="page-title one-line"><span>{setText(children)}</span></h1>;
 }
 
 export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {

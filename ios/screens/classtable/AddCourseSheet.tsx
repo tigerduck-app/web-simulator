@@ -5,6 +5,7 @@ import { Icon, sf } from '../../ui/Icon';
 import { List, Row, Section, ToggleRow } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useSheet } from '../../ui/overlays';
+import { LinesSpan } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import { Segmented } from '../../ui/controls';
 import { BackButton, BarButton } from '../../ui/bar';
@@ -94,7 +95,7 @@ export function AddCourseSheet() {
               {state === 'searching' ? (
                 <div className="list-row searching"><i className="spinner" />{t('add_course_searching')}</div>
               ) : (
-                <div className="list-row search-failed caption"><Icon name={sf('xmark.circle')} size={12} /><span className="lines">{t('add_course_search_failed', t('common_auto_sign_in_failed'))}</span></div>
+                <div className="list-row search-failed caption"><Icon name={sf('xmark.circle')} size={12} /><LinesSpan>{t('add_course_search_failed', t('common_auto_sign_in_failed'))}</LinesSpan></div>
               )}
             </Section>
           </List>

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
@@ -133,7 +133,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
         ) : null}
         {view === 'formatted' ? <i className="message-line" data-light-page={light ? '' : undefined} /> : <i className="message-line" />}
         {view === 'formatted' ? <HtmlBody html={html} light={light} zoom={zoom} onLink={askLink} /> : null}
-        {view === 'plain' ? <p className="message-plain" style={{ zoom }}>{linkified(bodyText(mail, locale), askLink)}</p> : null}
+        {view === 'plain' ? <p className="message-plain" style={{ zoom }} {...follows(askLink)}>{linkified(bodyText(mail, locale))}</p> : null}
         {view === 'source' ? (
           <div className="message-source">
             <Pressable
@@ -223,24 +223,32 @@ function Banner({ icon, text: message, action }: { icon: Symbol; text: string; a
   );
 }
 
-/**
- * The mail's own HTML. `demo/html.mjs` wrote it again from a list of tags and styles, so it holds no
- * script, no address to load and no link the browser could follow.
- */
-function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean; zoom: number; onLink: (shown: string, url: string) => void }) {
+type FollowLink = (shown: string, url: string) => void;
+/** For a body whose links carry only `data-url`. */
+function follows(onLink: FollowLink) {
   const follow = (target: EventTarget) => {
     const link = target instanceof Element ? target.closest<HTMLElement>('[data-url]') : null;
     if (link) onLink(link.textContent ?? '', link.dataset.url!);
     return link !== null;
   };
+  return {
+    onClick: (event: MouseEvent) => void follow(event.target),
+    onKeyDown: (event: KeyboardEvent) => event.key === 'Enter' && follow(event.target) && event.preventDefault(),
+  };
+}
+
+/**
+ * The mail's own HTML. `demo/html.mjs` wrote it again from a list of tags and styles, so it holds no
+ * script, no address to load and no link the browser could follow.
+ */
+function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean; zoom: number; onLink: FollowLink }) {
   // A colour too dark for the dark page is lifted there, as the app does.
   const shown = useMemo(() => ({ __html: html.replace(/(style="(?:[^"]*; )?color: )(#[0-9a-f]{6})\b/gi, (_, before, color) => `${before}light-dark(${color}, ${readableOnBlack(color)})`) }), [html]);
   return (
     <div
       className="message-html"
       data-light-page={light ? '' : undefined}
-      onClick={(event) => follow(event.target)}
-      onKeyDown={(event) => (event.key === 'Enter' && follow(event.target) ? event.preventDefault() : undefined)}
+      {...follows(onLink)}
     >
       <div style={{ zoom }} dangerouslySetInnerHTML={shown} />
     </div>
@@ -248,15 +256,15 @@ function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean;
 }
 
 const LINKS = /https?:\/\/[^\s<>"，。、；：（）「」]+[^\s<>"，。、；：（）「」.,;:!?)]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
-/** The links Apple's data detector finds in the demo's plain bodies: web and mail addresses. */
-function linkified(body: string, onLink: (shown: string, url: string) => void): ReactNode[] {
+/** The links Apple's data detector finds in the demo's plain bodies: web and mail addresses. A button could not go on in the next line. */
+function linkified(body: string): ReactNode[] {
   const parts: ReactNode[] = [];
   let from = 0;
   for (const match of body.matchAll(LINKS)) {
     const [found] = match;
-    const url = found.includes('://') ? found : `mailto:${found}`;
+    const [scheme, rest] = found.split('://');
     parts.push(body.slice(from, match.index), (
-      <Pressable key={match.index} role="link" className="message-link" onClick={() => onLink(url, url)}>{found}</Pressable>
+      <a key={match.index} role="link" tabIndex={0} className="message-link" data-url={rest ? found : `mailto:${found}`} data-dot={/w\.$/.test(body.slice(0, match.index + found.length + 1)) ? '' : undefined}>{rest ? <>{scheme}://<wbr />{rest}</> : found}</a>
     ));
     from = match.index + found.length;
   }

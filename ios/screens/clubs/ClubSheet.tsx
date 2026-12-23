@@ -4,6 +4,7 @@ import { useLocale } from '../../lib/i18n';
 import { hhmm } from '../../lib/time';
 import { useOverlays } from '../../ui/overlays';
 import { NavStack } from '../../ui/NavStack';
+import { Lines, setText, useWrap } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import './clubs.css';
 
@@ -19,7 +20,7 @@ function ClubSheet({ club }: { club: ClubOccurrence }) {
   const kind = { 社課或會議: t('class_table_club_activity_type_meeting'), 活動: t('class_table_club_activity_type_event') }[club.type ?? ''] ?? club.type ?? '';
   return (
     <Page title={club.clubName} heading="none" className="club-sheet">
-      <h1 className="title-1 bold lines">{club.clubName}</h1>
+      <h1 ref={useWrap<HTMLHeadingElement>(club.clubName)} className="title-1 bold lines">{setText(club.clubName)}</h1>
       {club.name ? <p className="club-activity secondary">{club.name}</p> : null}
       <i className="club-bar" style={{ background: club.color }} />
       <div className="club-cards">
@@ -30,7 +31,7 @@ function ClubSheet({ club }: { club: ClubOccurrence }) {
         </div>
       </div>
       <p className="club-kind"><span className="secondary">{t('class_table_club_activity_type_label')}</span><span>{kind}</span></p>
-      {club.content ? <p className="club-content lines">{club.content}</p> : null}
+      {club.content ? <Lines className="club-content">{club.content}</Lines> : null}
     </Page>
   );
 }

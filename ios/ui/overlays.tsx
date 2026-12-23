@@ -14,7 +14,7 @@ import './overlays.css';
 
 const HEIGHT = 874;
 /** UIKit's alerts break Chinese anywhere, but leave no character alone on a paragraph's last line. */
-const inAlert = (message: string) => (/\p{Script=Han}/u.test(message) ? message.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}\p{P}*$)/gmu, '\u2060') : setText(message));
+const inAlert = (message: string) => (/\p{Script=Han}/u.test(message) ? message.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}\p{P}*$)/gmu, '\u2060') : message);
 /** UIKit takes no touches while a sheet comes up. */
 const PRESENTING_MS = 400;
 
@@ -438,9 +438,9 @@ function useSlideToChoose(panel: RefObject<HTMLElement | null>) {
   }, [panel]);
 }
 
-/** A held element lifts to this much of its size, or as far as the screen's edges let it. */
+/** A held element lifts to this much of its size, or as far as the screen's edges let it: a list's whole row shrinks. */
 function grow(box: DOMRect): DOMRect {
-  const by = Math.max(1, Math.min(1.15, 370 / box.width));
+  const by = Math.min(1.15, 370 / box.width);
   return new DOMRect(box.x - (box.width * (by - 1)) / 2, box.y - (box.height * (by - 1)) / 2, box.width * by, box.height * by);
 }
 
@@ -474,7 +474,7 @@ function Menu({ source, anchor, sections: first, lifts, from, gone, inert }: Lay
     const grown = lifts ? grow(anchor) : anchor;
     // A narrow held element has the menu at its own edge, on the side it is nearer to.
     const beside = middle < 201 ? grown.left : grown.right - width;
-    const left = from === 'held' ? Math.min(402 - MENU_EDGE, anchor.right + HELD_REACH) - width : lifts && grown.width < width ? Math.min(402 - 16 - width, Math.max(16, beside)) : Math.min(402 - MENU_EDGE - width, Math.max(MENU_EDGE, middle - width / 2));
+    const left = from === 'held' ? Math.min(402 - MENU_EDGE, anchor.right + HELD_REACH) - width : lifts && anchor.width > 370 ? 16 : lifts && grown.width < width ? Math.min(402 - 16 - width, Math.max(16, beside)) : Math.min(402 - MENU_EDGE - width, Math.max(MENU_EDGE, middle - width / 2));
     // A bar's menu grows over its control; a held element's stands beside it, on the side with more room.
     const below = lifts ? anchor.top + anchor.height / 2 < HEIGHT / 2 : anchor.top + height < HEIGHT - 40;
     const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : -1;
@@ -691,7 +691,6 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
   const [placed, setPlaced] = useState<Placed | undefined>();
   useLayoutEffect(() => {
     const box = node.current!;
-    box.focus({ preventScroll: true });
     const [width, height] = [box.offsetWidth, box.offsetHeight];
     const middle = anchor ? anchor.left + anchor.width / 2 : 201;
     const left = Math.min(402 - 16 - width, Math.max(16, middle - width / 2));
@@ -701,6 +700,10 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
     const top = !anchor ? HEIGHT - 28 - height : down ? anchor.top - TAIL - height : anchor.bottom + TAIL;
     setPlaced({ left, top, tail, down, from: anchor ?? new DOMRect(left + tail - 1, top - TAIL, 2, 2) });
   }, [anchor]);
+  // Hidden until it has its place, it would not take the focus before.
+  useLayoutEffect(() => {
+    if (placed) node.current!.focus({ preventScroll: true });
+  }, [placed]);
   // The control stays in sight, unlike one that becomes a menu.
   const { shell, content } = usePour(null, placed?.from ?? null, placed !== undefined, leaving, done);
   const choices = buttons.filter((button) => button.role !== 'cancel');
@@ -727,8 +730,8 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
           <div className="dialog-tail" style={{ ['--tail-shape' as string]: `path('${TAIL_LINE}z')` }}><svg viewBox="0 0 34 13" aria-hidden="true"><path d={TAIL_LINE} /></svg></div>
         </div>
         <div ref={content} className="menu-content">
-        <h2 id={id} className="headline lines">{setText(title, 3)}</h2>
-        {message ? <div ref={said} className="alert-message lines">{typeof message === 'string' ? inAlert(message) : message}</div> : null}
+        <h2 id={id} className="headline lines">{setText(title)}</h2>
+        {message ? <div ref={said} className="alert-message lines">{typeof message === 'string' ? setText(message, 2) : message}</div> : null}
         <div className="alert-buttons">
           {choices.map((button) => <AlertChoice key={button.label} {...button} leave={leave} />)}
         </div>

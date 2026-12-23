@@ -108,10 +108,13 @@
 :root[data-theme='dark'] :is(.alert, .dialog) .alert-button-destructive { color: #ff696c; }
 :root[data-theme='dark'] :is(.alert, .dialog) .alert-message { color: rgb(from var(--label-2) r g b / 0.42); }
 .dialog { width: 240px; padding: 22px 16px 16px; }
-/* iOS starts a new line before the text fills one to the last point. */
-.dialog h2, .dialog .alert-message { padding: 0 16.5px 0 14px; }
+.dialog h2, .dialog .alert-message { padding: 0 14px; }
 .dialog h2.lines { text-wrap: wrap; }
 .dialog .alert-button { corner-shape: var(--capsule); }
+.dialog { --alert-fill: rgb(0 0 0 / 0.12); }
+:root[data-theme='dark'] .dialog { --alert-fill: rgb(255 255 255 / 0.14); }
+.dialog .alert-button-destructive.alert-button { color: #f02c31; }
+:root[data-theme='dark'] .dialog .alert-button-destructive { color: #ff7679; }
 .dialog .alert-message { --pitch: 20px; --cut: -1px; margin: 6.67px 0 -1px; }
 .dialog .alert-buttons { margin-top: 20.33px; }
 /* The tail is glass of its own, and the panel's rim leaves room for it. */

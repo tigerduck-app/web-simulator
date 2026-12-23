@@ -12,6 +12,6 @@
     "browser-dark": { "title": "暗色外觀", "from": "browser-more", "steps": [{ "tap": "browser_appearance_dark" }] },
     "browser-downloads": { "title": "下載的檔案", "from": "browser-more", "steps": [{ "tap": "browser_downloads" }] },
     "browser-find-results": { "title": "在頁面中尋找", "from": "browser", "steps": [{ "tap": "browser_find" }, { "type": "a\n", "into": { "key": "browser_find_field", "kind": "field" } }, { "wait": 1000 }] },
-    "browser-failed": { "title": "無法載入", "from": "course-home-assignment", "steps": [{ "scrollTo": { "key": "assignment_detail_submit_on_moodle", "kind": "button" } }, { "tap": "assignment_detail_submit_on_moodle" }, { "waitFor": "browser_error_title" }] }
+    "browser-failed": { "title": "無法載入", "from": "course-home-assignment", "steps": [{ "tap": "assignment_detail_submit_on_moodle" }, { "waitFor": "browser_error_title" }] }
   }
 }

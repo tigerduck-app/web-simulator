@@ -30,6 +30,12 @@ test('draws a PDF page upside up', () => {
   assert.match(pdfToSvg(pdf('BT /F1 9 Tf 18 TL 40 95 Td (a) Tj T* (b) Tj ET')), /x="40" y="75".*x="40" y="93"/);
 });
 
+test('keeps the font of a PDF', () => {
+  const text = pdf('BT /F1 14 Tf 40 95 Td (a) Tj ET');
+  assert.match(pdfToSvg(text), /font-family="Helvetica/);
+  assert.match(pdfToSvg(Buffer.concat([text, Buffer.from('/BaseFont /Courier')])), /font-family="Courier/);
+});
+
 test('refuses a PDF it cannot draw', () => {
   assert.throws(() => pdfToSvg(pdf('/Im1 Do')), /operator Do/);
 });

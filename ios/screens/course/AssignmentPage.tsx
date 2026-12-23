@@ -25,8 +25,10 @@ function duration(ms: number, locale: Locale): string {
   return new Intl.ListFormat(tag, { type: 'unit', style: 'short' }).format(parts);
 }
 
-/** iOS leaves no gap between Chinese and the digits that begin a text; a word joiner keeps WebKit from leaving one. */
-const dated = (date: string) => date.replace(/^\d+(?=\p{Script=Han})/u, '$&\u2060');
+/** iOS leaves less between the figures and the Chinese of a date than in other texts. */
+const Dated = ({ children }: { children: string }) => (
+  <span className="dated">{children.split(/((?<!\d)\d+(?=\p{Script=Han}))/u).map((part, i) => (i % 2 ? <span key={i}>{part}</span> : part))}</span>
+);
 
 function deadline(due: number, submitted: boolean, now: number, t: Translate, locale: Locale) {
   if (due >= now) return { text: t('assignment_detail_time_left', duration(due - now, locale)), color: submitted ? 'var(--text-2)' : 'var(--ios-orange)', strong: !submitted, overdue: false };
@@ -85,7 +87,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
       <div className="card assignment-summary">
         <div className="assignment-due">
           <span className="assignment-day" data-overdue={left.overdue ? '' : undefined}>
-            <span className="caption semibold">{dated(monthShort(due, locale))}</span>
+            <span className="caption semibold"><Dated>{monthShort(due, locale)}</Dated></span>
             <span className="title-1 bold digits">{taipei(due).day}</span>
           </span>
           <span className="assignment-due-text">
@@ -114,7 +116,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
       <Part
         title={t('assignment_detail_submission')}
         trailing={
-          <span className="assignment-badge footnote semibold digits" style={{ color: mark.color, background: `rgb(from ${mark.color} r g b / 0.16)` }}>
+          <span className="assignment-badge footnote semibold digits" style={{ color: mark.color, background: `rgb(from ${mark.color} r g b / calc(alpha * 0.16))` }}>
             <Icon name={mark.icon} size={11} />
             {mark.text}
           </span>
@@ -146,7 +148,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
                 inset: 16,
                 row: (
                   <div className="assignment-comment">
-                    <Wrapped className="caption secondary digits">{`${displayName(text(comment.author, locale))} · ${fullDayTime(demoTime(comment.time) ?? 0, locale)}`}</Wrapped>
+                    <span className="caption secondary digits lines">{displayName(text(comment.author, locale))} · <Dated>{fullDayTime(demoTime(comment.time) ?? 0, locale)}</Dated></span>
                     <MoodleText html={text(comment.content, locale)} />
                   </div>
                 ),
@@ -197,7 +199,7 @@ function TimeRow({ label, time, locale, inset }: { label: string; time: number |
   return (
     <div className="assignment-time footnote secondary" data-inset={inset ? '' : undefined}>
       <span>{label}</span>
-      {time === null ? null : <span className="digits">{dated(fullDayTime(time, locale))}</span>}
+      {time === null ? null : <span className="digits"><Dated>{fullDayTime(time, locale)}</Dated></span>}
     </div>
   );
 }

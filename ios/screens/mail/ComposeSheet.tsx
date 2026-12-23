@@ -212,6 +212,12 @@ export function fileSize(bytes: number, locale: Locale): string {
   return `${unit === 0 ? Math.round(size) : Number(size.toFixed(unit === 1 ? 1 : 2))} ${UNITS[unit]}`;
 }
 
+/**
+ * iOS lets the empty half of a mark run past the end of a line, which here a little more room gives it.
+ * shortcut: all lines of the text get that room, which matters if another has 19 characters and no mark; drop it once WebKit has `text-spacing-trim`.
+ */
+const FULL_LINE = /^[^\x00-\xff]{18}[。？！，、；：]/mu;
+
 /** SwiftUI's TextEditor, as high as its text and 240 pt at least. */
 function TextEditor({ label, value, onChange, ref }: { label: string; value: string; onChange: (value: string) => void; ref: RefObject<HTMLTextAreaElement | null> }) {
   useLayoutEffect(() => {
@@ -219,7 +225,7 @@ function TextEditor({ label, value, onChange, ref }: { label: string; value: str
     node.style.height = '0';
     node.style.height = `${Math.max(240, node.scrollHeight)}px`;
   }, [value, ref]);
-  return <textarea ref={ref} className="text-editor" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} />;
+  return <textarea ref={ref} className="text-editor" data-full={FULL_LINE.test(value) ? '' : undefined} aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} />;
 }
 
 /** The app's MailRecipientTokenField: finished addresses stand as bubbles before what is being typed. */

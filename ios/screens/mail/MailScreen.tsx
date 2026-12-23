@@ -6,7 +6,7 @@ import { HeaderMenu } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
 import { Icon, iconDrop, sf } from '../../ui/Icon';
-import { setText } from '../../ui/Lines';
+import { LinesSpan } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
@@ -179,7 +179,6 @@ function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () =>
   const joined = useJoined();
   const [sender, subject, date] = [senderOf(mail, t), subjectOf(mail, t, locale), listDate(mail.date, now)];
   const external = isExternal(mail.from.address);
-  const seen = mail.seen ? '' : undefined;
   return (
     <Pressable
       className="mail-cell"
@@ -189,10 +188,10 @@ function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () =>
       )}
       onClick={onOpen}
     >
-      <span className="mail-card card">
+      <span className="mail-card card" data-seen={mail.seen ? '' : undefined}>
         <span className="mail-head">
           {mail.seen ? null : <i className="mail-dot" />}
-          <span className="mail-sender headline one-line" data-seen={seen}>{sender}</span>
+          <span className="mail-sender headline one-line">{sender}</span>
           {external ? <span className="mail-external caption-2">{t('school_mail_external_badge')}</span> : null}
           <span className="mail-marks caption">
             {mail.flagged ? <Icon className="mail-flag" name={sf('flag.fill')} size={12} /> : null}
@@ -200,7 +199,7 @@ function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () =>
             <span>{date}</span>
           </span>
         </span>
-        <span className="mail-subject lines" data-seen={seen}>{setText(subject)}</span>
+        <LinesSpan className="mail-subject">{subject}</LinesSpan>
       </span>
     </Pressable>
   );

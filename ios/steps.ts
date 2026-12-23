@@ -1,5 +1,6 @@
 import table from '../demo/strings.json';
 import { format, type Locale } from './lib/i18n';
+import { settingOf } from './ui/Lines';
 
 /** What a step acts on: a localization key, or a label and how to match it. See fidelity/README.md. */
 export type Target = string | {
@@ -25,7 +26,7 @@ export type Step =
 
 export type Kind = 'button' | 'link' | 'switch' | 'field' | 'tab' | 'slider' | 'image' | 'header' | 'text' | 'other';
 export interface ScreenElement {
-  kind: Kind | 'symbol';
+  kind: Kind | 'symbol' | 'lines';
   label: string;
   value: string;
   frame: [x: number, y: number, width: number, height: number];
@@ -184,6 +185,10 @@ export function elements(): ScreenElement[] {
   const symbols = [...document.querySelectorAll<HTMLElement>('[data-symbol]')].map((icon): ScreenElement => (
     { kind: 'symbol', label: icon.dataset.symbol!, value: '', frame: [0, 0, 0, 0], enabled: true, selected: false }
   ));
+  // The texts `npm run lines` asks iOS about.
+  const lines = [...document.querySelectorAll<HTMLElement>('[data-text]')].map((node): ScreenElement => (
+    { kind: 'lines', label: node.dataset.text!, value: settingOf(node), frame: [0, 0, 0, 0], enabled: true, selected: false }
+  ));
   return [...accessible(document.body)].filter(({ element }) => shows(element)).map(({ element, kind }): ScreenElement => {
     const { x, y, width, height } = element.getBoundingClientRect();
     return {
@@ -195,7 +200,7 @@ export function elements(): ScreenElement[] {
       selected: ['aria-selected', 'aria-current', 'aria-pressed'].some((name) => !['false', null].includes(element.getAttribute(name)))
         || (kind === 'button' && element.getAttribute('aria-checked') === 'true'),
     };
-  }).concat(symbols);
+  }).concat(symbols, lines);
 }
 
 const KINDS: Record<string, readonly Kind[]> = { button: ['button', 'link', 'tab'], text: ['text', 'header'], field: ['field'], switch: ['switch'] };

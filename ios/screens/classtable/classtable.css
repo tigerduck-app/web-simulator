@@ -91,8 +91,9 @@
 .color-badge { margin-left: auto; padding: 3px 8px; border-radius: 99px; corner-shape: var(--capsule); box-shadow: inset 0 0 0 0.5px rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
 
 /* The codes. */
+.qr { width: 260px; height: 260px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: hidden; }
 /* A layer of its own, or a sheet drawn smaller would soften it. */
-.qr { image-rendering: pixelated; will-change: transform; display: block; width: 260px; height: 260px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; will-change: transform; }
 .pairing { padding: 16px 12px; display: grid; justify-items: center; gap: 12px; }
 .pairing-qr { position: relative; }
 .pairing-icon { position: absolute; left: 101.4px; top: 101.4px; width: 57.2px; height: 57.2px; padding: 4px; border-radius: calc(14.87px * var(--smooth)); corner-shape: var(--smooth-shape); background: #fff; }
@@ -146,9 +147,10 @@
 .sheet .searched .page-scroll { padding-top: 124px; }
 .sheet-search { position: absolute; z-index: 11; top: 70px; left: 0; right: 0; }
 /* As the app centers it over iOS's keyboard, which is lower in Chinese. */
-.nothing-found { height: 354.17px; padding: 0 40px; display: grid; justify-items: center; align-content: center; text-align: center; color: var(--label-2); }
+.nothing-found { height: 354.17px; padding: 0 61px; display: grid; justify-items: center; align-content: center; text-align: center; color: var(--label-2); }
 .nothing-found:lang(en) { height: 360.17px; }
 .nothing-found .sf { margin-bottom: 15.33px; }
+.nothing-found .lines { width: 100%; }
 .nothing-found .title-2 { color: var(--label); }
 /* So large and bold, iOS's corner brackets stand closer still. */
 .nothing-found .bracket-opens { margin-left: -0.35em; }
@@ -157,12 +159,14 @@
 /* Such a sheet has the plain background, not a list's. */
 .sheet .nav-page:has(.nothing-found) { --bg: light-dark(#fff, #1c1c1e); }
 .searching { justify-content: center; }
-.search-failed { color: var(--red); }
+/* A Label in a list: the symbol in the middle of its column, the text where the column ends. */
+.search-failed { gap: 0; padding-left: 23px; color: var(--red); }
+.search-failed .sf { width: 18px !important; height: 18px !important; margin-right: 19px; }
 
 /* The periods to search in. */
 .sheet .periods .page-scroll { overflow: hidden; }
 .sheet .periods .page-content { height: 100%; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.period-grid { container-type: size; width: 100%; flex: 1; min-height: 0; display: grid; grid-template: 24px / 28px repeat(6, 1fr); grid-auto-rows: minmax(0, 38px); touch-action: none; }
+.period-grid { container-type: size; width: 100%; flex: 1; min-height: 0; margin-bottom: 0.45px; display: grid; grid-template: 24px / 28px repeat(6, 1fr); grid-auto-rows: minmax(0, 38px); touch-action: none; }
 .period-grid > span { display: grid; place-content: center; }
 .period-grid button { position: relative; margin: 2px; container-type: size; display: grid; place-content: center; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--empty-cell); color: #fff; }
 /* In low cells iOS's corners meet and are a capsule's. */
