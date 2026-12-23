@@ -24,7 +24,7 @@ const kept = new Map<string, ReactNode>();
 export function setText(text: string, shortest?: number): ReactNode {
   if (!/\p{Script=Han}/u.test(text)) {
     const [, start, before, last] = text.match(/^(.*\s)(\S+\s)(\S+)$/su) ?? [];
-    return last ? <>{start}<span>{before}<span className="last-word">{last}</span></span></> : text;
+    return last ? <>{start}{before}<span className="last-word">{last}</span></> : text;
   }
   const key = `${shortest} ${text}`;
   if (!kept.has(key)) kept.set(key, <span className="words">{words(text, shortest).map((part, i, all) => <Fragment key={i}>{i ? <wbr /> : null}{set(part, all[i - 1]?.match(/[\d\s]$/)?.[0] ?? '', i === all.length - 1)}</Fragment>)}</span>);
@@ -39,7 +39,10 @@ export function useWrap<T extends HTMLElement>(text: unknown) {
   const node = useRef<T>(null);
   useLayoutEffect(() => {
     const last = node.current?.querySelector<HTMLElement>('.last-word');
-    if (last && document.documentElement.lang === 'en') last.parentElement!.style.whiteSpace = last.offsetWidth < LONELY * node.current!.clientWidth ? 'nowrap' : '';
+    if (!last || document.documentElement.lang !== 'en') return;
+    const before = last.previousSibling as Text;
+    // Not `white-space: nowrap`, before which WebKit does not break either.
+    before.data = before.data.trimEnd() + (last.offsetWidth < LONELY * node.current!.clientWidth ? '\u00a0' : ' ');
   }, [text]);
   return node;
 }
