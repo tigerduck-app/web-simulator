@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { useClubSubscriptions, type ClubOccurrence } from '../../lib/clubs';
 import { IgnoredCourses } from '../../lib/assignments';
-import { demo, text, type DemoCourse } from '../../lib/demo';
+import { text, type DemoCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { sf } from '../../ui/Icon';
 import { NavStack } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { ColorSheet } from './ColorSheet';
-import { OWN_ID, useClassTables, useOwnCourses, type ShownPerson } from './tables';
+import { OWN_ID, useClassTables, useOwnCourses, useSchoolCourses, type ShownPerson } from './tables';
 
 
 /** The app's ClassTablePersonDialogs. */
@@ -52,13 +52,14 @@ export function useCourseMenu(): (course: DemoCourse) => MenuSection[] {
   const { t, locale } = useLocale();
   const { alert, sheet } = useOverlays();
   const { names, renameCourse, setColor, deleteCourse } = useClassTables();
+  const courses = useSchoolCourses();
   const [ignored, setIgnored] = IgnoredCourses.useValue();
   const ignore = (courseNo: string, on: boolean) =>
     setIgnored((all) => new Set(on ? [...all, courseNo] : [...all].filter((other) => other !== courseNo)));
 
   return (course) => {
     const { courseNo } = course;
-    const own = text(demo.courses?.find((one) => one.courseNo === courseNo)?.name, locale);
+    const own = text(courses.find((one) => one.courseNo === courseNo)?.name, locale);
     const name = text(course.name, locale);
     const rename = () =>
       alert({

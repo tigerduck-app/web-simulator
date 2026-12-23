@@ -1,5 +1,7 @@
 import { useCallback, useMemo } from 'react';
+import shortNames from '../../../demo/short-names.json';
 import { hex, readable } from '../../lib/accent';
+import type { Assignment } from '../../lib/assignments';
 import { demo, moodleCourse, text, type DemoCourse, type DemoPenPal } from '../../lib/demo';
 import { useLocale, type Locale } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
@@ -31,6 +33,8 @@ interface Tables {
   names: Record<string, Partial<Record<Locale, string>>>;
   colors: Record<string, string>;
   deleted: ReadonlySet<string>;
+  /** What a change of the English abbreviations has rewritten. Nothing brings it back: the app keeps no original of the demo's courses. */
+  relabeled?: 'rooms' | 'names';
 }
 
 export const OWN_ID = demo.studentId;
@@ -138,6 +142,8 @@ export function useClassTables() {
       renameCourse: (courseNo: string, locale: Locale, name: string | undefined) => update((all) => ({ names: { ...all.names, [courseNo]: { ...all.names[courseNo], [locale]: name } } })),
       setColor: (courseNo: string, color: string) => update((all) => ({ colors: assignColor(all.colors, courseNo, color) })),
       resetColors: () => update((all) => ({ colors: freshColors((demo.courses ?? []).map(({ courseNo }) => courseNo).filter((courseNo) => !all.deleted.has(courseNo))) })),
+      /** The app writes all labels anew at any change of an abbreviation, the names only while theirs is on. */
+      relabel: (names: boolean) => update((all) => ({ relabeled: names ? 'names' : all.relabeled ?? 'rooms' })),
       deleteCourse: (courseNo: string) => update((all) => ({ deleted: new Set([...all.deleted, courseNo]) })),
       /** The app clears the term and asks the school for it again, which never answers the demo account. */
       reset: () => update(() => ({ deleted: new Set((demo.courses ?? []).map(({ courseNo }) => courseNo)), names: {} })),
@@ -147,18 +153,49 @@ export function useClassTables() {
   return { ...tables, people, person: people.find(({ id }) => id === tables.shown) ?? null, ...actions };
 }
 
-/** The student's own courses this term, as renamed, recolored and deleted here. */
-export function useOwnCourses(): DemoCourse[] {
-  const [{ names, colors, deleted }] = store.useValue();
+const SHORT: Readonly<Record<string, string>> = shortNames;
+
+/** The app's NameAbbrService.relabelInPlace: a course with rooms by period keeps only those. */
+function relabel(course: DemoCourse, names: boolean): DemoCourse {
+  const rooms = Object.entries(course.classroomMap ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)).map(([, room]) => room);
+  return {
+    ...course,
+    name: (names && SHORT[text(course.name, 'en')]) || course.name,
+    classroom: rooms.length ? [...new Set(rooms)].join(', ') : course.classroom,
+  };
+}
+
+/** The student's courses this term under the names the school gives them. */
+export function useSchoolCourses(): DemoCourse[] {
+  const [{ deleted, relabeled }] = store.useValue();
   const { locale } = useLocale();
+  return useMemo(() => {
+    const courses = (demo.courses ?? []).filter(({ courseNo }) => !deleted.has(courseNo));
+    // The app keeps the courses of each language apart, and only the English ones have these settings.
+    return relabeled && locale === 'en' ? courses.map((course) => relabel(course, relabeled === 'names')) : courses;
+  }, [deleted, relabeled, locale]);
+}
+
+/** The same courses, as renamed and recolored here. */
+export function useOwnCourses(): DemoCourse[] {
+  const [{ names, colors }] = store.useValue();
+  const { locale } = useLocale();
+  const courses = useSchoolCourses();
   return useMemo(
-    () => (demo.courses ?? []).filter(({ courseNo }) => !deleted.has(courseNo)).map((course) => ({
+    () => courses.map((course) => ({
       ...course,
       name: names[course.courseNo]?.[locale] ?? course.name,
       colorHex: colors[course.courseNo] ?? unusedColor(course.courseNo, new Set()),
     })),
-    [names, colors, deleted, locale]
+    [courses, names, colors, locale]
   );
+}
+
+/** What an assignment's course is called, which is what the class table calls it. */
+export function useCourseName({ courseNo, courseName }: Assignment): string {
+  const { locale } = useLocale();
+  const course = useOwnCourses().find((one) => one.courseNo === courseNo);
+  return course ? text(course.name, locale) : courseName;
 }
 
 /** Someone else's courses: a pen pal's in the colors they gave them, a classmate's in the student's own. */

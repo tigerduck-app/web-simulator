@@ -84,6 +84,16 @@ if (!news?.en?.items) fail(`whatsnew.json has no items for ${version}`);
 const about = { version, build: newest('CURRENT_PROJECT_VERSION'), whatsNew: { zh: news['zh-TW'], en: news.en } };
 const licenses = readJson(path.join(repo, 'swift/TigerDuck/licenses.json'));
 
+// What the app's English switches shorten, of the names and rooms this student has.
+const own = data.courses ?? [];
+const allShort = readJson(path.join(repo, 'swift/TigerDuck/class-name-abbr.json'));
+const shortNames = Object.fromEntries(own.map(({ name }) => name.en).filter((name) => (allShort[name] ?? name) !== name).map((name) => [name, allShort[name]]));
+const rooms = new Set(own.flatMap(({ classroom, classroomMap }) => [classroom, ...Object.values(classroomMap ?? {})]).flatMap((room) => (room ?? '').split(/[、，,]/).map((part) => part.trim())).filter(Boolean));
+for (const [room, forms] of Object.entries(readJson(path.join(repo, 'swift/TigerDuck/classroom-name-abbr.json')))) {
+  const others = Object.values(forms).map((form) => form.trim()).filter((form) => form && form !== room);
+  if (others.length && [room, ...others].some((one) => rooms.has(one))) fail(`${room} has other names now; shorten rooms in ios/screens/classtable/tables.ts too`);
+}
+
 const keys = usedKeys();
 const strings = { zh: pickStrings(zh, keys, 'zh-Hant.json'), en: pickStrings(en, keys, 'en.json') };
 
@@ -93,6 +103,7 @@ mkdirSync(FILES, { recursive: true });
 for (const name of readdirSync(FILES)) if (!bodies.has(name)) rmSync(path.join(FILES, name));
 for (const [name, body] of bodies) writeFileSync(path.join(FILES, name), body);
 writeFileSync(path.join(OUT_DIR, 'academic-calendar.json'), `${JSON.stringify({ terms: days(calendar.terms), holidays: days(calendar.holidays) }, null, 1)}\n`);
+writeFileSync(path.join(OUT_DIR, 'short-names.json'), `${JSON.stringify(shortNames, null, 1)}\n`);
 writeFileSync(path.join(OUT_DIR, 'about.json'), `${JSON.stringify(about, null, 1)}\n`);
 writeFileSync(path.join(OUT_DIR, 'licenses.json'), `${JSON.stringify(licenses, null, 1)}\n`);
 const ICONS = path.join(OUT_DIR, 'app-icons');

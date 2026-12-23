@@ -12,6 +12,7 @@ import type { MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SwipeRow } from '../../ui/SwipeRow';
+import { useCourseName } from '../classtable/tables';
 import { useOpenClub } from '../clubs/ClubSheet';
 import { useOpenCourse } from '../course/CourseSheet';
 import { usePageSettings } from '../settings/pageSettings';
@@ -115,7 +116,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
           sections={[
             { items: [{ label: t('home_edit'), icon: sf('pencil'), onSelect: () => turn(true) }] },
             { items: TOGGLES.map(([key, label]) => {
-              const closed = key !== 'invertSlider' && !settings.tigerSync;
+              const closed = key !== 'invertSlider';
               return { label: t(label), checked: settings[key], disabled: closed, subtitle: closed ? t('settings_gate_tigersync') : undefined, onSelect: () => set(key, !settings[key]) };
             }) },
             { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('home') }] },
@@ -168,6 +169,7 @@ function relative(t: ReturnType<typeof useLocale>['t'], ms: number): string {
 
 function AssignmentRow({ item, now, mark, onClick }: { item: Assignment; now: number; mark?: Mark; onClick: () => void }) {
   const { t, locale } = useLocale();
+  const courseName = useCourseName(item);
   const star = mark ? '*' : '';
   const past = item.due <= now;
   const absolute = `${monthDay(item.due)} ${hhmm(item.due)}`;
@@ -185,10 +187,10 @@ function AssignmentRow({ item, now, mark, onClick }: { item: Assignment; now: nu
   // One time stands beside both lines; two go one to each.
   if (past) {
     return (
-      <Pressable press="card" className="home-assignment home-single card" onClick={onClick} aria-label={[item.title, item.courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
+      <Pressable press="card" className="home-assignment home-single card" onClick={onClick} aria-label={[item.title, courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
         <span>
           {title}
-          <span className="caption secondary one-line">{item.courseName}</span>
+          <span className="caption secondary one-line">{courseName}</span>
         </span>
         <span className="caption" style={{ color }}>{absolute}{star}</span>
       </Pressable>
@@ -196,13 +198,13 @@ function AssignmentRow({ item, now, mark, onClick }: { item: Assignment; now: nu
   }
   const left = relative(t, item.due - now);
   return (
-    <Pressable press="card" className="home-assignment card" onClick={onClick} aria-label={[item.title, item.courseName, left, absolute, status].filter(Boolean).join(', ')}>
+    <Pressable press="card" className="home-assignment card" onClick={onClick} aria-label={[item.title, courseName, left, absolute, status].filter(Boolean).join(', ')}>
       <span className="home-line">
         {title}
         <span className="caption" style={{ color }}>{left}{star}</span>
       </span>
       <span className="home-line caption secondary">
-        <span className="one-line">{item.courseName}</span>
+        <span className="one-line">{courseName}</span>
         <span>{absolute}{star}</span>
       </span>
     </Pressable>

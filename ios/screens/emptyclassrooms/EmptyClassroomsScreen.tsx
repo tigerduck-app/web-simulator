@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { holidayName, holidaysOn, isInSession } from '../../lib/academicCalendar';
-import { demo, text } from '../../lib/demo';
+import { demo, text, type DemoCourse } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { meetingsOn, PERIODS, roomFor } from '../../lib/schedule';
 import { DAY_MS, minutesOf, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
@@ -11,6 +11,7 @@ import { setText } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SideScroll } from '../../ui/SideScroll';
+import { useOwnCourses } from '../classtable/tables';
 import { PickedBuilding } from './picked';
 import { buildingShown, buildingsOf, floorLabel, floorsOf, freeUntil, moveBetween, nearby, placeOf, suggest, type Building, type Move, type Room, type Slot, type Stop, type Suggestion } from './rooms';
 import { RoomSheet } from './RoomSheet';
@@ -54,8 +55,8 @@ function roomsOn(day: number, locale: Locale): Room[] {
 }
 
 /** The student's own classes of a day, one stop for each room of a class. */
-function stopsOn(day: number, locale: Locale): Stop[] {
-  return meetingsOn(demo.courses ?? [], day, locale).flatMap((meeting) => {
+function stopsOn(courses: DemoCourse[], day: number, locale: Locale): Stop[] {
+  return meetingsOn(courses, day, locale).flatMap((meeting) => {
     const stops: Stop[] = [];
     for (const period of meeting.periods) {
       const index = PERIODS.findIndex(({ id }) => id === period);
@@ -102,7 +103,8 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
   const [picked, setPicked] = PickedBuilding.useValue();
   const off = dayOff(day, locale, t);
   const rooms = useMemo(() => roomsOn(day, locale), [day, locale]);
-  const classes = useMemo(() => stopsOn(day, locale), [day, locale]);
+  const courses = useOwnCourses();
+  const classes = useMemo(() => stopsOn(courses, day, locale), [courses, day, locale]);
   const suggestion = suggest(rooms, period, classes);
   const buildings = buildingsOf(rooms, period);
   const shown = buildingShown(buildings, picked, suggestion ? placeOf(suggestion.rooms[0].room.room)?.building : undefined);

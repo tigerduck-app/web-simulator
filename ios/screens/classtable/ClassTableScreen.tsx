@@ -209,11 +209,14 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
           const live = ongoing(meetings, now);
           const room = changedRoom(meeting.changes, t);
           const ended = !live && meetings.at(-1)!.end <= now;
+          const end = (live ?? meetings.at(-1)!).end;
+          const isDue = due.has(meeting.course.courseNo);
           return (
             <Pressable
               key={meeting.course.courseNo}
               className={live ? 'card today-card today-now' : 'card today-card'}
               style={{ ['--tint' as string]: tint(meeting.color, live ? 0.22 : 0.15), opacity: ended ? 0.35 : undefined }}
+              aria-label={[live && t('course_card_current_class'), text(meeting.course.name, locale), room ?? meeting.room, t('a11y_time_range', hhmm(meeting.start), hhmm(end)), isDue && t('a11y_class_table_cell_assignment_indicator')].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
               onClick={() => onOpen(meeting.course, meeting)}
             >
               {live ? <span className="today-live caption bold"><i />{t('course_card_current_class')}</span> : null}
@@ -221,8 +224,8 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
               {meeting.room || room ? <span className={room ? 'caption changed-room' : 'caption secondary'}>{room ?? meeting.room}</span> : null}
               <span className="today-space" />
               {live ? <span className="today-progress"><i style={{ width: `${((now - live.start) / (live.end - live.start)) * 100}%`, background: meeting.color }} /></span> : null}
-              <span className="caption secondary">{`${hhmm(meeting.start)}–${hhmm((live ?? meetings.at(-1)!).end)}`}</span>
-              {due.has(meeting.course.courseNo) ? <span className="today-badge"><Icon name={sf('book.fill')} size={11} /></span> : null}
+              <span className="caption secondary">{`${hhmm(meeting.start)}–${hhmm(end)}`}</span>
+              {isDue ? <span className="today-badge"><Icon name={sf('book.fill')} size={14} /></span> : null}
             </Pressable>
           );
         })}

@@ -1,4 +1,5 @@
 .sheet .club-sheet .page-scroll { padding-top: 24px; }
+.club-sheet h1:lang(zh) { position: relative; top: 0.2px; letter-spacing: 0.07px; }
 .club-sheet h1, .club-activity, .club-kind, .club-content { padding: 0 16px; }
 .club-activity { margin-top: 4px; }
 .club-bar { display: block; height: 6px; margin: 16px 16px 0; border-radius: 8px; }

@@ -109,7 +109,7 @@ export function Timetable({ courses, clubs, term, now, due, ignored, onCourse, o
     const notes = meeting.changes.filter((change) => change.kind === 'note').map((change) => text(change.note, locale)).filter(Boolean);
     const mark = due.has(course.courseNo) ? 'due' : ignored.has(course.courseNo) ? 'ignored' : null;
     const spoken = [
-      meeting.title, assessment && t('course_change_assessment'), moved ?? code, ...notes,
+      meeting.title, assessment && t('course_change_assessment'), room, ...notes,
       mark && t(mark === 'due' ? k('a11y_class_table_cell_assignment_indicator') : k('a11y_class_table_cell_assignments_ignored')),
     ].filter(Boolean).join(', ');
     const first = rows.findIndex(({ id }) => id === periods[0]);
@@ -212,8 +212,8 @@ interface BlockNameProps {
 
 function FittedName({ name, assessment = false, over, lines, size }: BlockNameProps) {
   const block = useRef<HTMLSpanElement>(null);
-  /** Where the last line of a name that is cut begins: iOS cuts it between two letters, a browser between two words. */
-  const [last, setLast] = useState(name.length);
+  /** Where the last line of a name that is cut begins and ends: iOS cuts it between two letters and centers it with its dots. */
+  const [[last, end], setCut] = useState([name.length, name.length]);
   useLayoutEffect(() => {
     const node = block.current!;
     for (const scale of SCALES) {
@@ -228,14 +228,24 @@ function FittedName({ name, assessment = false, over, lines, size }: BlockNamePr
       range.setStart(letters, i);
       range.setEnd(letters, i + 1);
       if (/\S/.test(name[i])) tops.add(Math.round(range.getBoundingClientRect().top));
-      if (tops.size === lines) return setLast(i);
+      if (tops.size < lines) continue;
+      node.style.whiteSpace = 'nowrap';
+      const dots = node.appendChild(document.createElement('span'));
+      dots.textContent = '…';
+      // Its padding, less the space after the last dot, which iOS does not count.
+      const room = node.getBoundingClientRect().width * (1 - 3.4 / node.offsetWidth) - dots.getBoundingClientRect().width;
+      range.setStart(letters, i);
+      while (range.endOffset < name.length && range.getBoundingClientRect().width <= room) range.setEnd(letters, range.endOffset + 1);
+      dots.remove();
+      node.style.whiteSpace = '';
+      return setCut([i, range.endOffset - 1]);
     }
   }, [name, lines, size]);
   const cut = last < name.length;
   return (
     <span ref={block} className={`tt-name${over ? ' tt-name-over' : ''}${cut ? ' tt-name-cut' : ''}`} style={{ WebkitLineClamp: lines }}>
       <CourseName name={name.slice(0, last)} assessment={assessment} />
-      {cut ? <span className="tt-last"><CourseName name={name.slice(last)} assessment={assessment} /></span> : null}
+      {cut ? <span className="tt-last"><CourseName name={`${name.slice(last, end).trimEnd()}…`} assessment={assessment} /></span> : null}
     </span>
   );
 }

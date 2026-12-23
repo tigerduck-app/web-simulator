@@ -4,6 +4,7 @@ import { demoTime, moodleCourse, text } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { fullDayTime, monthShort, taipei, useNow, weekdayTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
+import { useCourseName } from '../classtable/tables';
 import { Icon, sf } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -51,6 +52,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
   const open = useBrowser();
   const now = useNow();
   const { due, submitted, moodle } = assignment;
+  const courseName = useCourseName(assignment);
   const page = moodlePage(`/mod/assign/view.php?id=${moodle?.cmid ?? ''}`);
   const submission = moodle?.submission;
   const at = submitted ? demoTime(submission?.time) : null;
@@ -81,7 +83,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
       }
     >
       <header className="assignment-head">
-        <Wrapped className="subheadline secondary">{assignment.courseName}</Wrapped>
+        <Wrapped className="subheadline secondary">{courseName}</Wrapped>
         <h1 className="title-2 bold"><Wrapped>{assignment.title}</Wrapped></h1>
       </header>
       <div className="card assignment-summary">
