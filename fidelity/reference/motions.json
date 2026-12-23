@@ -7,6 +7,11 @@
       {"wait": 500},
       {"back": true},
       {"wait": 500}
+    ],
+    "follow": [
+      {"name": "pushed page", "step": 2, "still": 3, "way": "x", "strip": [0, 130, 402, 620], "select": ".nav-page-top"},
+      {"name": "page under the finger", "step": 4, "still": 3, "way": "x", "strip": [0, 130, 402, 620], "select": ".nav-page-top"},
+      {"name": "page below", "step": 4, "still": 1, "way": "x", "strip": [121, 130, 80, 620], "select": ".nav-page:first-child"}
     ]
   },
   "tab-switch": {
@@ -34,12 +39,31 @@
       {"wait": 700}
     ]
   },
+  "press-leave": {
+    "steps": [
+      {"tab": "feature_more_short"},
+      {"wait": 500},
+      {"drag": [100, 300], "to": [340, 300]},
+      {"wait": 900},
+      {"tap": {"key": "feature_settings", "kind": "button"}},
+      {"wait": 900},
+      {"drag": [170, 471], "to": [20, 471]},
+      {"wait": 900}
+    ],
+    "follow": [
+      {"name": "card", "step": 2, "still": 1, "way": "fade", "strip": [10, 250, 186, 100], "select": "section:nth-child(1) .more-card:nth-child(3)"},
+      {"name": "colour", "step": 6, "still": 5, "way": "fade", "strip": [150, 452, 40, 40], "select": "button[aria-label=Red]"}
+    ]
+  },
   "card-hold": {
     "steps": [
       {"tab": "feature_more_short"},
       {"wait": 500},
       {"press": "feature_calendar", "ms": 400},
       {"wait": 500}
+    ],
+    "follow": [
+      {"name": "pressed card", "step": 2, "first": true, "still": 1, "way": "fade", "strip": [10, 250, 186, 100], "select": "section:nth-child(1) .more-card:nth-child(3)"}
     ]
   },
   "segments": {
@@ -59,6 +83,12 @@
       {"wait": 500},
       {"drag": [201, 100], "to": [201, 800]},
       {"wait": 500}
+    ],
+    "follow": [
+      {"name": "sheet that comes", "step": 2, "still": 3, "way": "y", "strip": [100, 416, 202, 300], "select": ".sheet"},
+      {"name": "sheet under the finger", "step": 4, "still": 3, "way": "y", "strip": [100, 416, 202, 300], "select": ".sheet"},
+      {"name": "dim as it comes", "step": 2, "still": 1, "way": "shade", "strip": [100, 40, 200, 60], "select": ".sheet-dim"},
+      {"name": "dim as it goes", "step": 4, "still": 1, "way": "shade", "strip": [100, 40, 200, 60], "select": ".sheet-dim"}
     ]
   },
   "row-swipe": {
@@ -66,6 +96,9 @@
       {"wait": 500},
       {"swipe": {"label": "Lab 2", "match": "prefix"}, "dir": "left", "by": 120},
       {"wait": 900}
+    ],
+    "follow": [
+      {"name": "swiped row", "step": 1, "still": 2, "way": "x", "strip": [150, 532, 166, 52], "select": ".swipe-row[data-swiped] > .swipe-content"}
     ]
   },
   "context-menu": {
@@ -75,6 +108,12 @@
       {"wait": 700},
       {"drag": [60, 700], "to": [60, 701]},
       {"wait": 700}
+    ],
+    "follow": [
+      {"name": "held row", "step": 1, "still": 2, "way": "size", "strip": [16, 532, 370, 52], "select": ".home-assignment[data-pressed], .menu-lifted"},
+      {"name": "menu as it opens", "step": 1, "still": 2, "way": "size", "strip": [88, 335, 190, 60], "select": ".menu-glass"},
+      {"name": "dim as it opens", "step": 1, "still": 0, "way": "shade", "strip": [20, 700, 360, 60], "select": ".menu-dim"},
+      {"name": "dim as it closes", "step": 3, "still": 0, "way": "shade", "strip": [20, 700, 360, 60], "select": ".menu-dim"}
     ]
   },
   "tab-drag": {
@@ -90,11 +129,26 @@
       {"wait": 500},
       {"drag": [200, 300], "to": [200, 600]},
       {"wait": 900}
+    ],
+    "follow": [
+      {"name": "pulled page", "step": 2, "still": 1, "way": "y", "strip": [16, 125, 370, 440], "select": ".page-content"}
     ]
   },
   "segments-hold": {"steps": [{"wait": 500}, {"press": "assignment_filter_all", "ms": 1200}, {"wait": 900}]},
   "segments-drag": {"steps": [{"wait": 500}, {"drag": [108, 398], "to": [294, 398]}, {"wait": 900}]},
   "tab-hold": {"steps": [{"wait": 500}, {"press": {"label": {"zh": "圖書館", "en": "Library"}}, "ms": 1200}, {"wait": 900}]},
-  "back-hold": {"steps": [{"tab": "feature_more_short"}, {"wait": 500}, {"tap": "feature_calendar"}, {"wait": 900}, {"press": "action_back", "ms": 1200}, {"wait": 900}]},
+  "back-hold": {
+    "steps": [
+      {"tab": "feature_more_short"},
+      {"wait": 500},
+      {"tap": {"key": "feature_settings", "kind": "button"}},
+      {"wait": 900},
+      {"scrollTo": {"key": "cloud_sync_title", "match": "prefix", "kind": "button"}},
+      {"tap": {"key": "feature_class_table", "kind": "text"}},
+      {"wait": 900},
+      {"press": {"key": "feature_settings", "kind": "button"}, "ms": 1200},
+      {"wait": 900}
+    ]
+  },
   "tool-hold": {"steps": [{"tab": "feature_class_table_short"}, {"wait": 700}, {"press": "class_table_more_actions", "ms": 1200}, {"wait": 900}]}
 }

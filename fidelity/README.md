@@ -10,6 +10,7 @@ steps, and compare what each shows. Everything they write goes to `.cache/`, whi
 | `node fidelity/shoot.mjs [--variant ...] [--diff] [--steps] [screen...]` | Shoots the simulator, compares, and prints each screen's result |
 | `node fidelity/shoot.mjs --stop` | Shuts down the Xcode simulators that `shoot.mjs` leaves running |
 | `node fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
+| `node fidelity/motion.mjs [--again] [--frames] [motion...]` | Compares how the app and the simulator move. `--frames` prints every moment, `--again` measures the movie anew |
 | `uv run --quiet fidelity/align.py <variant> <screen>` | How many points each text and icon is off |
 | `uv run --quiet fidelity/shift.py <variant> <screen> x,y,w,h ...` | How far, to hundredths of a point, and how much larger what a rectangle holds is drawn |
 
@@ -46,9 +47,10 @@ keeps that until the simulator starts again, so it is shot after all others.
 | `{ "tab": key }` | Taps a tab of the tab bar |
 | `{ "tap": target }` | Taps the middle of an element |
 | `{ "hold": target }` | Presses it for one second |
+| `{ "press": target, "ms": 400 }` | Presses it for that long |
 | `{ "swipe": target, "dir": "left", "by": 80 }` | Drags from its middle by points, slowly, then lets go |
 | `{ "drag": [x, y], "to": [x, y] }` | Drags between two points of the screen, slowly, then holds before letting go |
-| `{ "scrollTo": target }` | Drags the page until the element is wholly between y 120 and y 760. The simulator puts it where the app's shot has it |
+| `{ "scrollTo": target }` | Drags the page until the element is wholly between y 120 and y 760. The simulator puts it where the app's shot has it, to the third of a point at which iOS rests; a browser's own scroll stops at whole points |
 | `{ "type": "text", "into": target }` | Taps a field and types |
 | `{ "back": true }` | Swipes back from the left edge |
 | `{ "waitFor": target }` | Waits for an element |
@@ -67,6 +69,8 @@ with ", ", as iOS does.
 |---|---|
 | `reference/<version>/<variant>/<screen>.png` | The app's screen, 1206 x 2622 |
 | `reference/<version>/<variant>/<screen>.json` | Its accessibility elements: `[{ "kind", "label", "value", "frame": [x, y, w, h], "enabled", "selected" }]`, in points |
+| `reference/<version>/motion/<motion>.mov`, `.json` | The app moving, and when each step began and ended |
+| `reference/<version>/motion/<motion>.curves.json` | What `motion.mjs` measured in it |
 | `shots/<variant>/<screen>.png`, `.json` | The same for the simulator |
 | `results/<variant>/<screen>.json` | `{ "whole", "worst": { "share", "x", "y" }, "over", "controls": [...], "error", "at" }`. `over` counts the blocks above 10%, `controls` lists those missing or moved, and `error` is there when a step failed, which fails the screen |
 | `diff/<variant>/<screen>.png` | The app, the simulator, and what differs in red with the worst block outlined |
@@ -84,6 +88,26 @@ and overlap the ones before. What `ignore` covers counts as equal, and so do iOS
 indicator, which some shots show and others do not. Controls are the
 kinds `button`, `link`, `switch`, `field` and `tab` that have a label, cut at the screen's edges and at
 the top of the tab bar before they are compared.
+
+## Motions
+
+What a finger moves is at most 0.8% of its way from where the app has it, at every moment, and comes to
+rest within one frame of 60 a second of it. `motion.mjs` lets both start at the same moment, moved by at
+most one frame. A difference that the movie cannot show counts as none: one step of 255 in a colour, or
+2 ms where the app drew between two frames.
+
+`fidelity/reference/motions.json` lists the motions, recorded with
+`node fidelity/reference/record.mjs <motion> --variant en-light`. `follow` names what to compare in one:
+
+| Key | What |
+|---|---|
+| `name` | What the result calls it |
+| `step` | The step that moves it, counted from 0 |
+| `still` | A step at whose end it rests and shows in `strip` |
+| `strip` | `[x, y, width, height]` in points, the part of the movie to look at |
+| `way` | `x`, `y`, `size`, `fade` (its opacity) or `shade` (how much black lies over the strip) |
+| `select` | The element in the simulator; the last one that matches |
+| `first` | Only its first movement counts |
 
 ## The simulator's page
 
