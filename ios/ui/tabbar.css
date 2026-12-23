@@ -15,11 +15,15 @@
 .menu-lifted:has(> .tabbar-edge) { box-shadow: none; }
 .tabbar-tab { position: absolute; top: 4px; height: 54px; display: block; text-align: center; }
 .tabbar-icon { position: absolute; top: 4px; left: 0; right: 0; height: 32px; display: grid; place-items: center; }
-/* iOS puts a symbol that falls between two pixels on the right one. */
-.tabbar-icon .sf { position: relative; left: 0.17px; }
-.tabbar-label:lang(zh) { translate: 0.17px 0; }
 .tabbar-label { position: absolute; top: 35px; left: 0; right: 0; font-size: 10px; line-height: 12px; font-weight: 500; }
 .tabbar-tab[aria-selected='true'] .tabbar-label { font-weight: 600; }
+/* Some lie between two pixels and are a little soft. WebKit rounds a place, but not a layer's transform. */
+@media (min-resolution: 3dppx) {
+  .tabbar-icon { display: block; }
+  .tabbar-icon .sf, .tabbar-label { position: absolute; left: 0; right: auto; will-change: transform; }
+  .tabbar-icon .sf { translate: var(--icon-x) var(--icon-y); }
+  .tabbar-label { white-space: nowrap; translate: var(--label-x) 0; }
+}
 .tabbar-tab { color: rgb(from var(--text) r g b / 0.94); }
 :root[data-theme='dark'] .tabbar-tab { color: rgb(from var(--text) r g b / 0.98); }
 .tabbar-tab.tabbar-tab[aria-selected='true'] { color: var(--accent); }

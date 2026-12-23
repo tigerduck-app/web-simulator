@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useMotionValue } from 'motion/react';
 import { BAR_SWELLS, rises, TAB_END, TAB_HELD, TAB_UP, TAB_WIDER, tabBetween, tabHeld, tabLetsGo, tabLook, type Sides } from '../lib/drop';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
-import { Icon, type Symbol } from './Icon';
+import { Icon, iconSize, type Symbol } from './Icon';
 import { Motion } from './Motion';
 import './tabbar.css';
 
@@ -27,15 +27,17 @@ const TURNS = 0.1;
 const HOLD_MS = 500;
 
 let ruler: CanvasRenderingContext2D | null | undefined;
-function labelWidth(label: string): number {
+function labelWidth(label: string, weight = 500): number {
   ruler ??= document.createElement('canvas').getContext('2d');
   if (!ruler) return 0;
-  ruler.font = '500 10px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
+  ruler.font = `${weight} 10px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif`;
   return ruler.measureText(label).width;
 }
 
+interface Place { left: number; width: number }
+
 /** Each tab's left edge and width. Equal cells, unless a label needs more: then the others share the rest and all overlap further. */
-function layout(labels: string[]): { left: number; width: number }[] {
+function layout(labels: string[]): Place[] {
   const needs = labels.map((label) => labelWidth(label) + 23.87);
   const wide = needs.some((need) => need > (SPAN - 8.25) / labels.length);
   const overlap = wide ? 20 : 8.25;
@@ -49,6 +51,27 @@ function layout(labels: string[]): { left: number; width: number }[] {
     left += cell;
     return place;
   });
+}
+
+const ICON = 18;
+/** In pixels, UIKit's width of a symbol where it is not our picture's, and how far right of its middle the picture lies. */
+const COUNTS: Record<string, [width: number, right: number]> = { 'house.fill': [100, 0], 'calendar.day.timeline.left': [103, 0], 'envelope.fill': [101, 0], 'books.vertical.fill': [100, 0.5] };
+
+/** UIKit centers a tab's icon and label on whole pixels of the tab, whose own edge may lie between two of the screen. */
+function placed({ left, width }: Place, { icon, label }: Tab<string>, chosen: boolean): CSSProperties {
+  const start = Math.floor((INSET + left) * 3) / 3;
+  const edge = INSET + left - start;
+  const within = (counts: number, more = 0) => `${edge + (Math.round((width * 3 - counts) / 2) + more) / 3}px`;
+  const [wide, high] = iconSize(icon, ICON);
+  const [counts, right] = COUNTS[icon.split('@')[0]] ?? [Math.round(wide * 3), 0];
+  const text = labelWidth(label, chosen ? 600 : 500);
+  return {
+    left: start,
+    width,
+    '--icon-x': within(counts, (counts - wide * 3) / 2 + right),
+    '--icon-y': `${Math.floor((32 - high) * 1.5 + 0.01) / 3}px`,
+    '--label-x': within(Math.ceil(text * 3 - 0.01)),
+  } as CSSProperties;
 }
 
 /**
@@ -244,7 +267,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
   /** What a tab shows, once as the bar's and once as the drop shows it. */
   const face = (tab: Tab<T>) => (
     <>
-      <span className="tabbar-icon"><Icon name={tab.icon} size={18} /></span>
+      <span className="tabbar-icon"><Icon name={tab.icon} size={ICON} /></span>
       <span className="tabbar-label">{tab.label}</span>
     </>
   );
@@ -274,7 +297,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
           aria-selected={i === index}
           tabIndex={i === index ? 0 : -1}
           className="tabbar-tab"
-          style={{ left: INSET + places[i].left, width: places[i].width }}
+          style={placed(places[i], tab, i === index)}
           // A finger chose when it lifted; the click serves the keyboard and assistive technology.
           onClick={() => !byPointer.current && onSelect(tab.id)}
         >
@@ -284,7 +307,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
         </button>
       ))}
       <div ref={seen} className="tabbar-seen" aria-hidden="true">
-        {wet ? tabs.map((tab, i) => <div key={tab.id} className="tabbar-tab" style={{ left: INSET + places[i].left, width: places[i].width }}>{face(tab)}</div>) : null}
+        {wet ? tabs.map((tab, i) => <div key={tab.id} className="tabbar-tab" style={placed(places[i], tab, false)}>{face(tab)}</div>) : null}
       </div>
       <div ref={drop} className="tabbar-drop" />
     </div>

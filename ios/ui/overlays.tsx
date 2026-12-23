@@ -7,7 +7,7 @@ import { trapTab } from '../lib/focus';
 import { UIKIT_SLOP, usePan } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { animateTo, busy, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
-import { Icon, sf, type Symbol } from './Icon';
+import { Icon, iconOnPixels, sf, type Symbol } from './Icon';
 import { setText, useWrap } from './Lines';
 import { Motion } from './Motion';
 import { lastPress, Pressable } from './Pressable';
@@ -667,7 +667,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, gone, inert }
                 onClick={() => (item.items ? setPath((list) => [...list, item.label]) : leave(item.onSelect))}
               >
                 {item.checked ? <Icon className="menu-check" name={sf('checkmark', 'semibold')} size={12} /> : null}
-                {item.icon ? <span className="menu-icon"><Icon name={item.icon} size={17} /></span> : null}
+                {item.icon ? <span className="menu-icon"><Icon name={item.icon} size={17} style={iconOnPixels(item.icon, 17)} /></span> : null}
                 <span className="menu-label">
                   <span>{setText(item.label, 2)}</span>
                   {item.subtitle ? <small>{item.subtitle}</small> : null}

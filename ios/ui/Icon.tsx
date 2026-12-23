@@ -30,6 +30,21 @@ export const iconHeight = (name: Symbol, size: number) => Math.floor(((sizes as 
 /** How far down a symbol lies that stands in a stack by itself: there iOS counts its whole height, not its alignment rectangle. */
 export const iconDrop = (name: Symbol, size: number) => ((sizes as unknown as Record<string, number[]>)[name]?.[3] ?? 0) * size;
 
+/** The width and height of a symbol's picture, in points. */
+export const iconSize = (name: Symbol, size: number) => {
+  const all = sizes as unknown as Record<string, number[]>;
+  const [width, height] = all[`${name}~${size}`] ?? all[name] ?? [0, 0];
+  return [width * size, height * size] as const;
+};
+
+/** Puts a symbol of a menu, which is centered in its room and a third of a point below, on whole pixels, as UIKit does.
+    No `translate`: WebKit rounds the place first, and adds half a pixel to it then. */
+export const iconOnPixels = (name: Symbol, size: number): CSSProperties => {
+  const [width, height] = iconSize(name, size);
+  const half = (length: number) => (Math.round(length * 3) % 2) / 6;
+  return { position: 'relative', left: half(width), top: 1 / 3 - half(height) };
+};
+
 /** A symbol that stands in a stack by itself, in the room SwiftUI gives it there. */
 export const StackedIcon = ({ name, size }: { name: Symbol; size: number }) => (
   <span style={{ display: 'grid', placeContent: 'center', height: iconHeight(name, size) }}><Icon name={name} size={size} style={{ translate: `0 ${iconDrop(name, size)}px` }} /></span>
