@@ -160,7 +160,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
           <StateCard icon={sf('calendar')} title={off}>
             {next === null ? null : (
               <Pressable className="rooms-next-day subheadline semibold" onClick={() => setAt((was) => ({ ...was, day: next }))}>
-                {weekdayText(next, locale)}<Icon name={sf('chevron.right', 'bold')} size={13} />
+                <span>{setText(weekdayText(next, locale))}</span><Icon name={sf('chevron.right', 'bold')} size={13} />
               </Pressable>
             )}
           </StateCard>
@@ -225,6 +225,7 @@ function BuildingChip({ building, name, on, onPick }: { building: Building; name
 
 function RoomRow({ room, period, ended, onOpen }: { room: Room; period: number; ended: number; onOpen: () => void }) {
   const { t } = useLocale();
+  const joined = useJoined();
   const until = PERIODS[freeUntil(room, period) ?? period].end;
   const runs: [number, number][] = [];
   for (let at = ended; at < PERIODS.length; at += 1) {
@@ -235,7 +236,7 @@ function RoomRow({ room, period, ended, onOpen }: { room: Room; period: number; 
   }
   const share = (periods: number) => `${(periods / PERIODS.length) * 100}%`;
   return (
-    <Pressable press="none" className="room-row" aria-label={`${room.room}, ${t('a11y_empty_classroom_free_span', PERIODS[period].start, until)}`} onClick={onOpen}>
+    <Pressable press="none" className="room-row" aria-label={joined(room.room, t('a11y_empty_classroom_free_span', PERIODS[period].start, until))} onClick={onOpen}>
       <span className="room-name headline digits">{room.room}</span>
       <span className="room-bar">
         <i className="room-track" />
@@ -250,15 +251,15 @@ function RoomRow({ room, period, ended, onOpen }: { room: Room; period: number; 
 function Best({ suggestion, period, onOpen, row }: { suggestion: Suggestion; period: number; onOpen: (room: Room) => void; row: (room: Room) => ReactNode }) {
   const { previous, next, rooms: [best, ...others] } = suggestion;
   const { t } = useLocale();
+  const joined = useJoined();
   const until = Math.max(period, next ? Math.min(best.freeUntil, next.first - 1) : best.freeUntil);
   const place = placeOf(best.room.room);
   const [into, onward] = [previous && moveBetween(placeOf(previous.room), place), next && moveBetween(place, placeOf(next.room))];
   const spoken = (move: Move | null | undefined) =>
     !move ? undefined : move.kind === 'same' ? t('a11y_empty_classroom_same_room') : move.kind === 'walk' ? t('a11y_empty_classroom_walk_minutes', move.minutes)
       : t(move.floors > 0 ? k('a11y_empty_classroom_floors_up') : k('a11y_empty_classroom_floors_down'), Math.abs(move.floors));
-  const label = [
-    best.room.room, t('a11y_empty_classroom_free_span', PERIODS[period].start, PERIODS[until].end), previous?.room, spoken(into), spoken(onward), next?.room,
-  ].filter(Boolean).join(', ');
+  const way = [previous?.room, spoken(into), spoken(onward), next?.room].filter(Boolean).join(', ');
+  const label = joined(best.room.room, t('a11y_empty_classroom_free_span', PERIODS[period].start, PERIODS[until].end), way);
   return (
     <div className="rooms-best">
       <Pressable press="none" className="card best" aria-label={label} onClick={() => onOpen(best.room)}>

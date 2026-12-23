@@ -50,6 +50,7 @@ const STILL_MS = 5000;
 const FIND_MS = 2000;
 /** Points a drag moves per frame, about 600 a second. */
 const DRAG_STEP = 10;
+const SCROLL_STARTS = 10;
 /** The app drops a click this soon after a drag (lib/gesture.ts). */
 const AFTER_DRAG_MS = 450;
 /** No finger or mouse has this id. */
@@ -319,12 +320,16 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number) {
     return finger.start.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: down, targetTouches: down, changedTouches: now }));
   };
   tell('touchstart', x, y);
-  const moves = Math.max(4, Math.ceil(Math.hypot(toX - x, toY - y) / DRAG_STEP));
+  const from = [scroller?.scrollLeft ?? 0, scroller?.scrollTop ?? 0];
+  const far = Math.hypot(toX - x, toY - y);
+  // iOS begins to scroll when the finger has gone this far, and does not make up for it.
+  const share = Math.max(0, 1 - SCROLL_STARTS / far);
+  const moves = Math.max(4, Math.ceil(far / DRAG_STEP));
   for (let i = 1; i <= moves; i += 1) {
     await frame();
     const [atX, atY] = [x + ((toX - x) * i) / moves, y + ((toY - y) * i) / moves];
     if (!scroller) finger.move(atX, atY);
-    else if (tell('touchmove', atX, atY)) scroller.scrollBy({ left: (x - toX) / moves, top: (y - toY) / moves, behavior: 'instant' });
+    else if (tell('touchmove', atX, atY)) scroller.scrollTo({ left: from[0] + ((x - toX) * share * i) / moves, top: from[1] + ((y - toY) * share * i) / moves, behavior: 'instant' });
   }
   await sleep(holdMs);
   if (scroller) tell('touchend', toX, toY);

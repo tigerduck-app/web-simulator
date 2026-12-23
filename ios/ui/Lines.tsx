@@ -32,14 +32,14 @@ export function setText(text: string, shortest?: number): ReactNode {
 }
 
 /** iOS leaves no word alone on the last line that fills less of it than this. */
-const LONELY = 0.2;
+const LONELY = 0.25;
 
-/** For the element of a `setText`: keeps the last two words of an English text together if the last is short. */
+/** For the element of a `setText`: in the English app keeps the last two words of a text together if the last is short. */
 export function useWrap<T extends HTMLElement>(text: unknown) {
   const node = useRef<T>(null);
   useLayoutEffect(() => {
     const last = node.current?.querySelector<HTMLElement>('.last-word');
-    if (last) last.parentElement!.style.whiteSpace = last.offsetWidth < LONELY * node.current!.clientWidth ? 'nowrap' : '';
+    if (last && document.documentElement.lang === 'en') last.parentElement!.style.whiteSpace = last.offsetWidth < LONELY * node.current!.clientWidth ? 'nowrap' : '';
   }, [text]);
   return node;
 }

@@ -10,6 +10,7 @@ import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
 import { useOverlays } from '../../ui/overlays';
 import { setText } from '../../ui/Lines';
+import { useJoined } from '../../ui/list';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { GPAChart } from './GPAChart';
@@ -74,6 +75,7 @@ function Credits({ label, value, color }: { label: string; value: number; color:
 
 function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; startsOpen: boolean; fold: MotionValue<number>; above: MotionValue<number>[] }) {
   const { t } = useLocale();
+  const joined = useJoined();
   const { sheet } = useOverlays();
   const [open, setOpen] = useState(startsOpen);
   // The courses stay until the card has closed over them.
@@ -134,7 +136,7 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
         {filled || open ? (
           <div ref={courses} className="score-courses">
             {entry.courses.map((course) => (
-              <Pressable key={course.code} className="score-course" onClick={() => sheet(<CourseScore course={course} />, { detents: ['medium', 'large'] })}>
+              <Pressable key={course.code} className="score-course" aria-label={joined(course.name, course.code, '·', t('score_course_credits', course.credits), course.passed ? t('score_grade_passed') : course.grade)} onClick={() => sheet(<CourseScore course={course} />, { detents: ['medium', 'large'] })}>
                 <span className="score-lines">
                   <span className="body semibold lines">{course.name}</span>
                   <span className="score-code">

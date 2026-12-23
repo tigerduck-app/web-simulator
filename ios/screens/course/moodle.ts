@@ -41,7 +41,8 @@ const tag = (locale: Locale) => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
 
 /** The app's `Date.FormatStyle(date: .long, time: .shortened)`, which VoiceOver reads. */
 export function spokenDate(ms: number, locale: Locale): string {
-  return new Intl.DateTimeFormat(tag(locale), { dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23', timeZone: 'Asia/Taipei' }).format(ms).replace(/\u202f/g, ' ');
+  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag(locale), { ...options, timeZone: 'Asia/Taipei' }).format(ms);
+  return [part({ dateStyle: 'long' }), part({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })].join(locale === 'en' ? ' at ' : ' ');
 }
 
 export const compareNames = (locale: Locale) => new Intl.Collator(tag(locale), { numeric: true, sensitivity: 'base' }).compare;

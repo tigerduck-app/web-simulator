@@ -10,7 +10,7 @@ import { Icon, sf } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
-import { Toggle } from '../../ui/list';
+import { Toggle, useJoined } from '../../ui/list';
 import { Pressable } from '../../ui/Pressable';
 import { AssignmentPage } from '../course/AssignmentPage';
 import { HolidayClasses } from './holidayClasses';
@@ -162,6 +162,7 @@ function MonthDay({ text, after }: { text: string; after?: boolean }) {
 
 function DayEvents({ day, today, events }: { day: number; today: number; events: CalendarEvent[] }) {
   const { t, locale } = useLocale();
+  const joined = useJoined();
   const nav = useNav();
   const all = useMemo(() => assignments(locale), [locale]);
   return (
@@ -170,7 +171,7 @@ function DayEvents({ day, today, events }: { day: number; today: number; events:
       {events.length ? events.map((event) => {
         const assignment = event.source === 'moodle' ? all.find((item) => item.id === event.id && item.moodle) : undefined;
         return assignment ? (
-          <Pressable key={event.id} press="card" className="calendar-event card" onClick={() => nav.push(<AssignmentPage assignment={assignment} />)}>
+          <Pressable key={event.id} press="card" className="calendar-event card" aria-label={joined(event.allDay ? undefined : hhmm(event.date), event.title, 'Moodle')} onClick={() => nav.push(<AssignmentPage assignment={assignment} />)}>
             <EventRow event={event} opens />
           </Pressable>
         ) : <div key={event.id} className="calendar-event card"><EventRow event={event} /></div>;

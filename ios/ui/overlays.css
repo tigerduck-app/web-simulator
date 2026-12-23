@@ -9,21 +9,25 @@
 :root[data-theme='dark'] .sheet-over-dim { background: rgb(0 0 0 / 0.285); }
 .sheet { position: absolute; top: 0; left: 0; width: 402px; transform-origin: 50% 0; corner-shape: var(--smooth-shape); overflow: hidden; background: var(--sheet-bg, var(--bg)); outline: 0; }
 /* Of its own: WebKit cuts off the shadow of an element that clips to a corner-shape. */
-.sheet-shadow { position: absolute; top: 0; left: 0; width: 402px; transform-origin: 50% 0; corner-shape: var(--smooth-shape); pointer-events: none; box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.15), 0 0 0 0.67px rgb(0 0 0 / 0.07), 0 0 30px rgb(0 0 0 / 0.1); }
+.sheet-shadow { position: absolute; top: 0; left: 0; width: 402px; transform-origin: 50% 0; corner-shape: var(--smooth-shape); pointer-events: none; box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.15), 0 0 0 0.67px rgb(0 0 0 / 0.07), 0 0 30px rgb(0 0 0 / 0.08); }
 .sheet-full { inset: 0; }
 .sheet .nav-page { background: var(--sheet-bg, var(--bg)); }
-.sheet-grabber { touch-action: none; position: absolute; z-index: 12; top: -4px; left: 151px; width: 100px; height: 24px; }
+.sheet-grabber { touch-action: none; position: absolute; z-index: 12; top: -4px; left: 151px; width: 100px; height: 24px; transition: opacity 0.25s; }
+/* A sheet under another one shows none. */
+.sheet:has(> .sheet-over-dim) > .sheet-grabber { opacity: 0; }
 .sheet-grabber::after { content: ''; position: absolute; top: 10px; left: 20px; width: 60px; height: 4px; border-radius: 2px; background: var(--label-3); }
 
 .menu {
-  position: absolute; z-index: 1; width: 250px; max-height: 760px; padding: 10px 0; border-radius: 33px; outline: 0; }
+  position: absolute; z-index: 1; width: 250px; padding: 10px 0; border-radius: 33px; outline: 0; }
 .menu:not(.menu-beside, .dialog) { margin-top: 0.67px; }
 .menu-glass { position: absolute !important; inset: 0; border-radius: calc(33px * var(--smooth)) !important; corner-shape: var(--smooth-shape) !important; box-shadow: 0 10px 44px rgb(0 0 0 / 0.13); }
 .menu-blur { position: absolute; z-index: -1; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: clip; }
 /* A menu of one row is a capsule and hardly throws a shadow. */
 .menu-of-one { margin-top: -0.67px !important; }
 .menu-of-one .menu-glass { border-radius: 31px !important; corner-shape: superellipse(1.03) !important; box-shadow: 0 6px 20px rgb(0 0 0 / 0.02); }
-.menu-content { position: relative; margin: -10px 0; padding: 10px 0; }
+/* UIKit makes no menu higher, and lets the rest scroll. */
+.menu-content { position: relative; max-height: 506.33px; margin: -10px 0; padding: 10px 0; border-radius: inherit; corner-shape: inherit; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
+.menu-content::-webkit-scrollbar { display: none; }
 .dialog .menu-content { margin: -22px -16px -16px; padding: 22px 16px 16px; }
 /* The blur reaches past the menu's edge, so that what lies beside it shades the rim as in the app. */
 .menu-glass::before { display: none; }
@@ -65,6 +69,7 @@
 /* UIKit keeps this much for the text beside a symbol. */
 .menu-icon + .menu-label { max-width: 151px; }
 .menu-label > span { display: block; }
+.menu-label:lang(en) > span { text-wrap: pretty; }
 .menu-label small { display: block; position: relative; top: 1.33px; font-size: 13px; line-height: 18px; color: var(--label-2); }
 .menu-icon .sf { translate: 0.1px 0.4px; }
 .menu-icon { width: 38px; margin: 0 5px 0 -7px; height: 20px; display: grid; place-content: center; color: var(--accent); }

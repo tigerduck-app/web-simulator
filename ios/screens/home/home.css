@@ -38,7 +38,7 @@
 .home-assignment { width: 370px; padding: 16px; display: grid; gap: 2px; }
 .home-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
 .home-line > :last-child { flex: none; }
-.home-single { display: flex; justify-content: space-between; align-items: center; gap: 28px; }
+.home-single { display: flex; justify-content: space-between; align-items: center; gap: 28.5px; }
 .home-single > :first-child { min-width: 0; display: grid; gap: 2px; }
 .home-single > :last-child { flex: none; }
 .home-name { min-width: 0; overflow-wrap: anywhere; }

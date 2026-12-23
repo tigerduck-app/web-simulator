@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
@@ -56,7 +56,6 @@ function MaterialRow({ row, section }: { row: Material; section: string }) {
 function TextRow({ row, section }: { row: Extract<Material, { kind: 'text' }>; section: string }) {
   const { t } = useLocale();
   const nav = useNav();
-  const line = useRef<HTMLSpanElement>(null);
   const [cut, setCut] = useState(false);
   const opens = cut || row.picture !== undefined || /<(a|table)\b/.test(row.html);
   const text = row.text || `[${t('moodle_materials_image_label')}]`;

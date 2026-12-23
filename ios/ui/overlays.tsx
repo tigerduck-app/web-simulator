@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { useMotionValue, useTransform } from 'motion/react';
+import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { morph } from './morph';
 import { trapTab } from '../lib/focus';
 import { usePan } from '../lib/gesture';
@@ -190,7 +190,12 @@ const SAFE_BOTTOM = 34;
 const heightOf = (detent: Detent) => (detent === 'medium' ? 469.7 : detent === 'large' ? HEIGHT - LARGE_TOP : detent + SAFE_BOTTOM);
 /** Over another sheet iOS makes a half-high one this much lower. */
 const STACKED_LESS = 5.7;
-const topOf = (detent: Detent, stacked: boolean) => (detent === 'large' ? LARGE_TOP : HEIGHT - FLOAT - (heightOf(detent) - (stacked && detent === 'medium' ? STACKED_LESS : 0)) * SHRINK);
+/** A full one leaves this much of the sheet below in sight, which shrinks to 16 pt inside the screen's edges. */
+const STACKED_LOWER = 10;
+const PUSHED = (402 - 2 * 16) / 402;
+/** How far each open sheet is pushed back by the one over it, from 0 to 1. */
+const pushes = new WeakMap<Element, MotionValue<number>>();
+const topOf = (detent: Detent, stacked: boolean) => (detent === 'large' ? LARGE_TOP + (stacked ? STACKED_LOWER : 0) : HEIGHT - FLOAT - (heightOf(detent) - (stacked && detent === 'medium' ? STACKED_LESS : 0)) * SHRINK);
 
 function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode; toasts: ReactNode }) {
   const [detents, resize] = useState(first);
@@ -215,12 +220,28 @@ function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onD
   left.current = { gone, onDismiss };
   const largest = tops[0];
   const lowest = tops[tops.length - 1];
-  const floats = (top: number) => (largest === 0 ? 0 : Math.min(1, Math.max(0, (top - LARGE_TOP) / 120)));
+  const large = topOf('large', stacked);
+  const floats = (top: number) => (largest === 0 ? 0 : Math.min(1, Math.max(0, (top - large) / 120)));
   const floating = useTransform(y, floats);
-  const scale = useTransform(floating, (f) => 1 - f * (1 - SHRINK));
+  const pushed = useMotionValue(0);
+  const scale = useTransform([floating, pushed], ([f, p]: number[]) => (1 - f * (1 - SHRINK)) * (1 - p * (1 - PUSHED)));
   const height = useTransform(y, (v) => (HEIGHT - floats(v) * FLOAT - Math.min(v, lowest)) / (1 - floats(v) * (1 - SHRINK)));
   const radius = useTransform(floating, (f) => [38.5, 38.5, f * 53.4, f * 53.4].map((r) => `calc(${r}px * var(--smooth))`).join(' '));
   const dim = useTransform(y, [lowest, HEIGHT], [1, 0]);
+  useLayoutEffect(() => void pushes.set(panel.current!, pushed), [pushed]);
+  // The sheet below goes back as this one comes to its full height, also under a finger.
+  useLayoutEffect(() => {
+    const push = below && !full ? pushes.get(below) : undefined;
+    if (!push) return;
+    const start = lowest === large ? HEIGHT : lowest;
+    const follow = (at: number) => push.set(Math.min(1, Math.max(0, (start - at) / (start - large))));
+    follow(y.get());
+    const stop = y.on('change', follow);
+    return () => {
+      stop();
+      push.set(0);
+    };
+  }, [below, full, large, lowest, y]);
 
   const settle = useCallback((to: number, velocity = 0) => {
     leaving.current = to === HEIGHT;
@@ -286,7 +307,8 @@ function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onD
       {/* iOS dims only the sheet below, in its own shape. */}
       {below && !full ? createPortal(<Motion className="sheet-over-dim" live={{ opacity: dim }} />, below) : null}
       {full ? null : <Motion className={below ? 'sheet-dim sheet-dim-clear' : 'sheet-dim'} live={{ opacity: dim }} onClick={(event) => kept.current || event.timeStamp - opened.current < PRESENTING_MS || settle(HEIGHT)} />}
-      {full ? null : <Motion className="sheet-shadow" live={{ y, scale, height, borderRadius: radius }} />}
+      {/* Only a floating one throws a shadow. */}
+      {full ? null : <Motion className="sheet-shadow" live={{ y, scale, height, borderRadius: radius, opacity: floating }} />}
       <Motion
         ref={panel}
         className={full ? 'sheet sheet-full' : 'sheet'}

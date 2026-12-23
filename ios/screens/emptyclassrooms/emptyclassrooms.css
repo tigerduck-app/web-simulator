@@ -12,7 +12,7 @@
 
 .rooms-state { margin: 24px 16px 0; padding: 24px 16px; display: grid; justify-items: center; gap: 12px; text-align: center; }
 .rooms-state .sf { color: var(--text-2); }
-.rooms-next-day { height: 34px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 17px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
+.rooms-next-day { height: 32px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 16px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 
 .rooms-best { margin: 24px 16px 0; display: grid; gap: 8px; }
 .best { width: 100%; padding: 16px; border-radius: calc(24px * var(--smooth)); corner-shape: var(--smooth-shape); display: grid; gap: 16px; }
@@ -31,7 +31,8 @@
 .room-row { position: relative; width: 100%; min-height: 50px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 .room-row + .room-row { margin-top: 0.33px; }
 .room-row + .room-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; height: 0.33px; background: var(--separator); }
-.room-name { flex: none; width: 60px; white-space: nowrap; }
+/* As wide as TR-000. */
+.room-name { flex: none; width: 61.67px; white-space: nowrap; }
 .room-bar { position: relative; flex: 1; height: 14px; }
 .room-bar i { position: absolute; top: 4px; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--green) r g b / 0.32); }
 .room-bar i[data-now] { background: var(--green); }

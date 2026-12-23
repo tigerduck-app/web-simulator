@@ -3,7 +3,7 @@ import { text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { BackButton, BarButton, BarButtons } from '../../ui/bar';
-import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
 import { Lines, setText, useWrap } from '../../ui/Lines';
 import { List, Row, Section } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
@@ -278,9 +278,9 @@ function Attachments({ mail }: { mail: Mail }) {
               <span className="one-line">{name}</span>
               {file.size === undefined ? null : <span className="caption secondary">{fileSize(file.size, locale)}</span>}
             </span>
-            <Pressable aria-label={t('school_mail_open')} disabled={!file.body} onClick={() => show({ name, body: file.body })}><Icon name={sf('eye')} size={17} /></Pressable>
+            <Pressable aria-label={t('school_mail_open')} disabled={!file.body} onClick={() => show({ name, body: file.body })}><StackedIcon name={sf('eye')} size={17} /></Pressable>
             {/* iOS's own share sheet, which this phone does not have. */}
-            <Pressable aria-label={t('school_mail_attachment_share')} onClick={() => {}}><Icon name={sf('square.and.arrow.up')} size={17} /></Pressable>
+            <Pressable aria-label={t('school_mail_attachment_share')} onClick={() => {}}><StackedIcon name={sf('square.and.arrow.up')} size={17} /></Pressable>
           </div>
         );
       })}

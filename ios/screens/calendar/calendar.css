@@ -12,9 +12,9 @@
 .calendar-day { display: grid; justify-items: center; }
 .calendar-day::before { content: ''; position: absolute; z-index: -1; top: 0; left: calc(50% - 16px); width: 32px; height: 32px; border-radius: 50%; }
 .calendar-day::after { content: ''; position: absolute; inset: 0; }
-.calendar-day[data-today] { color: var(--accent); }
 .calendar-day[data-today]::before { box-shadow: 0 0 0 0.75px var(--accent), inset 0 0 0 0.75px var(--accent); }
-/* The app counts the circle of the chosen day to its button. */
+/* The app counts the ring of today and the circle of the chosen day to their buttons. */
+.calendar-day[data-today] { min-width: 33.5px; min-height: 33.5px; margin-top: -6.58px; padding-top: 6.58px; align-content: start; color: var(--accent); }
 .calendar-day[aria-pressed='true'] { min-width: 32px; min-height: 32px; margin-top: -5.83px; padding-top: 5.83px; align-content: start; color: #fff; }
 .calendar-day[aria-pressed='true']::before { background: var(--accent); box-shadow: none; }
 .calendar-dots { height: 4px; margin-top: 8.67px; display: flex; gap: 2px; }

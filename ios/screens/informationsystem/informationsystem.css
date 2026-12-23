@@ -7,4 +7,4 @@
 .service::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
 /* Chinese rows are the higher ones, as in iOS's other lists. */
 .services:lang(en) .service { padding-bottom: 15.67px; }
-.services-none .nothing-found { padding: 16px; }
+.services-none .nothing-found { height: 149.67px; }

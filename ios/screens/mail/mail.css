@@ -46,9 +46,10 @@
 /* A list in a sheet of half the height lies on glass, on its own background once the sheet is large. */
 .sheet:has(> .glass-sheet) { --sheet-bg: transparent; }
 .glass-sheet { container-type: size; }
-.glass-sheet::before { content: ''; position: absolute; inset: 0; background: light-dark(rgb(255 255 255 / 0.53), rgb(30 30 32 / 0.6)); -webkit-backdrop-filter: blur(12px) saturate(2); backdrop-filter: blur(12px) saturate(2); transition: background-color 0.25s; }
-@container (max-height: 780px) { .glass-sheet .list { --grouped: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.07)); } }
-@container (min-height: 780px) { .glass-sheet::before { background: var(--bg); } }
+.glass-sheet::before { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / 0.53); -webkit-backdrop-filter: blur(12px) saturate(2); backdrop-filter: blur(12px) saturate(2); transition: background-color 0.25s; }
+:root[data-theme='dark'] .glass-sheet::before { background: rgb(255 255 255 / 0.125); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+@container (max-height: 780px) { .glass-sheet .list { --grouped: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.075)); } }
+@container (min-height: 780px) { .glass-sheet.glass-sheet.glass-sheet::before { background: var(--bg); } }
 
 /* A mail */
 .message-body { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 32px; }
@@ -69,6 +70,9 @@
 .message-banner > div { flex: 1; display: grid; gap: 4px; justify-items: start; }
 .message-banner button { color: var(--accent); }
 .message-head h1 { font-family: 'Chinese title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
+/* Their glyphs stand closer in a title than in a line of text. */
+.message-head h1 .words > .lens-opens:first-child { margin-left: -0.44em; }
+.message-head h1 .lens-closes { margin-right: -0.37em; }
 .message-line { height: 0.33px; background: linear-gradient(var(--separator) 0 0) var(--text-2); }
 :root:not([data-theme='dark']) .message-line:not(:has(+ .message-plain, + .message-source)), .message-line[data-light-page] { display: none; }
 .message-plain { white-space: pre-wrap; line-height: 20.29px; }
@@ -101,13 +105,17 @@
 .message-file button { color: var(--accent); }
 
 /* Writing */
-.text-editor { display: block; width: 100%; resize: none; overflow: hidden; line-height: 22px; }
+.text-editor { display: block; width: 100%; padding: 8px 5px; resize: none; overflow: hidden; line-height: 22px; }
 .compose .list { padding-bottom: 17.33px; }
 .compose-people { align-items: baseline; gap: 4px; }
+.compose-people:has(.compose-token) { padding-bottom: 15.34px; }
+.compose-flow:has(.compose-token) { position: relative; top: 0.33px; }
 .compose-label { color: rgb(from var(--label) r g b / 0.5); flex: none; }
-.compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; }
-.compose-token { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: rgb(from var(--accent) r g b / 0.25); max-width: 100%; overflow-wrap: anywhere; }
-.compose-token[data-wrong] { background: rgb(from var(--ios-red) r g b / 0.25); color: var(--ios-red); }
+.compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: flex-start; }
+.compose-token { display: flex; align-items: center; border-radius: 12px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.25); max-width: 100%; overflow-wrap: anywhere; }
+.compose-token > :first-child { padding: 4px 4px 4px 8px; }
+.compose-token > :last-child { padding: 4px 8px 4px 0; }
+.compose-token[data-wrong] { color: var(--ios-red); background: rgb(from var(--ios-red) r g b / 0.15); box-shadow: inset 0 0 0 1px rgb(from var(--ios-red) r g b / 0.6); }
 .compose-typing { flex: none; width: 120px; }
 /* As wide as what is typed, so that a long address takes a line of its own. */
 @supports (field-sizing: content) { .compose-typing { field-sizing: content; width: auto; min-width: 120px; max-width: 100%; } }

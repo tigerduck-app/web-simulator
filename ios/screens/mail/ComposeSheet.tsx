@@ -119,7 +119,7 @@ export function ComposeSheet(context: ComposeContext) {
     hold.hold({ draft: from, deliver: () => box.file(mail, from), composer: <ComposeSheet {...context} written={draft} /> });
     sheet?.dismiss();
   };
-  const cancel = (button: Element) => {
+  const cancel = () => {
     if (!changed) return sheet?.dismiss();
     overlays.dialog({
       title: t('school_mail_leave_title'),
@@ -136,7 +136,7 @@ export function ComposeSheet(context: ComposeContext) {
         { label: t('school_mail_discard'), role: 'destructive', onSelect: () => sheet?.dismiss() },
         { label: t('school_mail_keep_editing'), role: 'cancel' },
       ],
-    }, button);
+    });
   };
 
   const people = (key: 'to' | 'cc' | 'bcc', label: string) => (
@@ -245,10 +245,10 @@ function Recipients({ label, value, onChange, known, others }: { label: string; 
         <span className="compose-label">{label}</span>
         <span className="compose-flow">
           {tokens.map((token, index) => (
-            <span key={index} className="compose-token caption" data-wrong={parseAddress(token) ? undefined : ''}>
+            <span key={index} className="compose-token" data-wrong={parseAddress(token) ? undefined : ''}>
               <Pressable
                 press="none"
-                className="lines"
+                className="caption"
                 onClick={(event) => {
                   event.stopPropagation();
                   put([...tokens.filter((_, at) => at !== index), ...(typed.trim() ? [typed.trim()] : [])], token);
@@ -275,7 +275,6 @@ function Recipients({ label, value, onChange, known, others }: { label: string; 
             inputMode="email"
             aria-label={label}
             value={typed}
-            keepsFocus
             onSubmit={finish}
             onChange={(now) => {
               const { finished, rest } = takeTokens(now);
