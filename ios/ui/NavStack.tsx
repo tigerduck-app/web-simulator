@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useMotionValue, useTransform } from 'motion/react';
 import { usePan, type PanHandlers } from '../lib/gesture';
 import { animateTo, spring } from '../lib/springs';
@@ -135,7 +135,7 @@ export function NavStack({ root }: { root: ReactNode }) {
             data-away={index < count - 2 ? '' : undefined}
             live={{ x: top && count > 1 ? topX : below ? belowX : 0 }}
           >
-            <NavContext.Provider value={apis[index]}>{index === 0 ? root : entry.page}</NavContext.Provider>
+            <NavContext.Provider value={apis[index]}><Suspense>{index === 0 ? root : entry.page}</Suspense></NavContext.Provider>
             {below ? <Motion className="nav-dim" live={{ opacity: dim }} /> : null}
           </Motion>
         );

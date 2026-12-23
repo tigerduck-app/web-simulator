@@ -2,7 +2,6 @@ import frameUrl from './frame.svg?url';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage } from './messages';
 
 /** The deployment this file came from, where the simulators are too. */
-const BASE = new URL('.', import.meta.url);
 const ORIGIN = new URL(import.meta.url).origin;
 const FRAME = { width: 434, height: 900, x: 16, y: 13 };
 const SCREEN = { width: 402, height: 874, radius: 57 };
@@ -57,7 +56,7 @@ export class TigerDuckSimulator extends HTMLElement {
     const frame = document.createElement('img');
     frame.className = 'frame';
     frame.alt = '';
-    frame.src = new URL(frameUrl, BASE).href;
+    frame.src = new URL(frameUrl, ORIGIN).href;
     this.#poster.className = 'poster';
     this.#poster.alt = '';
     this.#poster.decoding = 'async';
@@ -102,7 +101,7 @@ export class TigerDuckSimulator extends HTMLElement {
     if (this.#iframe) return;
     const platform = this.getAttribute('platform') ?? 'ios';
     const { lang, theme, screen } = this.#state;
-    const url = new URL(`${platform}/`, BASE);
+    const url = new URL(`/${platform}/`, ORIGIN);
     url.search = new URLSearchParams({ lang, theme, screen }).toString();
     const iframe = document.createElement('iframe');
     iframe.title = this.getAttribute('label') ?? 'TigerDuck';
@@ -133,7 +132,7 @@ export class TigerDuckSimulator extends HTMLElement {
     const { lang, theme, screen } = this.#state;
     const platform = this.getAttribute('platform') ?? 'ios';
     this.#button.setAttribute('aria-label', this.getAttribute('label') ?? 'TigerDuck');
-    this.#poster.src = new URL(`${platform}/posters/${lang}-${theme}/${screen}.webp`, BASE).href;
+    this.#poster.src = new URL(`/${platform}/posters/${lang}-${theme}/${screen}.webp`, ORIGIN).href;
   }
 
   #send(message: HostMessage) {

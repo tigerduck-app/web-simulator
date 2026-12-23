@@ -70,7 +70,10 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
           label={t('home_more_actions')}
           sections={[
             { items: [{ label: t('home_edit'), icon: sf('pencil') }] },
-            { items: TOGGLES.map(([key, label]) => ({ label: t(label), checked: settings[key], onSelect: () => set(key, !settings[key]) })) },
+            { items: TOGGLES.map(([key, label]) => {
+              const closed = key !== 'invertSlider' && !settings.tigerSync;
+              return { label: t(label), checked: settings[key], disabled: closed, subtitle: closed ? t('settings_gate_tigersync') : undefined, onSelect: () => set(key, !settings[key]) };
+            }) },
             { items: [{ label: t('action_settings'), icon: sf('gearshape') }] },
           ]}
         />
@@ -116,7 +119,7 @@ function AssignmentRow({ item, now, mark }: { item: Assignment; now: number; mar
   return (
     <Pressable press="card" className="home-assignment card" aria-label={[item.title, item.courseName, ...times].join(', ')}>
       <span className="home-line">
-        <span className="home-name" style={{ color: mark === 'ignored' ? 'var(--text-2)' : undefined }}>{item.title}</span>
+        <span className="home-name lines" style={{ color: mark === 'ignored' ? 'var(--text-2)' : undefined }}>{item.title}</span>
         <span className="caption" style={{ color, fontWeight: bold ? 700 : 400 }}>{times[0]}{star}</span>
       </span>
       <span className="home-line caption secondary">

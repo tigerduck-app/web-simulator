@@ -3,6 +3,7 @@ import { phoneState } from './phoneState';
 /** What the settings pages and the page menus switch, at the demo account's start. */
 const DEFAULTS = {
   invertSlider: false,
+  tigerSync: false,
   assignmentReminders: true,
   liveActivity: true,
 };

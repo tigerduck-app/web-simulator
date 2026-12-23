@@ -12,6 +12,10 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     // The board is a development page and is left out.
-    rollupOptions: { input: { ios: at('./ios/index.html') } },
+    rollupOptions: {
+      input: { ios: at('./ios/index.html'), embed: at('./embed/index.ts') },
+      // Hosts load the embed element by a name that stays.
+      output: { entryFileNames: (chunk) => (chunk.name === 'embed' ? 'embed.js' : 'assets/[name]-[hash].js') },
+    },
   },
 });

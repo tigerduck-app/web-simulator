@@ -54,6 +54,7 @@
   "live_activity_status_assignment_short": "作業",
   "more_section_pages": "頁面",
   "settings_assignment_due_reminder": "作業到期提醒",
+  "settings_gate_tigersync": "請先開啟 TigerSync",
   "settings_invert_slider_direction": "反轉滑條方向",
   "tab_editor_section_current_tabs": "目前顯示的項目"
  },
@@ -112,6 +113,7 @@
   "live_activity_status_assignment_short": "Assignment",
   "more_section_pages": "Pages",
   "settings_assignment_due_reminder": "Assignment due reminders",
+  "settings_gate_tigersync": "Turn on TigerSync first",
   "settings_invert_slider_direction": "Invert slider direction",
   "tab_editor_section_current_tabs": "Current tabs"
  }

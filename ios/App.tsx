@@ -10,7 +10,6 @@ import { OverlayHost } from './ui/overlays';
 import { SwipeScope } from './ui/SwipeRow';
 import { StatusBar } from './ui/StatusBar';
 import { TabBar } from './ui/TabBar';
-import './theme.css';
 import './app.css';
 
 const TABS: Feature[] = ['home', 'classTable', 'schoolMail', 'library', 'more'];
@@ -41,9 +40,15 @@ function Stores({ children }: { children: ReactNode }) {
 function Tabs() {
   const { t } = useLocale();
   const [selected, setSelected] = useState<Feature>('home');
+  // A tab is built when it is first opened, and then keeps its pages.
+  const [opened, setOpened] = useState<ReadonlySet<Feature>>(() => new Set(['home']));
+  const select = (id: Feature) => {
+    setSelected(id);
+    setOpened((ids) => (ids.has(id) ? ids : new Set(ids).add(id)));
+  };
   return (
     <>
-      {TABS.map((id) => (
+      {TABS.filter((id) => opened.has(id)).map((id) => (
         <div key={id} className="tab-page" role="tabpanel" inert={id !== selected} data-away={id !== selected ? '' : undefined}>
           <NavStack root={FEATURES[id].page()} />
         </div>
@@ -51,7 +56,7 @@ function Tabs() {
       <TabBar
         tabs={TABS.map((id) => ({ id, label: t(FEATURES[id].short), icon: FEATURES[id].icon }))}
         selected={selected}
-        onSelect={setSelected}
+        onSelect={select}
         label={t('tab_editor_section_current_tabs')}
       />
     </>

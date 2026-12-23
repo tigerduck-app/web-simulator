@@ -64,6 +64,13 @@ export interface Overlays {
   toast: (message: string, icon?: Symbol) => void;
 }
 
+/** An element's place without the growth of a press. */
+function atRest(element: Element): DOMRect {
+  const box = element.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = element as HTMLElement;
+  return new DOMRect(box.x + (box.width - width) / 2, box.y + (box.height - height) / 2, width, height);
+}
+
 const OverlaysContext = createContext<Overlays | null>(null);
 export function useOverlays(): Overlays {
   const value = useContext(OverlaysContext);
@@ -85,7 +92,7 @@ export const useSheet = () => useContext(SheetContext);
 
 type Layer = { key: number; opener: Element | null } & (
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
-  | { kind: 'menu'; anchor: DOMRect; sections: MenuSection[] }
+  | { kind: 'menu'; source: Element; anchor: DOMRect; sections: MenuSection[] }
   | { kind: 'alert'; options: AlertOptions }
   | { kind: 'dialog'; options: AlertOptions; anchor: DOMRect | null }
 );
@@ -101,7 +108,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       setLayers((list) => [...list, { ...layer, key: nextKey.current++, opener: document.activeElement } as Layer]);
     return {
       sheet: (content, options = {}) => add({ kind: 'sheet', content, options }),
-      menu: (anchor, sections) => add({ kind: 'menu', anchor: anchor.getBoundingClientRect(), sections }),
+      menu: (anchor, sections) => add({ kind: 'menu', source: anchor, anchor: atRest(anchor), sections }),
       alert: (options) => add({ kind: 'alert', options }),
       dialog: (options, anchor) => add({ kind: 'dialog', options, anchor: anchor?.getBoundingClientRect() ?? null }),
       toast: (message, icon) => setToast({ key: nextKey.current++, message, icon }),
@@ -129,7 +136,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       {layers.map((layer, index) => {
         const props = { gone: () => remove(layer), inert: index < layers.length - 1 };
         if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} content={layer.content} />;
-        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} anchor={layer.anchor} sections={layer.sections} />;
+        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
         return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} />;
       })}
@@ -268,25 +275,32 @@ function useLeave(gone: () => void) {
   return { leaving, leave, done };
 }
 
-function Menu({ anchor, sections: first, gone, inert }: LayerProps & { anchor: DOMRect; sections: MenuSection[] }) {
+/** How close to the screen's sides a menu comes. */
+const MENU_EDGE = 27;
+
+function Menu({ source, anchor, sections: first, gone, inert }: LayerProps & { source: Element; anchor: DOMRect; sections: MenuSection[] }) {
   const { leaving, leave, done } = useLeave(gone);
   const [stack, setStack] = useState<{ label?: string; sections: MenuSection[] }[]>([{ sections: first }]);
   const panel = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number; origin: string } | null>(null);
   const { label, sections } = stack[stack.length - 1];
-  const icons = sections.some((section) => section.items.some((item) => item.icon));
-  const checks = sections.some((section) => section.items.some((item) => item.checked !== undefined));
 
   useLayoutEffect(() => {
     const node = panel.current!;
     const [width, height] = [node.offsetWidth, node.offsetHeight];
     const middle = anchor.left + anchor.width / 2;
-    const left = Math.min(402 - 16 - width, Math.max(16, middle > 201 ? anchor.right - width : anchor.left));
+    const left = Math.min(402 - MENU_EDGE - width, Math.max(MENU_EDGE, middle - width / 2));
     const below = anchor.top + height < HEIGHT - 40;
-    const top = below ? anchor.top : Math.max(62, anchor.bottom - height);
+    const top = below ? anchor.top - 1 : Math.max(62, anchor.bottom + 1 - height);
     setPlace({ left, top, origin: `${middle - left}px ${below ? anchor.height / 2 : height - anchor.height / 2}px` });
     node.focus({ preventScroll: true });
   }, [anchor, stack]);
+
+  // The control turns into its menu, and back.
+  useLayoutEffect(() => {
+    source.toggleAttribute('data-in-menu', !leaving);
+    return () => void source.removeAttribute('data-in-menu');
+  }, [source, leaving]);
 
   return (
     <div className="layer" inert={inert || leaving} onPointerDown={(event) => event.target === event.currentTarget && leave()}>
@@ -294,7 +308,7 @@ function Menu({ anchor, sections: first, gone, inert }: LayerProps & { anchor: D
         ref={panel}
         role="menu"
         tabIndex={-1}
-        className={leaving ? 'menu menu-leaving' : 'menu'}
+        className={leaving ? 'menu glass menu-leaving' : 'menu glass'}
         style={place ? { left: place.left, top: place.top, transformOrigin: place.origin } : { visibility: 'hidden' }}
         onAnimationEnd={(event) => leaving && event.target === event.currentTarget && done()}
         onKeyDown={(event) => {
@@ -315,7 +329,12 @@ function Menu({ anchor, sections: first, gone, inert }: LayerProps & { anchor: D
           </button>
         ) : null}
         {sections.map((section, index) => (
-          <div key={index} role="group" aria-label={section.title} className="menu-section">
+          <div
+            key={index}
+            role="group"
+            aria-label={section.title}
+            className={section.items.some((item) => item.checked !== undefined) ? 'menu-section menu-checks' : 'menu-section'}
+          >
             {section.title ? <div className="menu-title footnote">{section.title}</div> : null}
             {section.items.map((item) => (
               <Pressable
@@ -328,11 +347,11 @@ function Menu({ anchor, sections: first, gone, inert }: LayerProps & { anchor: D
                 disabled={item.disabled}
                 onClick={() => (item.items ? setStack((list) => [...list, { label: item.label, sections: item.items! }]) : leave(item.onSelect))}
               >
-                {checks ? <span className="menu-check">{item.checked ? <Icon name={sf('checkmark', 'semibold')} size={15} /> : null}</span> : null}
-                {icons ? <span className="menu-icon">{item.icon ? <Icon name={item.icon} size={17} /> : null}</span> : null}
+                {item.checked ? <Icon className="menu-check" name={sf('checkmark', 'medium')} size={13} /> : null}
+                {item.icon ? <span className="menu-icon"><Icon name={item.icon} size={17} /></span> : null}
                 <span className="menu-label">
-                  {item.label}
-                  {item.subtitle ? <small className="footnote">{item.subtitle}</small> : null}
+                  <span>{item.label}</span>
+                  {item.subtitle ? <small>{item.subtitle}</small> : null}
                 </span>
                 {item.items ? <Icon name={sf('chevron.right', 'semibold')} size={13} /> : null}
               </Pressable>

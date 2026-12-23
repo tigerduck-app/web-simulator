@@ -4,7 +4,7 @@ import sizes from '../icons/sizes.json';
 type Weight = 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy';
 export type Symbol = `${string}@${Weight}${'' | '+large'}`;
 
-const masks = import.meta.glob('../icons/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const masks = import.meta.glob('../icons/*.png', { eager: true, query: '?no-inline', import: 'default' }) as Record<string, string>;
 
 /** Names an SF Symbol. `npm run icons` renders every one named this way. Menus and toolbars draw theirs at the large scale. */
 export function sf(name: string, weight: Weight = 'regular', scale?: 'large'): Symbol {

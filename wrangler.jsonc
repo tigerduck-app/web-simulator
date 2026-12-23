@@ -1,0 +1,8 @@
+// simulator.tigerduck.app: the built simulators and the embed element, as static files.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tigerduck-simulator",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "simulator.tigerduck.app", "custom_domain": true }]
+}

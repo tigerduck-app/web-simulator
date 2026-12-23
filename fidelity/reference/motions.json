@@ -1,0 +1,71 @@
+{
+  "push": {
+    "steps": [
+      { "tab": "feature_more_short" },
+      { "wait": 500 },
+      { "tap": "feature_calendar" },
+      { "wait": 500 },
+      { "back": true },
+      { "wait": 500 }
+    ]
+  },
+  "tab-switch": {
+    "steps": [
+      { "wait": 500 },
+      { "tab": "feature_school_mail_short" },
+      { "wait": 500 },
+      { "tab": "feature_home_short" },
+      { "wait": 500 }
+    ]
+  },
+  "header-menu": {
+    "steps": [
+      { "wait": 500 },
+      { "tap": "action_more_actions" },
+      { "wait": 500 },
+      { "tap": { "label": "", "index": 0 } },
+      { "wait": 500 }
+    ]
+  },
+  "header-button-hold": {
+    "steps": [
+      { "wait": 500 },
+      { "press": "action_more_actions", "ms": 1500 },
+      { "wait": 500 }
+    ]
+  },
+  "card-hold": {
+    "steps": [
+      { "tab": "feature_more_short" },
+      { "wait": 500 },
+      { "press": "feature_calendar", "ms": 400 },
+      { "wait": 500 }
+    ]
+  },
+  "segments": {
+    "steps": [
+      { "wait": 500 },
+      { "tap": "assignment_filter_all" },
+      { "wait": 500 },
+      { "tap": "assignment_filter_incomplete" },
+      { "wait": 500 }
+    ]
+  },
+  "course-sheet": {
+    "steps": [
+      { "tab": "feature_class_table_short" },
+      { "wait": 500 },
+      { "tap": { "label": { "zh": "資料結構", "en": "Data Structures" }, "match": "contains" } },
+      { "wait": 500 },
+      { "drag": [201, 100], "to": [201, 800] },
+      { "wait": 500 }
+    ]
+  },
+  "row-swipe": {
+    "steps": [
+      { "wait": 500 },
+      { "swipe": { "label": "Homework 3", "match": "prefix" }, "dir": "left", "by": 120 },
+      { "wait": 500 }
+    ]
+  }
+}

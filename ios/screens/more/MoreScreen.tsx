@@ -30,7 +30,7 @@ export function MoreScreen() {
               {category.features.map((id) => (
                 <Pressable key={id} press="card" className="more-card card" onClick={() => nav.push(FEATURES[id].page(true))}>
                   <span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span>
-                  <span className="headline">{t(FEATURES[id].title)}</span>
+                  <span className="headline lines">{t(FEATURES[id].title)}</span>
                 </Pressable>
               ))}
             </div>

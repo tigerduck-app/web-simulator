@@ -10,25 +10,33 @@
 .sheet-grabber { position: absolute; z-index: 12; top: 5px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--label-3); }
 
 .menu {
-  position: absolute; width: 250px; padding: 10px 0; border-radius: 34px; outline: 0; overflow: hidden;
-  background: rgb(250 250 252 / 0.78); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
-  box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.12), 0 8px 40px rgb(0 0 0 / 0.16);
+  position: absolute; z-index: 1; width: 250px; max-height: 760px; padding: 10px 0; border-radius: 33px; outline: 0;
+  box-shadow: 0 10px 44px rgb(0 0 0 / 0.13);
   animation: menu-in 0.42s cubic-bezier(0.2, 1.25, 0.4, 1);
 }
-:root[data-theme='dark'] .menu { background: rgb(36 36 38 / 0.78); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14), 0 8px 40px rgb(0 0 0 / 0.4); }
+.menu::before { opacity: 1; -webkit-backdrop-filter: blur(11px) saturate(1.5); backdrop-filter: blur(11px) saturate(1.5); }
+:root[data-theme='light'] .menu::before { background: rgb(255 255 255 / 0.6); }
+/* Where the app puts it differs by theme. */
+:root[data-theme='light'] .menu { margin-top: -0.67px; }
+:root[data-theme='dark'] .menu { margin-top: 0.67px; }
+.menu > * { position: relative; }
 .menu-leaving { animation: menu-out 0.25s cubic-bezier(0.4, 0, 0.6, 1) forwards; }
 @keyframes menu-in { from { opacity: 0; scale: 0.15; } 30% { opacity: 1; } }
 @keyframes menu-out { to { opacity: 0; scale: 0.15; } }
-.menu-section + .menu-section { margin-top: 10px; padding-top: 10px; position: relative; }
-.menu-section + .menu-section::before { content: ''; position: absolute; top: 0; left: 24px; right: 24px; height: 0.67px; background: var(--separator); }
+.menu-section + .menu-section { padding-top: 21px; position: relative; }
+.menu-section + .menu-section::before { content: ''; position: absolute; top: 10.33px; left: 24px; right: 24px; height: 0.33px; background: var(--label-3); }
 .menu-title { padding: 6px 24px; color: var(--label-2); }
-.menu-row { width: 100%; min-height: 44px; padding: 8px 24px; display: flex; align-items: center; gap: 10px; }
+/* A row has room for a check mark before it when another of its section can have one. */
+.menu-row { position: relative; width: 100%; min-height: 42px; padding: 11px 24px 11px 36px; display: flex; align-items: center; line-height: 20px; }
+.menu-checks .menu-row { padding-left: 43px; }
 .menu-row:disabled { color: var(--label-3); }
 .menu-destructive { color: var(--red); }
-.menu-label { flex: 1; min-width: 0; }
-.menu-label small { display: block; color: var(--label-2); }
-.menu-icon { width: 26px; display: grid; place-items: center; }
-.menu-check { width: 18px; margin-left: -6px; }
+.menu-label { flex: 1; min-width: 0; text-wrap: balance; }
+.menu-label > span { display: block; }
+.menu-label small { display: block; font-size: 13px; line-height: 18px; color: var(--label-2); }
+.menu-icon { width: 38px; margin-right: 5.33px; height: 20px; display: grid; place-content: center; color: var(--accent); }
+.menu-destructive .menu-icon { color: inherit; }
+.menu-check { position: absolute; left: 21px; }
 
 .alert-layer { display: grid; place-items: center; background: rgb(0 0 0 / 0.2); animation: fade-in 0.2s; }
 :root[data-theme='dark'] .alert-layer { background: rgb(0 0 0 / 0.48); }

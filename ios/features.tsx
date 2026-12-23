@@ -18,6 +18,7 @@ interface Entry {
   page: (embedded?: boolean) => ReactNode;
 }
 
+/** Every feature but the first screens loads on its own when it is first opened: `const Scores = lazy(() => import('./screens/scores/ScoresScreen'))`. */
 function Soon({ title }: { title: string }) {
   const { t } = useLocale();
   return <Page title={t(title)} hidesBack>{null}</Page>;

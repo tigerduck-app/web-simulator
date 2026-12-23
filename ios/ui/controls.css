@@ -7,6 +7,7 @@
 .press-card { transition: opacity 0.25s ease-out; }
 .press-card[data-pressed] { opacity: 0.4; transition-duration: 0.05s; }
 :disabled { pointer-events: none; }
+[data-in-menu] { opacity: 0; }
 
 /* HeaderMenuButton and the like: a 36 pt circle of glass. */
 .header-circle { width: 36px; height: 36px; display: grid; place-items: center; flex: none; color: var(--accent); }

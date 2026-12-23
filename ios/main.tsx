@@ -1,3 +1,4 @@
+import './theme.css';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage, type Theme } from '../embed/messages';

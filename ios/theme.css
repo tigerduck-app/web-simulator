@@ -1,3 +1,15 @@
+/* Only browsers without Apple's system font take this one in. */
+@import '@fontsource-variable/inter/wght.css';
+
+/* iOS draws Chinese a little smaller than Latin in its bold title styles. */
+@font-face {
+  font-family: 'Chinese title';
+  src: local('PingFangTC-Semibold'), local('PingFang TC Semibold');
+  font-weight: 700;
+  size-adjust: 96%;
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+
 /* The app's colours (UI/Theme) and iOS's own, and iOS's text styles at the default size. 1 pt is 1 px. */
 :root {
   --bg: #f2f2f7;
@@ -94,7 +106,7 @@ body,
 button,
 input,
 textarea {
-  font: 17px / 20.33px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+  font: 17px / 20.33px -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif;
   color: var(--text);
 }
 body {
@@ -149,20 +161,23 @@ textarea {
   display: none !important;
 }
 
-.large-title { font-size: 34px; line-height: 40.67px; }
-.title-1 { font-size: 28px; line-height: 33.67px; }
-.title-2 { font-size: 22px; line-height: 26.33px; }
-.title-3 { font-size: 20px; line-height: 24px; }
-.headline { font-size: 17px; line-height: 20.33px; font-weight: 600; }
-.body { font-size: 17px; line-height: 20.33px; }
-.callout { font-size: 16px; line-height: 19.33px; }
-.subheadline { font-size: 15px; line-height: 18px; }
-.footnote { font-size: 13px; line-height: 15.67px; }
-.caption { font-size: 12px; line-height: 14.33px; }
-.caption-2 { font-size: 11px; line-height: 13.33px; }
+.large-title { font-size: 34px; line-height: 40.67px; --pitch: 41px; --cut: -0.16px; }
+.title-1 { font-size: 28px; line-height: 33.67px; --pitch: 34px; --cut: -0.16px; }
+.title-2 { font-size: 22px; line-height: 26.33px; --pitch: 28px; --cut: -0.84px; }
+.title-3 { font-size: 20px; line-height: 24px; --pitch: 25px; --cut: -0.5px; }
+.headline { font-size: 17px; line-height: 20.33px; --pitch: 22px; --cut: -0.84px; font-weight: 600; }
+.body { font-size: 17px; line-height: 20.33px; --pitch: 22px; }
+.callout { font-size: 16px; line-height: 19.33px; --pitch: 21px; --cut: -0.84px; }
+.subheadline { font-size: 15px; line-height: 18px; --pitch: 20px; --cut: -1.0px; }
+.footnote { font-size: 13px; line-height: 15.67px; --pitch: 18px; --cut: -1.17px; }
+.caption { font-size: 12px; line-height: 14.33px; --pitch: 16px; --cut: -0.83px; }
+.caption-2 { font-size: 11px; line-height: 13.33px; --pitch: 13.33px; --cut: 0.0px; }
+/* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. */
+.lines { text-wrap: pretty; line-height: var(--pitch, 22px); margin-block: var(--cut, -0.83px); }
 .medium { font-weight: 500; }
 .semibold { font-weight: 600; }
 .bold { font-weight: 700; }
+.title-2.bold { font-family: 'Chinese title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
 .digits { font-variant-numeric: tabular-nums; }
 .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf { display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
@@ -182,7 +197,7 @@ textarea {
   pointer-events: none;
 }
 .glass::before {
-  opacity: 0.88;
+  opacity: 0.9;
   background: var(--glass);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
