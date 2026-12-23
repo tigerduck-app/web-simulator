@@ -7,7 +7,7 @@
     "empty-classrooms-period": { "title": "選節次", "from": "empty-classrooms", "steps": [{ "tap": { "label": { "zh": "第 5 節", "en": "Period 5" }, "kind": "button" } }] },
     "empty-classrooms-building": { "title": "選大樓", "from": "empty-classrooms-end", "steps": [{ "tap": { "label": "EE", "match": "prefix", "kind": "button" } }] },
     "empty-classrooms-none": { "title": "沒有空教室的大樓", "from": "empty-classrooms-end", "steps": [{ "tap": { "label": "E1", "match": "prefix", "kind": "button" } }] },
-    "empty-classrooms-days": { "title": "選日期", "from": "empty-classrooms", "steps": [{ "tap": { "label": "12/15", "match": "contains", "kind": "button" } }] },
+    "empty-classrooms-days": { "title": "選日期", "from": "empty-classrooms", "steps": [{ "tap": { "label": "12/15", "match": "contains", "kind": "button" } }, { "wait": 1500 }] },
     "empty-classrooms-tomorrow": { "title": "明天", "from": "empty-classrooms-days", "steps": [{ "tap": { "label": "12/16", "match": "contains", "kind": "button" } }] },
     "empty-classrooms-weekend": { "title": "週末", "from": "empty-classrooms-days", "steps": [{ "tap": { "label": "12/19", "match": "contains", "kind": "button" } }] },
     "empty-classrooms-holiday": { "title": "假日", "from": "empty-classrooms-days", "steps": [{ "tap": { "label": "12/25", "match": "contains", "kind": "button" } }] },

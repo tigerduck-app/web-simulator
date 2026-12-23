@@ -559,7 +559,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, gone, inert }
     // A bar's menu grows over its control; a held element's stands beside it, on the side with more room.
     const below = lifts ? anchor.top + anchor.height / 2 < HEIGHT / 2 : anchor.top + height < HEIGHT - 40;
     const bar = source.matches('.bar-glass');
-    const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : bar ? -1.33 : anchor.height < 36 ? -0.67 : -1;
+    const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : bar ? -1.33 : anchor.height < 36 ? -0.67 : source.matches('.header-circle') && !single ? -2.33 : -1;
     const top = below ? grown.top + gap : grown.bottom - gap - height;
     if (from === 'picker') {
       const y = anchor.top + anchor.height / 2;

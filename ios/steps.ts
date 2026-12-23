@@ -348,6 +348,8 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, 
     else if (tell('touchmove', atX, atY)) scroller.scrollTo({ left: from[0] + (x - toX) * makes * gone, top: from[1] + (y - toY) * makes * gone, behavior: 'instant' });
   }
   if (holdMs) await sleep(holdMs);
+  // An end of the page has no fraction left of what a `scrollTo` before added.
+  if (scroller && (scroller.scrollTop <= 0 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)) scroller.querySelector<HTMLElement>(':scope > .page-content')?.style.removeProperty('top');
   if (scroller) tell('touchend', toX, toY);
   else {
     finger.end();

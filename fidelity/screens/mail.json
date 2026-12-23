@@ -3,7 +3,7 @@
   "order": 4,
   "screens": {
     "mail": { "title": "收件匣", "steps": [{ "tab": "feature_school_mail_short" }, { "waitFor": { "label": { "zh": "信箱容量已滿", "en": "Mailbox full" }, "match": "contains" } }] },
-    "mail-menu": { "title": "更多操作", "from": "mail", "steps": [{ "tap": "action_more_actions" }] },
+    "mail-menu": { "title": "更多操作", "from": "mail", "steps": [{ "wait": 4000 }, { "tap": "action_more_actions" }] },
     "mail-unread": { "title": "只看未讀", "from": "mail", "steps": [{ "tap": "school_mail_unread_only" }] },
     "mail-unread-menu": { "title": "長按未讀篩選", "from": "mail", "steps": [{ "hold": "school_mail_unread_only" }] },
     "mail-swipe-actions": { "title": "左滑郵件", "from": "mail", "steps": [{ "swipe": { "label": { "zh": "圖書館國慶日", "en": "Library hours over" }, "match": "contains" }, "dir": "left", "by": 180 }] },

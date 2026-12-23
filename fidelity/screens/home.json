@@ -3,7 +3,7 @@
   "order": 1,
   "screens": {
     "home": { "title": "首頁", "steps": [] },
-    "home-menu": { "title": "更多操作", "from": "home", "steps": [{ "tap": "home_more_actions" }] },
+    "home-menu": { "title": "更多操作", "from": "home", "steps": [{ "wait": 4000 }, { "tap": "home_more_actions" }] },
     "home-all": { "title": "全部作業", "from": "home", "steps": [{ "tap": "assignment_filter_all" }] },
     "home-swipe-ignore": { "title": "左滑忽略", "from": "home", "steps": [{ "swipe": { "label": "Lab 2", "match": "prefix" }, "dir": "left", "by": 100 }] },
     "home-swipe-complete": { "title": "右滑完成", "from": "home", "steps": [{ "swipe": { "label": "Lab 2", "match": "prefix" }, "dir": "right", "by": 100 }] },
