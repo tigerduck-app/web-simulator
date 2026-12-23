@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node record.mjs <name in motions.json> [--variant en-light]; another variant's movie has it in its name
+// node record.mjs <name in motions.json> [--variant en-light] [--take 2]; another variant's or take's movie has it in its name
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,16 +8,16 @@ import { parseArgs } from 'node:util';
 import { plainStep } from './screens.mjs';
 import { CACHE, VARIANTS, runTest, version, withSimulator } from './simulator.mjs';
 
-const { values: { variant }, positionals: [name] } = parseArgs({
+const { values: { variant, take }, positionals: [name] } = parseArgs({
   allowPositionals: true,
-  options: { variant: { type: 'string', default: 'en-light' } },
+  options: { variant: { type: 'string', default: 'en-light' }, take: { type: 'string' } },
 });
 const motions = JSON.parse(readFileSync(join(import.meta.dirname, 'motions.json'), 'utf8'));
 if (!motions[name]) throw new Error(`no motion ${name}; there are ${Object.keys(motions).join(', ')}`);
 if (!VARIANTS.includes(variant)) throw new Error(`no variant ${variant}`);
 
 const folder = join(CACHE, 'reference', version(), 'motion');
-const file = variant === 'en-light' ? name : `${name}.${variant}`;
+const file = [name, variant !== 'en-light' && variant, take && `take${take}`].filter(Boolean).join('.');
 const movie = join(folder, `${file}.mov`);
 mkdirSync(folder, { recursive: true });
 const signals = join(CACHE, 'runs', `${variant}-motion`);

@@ -9,17 +9,18 @@ const REST = 0.15;
 /** What moves so soon after it came in sight moved before, and what moved so soon before it was gone still does. */
 const SUDDEN = 0.05;
 /** A frame that is not on a tick is known to this many seconds. */
-const LOOSE = 0.002;
+export const LOOSE = 0.002;
 /** Of the distance: less is no movement. */
 const STILL = 0.0005;
 
 /**
  * The movements of a curve: the moments at which it changes, after the one before the first change, or after a
  * null for what was already moving when it came in sight. A null at the end stands for what went out of it.
+ * A change of less than `given` is none.
  */
-export function movements(curve) {
+export function movements(curve, given = 0) {
   const values = curve.map(([, value]) => value).filter((value) => value !== null);
-  const least = (Math.max(...values) - Math.min(...values)) * STILL;
+  const least = Math.max(given, (Math.max(...values) - Math.min(...values)) * STILL);
   const found = [];
   let last = null;
   let appeared = null;
@@ -36,8 +37,10 @@ export function movements(curve) {
     }
     last = value;
   });
+  if (given) return found;
   // One frame that differs a little is the movie's noise, and one that differs much a jump.
-  return found.filter((points) => points.length > 2 || Math.abs(points[1][1] - points[0][1]) > least * 200);
+  const jump = (Math.max(...values) - Math.min(...values)) / 10;
+  return found.filter((points) => points.length > 2 || Math.abs(points[1][1] - points[0][1]) > jump);
 }
 
 /** How much the speed goes up and down. */
@@ -101,14 +104,14 @@ function apart(points, time, value, loose) {
 /**
  * Lets a movement of each start at the same moment, moved by at most a frame to where they agree best, and answers
  * with the largest and the median difference and how much later the simulator ends. `grain` is what the movie cannot
- * show; where it is more than the limit, it tells no end either.
+ * show; where it is more than the limit, it tells no end either. `only` says what a pass above the limit rests on.
  */
 export function compare(app, simulator, grain = 0) {
   const web = simulator.filter(([, value]) => value !== null);
   // What comes from off the screen is first seen on its way.
   const unseen = app[0][1] === null;
   const leaves = app.at(-1)[1] === null;
-  const drawn = app.slice(1, leaves ? -1 : undefined);
+  const drawn = app.slice(1).filter(([, value]) => value !== null);
   const ticks = onTicks(drawn);
   const theirs = ticks ?? drawn.map(([time, value]) => [time - drawn[0][0], value]);
   const values = [...theirs, web[0]].map(([, value]) => value);
@@ -122,6 +125,8 @@ export function compare(app, simulator, grain = 0) {
     // Moved back, the app is a part of a frame ahead of the first that the simulator drew.
     const both = theirs.filter(([time]) => time + shift >= ours[0][0]).map(([time, value]) => [time, value, at(ours, time + shift)]);
     if (!both.length) continue;
+    // Where the app has come to rest, the simulator has too.
+    if (!leaves) both.push(...ours.filter(([time]) => time - shift > theirs.at(-1)[0]).map(([time, own]) => [time - shift, theirs.at(-1)[1], own]));
     const off = both.map(([, value, own]) => Math.abs(own - value) / distance);
     const largest = Math.max(...off);
     const same = both.every(([time, value]) => apart(ours, time + shift, value, ticks ? 0 : LOOSE) <= Math.max(near, grain));
@@ -129,8 +134,40 @@ export function compare(app, simulator, grain = 0) {
   }
   const { largest, off, shift, both, same } = best;
   const later = leaves ? 0 : end(ours, near) - shift - end(theirs, near);
+  const inTime = !ticks && both.every(([time, value]) => apart(ours, time + shift, value, LOOSE) <= near);
+  const pass = same && (grain > near || Math.abs(later) <= FRAME);
+  const above = largest > LIMIT || Math.abs(later) > FRAME;
   return {
     frames: both, distance, largest, later, when: both[off.indexOf(largest)][0], median: off.toSorted((a, b) => a - b)[off.length >> 1],
-    pass: same && (grain > near || Math.abs(later) <= FRAME),
+    pass, only: !pass || !above ? null : largest > LIMIT && inTime ? 'time' : 'grain', grain: grain / distance,
+    app: theirs.map(([time, value]) => [time + shift, value]), ours,
+  };
+}
+
+/**
+ * The same with several recordings of the movement. Where the app itself differs from one to the next by more than
+ * the limit, the simulator may be anywhere between them, and ends with one of them.
+ */
+export function compareTakes(takes, simulator, grain = 0) {
+  const each = takes.map((app) => compare(app, simulator, grain));
+  const [plain] = each;
+  const { distance, ours } = plain;
+  const near = LIMIT * distance;
+  const from = Math.max(...each.map(({ app }) => app[0][0]));
+  const band = ours.filter(([time]) => time >= from).map(([time, own]) => {
+    const values = each.map(({ app }) => at(app, time));
+    const [least, most] = [Math.min(...values), Math.max(...values)];
+    return [time, least, most, own, Math.max(0, least - own, own - most) / distance];
+  });
+  const spread = Math.max(...band.map(([, least, most]) => most - least)) / distance;
+  if (spread <= LIMIT || each.some(({ pass }) => pass)) return each.reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
+  const off = band.map(([, , , , share]) => share);
+  const largest = Math.max(...off);
+  const later = each.map((one) => one.later).reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a));
+  const pass = largest * distance <= Math.max(near, grain) && (grain > near || Math.abs(later) <= FRAME);
+  return {
+    ...plain, spread, largest, later, pass, when: band[off.indexOf(largest)][0], median: off.toSorted((a, b) => a - b)[off.length >> 1],
+    frames: band.map(([time, least, most, own]) => [time, Math.min(Math.max(own, least), most), own]),
+    only: !pass ? null : largest > LIMIT || Math.abs(later) > FRAME ? 'spread and grain' : 'spread',
   };
 }

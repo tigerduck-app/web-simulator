@@ -7,14 +7,21 @@ seconds. The strip is cut out of the frame at `still` and looked for in every ot
   size   how large it is drawn, where 1 is the still's
   fade   how much of it is left over what is behind it
   shade  how much darker it is
-`grain` is the smallest step that the movie can show. The value is null where the strip is not found.
+With "rests", times and the box in points where an outline stands then, `still` first, the strip is where to look for it:
+  left, right, top, bottom, width, height   how many points that has moved or grown (rim.py)
+With "swells" the outline only grows as a whole.
+With "in", the name of another such ask, it lies in that outline and swells with it.
+With "pours", the box in points of a button that stands at `still`, those ways are of the glass it pours out as.
+`grain` is the smallest step that the movie can show. The value is null where the strip or outline is not found.
 """
 import json
 import subprocess
 import sys
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import find_objects, gaussian_filter, label, map_coordinates, maximum_filter
+
+from rim import ROUND, rims
 
 SCALE = 3
 WIDTH, HEIGHT = 402 * SCALE, 874 * SCALE
@@ -105,6 +112,70 @@ def size(image, strip, x, y, near):
     return (by, right, down) if alike(there, wanted) > ALIKE else None
 
 
+def pixels(box, x, y):
+    """A resting box, with its corners' size where it has one, in the strip's pixels, each counted from its middle."""
+    left, top, wide, high, *corner = [side * SCALE for side in box]
+    corners = corner * 2 or [high / 2, ROUND]
+    return np.array([left - x - 0.5, left + wide - x - 0.5, top - y - 0.5, top + high - y - 0.5, *corners])
+
+
+def grown(stands, box):
+    """Its middle at rest and now, and how much larger it is."""
+    return [np.array([side[0] + side[1], side[2] + side[3]]) / 2 for side in (stands, box)] + [(box[1] - box[0]) / (stands[1] - stands[0])]
+
+
+def swollen(picture, stands, box):
+    """The picture with what is in a swollen shell back at the size it has at rest."""
+    if box is None:
+        return picture
+    middle, now, more = grown(stands, box)
+    return map_coordinates(picture, np.mgrid[:picture.shape[0], :picture.shape[1]] * more + (now - middle * more)[::-1, None, None], order=1, mode="nearest")
+
+
+def back(inner, stands, box):
+    if box is None:
+        return None
+    middle, now, more = grown(stands, box)
+    return np.concatenate([(inner[:2] - middle[0]) * more + now[0], (inner[2:4] - middle[1]) * more + now[1], inner[4:]])
+
+
+def sharp(image):
+    """What a rim changes and a shadow does not."""
+    return gaussian_filter(image, 0.5) - gaussian_filter(image, 1.2)
+
+
+def bare(picture, box):
+    """The page without the button that stands in the box."""
+    left, right, top, bottom = np.round(box[:4] + [-3, 3, -3, 3]).astype(int)
+    page = picture.copy()
+    around = page[top:bottom, left:right]
+    around[:] = np.median(np.concatenate([around[0], around[-1], around[:, 0], around[:, -1]]))
+    return page
+
+
+def poured(picture, page):
+    """The box of the glass that lies on the page, of whatever shape: of the largest sharp change, what lies in it, and
+    the arc above it where a text cuts the rim. None while the glass is too pale or small to have one."""
+    before = sharp(page)
+    # The page's own edges change too, in the glass's shadow and with every new picture.
+    changed = np.abs(sharp(picture) - before) > 3 + maximum_filter(np.abs(before), 5) / 3
+    found = [[across.start, across.stop, down.start, down.stop] for down, across in find_objects(label(changed, np.ones((3, 3)))[0])]
+    found = np.array([box for box in found if max(box[1] - box[0], box[3] - box[2]) > 5] or [[0] * 4])
+    left, right, top, bottom = found.T
+    box = found[((right - left) * (bottom - top)).argmax()]
+    for _ in range(3):
+        arc = (bottom > box[2] - 13 * SCALE) & (right - left > 10 * SCALE)
+        own = found[(left < box[1]) & (right > box[0]) & (top < box[3]) & ((bottom > box[2]) | arc)]
+        box = np.array([own[:, 0].min(), own[:, 1].max(), own[:, 2].min(), own[:, 3].max()], float)
+    return box if min(box[1] - box[0], box[3] - box[2]) > 24 * SCALE else None
+
+
+SIDES = {
+    "left": lambda box: box[0], "right": lambda box: box[1], "top": lambda box: box[2], "bottom": lambda box: box[3],
+    "width": lambda box: box[1] - box[0], "height": lambda box: box[3] - box[2],
+}
+
+
 def main():
     job = json.loads(sys.stdin.read())
     seen = times(job["movie"])
@@ -116,22 +187,54 @@ def main():
     for index, frame in enumerate(frames(job["movie"])):
         for ask in asks:
             still = seen[index] <= ask["still"] < after[index]
-            if not (still or wanted(ask, index)):
+            if not (still or wanted(ask, index) or any(seen[index] <= time < after[index] for time, _ in ask.get("rests", []))):
                 continue
             x, y, w, h = [round(side * SCALE) for side in ask["strip"]]
-            line = frame if ask["way"] == "size" else frame[:, x:x + w:3].T if ask["way"] == "y" else frame[y:y + h:3]
+            line = (frame if ask["way"] == "size" else frame[y:y + h, x:x + w] if ask["way"] in SIDES
+                    else frame[:, x:x + w:3].T if ask["way"] == "y" else frame[y:y + h:3])
             lines[ask["name"]][index] = (line.copy(), still)
-    answers = {}
+    answers, boxes = {}, {}
+
+    def order(ask):
+        """From the still on, as what moves is found only near to where it is looked for."""
+        own = lines[ask["name"]]
+        return sorted((index for index in own if own[index][1] or wanted(ask, index)), key=lambda index: 0 if own[index][1] else abs(seen[index] - ask["still"]))
+
+    def follow(ask):
+        """The outline's box in each picture. Several ways follow the same one, which takes long to find."""
+        same = json.dumps([ask.get(key) for key in ("rests", "strip", "from", "until", "in", "pours", "swells")])
+        if same not in boxes:
+            x, y = [round(side * SCALE) for side in ask["strip"][:2]]
+            pictures = {index: line.astype(np.float32) for index, (line, _) in lines[ask["name"]].items()}
+            if "pours" in ask:
+                page = bare(pictures[order(ask)[0]], pixels(ask["pours"], x, y))
+                boxes[same] = {index: poured(pictures[index], page) for index in order(ask)}
+                return boxes[same]
+            rests = [(next(index for index in pictures if seen[index] <= time < after[index]), pixels(box, x, y)) for time, box in ask["rests"]]
+            shell = follow(next(one for one in asks if one["name"] == ask["in"])) if "in" in ask else {}
+            stands = shell[rests[0][0]] if shell else None
+            for index, box in shell.items():
+                pictures[index] = swollen(pictures[index], stands, box)
+            found = rims([pictures[index] for index in order(ask)], [seen[index] for index in order(ask)], [(pictures[index], box) for index, box in rests], ask.get("swells"), stands)
+            boxes[same] = {index: box if box is None or index not in shell else back(box, stands, shell[index]) for index, box in zip(order(ask), found)}
+        return boxes[same]
+
     for ask in asks:
         x, y, w, h = [round(side * SCALE) for side in ask["strip"]]
         start, width = (y, h) if ask["way"] == "y" else (x, w)
         own = lines[ask["name"]]
+        if ask["way"] in SIDES:
+            side, found = SIDES[ask["way"]], follow(ask)
+            still = side(found[order(ask)[0]])
+            curve = [[max(seen[index], ask["from"]), None if box is None else round((side(box) - still) / SCALE, 3)]
+                     for index, box in found.items() if wanted(ask, index)]
+            answers[ask["name"]] = {"grain": 1 / SCALE, "curve": sorted(curve)}
+            continue
         whole = next(line for line, still in own.values() if still).astype(np.float32)
         strip = drawn(whole)[y:y + h, x:x + w] if ask["way"] == "size" else whole[:, start:start + width]
         curve, went = [], [np.array([1.0, 0.0, 0.0])] * 3
-        # From the still on, as what grows is found only near to where it is looked for.
-        for index, (line, _) in sorted(own.items(), key=lambda one: abs(seen[one[0]] - ask["still"])):
-            line = line.astype(np.float32)
+        for index in order(ask):
+            line = own[index][0].astype(np.float32)
             if ask["way"] == "size":
                 last, before, first = went
                 clear = drawn(line)

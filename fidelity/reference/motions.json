@@ -21,15 +21,38 @@
       {"wait": 500},
       {"tab": "feature_home_short"},
       {"wait": 500}
+    ],
+    "follow": [
+      {"name": "bar as the drop goes right", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "swells": true, "select": ".tabbar"},
+      {"name": "drop to the third tab", "in": "bar as the drop goes right", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [166.66, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"},
+      {"name": "bar as the drop goes left", "step": 3, "still": 2, "way": "width", "strip": [0, 770, 402, 104], "rim": {"2": [21, 791, 360, 62, 31]}, "swells": true, "select": ".tabbar"},
+      {"name": "drop to the first tab", "in": "bar as the drop goes left", "step": 3, "still": 2, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [166.66, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"}
+    ]
+  },
+  "tab-again": {
+    "steps": [
+      {"wait": 1500},
+      {"tab": "feature_school_mail_short"},
+      {"wait": 1500},
+      {"tab": "feature_home_short"},
+      {"wait": 1500},
+      {"tab": "feature_school_mail_short"},
+      {"wait": 1500},
+      {"tab": "feature_home_short"},
+      {"wait": 1500}
     ]
   },
   "header-menu": {
     "steps": [
-      {"wait": 500},
+      {"wait": 4000},
       {"tap": "home_more_actions"},
       {"wait": 700},
       {"drag": [60, 600], "to": [60, 601]},
       {"wait": 700}
+    ],
+    "follow": [
+      {"name": "menu as it pours out", "step": 1, "still": 0, "way": ["left", "right", "top", "bottom"], "strip": [40, 40, 362, 460], "pours": [350, 66, 36, 36], "select": ".header-circle, .menu-glass"},
+      {"name": "menu as it goes back", "step": 3, "still": 0, "way": ["left", "right", "top", "bottom"], "strip": [40, 40, 362, 460], "pours": [350, 66, 36, 36], "select": ".header-circle, .menu-glass"}
     ]
   },
   "header-button-hold": {
@@ -37,6 +60,9 @@
       {"wait": 500},
       {"press": "home_more_actions", "ms": 1500},
       {"wait": 700}
+    ],
+    "follow": [
+      {"name": "held button and its menu", "step": 1, "still": 0, "way": ["left", "right", "top", "bottom"], "strip": [40, 40, 362, 460], "pours": [350, 66, 36, 36], "select": ".header-circle, .menu-glass"}
     ]
   },
   "press-leave": {
@@ -73,6 +99,10 @@
       {"wait": 500},
       {"tap": "assignment_filter_incomplete"},
       {"wait": 500}
+    ],
+    "follow": [
+      {"name": "drop to the right", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [6, 368, 390, 64], "rim": {"0": [18, 384, 181, 28], "2": [203, 384, 181, 28]}, "select": ".segmented-wet > .segmented-drop, .segmented:not(.segmented-wet) > .segmented-thumb"},
+      {"name": "drop to the left", "step": 3, "still": 2, "way": ["left", "right", "height"], "strip": [6, 368, 390, 64], "rim": {"0": [18, 384, 181, 28], "2": [203, 384, 181, 28]}, "select": ".segmented-wet > .segmented-drop, .segmented:not(.segmented-wet) > .segmented-thumb"}
     ]
   },
   "course-sheet": {
@@ -134,8 +164,18 @@
       {"name": "pulled page", "step": 2, "still": 1, "way": "y", "strip": [16, 125, 370, 440], "select": ".page-content"}
     ]
   },
-  "segments-hold": {"steps": [{"wait": 500}, {"press": "assignment_filter_all", "ms": 1200}, {"wait": 900}]},
-  "segments-drag": {"steps": [{"wait": 500}, {"drag": [108, 398], "to": [294, 398]}, {"wait": 900}]},
+  "segments-hold": {
+    "steps": [{"wait": 500}, {"press": "assignment_filter_all", "ms": 1200}, {"wait": 900}],
+    "follow": [
+      {"name": "drop after a long press", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [6, 368, 390, 64], "rim": {"0": [18, 384, 181, 28], "2": [203, 384, 181, 28]}, "select": ".segmented-wet > .segmented-drop, .segmented:not(.segmented-wet) > .segmented-thumb"}
+    ]
+  },
+  "segments-drag": {
+    "steps": [{"wait": 500}, {"drag": [108, 398], "to": [294, 398]}, {"wait": 900}],
+    "follow": [
+      {"name": "dragged drop", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [6, 368, 390, 64], "rim": {"0": [18, 384, 181, 28], "2": [203, 384, 181, 28]}, "select": ".segmented-wet > .segmented-drop, .segmented:not(.segmented-wet) > .segmented-thumb"}
+    ]
+  },
   "tab-hold": {"steps": [{"wait": 500}, {"press": {"label": {"zh": "圖書館", "en": "Library"}}, "ms": 1200}, {"wait": 900}]},
   "back-hold": {
     "steps": [
@@ -148,7 +188,21 @@
       {"wait": 900},
       {"press": {"key": "feature_settings", "kind": "button"}, "ms": 1200},
       {"wait": 900}
+    ],
+    "follow": [
+      {"name": "held back button and its menu", "step": 7, "still": 6, "way": ["left", "right", "top", "bottom"], "strip": [0, 40, 340, 200], "pours": [16, 62, 44, 44], "select": ".bar-back, .menu-glass", "lasts": 1.2}
     ]
   },
-  "tool-hold": {"steps": [{"tab": "feature_class_table_short"}, {"wait": 700}, {"press": "class_table_more_actions", "ms": 1200}, {"wait": 900}]}
+  "mail-menu": {
+    "steps": [{"tab": "feature_school_mail_short"}, {"wait": 4000}, {"tap": "action_more_actions"}, {"wait": 700}, {"drag": [60, 600], "to": [60, 601]}, {"wait": 700}]
+  },
+  "library-menu": {
+    "steps": [{"tab": "feature_library_short"}, {"wait": 4000}, {"tap": "action_more_actions"}, {"wait": 700}, {"drag": [60, 700], "to": [60, 701]}, {"wait": 700}]
+  },
+  "tool-hold": {
+    "steps": [{"tab": "feature_class_table_short"}, {"wait": 700}, {"press": "class_table_more_actions", "ms": 1200}, {"wait": 900}],
+    "follow": [
+      {"name": "held button and its menu", "step": 2, "still": 1, "way": ["left", "right", "top", "bottom"], "strip": [40, 40, 362, 540], "pours": [350, 66, 36, 36], "select": ".header-circle, .menu-glass"}
+    ]
+  }
 }

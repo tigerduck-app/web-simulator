@@ -93,11 +93,22 @@ the top of the tab bar before they are compared.
 
 What a finger moves is at most 0.8% of its way from where the app has it, at every moment, and comes to
 rest within one frame of 60 a second of it. `motion.mjs` lets both start at the same moment, moved by at
-most one frame. A difference that the movie cannot show counts as none: one step of 255 in a colour, or
-2 ms where the app drew between two frames.
+most one frame.
+
+A line that passes only by one of these says so:
+
+- `only within the movie's grain`: the movie has 219 steps from black to white, so a slight shade or fade
+  has few of its own, and an outline is read to a pixel, a third of a point. A difference of less than one
+  step or pixel counts as none, and when it ends is not judged.
+- `only within 2 ms`: where the app drew between two frames of 60 a second, a frame's time is known to 2 ms,
+  and what moves fast goes further than 0.8% in that.
+- `only within the app's own spread of x%`: the app's recordings of the same motion differ by more than 0.8%
+  with nothing in the action to explain it. The simulator may then be anywhere between them, at most 0.8%
+  outside, and ends with one of them.
 
 `fidelity/reference/motions.json` lists the motions, recorded with
-`node fidelity/reference/record.mjs <motion> --variant en-light`. `follow` names what to compare in one:
+`node fidelity/reference/record.mjs <motion> --variant en-light`. `--take 2` records it once more, and every take
+is compared. `follow` names what to compare in one:
 
 | Key | What |
 |---|---|
@@ -105,7 +116,12 @@ most one frame. A difference that the movie cannot show counts as none: one step
 | `step` | The step that moves it, counted from 0 |
 | `still` | A step at whose end it rests and shows in `strip` |
 | `strip` | `[x, y, width, height]` in points, the part of the movie to look at |
-| `way` | `x`, `y`, `size`, `fade` (its opacity) or `shade` (how much black lies over the strip) |
+| `way` | `x`, `y`, `size`, `fade` (its opacity) or `shade` (how much black lies over the strip); of an outline `left`, `right`, `top`, `bottom`, `width` or `height`, or a list of them |
+| `rim` | Follows the outline of a drop: `{step: [x, y, width, height]}`, where it rests at the end of each step named |
+| `swells` | The outline only grows as a whole, as the tab bar does |
+| `in` | The name of an outline that this one lies in and swells with |
+| `pours` | Follows the glass that a button pours out as: the button's box at `still` |
+| `lasts` | Seconds of the movement that count |
 | `select` | The element in the simulator; the last one that matches |
 | `first` | Only its first movement counts |
 
