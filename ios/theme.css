@@ -248,6 +248,12 @@ textarea {
 .glass::after {
   box-shadow: var(--glass-shadow), var(--glass-line);
 }
+/* In the dark, what is bright lights the glass only up to here: the first filter cuts off the rest. WebKit makes one
+   filter of two that touch, which cuts nothing, so the blur stands between them. */
+:root[data-theme='dark'] .glass::before {
+  -webkit-backdrop-filter: brightness(2.4) blur(14px) brightness(0.417);
+  backdrop-filter: brightness(2.4) blur(14px) brightness(0.417);
+}
 
 @supports (corner-shape: superellipse(1.7)) {
   :root { --smooth: 1.528; }

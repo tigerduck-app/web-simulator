@@ -32,7 +32,7 @@
     "settings-storage": { "title": "儲存空間", "from": "settings-middle", "steps": [{ "tap": { "key": "settings_storage_title", "match": "prefix", "kind": "button" } }] },
     "settings-browser": { "title": "內建瀏覽器", "from": "settings-middle", "steps": [{ "tap": { "key": "settings_page_browser", "kind": "button" } }] },
     "settings-moodle": { "title": "Moodle 設定", "from": "settings-middle", "steps": [{ "tap": { "key": "settings_page_moodle", "kind": "button" } }] },
-    "settings-check-updates": { "title": "檢查更新", "from": "settings-middle", "steps": [{ "drag": [201, 600], "to": [201, 500] }, { "wait": 1500 }, { "tap": { "key": "settings_check_for_updates", "kind": "button" } }] },
+    "settings-check-updates": { "title": "檢查更新", "from": "settings-end", "steps": [{ "tap": { "key": "settings_check_for_updates", "kind": "button" } }] },
     "settings-whats-new": { "title": "新功能", "from": "settings-end", "steps": [{ "tap": { "key": "settings_whats_new", "kind": "button" } }] },
     "settings-about-others": { "title": "其他資訊", "from": "settings-end", "steps": [{ "tap": { "key": "settings_about_others", "kind": "button" } }] },
     "settings-licenses": { "title": "開放原始碼授權", "from": "settings-about-others", "steps": [{ "tap": { "key": "settings_open_source_licenses", "kind": "button" } }, { "waitFor": "settings_licenses_section_third_party" }] },
