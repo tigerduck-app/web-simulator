@@ -72,7 +72,7 @@ const KINDS = {
   archive: [sf('doc.zipper'), 'var(--gray)'],
   other: [sf('doc.fill'), 'var(--gray)'],
 } as const;
-type FileKind = keyof typeof KINDS;
+export type FileKind = keyof typeof KINDS;
 
 const BY_EXTENSION: Record<string, FileKind> = {
   pdf: 'pdf', pptx: 'presentation', xlsx: 'spreadsheet', zip: 'archive',

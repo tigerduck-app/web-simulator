@@ -5,7 +5,6 @@
 .clamped > .one-line { display: block; }
 .wide-mark { letter-spacing: 0.0137em; }
 .clamped .mark-ends { margin-right: -0.5em; }
-.round-near { margin-left: -0.18em; }
 
 /* ---------- The course sheet ---------- */
 
@@ -19,6 +18,7 @@
 /* From 20 points on iOS takes PingFang's display cut, which is smaller and closer; a page gets the text cut only. */
 .course-title h1:lang(zh) { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 27.32px; letter-spacing: -0.42px; }
 .post .title-3:lang(zh) { font-size: 19.36px; letter-spacing: -0.04px; }
+.post .title-3 .wide-mark { letter-spacing: 0.031em; }
 :is(h1, h2) > .lines { display: block; }
 /* On the first line's baseline. */
 .course-title button { flex: none; margin: 6.85px -0.08px 0 0; color: var(--accent); }
@@ -40,13 +40,16 @@
 .course-assignment { display: flex; align-items: center; gap: 8px; padding: 16px; width: calc(100% - 32px); }
 .course-assignment-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .course-moodle { margin-top: 16px; }
-.course-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.course-summary-closed { display: flex; align-items: center; gap: 12px; }
-.course-summary-closed > :first-child { flex: 1; }
-.course-summary-open { display: flex; align-items: flex-start; }
+.course-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 8.15px; }
+.course-summary-closed { display: flex; align-items: last baseline; gap: 8px; }
+/* The empty half of a mark at a line's end may stand over the space beside it. */
+.course-summary-closed > :first-child { flex: 1; margin-right: -4px; }
+/* Chinese lines stand a little further apart in iOS; the block is as high as before. */
+.course-summary-closed > :lang(zh) { line-height: 22.11px; margin-bottom: -1.27px; }
+.course-summary-open { display: grid; justify-items: end; }
 .course-summary-open, .course-summary-closed, .grade-feedback { animation: fade-in 0.25s ease-in-out; }
-.course-summary-open > :first-child { flex: 1; min-width: 0; }
-.course-summary-open button { width: 44px; height: 44px; margin: -12px -16px 0 0; flex: none; display: grid; place-content: center; }
+.course-summary-open > :first-child { width: 100%; }
+.course-summary-open button { width: 44px; height: 44px; display: grid; place-content: start end; }
 
 /* ---------- Bars and rows of the Moodle pages ---------- */
 
@@ -65,7 +68,8 @@
 .moodle-button { display: block; width: 100%; text-align: inherit; }
 /* A held row of a card lifts without a ground of its own, a held cell of a list with the page's. */
 .menu-lifted:has(> .moodle-button) { box-shadow: none; }
-.menu-lifted:has(> :is(.discussion-slot, .grades)) { border-radius: calc(12px * var(--smooth)); }
+/* A layer of its own is drawn at full size and then shrunk, as iOS shrinks its picture of the cell. */
+.menu-lifted:has(> :is(.discussion-slot, .grades)) { margin-top: -0.1px; border-radius: calc(12px * var(--smooth)); will-change: transform; }
 .menu-lifted > :is(.discussion-slot, .grades) { width: 100%; margin: 0; background: var(--bg); border-radius: inherit; corner-shape: inherit; }
 .layer:has(.moodle-body) ~ .layer .menu-beside .menu-icon { color: var(--accent); }
 .moodle-avatar { flex: none; display: grid; place-content: center; border-radius: 50%; background: rgb(from var(--text-2) r g b / calc(alpha * 0.25)); color: var(--text); font-weight: 600; line-height: 1; }
@@ -75,7 +79,8 @@
 .moodle-none p { color: var(--text); }
 
 .moodle-count { width: 100%; min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-.moodle-count-icon { width: 28px; flex: none; display: grid; place-content: center; color: var(--accent); }
+/* iOS measures the tallest symbol a pixel lower than its picture. */
+.moodle-count-icon { width: 28px; max-height: 21.67px; flex: none; display: grid; place-content: center; color: var(--accent); }
 .moodle-count-title { flex: 1; min-width: 0; }
 .moodle-count-end { flex: none; display: flex; align-items: center; gap: 8px; }
 
@@ -123,6 +128,7 @@
 .member-head .moodle-avatar { margin-bottom: 4px; }
 .member-details { width: 100%; display: grid; gap: 12px; padding: 16px; text-align: left; }
 /* The app names a smaller box than it draws the address in: iOS measures the link at the size it may shrink to. */
+.member-cut { display: block; }
 .member-email { position: relative; align-self: flex-start; font-size: 10.34px; line-height: 12.33px; color: transparent; white-space: nowrap; }
 .member-email::after { content: attr(data-shown); position: absolute; top: 0; right: 0; color: var(--accent); font-size: 17px; line-height: 20.33px; }
 .member-hold { bottom: 34px; }
@@ -180,12 +186,27 @@
 .preview-page { padding: 4.75px 4px 5.25px; visibility: hidden; }
 .preview-page[data-loaded] { visibility: visible; }
 .preview-page img { display: block; background: #fff; }
+.preview-pdf img { box-shadow: 0 0 7px rgb(0 0 0 / 0.09), 0 0 36px rgb(0 0 0 / 0.02); }
+/* An Office file is a web page to iOS: light in both themes, from the top, with a bar that shows its line. */
+.preview:not(.preview-pdf) { --ground: #fff; --band: rgb(255 255 255 / 0.75); }
+.preview.preview-presentation { --ground: rgb(172 178 187); --band: rgb(180 189 201 / 0.75); }
+.sheet:has(> .preview:not(.preview-pdf)) { --sheet-bg: #fff; }
+.preview:not(.preview-pdf) .page-scroll { padding-top: 116px; background: var(--ground); }
+.preview:not(.preview-pdf) .page-content { min-height: 758px; place-content: start; }
+.preview:not(.preview-pdf) > .page-edge { opacity: 1 !important; background: linear-gradient(light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)) 0 0) bottom / 100% 0.33px no-repeat, var(--band); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.preview-presentation .preview-page { padding: 4px 0 0 5.5px; }
+.preview-spreadsheet .preview-page { padding: 3.8px 0 0 8px; }
+:root:has(.preview:not(.preview-pdf)) .status { color: #000; }
+:root[data-theme='dark'] .preview:not(.preview-pdf) { --glass: rgb(179 179 179); --glass-line: -0.67px 0 rgb(0 0 20 / 0.3), 0.67px 0 rgb(0 0 20 / 0.3); }
+:root[data-theme='dark'] .preview.preview-presentation { --glass: rgb(153 161 171); }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
 .preview-title { position: absolute; top: 11.67px; left: 72px; right: 98px; display: grid; justify-content: center; }
 .preview-title button { position: relative; min-width: 0; height: 20.67px; font-weight: 600; line-height: 22px; }
 .preview-title .one-line { display: block; margin-top: -0.33px; }
-.preview-more { position: absolute; left: calc(100% + 7.33px); top: 2px; width: 17.33px; height: 17.33px; display: grid; place-content: center; border-radius: 50%; color: var(--label-2); background: var(--fill-3); }
-.preview-pages { position: absolute; z-index: 11; top: 132px; left: 20px; width: 84.67px; height: 40.33px; display: flex; align-items: center; padding-left: 17.85px; gap: 4.82px; color: #000; }
+.preview-more { position: absolute; left: calc(100% + 7.33px); top: 2px; width: 17.33px; height: 17.33px; display: grid; place-content: center; border-radius: 50%; color: var(--label-2); background: var(--fill-2); }
+/* The number of the page goes after a while. */
+.preview-pages { animation: preview-pages-go 0.3s 3s forwards; position: absolute; z-index: 11; top: 132px; left: 20px; width: 84.67px; height: 40.33px; display: flex; align-items: center; padding-left: 17.85px; gap: 4.82px; color: #000; }
+@keyframes preview-pages-go { to { opacity: 0; visibility: hidden; } }
 .preview-pages.glass::before { background: rgb(133 133 133); }
 .preview-tools { position: absolute; z-index: 11; left: 28px; right: 28px; bottom: 28px; display: flex; justify-content: space-between; }
 .preview-tools .bar-glass { height: 48px; margin-top: 0; padding: 5px; gap: 14px; border-radius: 24px; }
@@ -199,12 +220,12 @@
 .grade-total-line { display: flex; align-items: baseline; gap: 8px; }
 .grade-total-line > :first-child { flex: 1; }
 .grade { min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-.grade-line { flex: 1; min-width: 0; margin-bottom: -0.17px; display: flex; align-items: baseline; gap: 12px; }
+.grade-line { flex: 1; min-width: 0; margin: -0.1px 0 -0.07px; display: flex; align-items: baseline; gap: 12px; }
 .grade-icon { width: 28px; height: 26px; margin-bottom: -4px; flex: none; align-self: flex-start; display: grid; place-content: center; color: var(--accent); }
 .grade-name { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .grade-name > .sf { margin-block: -0.33px; }
 .grade-points { flex: none; display: grid; justify-items: end; gap: 2px; }
-.grade-feedback { padding: 0 16px 12px 56px; font-size: 14.96px; }
+.grade-feedback { padding: 0 16px 12px 56px; }
 
 /* ---------- Assignments ---------- */
 
@@ -236,10 +257,10 @@
 .assignment-online { padding: 12px 16px; }
 .assignment-comments { display: grid; gap: 12px; padding-top: 4px; }
 .assignment-comment { padding: 12px 16px; display: grid; gap: 4px; }
-.assignment-graded { padding-top: 8px; }
+.assignment-graded { padding-top: 8.27px; }
 .assignment-grade { padding: 16px; display: grid; gap: 12px; }
 .assignment-score { display: flex; align-items: baseline; gap: 8px; }
-.assignment-score > :first-child { font-size: 44px; line-height: 52.33px; font-weight: 700; color: var(--accent); }
+.assignment-score > :first-child { font-size: 44px; line-height: 52.67px; font-weight: 700; color: var(--accent); }
 .assignment-feedback { display: grid; gap: 4px; }
 .assignment-submit { position: absolute; z-index: 11; left: 16px; right: 16px; bottom: 91px; }
 .sheet .assignment-submit { bottom: 42px; }
@@ -259,7 +280,7 @@
 .code[data-theme='dark'] { --bg: #1f1f24; --text: #fff; --text-2: rgb(255 255 255 / 0.6); --label: #fff; --glass: rgb(255 255 255 / 0.122); color: var(--text); }
 .code[data-theme='light'] { --text: #000; --text-2: rgb(0 0 0 / 0.6); --label: #000; --glass: rgb(255 255 255 / 0.45); color: var(--text); }
 .code .page { background: var(--bg); }
-.code-lines { padding: 16px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: var(--line); user-select: text; -webkit-user-select: text; }
+.code-lines { padding: 16px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: var(--row); user-select: text; -webkit-user-select: text; }
 .code-lines:not([data-wraps]) { width: max-content; min-width: 100%; }
 .code .page-scroll:has(.code-lines:not([data-wraps])) { overflow-x: auto; touch-action: pan-x pan-y; }
 .code-line { display: flex; align-items: baseline; gap: 12px; min-height: var(--line); }

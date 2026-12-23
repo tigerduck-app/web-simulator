@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
@@ -7,7 +7,8 @@ import { BackButton, BarButtons } from '../../ui/bar';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
-import { setText, useWrap } from '../../ui/Lines';
+import breaks from '../../lines.json';
+import { setText, settingOf, useWrap } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -94,15 +95,13 @@ export function Avatar({ name, size }: { name: string; size: number }) {
 }
 
 const HAN = /\p{Script=Han}/u;
-/** iOS leaves a quarter of an em more after a full stop that a space follows, and ends no line at a hyphen before a figure. */
-const spaced = (text: string) => text.replace(/。 /g, '。\u2005 ').replace(/-(?=\d)(?![^<>]*>)/g, '-\u2060');
-/** A round bracket stands closer to the Chinese before it when a Latin letter follows. */
-const wrapping = (text: string, shortest?: number) =>
-  text.split(/(（)(?=[A-Za-z])/).map((part, i) => (i % 2 ? <span key={i} className="round-near">{part}</span> : <Fragment key={i}>{setText(spaced(part), shortest)}</Fragment>));
+/** iOS leaves a quarter of an em more after a full stop that a space follows, ends no line at a hyphen before a figure, and keeps 佇列 whole where it breaks other words. */
+const spaced = (text: string) => text.replace(/。 /g, '。\u2005 ').replace(/(-(?=\d)|佇(?=列))(?![^<>]*>)/g, '$1\u2060');
+const wrapping = (text: string, shortest?: number) => setText(spaced(text), shortest);
 
 /** iOS's Chinese marks are a little wider than its characters. */
 const MARK = /([，。：？、！；])(?![^<>]*>)/g;
-const marked = (text: string) => text.split(MARK).map((part, i) => (i % 2 ? <span key={i} className="wide-mark">{part}</span> : part));
+export const marked = (text: string) => text.split(MARK).map((part, i) => (i % 2 ? <span key={i} className="wide-mark">{part}</span> : part));
 
 /** A text that can wrap, inside a row, a card or a heading. */
 export const Wrapped = ({ children, className = '' }: { children: string; className?: string }) => <span ref={useWrap<HTMLSpanElement>(children)} className={`lines ${className}`}>{wrapping(children)}</span>;
@@ -226,17 +225,33 @@ export function fileRows(files: MoodleFile[], owner: string, page: string, creat
 
 /* ---------- Text ---------- */
 
+const BREAKS: Record<string, Record<string, number[]>> = breaks;
+
 /** HTML of the demo account, which sync-demo has cleaned, as the app's Markdown view draws it. */
 export function MoodleText({ html, className }: { html: string; className?: string }) {
+  const { locale } = useLocale();
   const open = useBrowser();
+  const node = useRef<HTMLDivElement>(null);
+  // Plain English paragraphs break where iOS answered that they do, as in Lines; `npm run lines` asks about the ones named here.
+  useLayoutEffect(() => {
+    if (locale !== 'en') return;
+    for (const block of node.current!.querySelectorAll<HTMLElement>('p, div, li')) {
+      if (block.childElementCount) continue;
+      const text = block.textContent!.trim();
+      block.dataset.text = text;
+      const [, font, width] = settingOf(block).match(/^(.*) (\S+)$/)!;
+      const starts = Object.entries(BREAKS[text] ?? {}).find(([setting]) => setting.startsWith(`${font} `) && Math.abs(Number(setting.slice(font.length)) - Number(width)) < 1)?.[1];
+      if (starts) block.replaceChildren(...[0, ...starts].flatMap((start, i) => [...(i ? [document.createElement('br')] : []), text.slice(start, starts[i])]));
+    }
+  }, [html, locale]);
   const follow = (event: MouseEvent | KeyboardEvent) => {
     const url = (event.target as Element).closest<HTMLElement>('[data-url]')?.dataset.url;
     if (!url || ('key' in event && event.key !== 'Enter')) return;
     event.stopPropagation();
     open(url);
   };
-  const content = useMemo(() => ({ __html: spaced(html).replace(/<\/a>(?=。)/g, '<span class="link-tail">\u2005</span></a>').replace(MARK, '<span class="wide-mark">$1</span>') }), [html]);
-  return <div className={className ? `moodle-text ${className}` : 'moodle-text'} onClick={follow} onKeyDown={follow} dangerouslySetInnerHTML={content} />;
+  const content = useMemo(() => ({ __html: spaced(html).replace(/C\+(?=\+)/g, 'C+<wbr>').replace(/<\/a>(?=。)/g, '<span class="link-tail">\u2005</span></a>').replace(MARK, '<span class="wide-mark">$1</span>') }), [html]);
+  return <div ref={node} className={className ? `moodle-text ${className}` : 'moodle-text'} onClick={follow} onKeyDown={follow} dangerouslySetInnerHTML={content} />;
 }
 
 /** The way back, which iOS names after the title of the page below. */

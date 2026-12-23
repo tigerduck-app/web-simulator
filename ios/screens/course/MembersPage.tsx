@@ -72,8 +72,17 @@ function MemberRow({ member, open }: { member: Member; open: () => void }) {
   );
 }
 
+/** iOS measures a text that can be selected too narrow and cuts it. Its answers for the English departments: how wide, and where each line begins. */
+const CUTS: Record<string, readonly [width: number, ...starts: number[]]> = { ba: [158, 0, 14], mi: [157, 0, 14], et: [162, 0, 14], cs: [157, 0, 14, 31] };
+
+const CutValue = ({ children, cut: [width, ...starts] }: { children: string; cut: readonly [number, ...number[]] }) => (
+  <span className="lines" style={{ width }}>
+    {starts.map((start, i) => <span key={start} className="one-line member-cut">{children.slice(start, starts[i + 1])}</span>)}
+  </span>
+);
+
 export function MemberPage({ member, course, from }: { member: Member; course: MoodleCourse; from?: string }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const open = useBrowser();
   const overlays = useOverlays();
   const { settings } = useSettings();
@@ -84,9 +93,9 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
     if (settings.mailSignedIn) overlays.sheet(<ComposeSheet mode="new" to={formatAddress({ name: member.name, address: member.email! })} />);
   };
   const rows = [
-    member.studentId ? { label: t('sign_in_student_id'), value: member.studentId } : null,
-    member.department ? { label: t('course_member_department'), value: t(DEPARTMENT_NAMES[member.department][0]) } : null,
-    member.email ? { label: t('course_member_email'), value: member.email, email: true } : null,
+    member.studentId ? { label: t('sign_in_student_id'), value: member.studentId, cut: undefined } : null,
+    member.department ? { label: t('course_member_department'), value: t(DEPARTMENT_NAMES[member.department][0]), cut: locale === 'en' ? CUTS[member.department] : undefined } : null,
+    member.email ? { label: t('course_member_email'), value: member.email, email: true, cut: undefined } : null,
   ].filter((row) => row !== null);
   return (
     <Page
@@ -117,7 +126,7 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
             {rows.map((row) => (
               <div key={row.label} className="course-fact">
                 <span className="secondary">{row.label}</span>
-                {row.email ? <Pressable className="member-email" role="link" data-shown={row.value} onClick={write}>{row.value}</Pressable> : <span>{row.value}</span>}
+                {row.email ? <Pressable className="member-email" role="link" data-shown={row.value} onClick={write}>{row.value}</Pressable> : row.cut ? <CutValue cut={row.cut}>{row.value}</CutValue> : <span>{row.value}</span>}
               </div>
             ))}
           </div>

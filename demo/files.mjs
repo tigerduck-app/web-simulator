@@ -2,7 +2,8 @@
 import { inflateRawSync } from 'node:zlib';
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const svg = (width, height, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/>${body}</svg>\n`;
+// WebKit draws an enlarged picture in whole points, which must not leave a gap beside it.
+const svg = (width, height, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/>${body}</svg>\n`;
 const label = (x, y, size, text, more = '', font = 'Helvetica, Arial, sans-serif') => `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" xml:space="preserve"${more}>${escape(text)}</text>`;
 
 /** The one page of a PDF as simple as the demo's: lines, curves, boxes and one font, Helvetica or Courier, not compressed. */
@@ -36,7 +37,7 @@ export function pdfToSvg(data) {
     TL: () => { [leading] = stack; },
     Td: () => { at = [at[0] + stack[0], at[1] + stack[1]]; },
     'T*': () => { at = [at[0], at[1] - leading]; },
-    Tj: () => { out += label(at[0], height - at[1], size, stack[0], fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`, font); },
+    Tj: () => { out += label(at[0], height - at[1], size, stack[0], `${fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`} style="font-kerning:none"`, font); },
   };
   for (const [token, text] of content.matchAll(/\(((?:[^()]|\([^()]*\))*)\)|[^\s()]+/g)) {
     if (text !== undefined) stack.push(text);
@@ -50,6 +51,9 @@ export function pdfToSvg(data) {
   return svg(width, height, out);
 }
 
+/** iOS draws a slide's lines thinner than the file says, and sets a box's text a little right of its middle and below it. */
+const THIN = 0.7;
+
 /** The first slide of a presentation as simple as the demo's: boxes with a text, and arrows. */
 export function slideToSvg(entries) {
   const read = (name) => entries.find((entry) => entry.name === name).data.toString();
@@ -59,28 +63,28 @@ export function slideToSvg(entries) {
   const out = [...shapes].map(([, kind, shape]) => {
     const [, x, y, w, h] = shape.match(/<a:off x="(\d+)" y="(\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"/).map(points);
     const outline = shape.match(/<a:ln w="(\d+)"[^>]*><a:solidFill><a:srgbClr val="(\w+)"/);
-    const pen = outline ? ` stroke="#${outline[2]}" stroke-width="${points(outline[1])}"` : '';
+    const pen = outline ? ` stroke="#${outline[2]}" stroke-width="${points(outline[1]) * THIN}"` : '';
     if (kind === 'cxnSp') {
-      const head = shape.includes('tailEnd') ? `<path d="M${x + w} ${y + h}l-9 -4.5v9z" fill="#${outline[2]}"/>` : '';
+      const head = shape.includes('tailEnd') ? `<path d="M${x + w} ${y + h}l-6.5 -4v8z" fill="#${outline[2]}"/>` : '';
       return `<path d="M${x} ${y}L${x + w - (head ? 6 : 0)} ${y + h}"${pen}/>${head}`;
     }
     const box = shape.match(/<p:spPr>.*?<\/p:spPr>/s)[0].replace(/<a:ln.*<\/a:ln>/s, '').match(/<a:srgbClr val="(\w+)"/);
     const text = shape.match(/<a:t>([^<]*)/);
     const size = Number(shape.match(/ sz="(\d+)"/)?.[1] ?? 1800) / 100;
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${box ? `#${box[1]}` : 'none'}"${pen}/>`
-      + (text ? label(x + w / 2, y + h / 2 + size * 0.36, size, text[1], ' text-anchor="middle"') : '');
+      + (text ? label(x + w / 2 + 8, y + h / 2 + size * 0.36 + 3.6, size, text[1], ' text-anchor="middle"') : '');
   });
   return svg(width, height, out.join(''));
 }
 
-/** The numbers of a sheet's first page as a grid. */
+/** The numbers of a sheet's first page as the grid iOS makes of them, in its web page of 980 px. */
 export function sheetToSvg(entries) {
   const sheet = entries.find(({ name }) => name === 'xl/worksheets/sheet1.xml').data.toString();
   const rows = [...sheet.matchAll(/<row [^>]*>(.*?)<\/row>/gs)].map(([, row]) => [...row.matchAll(/<v>([^<]*)<\/v>/g)].map(([, value]) => value));
-  const [wide, high] = [64, 15];
+  const [wide, high] = [64, 17.6];
   const cells = rows.flatMap((row, y) => row.map((value, x) =>
-    `<rect x="${x * wide + 0.5}" y="${y * high + 0.5}" width="${wide}" height="${high}" fill="none" stroke="#c8c8c8" stroke-width="0.5"/>${label((x + 1) * wide - 2, (y + 1) * high - 3, 11, value, ' text-anchor="end"')}`));
-  return svg(wide * 5, rows.length * high + 1, cells.join(''));
+    `<rect x="${x * wide + 0.75}" y="${(y * high + 0.75).toFixed(2)}" width="${wide}" height="${high}" fill="none" stroke="#d0d0de" stroke-width="1.5"/>${label((x + 1) * wide - 2, ((y + 1) * high - 3.6).toFixed(2), 12.6, value, ' text-anchor="end"', 'Verdana, sans-serif')}`));
+  return svg(Math.max(...rows.map((row) => row.length)) * wide + 2, Math.ceil(rows.length * high + 2), cells.join(''));
 }
 
 /** The files in a ZIP: `[{ name, size, modified, data }]`. */

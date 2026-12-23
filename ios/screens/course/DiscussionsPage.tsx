@@ -9,7 +9,7 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { MemberPage } from './MembersPage';
 import { announcementsOf, forumOf, memberOf, moodleDate, moodlePage, plainText, ReadDiscussions, spokenDate, threadOf, type Discussion, type Post } from './moodle';
-import { Avatar, Clamped, Dot, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, NoMatches, OPEN_ICON, Rows, Wrapped } from './parts';
+import { Avatar, Clamped, Dot, FileRow, fileRows, marked, MoodleArticle, MoodleList, MoodleText, NoMatches, OPEN_ICON, Rows, Wrapped } from './parts';
 
 const discussionPage = (id: number) => moodlePage(`/mod/forum/discuss.php?d=${id}`);
 
@@ -166,7 +166,7 @@ function DiscussionPage({ discussion, from }: { discussion: Discussion; from: st
 }
 
 function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title?: string; unread: boolean; replyingTo?: string; page: string }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const owner = `post-${post.id}`;
   return (
     <article className="card post">
@@ -177,7 +177,7 @@ function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title
           {unread ? <Dot /> : null}
           <span className="article-date caption secondary digits">{`${moodleDate(post.created, Date.now())} ${hhmm(post.created)}`}</span>
         </div>
-        {title === undefined ? null : <h1 className="title-3 semibold"><Wrapped>{title}</Wrapped></h1>}
+        {title === undefined ? null : <h1 className="title-3 semibold">{locale === 'zh' ? <span className="lines">{marked(title)}</span> : <Wrapped>{title}</Wrapped>}</h1>}
         {replyingTo ? (
           <span className="post-answers caption secondary" aria-label={`${t('school_mail_reply')} ${replyingTo}`}>
             <Icon name={sf('arrowshape.turn.up.left')} size={12} />
