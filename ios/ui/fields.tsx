@@ -4,6 +4,7 @@ import { k, useLocale } from '../lib/i18n';
 import { animateTo, spring } from '../lib/springs';
 import { Icon, sf } from './Icon';
 import { Motion } from './Motion';
+import { useSheet } from './overlays';
 import { Pressable } from './Pressable';
 import './fields.css';
 
@@ -82,13 +83,15 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: FieldProps 
   const [focused, setFocused] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   const active = focused || props.value !== '';
+  // In a sheet the field is glass at rest too.
+  const isGlass = useSheet() !== null || active;
   // React's own `autoFocus` would scroll the field, and the page around the phone, into view.
   useEffect(() => {
     if (autoFocus) field.current!.focus({ preventScroll: true });
   }, [autoFocus]);
   return (
     <div className="bar-search" data-active={active ? '' : undefined}>
-      <label className={active ? 'bar-search-field glass' : 'bar-search-field'}>
+      <label className={isGlass ? 'bar-search-field glass' : 'bar-search-field'}>
         <Icon name={sf('magnifyingglass', 'medium')} size={17} />
         <TextField
           {...props} ref={field} placeholder={prompt} enterKeyHint="search"

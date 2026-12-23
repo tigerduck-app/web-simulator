@@ -2,3 +2,9 @@
 .words { word-break: keep-all; }
 .bracket-opens { margin-left: -0.13em; }
 .bracket-closes { margin-right: -0.13em; }
+.bracket-meets { margin-right: -0.46em; }
+/* The empty part of the last mark takes no room, which shows where the text is centred. */
+.mark-ends { margin-right: -0.24em; }
+/* The empty half of the glyph goes at the start of a line. */
+.words > .lens-opens:first-child { margin-left: -0.47em; }
+.lens-closes { margin-right: -0.157em; }

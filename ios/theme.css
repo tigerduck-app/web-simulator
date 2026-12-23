@@ -6,7 +6,7 @@
   font-family: 'Chinese title';
   src: local('PingFangTC-Semibold'), local('PingFang TC Semibold');
   font-weight: 700;
-  size-adjust: 94.5%;
+  size-adjust: 95.1%;
   unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF;
 }
 
@@ -34,8 +34,16 @@
   --gray: #8e8e93;
   --empty-cell: rgb(0 0 0 / 0.05);
   --accent: #007aff;
+  --picked: var(--accent);
   --red: #ff3b30;
   --red-on-glass: #f53034;
+  --ios-red: #ff383c;
+  --ios-orange: #ff8d28;
+  --ios-yellow: #fc0;
+  --ios-teal: #00c3d0;
+  --ios-blue: #08f;
+  --ios-purple: #cb30e0;
+  --quaternary: rgb(0 0 0 / 0.18);
   --orange: #ff9500;
   --green: #34c759;
   --indigo: #6155f5;
@@ -78,6 +86,13 @@
   --empty-cell: rgb(255 255 255 / 0.1);
   --red: #ff453a;
   --red-on-glass: #ff595c;
+  --ios-red: #ff4245;
+  --ios-orange: #ff9230;
+  --ios-yellow: #ffd600;
+  --ios-teal: #00d2e0;
+  --ios-blue: #0091ff;
+  --ios-purple: #db34f2;
+  --quaternary: rgb(255 255 255 / 0.18);
   --orange: #ff9f0a;
   --green: #30d158;
   --indigo: #6d7cff;
@@ -190,8 +205,9 @@ textarea {
 .caption-2 { font-size: 11px; line-height: 13.33px; --pitch: 13.33px; --cut: 0.0px; }
 /* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. */
 .lines { line-height: var(--pitch, 22px); margin-block: var(--cut, -0.83px); }
-/* In English iOS moves a word down so that the last line does not hold one alone; in Chinese it fills each line. */
+/* In English iOS moves a word down so that the second of two lines does not hold one alone (Lines.tsx); in Chinese it fills each line. */
 :lang(en) .lines { text-wrap: pretty; }
+:lang(en) :is([data-many-lines], .lines:has(> .words)) { text-wrap: wrap !important; }
 .medium { font-weight: 500; }
 .semibold { font-weight: 600; }
 .bold { font-weight: 700; }

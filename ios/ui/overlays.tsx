@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { useMotionValue, useTransform } from 'motion/react';
 import { morph } from './morph';
 import { trapTab } from '../lib/focus';
@@ -6,11 +7,14 @@ import { usePan } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { animateTo, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
 import { Icon, sf, type Symbol } from './Icon';
+import { setText, useWrap } from './Lines';
 import { Motion } from './Motion';
 import { Pressable } from './Pressable';
 import './overlays.css';
 
 const HEIGHT = 874;
+/** UIKit takes no touches while a sheet comes up. */
+const PRESENTING_MS = 400;
 
 /* ---------- What a page asks for ---------- */
 
@@ -115,7 +119,7 @@ type Layer = { key: number; opener: Element | null } & (
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
   | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; from?: 'picker' | 'held' }
   | { kind: 'alert'; options: AlertOptions }
-  | { kind: 'dialog'; options: AlertOptions; source: Element | null; anchor: DOMRect | null }
+  | { kind: 'dialog'; options: AlertOptions; anchor: DOMRect | null }
 );
 
 /** Shows sheets, menus and alerts over the app, each over the ones before it. Only the topmost takes input. */
@@ -132,7 +136,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       menu: (anchor, sections, from) => add({ kind: 'menu', source: control(anchor), anchor: atRest(control(anchor)), sections, from }),
       contextMenu: (element, sections) => add({ kind: 'menu', source: element, anchor: atRest(element), sections, lifts: true }),
       alert: (options) => add({ kind: 'alert', options }),
-      dialog: (options, anchor) => add({ kind: 'dialog', options, source: anchor ?? null, anchor: anchor ? atRest(anchor) : null }),
+      dialog: (options, anchor) => add({ kind: 'dialog', options, anchor: anchor ? atRest(anchor) : null }),
       toast: (message, icon) => setToast({ key: nextKey.current++, message, icon }),
     };
   }, []);
@@ -160,7 +164,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
         if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} content={layer.content} />;
         if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} from={layer.from} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
-        return <Dialog key={layer.key} {...props} {...layer.options} source={layer.source} anchor={layer.anchor} />;
+        return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} />;
       })}
       {toast ? (
         <div key={toast.key} className="toast glass subheadline medium" role="status">
@@ -187,11 +191,22 @@ const FLOAT = 8;
 const SHRINK = (402 - 2 * FLOAT) / 402;
 const SAFE_BOTTOM = 34;
 const heightOf = (detent: Detent) => (detent === 'medium' ? 469.7 : detent === 'large' ? HEIGHT - LARGE_TOP : detent + SAFE_BOTTOM);
-const topOf = (detent: Detent) => (detent === 'large' ? LARGE_TOP : HEIGHT - FLOAT - heightOf(detent) * SHRINK);
+/** Over another sheet iOS makes a half-high one this much lower. */
+const STACKED_LESS = 5.7;
+const topOf = (detent: Detent, stacked: boolean) => (detent === 'large' ? LARGE_TOP : HEIGHT - FLOAT - (heightOf(detent) - (stacked && detent === 'medium' ? STACKED_LESS : 0)) * SHRINK);
 
 function Sheet({ content, detents: first = ['large'], full, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode }) {
   const [detents, resize] = useState(first);
-  const tops = useMemo(() => (full ? [0] : detents.map(topOf).sort((a, b) => a - b)), [detents, full]);
+  const layer = useRef<HTMLDivElement>(null);
+  const [below, setBelow] = useState<Element | null>(null);
+  useLayoutEffect(() => {
+    const sheets = [...layer.current!.parentElement!.querySelectorAll(':scope > .layer > .sheet')];
+    const under = sheets[sheets.indexOf(panel.current!) - 1];
+    if (under && !under.matches('.sheet-full')) setBelow(under);
+  }, []);
+  const stacked = below !== null;
+  const tops = useMemo(() => (full ? [0] : detents.map((detent) => topOf(detent, stacked)).sort((a, b) => a - b)), [detents, full, stacked]);
+  const opened = useRef(performance.now());
   const y = useMotionValue(HEIGHT);
   const panel = useRef<HTMLDivElement>(null);
   const from = useRef(0);
@@ -270,8 +285,10 @@ function Sheet({ content, detents: first = ['large'], full, grabber, onDismiss, 
   }), [drag, largest, settle, y]);
 
   return (
-    <div className="layer" inert={inert}>
-      {full ? null : <Motion className="sheet-dim" live={{ opacity: dim }} onClick={() => kept.current || settle(HEIGHT)} />}
+    <div ref={layer} className="layer" inert={inert}>
+      {/* iOS dims only the sheet below, in its own shape. */}
+      {below && !full ? createPortal(<Motion className="sheet-over-dim" live={{ opacity: dim }} />, below) : null}
+      {full ? null : <Motion className={below ? 'sheet-dim sheet-dim-clear' : 'sheet-dim'} live={{ opacity: dim }} onClick={(event) => kept.current || event.timeStamp - opened.current < PRESENTING_MS || settle(HEIGHT)} />}
       {full ? null : <Motion className="sheet-shadow" live={{ y, scale, height, borderRadius: radius }} />}
       <Motion
         ref={panel}
@@ -382,6 +399,8 @@ function grow(box: DOMRect): DOMRect {
 
 /** How close to the screen's sides a menu comes. */
 const MENU_EDGE = 27;
+/** How far past its held control a menu reaches. */
+const HELD_REACH = 8;
 /** Half the height of a list's picker, whose edge its menu shares. */
 const PICKER = 17.2;
 /** iOS puts views on whole pixels, three to a point. */
@@ -408,7 +427,7 @@ function Menu({ source, anchor, sections: first, lifts, from, gone, inert }: Lay
     const grown = lifts ? grow(anchor) : anchor;
     // A narrow held element has the menu at its own edge, on the side it is nearer to.
     const beside = middle < 201 ? grown.left : grown.right - width;
-    const left = lifts && grown.width < width ? Math.min(402 - 16 - width, Math.max(16, beside)) : Math.min(402 - MENU_EDGE - width, Math.max(MENU_EDGE, middle - width / 2));
+    const left = from === 'held' ? Math.min(402 - MENU_EDGE, anchor.right + HELD_REACH) - width : lifts && grown.width < width ? Math.min(402 - 16 - width, Math.max(16, beside)) : Math.min(402 - MENU_EDGE - width, Math.max(MENU_EDGE, middle - width / 2));
     // A bar's menu grows over its control; a held element's stands beside it, on the side with more room.
     const below = lifts ? anchor.top + anchor.height / 2 < HEIGHT / 2 : anchor.top + height < HEIGHT - 40;
     const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : -1;
@@ -416,7 +435,7 @@ function Menu({ source, anchor, sections: first, lifts, from, gone, inert }: Lay
     if (from === 'picker') {
       const y = anchor.top + anchor.height / 2;
       const over = y > HEIGHT / 2;
-      setPlace({ left: Math.round(anchor.right) - width, top: toPixel((over ? y + PICKER - height : y - PICKER) - 0.67), origin: `${width}px ${over ? height : 0}px` });
+      setPlace({ left: middle < 201 ? Math.round(anchor.left) : Math.round(anchor.right) - width, top: toPixel((over ? y + PICKER - height : y - PICKER) - 0.67), origin: `${middle < 201 ? 0 : width}px ${over ? height : 0}px` });
       node.focus({ preventScroll: true });
       return;
     }
@@ -518,7 +537,7 @@ function Menu({ source, anchor, sections: first, lifts, from, gone, inert }: Lay
                 {item.checked ? <Icon className="menu-check" name={sf('checkmark', 'semibold')} size={12} /> : null}
                 {item.icon ? <span className="menu-icon"><Icon name={item.icon} size={17} /></span> : null}
                 <span className="menu-label">
-                  <span>{item.label}</span>
+                  <span>{setText(item.label, 2)}</span>
                   {item.subtitle ? <small>{item.subtitle}</small> : null}
                 </span>
                 {item.items ? <Icon name={sf('chevron.right', 'semibold')} size={13} /> : null}
@@ -540,10 +559,11 @@ const KEYBOARD = { zh: 334, en: 328, link: 301 };
 function Alert({ title, message, field, buttons, content, gone, inert }: AlertOptions & LayerProps) {
   const { locale } = useLocale();
   const { leaving, leave, done } = useLeave(gone);
-  const [text, setText] = useState(field?.value ?? '');
+  const [typed, setTyped] = useState(field?.value ?? '');
   const id = useId();
   const node = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const said = useWrap<HTMLDivElement>(message);
   useLayoutEffect(() => {
     (input.current ?? node.current)?.focus({ preventScroll: true });
     input.current?.setSelectionRange(input.current.value.length, input.current.value.length);
@@ -552,7 +572,7 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
   const cancel = buttons.find((button) => button.role === 'cancel');
   const others = buttons.filter((button) => button !== cancel);
   const ordered = !cancel ? others : buttons.length === 2 ? [cancel, ...others] : [...others, cancel];
-  const isOpen = (button: AlertButton) => !button.disabled && !(button.needsText && !text.trim());
+  const isOpen = (button: AlertButton) => !button.disabled && !(button.needsText && !typed.trim());
   const keyboard = field && KEYBOARD[locale === 'en' && field.link ? 'link' : locale];
   return (
     <div className="layer" inert={inert || leaving}>
@@ -572,24 +592,25 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
             const chosen = event.key === 'Escape' ? cancel : event.key === 'Enter' && event.target === input.current && !event.nativeEvent.isComposing ? main : undefined;
             if (!chosen || !isOpen(chosen)) return;
             event.preventDefault();
-            leave(() => chosen.onSelect?.(text));
+            leave(() => chosen.onSelect?.(typed));
           }}
         >
           <div className="menu-glass glass"><div className="menu-blur" /></div>
-          <h2 id={id} className={message ? 'headline' : 'alert-title'}>{title}</h2>
-          {message ? <div className="alert-message">{message}</div> : null}
+          <h2 id={id} className={message ? 'headline' : 'alert-title'}>{setText(title, 3)}</h2>
+          {/* UIKit keeps words whole, and leaves no character alone with its mark on the last line. */}
+          {message ? <div ref={said} className="alert-message">{typeof message === 'string' ? setText(message, 3) : message}</div> : null}
           {field ? (
             <label className="alert-field">
               <input
                 ref={input} type="text" inputMode={field.link ? 'url' : undefined} autoCapitalize={field.link ? 'none' : undefined}
                 autoComplete="off" autoCorrect="off" spellCheck={false}
-                placeholder={field.placeholder} aria-label={field.placeholder} value={text} onChange={(event) => setText(event.target.value)}
+                placeholder={field.placeholder} aria-label={field.placeholder} value={typed} onChange={(event) => setTyped(event.target.value)}
               />
             </label>
           ) : null}
           {content}
           <div className={buttons.length === 2 ? 'alert-buttons alert-buttons-row' : 'alert-buttons'}>
-            {ordered.map((button) => <AlertChoice key={button.label} {...button} disabled={!isOpen(button)} text={text} leave={leave} />)}
+            {ordered.map((button) => <AlertChoice key={button.label} {...button} disabled={!isOpen(button)} text={typed} leave={leave} />)}
           </div>
         </div>
       </div>
@@ -606,38 +627,48 @@ function AlertChoice({ label, role, disabled, onSelect, text = '', leave }: Aler
   );
 }
 
-/** Where a dialog that no control asked for comes from. */
-const FROM_BELOW = new DOMRect(181, HEIGHT, 40, 40);
+const TAIL = 13;
+/** How near its middle comes to the panel's side: the corner and half of the tail. */
+const TAIL_IN = 50;
+/** The tail's sides from the panel's edge over its tip, pointing up. */
+const TAIL_LINE = 'M2 13C4.2 13 5.2 12.1 6.6 10.6L14.4 1.9C15.8 0.1 18.2 0.1 19.6 1.9L27.4 10.6C28.8 12.1 29.8 13 32 13';
 
-function Dialog({ title, message, buttons, source, anchor, gone, inert }: AlertOptions & LayerProps & { source: Element | null; anchor: DOMRect | null }) {
+interface Placed { left: number; top: number; tail: number; down: boolean; from: DOMRect }
+
+/** iOS's popover for a confirmation: it points at the control that asked. */
+function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions & LayerProps & { anchor: DOMRect | null }) {
   const { t } = useLocale();
+  const said = useWrap<HTMLDivElement>(message);
   const { leaving, leave, done } = useLeave(gone);
   const id = useId();
   const node = useRef<HTMLDivElement>(null);
-  const [style, setStyle] = useState<{ left: number; top: number } | undefined>();
+  const [placed, setPlaced] = useState<Placed | undefined>();
   useLayoutEffect(() => {
     const box = node.current!;
     box.focus({ preventScroll: true });
     const [width, height] = [box.offsetWidth, box.offsetHeight];
     const middle = anchor ? anchor.left + anchor.width / 2 : 201;
     const left = Math.min(402 - 16 - width, Math.max(16, middle - width / 2));
-    const above = anchor ? anchor.top - height - 8 >= 62 : true;
-    const top = !anchor ? HEIGHT - 34 - height : above ? anchor.top - height - 8 : anchor.bottom + 8;
-    setStyle({ left, top });
+    const tail = Math.min(width - TAIL_IN, Math.max(TAIL_IN, middle - left));
+    // One that no control asked for stands at the bottom and points at the page.
+    const down = anchor !== null && anchor.top - TAIL - height >= 62;
+    const top = !anchor ? HEIGHT - 28 - height : down ? anchor.top - TAIL - height : anchor.bottom + TAIL;
+    setPlaced({ left, top, tail, down, from: anchor ?? new DOMRect(left + tail - 1, top - TAIL, 2, 2) });
   }, [anchor]);
-  const { shell, content } = usePour(source, anchor ?? FROM_BELOW, style !== undefined, leaving, done);
+  // The control stays in sight, unlike one that becomes a menu.
+  const { shell, content } = usePour(null, placed?.from ?? null, placed !== undefined, leaving, done);
   const choices = buttons.filter((button) => button.role !== 'cancel');
   const cancel = buttons.find((button) => button.role === 'cancel');
   return (
     <div className="layer" inert={inert || leaving} onPointerDown={(event) => event.target === event.currentTarget && leave(() => cancel?.onSelect?.(''))}>
       <div
         ref={node}
-        className="menu dialog"
+        className={placed?.down ? 'menu dialog dialog-over' : 'menu dialog'}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={id}
         tabIndex={-1}
-        style={style ?? { visibility: 'hidden' }}
+        style={placed ? { left: placed.left, top: placed.top, ['--tail' as string]: `${placed.tail}px` } : { visibility: 'hidden' }}
         onKeyDown={(event) => {
           if (trapTab(event, event.currentTarget)) return;
           if (event.key !== 'Escape') return;
@@ -645,10 +676,13 @@ function Dialog({ title, message, buttons, source, anchor, gone, inert }: AlertO
           leave(() => cancel?.onSelect?.(''));
         }}
       >
-        <div ref={shell} className="menu-glass glass"><div className="menu-blur" /></div>
+        <div ref={shell} className="menu-glass glass">
+          <div className="menu-blur" />
+          <div className="dialog-tail" style={{ ['--tail-shape' as string]: `path('${TAIL_LINE}z')` }}><svg viewBox="0 0 34 13" aria-hidden="true"><path d={TAIL_LINE} /></svg></div>
+        </div>
         <div ref={content} className="menu-content">
-        <h2 id={id} className="headline">{title}</h2>
-        {message ? <div className="alert-message">{message}</div> : null}
+        <h2 id={id} className="headline lines">{setText(title, 3)}</h2>
+        {message ? <div ref={said} className="alert-message lines">{typeof message === 'string' ? setText(message, 3) : message}</div> : null}
         <div className="alert-buttons">
           {choices.map((button) => <AlertChoice key={button.label} {...button} leave={leave} />)}
         </div>

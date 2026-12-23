@@ -1,7 +1,7 @@
-/* iOS 27's inset grouped list. Rows measure themselves, 52.33 pt at least. */
+/* iOS 27's inset grouped list. Rows measure themselves, 52.33 pt at least; Chinese lines are the higher ones. */
 .list { padding-bottom: 32px; }
 /* iOS raises its own colors in a sheet. */
-:root[data-theme='dark'] .sheet .nav-page:has(.list) { --bg: #1c1c1e; --grouped: #2c2c2e; }
+:root[data-theme='dark'] :is(.sheet .nav-page:has(.list), .sheet:has(> .page .list)) { --bg: #1c1c1e; --grouped: #2c2c2e; }
 /* Between two cards lie 35 pt; a header or a footer takes half of that as its own room. */
 .list-section { margin-top: 35px; }
 .list-section[data-header], .list-section[data-footer] + .list-section { margin-top: 17.5px; }
@@ -10,10 +10,11 @@
 .list-footer { padding: 8px 36px 6px; color: var(--label-2); }
 .list-footer > .lines + .lines { margin-top: 3.83px; }
 /* A footer's lines stand closer than the same text elsewhere. */
-.list-footer .lines { --pitch: 16.33px; --cut: -0.33px; }
+.list-footer .lines { --pitch: 16px; --cut: -0.17px; }
 .list-card { margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
 
 .list-row { position: relative; width: 100%; min-height: 52.33px; padding: 15px 20px; display: flex; align-items: center; gap: 8px; }
+:where(:lang(en)) .list-row { min-height: 52px; }
 /* The line under a row starts where its text does. */
 .list-row:not(:last-child)::after, .swipe-row:not(:last-child) .list-row::after { content: ''; position: absolute; left: var(--line, 20px); right: 20px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
 .list-row[data-icon] { --line: 60.67px; }
@@ -52,7 +53,8 @@
 .list-switch { padding-right: 18px; }
 .list-picker { flex: 1; display: flex; align-items: center; min-height: 34.33px; margin: -7px 0; }
 .list-row:has(> .list-picker) { min-height: 52.5px; }
-.list-picked { display: flex; align-items: center; gap: 4.4px; color: var(--accent); }
+:where(:lang(en)) .list-row:has(> .list-picker) { min-height: 52px; }
+.list-picked { display: flex; align-items: center; gap: 4.4px; color: var(--picked); }
 
 .slide { position: relative; height: 24px; touch-action: pan-y; }
 .slide[data-disabled] { opacity: 0.5; }

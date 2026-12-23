@@ -30,6 +30,11 @@ export const iconHeight = (name: Symbol, size: number) => Math.floor(((sizes as 
 /** How far down a symbol lies that stands in a stack by itself: there iOS counts its whole height, not its alignment rectangle. */
 export const iconDrop = (name: Symbol, size: number) => ((sizes as unknown as Record<string, number[]>)[name]?.[3] ?? 0) * size;
 
+/** A symbol that stands in a stack by itself, in the room SwiftUI gives it there. */
+export const StackedIcon = ({ name, size }: { name: Symbol; size: number }) => (
+  <span style={{ display: 'grid', placeContent: 'center', height: iconHeight(name, size) }}><Icon name={name} size={size} style={{ translate: `0 ${iconDrop(name, size)}px` }} /></span>
+);
+
 /** An SF Symbol in the text colour, as large as it is at `size` points. The control around it carries the name. */
 export function Icon({ name, size, className, style }: { name: Symbol; size: number; className?: string; style?: CSSProperties }) {
   const { locale } = useLocale();

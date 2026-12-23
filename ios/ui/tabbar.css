@@ -24,4 +24,4 @@
 :root[data-theme='dark'] .tabbar-tab { color: rgb(from var(--text) r g b / 0.98); }
 .tabbar-tab.tabbar-tab[aria-selected='true'] { color: var(--accent); }
 /* The bar's texts take light from what lies under them; this is between a page's empty and full end. */
-:root[data-theme='dark'] .tabbar-tab.tabbar-tab[aria-selected='true'] { color: #0f8aff; }
+:root[data-theme='dark'] .tabbar-tab.tabbar-tab[aria-selected='true'] { color: color-mix(in srgb, var(--accent) 97%, white); }

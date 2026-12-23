@@ -19,7 +19,6 @@ const DEFAULTS = {
   mailSignedIn: true,
   librarySignedIn: true,
   mailNotifications: true,
-  flipToLibrary: true,
   mailTextZoom: 100,
   /** How source code is shown, its size in percent. */
   codeWraps: true,
@@ -56,21 +55,6 @@ const DEFAULTS = {
   browserDesktopSites: [] as readonly string[],
 
   serverPush: true,
-  syncAssignments: true,
-  syncAssignmentReminders: true,
-  syncLiveActivity: true,
-  syncCourses: true,
-  syncCourseColors: true,
-  syncCourseNames: true,
-
-  /** Minutes before an assignment is due. */
-  reminderOffsets: [2880, 1440, 480, 120, 60, 30] as readonly number[],
-  liveInClass: true,
-  livePreparing: true,
-  liveAssignment: true,
-  /** Minutes a live activity starts ahead. */
-  liveAssignmentLead: 480,
-  livePreparingLead: 60,
 
   quietHours: { on: false, start: 23 * 60, end: 7 * 60, days: [0, 1, 2, 3, 4, 5, 6] as readonly number[] },
   mutesBulletins: false,

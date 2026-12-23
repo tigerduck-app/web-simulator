@@ -8,6 +8,8 @@ export interface BarItem {
   icon?: Symbol;
   /** Filled with the accent: a confirming button with a symbol. */
   prominent?: boolean;
+  /** A confirming button with a word. */
+  strong?: boolean;
   disabled?: boolean;
   onClick: (button: HTMLButtonElement) => void;
 }
@@ -16,8 +18,8 @@ export interface BarItem {
 export function BarButtons({ items }: { items: BarItem[] }) {
   return (
     <div className={items[0].prominent ? 'bar-glass bar-prominent' : 'bar-glass glass'}>
-      {items.map(({ label, icon, disabled, onClick }) => (
-        <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : 'bar-item'} aria-label={icon ? label : undefined} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
+      {items.map(({ label, icon, strong, disabled, onClick }) => (
+        <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : strong ? 'bar-item bar-strong' : 'bar-item'} aria-label={icon ? label : undefined} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
           {icon ? <Icon name={icon} size={17} /> : label}
         </Pressable>
       ))}

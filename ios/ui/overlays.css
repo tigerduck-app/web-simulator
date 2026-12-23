@@ -4,6 +4,9 @@
 
 .sheet-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); }
 :root[data-theme='dark'] .sheet-dim { background: rgb(0 0 0 / 0.48); }
+:root .sheet-dim-clear { background: none !important; }
+.sheet-over-dim { position: absolute; z-index: 20; inset: 0; background: rgb(0 0 0 / 0.12); pointer-events: none; }
+:root[data-theme='dark'] .sheet-over-dim { background: rgb(0 0 0 / 0.285); }
 .sheet { position: absolute; top: 0; left: 0; width: 402px; transform-origin: 50% 0; corner-shape: var(--smooth-shape); overflow: hidden; background: var(--sheet-bg, var(--bg)); outline: 0; }
 /* Of its own: WebKit cuts off the shadow of an element that clips to a corner-shape. */
 .sheet-shadow { position: absolute; top: 0; left: 0; width: 402px; transform-origin: 50% 0; corner-shape: var(--smooth-shape); pointer-events: none; box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.15), 0 0 0 0.67px rgb(0 0 0 / 0.07), 0 0 30px rgb(0 0 0 / 0.1); }
@@ -21,13 +24,13 @@
 .menu-of-one { margin-top: -0.67px !important; }
 .menu-of-one .menu-glass { border-radius: 31px !important; corner-shape: superellipse(1.03) !important; box-shadow: 0 6px 20px rgb(0 0 0 / 0.02); }
 .menu-content { position: relative; margin: -10px 0; padding: 10px 0; }
-.dialog .menu-content { margin: -18px -14px -14px; padding: 18px 14px 14px; }
+.dialog .menu-content { margin: -22px -16px -16px; padding: 22px 16px 16px; }
 /* The blur reaches past the menu's edge, so that what lies beside it shades the rim as in the app. */
 .menu-glass::before { display: none; }
-.menu-blur::before { content: ''; position: absolute; inset: -40px; -webkit-backdrop-filter: blur(11px) saturate(1.5); backdrop-filter: blur(11px) saturate(1.5); }
-:root[data-theme='dark'] .menu-blur::before { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); }
+.menu-blur::before, .dialog-tail::before { content: ''; position: absolute; inset: -40px; -webkit-backdrop-filter: blur(11px) saturate(1.5); backdrop-filter: blur(11px) saturate(1.5); }
+:root[data-theme='dark'] :is(.menu-blur, .dialog-tail)::before { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); }
 :root[data-theme='dark'] .menu-glass::after { box-shadow: inset 0 0 0 0.34px rgb(255 255 255 / 0.03), inset 0 0.34px rgb(255 255 255 / 0.1), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.09), inset 0 -0.34px rgb(255 255 255 / 0.1), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.08); }
-:root[data-theme='light'] .menu-blur::before { background: rgb(255 255 255 / 0.6); }
+:root[data-theme='light'] :is(.menu-blur, .dialog-tail)::before { background: rgb(255 255 255 / 0.6); }
 .menu-beside { animation: menu-in 0.42s cubic-bezier(0.2, 1.25, 0.4, 1); }
 .menu-row[data-over], .menu-row[data-pressed] { background: var(--fill-3); }
 .menu-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); animation: fade-in 0.25s; }
@@ -58,7 +61,9 @@
 .menu-control .caption { position: absolute; top: 44.6px; left: 0; right: 0; text-align: center; }
 .menu-control:disabled, .menu-control:disabled .sf { color: rgb(from var(--label) r g b / 0.32); }
 .menu-destructive { color: var(--red-on-glass); }
-.menu-label { flex: 1; min-width: 0; text-wrap: balance; }
+.menu-label { flex: 1; min-width: 0; }
+/* UIKit keeps this much for the text beside a symbol. */
+.menu-icon + .menu-label { max-width: 151px; }
 .menu-label > span { display: block; }
 .menu-label small { display: block; position: relative; top: 1.33px; font-size: 13px; line-height: 18px; color: var(--label-2); }
 .menu-icon .sf { translate: 0.1px 0.4px; }
@@ -66,19 +71,21 @@
 .menu-beside .menu-icon, .menu-destructive .menu-icon { color: inherit; }
 .menu-check { position: absolute; left: 21px; }
 
-/* The tabs pale under an alert, and the selected one loses the app's color. */
-:root:has(.alert) .tabbar-tab.tabbar-tab { color: rgb(from var(--text) r g b / 0.74); }
-:root[data-theme='dark']:has(.alert) .tabbar-tab.tabbar-tab { color: rgb(from var(--text) r g b / 0.78); }
-:root:has(.alert) .tabbar-tab.tabbar-tab[aria-selected='true'] { color: rgb(from var(--label-2) r g b / 0.37); }
-:root[data-theme='dark']:has(.alert) .tabbar-tab.tabbar-tab[aria-selected='true'] { color: rgb(from var(--label-2) r g b / 0.26); }
+/* The tabs pale under an alert or a sheet, and the selected one loses the app's color. */
+:is(:root:has(.alert, .dialog), [data-under-sheet]) .tabbar-tab.tabbar-tab { color: rgb(from var(--text) r g b / 0.74); }
+:root[data-theme='dark']:is(:has(.alert, .dialog), :has([data-under-sheet])) .tabbar-tab.tabbar-tab { color: rgb(from var(--text) r g b / 0.78); }
+:is(:root:has(.alert, .dialog), [data-under-sheet]) .tabbar-tab.tabbar-tab[aria-selected='true'] { color: rgb(from var(--label-2) r g b / 0.37); }
+:root[data-theme='dark']:is(:has(.alert, .dialog), :has([data-under-sheet])) .tabbar-tab.tabbar-tab[aria-selected='true'] { color: rgb(from var(--label-2) r g b / 0.26); }
+/* So do the values of a list's pickers. */
+:root:has(.alert, .dialog) { --picked: var(--label-3); }
 .alert-place { position: absolute; inset: 0; padding: 62px 0 34px; display: grid; place-items: center; }
 .alert { position: relative; width: 320px; padding: 22px 16px 16px; outline: 0; animation: alert-in 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
 .alert-leaving { animation: alert-out 0.2s forwards; }
 .alert > * { position: relative; }
-.alert > .menu-glass { box-shadow: none; border-radius: 35px !important; }
-:root[data-theme='light'] .alert > .menu-glass > .menu-blur::before { background: rgb(255 255 255 / 0.54); }
+.alert > .menu-glass { box-shadow: none; border-radius: calc(34px * var(--smooth)) !important; }
+:root[data-theme='light'] :is(.alert > .menu-glass > .menu-blur, .dialog .menu-blur, .dialog-tail)::before { background: rgb(255 255 255 / 0.65); -webkit-backdrop-filter: blur(14px) saturate(2); backdrop-filter: blur(14px) saturate(2); }
 .alert h2, .alert .alert-message { padding: 0 14px; }
-.alert .alert-message { margin: 6.33px 0 -0.67px; text-wrap: pretty; }
+.alert .alert-message { margin: 6.33px 0 -0.67px; }
 .alert-title { margin-top: -0.33px; text-align: center; }
 .alert-field { width: 290px; height: 48px; margin: 16px -1px 0; padding: 7px 15px; display: block; border-radius: 24px; background: var(--alert-fill); }
 .alert-field input { width: 100%; height: 35px; display: block; outline: 0; }
@@ -87,15 +94,28 @@
 .alert-buttons { margin-top: 20px; display: grid; gap: 8px; }
 .alert-buttons-row { grid-template-columns: 1fr 1fr; }
 .alert-button { height: 48px; border-radius: 24px; background: var(--fill-3); text-align: center; font-weight: 500; }
-.alert { --alert-fill: rgb(0 0 0 / 0.135); }
-:root[data-theme='dark'] .alert { --alert-fill: rgb(255 255 255 / 0.125); }
-.alert .alert-button { background: var(--alert-fill); color: var(--accent); }
+.alert, .dialog { --alert-fill: rgb(0 0 0 / 0.135); }
+:root[data-theme='dark'] :is(.alert, .dialog) { --alert-fill: rgb(255 255 255 / 0.125); }
+:is(.alert, .dialog) .alert-button { background: var(--alert-fill); color: var(--accent); }
 .alert-button[data-pressed] { background: var(--fill); }
 .alert-button-destructive { color: var(--red); }
-.alert .alert-button-destructive { color: var(--red-on-glass); }
-.alert .alert-button:disabled { color: var(--label-3); }
-.dialog { width: 280px; padding: 18px 14px 14px; }
-.dialog h2, .dialog .alert-message { padding: 0 8px; }
+:is(.alert, .dialog) .alert-button-destructive { color: #e7272b; }
+:root[data-theme='dark'] :is(.alert, .dialog) .alert-button-destructive { color: #ff696c; }
+:root[data-theme='dark'] :is(.alert, .dialog) .alert-message { color: rgb(from var(--label-2) r g b / 0.42); }
+.dialog { width: 240px; padding: 22px 16px 16px; }
+.dialog h2, .dialog .alert-message { padding: 0 15px 0 14px; }
+.dialog h2 { text-wrap: wrap; }
+.dialog .alert-button { corner-shape: var(--capsule); }
+.dialog .alert-message { --pitch: 20px; --cut: -1px; margin: 6.67px 0 -1px; }
+.dialog .alert-buttons { margin-top: 20.33px; }
+/* The tail is glass of its own, and the panel's rim leaves room for it. */
+.dialog-tail { position: absolute; z-index: 1; left: calc(var(--tail) - 17px); bottom: 100%; width: 34px; height: 13px; }
+.dialog-over .dialog-tail { top: 100%; bottom: auto; scale: 1 -1; }
+.dialog-tail::before { inset: 0; clip-path: var(--tail-shape); }
+.dialog-tail svg { position: absolute; inset: 0; overflow: visible; fill: none; stroke: rgb(0 0 0 / 0.3); stroke-width: 0.4px; }
+:root[data-theme='dark'] .dialog-tail svg { stroke: rgb(255 255 255 / 0.2); }
+.dialog .menu-glass::after { --l: calc(var(--tail) - 15px); --r: calc(var(--tail) + 15px); clip-path: polygon(-60px -60px, var(--l) -60px, var(--l) 2px, var(--r) 2px, var(--r) -60px, 300px -60px, 300px calc(100% + 60px), -60px calc(100% + 60px)); }
+.dialog-over .menu-glass::after { clip-path: polygon(-60px -60px, 300px -60px, 300px calc(100% + 60px), var(--r) calc(100% + 60px), var(--r) calc(100% - 2px), var(--l) calc(100% - 2px), var(--l) calc(100% + 60px), -60px calc(100% + 60px)) !important; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes alert-in { from { opacity: 0; scale: 1.12; } 50% { opacity: 1; } }
 @keyframes alert-out { to { opacity: 0; } }

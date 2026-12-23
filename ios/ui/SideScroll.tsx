@@ -14,7 +14,7 @@ const MARGIN = 16;
  */
 export function SideScroll({ at = 0, starts = 'center', follows = 'center', className, children }: {
   at?: number;
-  starts?: 'leading' | 'center';
+  starts?: 'nearest' | 'center';
   follows?: 'nearest' | 'center';
   className?: string;
   children: ReactNode;
@@ -37,7 +37,7 @@ export function SideScroll({ at = 0, starts = 'center', follows = 'center', clas
     const [left, right] = [child.offsetLeft, child.offsetLeft + child.offsetWidth];
     const now = row.current!.scrollLeft;
     const way = first.current ? starts : follows;
-    const to = way === 'leading' ? left - MARGIN : way === 'center' ? (left + right - WIDTH) / 2 : Math.max(right + MARGIN - WIDTH, Math.min(left - MARGIN, now));
+    const to = way === 'center' ? (left + right - WIDTH) / 2 : Math.max(right + MARGIN - WIDTH, Math.min(left - MARGIN, now));
     const within = Math.min(most(), Math.max(0, to));
     if (first.current) row.current!.scrollLeft = within;
     else if (within !== now) {

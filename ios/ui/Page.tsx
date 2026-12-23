@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useLocale } from '../lib/i18n';
 import { panClaims, usePan } from '../lib/gesture';
 import { animateTo, decay, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
-import { GlassCircle } from './controls';
-import { sf } from './Icon';
+import { BackButton } from './bar';
 import { Motion } from './Motion';
 import { useNav } from './NavStack';
 import { useSheet } from './overlays';
@@ -13,6 +12,9 @@ interface PageProps {
   title: string;
   /** `leading`: the app's `pageHeading`. `center`: UIKit's inline title. `none`: the page heads its content itself. */
   heading?: 'leading' | 'center' | 'none';
+  /** What lies over the content under the bar. `material`: the app's `.toolbarBackground(.ultraThinMaterial)`. `edge`: iOS 26's
+      own, with a line. `soft`: a hidden one, which blurs only what is under the status bar. */
+  bar?: 'material' | 'edge' | 'soft';
   leading?: ReactNode;
   trailing?: ReactNode;
   /** The app hides the back button of a feature opened from More, and keeps the swipe. */
@@ -31,8 +33,47 @@ interface PageProps {
 const REFRESH_AT = 110;
 const HEIGHT = 874;
 
+const HEADING_WIDTH = 180;
+
+const BARS = { leading: 'material', center: 'edge', none: 'soft' } as const;
+
+/** Too wide a heading is set smaller, not cut off. */
+function Heading({ children }: { children: string }) {
+  const node = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const { style } = node.current!;
+    style.fontSize = '';
+    const { scrollWidth } = node.current!;
+    if (scrollWidth > HEADING_WIDTH) style.fontSize = `${(parseFloat(getComputedStyle(node.current!).fontSize) * HEADING_WIDTH) / scrollWidth}px`;
+  }, [children]);
+  return <h1 ref={node} className="page-heading title-2 bold one-line">{children}</h1>;
+}
+
 /** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
-export function Page({ title, heading = 'leading', leading, trailing, hidesBack, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {
+const SIDE = 16;
+const GAP = 12;
+
+/** UIKit's inline title: in the middle of the bar if it fits there, or else right after the leading button. */
+function InlineTitle({ children }: { children: string }) {
+  const node = useRef<HTMLHeadingElement>(null);
+  // After every render, as the bar's buttons change too.
+  useLayoutEffect(() => {
+    const title = node.current!;
+    const bar = title.parentElement!;
+    const before = title.previousElementSibling as HTMLElement | null;
+    const tools = bar.querySelector<HTMLElement>('.page-tools');
+    const left = before ? before.offsetLeft + before.offsetWidth + GAP : SIDE;
+    const right = tools ? bar.offsetWidth - tools.offsetLeft + GAP : SIDE;
+    const middle = (bar.offsetWidth - (title.firstElementChild as HTMLElement).offsetWidth) / 2;
+    const fits = middle >= Math.max(left, right);
+    title.style.left = `${fits ? 0 : left}px`;
+    title.style.right = `${fits ? 0 : right}px`;
+    title.style.textAlign = fits ? 'center' : 'left';
+  });
+  return <h1 ref={node} className="page-title one-line"><span>{children}</span></h1>;
+}
+
+export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
@@ -167,6 +208,19 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
   const back = !leading && nav.depth > 0 && !hidesBack;
   return (
     <div className={className ? `page ${className}` : 'page'}>
+      <div className="page-bar">
+        {leading}
+        {back ? <BackButton label={t('action_back')} onClick={nav.pop} /> : null}
+        {heading === 'leading' ? <Heading>{title}</Heading> : null}
+        {heading === 'center' ? <InlineTitle>{title}</InlineTitle> : null}
+        <span className="page-bar-space" />
+        {onRefresh || trailing ? (
+          <div className="page-tools">
+            {onRefresh ? <RefreshRing pulled={holds} refreshing={refreshing} /> : null}
+            {trailing}
+          </div>
+        ) : null}
+      </div>
       <div
         ref={(node) => {
           scroller.current = node;
@@ -175,6 +229,8 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
         }}
         className="page-scroll"
         onScroll={(event) => {
+          // The bar blurs only while something is under it: a page at its top costs nothing.
+          event.currentTarget.parentElement!.toggleAttribute('data-scrolled', event.currentTarget.scrollTop > 0);
           scrollY.set(event.currentTarget.scrollTop);
           heard.current?.(event.currentTarget.scrollTop);
         }}
@@ -184,20 +240,7 @@ export function Page({ title, heading = 'leading', leading, trailing, hidesBack,
           {children}
         </Motion>
       </div>
-      <Motion className="page-edge" live={{ opacity: edge }} />
-      <div className="page-bar">
-        {leading}
-        {back ? <GlassCircle icon={sf('chevron.backward', 'medium')} label={t('action_back')} onClick={nav.pop} /> : null}
-        {heading === 'leading' ? <h1 className="page-heading title-2 bold one-line">{title}</h1> : null}
-        {heading === 'center' ? <h1 className="page-title one-line">{title}</h1> : null}
-        <span className="page-bar-space" />
-        {onRefresh || trailing ? (
-          <div className="page-tools">
-            {onRefresh ? <RefreshRing pulled={holds} refreshing={refreshing} /> : null}
-            {trailing}
-          </div>
-        ) : null}
-      </div>
+      <Motion className="page-edge" data-bar={bar} live={{ opacity: edge }} />
       {overlay}
     </div>
   );

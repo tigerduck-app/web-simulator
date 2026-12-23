@@ -11,6 +11,7 @@
 .bar-item:not(:first-child)::after { left: 0; }
 .bar-item:not(:last-child)::after { right: 0; }
 .bar-symbol { width: 36px; padding: 0; }
+.bar-strong { padding: 0 6px; font-weight: 600; }
 /* Side by side, buttons keep more room between them and less around their words. */
 .bar-glass:has(> :nth-child(2)) { gap: 16px; }
 .bar-glass:has(> :nth-child(2)) .bar-item { width: auto; padding: 0 7px; }
