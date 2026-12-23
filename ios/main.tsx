@@ -26,7 +26,8 @@ async function open(id: string, lang: Locale) {
   const files = import.meta.glob<ScreenFile>('../fidelity/screens/*.json', { import: 'default' });
   const screens = Object.assign({}, ...(await Promise.all(Object.values(files).map((load) => load()))).map((file) => file.screens)) as ScreenFile['screens'];
   const steps: Step[] = [];
-  for (let screen = screens[id]; screen; screen = screens[screen.from ?? '']) steps.unshift(...screen.steps);
+  // The waits are for the shots; here each step waits for its own target.
+  for (let screen = screens[id]; screen; screen = screens[screen.from ?? '']) steps.unshift(...screen.steps.filter((step) => !('wait' in step)));
   await play(steps, { lang, instant: true });
 }
 
