@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref,
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useLocale } from '../lib/i18n';
 import { UIKIT_SLOP, panClaims, past, usePan } from '../lib/gesture';
-import { animateTo, decay, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
+import { animateTo, decay, prefersReducedMotion, rubberBand, spring, unband } from '../lib/springs';
 import { BackButton } from './bar';
 import { Motion } from './Motion';
 import { useNav } from './NavStack';
@@ -36,17 +36,33 @@ const HEIGHT = 874;
 
 const HEADING_WIDTH = 180;
 
-/** iOS ends a page at a third of a point, the browser at a whole one: at its end the content moves by what is between them. */
+const contentOf = (node: HTMLElement) => node.querySelector<HTMLElement>(':scope > .page-content')!;
+
+/** Where iOS ends a page: at a third of a point. */
+function endOf(node: HTMLElement) {
+  const { paddingTop, paddingBottom } = getComputedStyle(node);
+  const exact = parseFloat(paddingTop) + parseFloat(getComputedStyle(contentOf(node)).height) + parseFloat(paddingBottom) - node.clientHeight;
+  return Math.round(exact * 3) / 3;
+}
+
+/** The browser ends a page at a whole point: at its end the content moves by what is between them. */
 function endAsInIOS(node: HTMLElement) {
-  const content = node.querySelector<HTMLElement>(':scope > .page-content')!;
+  if (rests.get(node) === node.scrollTop) return;
+  rests.delete(node);
   const most = node.scrollHeight - node.clientHeight;
-  let by = 0;
-  if (most > 0 && node.scrollTop >= most - 0.5) {
-    const { paddingTop, paddingBottom } = getComputedStyle(node);
-    const exact = parseFloat(paddingTop) + parseFloat(getComputedStyle(content).height) + parseFloat(paddingBottom) - node.clientHeight;
-    by = most - Math.round(exact * 3) / 3;
-  }
-  content.style.translate = Math.abs(by) > 0.1 && Math.abs(by) < 1 ? `0 ${by}px` : '';
+  const by = most > 0 && node.scrollTop >= most - 0.5 ? most - endOf(node) : 0;
+  contentOf(node).style.translate = Math.abs(by) > 0.1 && Math.abs(by) < 1 ? `0 ${by}px` : '';
+}
+
+/** Where a page was put by `restBefore`, until it scrolls on. */
+const rests = new WeakMap<HTMLElement, number>();
+
+/** Puts a page `short` of its end, where iOS leaves one whose content has shrunk under it, also between two whole points. */
+export function restBefore(node: HTMLElement, short: number) {
+  const offset = endOf(node) - short;
+  node.scrollTop = offset;
+  rests.set(node, node.scrollTop);
+  contentOf(node).style.translate = `0 ${node.scrollTop - offset}px`;
 }
 
 const BARS = { leading: 'material', center: 'edge', none: 'soft' } as const;
@@ -150,7 +166,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     onStart: () => {
       fling.stop();
       pull.stop();
-      from.current = scroller.current!.scrollTop - Math.max(0, pull.get());
+      from.current = scroller.current!.scrollTop - unband(pull.get(), HEIGHT);
     },
     onMove: (info) => place(from.current - past(info.dy)),
     onEnd: (info) => {
@@ -161,10 +177,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       }
       if (prefersReducedMotion() || Math.abs(info.vy) < 60) return;
       fling.set(node.scrollTop);
-      decay(fling, {
-        velocity: -info.vy, power: 0.5, timeConstant: 500, min: 0, max: node.scrollHeight - node.clientHeight,
-        bounceStiffness: 320, bounceDamping: 36, restDelta: 0.5,
-      });
+      decay(fling, { velocity: -info.vy, min: 0, max: node.scrollHeight - node.clientHeight });
     },
   });
   useEffect(() => fling.on('change', place), [fling]);
@@ -176,10 +189,14 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     /** The browser is kept from scrolling with this finger. */
     let held = false;
     let pulling = false;
+    /** How far the finger is past the top that takes hold of a page on its way back. */
+    let before = 0;
     let moved: typeof sheet = null;
     let last = { y: 0, t: 0, v: 0 };
     const start = (event: TouchEvent) => {
       fling.stop();
+      before = unband(pull.get(), HEIGHT);
+      if (before) pull.stop();
       const kept = event.target instanceof Element && event.target.closest('[data-no-sheet-drag]');
       startY = node.scrollTop <= 0 && !kept ? event.touches[0].clientY : null;
       held = pulling = false;
@@ -191,7 +208,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       const dy = y - startY;
       if (!held) {
         // It would begin to scroll before iOS does.
-        held = node.scrollTop <= 0 && (dy > 2 || (dy < -2 && !!sheet && !sheet.isLargest()));
+        held = node.scrollTop <= 0 && (before > 0 || dy > 2 || (dy < -2 && !!sheet && !sheet.isLargest()));
         if (!held) {
           if (dy < -2) startY = null;
           return;
@@ -208,13 +225,11 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       }
       if (event.timeStamp > last.t) last = { y, t: event.timeStamp, v: ((y - last.y) / (event.timeStamp - last.t)) * 1000 };
       if (moved) moved.drag.move(past(dy));
-      else place(-past(dy));
+      else place(-before - past(dy));
     };
     const end = (event: TouchEvent) => {
-      if (pulling) {
-        if (moved) moved.drag.end(event.timeStamp - last.t > 90 ? 0 : last.v);
-        else void letGo();
-      }
+      if (pulling && moved) moved.drag.end(event.timeStamp - last.t > 90 ? 0 : last.v);
+      if (before || (pulling && !moved)) void letGo();
       startY = null;
       held = pulling = false;
     };

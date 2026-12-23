@@ -1,5 +1,7 @@
 /* What `setText` sets. */
 .words { word-break: keep-all; }
+/* The character keeps WebKit from drawing the space, which it leaves out of the width, beside this one. */
+.apart::before { content: '\200b'; margin-left: 0.125em; }
 .bracket-opens { margin-left: -0.13em; }
 .bracket-closes { margin-right: -0.13em; }
 .bracket-meets { margin-right: -0.46em; }

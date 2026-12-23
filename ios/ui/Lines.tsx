@@ -38,8 +38,11 @@ function breaksOf(text: string, node: Element): number[] | undefined {
   return Object.entries(known).find(([setting]) => cut(setting)[0] === font && Math.abs(cut(setting)[1] - width) < 1)?.[1];
 }
 
+/** Chinese beside a letter or a figure: the space `text-autospace` puts there does not reach over a `<wbr>`. */
+const APART = /^(\p{Script=Han}[\p{Script=Latin}\d]|[\p{Script=Latin}\d]\p{Script=Han})$/u;
+
 const partsOf = (text: string, shortest?: number): ReactNode => {
-  if (/\p{Script=Han}/u.test(text)) return words(text, shortest).map((part, i, all) => <Fragment key={i}>{i ? <wbr /> : null}{set(part, all[i - 1]?.match(/[\d\s\p{L}]$/u)?.[0] ?? '', i === all.length - 1)}</Fragment>);
+  if (/\p{Script=Han}/u.test(text)) return words(text, shortest).map((part, i, all) => <Fragment key={i}>{i && APART.test(all[i - 1].slice(-1) + part[0]) ? <span className="apart" /> : null}{i ? <wbr /> : null}{set(part, all[i - 1]?.match(/[\d\s\p{L}]$/u)?.[0] ?? '', i === all.length - 1)}</Fragment>);
   const [, start, before, last] = text.match(/^(.*[\s-])([^\s-]+[\s-])([^\s-]+)$/su) ?? [];
   return last ? <>{start}{before}<span className="last-word">{last}</span></> : text;
 };

@@ -11,7 +11,7 @@ import { Motion } from '../../ui/Motion';
 import { useOverlays } from '../../ui/overlays';
 import { setText } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
-import { Page } from '../../ui/Page';
+import { Page, restBefore } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { GPAChart } from './GPAChart';
 import { gradeColor, termName, transcript, type Grade, type TermScores } from './scores';
@@ -73,8 +73,8 @@ function Credits({ label, value, color }: { label: string; value: number; color:
   );
 }
 
-/** To the whole point nearest the app's rest in its shot of a folded term of six courses; the browser scrolls by no less. */
-const OVERSHOOT = 4;
+/** How far the app's spring folds a term past its height, which leaves a page held at its end as much short of it: 4 pt in the app's shot of one of 366. */
+const OVERSHOOT = 4 / 366;
 
 function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; startsOpen: boolean; fold: MotionValue<number>; above: MotionValue<number>[] }) {
   const { t } = useLocale();
@@ -84,6 +84,8 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
   // The courses stay until the card has closed over them.
   const [filled, setFilled] = useState(startsOpen);
   const courses = useRef<HTMLDivElement>(null);
+  /** Of the courses, while the card closes over them. */
+  const height = useRef(0);
   const card = useRef<HTMLDivElement>(null);
   const settled = useRef(open);
   const y = useTransform(above, (folds: number[]) => -folds.reduce((sum, value) => sum + value, 0));
@@ -91,17 +93,19 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
   useLayoutEffect(() => {
     if (settled.current === open) return;
     settled.current = open;
-    const height = courses.current!.offsetHeight;
-    if (open && fold.get() === 0) fold.set(height);
-    void animateTo(fold, open ? 0 : height, { ...spring('smooth'), onComplete: () => setFilled(open) });
+    height.current = courses.current!.offsetHeight;
+    if (open && fold.get() === 0) fold.set(height.current);
+    void animateTo(fold, open ? 0 : height.current, { ...spring('smooth'), onComplete: () => setFilled(open) });
   }, [open, fold]);
   useLayoutEffect(() => {
     if (!filled) fold.set(0);
   }, [filled, fold]);
-  // The spring's overshoot leaves a page that was held at its end a little short of it; placed at once, it goes there too.
   useLayoutEffect(() => {
-    const page = card.current!.closest('.page-scroll')!;
-    if (!open && !filled && page.scrollTop && page.scrollTop >= page.scrollHeight - page.clientHeight - 1) page.scrollTop -= OVERSHOOT;
+    if (open || filled || !height.current) return;
+    const page = card.current!.closest<HTMLElement>('.page-scroll')!;
+    const short = height.current * OVERSHOOT;
+    height.current = 0;
+    if (page.scrollTop && page.scrollTop >= page.scrollHeight - page.clientHeight - short - 1) restBefore(page, short);
   }, [open, filled]);
 
   useEffect(() => fold.on('change', (hidden) => {
@@ -109,7 +113,7 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
     node.style.clipPath = hidden ? `inset(-12px -12px ${hidden}px round 18px)` : '';
     // The page's end comes up with the cards, so nothing jumps when they are gone.
     const page = node.closest('.page-scroll')!;
-    const most = Math.max(0, page.scrollHeight - page.clientHeight - hidden);
+    const most = Math.max(0, page.scrollHeight - page.clientHeight - Math.min(hidden, height.current * (1 + OVERSHOOT)));
     if (page.scrollTop > most) page.scrollTop = most;
   }), [fold]);
 
@@ -146,7 +150,7 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
             {entry.courses.map((course) => (
               <Pressable key={course.code} className="score-course" aria-label={joined(course.name, course.code, '·', t('score_course_credits', course.credits), course.passed ? t('score_grade_passed') : course.grade)} onClick={() => sheet(<CourseScore course={course} />, { detents: ['medium', 'large'] })}>
                 <span className="score-lines">
-                  <span className="body semibold lines">{course.name}</span>
+                  <span className="body semibold lines">{setText(course.name)}</span>
                   <span className="score-code">
                     <span className="caption">{course.code}</span><span>·</span><span className="caption">{t('score_course_credits', course.credits)}</span>
                   </span>

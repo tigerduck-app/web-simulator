@@ -188,10 +188,10 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
     if (!below) return;
     const lines = document.createRange();
     lines.selectNodeContents(question);
-    const scale = node.getBoundingClientRect().height / node.offsetHeight || 1;
+    const scale = node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).height) || 1;
     // iOS counts the mark that ends a single line only up to its ink, and in English some of the space a line breaks at.
     const wraps = question.offsetHeight > 30;
-    const more = !/\p{Script=Han}/u.test(title) ? (wraps ? 3.5 : -1.5) : /[。：]$/.test(title) && !wraps ? -5.3 : 0;
+    const more = !/\p{Script=Han}/u.test(title) ? (wraps ? 4.7 : 0.2) : /[。：]$/.test(title) && !wraps ? -3.8 : 1.3;
     node.style.width = `${Math.max(lines.getBoundingClientRect().width / scale + more, answer.current!.offsetWidth)}px`;
   }, [title, chosen]);
   return (
@@ -210,14 +210,14 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
   );
 }
 
-/** A text set as iOS sets it: a quarter of an em between a Chinese full stop and a narrow bracket, an eighth around a slash. */
+/** A text set as iOS sets it: a quarter of an em and a little between a Chinese full stop and a narrow bracket, an eighth around a slash. */
 function Question({ text }: { text: string }) {
   if (!/\p{Script=Han}/u.test(text)) return <LinesSpan>{text}</LinesSpan>;
   const parts = words(text.replace(/。(?=[()])/g, '。\u2005'), 3);
   return (
     <span className="lines">
       <span className="words">
-        {parts.map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}{parts.length > 1 && part === '/' ? <span className="evaluation-slash">/</span> : part}</Fragment>)}
+        {parts.map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}{parts.length > 1 && part === '/' ? <span className="evaluation-slash">/</span> : part.split(/(?<=\u2005)/).map((piece, j) => (piece.endsWith('\u2005') ? <span key={j} className="evaluation-stop">{piece}</span> : piece))}</Fragment>)}
       </span>
     </span>
   );

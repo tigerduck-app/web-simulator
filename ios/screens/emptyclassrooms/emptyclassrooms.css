@@ -1,4 +1,4 @@
-.rooms { padding: 12px 0 32px; }
+.rooms { padding: 12px 0 31.67px; }
 .rooms-time { padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rooms-day { padding: 8px 12px; display: flex; align-items: center; gap: 4px; }
 .rooms-hours { color: var(--text-2); }
@@ -55,6 +55,8 @@
 .rooms-count[data-none] { color: var(--text-2); background: rgb(from var(--text) r g b / 0.08); }
 .chip[aria-pressed='true'] .rooms-count { color: #fff; background: rgb(255 255 255 / 0.24); }
 .rooms-building .rooms-state { margin-top: 16px; }
+/* The symbol's frame is a little higher than its picture. */
+.rooms-building .rooms-state > :first-child { margin-block: 0.33px; translate: 0.17px; }
 .rooms-ways { display: flex; gap: 8px; align-items: center; }
 .rooms-next { width: 36px; height: 36px; border-radius: 50%; display: grid; place-content: center; background: var(--accent); color: #fff; }
 

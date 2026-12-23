@@ -6,13 +6,14 @@
 .score-credits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .score-credit { padding: 12px; display: grid; gap: 4px; }
 .score-credit > .caption, .score-credit .caption-2 { color: var(--text-2); }
-.score-credit > span:last-child { display: flex; align-items: baseline; gap: 4px; }
+.score-credit > span:last-child { display: flex; align-items: baseline; gap: 4.27px; }
 .scores .large-title, .score-detail .large-title { font-family: ui-rounded, -apple-system, 'Inter Variable', sans-serif; font-weight: 700; }
 
 .score-trend { padding: 12px; display: grid; gap: 8px; }
 .score-trend-top { height: 31px; display: flex; justify-content: space-between; align-items: center; }
 .score-trend-top .segmented { width: 140px; margin-top: 1px; }
 /* iOS centres what is left of a cut title; a browser leaves the rest of the room behind it. */
+.score-trend-top .segmented:lang(en) button:last-of-type > span { translate: 0.5px; }
 .score-trend-top .segmented:lang(en) button[aria-pressed='true']:last-of-type > span { translate: 2px; }
 :root[data-theme='dark'] .score-trend .segmented { --segment: #6b6b6f; }
 .gpa-chart { height: 160px; touch-action: none; }
@@ -25,27 +26,31 @@
 .gpa-spot { fill: var(--accent); }
 .gpa-rule { stroke: rgb(from var(--text) r g b / 0.21); stroke-dasharray: 3 3; }
 .gpa-picked { fill: var(--text); }
-.gpa-summary { display: flex; gap: 16px; }
+.gpa-summary { display: flex; gap: 16.2px; }
 .gpa-cell { display: grid; gap: 2px; }
-.gpa-cell .caption-2 { color: var(--text-2); }
+.gpa-cell .caption-2 { position: relative; top: -0.3px; color: var(--text-2); }
 .gpa-cell .headline { animation: gpa-number 0.35s ease-out; }
 @keyframes gpa-number { from { opacity: 0; transform: translateY(8px); } }
 
 .score-terms { display: grid; gap: 12px; }
 .score-term { width: 100%; height: 59.67px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .score-term > .sf { color: var(--text-2); }
-.score-facts { display: flex; gap: 8px; color: var(--text-2); }
-/* English lines stand a third of a point closer. */
-.score-facts:lang(en) { position: relative; top: -0.3px; }
-.score-term .headline:lang(en) { position: relative; top: 0.3px; }
+.score-facts { display: flex; gap: 8.2px; color: var(--text-2); }
+/* The two lines stand a little closer than their boxes. */
+.score-facts { position: relative; top: -0.3px; }
+.score-term .headline:lang(en) { position: relative; top: 0.3px; letter-spacing: -0.02px; }
 .score-facts > span { display: flex; align-items: center; gap: 3px; }
+.score-facts .sf { position: relative; top: 0.3px; }
 .score-course { position: relative; width: 100%; margin-top: 0.33px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .score-course::before { content: ''; position: absolute; top: -0.33px; left: 12px; right: 0; height: 0.33px; background: var(--separator); }
 .score-course:first-child::before { left: 0; }
 .score-course .score-lines { gap: 4px; }
+.score-course .body { position: relative; top: 0.3px; }
+.score-course .body:lang(en) { letter-spacing: -0.027px; }
+.score-course .round-after-han { margin-left: -0.16em; }
 /* iOS draws Chinese a little smaller here than Latin. */
 .score-grade:lang(zh) .score-passed { font-size: 0.958em; }
-.score-code { display: flex; align-items: center; gap: 4px; color: var(--text-2); }
+.score-code { display: flex; align-items: center; gap: 4.15px; color: var(--text-2); }
 .score-code .caption:first-child { font-family: ui-monospace, 'SF Mono', monospace; }
 .score-grade-place { flex: none; min-width: 64px; display: grid; justify-items: center; }
 .score-grade { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: calc(10px * var(--smooth)); corner-shape: var(--smooth-shape); font-family: ui-rounded, -apple-system, 'Inter Variable', sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; background: rgb(from currentColor r g b / 0.15); }
