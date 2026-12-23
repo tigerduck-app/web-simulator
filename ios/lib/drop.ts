@@ -22,12 +22,18 @@ const TAB_LEAD = [0, 0.11, 0.36, 0.62, 0.92, 1.08, 1.18, 1.25, 1.285, 1.3, 1.29,
 const TAB_TRAIL = [0, 0.08, 0.25, 0.44, 0.67, 0.79, 0.865, 0.92, 0.948, 0.958, 0.957, 0.951, 0.955, 0.965, 0.983, 0.993, 0.998, 1];
 const TAB_HEIGHT = [0, 3.6, 4, 3.7, 0.9, -1.5, -4.1, -6, -7.3, -8, -7, -4.4, 0.9, 0.3, -3, -4, -2.5, -1, 0];
 const BAR = [0, 0.1, 0.42, 0.72, 0.94, 1, 1, 0.97, 0.95, 0.92, 0.8, 0.56, 0.22, -0.02, -0.1, -0.1, -0.05, 0];
+/** Under a finger that stays, the drop comes faster, and rises above its height before it rests: sides as shares of their way, and points. */
+const HELD_LEAD = [0, 0.245, 0.518, 0.757, 0.888, 0.963, 0.999, 1.012, 1.014, 1.013, 1.009, 1.005, 1.002, 1.002, 1, 1, 1, 1, 1, 1.001, 1.002, 1.002, 1.002, 1];
+const HELD_TRAIL = [0, 0.215, 0.454, 0.687, 0.845, 0.931, 0.966, 0.986, 1.007, 1.025, 1.044, 1.05, 1.054, 1.052, 1.045, 1.038, 1.03, 1.022, 1.016, 1.011, 1.007, 1.003, 1.002, 1];
+const HELD_HEIGHT = [0, 2.4, 4.1, 5.7, 9.9, 11.9, 11.4, 12.4, 16.5, 21.6, 25.4, 28.2, 29.7, 29.7, 29, 28.1, 26.5, 24.9, 23.3, 22, 20.9, 20.5, 20.1, 19.8];
 /** What is left of a dragged drop's size after it is let go. */
 const TAB_LETS_GO = [1, 0.6, 0.27, 0.06, -0.05, -0.07, -0.04, 0];
 export const TAB_UP = 0.36;
 export const TAB_END = 0.76;
+/** A drop under a finger has come to rest. */
+export const TAB_HELD = 0.92;
 /** What a still drop is wider and higher than its tab, and the bar larger than itself. */
-export const TAB_WIDER = 21;
+export const TAB_WIDER = 19.8;
 export const BAR_SWELLS = 0.042;
 
 function at(curve: number[], seconds: number, frame = FRAME): number {
@@ -60,11 +66,12 @@ export function settling(from: Sides, to: Sides, seconds: number): Sides {
 
 export const look = (seconds: number) => ({ swell: at(SWELL, seconds), fill: at(FILL, seconds) });
 
-export function tabBetween(from: Sides, to: Sides, seconds: number): Sides {
+export function tabBetween(from: Sides, to: Sides, seconds: number, held = false): Sides {
+  const [first, second] = held ? [HELD_LEAD, HELD_TRAIL] : [TAB_LEAD, TAB_TRAIL];
   const right = to.left + to.right >= from.left + from.right;
   return {
-    left: from.left + (to.left - from.left) * at(right ? TAB_TRAIL : TAB_LEAD, seconds, TAB_FRAME),
-    right: from.right + (to.right - from.right) * at(right ? TAB_LEAD : TAB_TRAIL, seconds, TAB_FRAME),
+    left: from.left + (to.left - from.left) * at(right ? second : first, seconds, TAB_FRAME),
+    right: from.right + (to.right - from.right) * at(right ? first : second, seconds, TAB_FRAME),
   };
 }
 export const tabLook = (seconds: number) => ({
@@ -72,6 +79,7 @@ export const tabLook = (seconds: number) => ({
   bar: at(BAR, seconds, TAB_FRAME),
   fill: seconds < TAB_UP ? Math.max(0, 1 - seconds / 0.13) : Math.min(1, Math.max(0, (seconds - TAB_UP - 0.09) / 0.1)),
 });
+export const tabHeld = (seconds: number) => ({ height: at(HELD_HEIGHT, seconds, TAB_FRAME), bar: seconds < 0.2 ? at(BAR, seconds, TAB_FRAME) : 1, fill: Math.max(0, 1 - seconds / 0.13) });
 export const tabLetsGo = (seconds: number) => at(TAB_LETS_GO, seconds - TAB_UP, TAB_FRAME);
 /** A drop that rises where it is, before the finger drags it. */
 export const rises = (seconds: number) => 1 - (1 + 21 * seconds) * Math.exp(-21 * seconds);
