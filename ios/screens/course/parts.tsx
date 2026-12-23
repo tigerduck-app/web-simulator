@@ -1,0 +1,201 @@
+import { useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import type { MoodleFile } from '../../lib/demo';
+import { useLocale } from '../../lib/i18n';
+import { useBrowser } from '../browser/Browser';
+import { usePageSettings } from '../settings/pageSettings';
+import { BarButtons } from '../../ui/bar';
+import { ContextMenu } from '../../ui/ContextMenu';
+import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { useOverlays, type MenuSection } from '../../ui/overlays';
+import { Page } from '../../ui/Page';
+import { Pressable } from '../../ui/Pressable';
+import { fileKey, fileSubline, kindOf, symbolOf, type FileRef } from './moodle';
+import { useFiles } from './files';
+import './course.css';
+
+export const OPEN_ICON = sf('arrow.up.right.square');
+export const Chevron = () => <Icon className="moodle-chevron" name={sf('chevron.right', 'semibold')} size={13} />;
+
+/** A Moodle page with a title: `moodleListChrome`. `search` gets the field a pull reveals. */
+export function MoodleList({ title, page, menu = [], search, children }: {
+  title: string;
+  page: string;
+  menu?: MenuSection[];
+  search?: { query: string; onChange: (query: string) => void };
+  children: ReactNode;
+}) {
+  const { t } = useLocale();
+  const { menu: showMenu } = useOverlays();
+  const open = useBrowser();
+  const openSettings = usePageSettings();
+  const [focused, setFocused] = useState(false);
+  const pull = usePullSearch(focused || !!search?.query);
+  const rows = <div className="moodle-body">{children}</div>;
+  return (
+    <Page
+      title={title}
+      heading="center"
+      onRefresh={() => new Promise((done) => setTimeout(done, 300))}
+      onOffset={search ? pull.onOffset : undefined}
+      trailing={
+        <BarButtons
+          items={[
+            { icon: sf('arrow.up.right.square', 'medium', 'large'), label: t('action_open_in_moodle'), onClick: () => open(page) },
+            {
+              icon: sf('ellipsis', 'medium', 'large'),
+              label: t('action_more_actions'),
+              onClick: (button) => showMenu(button, [...menu, { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('moodle') }] }]),
+            },
+          ]}
+        />
+      }
+    >
+      {search ? (
+        <PullSearch
+          shown={pull.shown}
+          field={
+            <SearchField
+              prompt={t('action_search')}
+              value={search.query}
+              onChange={search.onChange}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+            />
+          }
+        >
+          {rows}
+        </PullSearch>
+      ) : rows}
+    </Page>
+  );
+}
+
+/** Stands for iOS's own `ContentUnavailableView.search`, whose words are the system's: the app's nearest text. */
+export function NoMatches() {
+  const { t } = useLocale();
+  return (
+    <div className="moodle-none">
+      <Icon name={sf('magnifyingglass')} size={48} />
+      <p className="title-2 bold">{t('desktop_bulletins_no_matches')}</p>
+    </div>
+  );
+}
+
+/* ---------- Rows ---------- */
+
+export function Avatar({ name, size }: { name: string; size: number }) {
+  return <span className="moodle-avatar" style={{ width: size, height: size, fontSize: size / 2 }} aria-hidden="true">{[...name][0]}</span>;
+}
+
+export const Dot = () => <i className="moodle-dot" />;
+
+/** Rows on one card, with lines between them that start at each row's `inset`. */
+export function Rows({ children }: { children: { key: string | number; inset: number; row: ReactNode }[] }) {
+  return (
+    <div className="card moodle-rows">
+      {children.map(({ key, inset, row }, index) => (
+        <div key={key}>
+          {index ? <i className="moodle-line" style={{ marginLeft: inset }} /> : null}
+          {row}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Where the text of a file's row starts. */
+export const FILE_INSET = 56;
+export const FOLDER_INDENT = 28;
+
+/** The app's MoodleListRowLayout. */
+export function ListRow({ icon, color, title, titleClass = 'body', subline, trailing, indent = 0 }: {
+  icon: Symbol;
+  color: string;
+  title: string;
+  titleClass?: string;
+  subline?: string;
+  trailing?: ReactNode;
+  indent?: number;
+}) {
+  return (
+    <span className="moodle-file" style={{ paddingLeft: 16 + indent }}>
+      <span className="moodle-file-icon" style={{ color }}><Icon name={icon} size={22} /></span>
+      <span className="moodle-file-text">
+        <span className={`${titleClass} lines two-lines`}>{title}</span>
+        {subline ? <span className="caption secondary digits">{subline}</span> : null}
+      </span>
+      <span className="moodle-file-mark" aria-hidden="true">{trailing}</span>
+    </span>
+  );
+}
+
+/** A file, which a tap downloads and opens. `page` is where it is on Moodle. */
+export function FileRow({ title, item, created = null, indent, page }: { title?: string; item: FileRef; created?: number | null; indent?: number; page: string }) {
+  const { t, locale } = useLocale();
+  const files = useFiles();
+  const open = useBrowser();
+  const symbol = symbolOf(kindOf(item.file.name));
+  const subline = fileSubline(item.file, created, Date.now(), locale);
+  return (
+    <ContextMenu
+      sections={() => [{
+        items: [
+          { label: t('school_mail_attachment_share'), icon: sf('square.and.arrow.up'), onSelect: () => files.download(item) },
+          { label: t('action_open_in_moodle'), icon: OPEN_ICON, onSelect: () => open(page) },
+        ],
+      }]}
+    >
+      <Pressable className="moodle-button" aria-label={title ?? item.file.name} aria-description={subline} onClick={() => files.open(item)}>
+        <ListRow
+          icon={symbol.name}
+          color={symbol.color}
+          title={title ?? item.file.name}
+          subline={subline}
+          indent={indent}
+          trailing={files.has(item) ? null : <Icon name={sf('arrow.down.circle')} size={22} />}
+        />
+      </Pressable>
+    </ContextMenu>
+  );
+}
+
+/** The files of a post or an assignment, on a card or in one. */
+export function fileRows(files: MoodleFile[], owner: string, page: string, created?: number) {
+  return files.map((file) => ({ key: fileKey({ file, owner }), inset: FILE_INSET, row: <FileRow item={{ file, owner }} created={created} page={page} /> }));
+}
+
+/* ---------- Text ---------- */
+
+/** HTML of the demo account, which sync-demo has cleaned, as the app's Markdown view draws it. */
+export function MoodleText({ html, className }: { html: string; className?: string }) {
+  const open = useBrowser();
+  const follow = (event: MouseEvent | KeyboardEvent) => {
+    const url = (event.target as Element).closest<HTMLElement>('[data-url]')?.dataset.url;
+    if (!url || ('key' in event && event.key !== 'Enter')) return;
+    event.stopPropagation();
+    open(url);
+  };
+  const content = useMemo(() => ({ __html: html }), [html]);
+  return <div className={className ? `moodle-text ${className}` : 'moodle-text'} onClick={follow} onKeyDown={follow} dangerouslySetInnerHTML={content} />;
+}
+
+/** A Moodle text page, with the way to Moodle floating over its end: MoodleArticleView. */
+export function MoodleArticle({ page, className, children }: { page: string; className?: string; children: ReactNode }) {
+  return (
+    <Page title="" heading="none" className={className ? `moodle-article ${className}` : 'moodle-article'} overlay={<OpenCapsule page={page} />}>
+      {children}
+    </Page>
+  );
+}
+
+function OpenCapsule({ page }: { page: string }) {
+  const { t } = useLocale();
+  const open = useBrowser();
+  return (
+    <Pressable className="moodle-capsule callout semibold" onClick={() => open(page)}>
+      <Icon name={sf('arrow.up.right.square', 'bold')} size={16} />
+      <span>{t('action_open_in_moodle')}</span>
+    </Pressable>
+  );
+}

@@ -1,0 +1,130 @@
+import { useState } from 'react';
+import { demo, type MoodleCourse } from '../../lib/demo';
+import { useLocale } from '../../lib/i18n';
+import { BarButtons } from '../../ui/bar';
+import { useSettings } from '../../lib/settings';
+import { Icon, sf } from '../../ui/Icon';
+import { useNav } from '../../ui/NavStack';
+import { Page } from '../../ui/Page';
+import { useOverlays } from '../../ui/overlays';
+import { Pressable } from '../../ui/Pressable';
+import { useBrowser } from '../browser/Browser';
+import { formatAddress } from '../mail/addresses';
+import { ComposeSheet } from '../mail/ComposeSheet';
+import '../mail/mail.css';
+import { HoldBar } from '../mail/sendHold';
+import { DEPARTMENT_NAMES, memberSections, moodlePage, roleTitle, type Member } from './moodle';
+import { Avatar, Chevron, MoodleList, NoMatches, Rows } from './parts';
+
+const isOwn = (member: Member) => member.id === demo.moodle?.ownMemberId;
+
+export function MembersPage({ course }: { course: MoodleCourse }) {
+  const { t, locale } = useLocale();
+  const nav = useNav();
+  const { settings, set } = useSettings();
+  const [query, setQuery] = useState('');
+  const sections = memberSections(course, query, settings.pinMyself, locale, t);
+  return (
+    <MoodleList
+      title={t('course_detail_members_label')}
+      page={moodlePage(`/user/index.php?id=${course.moodleId}`)}
+      menu={[{ items: [{ label: t('course_members_pin_myself'), checked: settings.pinMyself, onSelect: () => set('pinMyself', !settings.pinMyself) }] }]}
+      search={{ query, onChange: setQuery }}
+    >
+      {sections.length ? null : <NoMatches />}
+      {sections.map(({ role, title, members }) => (
+        <section key={role} className="members-section">
+          <h2 className="members-head footnote secondary" aria-label={t(title)}>
+            <span className="semibold">{t(title)}</span>
+            <span className="digits">{members.length}</span>
+          </h2>
+          <Rows>
+            {members.map((member) => ({
+              key: member.id,
+              inset: 64,
+              row: <MemberRow member={member} open={() => nav.push(<MemberPage member={member} course={course} />)} />,
+            }))}
+          </Rows>
+        </section>
+      ))}
+    </MoodleList>
+  );
+}
+
+function MemberRow({ member, open }: { member: Member; open: () => void }) {
+  const { t } = useLocale();
+  const own = isOwn(member);
+  const department = member.department ? t(DEPARTMENT_NAMES[member.department][1]) : null;
+  const subline = [member.studentId, department].filter(Boolean).join(' · ');
+  return (
+    <Pressable className="member-row" aria-label={own ? `${member.name}, ${t('course_member_me')}` : member.name} aria-description={subline} onClick={open}>
+      <Avatar name={member.name} size={36} />
+      <span className="member-text">
+        <span className="member-name">
+          <span className="one-line">{member.name}</span>
+          {own ? <span className="member-me caption-2 semibold">{t('course_member_me')}</span> : null}
+        </span>
+        {subline ? <span className="caption secondary digits one-line">{subline}</span> : null}
+      </span>
+      <Chevron />
+    </Pressable>
+  );
+}
+
+export function MemberPage({ member, course }: { member: Member; course: MoodleCourse }) {
+  const { t } = useLocale();
+  const open = useBrowser();
+  const overlays = useOverlays();
+  const { settings } = useSettings();
+  const own = isOwn(member);
+  const page = moodlePage(`/user/view.php?id=${member.id}&course=${course.moodleId}`);
+  // Without the school mailbox the app hands the address to the phone's own mail app, which is not here.
+  const write = () => {
+    if (settings.mailSignedIn) overlays.sheet(<ComposeSheet mode="new" to={formatAddress({ name: member.name, address: member.email! })} />);
+  };
+  const rows = [
+    member.studentId ? { label: t('sign_in_student_id'), value: member.studentId } : null,
+    member.department ? { label: t('course_member_department'), value: t(DEPARTMENT_NAMES[member.department][0]) } : null,
+    member.email ? { label: t('course_member_email'), value: member.email, email: true } : null,
+  ].filter((row) => row !== null);
+  return (
+    <Page
+      title=""
+      heading="none"
+      className="moodle-article member"
+      trailing={<BarButtons items={[{ icon: sf('arrow.up.right.square', 'medium', 'large'), label: t('action_open_in_moodle'), onClick: () => open(page) }]} />}
+      overlay={
+        <>
+          <div className="mail-bottom member-hold"><HoldBar /></div>
+          {own ? (
+            <Pressable className="member-edit" aria-label={t('course_member_edit_on_moodle')} onClick={() => open(moodlePage('/user/edit.php'))}>
+              <Icon name={sf('pencil', 'semibold')} size={22} />
+            </Pressable>
+          ) : null}
+        </>
+      }
+    >
+      <div className="member-profile" data-own={own ? '' : undefined}>
+        <Avatar name={member.name} size={88} />
+        <h1 className="title-2 bold">{member.name}</h1>
+        <p className="subheadline secondary">{t(roleTitle(member.role))}</p>
+        {rows.length ? (
+          <div className="card member-details">
+            {rows.map((row) => (
+              <div key={row.label} className="course-fact">
+                <span className="secondary">{row.label}</span>
+                {row.email ? <Pressable className="member-email one-line" role="link" onClick={write}>{row.value}</Pressable> : <span>{row.value}</span>}
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {member.description ? <p className="member-about lines">{member.description}</p> : null}
+        {member.interests.length ? (
+          <div className="member-interests">
+            {member.interests.map((interest) => <span key={interest} className="caption">#{interest}</span>)}
+          </div>
+        ) : null}
+      </div>
+    </Page>
+  );
+}
