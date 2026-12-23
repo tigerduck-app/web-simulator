@@ -38,8 +38,9 @@ export function QuietDaysPage() {
 
 export const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
-/** A compact DatePicker for a time of day: its time opens iOS's two wheels in a popover. */
+/** A compact DatePicker for a time of day, named by iOS: its time opens iOS's two wheels in a popover. */
 export function TimeRow({ label, minutes, disabled, onChange }: { label: string; minutes: number; disabled?: boolean; onChange: (minutes: number) => void }) {
+  const { locale } = useLocale();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -51,9 +52,9 @@ export function TimeRow({ label, minutes, disabled, onChange }: { label: string;
   return (
     <Row title={label} disabled={disabled} className="settings-time-row" trailing={
       <div ref={box} className="settings-time">
-        <Pressable className="settings-time-button digits" aria-label={clock(minutes)} aria-expanded={open} disabled={disabled} onClick={() => setOpen((now) => !now)}>{clock(minutes)}</Pressable>
+        <Pressable className="settings-time-button digits" aria-label={locale === 'zh' ? '時間選擇器' : 'Time Picker'} aria-description={clock(minutes)} aria-expanded={open} disabled={disabled} onClick={() => setOpen((now) => !now)}>{clock(minutes)}</Pressable>
         {open ? (
-          <div className="settings-wheels menu glass" role="group" aria-label={label}>
+          <div className="settings-wheels menu glass" data-no-sheet-drag="" role="group" aria-label={label}>
             <i className="settings-wheel-mark" />
             <Wheel count={24} value={Math.floor(minutes / 60)} onChange={(hour) => onChange(hour * 60 + (minutes % 60))} />
             <Wheel count={60} value={minutes % 60} onChange={(minute) => onChange(Math.floor(minutes / 60) * 60 + minute)} />
@@ -115,12 +116,12 @@ export function MuteRuleSheet({ rule, onSave }: { rule?: MuteRule; onSave: (rule
   const [draft, setDraft] = useState<MuteRule>(rule ?? { id: Date.now(), field: 'from', op: 'contains', value: '' });
   const picker = <K extends 'field' | 'op'>(key: K, names: Record<MuteRule[K], string>) => (
     <Pressable
-      className="list-picked"
+      className="list-picked settings-rule-picker"
       aria-label={t(names[draft[key] as MuteRule[K]])}
       aria-haspopup="menu"
-      onClick={(event) => menu(event.currentTarget, [{ items: (Object.keys(names) as MuteRule[K][]).map((value) => ({ label: t(names[value]), checked: value === draft[key], onSelect: () => setDraft((now) => ({ ...now, [key]: value })) })) }])}
+      onClick={(event) => menu(event.currentTarget, [{ items: (Object.keys(names) as MuteRule[K][]).map((value) => ({ label: t(names[value]), checked: value === draft[key], onSelect: () => setDraft((now) => ({ ...now, [key]: value })) })) }], 'picker')}
     >
-      <span>{t(names[draft[key] as MuteRule[K]])}</span><Icon name={sf('chevron.up.chevron.down')} size={17} />
+      <span className="lines">{t(names[draft[key] as MuteRule[K]])}</span><Icon name={sf('chevron.up.chevron.down')} size={13.36} />
     </Pressable>
   );
   return (

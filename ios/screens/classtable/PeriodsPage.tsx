@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { DemoCourse } from '../../lib/demo';
+import { useForgetPointers } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/schedule';
 import { Icon, sf } from '../../ui/Icon';
@@ -22,6 +23,7 @@ export const busySlots = (courses: DemoCourse[]): ReadonlySet<string> =>
 export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<string>; busy: ReadonlySet<string>; onChange: (periods: ReadonlySet<string>) => void }) {
   const { t } = useLocale();
   const { pop } = useNav();
+  const forget = useForgetPointers();
   const [picked, setPicked] = useState(start);
   const now = useRef(picked);
   const grid = useRef<HTMLDivElement>(null);
@@ -45,8 +47,10 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
         className="period-grid caption semibold secondary"
         data-no-sheet-drag
         onPointerDown={(event) => {
-          if (event.button !== 0) return;
+          if (event.button !== 0 || !(event.target as Element).closest('[data-slot]')) return;
           const { pointerId } = event;
+          // The finger is the grid's: once this press has reached everyone, no swipe goes back with it.
+          setTimeout(forget);
           let selects: boolean | null = null;
           let last = { x: event.clientX, y: event.clientY };
           // A fast finger's points lie several cells apart, so each step takes in all between.
@@ -88,7 +92,7 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
                 // A finger's touch has already changed it.
                 onClick={(event) => event.detail === 0 && toggle(slot, !on)}
               >
-                <i>{on ? <Icon name={sf('checkmark', 'bold')} size={13} /> : null}</i>
+                {on ? <Icon name={sf('checkmark', 'bold')} size={13} /> : null}
               </button>
             );
           }),

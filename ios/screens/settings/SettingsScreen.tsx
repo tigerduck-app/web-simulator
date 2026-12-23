@@ -16,7 +16,7 @@ import { AccentEditor, AccentUsagePage, COLORS } from './AccentPages';
 import { AppIconPage, ICONS } from './AppIconPage';
 import { EndpointPage } from './EndpointPage';
 import { flash, follow, JumpContext, type Jump } from './jump';
-import { AssignmentRemindersPage, BulletinPushPage, LiveActivityPage, MailNotificationsPage, MoodleNotificationsPage, PermissionsPage } from './NotificationPages';
+import { BulletinPushPage, MailNotificationsPage, MoodleNotificationsPage, PermissionsPage } from './NotificationPages';
 import { CourseNameSizePage, PageSettingsPage, PAGE_SETTINGS } from './pageSettings';
 import { LinkRow, Out, SettingsPage } from './parts';
 import { search, type Destination, type Result } from './search';
@@ -33,14 +33,11 @@ const PAGES: Record<Exclude<Destination, 'tabEditor'>, () => ReactNode> = {
   home: () => <PageSettingsPage page="home" />,
   classTable: () => <PageSettingsPage page="classTable" />,
   schoolMail: () => <PageSettingsPage page="schoolMail" />,
-  library: () => <PageSettingsPage page="library" />,
   browser: () => <PageSettingsPage page="browser" />,
   moodle: () => <PageSettingsPage page="moodle" />,
   accentUsage: () => <AccentUsagePage />,
   aboutOthers: () => <AboutOthersPage />,
   permissions: () => <PermissionsPage />,
-  liveActivity: () => <LiveActivityPage />,
-  reminders: () => <AssignmentRemindersPage />,
   mailNotifications: () => <MailNotificationsPage />,
   sync: () => <SyncPage />,
   syncContent: () => <SyncContentPage />,
@@ -59,10 +56,10 @@ export default function SettingsScreen() {
   const setLocale = useContext(LocaleSwitch);
   const storage = useStorage();
   const joined = useJoined();
-  const syncGate = settings.tigerSync ? undefined : t('settings_gate_tigersync');
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(false);
-  const { shown, onOffset } = usePullSearch(active || query !== '');
+  const searching = active || query !== '';
+  const { shown, onOffset } = usePullSearch(searching);
   const results = useMemo(() => search(query, t, locale, settings), [query, t, locale, settings]);
   const sections = useRef<HTMLDivElement>(null);
 
@@ -103,8 +100,9 @@ export default function SettingsScreen() {
 
       <Section header={t('settings_section_notifications')}>
         <Row title={t('notification_permission_settings_nav_title')} navigates onClick={() => nav.push(<PermissionsPage />)} />
-        <Row title={t('live_activity_settings_nav_title')} navigates closed={syncGate} onClick={() => nav.push(<LiveActivityPage />)} />
-        <Row title={t('settings_assignment_due_reminder')} navigates closed={syncGate} onClick={() => nav.push(<AssignmentRemindersPage />)} />
+        {/* TigerSync, which these two need, stays off for the demo account. */}
+        <Row title={t('live_activity_settings_nav_title')} navigates closed={t('settings_gate_tigersync')} />
+        <Row title={t('settings_assignment_due_reminder')} navigates closed={t('settings_gate_tigersync')} />
         <Row title={t('bulletin_notifications_title')} navigates onClick={() => nav.push(<BulletinPushPage />)} />
         <Row title={t('school_mail_settings_notifications')} navigates closed={settings.mailSignedIn ? undefined : t('settings_gate_mail_sign_in')} onClick={() => nav.push(<MailNotificationsPage />)} />
         <Row title={t('moodle_notification_settings_title')} navigates onClick={() => nav.push(<MoodleNotificationsPage />)} />
@@ -117,7 +115,7 @@ export default function SettingsScreen() {
       </Section>
 
       <Section header={t('cloud_sync_title')}>
-        <Row title={t('cloud_sync_title')} value={t(settings.tigerSync ? k('settings_sync_status_on') : k('settings_sync_status_off'))} navigates onClick={() => nav.push(<SyncPage />)} />
+        <Row title={t('cloud_sync_title')} value={t('settings_sync_status_off')} navigates onClick={() => nav.push(<SyncPage />)} />
       </Section>
 
       <Section header={t('feature_category_language')}>
@@ -145,8 +143,13 @@ export default function SettingsScreen() {
   );
 
   return (
-    <SettingsPage title={t('feature_settings')} back={t('feature_more')} onOffset={onOffset}>
-      <PullSearch shown={shown} field={<BarSearch value={query} prompt={t('action_search')} onChange={setQuery} onActive={setActive} />}>
+    <SettingsPage
+      title={t('feature_settings')}
+      back={t('feature_more')}
+      onOffset={onOffset}
+      search={{ shown, active: searching, field: <BarSearch value={query} prompt={t('action_search')} onChange={setQuery} onActive={setActive} /> }}
+    >
+      <PullSearch shown={shown && !searching} field={<div className="settings-search-space" />}>
         {query.trim() ? <Results results={results} query={query} onOpen={open} /> : <div ref={sections}>{all()}</div>}
       </PullSearch>
     </SettingsPage>

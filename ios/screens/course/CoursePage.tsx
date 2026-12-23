@@ -16,7 +16,7 @@ import { AnnouncementsPage, ForumPage } from './DiscussionsPage';
 import { FilesPage } from './FilesPage';
 import { GradesPage } from './GradesPage';
 import { MembersPage } from './MembersPage';
-import { moodlePage, plainText, ReadDiscussions, sectionRows } from './moodle';
+import { moodlePage, plainText, ReadDiscussions, sectionRows, summaryOf } from './moodle';
 import { Chevron, Dot, MoodleText, Rows } from './parts';
 
 /** The app's CourseDetailChanges: what changes on each day to come, without what the cards above already show. */
@@ -189,7 +189,7 @@ function MoodleSection({ course, push }: { course: DemoCourse; push: (page: Reac
   const { t, locale } = useLocale();
   const [read] = ReadDiscussions.useValue();
   const moodle = moodleCourse(course.courseNo)!;
-  const summary = text(moodle.summary, locale);
+  const summary = summaryOf(moodle, locale);
   const pages: Record<string, () => ReactNode> = {
     announcements: () => <AnnouncementsPage course={moodle} />,
     materials: () => <FilesPage course={moodle} />,

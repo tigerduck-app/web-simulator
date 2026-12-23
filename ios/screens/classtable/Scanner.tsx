@@ -1,7 +1,8 @@
 import { useLocale } from '../../lib/i18n';
-import { sf } from '../../ui/Icon';
+import { Icon, sf } from '../../ui/Icon';
 import { useOverlays, useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
+import { Pressable } from '../../ui/Pressable';
 import { BarButton } from '../../ui/bar';
 import { isOwnCode } from './shareCode';
 import { OWN_ID, termsUntil, useOwnCourses } from './tables';
@@ -37,16 +38,17 @@ export function Scanner({ onShare }: { onShare: () => void }) {
       trailing={<BarButton label={t('action_close')} icon={sf('xmark', 'medium', 'large')} onClick={() => sheet?.dismiss()} />}
       overlay={
         <div className="scanner-sources">
-          <BarButton label={t('class_table_import_choose_photo')} icon={sf('photo.on.rectangle')} onClick={() => {}} />
-          <BarButton
-            label={t('class_table_import_enter_link')}
-            icon={sf('keyboard')}
+          <Pressable press="glass" className="glass" aria-label={t('class_table_import_choose_photo')}><Icon name={sf('photo.on.rectangle')} size={20} /></Pressable>
+          <Pressable
+            press="glass" className="glass" aria-label={t('class_table_import_enter_link')}
             onClick={() => alert({
               title: t('class_table_import_enter_link'),
               field: { placeholder: t('class_table_import_link_placeholder'), link: true },
               buttons: [{ label: t('action_cancel'), role: 'cancel' }, { label: t('action_import'), needsText: true, onSelect: read }],
             })}
-          />
+          >
+            <Icon name={sf('keyboard')} size={20} />
+          </Pressable>
         </div>
       }
     >

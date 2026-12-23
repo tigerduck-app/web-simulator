@@ -7,12 +7,16 @@
 .month-strip { position: absolute; inset: 0; }
 .month-page { position: absolute; top: 0; width: 402px; }
 .calendar-month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 0 16px; }
-.calendar-day { height: 40px; display: grid; justify-items: center; align-content: start; gap: 2px; }
-.calendar-number { position: relative; min-width: 32px; height: 32px; line-height: 32px; text-align: center; border-radius: 16px; }
+.calendar-cell { position: relative; isolation: isolate; height: 40px; padding-top: 5.83px; display: grid; justify-items: center; align-content: start; }
+/* As the app names it, a day is its number and dots; its circle and what it takes touches in are larger. */
+.calendar-day { display: grid; justify-items: center; }
+.calendar-day::before { content: ''; position: absolute; z-index: -1; top: 0; left: calc(50% - 16px); width: 32px; height: 32px; border-radius: 50%; }
+.calendar-day::after { content: ''; position: absolute; inset: 0; }
 .calendar-day[data-today] { color: var(--accent); }
-.calendar-day[data-today] .calendar-number { box-shadow: 0 0 0 0.75px var(--accent), inset 0 0 0 0.75px var(--accent); }
-.calendar-day[aria-pressed='true'] .calendar-number { background: var(--accent); color: #fff; box-shadow: none; }
-.calendar-dots { height: 6px; display: flex; gap: 2px; align-items: center; }
+.calendar-day[data-today]::before { box-shadow: 0 0 0 0.75px var(--accent), inset 0 0 0 0.75px var(--accent); }
+.calendar-day[aria-pressed='true'] { color: #fff; }
+.calendar-day[aria-pressed='true']::before { background: var(--accent); box-shadow: none; }
+.calendar-dots { height: 4px; margin-top: 8.67px; display: flex; gap: 2px; }
 .calendar-dots i { width: 4px; height: 4px; border-radius: 50%; }
 .calendar-below { padding-top: 16px; }
 .calendar-below hr { margin: 0 16px 16px; border: 0; height: 0.33px; background: linear-gradient(var(--separator) 0 0), var(--text-2); }
@@ -21,7 +25,7 @@
 .calendar-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .calendar-time { color: var(--text-2); flex: none; }
 /* The spacer after it keeps 8 pt and a gap of its own. */
-.calendar-title { flex: 1; min-width: 0; margin-right: 20px; text-wrap: wrap; }
+.calendar-events .calendar-event .calendar-title { flex: 1; min-width: 0; margin-right: 20px; }
 /* Beside a long title the question gives way first: it and the switch take at most half of what the two share. */
 .calendar-classes { flex: none; max-width: 60.67px; color: var(--text-2); }
 .calendar-more { color: var(--text-2); }
@@ -31,6 +35,4 @@
 :lang(zh) .calendar-date > span:first-child { margin-left: 0; }
 :lang(zh) .calendar-date[data-after] { margin-left: 2.13px; }
 :lang(zh) .calendar-suffix { margin-left: -2.4px; }
-/* Over the button's glass. */
-.calendar-today span { position: relative; }
 .calendar-event .toggle { display: flex; flex: none; margin: 4px -2px 4px 0; }

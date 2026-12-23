@@ -30,8 +30,8 @@ export function AssignmentsPage({ course }: { course: MoodleCourse }) {
               row: (
                 <Pressable
                   className="assignment-row"
-                  aria-label={[item.title, points && spokenGrade(grade!, t), status?.text, monthDayTime(item.due)].filter(Boolean).join(', ')}
-                  onClick={() => nav.push(<AssignmentPage assignment={item} />)}
+                  aria-label={[item.title, points && spokenGrade(grade!, t), status?.text, monthDayTime(item.due)].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
+                  onClick={() => nav.push(<AssignmentPage assignment={item} from={t('course_detail_assignments_label')} />)}
                 >
                   <span className="assignment-text">
                     <span className="lines two-lines">{item.title}</span>

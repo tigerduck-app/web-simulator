@@ -137,7 +137,8 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
           <span className="rooms-hours subheadline semibold digits">{timesOf(period)}</span>
         </div>
         <div className="rooms-periods">
-          <SideScroll at={period} starts="leading" follows="nearest">
+          {/* The app asks for the current period at the left edge as the page comes, but iOS leaves the row where it is. */}
+          <SideScroll at={period} starts="nearest" follows="nearest">
             {PERIODS.map(({ id, start }, index) => (
               <Pressable
                 key={id}

@@ -142,7 +142,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
             {shown.map((item) => (
               <SwipeRow key={item.id} className="home-row" {...rowActions(item)}>
                 <ContextMenu sections={() => rowMenu(item)}>
-                  <AssignmentRow item={item} now={now} mark={marks.get(item.id)} onClick={() => nav.push(<AssignmentPage assignment={item} />)} />
+                  <AssignmentRow item={item} now={now} mark={marks.get(item.id)} onClick={() => nav.push(<AssignmentPage assignment={item} from={t('feature_home')} />)} />
                 </ContextMenu>
               </SwipeRow>
             ))}

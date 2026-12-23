@@ -1,19 +1,20 @@
-/* Colours of iOS that only settings show. */
-:root { --ios-red: #ff383c; --ios-orange: #ff8d28; --ios-yellow: #fc0; --ios-teal: #00c3d0; --ios-blue: #08f; --ios-purple: #cb30e0; --quaternary: rgb(0 0 0 / 0.18); }
-:root[data-theme='dark'] { --ios-red: #ff4245; --ios-orange: #ff9230; --ios-yellow: #ffd600; --ios-teal: #00d2e0; --ios-blue: #0091ff; --ios-purple: #db34f2; --quaternary: rgb(255 255 255 / 0.18); }
-
+.settings-page > .list { padding-bottom: 20px; }
 .settings-second { color: rgb(from var(--label) r g b / 0.5); }
 .settings-out { flex: none; color: rgb(from var(--accent) r g b / 0.5); }
 .settings-badged { display: flex; align-items: center; gap: 8px; }
 .settings-badged b { padding: 2px 6px; border-radius: 999px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 .settings-status { display: flex; align-items: center; gap: 6px; flex: none; color: var(--label-2); }
+.settings-allowed { color: rgb(from var(--accent) r g b / 0.5); }
 .settings-stack { display: grid; gap: 4px; min-width: 0; }
 .settings-warning { color: var(--ios-orange); }
 .settings-slash { margin: 0 2.17px; }
 .settings-error { color: var(--red); }
+/* A value that does not fit beside its name stands under it. */
+.settings-device-row { flex-wrap: wrap; row-gap: 4px; }
+.settings-device-row .list-texts { flex: 1 0 auto; }
 .settings-device { flex: none; margin: 2px 0 -2px; color: var(--label-2); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .settings-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.settings-license { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.settings-license { line-height: var(--pitch); margin-block: var(--cut); white-space: pre-wrap; text-wrap: pretty; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .settings-markdown { white-space: pre-wrap; overflow-wrap: anywhere; }
 .settings-pair { flex: 1; display: flex; justify-content: space-between; }
 .settings-pair button:disabled { color: var(--label-3); }
@@ -69,9 +70,6 @@
 .settings-icon[data-on]::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(closest-side, #fff 60%, var(--grouped) 61%); }
 .settings-icon .sf { z-index: 1; }
 
-.settings-lead { flex: 1; display: grid; gap: 8px; }
-.settings-lead-texts { display: flex; justify-content: space-between; }
-.settings-lead[data-off] { opacity: 0.5; }
 .settings-size { flex: 1; display: grid; gap: 12px; margin: 4px 0; justify-items: center; }
 .settings-size-slider { width: 100%; display: flex; align-items: center; gap: 8px; color: rgb(from var(--label) r g b / 0.5); }
 .settings-size-slider .slide { flex: 1; }
@@ -84,11 +82,13 @@
 .settings-rule-texts { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; color: var(--label-2); }
 .settings-rule-texts code { display: flex; min-width: 0; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--label); }
 .list-out { color: var(--label-2); }
+.settings-rule-picker { height: 34.33px; padding-left: 12px; }
 .settings-rule-pickers { flex: 1; display: flex; justify-content: space-between; }
 .settings-time { position: relative; }
-.settings-time-button { height: 34.33px; margin: -7px 0; padding: 0 12px; border-radius: 17px; corner-shape: var(--capsule); background: var(--fill-3); }
+.settings-time-button { height: 36.33px; padding: 0 12px; border-radius: 18.17px; corner-shape: var(--capsule); background: var(--fill-3); }
 .settings-time-button[aria-expanded='true'] { color: var(--accent); }
-.settings-time-row { z-index: 1; overflow: visible; }
+.settings-time-row { z-index: 1; min-height: 66.67px; overflow: visible; }
+.list-row:has(> .settings-rule-pickers) { min-height: 64.5px; }
 .list-card:has(.settings-wheels) { overflow: visible; }
 .settings-wheels { position: absolute; z-index: 5; right: 0; top: 36px; width: 200px; height: 216px; padding: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); display: grid; grid-template-columns: 1fr 1fr; }
 .settings-wheel-mark { position: absolute; left: 12px; right: 12px; top: 92px; height: 32px; border-radius: 16px; corner-shape: var(--capsule); background: var(--fill-3); }
@@ -162,3 +162,12 @@
 .news-icon { width: 44px; flex: none; display: grid; place-content: center; color: var(--accent); }
 .news-texts { display: grid; gap: 2px; }
 .news-go { position: absolute; z-index: 11; left: 24px; right: 24px; bottom: 58px; height: 58.33px; border-radius: 30px; corner-shape: var(--capsule); background: var(--accent); color: #fff; text-align: center; }
+
+/* The search field of the settings */
+.settings-search { position: absolute; z-index: 11; top: 116px; left: 0; right: 0; transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.25s; }
+.settings-search[inert] { opacity: 0; }
+.settings-searching .settings-search { transform: translateY(-54px); }
+.settings-search-space { height: 54px; }
+.settings-searching .page-bar { opacity: 0; visibility: hidden; }
+[data-instant] .settings-search { transition: none; }
+@media (prefers-reduced-motion: reduce) { .settings-search { transition: none; } }

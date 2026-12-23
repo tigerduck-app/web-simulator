@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import catalog from '../../../demo/licenses.json';
 import { useLocale } from '../../lib/i18n';
 import { Row, Section } from '../../ui/list';
@@ -42,7 +43,7 @@ function PackagePage({ entry }: { entry: Package }) {
             <span className="settings-stack callout">
               {entry.version ? <span className="settings-second">{entry.version}</span> : null}
               {entry.note ? <span className="lines">{entry.note}</span> : null}
-              {entry.copyright.map((line) => <span key={line} className="lines">{line}</span>)}
+              {entry.copyright.map((line) => <span key={line} className="lines">{slashed(line)}</span>)}
             </span>
           </Row>
         ) : null}
@@ -53,7 +54,10 @@ function PackagePage({ entry }: { entry: Package }) {
   );
 }
 
+/** iOS may break a line after a slash, as in an address; Chrome does not. */
+const slashed = (text: string) => text.split(/(?<=\/)(?=\p{L})/u).map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}{part}</Fragment>);
+
 function LicenseText({ file, text }: { file: string; text: string }) {
   const markdown = file.toLowerCase().endsWith('.md');
-  return <Row><p className={markdown ? 'settings-markdown' : 'settings-license footnote'}>{reflow(text)}</p></Row>;
+  return <Row><p className={markdown ? 'settings-markdown' : 'settings-license footnote'}>{slashed(reflow(text))}</p></Row>;
 }

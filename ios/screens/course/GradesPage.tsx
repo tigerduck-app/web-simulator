@@ -63,7 +63,7 @@ function GradeRow({ grade }: { grade: Grade }) {
       {assignment ? <Chevron /> : null}
     </span>
   );
-  if (assignment) return <Pressable className="moodle-button" aria-label={grade.name} aria-description={spoken} onClick={() => nav.push(<AssignmentPage assignment={assignment} />)}>{line}</Pressable>;
+  if (assignment) return <Pressable className="moodle-button" aria-label={grade.name} aria-description={spoken} onClick={() => nav.push(<AssignmentPage assignment={assignment} from={t('course_detail_moodle_grades_label')} />)}>{line}</Pressable>;
   if (!feedback) return <div className="moodle-button">{line}</div>;
   return (
     <div className="moodle-button">

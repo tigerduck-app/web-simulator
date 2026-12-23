@@ -4,6 +4,7 @@ import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { BackButton, BarButton, BarButtons } from '../../ui/bar';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { Lines, setText, useWrap } from '../../ui/Lines';
 import { List, Row, Section } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, useSheet, type MenuSection } from '../../ui/overlays';
@@ -169,6 +170,7 @@ export function useTextSize(): NonNullable<MenuSection['controls']> {
 
 function Head({ mail }: { mail: Mail }) {
   const { t, locale } = useLocale();
+  const subject = subjectOf(mail, t, locale);
   return (
     <div className="message-head">
       <div className="message-from">
@@ -177,7 +179,7 @@ function Head({ mail }: { mail: Mail }) {
         <span className="message-date caption secondary">{detailDate(mail.date)}</span>
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
-      <h1 className="title-2 semibold lines">{subjectOf(mail, t, locale)}</h1>
+      <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 semibold lines">{setText(subject)}</h1>
       <People label={t('school_mail_details_to', '').trim()} people={mail.to} />
       <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />
     </div>
@@ -214,7 +216,7 @@ function Banner({ icon, text: message, action }: { icon: Symbol; text: string; a
     <div className="message-banner card caption">
       <Icon name={icon} size={17} />
       <div>
-        <p className="lines">{message}</p>
+        <Lines>{message}</Lines>
         {action ? <Pressable className="caption semibold" onClick={action.onClick}>{action.label}</Pressable> : null}
       </div>
     </div>
@@ -291,11 +293,11 @@ function LinkSheet({ url, issues, onOpen }: { url: string; issues: string[]; onO
   const { t } = useLocale();
   const sheet = useSheet();
   return (
-    <Page title={t('school_mail_link_title')} heading="center" leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}>
+    <Page title={t('school_mail_link_title')} heading="center" className="glass-sheet" leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}>
       <List className="link-sheet">
         <Section>
           <Row title={<span className="message-select">{t('school_mail_link_host', url)}</span>} tint={issues.length ? 'destructive' : undefined} />
-          {issues.map((issue) => <Row key={issue} icon={sf('exclamationmark.triangle.fill')} iconColor="var(--red)" title={issue} tint="destructive" />)}
+          {issues.map((issue) => <Row key={issue} icon={sf('exclamationmark.triangle.fill', 'regular', 'large')} iconColor="var(--ios-red)" title={issue} tint="destructive" />)}
         </Section>
         <Section>
           <Row

@@ -5,7 +5,7 @@ import { useSettings, type MuteRule } from '../../lib/settings';
 import { Segmented } from '../../ui/controls';
 import { Icon, sf } from '../../ui/Icon';
 import { Lines } from '../../ui/Lines';
-import { Row, Section, Slider, ToggleRow } from '../../ui/list';
+import { Row, Section, ToggleRow, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
 import { MuteRuleSheet, QUIET_DAYS, QuietDaysPage, TimeRow } from './MailQuiet';
@@ -15,13 +15,14 @@ import { SettingsPage } from './parts';
 /** Whether iOS lets the app do something. In the simulator it does what the reference device was asked. */
 export function PermissionsPage() {
   const { t } = useLocale();
+  const joined = useJoined();
   const row = (label: string, granted: boolean) => (
     <Row
       title={label}
       tint="accent"
-      label={label}
+      label={joined(label, t(granted ? k('permission_granted') : k('permission_not_granted_tap_settings')))}
       trailing={
-        <span className="settings-status">
+        <span className="settings-status settings-allowed">
           <Icon name={granted ? sf('checkmark.circle.fill') : sf('exclamationmark.triangle.fill')} size={17} style={{ color: granted ? 'var(--green)' : 'var(--ios-orange)' }} />
           <span className="caption">{t(granted ? k('permission_granted') : k('permission_not_granted_tap_settings'))}</span>
         </span>
@@ -35,104 +36,6 @@ export function PermissionsPage() {
       <Section>
         {row(t('permission_notifications_name'), true)}
         {row(t('live_activity_settings_nav_title'), true)}
-      </Section>
-    </SettingsPage>
-  );
-}
-
-/** The app's formatHoursAndMinutes. */
-function useDuration() {
-  const { t } = useLocale();
-  return (minutes: number) => {
-    const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
-    if (!hours) return t('live_activity_settings_minutes_label', rest);
-    return rest ? t('live_activity_settings_hours_minutes_label', hours, rest) : t('live_activity_settings_hours_label', hours);
-  };
-}
-
-export function LiveActivityPage() {
-  const { t } = useLocale();
-  const { settings, set } = useSettings();
-  const { dialog } = useOverlays();
-  const off = !settings.liveActivity;
-  return (
-    <SettingsPage title={t('live_activity_settings_nav_title')}>
-      <Section footer={t('live_activity_settings_footer')}>
-        <ToggleRow label={t('live_activity_settings_enable_toggle')} on={settings.liveActivity} onChange={(on) => set('liveActivity', on)} />
-      </Section>
-      <Section header={t('live_activity_settings_section_display_scenarios')}>
-        <ToggleRow label={t('live_activity_status_in_class')} on={settings.liveInClass} disabled={off} onChange={(on) => set('liveInClass', on)} />
-        <ToggleRow label={t('live_activity_status_class_preparing')} on={settings.livePreparing} disabled={off} onChange={(on) => set('livePreparing', on)} />
-        <ToggleRow label={t('live_activity_status_assignment_short')} on={settings.liveAssignment} disabled={off} onChange={(on) => set('liveAssignment', on)} />
-      </Section>
-      <Section header={t('live_activity_settings_section_timing')}>
-        <LeadRow label={t('live_activity_settings_assignment_warning')} value={settings.liveAssignmentLead} min={60} max={480} step={30} disabled={off} onChange={(minutes) => set('liveAssignmentLead', minutes)} />
-        <LeadRow label={t('live_activity_status_class_preparing')} value={settings.livePreparingLead} min={5} max={240} step={5} disabled={off} onChange={(minutes) => set('livePreparingLead', minutes)} />
-      </Section>
-      <Section>
-        <Row
-          title={t('live_activity_settings_reset_defaults')}
-          tint="destructive"
-          onClick={(event) => dialog({
-            title: t('live_activity_settings_reset_confirm_title'),
-            message: t('live_activity_settings_reset_confirm_message'),
-            buttons: [
-              {
-                label: t('action_reset'),
-                role: 'destructive',
-                onSelect: () => {
-                  for (const key of ['liveActivity', 'liveInClass', 'livePreparing', 'liveAssignment'] as const) set(key, true);
-                  set('liveAssignmentLead', 480);
-                  set('livePreparingLead', 60);
-                },
-              },
-              { label: t('action_cancel'), role: 'cancel' },
-            ],
-          }, event.currentTarget)}
-        />
-      </Section>
-    </SettingsPage>
-  );
-}
-
-function LeadRow({ label, value, ...slider }: { label: string; value: number; min: number; max: number; step: number; disabled: boolean; onChange: (minutes: number) => void }) {
-  const duration = useDuration();
-  return (
-    <Row mark={label}>
-      <span className="settings-lead" data-off={slider.disabled ? '' : undefined}>
-        <span className="settings-lead-texts"><span>{label}</span><span className="settings-second digits">{duration(value)}</span></span>
-        <Slider {...slider} value={value} label={label} valueText={duration(value)} />
-      </span>
-    </Row>
-  );
-}
-
-const OFFSETS = [
-  [2880, k('assignment_reminder_offset_48h')], [1440, k('assignment_reminder_offset_24h')], [960, k('assignment_reminder_offset_16h')],
-  [480, k('assignment_reminder_offset_8h')], [240, k('assignment_reminder_offset_4h')], [120, k('assignment_reminder_offset_2h')],
-  [60, k('assignment_reminder_offset_1h')], [30, k('assignment_reminder_offset_30m')], [15, k('assignment_reminder_offset_15m')],
-  [10, k('assignment_reminder_offset_10m')], [5, k('assignment_reminder_offset_5m')],
-] as const;
-
-export function AssignmentRemindersPage() {
-  const { t } = useLocale();
-  const { settings, set } = useSettings();
-  const chosen = settings.reminderOffsets;
-  return (
-    <SettingsPage title={t('settings_assignment_due_reminder')}>
-      <Section footer={t('live_activity_settings_assignment_notification_footer')}>
-        <ToggleRow label={t('settings_assignment_due_reminder')} on={settings.assignmentReminders} onChange={(on) => set('assignmentReminders', on)} />
-      </Section>
-      <Section>
-        {OFFSETS.map(([minutes, label]) => (
-          <ToggleRow
-            key={minutes}
-            label={t(label)}
-            on={chosen.includes(minutes)}
-            disabled={!settings.assignmentReminders}
-            onChange={(on) => set('reminderOffsets', on ? [...chosen, minutes] : chosen.filter((other) => other !== minutes))}
-          />
-        ))}
       </Section>
     </SettingsPage>
   );

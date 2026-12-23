@@ -35,6 +35,14 @@ export function ListPage() {
     if (person?.placement === place && after[after.findIndex((one) => one.id === id) + 1]?.id === next?.id) return;
     move(id, place, next?.id);
   });
+  /** One place up or down, past a header into the next section, as the arrow keys on a handle ask. */
+  const step = (person: ShownPerson, by: 1 | -1) => {
+    const there = people.filter((one) => one.placement === person.placement);
+    const at = there.findIndex((one) => one.id === person.id) + by;
+    if (at >= 0 && at < there.length) return move(person.id, person.placement, there[by < 0 ? at : at + 1]?.id);
+    const place = PLACES[PLACES.findIndex(([one]) => one === person.placement) + by]?.[0];
+    if (place) move(person.id, place, by > 0 ? people.find((one) => one.placement === place)?.id : undefined);
+  };
   const open = (person: ShownPerson) => push(<PenPalPage id={person.id} />);
 
   return (
@@ -59,7 +67,10 @@ export function ListPage() {
                         {person.isPenPal ? (
                           <Pressable className="people-info" aria-label={locale === 'zh' ? '資訊' : 'Info'} onClick={() => open(person)}><Icon name={sf('info.circle')} size={17} /></Pressable>
                         ) : null}
-                        <span className="people-handle" data-no-sheet-drag {...handle(person.id)}><i /></span>
+                        <button
+                          type="button" className="people-handle" aria-label={locale === 'zh' ? `重新排列${person.name}` : `Reorder ${person.name}`} data-no-sheet-drag {...handle(person.id)}
+                          onKeyDown={(event) => (event.key === 'ArrowUp' || event.key === 'ArrowDown') && step(person, event.key === 'ArrowUp' ? -1 : 1)}
+                        ><i /></button>
                       </div>
                     </SwipeRow>
                   </div>

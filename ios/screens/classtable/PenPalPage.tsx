@@ -39,7 +39,7 @@ export function PenPalPage({ id }: { id: string }) {
           {SHARED.map(([shared, label]) => <ToggleRow key={shared} label={t(label)} on={allows[shared]} onChange={(on) => allow(id, shared, on)} />)}
         </Section>
         <Section>
-          <Row className="row-centered" title={t('pen_pal_end')} tint="destructive" onClick={(event) => end(person, event.currentTarget)} />
+          <Row className="row-centered" title={t('pen_pal_end')} tint="destructive" onClick={(event) => end(person, event.currentTarget.querySelector('.list-texts'))} />
         </Section>
       </List>
     </Page>

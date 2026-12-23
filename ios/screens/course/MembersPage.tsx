@@ -14,7 +14,7 @@ import { ComposeSheet } from '../mail/ComposeSheet';
 import '../mail/mail.css';
 import { HoldBar } from '../mail/sendHold';
 import { DEPARTMENT_NAMES, memberSections, moodlePage, roleTitle, type Member } from './moodle';
-import { Avatar, Chevron, MoodleList, NoMatches, Rows } from './parts';
+import { Avatar, Back, Chevron, MoodleList, NoMatches, Rows } from './parts';
 
 const isOwn = (member: Member) => member.id === demo.moodle?.ownMemberId;
 
@@ -42,7 +42,7 @@ export function MembersPage({ course }: { course: MoodleCourse }) {
             {members.map((member) => ({
               key: member.id,
               inset: 64,
-              row: <MemberRow member={member} open={() => nav.push(<MemberPage member={member} course={course} />)} />,
+              row: <MemberRow member={member} open={() => nav.push(<MemberPage member={member} course={course} from={t('course_detail_members_label')} />)} />,
             }))}
           </Rows>
         </section>
@@ -71,7 +71,7 @@ function MemberRow({ member, open }: { member: Member; open: () => void }) {
   );
 }
 
-export function MemberPage({ member, course }: { member: Member; course: MoodleCourse }) {
+export function MemberPage({ member, course, from }: { member: Member; course: MoodleCourse; from?: string }) {
   const { t } = useLocale();
   const open = useBrowser();
   const overlays = useOverlays();
@@ -91,6 +91,7 @@ export function MemberPage({ member, course }: { member: Member; course: MoodleC
     <Page
       title=""
       heading="none"
+      leading={<Back to={from} />}
       className="moodle-article member"
       trailing={<BarButtons items={[{ icon: sf('arrow.up.right.square', 'medium', 'large'), label: t('action_open_in_moodle'), onClick: () => open(page) }]} />}
       overlay={

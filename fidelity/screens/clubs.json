@@ -2,10 +2,10 @@
   "title": "社團",
   "order": 3,
   "screens": {
-    "clubs-activity": { "title": "社團活動", "from": "class-table", "steps": [{ "scrollTo": { "label": { "zh": "資訊安全研究社", "en": "Cyber Security" }, "match": "contains" } }, { "tap": { "label": { "zh": "資訊安全研究社", "en": "Cyber Security" }, "match": "contains" } }] },
+    "clubs-activity": { "title": "社團活動", "from": "class-table-end", "steps": [{ "tap": { "label": { "zh": "資訊安全研究社", "en": "Cyber Security" }, "match": "contains" } }] },
     "clubs-activity-large": { "title": "社團活動拉高", "from": "clubs-activity", "steps": [{ "drag": [201, 450], "to": [201, 80] }] },
     "clubs-activity-copied": { "title": "複製位置", "from": "clubs-activity", "steps": [{ "tap": { "label": "TR-211", "match": "contains", "kind": "button" } }] },
-    "clubs-menu": { "title": "長按社團", "from": "class-table", "steps": [{ "scrollTo": { "label": { "zh": "資訊安全研究社", "en": "Cyber Security" }, "match": "contains" } }, { "hold": { "label": { "zh": "資訊安全研究社", "en": "Cyber Security" }, "match": "contains" } }] },
+    "clubs-menu": { "title": "長按社團", "from": "class-table-end", "steps": [{ "hold": { "label": { "zh": "資訊安全研究社", "en": "Cyber Security" }, "match": "contains" } }] },
     "clubs-ignored": { "title": "忽略活動後", "from": "clubs-menu", "steps": [{ "tap": "class_table_club_ignore_activity" }] },
     "clubs-ignored-menu": { "title": "已忽略活動的選單", "from": "clubs-ignored", "steps": [{ "hold": { "label": { "zh": "資訊安全研究社", "en": "Cyber Security" }, "match": "contains" } }] },
     "clubs-color": { "title": "編輯社團顏色", "from": "clubs-menu", "steps": [{ "tap": "class_table_club_color_picker_title" }] },

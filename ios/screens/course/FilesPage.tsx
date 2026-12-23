@@ -78,7 +78,7 @@ function TextRow({ row, section }: { row: Extract<Material, { kind: 'text' }>; s
 function TextPage({ row, section }: { row: Extract<Material, { kind: 'text' }>; section: string }) {
   const { t } = useLocale();
   return (
-    <MoodleArticle page={row.page}>
+    <MoodleArticle page={row.page} from={t('course_detail_files_label')}>
       <h1 className="title-2 bold lines">{section}</h1>
       <i className="moodle-line moodle-line-strong" />
       <MoodleText html={row.html} />

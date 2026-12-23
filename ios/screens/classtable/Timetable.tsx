@@ -116,7 +116,7 @@ export function Timetable({ courses, clubs, term, now, due, ignored, onCourse, o
       <Pressable
         press="none"
         className="tt-course"
-        style={{ background: `linear-gradient(${tint(meeting.color, 0.3)} 0 0), var(--bg)` }}
+        style={{ ['--size' as string]: size, background: `linear-gradient(${tint(meeting.color, 0.3)} 0 0), var(--bg)` }}
         aria-label={t('a11y_timetable_cell', t(WEEKDAYS[weekday - 1]), periods[0], spoken)}
         onClick={() => onCourse(course, meeting)}
       >
@@ -143,7 +143,7 @@ export function Timetable({ courses, clubs, term, now, due, ignored, onCourse, o
 
   const place = (weekday: number, first: number, span: number) => ({ gridColumn: days.indexOf(weekday) + 2, gridRow: `${first + 2} / span ${span}` });
   return (
-    <div className="tt" style={{ ['--size' as string]: size, gridTemplateColumns: `36px repeat(${days.length}, minmax(0, 1fr))` }}>
+    <div className="tt" style={{ gridTemplateColumns: `36px repeat(${days.length}, minmax(0, 1fr))` }}>
       <span className="tt-day secondary" style={{ gridArea: '1 / 1' }} aria-label={week === null ? undefined : t('a11y_class_table_week', week)}>{week === null ? null : `W${week}`}</span>
       {days.map((day, index) => (
         <span key={day} className={holidays.has(day) ? 'tt-day secondary tt-holiday' : day === today ? 'tt-day tt-today' : 'tt-day secondary'} style={{ gridArea: `1 / ${index + 2}` }}>{t(WEEKDAYS[day - 1])}</span>
@@ -174,7 +174,7 @@ export function Timetable({ courses, clubs, term, now, due, ignored, onCourse, o
             press="none"
             className="tt-club"
             data-ignored={club.ignored ? '' : undefined}
-            style={{ ['--club' as string]: club.color, background: `linear-gradient(${tint(club.color, club.ignored ? 0.12 : 0.3)} 0 0), var(--bg)` }}
+            style={{ ['--size' as string]: size, ['--club' as string]: club.color, background: `linear-gradient(${tint(club.color, club.ignored ? 0.12 : 0.3)} 0 0), var(--bg)` }}
             aria-label={[club.clubName, club.ignored && t('a11y_class_table_club_ignored'), club.name, t('a11y_time_range', hhmm(club.start), hhmm(club.end)), club.location].filter(Boolean).join(', ')}
             onClick={() => onClub(club)}
           >

@@ -5,7 +5,9 @@ import { useNow } from '../../lib/time';
 import { HeaderMenu } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
-import { Icon, sf } from '../../ui/Icon';
+import { Icon, iconDrop, sf } from '../../ui/Icon';
+import { setText } from '../../ui/Lines';
+import { useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -113,7 +115,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
         <div className="mail-bottom">
           <HoldBar />
           <Pressable press="glass" className="mail-compose" data-away={focused ? '' : undefined} inert={focused} aria-label={t('school_mail_compose')} onClick={() => compose({ mode: 'new' })}>
-            <Icon name={sf('square.and.pencil')} size={22} />
+            <Icon name={PENCIL} size={22} style={{ translate: `0 ${iconDrop(PENCIL, 22) - GLYPH_LIFT}px` }} />
           </Pressable>
         </div>
       }
@@ -140,7 +142,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
           ))}
         </div>
         {shown.map((mail) => (
-          <SwipeRow key={mail.id} className="mail-row" {...swipes(mail, t, box.change, remove, more)}>
+          <SwipeRow key={mail.id} {...swipes(mail, t, box.change, remove, more)}>
             <MailRow mail={mail} now={now} onOpen={() => open(mail)} />
           </SwipeRow>
         ))}
@@ -149,6 +151,10 @@ function MailList({ embedded }: { embedded?: boolean }) {
     </Page>
   );
 }
+
+const PENCIL = sf('square.and.pencil');
+/** The app raises the pencil by this much. */
+const GLYPH_LIFT = 2;
 
 /** The demo's mailbox is on the phone, so a refresh takes no longer than its ring needs to show. */
 const REFRESH = () => new Promise<void>((done) => setTimeout(done, 300));
@@ -159,10 +165,10 @@ function swipes(mail: Mail, t: Translate, change: ReturnType<typeof useMailbox>[
       ? { label: t('school_mail_mark_unread'), icon: sf('envelope.badge.fill'), color: 'var(--accent)', onSelect: () => change(mail.id, { seen: false }) }
       : { label: t('school_mail_mark_read'), icon: sf('envelope.open.fill'), color: 'var(--accent)', onSelect: () => change(mail.id, { seen: true }) }],
     trailing: [
-      { label: t('school_mail_delete'), icon: sf('trash.fill'), color: 'var(--red)', onSelect: () => remove(mail) },
+      { label: t('school_mail_delete'), icon: sf('trash.fill'), color: 'var(--ios-red)', onSelect: () => remove(mail) },
       mail.flagged
-        ? { label: t('school_mail_unflag'), icon: sf('flag.slash.fill'), color: 'var(--orange)', onSelect: () => change(mail.id, { flagged: false }) }
-        : { label: t('school_mail_flag'), icon: sf('flag.fill'), color: 'var(--orange)', onSelect: () => change(mail.id, { flagged: true }) },
+        ? { label: t('school_mail_unflag'), icon: sf('flag.slash.fill'), color: 'var(--ios-orange)', onSelect: () => change(mail.id, { flagged: false }) }
+        : { label: t('school_mail_flag'), icon: sf('flag.fill'), color: 'var(--ios-orange)', onSelect: () => change(mail.id, { flagged: true }) },
       { label: t('school_mail_message_actions'), icon: sf('ellipsis.circle.fill'), color: 'var(--gray)', onSelect: () => more(mail) },
     ],
   };
@@ -170,19 +176,32 @@ function swipes(mail: Mail, t: Translate, change: ReturnType<typeof useMailbox>[
 
 function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () => void }) {
   const { t, locale } = useLocale();
+  const joined = useJoined();
+  const [sender, subject, date] = [senderOf(mail, t), subjectOf(mail, t, locale), listDate(mail.date, now)];
+  const external = isExternal(mail.from.address);
+  const seen = mail.seen ? '' : undefined;
   return (
-    <Pressable className="mail-card card" onClick={onOpen}>
-      <span className="mail-head">
-        {mail.seen ? null : <i className="mail-dot" role="img" aria-label={t('bulletin_unread_dot_label')} />}
-        <span className="mail-sender headline one-line" data-seen={mail.seen ? '' : undefined}>{senderOf(mail, t)}</span>
-        {isExternal(mail.from.address) ? <span className="mail-external caption-2">{t('school_mail_external_badge')}</span> : null}
-        <span className="mail-marks caption">
-          {mail.flagged ? <span role="img" aria-label={t('school_mail_flagged')} className="mail-flag"><Icon name={sf('flag.fill')} size={12} /></span> : null}
-          {mail.attachments.length ? <span role="img" aria-label={t('school_mail_attachments')}><Icon name={sf('paperclip')} size={12} /></span> : null}
-          <span>{listDate(mail.date, now)}</span>
+    <Pressable
+      className="mail-cell"
+      aria-label={joined(
+        !mail.seen && t('bulletin_unread_dot_label'), sender, external && t('school_mail_external_badge'), mail.flagged && t('school_mail_flagged'),
+        mail.attachments.length > 0 && t('school_mail_attachments'), date, subject
+      )}
+      onClick={onOpen}
+    >
+      <span className="mail-card card">
+        <span className="mail-head">
+          {mail.seen ? null : <i className="mail-dot" />}
+          <span className="mail-sender headline one-line" data-seen={seen}>{sender}</span>
+          {external ? <span className="mail-external caption-2">{t('school_mail_external_badge')}</span> : null}
+          <span className="mail-marks caption">
+            {mail.flagged ? <Icon className="mail-flag" name={sf('flag.fill')} size={12} /> : null}
+            {mail.attachments.length ? <Icon name={sf('paperclip')} size={12} /> : null}
+            <span>{date}</span>
+          </span>
         </span>
+        <span className="mail-subject lines" data-seen={seen}>{setText(subject)}</span>
       </span>
-      <span className="mail-subject lines" data-seen={mail.seen ? '' : undefined}>{subjectOf(mail, t, locale)}</span>
     </Pressable>
   );
 }

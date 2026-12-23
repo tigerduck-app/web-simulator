@@ -134,7 +134,7 @@ function FiltersPage({ start, onChange }: { start: Filters; onChange: (filters: 
             <span className="list-texts">{t('course_search_level')}</span>
             <Segmented value={filters.level} options={LEVELS.map(({ value, label }) => ({ value, label: t(label) }))} onChange={(level) => change({ level })} label={t('course_search_level')} />
           </Row>
-          <Row title={t('course_search_dimension')} value={t('course_search_any')} navigates onClick={() => push(<AnyPage title={t('course_search_dimension')} />)} />
+          <Row title={t('course_search_dimension')} label={t('course_search_dimension')} value={t('course_search_any')} navigates onClick={() => push(<AnyPage title={t('course_search_dimension')} />)} />
           <Row
             title={t('course_search_periods')}
             value={periods.size ? t('course_search_periods_count', periods.size) : t('course_search_any')}

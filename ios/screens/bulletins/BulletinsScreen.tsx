@@ -5,6 +5,7 @@ import { monthDay, taipei } from '../../lib/time';
 import { EmptyState } from '../../ui/EmptyState';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
 import { sf } from '../../ui/Icon';
+import { setText } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -116,8 +117,8 @@ function Card({ bulletin, isRead }: { bulletin: Bulletin; isRead: boolean }) {
         <span className="bulletin-org subheadline semibold">{bulletin.org}</span>
         <span className="bulletin-date caption">{monthDay(bulletin.posted)}</span>
       </span>
-      <span className="headline lines" style={{ fontWeight: isRead ? 400 : undefined }}>{bulletin.title}</span>
-      <span className="bulletin-summary body lines">{bulletin.summary}</span>
+      <span className="headline lines" style={{ fontWeight: isRead ? 400 : undefined }}>{setText(bulletin.title)}</span>
+      <span className="bulletin-summary body lines">{setText(bulletin.summary)}</span>
       <span className="bulletin-tags caption-2">{bulletin.tags.map((tag) => <span key={tag}>#{tag}</span>)}</span>
     </>
   );
@@ -134,9 +135,9 @@ function BulletinPage({ bulletin }: { bulletin: Bulletin }) {
           <span className="footnote semibold">{bulletin.org}</span>
           <span className="caption digits">{[year, month, day].map((part) => String(part).padStart(2, '0')).join('/')}</span>
         </div>
-        <h1 className="title-2 bold lines">{bulletin.title}</h1>
+        <h1 className="title-2 bold lines">{setText(bulletin.title)}</h1>
         <hr />
-        <p className="body lines">{bulletin.summary}</p>
+        <p className="body lines">{setText(bulletin.summary)}</p>
         <footer>
           <hr />
           <div>{bulletin.tags.map((tag) => <span key={tag} className="caption">#{tag}</span>)}</div>

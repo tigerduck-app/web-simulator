@@ -77,5 +77,3 @@
 .room-legend { display: flex; justify-content: center; gap: 16px; color: var(--text-2); }
 .room-legend span { display: flex; align-items: center; gap: 6px; }
 .room-legend i { width: 8px; height: 14px; border-radius: 4px; corner-shape: var(--capsule); }
-/* Over the menu button's glass. */
-.rooms-day > * { position: relative; }

@@ -1,14 +1,21 @@
 .evaluation-header { display: flex; justify-content: space-between; align-items: center; }
 .evaluation-header button { color: var(--accent); }
 .evaluation-header button:disabled { color: var(--label-3); }
+.evaluation-name { padding-right: 8px; }
 .evaluation-about { color: var(--text-2); }
+/* iOS leaves a little room between a figure and the dot. */
+.evaluation-about > span { margin-right: 2.29px; }
 .evaluation-done { color: var(--green); }
 .evaluation-form .page-scroll { padding-bottom: 150px; }
-.evaluation-actions { position: absolute; z-index: 11; bottom: 91px; left: 16px; right: 16px; display: flex; justify-content: flex-end; gap: 8px; pointer-events: none; }
+.evaluation-actions { position: absolute; z-index: 11; bottom: 91px; left: 16px; right: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; pointer-events: none; }
 .evaluation-actions > * { pointer-events: auto; }
-.evaluation-best { width: 44px; height: 44px; display: grid; place-content: center; color: var(--accent); }
-.evaluation-send { height: 44px; padding: 0 20px; border-radius: 22px; corner-shape: var(--capsule); background: var(--accent); color: #fff; font-weight: 600; }
-.evaluation-send:disabled { opacity: 0.5; }
+.evaluation-best { width: 34.67px; height: 34.67px; border-radius: 50%; display: grid; place-content: center; color: var(--accent); }
+.evaluation-send { --off: rgb(0 0 0 / 0.22); --off-text: #747474; height: 34.33px; padding: 0 12px; color: #fff; font-weight: 600; }
+:root[data-theme='dark'] .evaluation-send { --off: rgb(255 255 255 / 0.062); --off-text: #88888a; }
+.evaluation-send:enabled::before { opacity: 1; background: var(--accent); }
+.evaluation-send:enabled::after { box-shadow: none; }
+.evaluation-send:disabled { color: var(--off-text); }
+.evaluation-send:disabled::before { background: linear-gradient(var(--off) 0 0), var(--glass); }
 .evaluation-text { flex: 1; min-width: 0; display: grid; gap: 8px; }
 .evaluation-text textarea { width: 100%; min-height: 66px; max-height: 176px; resize: none; line-height: 22px; display: block; }
 /* UIActivityIndicatorView: eight spokes that light up in turn. */
@@ -17,7 +24,12 @@
   mask: repeating-conic-gradient(from -9deg, #000 0 18deg, transparent 18deg 45deg) intersect, radial-gradient(transparent 4.5px, #000 5px); }
 @keyframes evaluation-sending { to { rotate: 360deg; } }
 /* 34.33 pt of answer in 52.33; below the question 4 pt from it, and 15 pt to the row's edges. */
-.evaluation-choice { flex-wrap: wrap; gap: 0 8px; padding-block: 9px; }
-.evaluation-question { flex: 1 0 auto; max-width: 100%; display: grid; }
-.evaluation-choice .list-picked { height: 34.33px; margin-right: -12px; padding: 0 12px; }
-.evaluation-choice[data-below] { padding-block: 15px; row-gap: 4px; }
+.evaluation-choice { padding-block: 9px; }
+.evaluation-choice > button { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; pointer-events: none; }
+.evaluation-question { flex: 1 0 auto; max-width: 330px; display: grid; }
+.one-piece { white-space: nowrap; }
+.evaluation-choice .list-picked { height: 34.33px; margin-right: -12px; padding: 0 12px; pointer-events: auto; transition: opacity 0.25s ease-out; }
+.evaluation-choice > [data-pressed] .list-picked { opacity: 0.4; transition-duration: 0.05s; }
+.evaluation-choice[data-below] { min-height: 89px; padding-block: 15px; }
+.evaluation-choice[data-below] > button { row-gap: 4px; }
+:root:not([data-theme='dark']) .evaluation-by-night, [data-theme='dark'] .evaluation-by-day { display: none; }

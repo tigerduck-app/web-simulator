@@ -3,10 +3,11 @@ import type { MoodleFile } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
 import { usePageSettings } from '../settings/pageSettings';
-import { BarButtons } from '../../ui/bar';
+import { BackButton, BarButtons } from '../../ui/bar';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { useNav } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -36,6 +37,7 @@ export function MoodleList({ title, page, menu = [], search, children }: {
     <Page
       title={title}
       heading="center"
+      leading={<Back />}
       onRefresh={() => new Promise((done) => setTimeout(done, 300))}
       onOffset={search ? pull.onOffset : undefined}
       trailing={
@@ -176,14 +178,21 @@ export function MoodleText({ html, className }: { html: string; className?: stri
     event.stopPropagation();
     open(url);
   };
-  const content = useMemo(() => ({ __html: html }), [html]);
+  // The app's Markdown needs a space between bold text and the Chinese punctuation around it, and draws it.
+  const content = useMemo(() => ({ __html: html.replace(/<\/strong>(?=[、。，．：；！？」』）])/g, '</strong> ').replace(/([「『（])(?=<strong>)/g, '$1 ') }), [html]);
   return <div className={className ? `moodle-text ${className}` : 'moodle-text'} onClick={follow} onKeyDown={follow} dangerouslySetInnerHTML={content} />;
 }
 
+/** The way back, which iOS names after the title of the page below. */
+export function Back({ to }: { to?: string }) {
+  const { t } = useLocale();
+  return <BackButton label={to ?? t('action_back')} onClick={useNav().pop} />;
+}
+
 /** A Moodle text page, with the way to Moodle floating over its end: MoodleArticleView. */
-export function MoodleArticle({ page, className, children }: { page: string; className?: string; children: ReactNode }) {
+export function MoodleArticle({ page, from, className, children }: { page: string; from: string; className?: string; children: ReactNode }) {
   return (
-    <Page title="" heading="none" className={className ? `moodle-article ${className}` : 'moodle-article'} overlay={<OpenCapsule page={page} />}>
+    <Page title="" heading="none" className={className ? `moodle-article ${className}` : 'moodle-article'} leading={<Back to={from} />} overlay={<OpenCapsule page={page} />}>
       {children}
     </Page>
   );

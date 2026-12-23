@@ -8,7 +8,7 @@ import { Icon, sf } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { displayName, gradesOf, moodlePage, scoreOf } from './moodle';
-import { fileRows, MoodleText, Rows } from './parts';
+import { Back, fileRows, MoodleText, Rows } from './parts';
 
 const MINUTE = 60;
 
@@ -41,7 +41,7 @@ function badge(due: number, submitted: boolean, at: number | null, t: Translate,
 }
 
 /** An assignment of Moodle's: what it asks for, what was handed in, and what it got. */
-export function AssignmentPage({ assignment }: { assignment: Assignment }) {
+export function AssignmentPage({ assignment, from }: { assignment: Assignment; from?: string }) {
   const { t, locale } = useLocale();
   const open = useBrowser();
   const now = useNow();
@@ -67,6 +67,7 @@ export function AssignmentPage({ assignment }: { assignment: Assignment }) {
     <Page
       title=""
       heading="none"
+      leading={<Back to={from} />}
       className="moodle-article assignment"
       overlay={
         <div className="assignment-submit">
@@ -86,7 +87,7 @@ export function AssignmentPage({ assignment }: { assignment: Assignment }) {
           </span>
           <span className="assignment-due-text">
             <span className="caption secondary">{t('assignment_detail_due')}</span>
-            <span className="title-3 semibold digits">{weekdayTime(due, locale)}</span>
+            <span className="title-3 semibold digits assignment-due-time">{weekdayTime(due, locale)}</span>
             <span className="footnote digits" style={{ color: left.color, fontWeight: left.strong ? 600 : 400 }}>{left.text}</span>
           </span>
         </div>

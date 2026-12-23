@@ -137,18 +137,18 @@ function Month({ month, today, selected, byDay, onSelect }: {
         const events = byDay.get(day) ?? [];
         const sources = [...new Set(events.map((event) => event.source))].sort((a, b) => orderOf(a) - orderOf(b)).slice(0, 3);
         return (
-          <Pressable
-            key={day}
-            className="calendar-day"
-            style={i === 0 ? { gridColumnStart: taipei(day).weekday % 7 + 1 } : undefined}
-            aria-label={t('a11y_calendar_day', format(day, locale, { dateStyle: 'full' }), events.length)}
-            aria-pressed={day === selected}
-            data-today={day === today ? '' : undefined}
-            onClick={() => onSelect(day)}
-          >
-            <span className="calendar-number">{i + 1}</span>
-            <span className="calendar-dots">{sources.map((source) => <i key={source} style={{ background: SOURCES[source].color }} />)}</span>
-          </Pressable>
+          <div key={day} className="calendar-cell" style={i === 0 ? { gridColumnStart: taipei(day).weekday % 7 + 1 } : undefined}>
+            <Pressable
+              className="calendar-day body"
+              aria-label={t('a11y_calendar_day', format(day, locale, { dateStyle: 'full' }).replace('日 ', '日'), events.length)}
+              aria-pressed={day === selected}
+              data-today={day === today ? '' : undefined}
+              onClick={() => onSelect(day)}
+            >
+              {i + 1}
+              {sources.length ? <span className="calendar-dots">{sources.map((source) => <i key={source} style={{ background: SOURCES[source].color }} />)}</span> : null}
+            </Pressable>
+          </div>
         );
       })}
     </div>

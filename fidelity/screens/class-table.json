@@ -57,7 +57,7 @@
     "add-course-failed": { "title": "搜尋失敗", "from": "add-course", "steps": [{ "type": "abc", "into": "add_course_placeholder" }, { "wait": 1500 }] },
     "add-course-large": { "title": "新增課程拉高", "from": "add-course", "steps": [{ "drag": [201, 120], "to": [201, 80] }] },
     "add-course-filters": { "title": "篩選", "from": "add-course", "steps": [{ "tap": "course_search_filters" }] },
-    "add-course-filters-end": { "title": "篩選最底", "from": "add-course-filters", "steps": [{ "scrollTo": "course_search_exclude_alliance" }] },
+    "add-course-filters-end": { "title": "篩選最底", "from": "add-course-filters", "steps": [{ "drag": [201, 450], "to": [201, 80] }] },
     "add-course-filters-set": { "title": "改過的篩選", "from": "add-course-filters", "steps": [{ "drag": [331, 541], "to": [332, 541] }, { "tap": "course_search_level_graduate" }] },
     "add-course-filters-back": { "title": "篩選後的搜尋頁", "from": "add-course-filters-set", "steps": [{ "tap": { "key": "add_course_title", "kind": "button" } }] },
     "add-course-department": { "title": "系所", "from": "add-course-filters", "steps": [{ "tap": { "key": "course_search_department", "match": "prefix", "kind": "button" } }] },

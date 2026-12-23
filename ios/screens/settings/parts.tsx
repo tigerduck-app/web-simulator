@@ -9,8 +9,15 @@ import { Page } from '../../ui/Page';
 import { useArrival } from './jump';
 import './settings.css';
 
+/** SwiftUI's `searchable`: a field under the bar, which takes the bar's place while someone searches. */
+export interface Search {
+  field: ReactNode;
+  shown: boolean;
+  active: boolean;
+}
+
 /** A settings page with iOS's bar: a round back button named after the page below, or Done at a sheet's first page. */
-export function SettingsPage({ title, back, onOffset, children }: { title: string; back?: string; onOffset?: (offset: number) => void; children: ReactNode }) {
+export function SettingsPage({ title, back, onOffset, search, children }: { title: string; back?: string; onOffset?: (offset: number) => void; search?: Search; children: ReactNode }) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
@@ -21,10 +28,12 @@ export function SettingsPage({ title, back, onOffset, children }: { title: strin
       title={title}
       heading="center"
       onOffset={onOffset}
+      className={search?.active ? 'settings-searching' : undefined}
+      overlay={search ? <div className="settings-search" inert={!search.shown}>{search.field}</div> : null}
       leading={nav.depth > 0 ? <BackButton label={back ?? t('feature_settings')} onClick={nav.pop} /> : null}
       trailing={sheet && nav.depth === 0 ? <BarButton label={t('action_done')} onClick={sheet.dismiss} /> : null}
     >
-      <div ref={content}><List>{children}</List></div>
+      <div ref={content} className="settings-page"><List>{children}</List></div>
     </Page>
   );
 }

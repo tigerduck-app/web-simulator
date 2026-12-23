@@ -30,7 +30,7 @@ export function AnnouncementsPage({ course }: { course: MoodleCourse }) {
 export function ForumPage({ course }: { course: MoodleCourse }) {
   const { locale } = useLocale();
   const { name, discussions } = forumOf(course, locale)!;
-  return <DiscussionList title={name} course={course} discussions={discussions} open={(discussion) => <DiscussionPage discussion={discussion} />} footer />;
+  return <DiscussionList title={name} course={course} discussions={discussions} open={(discussion) => <DiscussionPage discussion={discussion} from={name} />} footer />;
 }
 
 function DiscussionList({ title, course, discussions, open, footer }: {
@@ -125,7 +125,7 @@ function AnnouncementPage({ discussion, course }: { discussion: Discussion; cour
   const page = discussionPage(discussion.id);
   useReading(discussion);
   return (
-    <MoodleArticle page={page}>
+    <MoodleArticle page={page} from={t('feature_announcements')}>
       <div className="article-author">
         <Avatar name={post.author} size={24} />
         {author ? (
@@ -148,11 +148,11 @@ function AnnouncementPage({ discussion, course }: { discussion: Discussion; cour
   );
 }
 
-function DiscussionPage({ discussion }: { discussion: Discussion }) {
+function DiscussionPage({ discussion, from }: { discussion: Discussion; from: string }) {
   const unread = useReading(discussion);
   const page = discussionPage(discussion.id);
   return (
-    <MoodleArticle page={page} className="discussion">
+    <MoodleArticle page={page} from={from} className="discussion">
       {threadOf(discussion.posts).map(({ post, depth, replyingTo }) => (
         <div key={post.id} className="post-slot" style={{ paddingLeft: depth * 16 }}>
           {Array.from({ length: depth }, (_, level) => <i key={level} className="post-guide" style={{ left: 7.5 + level * 16 }} />)}

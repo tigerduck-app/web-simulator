@@ -5,7 +5,7 @@ import { useSettings } from '../../lib/settings';
 import { prefersReducedMotion } from '../../lib/springs';
 import { HeaderMenu } from '../../ui/controls';
 import { PasswordField, TextField } from '../../ui/fields';
-import { Icon, sf } from '../../ui/Icon';
+import { sf, StackedIcon } from '../../ui/Icon';
 import type { MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -20,7 +20,7 @@ export function LibraryScreen({ embedded }: { embedded?: boolean }) {
   // library settings hold nothing else, so this phone has neither.
   const sections: MenuSection[] = signedIn ? [{ items: [{ label: t('settings_library_sign_out'), destructive: true, onSelect: () => set('librarySignedIn', false) }] }] : [];
   return (
-    <Page title={t('feature_library')} hidesBack={embedded} trailing={sections.length ? <HeaderMenu sections={sections} /> : null}>
+    <Page title={t('feature_library')} bar="edge" hidesBack={embedded} trailing={sections.length ? <HeaderMenu sections={sections} /> : null}>
       {signedIn ? <Pass /> : <LoginForm onSignIn={() => set('librarySignedIn', true)} />}
     </Page>
   );
@@ -98,7 +98,7 @@ function LoginForm({ onSignIn }: { onSignIn: () => void }) {
   };
   return (
     <div className="login-card card">
-      <Icon name={sf('qrcode')} size={56} />
+      <StackedIcon name={sf('qrcode')} size={56} />
       <h2 className="title-2 bold lines">{t('library_sign_in_qr_prompt')}</h2>
       <p className="caption secondary lines">{t('library_password_hint')}</p>
       <div className="login-fields">

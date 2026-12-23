@@ -150,7 +150,7 @@ export function ComposeSheet(context: ComposeContext) {
       heading="center"
       className="compose"
       leading={<BarButton label={t('action_cancel')} onClick={cancel} />}
-      trailing={<BarButton label={t('school_mail_send')} onClick={send} />}
+      trailing={<BarButton label={t('school_mail_send')} strong onClick={send} />}
     >
       <List>
         <Section>
@@ -170,15 +170,15 @@ export function ComposeSheet(context: ComposeContext) {
             <SwipeRow
               key={index}
               className="compose-file"
-              trailing={[{ label: t('school_mail_delete'), icon: sf('trash.fill'), color: 'var(--red)', onSelect: () => change({ attachments: draft.attachments.filter((one) => one !== file) }) }]}
+              trailing={[{ label: t('school_mail_delete'), icon: sf('trash.fill'), color: 'var(--ios-red)', onSelect: () => change({ attachments: draft.attachments.filter((one) => one !== file) }) }]}
             >
-              <Row icon={sf('doc')} trailing={<span className="caption compose-size">{size(file.size ?? 0)}</span>}>
+              <Row icon={sf('doc', 'regular', 'large')} trailing={<span className="caption compose-size">{size(file.size ?? 0)}</span>}>
                 <span className="list-texts"><span className="one-line">{text(file.name, locale)}</span></span>
               </Row>
             </SwipeRow>
           ))}
-          <Row icon={sf('paperclip')} title={t('school_mail_add_attachment')} tint="accent" onClick={() => pick(picker.current!, '')} />
-          <Row icon={sf('photo')} title={t('school_mail_add_attachment')} tint="accent" onClick={() => pick(picker.current!, 'image/*')} />
+          <Row icon={sf('paperclip', 'regular', 'large')} title={t('school_mail_add_attachment')} tint="accent" onClick={() => pick(picker.current!, '')} />
+          <Row icon={sf('photo', 'regular', 'large')} title={t('school_mail_add_attachment')} tint="accent" onClick={() => pick(picker.current!, 'image/*')} />
         </Section>
         {error ? <Section><div className="list-row compose-error caption"><Icon name={sf('xmark.circle')} size={12} /><span className="lines">{error}</span></div></Section> : null}
       </List>
@@ -270,7 +270,7 @@ function Recipients({ label, value, onChange, known, others }: { label: string; 
           ))}
           <TextField
             ref={input}
-            className="compose-typing"
+            className={typed ? 'compose-typing compose-typed' : 'compose-typing'}
             type="text"
             inputMode="email"
             aria-label={label}

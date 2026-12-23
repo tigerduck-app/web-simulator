@@ -4,7 +4,6 @@ import { k, useLocale } from '../../lib/i18n';
 import { useSettings, type Settings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
-import { Lines } from '../../ui/Lines';
 import { Row, Section, Slider, ToggleRow } from '../../ui/list';
 import { NavStack, useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
@@ -17,13 +16,12 @@ const ListPage = lazy(() => import('../classtable/ListPage').then((module) => ({
 const ExportPage = lazy(() => import('../classtable/ExportPage').then((module) => ({ default: module.ExportPage })));
 
 /** The app's PageSettings: the pages whose own settings a menu can open. */
-export type SettingsOf = Extract<Feature, 'home' | 'classTable' | 'schoolMail' | 'library'> | 'browser' | 'moodle';
+export type SettingsOf = Extract<Feature, 'home' | 'classTable' | 'schoolMail'> | 'browser' | 'moodle';
 
 export const PAGE_SETTINGS: Record<SettingsOf, { title: string; view: () => ReactNode }> = {
   home: { title: k('feature_home'), view: () => <HomeSettings /> },
   classTable: { title: k('feature_class_table'), view: () => <ClassTableSettings /> },
   schoolMail: { title: k('feature_school_mail'), view: () => <MailSettings /> },
-  library: { title: k('feature_library'), view: () => <LibrarySettings /> },
   browser: { title: k('settings_page_browser'), view: () => <BrowserSettings /> },
   moodle: { title: k('settings_page_moodle'), view: () => <MoodleSettings /> },
 };
@@ -171,15 +169,6 @@ function MailSettings() {
       </Section>
       <StorageSection header={t('settings_storage_title')} kinds={['mailAttachments', 'mailCache', 'mail']} />
     </>
-  );
-}
-
-function LibrarySettings() {
-  const { t } = useLocale();
-  return (
-    <Section footer={<><Lines>{t('settings_flip_to_library_summary')}</Lines><Lines>{t('settings_flip_to_library_closed_note')}</Lines></>}>
-      <Switches rows={[['flipToLibrary', k('settings_library_flip_to_show_qr')]]} />
-    </Section>
   );
 }
 

@@ -3,7 +3,7 @@ import { demo } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { PasswordField, TextField } from '../../ui/fields';
-import { Icon, sf } from '../../ui/Icon';
+import { sf, StackedIcon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 
@@ -23,7 +23,7 @@ export function MailLogin({ embedded }: { embedded?: boolean }) {
   return (
     <Page title={t('feature_school_mail')} hidesBack={embedded}>
       <div className="login-card card">
-        <Icon name={sf('envelope.fill')} size={36} />
+        <StackedIcon name={sf('envelope.fill')} size={36} />
         <h2 className="title-2 bold lines">{t('school_mail_sign_in_prompt_title')}</h2>
         <div className="login-fields">
           <div className="login-field">

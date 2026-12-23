@@ -46,6 +46,15 @@ export function spokenDate(ms: number, locale: Locale): string {
 
 export const compareNames = (locale: Locale) => new Intl.Collator(tag(locale), { numeric: true, sensitivity: 'base' }).compare;
 
+const comparable = (words: string) => words.replace(/\s/g, '').toLowerCase();
+
+/** A course's summary, unless it only repeats the course's name or code. */
+export function summaryOf(course: MoodleCourse, locale: Locale): string {
+  const html = text(course.summary, locale);
+  const plain = comparable(plainText(html));
+  return /\p{L}/u.test(plain) && ![course.courseNo, text(course.fullname, locale)].some((name) => comparable(name) === plain) ? html : '';
+}
+
 /* ---------- Files ---------- */
 
 /** What a file belongs to, as the app keeps its downloads apart. */

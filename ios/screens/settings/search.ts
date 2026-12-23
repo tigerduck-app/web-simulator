@@ -7,8 +7,8 @@ import { addable } from './TabEditor';
 
 /** The pages a search result leads to, the app's SettingsDestination. */
 export type Destination =
-  | 'home' | 'classTable' | 'schoolMail' | 'library' | 'browser' | 'moodle' | 'accentUsage' | 'aboutOthers'
-  | 'permissions' | 'liveActivity' | 'reminders' | 'mailNotifications' | 'sync' | 'syncContent' | 'appIcon' | 'endpoint' | 'storage' | 'tabEditor' | 'nameSize';
+  | 'home' | 'classTable' | 'schoolMail' | 'browser' | 'moodle' | 'accentUsage' | 'aboutOthers'
+  | 'permissions' | 'mailNotifications' | 'sync' | 'syncContent' | 'appIcon' | 'endpoint' | 'storage' | 'tabEditor' | 'nameSize';
 
 /** The row or the part of a page that a result points at: its title, and its section's where titles repeat. */
 export interface Mark {
@@ -55,8 +55,8 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
     root(appearance, k('settings_accent_color')), usage(k('settings_accent_gradient_on_widgets')), usage(k('settings_accent_gradient_on_live_activities')),
     root(appearance, k('settings_visual_preset_label')), root(appearance, k('settings_color_theme')), root(appearance, k('tab_editor_title'), 'tabEditor'),
     root(notifications, k('notification_permission_settings_nav_title'), 'permissions'),
-    root(notifications, k('live_activity_settings_nav_title'), 'liveActivity', !settings.tigerSync),
-    root(notifications, k('settings_assignment_due_reminder'), 'reminders', !settings.tigerSync),
+    root(notifications, k('live_activity_settings_nav_title')),
+    root(notifications, k('settings_assignment_due_reminder')),
     root(notifications, k('bulletin_notifications_title')),
     root(notifications, k('school_mail_settings_notifications'), 'mailNotifications', !settings.mailSignedIn),
     root(notifications, k('moodle_notification_settings_title')),
@@ -82,16 +82,6 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
       case 'browser': return kinds('browserDownloads', 'websiteData');
       case 'moodle': return kinds('moodleFiles', 'moodleData');
       case 'permissions': return own(k('permission_notifications_name'), k('live_activity_settings_nav_title'));
-      case 'liveActivity': return [
-        ...own(k('live_activity_settings_enable_toggle')),
-        ...under(k('live_activity_settings_section_display_scenarios'), k('live_activity_status_in_class'), k('live_activity_status_class_preparing'), k('live_activity_status_assignment_short')),
-        ...under(k('live_activity_settings_section_timing'), k('live_activity_settings_assignment_warning'), k('live_activity_status_class_preparing')),
-        ...own(k('live_activity_settings_reset_defaults')),
-      ];
-      case 'reminders': return own(
-        k('assignment_reminder_offset_48h'), k('assignment_reminder_offset_24h'), k('assignment_reminder_offset_16h'), k('assignment_reminder_offset_8h'), k('assignment_reminder_offset_4h'),
-        k('assignment_reminder_offset_2h'), k('assignment_reminder_offset_1h'), k('assignment_reminder_offset_30m'), k('assignment_reminder_offset_15m'), k('assignment_reminder_offset_10m'), k('assignment_reminder_offset_5m')
-      );
       case 'mailNotifications': return [
         ...own(k('school_mail_quiet_hours')),
         ...(settings.quietHours.on ? under(k('school_mail_quiet_hours'), k('school_mail_quiet_hours_start'), k('school_mail_quiet_hours_end'), k('school_mail_quiet_hours_days')) : []),
@@ -105,11 +95,7 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
         ...under(k('sync_status_nav_label'), k('sync_status_device_registered'), k('cloud_sync_device_id')),
         ...own(k('settings_learn_more_backend'), k('onboarding_privacy_policy_label'), k('onboarding_privacy_delete_account_label')),
       ];
-      case 'syncContent': {
-        const dimmed = own(k('sync_content_assignment_reminders'), k('sync_content_live_activity'));
-        if (!settings.tigerSync) return dimmed;
-        return [...own(k('cloud_sync_assignments')), ...dimmed, ...own(k('sync_content_class_table_all'), k('cloud_sync_course_colours'), k('cloud_sync_custom_course_names'))];
-      }
+      case 'syncContent': return own(k('sync_content_assignment_reminders'), k('sync_content_live_activity'));
       case 'appIcon': return own(k('settings_app_icon_default'), k('app_icon_name_tigerduck'), k('app_icon_name_naihu'), k('app_icon_name_tigerduck_christmas'));
       case 'endpoint': return own(k('settings_api_endpoint_effective_title'), k('settings_api_endpoint_change_title'));
       case 'storage': return [...own(k('settings_storage_total')), ...STORAGE_SECTIONS.flatMap(({ title, kinds }) => under(title, ...kinds.map(storageTitle)))];

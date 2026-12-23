@@ -86,6 +86,4 @@
 .layer[data-peeking] .sheet * { visibility: hidden; }
 .layer[data-peeking] .browser-zoom, .layer[data-peeking] .browser-zoom * { visibility: visible; }
 .layer[data-peeking] .browser-zoom { background: var(--grouped); }
-/* Over the glass of their bars. */
-.browser-host, .browser-notice > *, .browser-clear > *, .find-field > * { position: relative; }
 .browser-row .toggle { display: flex; flex: none; }

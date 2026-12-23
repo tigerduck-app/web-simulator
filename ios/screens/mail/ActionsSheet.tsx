@@ -1,6 +1,6 @@
 import { k, useLocale } from '../../lib/i18n';
 import { BarButton } from '../../ui/bar';
-import { Icon, sf } from '../../ui/Icon';
+import { Icon, sf, StackedIcon } from '../../ui/Icon';
 import { List, Row, Section } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -24,7 +24,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
     sheet?.dismiss();
   };
   return (
-    <Page title={senderOf(mail, t)} heading="none" className="mail-actions">
+    <Page title={senderOf(mail, t)} heading="none" className="mail-actions glass-sheet">
       <div className="mail-actions-head">
         <span>
           <b className="headline one-line">{senderOf(mail, t)}</b>
@@ -35,7 +35,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
       <div className="mail-tiles">
         {REPLIES.map(({ action, label, icon }) => (
           <Pressable key={action} className="mail-tile" onClick={() => choose(action)}>
-            <Icon name={icon} size={20} />
+            <StackedIcon name={icon} size={20} />
             <span className="caption lines">{t(label)}</span>
           </Pressable>
         ))}
@@ -44,18 +44,18 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
         <Section>
           <Row
             title={mail.seen ? t('school_mail_mark_unread') : t('school_mail_mark_read')}
-            icon={mail.seen ? sf('envelope.badge') : sf('envelope.open')}
+            icon={mail.seen ? sf('envelope.badge', 'regular', 'large') : sf('envelope.open', 'regular', 'large')}
             onClick={() => choose('read')}
           />
           <Row
             title={mail.flagged ? t('school_mail_unflag') : t('school_mail_flag')}
-            icon={mail.flagged ? sf('flag.slash') : sf('flag')}
+            icon={mail.flagged ? sf('flag.slash', 'regular', 'large') : sf('flag', 'regular', 'large')}
             onClick={() => choose('flag')}
           />
-          <Row title={t('school_mail_move_to')} icon={sf('folder')} onClick={() => choose('move')} />
+          <Row title={t('school_mail_move_to')} icon={sf('folder', 'regular', 'large')} onClick={() => choose('move')} />
         </Section>
         <Section>
-          <Row title={t('school_mail_delete')} icon={sf('trash')} iconColor="var(--red)" tint="destructive" onClick={() => choose('trash')} />
+          <Row title={t('school_mail_delete')} icon={sf('trash', 'regular', 'large')} iconColor="var(--ios-red)" tint="destructive" onClick={() => choose('trash')} />
         </Section>
       </List>
     </Page>
@@ -67,7 +67,7 @@ export function MoveSheet({ mail, onMove }: { mail: Mail; onMove: (folder: Role)
   const { t } = useLocale();
   const sheet = useSheet();
   return (
-    <Page title={t('school_mail_move_to')} heading="center" leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}>
+    <Page title={t('school_mail_move_to')} heading="center" className="glass-sheet" leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}>
       <List>
         <Section>
           {ROLES.filter(({ id }) => id !== mail.folder).map(({ id, title }) => (

@@ -142,7 +142,6 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
   return (
     <Page
       title={t('feature_class_table')}
-      className="classtable-page"
       hidesBack={embedded}
       trailing={<HeaderMenu label={t('class_table_more_actions')} sections={sections} />}
       scrollRef={scroller}
