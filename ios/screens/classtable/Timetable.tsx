@@ -233,7 +233,7 @@ function FittedName({ name, assessment = false, over, lines, size }: BlockNamePr
       const dots = node.appendChild(document.createElement('span'));
       dots.textContent = '…';
       // Its padding, less the space after the last dot, which iOS does not count.
-      const room = node.getBoundingClientRect().width * (1 - 3.4 / node.offsetWidth) - dots.getBoundingClientRect().width;
+      const room = node.getBoundingClientRect().width * (1 - 2.6 / node.offsetWidth) - dots.getBoundingClientRect().width;
       range.setStart(letters, i);
       while (range.endOffset < name.length && range.getBoundingClientRect().width <= room) range.setEnd(letters, range.endOffset + 1);
       dots.remove();
