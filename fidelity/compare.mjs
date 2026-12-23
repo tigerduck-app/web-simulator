@@ -36,7 +36,9 @@ function parse(options = {}) {
   const wrong = variants.filter((variant) => !VARIANTS.includes(variant));
   if (wrong.length) throw new Error(`no variant ${wrong.join(', ')}; there are ${VARIANTS.join(', ')}`);
   const screens = readScreens(values.screens ?? join(HERE, 'screens'));
-  const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, ignore: screens[id].ignore ?? [], steps: screens[id].steps }));
+  /** The screen and those it comes from. */
+  const chain = (id) => (id ? [id, ...chain(screens[id].from)] : []);
+  const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, chain: chain(id), ignore: screens[id].ignore ?? [], steps: screens[id].steps }));
   return { values, jobs: variants.flatMap((variant) => chosen.map((screen) => ({ ...screen, variant }))) };
 }
 
@@ -83,8 +85,21 @@ function visibleControls(elements, bar) {
   }).filter(({ sides: [left, top, right, bottom] }) => right - left > NEAR && bottom - top > NEAR);
 }
 
+/** iOS's keyboard with the bar of words above it: the system's, which the simulator leaves to the visitor's own. */
+function keyboardOf(app) {
+  const keyboard = app.find(({ kind }) => kind === 'keyboard');
+  if (!keyboard) return null;
+  const top = keyboard.frame[1] - 45;
+  return [0, top, WIDTH, HEIGHT - top];
+}
+
+/** iOS shows its home indicator in some shots and has faded it out in others. */
+const INDICATOR = [128, 860, 146, 7];
+
 /** The app's controls that the simulator lacks or has elsewhere. */
-export function compareControls(app, web) {
+export function compareControls(all, web) {
+  const [, keys] = keyboardOf(all) ?? [0, HEIGHT];
+  const app = all.filter(({ frame }) => frame[1] < keys);
   const bar = Math.min(HEIGHT, ...[...tabsOf(app), ...tabsOf(web)].map(({ frame }) => frame[1]));
   const others = visibleControls(web, bar);
   const gap = (a, b) => Math.max(...a.map((side, i) => Math.abs(side - b[i])));
@@ -118,13 +133,15 @@ export async function compareScreen(pixels, job, { diff, error } = {}) {
   const picture = diff && `${pathOf('diff', job)}.png`;
   const result = `${pathOf('results', job)}.json`;
   for (const path of [picture, result]) if (path) mkdirSync(dirname(path), { recursive: true });
-  const pixel = await pixels.ask({ app: `${app}.png`, web: `${web}.png`, ignore: job.ignore, diff: picture });
+  const elements = existsSync(`${app}.json`) ? readJson(`${app}.json`) : undefined;
+  const keyboard = elements && keyboardOf(elements);
+  const pixel = await pixels.ask({ app: `${app}.png`, web: `${web}.png`, ignore: [...job.ignore, INDICATOR, ...(keyboard ? [keyboard] : [])], diff: picture });
   if (pixel.error) return stop(pixel.error);
-  const controls = existsSync(`${app}.json`) ? compareControls(readJson(`${app}.json`), readJson(`${web}.json`)) : undefined;
+  const controls = elements && compareControls(elements, readJson(`${web}.json`));
   writeFileSync(result, JSON.stringify({ ...pixel, controls, error, at: new Date().toISOString() }));
 
   const { whole, worst } = pixel;
-  const pass = !error && whole <= 0.03 && worst.share <= 0.1 && !controls?.length;
+  const pass = !error && whole <= 0.004 && worst.share <= 0.1 && !controls?.length;
   const percent = (share) => `${(share * 100).toFixed(1)}%`.padStart(6);
   const sides = (values) => values.map((value) => +value.toFixed(1)).join(' ');
   const lines = (controls ?? []).map(({ problem, kind, label, app: wanted, web: got }) =>

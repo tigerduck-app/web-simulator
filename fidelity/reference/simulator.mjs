@@ -71,8 +71,7 @@ function lock(name) {
   return new Promise((resolve) => holder.stdout.once('data', () => resolve(() => holder.stdin.end())));
 }
 
-/** A simulator per language at most, so two on the whole Mac, whichever runs ask. */
-const claim = (variant) => lock(variant.split('-')[0]);
+const claim = (variant) => lock(variant);
 
 /** One simulator starts at a time, and the next waits until its services are quiet, two minutes at most. */
 async function boot(udid) {
@@ -99,6 +98,8 @@ export async function withSimulator(variant, work) {
     try {
       await boot(device.udid);
       await simctl('status_bar', device.udid, 'override', ...STATUS_BAR);
+      // A test cannot change it: the app hears of a new look only without XCTest attached.
+      await simctl('ui', device.udid, 'appearance', variant.split('-')[1]);
       return await work(device.udid);
     } finally {
       await simctl('shutdown', device.udid);

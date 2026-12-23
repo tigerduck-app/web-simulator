@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// node capture.mjs [--variant zh-light,...] [--screens folder] [--list] [screen...]
+// node capture.mjs [--variant zh-light,...] [--screens folder] [--missing] [--list] [screen...]
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pick, plainStep, readScreens } from './screens.mjs';
@@ -10,6 +11,7 @@ const { values, positionals } = parseArgs({
   options: {
     variant: { type: 'string', default: VARIANTS.join() },
     screens: { type: 'string', default: join(ROOT, 'fidelity/screens') },
+    missing: { type: 'boolean' },
     list: { type: 'boolean' },
   },
 });
@@ -25,7 +27,10 @@ if (values.list) {
 }
 
 const failures = await Promise.all(variants.map(async (variant) => {
-  const left = new Set(names);
+  const output = join(CACHE, 'reference', version(), variant);
+  const wanted = values.missing ? names.filter((name) => !existsSync(join(output, `${name}.png`))) : names;
+  if (!wanted.length) return 0;
+  const left = new Set(wanted);
   let note = '';
   const report = (name, result) => {
     left.delete(name);
@@ -35,8 +40,8 @@ const failures = await Promise.all(variants.map(async (variant) => {
   let failed = 0;
   try {
     await withSimulator(variant, (udid) => runTest(udid, variant, 'testCapture', {
-      output: join(CACHE, 'reference', version(), variant),
-      screens: names.map((name) => ({ name, steps: screens[name].steps.map((step) => plainStep(step, variant.slice(0, 2))) })),
+      output,
+      screens: wanted.map((name) => ({ name, steps: screens[name].steps.map((step) => plainStep(step, variant.slice(0, 2))) })),
     }, (line) => {
       if (line.note) note = `, ${line.note}`;
       if (!line.screen) return;

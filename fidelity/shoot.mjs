@@ -172,8 +172,12 @@ async function perform(steps, lang, app) {
 
 async function shoot(phone, job, { page, steps: each }) {
   const [lang, theme] = job.variant.split('-');
-  const reference = `${referenceOf(job)}.json`;
-  const app = existsSync(reference) ? JSON.parse(readFileSync(reference, 'utf8')) : [];
+  // What a step scrolls to may be out of sight at the end, under a sheet, but not in the screens this one comes from.
+  const app = [];
+  for (const id of job.chain) {
+    const reference = `${referenceOf({ ...job, id })}.json`;
+    if (existsSync(reference)) app.push(...JSON.parse(readFileSync(reference, 'utf8')));
+  }
   const play = (steps, url) => phone.ask({
     url,
     start: `(${prepare})(${NOW})`,

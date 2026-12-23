@@ -41,7 +41,7 @@ const variant = $('variant');
 variant.value = localStorage.variant ?? 'zh-light';
 const show = (id = 'home') => { const [lang, theme] = variant.value.split('-'); $('live').src = `/ios/?lang=${lang}&theme=${theme}&screen=${id}`; };
 const pct = (n) => `${(n * 100).toFixed(1)}%`;
-const passes = (r) => r && !r.error && r.whole <= 0.03 && r.worst.share <= 0.1 && !(r.controls?.length);
+const passes = (r) => r && !r.error && r.whole <= 0.004 && r.worst.share <= 0.1 && !(r.controls?.length);
 let data, last = '';
 function cell(value, ok) { return `<td class="${value == null ? 'none' : ok ? 'ok' : 'bad'}">${value ?? '-'}</td>`; }
 function draw() {
@@ -54,7 +54,7 @@ function draw() {
   $('now').textContent = data.now ? `進行中：${data.now.text}` : '';
   $('list').innerHTML = data.features.map((f) => `<h2>${f.title}</h2><table><tr><th>畫面</th><th>整頁差異</th><th>最差區塊</th><th>按鈕範圍不符</th><th>基準圖</th></tr>${f.screens.map((s) => {
     const { reference, result: r } = s.variants[v];
-    return `<tr data-id="${s.id}"><td>${s.title} <span class="dim">${s.id}</span></td>${cell(r && pct(r.whole), r?.whole <= 0.03)}${cell(r && pct(r.worst.share), r?.worst.share <= 0.1)}${cell(r?.controls ? r.controls.length : null, !r?.controls?.length)}<td class="${reference ? 'ok' : 'none'}">${reference ? '已拍' : '未拍'}</td></tr>`;
+    return `<tr data-id="${s.id}"><td>${s.title} <span class="dim">${s.id}</span></td>${cell(r && pct(r.whole), r?.whole <= 0.004)}${cell(r && pct(r.worst.share), r?.worst.share <= 0.1)}${cell(r?.controls ? r.controls.length : null, !r?.controls?.length)}<td class="${reference ? 'ok' : 'none'}">${reference ? '已拍' : '未拍'}</td></tr>`;
   }).join('')}</table>`).join('');
 }
 async function load() {

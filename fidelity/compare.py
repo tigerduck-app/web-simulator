@@ -7,7 +7,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 SCALE = 3
-TOP = 62 * SCALE  # the status bar
 BLOCK = 44 * SCALE
 LIMIT = 20
 BLOCK_LIMIT = 0.1
@@ -32,7 +31,6 @@ def differing(a, b, ignore):
     mask = np.zeros(a.shape[:2], bool)
     for left in (lonely(a, b, ys, xs), lonely(b, a, ys, xs)):
         mask[ys[left], xs[left]] = True
-    mask[:TOP] = False
     for x, y, w, h in ignore:
         mask[round(y * SCALE):round((y + h) * SCALE), round(x * SCALE):round((x + w) * SCALE)] = False
     return mask
@@ -60,10 +58,10 @@ def compare(job):
         return {"error": f"the app's shot is {size(*app.shape)}, the simulator's {size(*web.shape)}"}
     mask = differing(app, web, job.get("ignore", []))
     height, width = mask.shape
-    shares = {(x, y): float(mask[y:y + BLOCK, x:x + BLOCK].mean()) for y in starts(TOP, height) for x in starts(0, width)}
+    shares = {(x, y): float(mask[y:y + BLOCK, x:x + BLOCK].mean()) for y in starts(0, height) for x in starts(0, width)}
     (x, y), share = max(shares.items(), key=lambda block: block[1])
     result = {
-        "whole": float(mask[TOP:].mean()),
+        "whole": float(mask.mean()),
         "worst": {"share": share, "x": x // SCALE, "y": y // SCALE},
         "over": sum(share > BLOCK_LIMIT for share in shares.values()),
     }

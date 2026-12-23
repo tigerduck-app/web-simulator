@@ -10,6 +10,8 @@ steps, and compare what each shows. Everything they write goes to `.cache/`, whi
 | `node fidelity/shoot.mjs [--variant ...] [--diff] [--steps] [screen...]` | Shoots the simulator, compares, and prints each screen's result |
 | `node fidelity/shoot.mjs --stop` | Shuts down the Xcode simulators that `shoot.mjs` leaves running |
 | `node fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
+| `uv run --quiet fidelity/align.py <variant> <screen>` | How many points each text and icon is off |
+| `uv run --quiet fidelity/shift.py <variant> <screen> x,y,w,h ...` | How far, to hundredths of a point, and how much larger what a rectangle holds is drawn |
 
 A name that ends in `*` stands for every screen that starts with it. `shoot.mjs` and `compare.mjs`
 take `zh-light` when no variant is named. `--diff` writes the app, the simulator and what differs side
@@ -72,13 +74,13 @@ with ", ", as iOS does.
 
 ## Rule
 
-At most 3% of a screen's pixels differ, and at most 10% of any 44 x 44 pt block. A pixel differs when a
+At most 0.4% of a screen's pixels differ, and at most 10% of any 44 x 44 pt block. A pixel differs when a
 channel is more than 20 of 255 from every pixel within one pixel of it in the other shot, both ways.
-The status bar (the top 62 pt) is left out. Every control of the app has one with its label in the
-simulator, whose frame is within 2 pt on each side.
+Every control of the app has one with its label in the simulator, whose frame is within 2 pt on each side.
 
-The blocks lie side by side from the left edge and from y 62; the last column and row end at the
-screen's edges and overlap the ones before. What `ignore` covers counts as equal. Controls are the
+The blocks lie side by side from the top left corner; the last column and row end at the screen's edges
+and overlap the ones before. What `ignore` covers counts as equal, and so do iOS's keyboard and its home
+indicator, which some shots show and others do not. Controls are the
 kinds `button`, `link`, `switch`, `field` and `tab` that have a label, cut at the screen's edges and at
 the top of the tab bar before they are compared.
 

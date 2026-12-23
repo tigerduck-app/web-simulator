@@ -42,16 +42,16 @@ const page = [...word(100, 600), ...word(400, 1500)];
 
 test('identical shots do not differ', async () => {
   const app = shot('same', page);
-  assert.deepEqual(await pixels.ask({ app, web: app }), { whole: 0, worst: { share: 0, x: 0, y: 62 }, over: 0 });
+  assert.deepEqual(await pixels.ask({ app, web: app }), { whole: 0, worst: { share: 0, x: 0, y: 0 }, over: 0 });
 });
 
 test('a missing word is found where it is, whichever shot lacks it', async () => {
   const [full, less] = [shot('full', page), shot('less', word(100, 600))];
   for (const [app, web] of [[full, less], [less, full]]) {
     const { whole, worst } = await pixels.ask({ app, web });
-    // The block at 396, 1506 in pixels holds all twelve strokes but their first six rows.
-    assert.deepEqual(worst, { share: (12 * 3 * 34) / 132 ** 2, x: 132, y: 502 });
-    assert.equal(whole, (12 * 3 * 40) / (WIDTH * (HEIGHT - 186)));
+    // The block at 396, 1452 in pixels holds all twelve strokes.
+    assert.deepEqual(worst, { share: (12 * 3 * 40) / 132 ** 2, x: 132, y: 484 });
+    assert.equal(whole, (12 * 3 * 40) / (WIDTH * HEIGHT));
   }
 });
 
@@ -72,13 +72,13 @@ test('one block differs, up to the edges of the screen, unless it is ignored', a
   const app = shot('empty', []);
   const web = shot('corner', [[WIDTH - 132, HEIGHT - 132, 132, 132]]);
   const { worst, over } = await pixels.ask({ app, web });
-  // The blocks before the last overlap it by all but 6 points across and 20 points down.
+  // The blocks before the last overlap it by all but 6 points across and 38 points down.
   assert.deepEqual([worst, over], [{ share: 1, x: 358, y: 830 }, 4]);
   assert.equal((await pixels.ask({ app, web, ignore: [[358, 830, 44, 44]] })).worst.share, 0);
 });
 
-test('the status bar is left out', async () => {
-  assert.equal((await pixels.ask({ app: shot('bar', [[0, 0, WIDTH, 186]]), web: shot('nobar', []) })).whole, 0);
+test('the status bar counts', async () => {
+  assert.equal((await pixels.ask({ app: shot('bar', [[0, 0, WIDTH, 186]]), web: shot('nobar', []) })).whole, 186 / HEIGHT);
 });
 
 test('a shot that cannot be read is told', async () => {

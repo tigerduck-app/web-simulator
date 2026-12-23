@@ -54,7 +54,7 @@ A screen is done when it passes in all four variants. Never widen a tolerance or
 
 Other people and sessions use this computer. Never touch `../TigerDuck`, its worktrees, `../wiki` or
 `../tigerduck-web`. Boot, change or delete only Xcode simulators whose name starts with "web-simulator", at
-most two at a time for each tool. Never stop another session's processes or take its build lock.
+most four at a time for each tool, one for each variant. Never stop another session's processes or take its build lock.
 
 ## Checks
 
