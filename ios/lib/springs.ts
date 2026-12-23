@@ -94,7 +94,7 @@ export function animateTo(value: MotionValue<number>, to: number, options: Optio
     return Promise.resolve();
   }
   busy(1);
-  return value.start(
+  const run = value.start(
     (complete) =>
       new JSAnimation({
         keyframes: [value.get(), to],
@@ -107,7 +107,16 @@ export function animateTo(value: MotionValue<number>, to: number, options: Optio
           onComplete?.();
         },
       } as ConstructorParameters<typeof JSAnimation<number>>[0])
-  ).finally(() => busy(-1));
+  );
+  // The promise of an animation that another one interrupts never settles.
+  let counted = true;
+  const rest = () => {
+    if (counted) busy(-1);
+    counted = false;
+    off();
+  };
+  const off = value.on('animationCancel', rest);
+  return run.finally(rest);
 }
 
 /** A fling that slows to a stop, bouncing back inside `min`..`max`. */
