@@ -282,6 +282,10 @@ function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onD
     };
   }, [below, full, large, lowest, y]);
 
+  // iOS gives a sheet that has been at its full height no shadow again.
+  const [beenLarge, setBeenLarge] = useState(false);
+  useEffect(() => y.on('change', (at) => at <= large && setBeenLarge(true)), [y, large]);
+
   const settle = useCallback((to: number, velocity?: number) => {
     leaving.current = to === GONE;
     resting.current = to;
@@ -367,7 +371,7 @@ function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onD
       {below && !full ? createPortal(<Motion className="sheet-over-dim" live={{ opacity: dim }} />, below) : null}
       {full ? null : <Motion className={below ? 'sheet-dim sheet-dim-clear' : 'sheet-dim'} live={{ opacity: dim }} ref={outside} onClick={(event) => kept.current || event.timeStamp - opened.current < PRESENTING_MS || settle(GONE)} />}
       {/* Only a floating one throws a shadow. */}
-      {full ? null : <Motion className={low ? 'sheet-shadow sheet-low' : 'sheet-shadow'} live={{ y, scale, height, borderRadius: radius, opacity: floating }} />}
+      {full || beenLarge ? null : <Motion className={low ? 'sheet-shadow sheet-low' : 'sheet-shadow'} live={{ y, scale, height, borderRadius: radius, opacity: floating }} />}
       <Motion
         ref={panel}
         className={full ? 'sheet sheet-full' : low ? 'sheet sheet-low' : 'sheet'}
