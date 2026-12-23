@@ -9,6 +9,14 @@
   size-adjust: 95.1%;
   unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF;
 }
+/* Its comma for lists stays as large as the text. */
+@font-face {
+  font-family: 'Chinese title';
+  src: local('PingFangTC-Semibold'), local('PingFang TC Semibold');
+  font-weight: 700;
+  size-adjust: 99.5%;
+  unicode-range: U+3001;
+}
 @font-face {
   font-family: 'Chinese large title';
   src: local('PingFangTC-Semibold'), local('PingFang TC Semibold');
