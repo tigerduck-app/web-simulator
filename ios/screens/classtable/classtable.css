@@ -93,8 +93,7 @@
 
 /* The codes. */
 .qr { width: 260px; height: 260px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: hidden; }
-/* A layer of its own, or a sheet drawn smaller would soften it. */
-.qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; will-change: transform; }
+.qr canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .pairing { padding: 16px 12px; display: grid; justify-items: center; gap: 12px; }
 .pairing-qr { position: relative; }
 .pairing-icon { position: absolute; left: 101.4px; top: 101.4px; width: 57.2px; height: 57.2px; padding: 4px; border-radius: calc(14.87px * var(--smooth)); corner-shape: var(--smooth-shape); background: #fff; }

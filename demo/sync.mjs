@@ -109,8 +109,14 @@ writeFileSync(path.join(OUT_DIR, 'licenses.json'), `${JSON.stringify(licenses, n
 const ICONS = path.join(OUT_DIR, 'app-icons');
 const previews = path.join(repo, 'swift/AppIcons/Previews.xcassets');
 mkdirSync(ICONS, { recursive: true });
-for (const file of readdirSync(previews, { recursive: true }).filter((name) => name.endsWith('.png'))) {
-  execFileSync('sips', ['-s', 'format', 'avif', '-s', 'formatOptions', '80', path.join(previews, file), '--out', path.join(ICONS, `${path.basename(file, '.png')}.avif`)], { stdio: 'ignore' });
-}
+const pictures = readdirSync(previews, { recursive: true }).filter((name) => name.endsWith('.png')).map((name) => path.join(previews, name));
+execFileSync('uv', ['run', '--quiet', '--no-project', '--with', 'pillow', 'python', '-c', `
+import sys
+from pathlib import Path
+from PIL import Image
+for picture in sys.argv[2:]:
+    image = Image.open(picture)
+    image.save(Path(sys.argv[1], Path(picture).stem + '.webp'), quality=90, method=6, icc_profile=image.info.get('icc_profile'))
+`, ICONS, ...pictures]);
 writeFileSync(path.join(OUT_DIR, 'strings.json'), `${JSON.stringify(strings, null, 1)}\n`);
 console.log(`demo.json: anchored on ${data.anchor}; strings.json: ${keys.length} keys; files: ${bodies.size}`);

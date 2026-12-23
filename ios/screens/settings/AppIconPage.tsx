@@ -13,8 +13,8 @@ export const ICONS: { id: Choice; name: string; picture: string }[] = [
   { id: 'Naihu', name: k('app_icon_name_naihu'), picture: 'Naihu' },
   { id: 'TigerDuckChristmas', name: k('app_icon_name_tigerduck_christmas'), picture: 'TigerDuckChristmas' },
 ];
-const pictures = import.meta.glob('../../../demo/app-icons/*.avif', { eager: true, query: '?no-inline', import: 'default' }) as Record<string, string>;
-const url = (name: string) => pictures[`../../../demo/app-icons/${name}.avif`];
+const pictures = import.meta.glob('../../../demo/app-icons/*.webp', { eager: true, query: '?no-inline', import: 'default' }) as Record<string, string>;
+const url = (name: string) => pictures[`../../../demo/app-icons/${name}.webp`];
 
 /** The chosen icon, without its shape. */
 export function AppIcon() {
