@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useMotionValue } from 'motion/react';
 import { demo, text } from '../../lib/demo';
+import { UIKIT_SLOP, past, usePan } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
-import { prefersReducedMotion } from '../../lib/springs';
+import { animateTo, prefersReducedMotion, rubberBand, spring, unband } from '../../lib/springs';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
+import { Motion } from '../../ui/Motion';
 import { useOverlays, useSheet } from '../../ui/overlays';
 import { useJoined } from '../../ui/list';
 import { Pressable } from '../../ui/Pressable';
@@ -12,6 +15,7 @@ import { moodlePage } from '../course/moodle';
 import { usePageSettings } from '../settings/pageSettings';
 import { AddressSheet, CertificateSheet, MoreSheet } from './BrowserSheets';
 import { FindBar, useFind } from './FindBar';
+import { shrinks } from './shrinks';
 import './browser.css';
 
 /** Opens the app's browser on a school page. The app hands any other link to the system, so nothing happens. */
@@ -33,6 +37,7 @@ export const CATEGORIES: Record<string, string> = {
 };
 
 const LOAD_MS = 350;
+const HEIGHT = 874;
 
 /** A page that loads for a moment, as the demo account's own pages do; nothing is fetched. A page that is `refused` never starts. */
 function useLoading(refused: boolean) {
@@ -44,6 +49,8 @@ function useLoading(refused: boolean) {
   }, [run]);
   return {
     loading: run.loading,
+    /** Nothing has been painted yet. */
+    blank: refused || (run.loading && run.count === 0),
     reloadOrStop: () => setRun(({ count, loading }) => ({ count: count + 1, loading: !refused && !loading && !prefersReducedMotion() })),
   };
 }
@@ -73,6 +80,41 @@ function useAppearance(browser: RefObject<HTMLDivElement | null>, chosen: 'autom
   }, [browser, chosen]);
 }
 
+/**
+ * A finger pulls the page past its end, for the demo account's pages are shorter than the screen, and it springs back.
+ * On the way down the bars shrink, as when a longer page scrolls.
+ */
+function usePull(box: RefObject<HTMLDivElement | null>, ground: RefObject<HTMLDivElement | null>, enabled: boolean) {
+  const pull = useMotionValue(0);
+  const shrunk = useMotionValue(0);
+  const [small, setSmall] = useState(false);
+  const from = useRef(0);
+  usePan(ground, {
+    axis: 'y',
+    slop: UIKIT_SLOP,
+    onStart: () => {
+      pull.stop();
+      from.current = unband(pull.get(), HEIGHT);
+    },
+    onMove: ({ dy }) => pull.set(rubberBand(from.current + past(dy), HEIGHT)),
+    onEnd: () => void animateTo(pull, 0, spring('rubber')),
+  }, { enabled });
+  useEffect(() => {
+    let last = -pull.get();
+    return pull.on('change', (now) => {
+      const before = last;
+      last = -now;
+      setSmall((was) => shrinks(was, before, -now));
+    });
+  }, [pull]);
+  useEffect(() => shrunk.on('change', (now) => {
+    // The address has it too, for its copy over a menu is on its own.
+    for (const node of [box.current!, box.current!.querySelector<HTMLElement>('.browser-address')!]) node.style.setProperty('--shrunk', `${now}`);
+  }), [box, shrunk]);
+  useEffect(() => void animateTo(shrunk, small ? 1 : 0, spring('bars')), [small, shrunk]);
+  return { pull, small, expand: () => setSmall(false) };
+}
+
 function Browser({ url, title }: { url: string; title?: string }) {
   const { t, locale } = useLocale();
   const joined = useJoined();
@@ -85,7 +127,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
   const service = demo.informationSystem?.find((entry) => entry.url === new URL(url).href);
   // Moodle asks for a session first, which the demo account has not: the app never loads the page, and a retry ends the same.
   const refused = url.startsWith(moodlePage(''));
-  const { loading, reloadOrStop } = useLoading(refused);
+  const { loading, blank, reloadOrStop } = useLoading(refused);
   const shown = service ? 'about:blank' : url;
   const { host } = new URL(shown);
   const name = service ? text(service.name, locale) : title ?? '';
@@ -93,6 +135,9 @@ function Browser({ url, title }: { url: string; title?: string }) {
   const find = useFind(texts);
   const box = useRef<HTMLDivElement>(null);
   useAppearance(box, settings.browserAppearance);
+  const ground = useRef<HTMLDivElement>(null);
+  // What says that a page did not load covers it, and does not move.
+  const { pull, small, expand } = usePull(box, ground, service !== undefined || refused);
 
   useEffect(() => {
     if (!copied) return;
@@ -110,57 +155,64 @@ function Browser({ url, title }: { url: string; title?: string }) {
       { detents: [160], grabber: true, onDismiss: () => after?.() }
     );
   };
-  const address = (
+  const address = (tools?: ReactNode) => (
     <div className="browser-address-place">
-    <ContextMenu
-      sections={() => [{
-        items: [
-          { label: t('browser_copy'), icon: sf('doc.on.doc'), onSelect: () => setCopied((n) => n + 1) },
-          { label: t('browser_share'), icon: sf('square.and.arrow.up') },
-          { label: t('browser_certificate'), icon: sf('lock'), onSelect: () => sheet(<CertificateSheet url={shown} />, { detents: ['large'], grabber: true }) },
-        ],
-      }]}
-    >
-      <Pressable
-        press="glass"
-        className="browser-address glass"
-        aria-label={t('browser_address', host)}
-        onClick={() => sheet(<AddressSheet url={shown} />, { detents: [160], grabber: true })}
-      >
-        <span className="browser-host one-line" data-raised={top && name && usable ? '' : undefined}>{host}</span>
-        <span className="browser-clip"><span className="browser-progress" data-shown={loading ? '' : undefined} /></span>
-      </Pressable>
-    </ContextMenu>
-    {top && usable ? <span className="browser-title one-line" aria-hidden="true">{name}</span> : null}
+      <div className="browser-address-shape">
+        <ContextMenu
+          sections={() => [{
+            items: [
+              { label: t('browser_copy'), icon: sf('doc.on.doc'), onSelect: () => setCopied((n) => n + 1) },
+              { label: t('browser_share'), icon: sf('square.and.arrow.up') },
+              { label: t('browser_certificate'), icon: sf('lock'), onSelect: () => sheet(<CertificateSheet url={shown} />, { detents: ['large'], grabber: true }) },
+            ],
+          }]}
+        >
+          <Pressable
+            press="glass"
+            className="browser-address glass"
+            aria-label={t('browser_address', host)}
+            onClick={() => (small ? expand() : sheet(<AddressSheet url={shown} />, { detents: [160], grabber: true }))}
+          >
+            <span className="browser-host one-line" data-raised={top && name && usable ? '' : undefined}>{host}</span>
+            <span className="browser-clip"><span className="browser-progress" data-shown={loading ? '' : undefined} /></span>
+          </Pressable>
+        </ContextMenu>
+        {tools}
+      </div>
+      {top && usable ? <span className="browser-title one-line" aria-hidden="true">{name}</span> : null}
     </div>
   );
   const close = (
-    <Pressable press="glass" className="browser-circle glass" aria-label={t('browser_close')} onClick={dismiss}><Icon name={sf('xmark', 'bold')} size={16} /></Pressable>
+    <Pressable press="glass" className="browser-circle glass" inert={small} aria-label={t('browser_close')} onClick={dismiss}><Icon name={sf('xmark', 'bold')} size={16} /></Pressable>
   );
   const reload = (size: number) => (
     <Tool icon={loading ? sf('xmark', 'semibold') : sf('arrow.clockwise', 'semibold')} size={size} label={t(loading ? k('browser_stop') : k('browser_reload'))} onClick={reloadOrStop} />
   );
 
   return (
-    <div ref={box} className="browser" data-bar={settings.addressBar}>
-      {service ? (
-        <div className="browser-page" data-loading={loading ? '' : undefined} style={{ zoom: (settings.browserZoom[host] ?? 100) / 100 }}>
-          <p><Marked piece={0} find={find} /></p>
-          <h1><Marked piece={1} find={find} /></h1>
-        </div>
-      ) : loading || refused ? null : (
-        <div className="browser-failure">
-          <Icon name={sf('wifi.exclamationmark')} size={48} />
-          <h2 className="title-2 bold lines">{t('browser_error_title')}</h2>
-          <p className="subheadline lines">{t('browser_error_message', host)}</p>
-          <Pressable className="browser-retry" onClick={reloadOrStop}>{t('action_retry')}</Pressable>
-        </div>
-      )}
+    <div ref={box} className="browser" data-bar={settings.addressBar} data-light-page={blank ? '' : undefined}>
+      <div ref={ground} className="browser-ground">
+        {service ? (
+          <Motion className="browser-pulled" live={{ y: pull }}>
+            <div className="browser-page" data-loading={loading ? '' : undefined} style={{ zoom: (settings.browserZoom[host] ?? 100) / 100 }}>
+              <p><Marked piece={0} find={find} /></p>
+              <h1><Marked piece={1} find={find} /></h1>
+            </div>
+          </Motion>
+        ) : loading || refused ? null : (
+          <div className="browser-failure">
+            <Icon name={sf('wifi.exclamationmark')} size={48} />
+            <h2 className="title-2 bold lines">{t('browser_error_title')}</h2>
+            <p className="subheadline lines">{t('browser_error_message', host)}</p>
+            <Pressable className="browser-retry" onClick={reloadOrStop}>{t('action_retry')}</Pressable>
+          </div>
+        )}
+      </div>
       {top ? (
         <div className="browser-top">
           {close}
-          {address}
-          <Pressable press="glass" className="browser-circle glass" aria-label={t('browser_share')}><StackedIcon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
+          {address()}
+          <Pressable press="glass" className="browser-circle glass" inert={small} aria-label={t('browser_share')}><StackedIcon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
         </div>
       ) : null}
       {refused ? (
@@ -178,7 +230,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
         </div>
       ) : null}
       {find.active ? <FindBar find={find} /> : top ? (
-        <div className="browser-tools glass">
+        <div className="browser-tools glass" inert={small}>
           <Tool icon={sf('chevron.backward', 'semibold')} size={20} label={t('browser_back')} disabled />
           <Tool icon={sf('chevron.forward', 'semibold')} size={20} label={t('browser_forward')} disabled />
           {reload(21)}
@@ -188,12 +240,13 @@ function Browser({ url, title }: { url: string; title?: string }) {
       ) : (
         <div className="browser-bottom">
           {close}
-          <div className="browser-address-row">
-            {address}
-            <Tool icon={sf('magnifyingglass', 'semibold')} size={16} label={t('browser_find')} disabled={!usable} onClick={find.start} />
-            {reload(16)}
-          </div>
-          <Pressable press="glass" className="browser-circle browser-tinted glass" aria-label={t('browser_more')} onClick={more}><Icon name={sf('ellipsis', 'bold')} size={19} /></Pressable>
+          {address(
+            <div className="browser-address-tools" inert={small}>
+              <Tool icon={sf('magnifyingglass', 'semibold')} size={16} label={t('browser_find')} disabled={!usable} onClick={find.start} />
+              {reload(16)}
+            </div>
+          )}
+          <Pressable press="glass" className="browser-circle browser-tinted glass" inert={small} aria-label={t('browser_more')} onClick={more}><Icon name={sf('ellipsis', 'bold')} size={19} /></Pressable>
         </div>
       )}
     </div>
