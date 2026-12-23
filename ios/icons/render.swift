@@ -11,8 +11,8 @@ let weights: [String: NSFont.Weight] = [
 ]
 var sizes: [String: [Double]] = [:]
 for name in CommandLine.arguments.dropFirst(2) {
-  let parts = name.split(separator: "@").map(String.init)
-  let config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: weights[parts[1]]!, scale: .medium)
+  let parts = name.split(whereSeparator: { "@+".contains($0) }).map(String.init)
+  let config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: weights[parts[1]]!, scale: parts.count > 2 ? .large : .medium)
   guard let image = NSImage(systemSymbolName: parts[0], accessibilityDescription: nil)?.withSymbolConfiguration(config) else {
     print("no symbol \(parts[0])")
     exit(1)

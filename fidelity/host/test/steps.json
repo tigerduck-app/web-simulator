@@ -1,0 +1,20 @@
+{
+  "title": "Steps",
+  "screens": {
+    "test-start": { "title": "Start", "steps": [{ "waitFor": { "label": "2026-12-15T01:41:00.000Z, timers run" } }] },
+    "test-tap": { "title": "Tap", "from": "test-start", "steps": [{ "tap": { "label": "更多" } }, { "waitFor": { "label": "tapped" } }] },
+    "test-tab": { "title": "Tab", "steps": [{ "tab": "feature_class_table_short" }, { "waitFor": { "label": "tab 課表" } }] },
+    "test-combined": { "title": "A button of several texts", "steps": [{ "tap": { "label": "09:10, 資料結構" } }, { "waitFor": { "label": "combined" } }] },
+    "test-hold": { "title": "Hold", "steps": [{ "hold": { "label": "Hold" } }, { "waitFor": { "label": "held" } }] },
+    "test-swipe": { "title": "Swipe", "steps": [{ "swipe": { "label": "Row" }, "dir": "left", "by": 80 }, { "waitFor": { "label": "swiped -80" } }] },
+    "test-pages": { "title": "Swipe a scroller", "steps": [{ "swipe": { "label": "Page 1" }, "dir": "left", "by": 300 }, { "waitFor": { "label": "Page 2" } }] },
+    "test-back": { "title": "Back", "steps": [{ "back": true }, { "waitFor": { "label": "went back" } }] },
+    "test-type": { "title": "Type", "steps": [{ "type": "樹 tree", "into": { "label": "Search", "kind": "field" } }, { "waitFor": { "label": "typed 樹 tree" } }] },
+    "test-switch": { "title": "Switch", "steps": [{ "tap": { "label": "Alerts", "kind": "switch" } }] },
+    "test-scroll": { "title": "Scroll", "steps": [{ "scrollTo": { "label": "Item 20" } }, { "waitFor": { "label": "Item 20" } }] },
+    "test-moving": { "title": "Waits for a transition", "steps": [{ "tap": { "label": "Card" } }, { "waitFor": { "label": "moved" } }] },
+    "test-covered": { "title": "Fails: covered", "steps": [{ "tap": { "label": "Covered" } }] },
+    "test-inert": { "title": "Fails: inert", "steps": [{ "tap": { "label": "Inert" } }] },
+    "test-key": { "title": "Fails: no such key", "steps": [{ "tap": "no_such_key" }] }
+  }
+}

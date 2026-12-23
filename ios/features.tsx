@@ -36,5 +36,5 @@ export const FEATURES: Record<Feature, Entry> = {
   announcements: { title: k('feature_announcements'), short: k('feature_announcements_short'), icon: sf('megaphone.fill'), page: () => <Soon title="feature_announcements" /> },
   emptyClassroom: { title: k('feature_empty_classroom'), short: k('feature_empty_classroom_short'), icon: sf('building.2.fill'), page: () => <Soon title="feature_empty_classroom" /> },
   more: { title: k('feature_more'), short: k('feature_more_short'), icon: sf('ellipsis.circle.fill'), page: () => <MoreScreen /> },
-  settings: { title: k('feature_settings'), short: k('feature_settings'), icon: sf('gearshape.fill', 'medium'), page: () => <Soon title="feature_settings" /> },
+  settings: { title: k('feature_settings'), short: k('feature_settings'), icon: sf('gearshape.fill', 'medium', 'large'), page: () => <Soon title="feature_settings" /> },
 };

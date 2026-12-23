@@ -6,7 +6,22 @@ import { Pressable } from './Pressable';
 import './controls.css';
 
 /** A 36 pt circle of glass, as the app's header controls and UIKit's bar buttons. */
-export function GlassCircle({ icon, label, size = 17, color, onClick }: { icon: Symbol; label: string; size?: number; color?: string; onClick: (button: HTMLButtonElement) => void }) {
+export function GlassCircle({ icon, label, size = 17, color, wide, onClick }: {
+  icon: Symbol;
+  label: string;
+  size?: number;
+  color?: string;
+  /** Takes touches in 44 pt around it, as the app gives some of its circles. */
+  wide?: boolean;
+  onClick: (button: HTMLButtonElement) => void;
+}) {
+  if (wide) {
+    return (
+      <Pressable press="glass" className="header-wide" aria-label={label} onClick={(event) => onClick(event.currentTarget)}>
+        <span className="header-circle glass" style={{ color }}><Icon name={icon} size={size} /></span>
+      </Pressable>
+    );
+  }
   return (
     <Pressable press="glass" className="header-circle glass" style={{ color }} aria-label={label} onClick={(event) => onClick(event.currentTarget)}>
       <Icon name={icon} size={size} />
@@ -18,7 +33,7 @@ export function GlassCircle({ icon, label, size = 17, color, onClick }: { icon: 
 export function HeaderMenu({ label, sections }: { label?: string; sections: MenuSection[] }) {
   const { t } = useLocale();
   const { menu } = useOverlays();
-  return <GlassCircle icon={sf('ellipsis', 'medium')} size={15} label={label ?? t('action_more_actions')} onClick={(button) => menu(button, sections)} />;
+  return <GlassCircle icon={sf('ellipsis', 'medium', 'large')} size={15} label={label ?? t('action_more_actions')} onClick={(button) => menu(button, sections)} />;
 }
 
 /** UISegmentedControl. */

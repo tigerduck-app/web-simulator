@@ -35,8 +35,9 @@
   --tint-purple: #824b99;
   --card-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
   --glass: rgb(255 255 255 / 0.45);
-  --glass-shadow: inset 0 0 0 0.67px #fff, inset 0 0 0 1px rgb(255 255 255 / 0.5), inset 0 2px 7px rgb(10 10 40 / 0.03),
-    0 0 0 0.34px rgb(0 0 20 / 0.1), 0 0 0 0.67px rgb(0 0 20 / 0.06), 0 3px 10px rgb(0 0 20 / 0.02);
+  --glass-shadow: inset 0 0.67px #fff, inset 0 -0.67px #fff, inset 0 1px rgb(255 255 255 / 0.5), inset 0 -1px rgb(255 255 255 / 0.5), inset 0 2px 7px rgb(10 10 40 / 0.03),
+    0 0 0 0.34px rgb(0 0 20 / 0.05), 0 0 0 0.67px rgb(0 0 20 / 0.06), -0.34px 0 rgb(0 0 20 / 0.16), 0.34px 0 rgb(0 0 20 / 0.16),
+    -0.67px 0 rgb(0 0 20 / 0.115), 0.67px 0 rgb(0 0 20 / 0.115), 0 3px 10px rgb(0 0 20 / 0.02);
 }
 :root[data-theme='dark'] {
   --bg: #000;
@@ -102,6 +103,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-touch-callout: none;
   user-select: none;
+  /* As Core Text: a little space between Chinese and Latin. */
+  text-autospace: normal;
   -webkit-user-select: none;
 }
 h1,
@@ -164,19 +167,26 @@ textarea {
 .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf { display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
 
-/* iOS 27's glass. The layer lies behind the content so that its blur never takes the content in. */
+/* iOS 27's glass, in two layers around the content so that its blur never takes the content in:
+   what lies under it is mostly blurred with a faint sharp rest, and the rim is drawn over all. */
 .glass {
   position: relative;
   border-radius: 999px;
 }
-.glass::before {
+.glass::before,
+.glass::after {
   content: '';
   position: absolute;
-  z-index: -1;
   inset: 0;
   border-radius: inherit;
+  pointer-events: none;
+}
+.glass::before {
+  opacity: 0.88;
   background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.glass::after {
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }

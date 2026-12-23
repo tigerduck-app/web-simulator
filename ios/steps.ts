@@ -1,0 +1,391 @@
+import table from '../demo/strings.json';
+import { format, type Locale } from './lib/i18n';
+
+/** What a step acts on: a localization key, or a label and how to match it. See fidelity/README.md. */
+export type Target = string | {
+  key?: string;
+  label?: string | Record<Locale, string>;
+  args?: (string | number)[];
+  match?: 'equals' | 'prefix' | 'contains';
+  kind?: 'button' | 'text' | 'field' | 'switch';
+  index?: number;
+};
+type Point = [x: number, y: number];
+export type Step =
+  | { tab: string }
+  | { tap: Target }
+  | { hold: Target }
+  | { swipe: Target; dir: 'left' | 'right' | 'up' | 'down'; by: number }
+  | { drag: Point; to: Point }
+  | { scrollTo: Target }
+  | { type: string; into: Target }
+  | { back: true }
+  | { waitFor: Target }
+  | { wait: number };
+
+export type Kind = 'button' | 'link' | 'switch' | 'field' | 'tab' | 'slider' | 'image' | 'header' | 'text' | 'other';
+export interface ScreenElement {
+  kind: Kind;
+  label: string;
+  value: string;
+  frame: [x: number, y: number, width: number, height: number];
+  enabled: boolean;
+  selected: boolean;
+}
+
+declare global {
+  interface Window {
+    /** Above zero while the app moves something that document.getAnimations() does not list. */
+    __busy?: number;
+    __simulator?: { play: typeof play; settled: typeof settled; elements: typeof elements };
+  }
+}
+
+const WIDTH = 402;
+const HEIGHT = 874;
+/** Between these heights scrollTo leaves an element. */
+const SCROLL_TOP = 120;
+const SCROLL_BOTTOM = 760;
+const STILL_MS = 5000;
+const FIND_MS = 2000;
+/** Points a drag moves per frame, about 600 a second. */
+const DRAG_STEP = 10;
+/** The app drops a click this soon after a drag (lib/gesture.ts). */
+const AFTER_DRAG_MS = 450;
+/** No finger or mouse has this id. */
+const POINTER = 9041;
+
+const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+/** A background tab draws no frames, so the timer goes on without one. */
+const frame = () => new Promise<void>((done) => {
+  requestAnimationFrame(() => done());
+  setTimeout(done, 100);
+});
+
+const moving = () => (window.__busy ?? 0) > 0 || document.getAnimations().some((animation) =>
+  animation.playState === 'running' && animation.timeline === document.timeline && animation.effect?.getComputedTiming().endTime !== Infinity);
+
+/** Waits until nothing has moved for two frames. A spinner does not count. */
+export const settled = async (): Promise<void> => {
+  const end = performance.now() + STILL_MS;
+  for (let still = 0; still < 2;) {
+    await frame();
+    still = moving() ? 0 : still + 1;
+    if (performance.now() > end) {
+      console.error(`[steps] still moving after ${STILL_MS} ms`);
+      return;
+    }
+  }
+};
+
+const ROLES: Record<string, Kind> = {
+  button: 'button', menuitem: 'button', menuitemradio: 'button', menuitemcheckbox: 'button', option: 'button', radio: 'button', combobox: 'button',
+  link: 'link', switch: 'switch', checkbox: 'switch', textbox: 'field', searchbox: 'field', tab: 'tab', slider: 'slider', img: 'image', heading: 'header',
+};
+const TAGS: Record<string, Kind> = { BUTTON: 'button', SUMMARY: 'button', SELECT: 'button', TEXTAREA: 'field', IMG: 'image' };
+const INPUTS: Record<string, Kind> = { checkbox: 'switch', radio: 'button', button: 'button', submit: 'button', range: 'slider' };
+
+function kindOf(element: Element): Kind | null {
+  const role = element.getAttribute('role');
+  if (role && ROLES[role]) return ROLES[role];
+  if (element instanceof HTMLInputElement) return INPUTS[element.type] ?? 'field';
+  if (element instanceof HTMLAnchorElement && element.href) return 'link';
+  if (TAGS[element.tagName]) return TAGS[element.tagName];
+  if (/^H[1-6]$/.test(element.tagName)) return 'header';
+  if ([...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim())) return 'text';
+  return element.hasAttribute('aria-label') ? 'other' : null;
+}
+
+const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
+const hidden = (element: Element) =>
+  element.getAttribute('aria-hidden') === 'true' || element.hasAttribute('inert') || !element.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+
+function textOf(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) return node.nodeValue ?? '';
+  return node instanceof Element && !hidden(node) ? [...node.childNodes].map(textOf).join('') : '';
+}
+
+/** The texts and images inside an element, each on its own, as iOS reads a button's. */
+function parts(element: Element): string[] {
+  return [...element.children].filter((child) => !hidden(child)).flatMap((child) => {
+    const kind = kindOf(child);
+    return kind ? [labelOf(child, kind)] : parts(child);
+  }).filter(Boolean);
+}
+
+function labelOf(element: Element, kind = kindOf(element)): string {
+  const by = element.getAttribute('aria-labelledby');
+  if (by) return plain(by.split(/\s+/).map((id) => document.getElementById(id)?.textContent).join(' '));
+  const own = element.getAttribute('aria-label') ?? element.getAttribute('alt');
+  if (own !== null) return plain(own);
+  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+    return plain([...(element.labels ?? [])].map((label) => label.textContent).join(' ')) || plain(element.placeholder);
+  }
+  const direct = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim());
+  return kind === 'text' || direct ? plain(textOf(element)) : parts(element).join(', ');
+}
+
+/** Every element iOS would name, in the page's order, seen or not. A control's insides belong to it. */
+function* accessible(root: Element): Generator<{ element: Element; kind: Kind }> {
+  for (const element of root.children) {
+    if (hidden(element)) continue;
+    const kind = kindOf(element);
+    if (kind) yield { element, kind };
+    if (!kind || kind === 'other') yield* accessible(element);
+    // A link or a button may stand in the middle of a text.
+    else if (kind === 'text' || kind === 'header') yield* [...accessible(element)].filter((inner) => inner.kind !== 'text');
+  }
+}
+
+/** The part of an element that its scroll containers and the screen leave, or null. */
+function visible(element: Element): DOMRect | null {
+  const box = element.getBoundingClientRect();
+  let [left, top, right, bottom] = [Math.max(0, box.left), Math.max(0, box.top), Math.min(innerWidth, box.right), Math.min(innerHeight, box.bottom)];
+  for (let above = element.parentElement; above && above !== document.body; above = above.parentElement) {
+    if (getComputedStyle(above).overflow === 'visible') continue;
+    const clip = above.getBoundingClientRect();
+    [left, top, right, bottom] = [Math.max(left, clip.left), Math.max(top, clip.top), Math.min(right, clip.right), Math.min(bottom, clip.bottom)];
+  }
+  return right - left >= 1 && bottom - top >= 1 ? new DOMRect(left, top, right - left, bottom - top) : null;
+}
+
+/** Whether nothing covers an element there. One that takes no pointers lets its parents be hit. */
+function open(element: Element, x: number, y: number): boolean {
+  const hit = document.elementFromPoint(x, y);
+  return hit !== null && (element.contains(hit) || hit.contains(element));
+}
+
+function middle(element: Element): Point | null {
+  const box = visible(element);
+  if (!box) return null;
+  const point: Point = [box.x + box.width / 2, box.y + box.height / 2];
+  return open(element, ...point) ? point : null;
+}
+
+function shows(element: Element): boolean {
+  const box = visible(element);
+  return box !== null && [0.5, 0.1, 0.9].some((x) => [0.5, 0.1, 0.9].some((y) => open(element, box.x + box.width * x, box.y + box.height * y)));
+}
+
+const isField = (element: Element | null): element is HTMLInputElement | HTMLTextAreaElement =>
+  element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
+
+function valueOf(element: Element, kind: Kind): string {
+  if (kind === 'switch') return element.getAttribute('aria-checked') === 'true' || (element instanceof HTMLInputElement && element.checked) ? '1' : '0';
+  return isField(element) || element instanceof HTMLSelectElement ? element.value : element.getAttribute('aria-valuetext') ?? element.getAttribute('aria-valuenow') ?? '';
+}
+
+/** What the screen shows, in the form of the reference shots' .json. */
+export function elements(): ScreenElement[] {
+  const round = (value: number) => Math.round(value * 100) / 100;
+  return [...accessible(document.body)].filter(({ element }) => shows(element)).map(({ element, kind }) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return {
+      kind,
+      label: labelOf(element, kind),
+      value: valueOf(element, kind),
+      frame: [round(x), round(y), round(width), round(height)],
+      enabled: !element.matches(':disabled') && element.getAttribute('aria-disabled') !== 'true',
+      selected: ['aria-selected', 'aria-current', 'aria-pressed'].some((name) => !['false', null].includes(element.getAttribute(name)))
+        || (kind === 'button' && element.getAttribute('aria-checked') === 'true'),
+    };
+  });
+}
+
+const KINDS: Record<string, readonly Kind[]> = { button: ['button', 'link', 'tab'], text: ['text', 'header'], field: ['field'], switch: ['switch'] };
+
+function textFor(target: Target, lang: Locale): string {
+  const { key, label, args = [] } = typeof target === 'string' ? { key: target } : target;
+  if (key === undefined) {
+    const text = typeof label === 'object' ? label[lang] : label;
+    if (text === undefined) throw new Error(`a target needs a key or a label: ${JSON.stringify(target)}`);
+    return text;
+  }
+  const text = (table as Record<Locale, Record<string, string>>)[lang][key];
+  if (text === undefined) throw new Error(`demo/strings.json has no ${key} (npm run sync-demo adds the keys that steps use)`);
+  return format(text, args);
+}
+
+function fitting(target: Target, lang: Locale): (label: string) => boolean {
+  const { match = 'equals' } = typeof target === 'string' ? {} : target;
+  const wanted = plain(textFor(target, lang));
+  return (label) => (match === 'equals' ? label === wanted : match === 'prefix' ? label.startsWith(wanted) : label.includes(wanted));
+}
+
+/** The element a target means. `usable` leaves out the ones a step cannot use yet. */
+async function find(target: Target, lang: Locale, usable: (element: Element) => unknown, kinds?: readonly Kind[]): Promise<Element> {
+  const { kind, index = 0 } = typeof target === 'string' ? {} : target;
+  const allowed = kinds ?? (kind && KINDS[kind]);
+  const fits = fitting(target, lang);
+  const end = performance.now() + FIND_MS;
+  for (;;) {
+    const found = [...accessible(document.body)].filter((one) => (!allowed || allowed.includes(one.kind)) && fits(labelOf(one.element, one.kind)) && usable(one.element));
+    // The tab bar is the lowest of what has tabs.
+    const element = kinds ? found.at(-1) : found[index];
+    if (element) return element.element;
+    if (performance.now() > end) {
+      const labels = elements().map((one) => one.label).filter(Boolean).join(' | ');
+      throw new Error(`no ${kinds?.[0] ?? kind ?? 'element'} "${textFor(target, lang)}"${index ? ` number ${index + 1}` : ''} to use on the screen, which has: ${labels}`);
+    }
+    await frame();
+  }
+}
+
+/** A finger on the screen: real pointer events, sent to whatever is under it or has captured it. */
+function touch(x: number, y: number) {
+  let captured: Element | null = null;
+  const { setPointerCapture, releasePointerCapture, hasPointerCapture } = Element.prototype;
+  // Browsers refuse to capture a pointer that is not a real one.
+  Element.prototype.setPointerCapture = function (id) {
+    if (id === POINTER) captured = this;
+    else setPointerCapture.call(this, id);
+  };
+  Element.prototype.releasePointerCapture = function (id) {
+    if (id === POINTER) captured = null;
+    else releasePointerCapture.call(this, id);
+  };
+  Element.prototype.hasPointerCapture = function (id) {
+    return id === POINTER ? captured === this : hasPointerCapture.call(this, id);
+  };
+  const under = () => document.elementFromPoint(x, y) ?? document.body;
+  const start = under();
+  const init = () => ({ bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, screenX: x, screenY: y });
+  const send = (type: string) => (captured ?? (start.isConnected ? start : under())).dispatchEvent(new PointerEvent(type, {
+    ...init(), pointerId: POINTER, pointerType: 'touch', isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerdown' || type === 'pointermove' ? 1 : 0,
+  }));
+  send('pointerdown');
+  return {
+    start,
+    move(toX: number, toY: number) {
+      [x, y] = [toX, toY];
+      send('pointermove');
+    },
+    end(type: 'pointerup' | 'pointercancel' = 'pointerup') {
+      send(type);
+      Object.assign(Element.prototype, { setPointerCapture, releasePointerCapture, hasPointerCapture });
+    },
+    click() {
+      if (!start.isConnected) return;
+      const field = start.closest('input, textarea');
+      if (field instanceof HTMLElement) field.focus({ preventScroll: true });
+      start.dispatchEvent(new MouseEvent('click', { ...init(), detail: 1 }));
+    },
+  };
+}
+
+let lastDrag = -Infinity;
+
+async function tap([x, y]: Point) {
+  await sleep(Math.max(0, lastDrag + AFTER_DRAG_MS - performance.now()));
+  const finger = touch(x, y);
+  await frame();
+  finger.end();
+  finger.click();
+}
+
+const scrolls = (element: Element, axis: 'x' | 'y') => {
+  const style = getComputedStyle(element);
+  return /auto|scroll/.test(axis === 'x' ? style.overflowX : style.overflowY)
+    && (axis === 'x' ? element.scrollWidth > element.clientWidth : element.scrollHeight > element.clientHeight);
+};
+
+/** What the browser itself would scroll for a drag that starts on an element. */
+function scrollerUnder(element: Element | null, axis: 'x' | 'y'): Element | null {
+  for (let at = element; at; at = at.parentElement) {
+    const allowed = getComputedStyle(at).touchAction;
+    if (!/auto|manipulation/.test(allowed) && !allowed.includes(`pan-${axis}`)) return null;
+    if (scrolls(at, axis)) return at;
+  }
+  return null;
+}
+
+async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number) {
+  const finger = touch(x, y);
+  const scroller = scrollerUnder(finger.start, Math.abs(toX - x) > Math.abs(toY - y) ? 'x' : 'y');
+  if (scroller) finger.end('pointercancel');
+  const moves = Math.max(4, Math.ceil(Math.hypot(toX - x, toY - y) / DRAG_STEP));
+  for (let i = 1; i <= moves; i += 1) {
+    await frame();
+    if (scroller) scroller.scrollBy({ left: (x - toX) / moves, top: (y - toY) / moves, behavior: 'instant' });
+    else finger.move(x + ((toX - x) * i) / moves, y + ((toY - y) * i) / moves);
+  }
+  await sleep(holdMs);
+  if (!scroller) finger.end();
+  lastDrag = performance.now();
+}
+
+/** `app` is what the app's shot shows, whose scroll position the element takes when it is in there. */
+function scrollIntoReach(element: Element, fits: (label: string) => boolean, app: readonly ScreenElement[]) {
+  let scroller = element.parentElement;
+  while (scroller && !scrolls(scroller, 'y')) scroller = scroller.parentElement;
+  const { top, bottom } = element.getBoundingClientRect();
+  const same = app.find(({ kind, label, frame }) => kind === kindOf(element) && fits(plain(label)) && frame[1] >= SCROLL_TOP && frame[1] + frame[3] <= SCROLL_BOTTOM);
+  const least = top < SCROLL_TOP ? top - SCROLL_TOP : Math.max(0, Math.min(bottom - SCROLL_BOTTOM, top - SCROLL_TOP));
+  // iOS drops the fraction of a scroll position.
+  if (scroller) scroller.scrollTop = Math.round(scroller.scrollTop + (same ? top - same.frame[1] : least));
+}
+
+function type(field: HTMLInputElement | HTMLTextAreaElement, text: string) {
+  // React watches the value property of the element itself and would take a plain assignment for its own.
+  const prototype = field instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
+  Object.getOwnPropertyDescriptor(prototype, 'value')!.set!.call(field, field.value + text);
+  field.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: 'insertText' }));
+}
+
+async function perform(step: Step, lang: Locale, app: readonly ScreenElement[]) {
+  const reach = async (target: Target, kinds?: readonly Kind[]) => middle(await find(target, lang, middle, kinds))!;
+  if ('tab' in step) await tap(await reach(step.tab, ['tab']));
+  else if ('tap' in step) await tap(await reach(step.tap));
+  else if ('hold' in step) {
+    const finger = touch(...await reach(step.hold));
+    await sleep(1000);
+    finger.end();
+  } else if ('swipe' in step) {
+    const [x, y] = await reach(step.swipe);
+    const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[step.dir];
+    await drag([x, y], [x + dx * step.by, y + dy * step.by], 0);
+  } else if ('drag' in step) await drag(step.drag, step.to, 300);
+  else if ('scrollTo' in step) scrollIntoReach(await find(step.scrollTo, lang, () => true), fitting(step.scrollTo, lang), app);
+  else if ('type' in step) {
+    const element = await find(step.into, lang, middle);
+    await tap(middle(element)!);
+    await settled();
+    const field = isField(element) ? element : document.activeElement;
+    if (!isField(field)) throw new Error('there is no field to type into');
+    type(field, step.type);
+  } else if ('back' in step) await drag([1, HEIGHT / 2], [WIDTH - 60, HEIGHT / 2], 0);
+  else if ('waitFor' in step) await find(step.waitFor, lang, shows);
+  else if ('wait' in step) await sleep(step.wait);
+  else throw new Error('no such step');
+}
+
+interface PlayOptions {
+  lang: Locale;
+  /** Asks the app, by data-instant on the root, to skip its animations. */
+  instant?: boolean;
+  /** What the app's shot of the screen shows: scrollTo then scrolls as far as the app did. */
+  app?: readonly ScreenElement[];
+}
+
+/** Performs steps on the page. */
+export async function play(steps: readonly Step[], { lang, instant = false, app = [] }: PlayOptions): Promise<void> {
+  const root = document.documentElement;
+  const before = root.dataset.instant;
+  if (instant) root.dataset.instant = '';
+  try {
+    for (const step of steps) {
+      try {
+        await perform(step, lang, app);
+      } catch (error) {
+        throw new Error(`${JSON.stringify(step)}: ${error instanceof Error ? error.message : error}`);
+      }
+      await settled();
+    }
+  } finally {
+    if (instant && before === undefined) delete root.dataset.instant;
+  }
+}
+
+export function install(): void {
+  window.__simulator = { play, settled, elements };
+}

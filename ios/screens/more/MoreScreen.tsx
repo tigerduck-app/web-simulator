@@ -20,7 +20,7 @@ export function MoreScreen() {
   return (
     <Page
       title={t('feature_more')}
-      trailing={<GlassCircle icon={FEATURES.settings.icon} size={15} color="var(--label)" label={t('feature_settings')} onClick={() => nav.push(FEATURES.settings.page())} />}
+      trailing={<GlassCircle wide icon={FEATURES.settings.icon} size={15} color="var(--label)" label={t('feature_settings')} onClick={() => nav.push(FEATURES.settings.page())} />}
     >
       <div className="more">
         {CATEGORIES.map((category) => (
@@ -29,7 +29,7 @@ export function MoreScreen() {
             <div className="more-grid">
               {category.features.map((id) => (
                 <Pressable key={id} press="card" className="more-card card" onClick={() => nav.push(FEATURES[id].page(true))}>
-                  <Icon name={FEATURES[id].icon} size={20} />
+                  <span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span>
                   <span className="headline">{t(FEATURES[id].title)}</span>
                 </Pressable>
               ))}

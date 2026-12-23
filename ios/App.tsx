@@ -3,6 +3,7 @@ import { AssignmentMarks, IgnoredCourses } from './lib/assignments';
 import { ClubSubscriptionsProvider } from './lib/clubs';
 import { GestureScope } from './lib/gesture';
 import { LocaleContext, translator, useLocale, type Locale } from './lib/i18n';
+import { SettingsProvider } from './lib/settings';
 import { FEATURES, type Feature } from './features';
 import { NavStack } from './ui/NavStack';
 import { OverlayHost } from './ui/overlays';
@@ -32,7 +33,7 @@ export function App({ locale }: { locale: Locale }) {
 }
 
 /** What the app keeps for as long as it runs. */
-const STORES = [ClubSubscriptionsProvider, AssignmentMarks.Provider, IgnoredCourses.Provider, SwipeScope];
+const STORES = [ClubSubscriptionsProvider, AssignmentMarks.Provider, IgnoredCourses.Provider, SettingsProvider, SwipeScope];
 function Stores({ children }: { children: ReactNode }) {
   return STORES.reduceRight<ReactNode>((inside, Store) => <Store>{inside}</Store>, children);
 }

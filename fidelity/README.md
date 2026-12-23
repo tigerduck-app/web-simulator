@@ -7,10 +7,13 @@ steps, and compare what each shows. Everything they write goes to `.cache/`, whi
 |---|---|
 | `fidelity/reference/setup.sh` | Clones the app at its newest release tag, builds it and makes the reference devices |
 | `node fidelity/reference/capture.mjs [--variant zh-light,...] [screen...]` | Takes reference shots |
-| `node fidelity/shoot.mjs [--variant ...] [screen...]` | Shoots the simulator, compares, and prints each screen's result |
-| `node fidelity/compare.mjs [--variant ...] [screen...]` | Compares the shots there are |
+| `node fidelity/shoot.mjs [--variant ...] [--diff] [--steps] [screen...]` | Shoots the simulator, compares, and prints each screen's result |
+| `node fidelity/shoot.mjs --stop` | Shuts down the Xcode simulators that `shoot.mjs` leaves running |
+| `node fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
 
-A name that ends in `*` stands for every screen that starts with it. The board at the dev server's
+A name that ends in `*` stands for every screen that starts with it. `shoot.mjs` and `compare.mjs`
+take `zh-light` when no variant is named. `--diff` writes the app, the simulator and what differs side
+by side, and `--steps` a picture after each step. The board at the dev server's
 root shows every screen's state.
 
 ## Variants
@@ -42,7 +45,7 @@ that change by themselves, such as a countdown. `scroll` lists nothing: use a st
 | `{ "hold": target }` | Presses it for one second |
 | `{ "swipe": target, "dir": "left", "by": 80 }` | Drags from its middle by points, slowly, then lets go |
 | `{ "drag": [x, y], "to": [x, y] }` | Drags between two points of the screen, slowly, then holds before letting go |
-| `{ "scrollTo": target }` | Drags the page up until the element is wholly between y 120 and y 760 |
+| `{ "scrollTo": target }` | Drags the page until the element is wholly between y 120 and y 760. The simulator puts it where the app's shot has it |
 | `{ "type": "text", "into": target }` | Taps a field and types |
 | `{ "back": true }` | Swipes back from the left edge |
 | `{ "waitFor": target }` | Waits for an element |
@@ -52,7 +55,8 @@ A target is a localization key, or
 `{ "key" or "label", "match": "equals" | "prefix" | "contains", "kind": "button" | "text" | "field" | "switch", "index": 0, "args": [] }`.
 `label` is a string or `{ "zh", "en" }`. The default is the first hittable element, of any kind,
 whose accessibility label equals it. The simulator is found through its accessible names, so its
-controls carry the app's own labels.
+controls carry the app's own labels. A control without an `aria-label` is named by the texts in it joined
+with ", ", as iOS does.
 
 ## Files
 
@@ -61,7 +65,9 @@ controls carry the app's own labels.
 | `reference/<version>/<variant>/<screen>.png` | The app's screen, 1206 x 2622 |
 | `reference/<version>/<variant>/<screen>.json` | Its accessibility elements: `[{ "kind", "label", "value", "frame": [x, y, w, h], "enabled", "selected" }]`, in points |
 | `shots/<variant>/<screen>.png`, `.json` | The same for the simulator |
-| `results/<variant>/<screen>.json` | `{ "whole", "worst": { "share", "x", "y" }, "over", "controls": [...], "at" }` |
+| `results/<variant>/<screen>.json` | `{ "whole", "worst": { "share", "x", "y" }, "over", "controls": [...], "error", "at" }`. `over` counts the blocks above 10%, `controls` lists those missing or moved, and `error` is there when a step failed, which fails the screen |
+| `diff/<variant>/<screen>.png` | The app, the simulator, and what differs in red with the worst block outlined |
+| `steps/<variant>/<screen>-<n>.png` | The simulator after `n` steps |
 | `reference/version` | The reference version's tag |
 
 ## Rule
@@ -70,3 +76,17 @@ At most 3% of a screen's pixels differ, and at most 10% of any 44 x 44 pt block.
 channel is more than 20 of 255 from every pixel within one pixel of it in the other shot, both ways.
 The status bar (the top 62 pt) is left out. Every control of the app has one with its label in the
 simulator, whose frame is within 2 pt on each side.
+
+The blocks lie side by side from the left edge and from y 62; the last column and row end at the
+screen's edges and overlap the ones before. What `ignore` covers counts as equal. Controls are the
+kinds `button`, `link`, `switch`, `field` and `tab` that have a label, cut at the screen's edges and at
+the top of the tab bar before they are compared.
+
+## The simulator's page
+
+`ios/steps.ts` plays the steps in the page and `install()` puts it at `window.__simulator`. While
+`data-instant` is on the root the app skips its animations. A step ends when nothing has moved for two
+frames; an app that moves something without CSS or the Web Animations API raises `window.__busy`
+meanwhile. `shoot.mjs` loads the page anew for each screen, with empty storage and a frozen `Date`.
+`node fidelity/shoot.mjs --page /fidelity/host/test/ --screens fidelity/host/test` tries every step on a
+page of its own; the last three fail on purpose.

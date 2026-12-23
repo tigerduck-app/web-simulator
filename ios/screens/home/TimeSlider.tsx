@@ -6,6 +6,7 @@ import { usePan } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { changedRoom, isAssessment, meetingsAround, tint, type Meeting } from '../../lib/schedule';
 import { prefersReducedMotion, spring } from '../../lib/springs';
+import { useSettings } from '../../lib/settings';
 import { dayWeekday, hhmm, monthDay, startOfTaipeiDay, taipei } from '../../lib/time';
 import { POINTS_PER_MINUTE, timeFor, timelineAnchors, xFor } from '../../lib/timeline';
 import { Icon, sf } from '../../ui/Icon';
@@ -30,6 +31,7 @@ function around(items: TimeItem[], at: number): { items: TimeItem[]; dim: boolea
 /** Home's time machine: the class at a moment, and a track to drag through the days around it. */
 export function TimeSlider({ now, onOpen }: { now: number; onOpen: (item: TimeItem) => void }) {
   const { t, locale } = useLocale();
+  const { settings } = useSettings();
   const clubs = useClubSubscriptions().ids;
   const items = useMemo<TimeItem[]>(
     () => [...meetingsAround(demo.courses ?? [], now, locale), ...clubOccurrences(clubs, now, locale)].sort((a, b) => a.start - b.start),
@@ -48,7 +50,7 @@ export function TimeSlider({ now, onOpen }: { now: number; onOpen: (item: TimeIt
       returning.current?.stop();
       from.current = xFor(anchors, selected);
     },
-    onMove: (info) => setPicked(timeFor(anchors, from.current - info.dx, selected)),
+    onMove: (info) => setPicked(timeFor(anchors, from.current - (settings.invertSlider ? -info.dx : info.dx), selected)),
     onEnd: () => {},
   });
 
@@ -92,7 +94,7 @@ export function TimeSlider({ now, onOpen }: { now: number; onOpen: (item: TimeIt
           <div className="slider-cards">
             {shown.items.map((item) => <TimeCard key={isClub(item) ? `club-${item.id}` : item.id} item={item} now={now} dim={shown.dim} onOpen={onOpen} />)}
           </div>
-          <div className="slider-time caption bold" aria-hidden="true">{label}</div>
+          <div className="slider-time caption semibold" aria-hidden="true">{label}</div>
           <div
             ref={track}
             className="slider-track glass"
@@ -139,7 +141,7 @@ function TimeCard({ item, now, dim, onOpen }: { item: TimeItem; now: number; dim
   const title = isClub(item) ? item.name || item.clubName : item.title;
   const spoken = [t('a11y_time_range', hhmm(item.start), hhmm(item.end)), date, title, places.filter(Boolean).join(' · ')].filter(Boolean).join(locale === 'zh' ? '、' : ', ');
   return (
-    <Pressable press="card" className="slider-card" aria-label={spoken} style={{ opacity: dim ? 0.5 : 1, ['--course' as string]: item.color }} onClick={() => onOpen(item)}>
+    <Pressable press="card" className="slider-card" aria-label={spoken} data-dim={dim ? '' : undefined} style={{ ['--course' as string]: item.color }} onClick={() => onOpen(item)}>
       <span className="slider-card-top caption">
         <b>{hhmm(item.start)}–{hhmm(item.end)}</b>
         {otherDay ? <small>{monthDay(item.start)} {date.split(' ')[1]}</small> : null}

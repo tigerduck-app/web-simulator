@@ -4,6 +4,7 @@
   "action_back": "返回",
   "action_cancel": "取消",
   "action_more_actions": "更多操作",
+  "action_settings": "設定",
   "assignment_filter_all": "全部",
   "assignment_filter_incomplete": "未完成",
   "assignment_ignore": "忽略",
@@ -49,8 +50,11 @@
   "home_time_slider_no_courses": "目前沒有課程",
   "home_time_slider_now": "現在",
   "home_time_slider_title": "時光機",
+  "live_activity_settings_nav_title": "即時動態",
   "live_activity_status_assignment_short": "作業",
   "more_section_pages": "頁面",
+  "settings_assignment_due_reminder": "作業到期提醒",
+  "settings_invert_slider_direction": "反轉滑條方向",
   "tab_editor_section_current_tabs": "目前顯示的項目"
  },
  "en": {
@@ -58,6 +62,7 @@
   "action_back": "Back",
   "action_cancel": "Cancel",
   "action_more_actions": "More actions",
+  "action_settings": "Settings",
   "assignment_filter_all": "All",
   "assignment_filter_incomplete": "Incomplete",
   "assignment_ignore": "Ignore",
@@ -103,8 +108,11 @@
   "home_time_slider_no_courses": "No courses right now",
   "home_time_slider_now": "Now",
   "home_time_slider_title": "Time machine",
+  "live_activity_settings_nav_title": "Live Activity",
   "live_activity_status_assignment_short": "Assignment",
   "more_section_pages": "Pages",
+  "settings_assignment_due_reminder": "Assignment due reminders",
+  "settings_invert_slider_direction": "Invert slider direction",
   "tab_editor_section_current_tabs": "Current tabs"
  }
 }

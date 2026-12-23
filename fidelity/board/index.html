@@ -41,7 +41,7 @@ const variant = $('variant');
 variant.value = localStorage.variant ?? 'zh-light';
 const show = (id = 'home') => { const [lang, theme] = variant.value.split('-'); $('live').src = `/ios/?lang=${lang}&theme=${theme}&screen=${id}`; };
 const pct = (n) => `${(n * 100).toFixed(1)}%`;
-const passes = (r) => r && r.whole <= 0.03 && r.worst.share <= 0.1 && !(r.controls?.length);
+const passes = (r) => r && !r.error && r.whole <= 0.03 && r.worst.share <= 0.1 && !(r.controls?.length);
 let data, last = '';
 function cell(value, ok) { return `<td class="${value == null ? 'none' : ok ? 'ok' : 'bad'}">${value ?? '-'}</td>`; }
 function draw() {

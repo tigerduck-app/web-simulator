@@ -2,13 +2,13 @@ import type { CSSProperties } from 'react';
 import sizes from '../icons/sizes.json';
 
 type Weight = 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy';
-export type Symbol = `${string}@${Weight}`;
+export type Symbol = `${string}@${Weight}${'' | '+large'}`;
 
 const masks = import.meta.glob('../icons/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-/** Names an SF Symbol. `npm run icons` renders every one named this way. */
-export function sf(name: string, weight: Weight = 'regular'): Symbol {
-  return `${name}@${weight}`;
+/** Names an SF Symbol. `npm run icons` renders every one named this way. Menus and toolbars draw theirs at the large scale. */
+export function sf(name: string, weight: Weight = 'regular', scale?: 'large'): Symbol {
+  return `${name}@${weight}${scale ? '+large' : ''}`;
 }
 
 /** An SF Symbol in the text colour, as large as it is at `size` points. The control around it carries the name. */

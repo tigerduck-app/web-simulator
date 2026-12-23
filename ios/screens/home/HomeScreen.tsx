@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AssignmentMarks, assignments, IgnoredCourses, type Assignment, type Mark } from '../../lib/assignments';
 import { k, useLocale } from '../../lib/i18n';
+import { useSettings } from '../../lib/settings';
 import { hhmm, monthDay, taipei, useNow } from '../../lib/time';
 import { HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
 import { sf } from '../../ui/Icon';
@@ -9,6 +10,12 @@ import { Pressable } from '../../ui/Pressable';
 import { SwipeRow, type SwipeAction } from '../../ui/SwipeRow';
 import { TimeSlider } from './TimeSlider';
 import './home.css';
+
+const TOGGLES = [
+  ['invertSlider', k('settings_invert_slider_direction')],
+  ['assignmentReminders', k('settings_assignment_due_reminder')],
+  ['liveActivity', k('live_activity_settings_nav_title')],
+] as const;
 
 type Filter = 'incomplete' | 'all' | 'ignored';
 
@@ -22,6 +29,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const now = useNow();
   const [filter, setFilter] = useState<Filter>('incomplete');
   const [marks, setMarks] = AssignmentMarks.useValue();
+  const { settings, set } = useSettings();
   const [ignored] = IgnoredCourses.useValue();
   const all = useMemo(() => assignments(locale), [locale]);
 
@@ -57,7 +65,16 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
     <Page
       title={t(greeting(now))}
       hidesBack={embedded}
-      trailing={<HeaderMenu label={t('home_more_actions')} sections={[{ items: [{ label: t('home_edit'), icon: sf('pencil') }] }]} />}
+      trailing={
+        <HeaderMenu
+          label={t('home_more_actions')}
+          sections={[
+            { items: [{ label: t('home_edit'), icon: sf('pencil') }] },
+            { items: TOGGLES.map(([key, label]) => ({ label: t(label), checked: settings[key], onSelect: () => set(key, !settings[key]) })) },
+            { items: [{ label: t('action_settings'), icon: sf('gearshape') }] },
+          ]}
+        />
+      }
     >
       <TimeSlider now={now} onOpen={() => {}} />
       <SectionHeader title={t('live_activity_status_assignment_short')} />
