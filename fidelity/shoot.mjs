@@ -235,7 +235,7 @@ const taken = new Set();
 async function work() {
   let phone;
   while (queue.length && !phone) {
-    for (let number = 1; number <= most && !phone; number += 1) {
+    for (let number = 1; number <= MOST && !phone; number += 1) {
       if (taken.has(number)) continue;
       taken.add(number);
       phone = await claim(number);

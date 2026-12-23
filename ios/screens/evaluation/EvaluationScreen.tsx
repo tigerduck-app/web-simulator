@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
+import { words } from '../../lib/words';
 import { BackButton } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
 import { useWrap } from '../../ui/Lines';
@@ -208,18 +209,14 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
   );
 }
 
-/**
- * A text set as iOS sets it: the last two Chinese characters stay together, a quarter of an em comes between a full
- * stop and a narrow bracket, and an eighth around a slash between Chinese.
- */
+/** A text set as iOS sets it: a quarter of an em between a Chinese full stop and a narrow bracket, an eighth around a slash. */
 function Question({ text }: { text: string }) {
-  const [, start, end] = /^(.*?)(\p{Script=Han}{2}\p{P}*)?$/u.exec(text)!;
+  const parts = words(text.replace(/。(?=[()])/g, '。\u2005'), 3);
   return (
     <span ref={useWrap<HTMLSpanElement>(text)} className="lines">
-      {start.split(/(?<=。)(?=[()])|(?<=\p{Script=Han})(?=\/)|(?<=\/)(?=\p{Script=Han})/u).map((part, i) => (
-        <Fragment key={i}>{i ? <i style={{ marginLeft: /^[()]/.test(part) ? '0.25em' : '0.125em' }} /> : null}{part}</Fragment>
-      ))}
-      {end ? <span className="one-piece">{end}</span> : null}
+      <span className="words">
+        {parts.map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}{parts.length > 1 && part === '/' ? <span className="evaluation-slash">/</span> : part}</Fragment>)}
+      </span>
     </span>
   );
 }

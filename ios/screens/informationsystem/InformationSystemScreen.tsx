@@ -42,7 +42,7 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
         </div>
         {sections.length ? sections.map(({ id, title, links }) => (
           <section key={id} className="services">
-            <h2 className="services-title">{t(title)}</h2>
+            <h2 className="services-title headline">{t(title)}</h2>
             {links.map((link) => (
               <Pressable key={link.url} press="row" className="service" onClick={() => open(link.url, text(link.name, locale))}>
                 <span className="body lines">{text(link.name, locale)}</span>

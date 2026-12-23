@@ -4,6 +4,7 @@ import { useLocale } from '../../lib/i18n';
 import { BarButtons } from '../../ui/bar';
 import { useSettings } from '../../lib/settings';
 import { Icon, sf } from '../../ui/Icon';
+import { Lines } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { useOverlays } from '../../ui/overlays';
@@ -14,7 +15,7 @@ import { ComposeSheet } from '../mail/ComposeSheet';
 import '../mail/mail.css';
 import { HoldBar } from '../mail/sendHold';
 import { DEPARTMENT_NAMES, memberSections, moodlePage, roleTitle, type Member } from './moodle';
-import { Avatar, Back, Chevron, MoodleList, NoMatches, Rows } from './parts';
+import { Avatar, Back, Chevron, MoodleList, NoMatches } from './parts';
 
 const isOwn = (member: Member) => member.id === demo.moodle?.ownMemberId;
 
@@ -26,6 +27,7 @@ export function MembersPage({ course }: { course: MoodleCourse }) {
   const sections = memberSections(course, query, settings.pinMyself, locale, t);
   return (
     <MoodleList
+      className="members-list"
       title={t('course_detail_members_label')}
       page={moodlePage(`/user/index.php?id=${course.moodleId}`)}
       menu={[{ items: [{ label: t('course_members_pin_myself'), checked: settings.pinMyself, onSelect: () => set('pinMyself', !settings.pinMyself) }] }]}
@@ -38,13 +40,12 @@ export function MembersPage({ course }: { course: MoodleCourse }) {
             <span className="semibold">{t(title)}</span>
             <span className="digits">{members.length}</span>
           </h2>
-          <Rows>
-            {members.map((member) => ({
-              key: member.id,
-              inset: 64,
-              row: <MemberRow member={member} open={() => nav.push(<MemberPage member={member} course={course} from={t('course_detail_members_label')} />)} />,
-            }))}
-          </Rows>
+          <div className="members-rows">
+            <i className="card" />
+            {members.map((member) => (
+              <MemberRow key={member.id} member={member} open={() => nav.push(<MemberPage member={member} course={course} from={t('course_detail_members_label')} />)} />
+            ))}
+          </div>
         </section>
       ))}
     </MoodleList>
@@ -106,20 +107,22 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
       }
     >
       <div className="member-profile" data-own={own ? '' : undefined}>
-        <Avatar name={member.name} size={88} />
-        <h1 className="title-2 bold">{member.name}</h1>
-        <p className="subheadline secondary">{t(roleTitle(member.role))}</p>
+        <div className="member-head">
+          <Avatar name={member.name} size={88} />
+          <h1 className="title-2 bold">{member.name}</h1>
+          <p className="subheadline secondary">{t(roleTitle(member.role))}</p>
+        </div>
         {rows.length ? (
           <div className="card member-details">
             {rows.map((row) => (
               <div key={row.label} className="course-fact">
                 <span className="secondary">{row.label}</span>
-                {row.email ? <Pressable className="member-email one-line" role="link" onClick={write}>{row.value}</Pressable> : <span>{row.value}</span>}
+                {row.email ? <Pressable className="member-email" role="link" data-shown={row.value} onClick={write}>{row.value}</Pressable> : <span>{row.value}</span>}
               </div>
             ))}
           </div>
         ) : null}
-        {member.description ? <p className="member-about lines">{member.description}</p> : null}
+        {member.description ? <Lines className="member-about">{member.description}</Lines> : null}
         {member.interests.length ? (
           <div className="member-interests">
             {member.interests.map((interest) => <span key={interest} className="caption">#{interest}</span>)}

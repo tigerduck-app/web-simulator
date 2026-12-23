@@ -115,10 +115,10 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
           items={[
             {
               label: t('school_mail_reply_menu'),
-              icon: REPLY_ICONS[0],
+              icon: sf('arrowshape.turn.up.left', 'medium', 'large'),
               onClick: (button) => overlays.menu(button, [{ items: REPLIES.map(({ action, label }, index) => ({ label: t(label), icon: REPLY_ICONS[index], onSelect: () => compose({ mode: action, mail }) })) }]),
             },
-            { label: t('school_mail_message_actions'), icon: sf('ellipsis.circle', 'regular', 'large'), onClick: (button) => overlays.menu(button, actions) },
+            { label: t('school_mail_message_actions'), icon: sf('ellipsis.circle', 'medium', 'large'), onClick: (button) => overlays.menu(button, actions) },
           ]}
         />
       }
@@ -140,7 +140,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
               className="caption semibold"
               onClick={() => {
                 void navigator.clipboard?.writeText(source).catch(() => {});
-                overlays.toast(t('school_mail_source_copied'), sf('checkmark.circle.fill'));
+                overlays.toast(t('school_mail_source_copied'));
               }}
             >
               {t('school_mail_copy_all')}

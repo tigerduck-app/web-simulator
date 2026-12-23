@@ -6,9 +6,10 @@ import { currentTerm } from '../../lib/schedule';
 import { animateTo, spring } from '../../lib/springs';
 import { useNow } from '../../lib/time';
 import { Segmented } from '../../ui/controls';
-import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
 import { useOverlays } from '../../ui/overlays';
+import { setText } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { GPAChart } from './GPAChart';
@@ -29,7 +30,7 @@ export default function ScoresScreen({ embedded }: { embedded?: boolean }) {
     <Page title={t('feature_score')} hidesBack={embedded} onRefresh={refreshed}>
       <div className="scores">
         <div className="card score-student">
-          <span className="score-cap"><Icon name={sf('graduationcap.fill')} size={22} /></span>
+          <span className="score-cap"><StackedIcon name={sf('graduationcap.fill')} size={22} /></span>
           <span className="score-lines">
             <span className="headline">{text(demo.scores?.student, locale)}</span>
             <span className="caption">{termName(term, t)}</span>
@@ -125,7 +126,7 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
           <span className="score-lines">
             <span className="headline">{name}</span>
             <span className="score-facts">
-              {facts.map(([icon, fact]) => <span key={fact} className="caption-2"><Icon name={icon} size={11} />{fact}</span>)}
+              {facts.map(([icon, fact]) => <span key={fact} className="caption-2"><Icon name={icon} size={11} />{setText(fact)}</span>)}
             </span>
           </span>
           <Icon name={open ? sf('chevron.up') : sf('chevron.down')} size={12} />
@@ -140,9 +141,11 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
                     <span className="caption">{course.code}</span><span>·</span><span className="caption">{t('score_course_credits', course.credits)}</span>
                   </span>
                 </span>
-                <span className="score-grade title-3" style={{ color: gradeColor(course) }}>
-                  {course.passed ? <Icon name={sf('checkmark')} size={11} /> : null}
-                  {course.passed ? t('score_grade_passed') : course.grade}
+                <span className="score-grade-place">
+                  <span className="score-grade title-3" style={{ color: gradeColor(course) }}>
+                    {course.passed ? <Icon name={sf('checkmark')} size={11} /> : null}
+                    {course.passed ? t('score_grade_passed') : course.grade}
+                  </span>
                 </span>
               </Pressable>
             ))}

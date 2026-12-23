@@ -13,8 +13,8 @@ const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-
 export function words(text: string, shortest = LAST_LINE): string[] {
   if (!segmenter || !HAN.test(text)) return [text];
   const parts: string[] = [];
-  // The browser's dictionary has words such as 系統的, which iOS breaks before 的.
-  const segments = [...segmenter.segment(text)].flatMap(({ segment }) => (/^\p{Script=Han}{2,}的$/u.test(segment) ? [segment.slice(0, -1), '的'] : [segment]));
+  // The browser's dictionary has words such as 系統的 and 最多, which iOS breaks before 的 and after 最.
+  const segments = [...segmenter.segment(text)].flatMap(({ segment }) => segment.split(/(?<=^\p{Script=Han}{2,})(?=的$)|(?<=^最)(?=多$)/u));
   for (const segment of segments) {
     const last = parts.at(-1);
     const breaks = last !== undefined && !OPENS.test(last) && !CLOSES.test(segment)

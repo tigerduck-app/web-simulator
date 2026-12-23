@@ -34,9 +34,8 @@ export function CodeSheet({ onScan }: { onScan: () => void }) {
     <Page
       title={t('class_table_share')}
       heading="center"
-      className="code-page"
       leading={<BarButton label={t('action_scan')} icon={sf('qrcode.viewfinder', 'medium', 'large')} onClick={() => { sheet?.dismiss(); onScan(); }} />}
-      trailing={<CopyLink link={CODE.replace('HTTPS://SHARE.TIGERDUCK.APP', 'https://share.tigerduck.app')} beside={[{ label: t('action_done'), onClick: () => sheet?.dismiss() }]} />}
+      trailing={<CopyLink link={CODE.replace('HTTPS://SHARE.TIGERDUCK.APP', 'https://share.tigerduck.app')} beside={[{ label: t('action_done'), strong: true, onClick: () => sheet?.dismiss() }]} />}
     >
       <div className="pairing">
         <div className="pairing-qr">

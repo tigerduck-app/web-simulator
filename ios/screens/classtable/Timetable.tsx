@@ -24,6 +24,7 @@ const PITCH = 55;
 const ROOM_CODE = /^([A-Za-z0-9]{2}-[A-Za-z0-9]{3}(-[A-Za-z0-9])?|[A-Za-z0-9]{2} [A-Za-z0-9] [A-Za-z0-9]{3}|\p{Script=Han}{1,3}[A-Za-z]?\d{2,4}(-\d)?)$/u;
 /** The size of a block's name, in points. */
 const NAME = 12.32;
+const SCALES = [1, 0.975, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7];
 const FADE_OUT_MS = 100;
 
 const minutes = (ms: number) => (ms - startOfTaipeiDay(ms)) / MINUTE_MS;
@@ -193,7 +194,7 @@ export function Timetable({ courses, clubs, term, now, due, ignored, onCourse, o
   );
 }
 
-/** A block's name, which shrinks to 0.7 of its size before it is cut. */
+/** A block's name, which shrinks to 0.7 of its size before a word is broken or the name is cut. */
 function BlockName({ name, ...rest }: BlockNameProps) {
   // iOS leaves no Chinese character alone on the last line.
   const kept = name.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}$)/u, '\u2060');
@@ -215,10 +216,10 @@ function FittedName({ name, assessment = false, over, lines, size }: BlockNamePr
   const [last, setLast] = useState(name.length);
   useLayoutEffect(() => {
     const node = block.current!;
-    for (let scale = 1; scale >= 0.7; scale = Math.round((scale - 0.05) * 100) / 100) {
+    for (const scale of SCALES) {
       // A shrunk size is a whole number of half points, as iOS's.
       node.style.fontSize = `${scale === 1 ? NAME * size : Math.floor(NAME * size * scale * 2) / 2}px`;
-      if (node.scrollHeight <= node.clientHeight + 1) return;
+      if (node.scrollHeight <= node.clientHeight + 1 && !breaksWord(node)) return;
     }
     const letters = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;
     const range = document.createRange();
@@ -237,6 +238,14 @@ function FittedName({ name, assessment = false, over, lines, size }: BlockNamePr
       {cut ? <span className="tt-last"><CourseName name={name.slice(last)} assessment={assessment} /></span> : null}
     </span>
   );
+}
+
+function breaksWord(node: HTMLElement): boolean {
+  const room = parseFloat(getComputedStyle(node).width);
+  Object.assign(node.style, { overflowWrap: 'normal', width: 'min-content' });
+  const longest = parseFloat(getComputedStyle(node).width);
+  Object.assign(node.style, { overflowWrap: '', width: '' });
+  return longest > room;
 }
 
 /** The cells that were there before the last change, for as long as they fade. */

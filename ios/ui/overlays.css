@@ -103,8 +103,9 @@
 :root[data-theme='dark'] :is(.alert, .dialog) .alert-button-destructive { color: #ff696c; }
 :root[data-theme='dark'] :is(.alert, .dialog) .alert-message { color: rgb(from var(--label-2) r g b / 0.42); }
 .dialog { width: 240px; padding: 22px 16px 16px; }
-.dialog h2, .dialog .alert-message { padding: 0 15px 0 14px; }
-.dialog h2 { text-wrap: wrap; }
+/* iOS starts a new line before the text fills one to the last point. */
+.dialog h2, .dialog .alert-message { padding: 0 16.5px 0 14px; }
+.dialog h2.lines { text-wrap: wrap; }
 .dialog .alert-button { corner-shape: var(--capsule); }
 .dialog .alert-message { --pitch: 20px; --cut: -1px; margin: 6.67px 0 -1px; }
 .dialog .alert-buttons { margin-top: 20.33px; }
@@ -120,7 +121,8 @@
 @keyframes alert-in { from { opacity: 0; scale: 1.12; } 50% { opacity: 1; } }
 @keyframes alert-out { to { opacity: 0; } }
 
-.toast { position: absolute; z-index: 60; left: 50%; bottom: 104px; translate: -50% 0; padding: 10px 16px; display: flex; gap: 8px; align-items: center; white-space: nowrap; animation: fade-in 0.25s; }
+.toast.card { position: absolute; z-index: 60; bottom: 107px; left: 16px; right: 16px; width: fit-content; margin: 0 auto; padding: 12px 16px; border-radius: 22.17px; corner-shape: var(--capsule); text-align: center; pointer-events: none; }
+.sheet > .toast.card { bottom: 58px; }
 :root[data-instant] *, :root[data-instant] *::before, :root[data-instant] *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 @media (prefers-reduced-motion: reduce) {
   .menu, .menu-leaving, .alert, .alert-leaving { animation-name: fade-in; }

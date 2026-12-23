@@ -3,10 +3,10 @@
 .evaluation-header button:disabled { color: var(--label-3); }
 .evaluation-name { padding-right: 8px; }
 .evaluation-about { color: var(--text-2); }
-/* iOS leaves a little room between a figure and the dot. */
-.evaluation-about > span { margin-right: 2.29px; }
+/* In Chinese iOS leaves a little room between a figure and the dot. */
+:lang(zh) .evaluation-about > span { margin-right: 2.29px; }
 .evaluation-done { color: var(--green); }
-.evaluation-form .page-scroll { padding-bottom: 150px; }
+.evaluation-form .page-scroll { padding-bottom: 137.33px; }
 .evaluation-actions { position: absolute; z-index: 11; bottom: 91px; left: 16px; right: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; pointer-events: none; }
 .evaluation-actions > * { pointer-events: auto; }
 .evaluation-best { width: 34.67px; height: 34.67px; border-radius: 50%; display: grid; place-content: center; color: var(--accent); }
@@ -27,7 +27,7 @@
 .evaluation-choice { padding-block: 9px; }
 .evaluation-choice > button { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; pointer-events: none; }
 .evaluation-question { flex: 1 0 auto; max-width: 330px; display: grid; }
-.one-piece { white-space: nowrap; }
+.evaluation-slash { margin-inline: 0.125em; }
 .evaluation-choice .list-picked { height: 34.33px; margin-right: -12px; padding: 0 12px; pointer-events: auto; transition: opacity 0.25s ease-out; }
 .evaluation-choice > [data-pressed] .list-picked { opacity: 0.4; transition-duration: 0.05s; }
 .evaluation-choice[data-below] { min-height: 89px; padding-block: 15px; }

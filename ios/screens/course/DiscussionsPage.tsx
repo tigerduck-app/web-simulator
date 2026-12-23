@@ -9,7 +9,7 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { MemberPage } from './MembersPage';
 import { announcementsOf, forumOf, memberOf, moodleDate, moodlePage, plainText, ReadDiscussions, spokenDate, threadOf, type Discussion, type Post } from './moodle';
-import { Avatar, Dot, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, NoMatches, OPEN_ICON, Rows } from './parts';
+import { Avatar, Clamped, Dot, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, NoMatches, OPEN_ICON, Rows, Wrapped } from './parts';
 
 const discussionPage = (id: number) => moodlePage(`/mod/forum/discuss.php?d=${id}`);
 
@@ -48,10 +48,10 @@ function DiscussionList({ title, course, discussions, open, footer }: {
   const needle = query.trim().toLowerCase();
   const shown = discussions.filter((discussion) => [discussion.title, plainText(discussion.posts[0].html), discussion.posts[0].author].some((field) => field.toLowerCase().includes(needle)));
   return (
-    <MoodleList title={title} page={moodlePage(`/mod/forum/index.php?id=${course.moodleId}`)} search={{ query, onChange: setQuery }}>
+    <MoodleList className="discussions-list" title={title} page={moodlePage(`/mod/forum/index.php?id=${course.moodleId}`)} search={{ query, onChange: setQuery }}>
       {needle && !shown.length ? <NoMatches /> : null}
       {shown.map((discussion) => (
-        <div key={discussion.id} className="discussion-slot">
+        <div key={discussion.id} className="discussion-cell">
           <ContextMenu sections={() => [{ items: [{ label: t('action_open_in_moodle'), icon: OPEN_ICON, onSelect: () => browse(discussionPage(discussion.id)) }] }]}>
             <DiscussionCard
               discussion={{ ...discussion, unread: discussion.unread && !read.has(discussion.id) }}
@@ -81,28 +81,30 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
     footer && replies > 0 && `${t('school_mail_reply')} ${replies}`,
   ].filter(Boolean).join(', ');
   return (
-    <Pressable className="card discussion-card" aria-label={spoken} onClick={onClick}>
-      <span className="discussion-first">
-        <span className="discussion-title">
-          {discussion.unread ? <Dot /> : null}
-          {discussion.pinned ? <Icon className="discussion-pin" name={sf('pin.fill')} size={12} /> : null}
-          <span className="lines two-lines" style={{ fontWeight: discussion.unread ? 600 : 400 }}>{discussion.title}</span>
+    <Pressable className="discussion-slot" aria-label={spoken} onClick={onClick}>
+      <span className="card discussion-card">
+        <span className="discussion-first">
+          <span className="discussion-title">
+            {discussion.unread ? <Dot /> : null}
+            {discussion.pinned ? <Icon className="discussion-pin" name={sf('pin.fill')} size={12} /> : null}
+            <Clamped className={discussion.unread ? 'semibold' : ''}>{discussion.title}</Clamped>
+          </span>
+          <span className="discussion-time caption secondary digits">
+            {first.files.length ? <Icon name={sf('paperclip')} size={12} /> : null}
+            {listDate(footer ? discussion.modified : first.created, Date.now())}
+          </span>
         </span>
-        <span className="discussion-time caption secondary digits">
-          {first.files.length ? <Icon name={sf('paperclip')} size={12} /> : null}
-          {listDate(footer ? discussion.modified : first.created, Date.now())}
-        </span>
+        {preview ? <Clamped className="secondary">{preview}</Clamped> : null}
+        {footer ? (
+          <span className="discussion-footer caption secondary">
+            <Avatar name={first.author} size={18} />
+            <span className="one-line">{first.author}</span>
+            {replies > 0 ? (
+              <span className="discussion-replies digits"><Icon name={sf('bubble.left')} size={12} />{replies}</span>
+            ) : null}
+          </span>
+        ) : null}
       </span>
-      {preview ? <span className="secondary lines two-lines">{preview}</span> : null}
-      {footer ? (
-        <span className="discussion-footer caption secondary">
-          <Avatar name={first.author} size={18} />
-          <span className="one-line">{first.author}</span>
-          {replies > 0 ? (
-            <span className="discussion-replies digits"><Icon name={sf('bubble.left')} size={12} />{replies}</span>
-          ) : null}
-        </span>
-      ) : null}
     </Pressable>
   );
 }
@@ -135,13 +137,13 @@ function AnnouncementPage({ discussion, course }: { discussion: Discussion; cour
         )}
         <span className="article-date caption secondary digits">{dateTime(post.created)}</span>
       </div>
-      <h1 className="title-2 bold lines">{discussion.title}</h1>
+      <h1 className="title-2 bold"><Wrapped>{discussion.title}</Wrapped></h1>
       <i className="moodle-line moodle-line-strong" />
       <MoodleText html={post.html} />
       {post.files.length ? (
         <section className="article-files">
           <h2 className="headline">{t('school_mail_attachments')}</h2>
-          <Rows>{fileRows(post.files, `post-${post.id}`, page)}</Rows>
+          <Rows>{fileRows(post.files, `post-${post.id}`, page, post.created)}</Rows>
         </section>
       ) : null}
     </MoodleArticle>
@@ -175,19 +177,19 @@ function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title
           {unread ? <Dot /> : null}
           <span className="article-date caption secondary digits">{`${moodleDate(post.created, Date.now())} ${hhmm(post.created)}`}</span>
         </div>
-        {title === undefined ? null : <h1 className="title-3 semibold lines">{title}</h1>}
+        {title === undefined ? null : <h1 className="title-3 semibold"><Wrapped>{title}</Wrapped></h1>}
         {replyingTo ? (
           <span className="post-answers caption secondary" aria-label={`${t('school_mail_reply')} ${replyingTo}`}>
             <Icon name={sf('arrowshape.turn.up.left')} size={12} />
             <span className="one-line">{replyingTo}</span>
           </span>
         ) : null}
-        {post.deleted ? <p className="post-deleted lines">{plainText(post.html)}</p> : <MoodleText html={post.html} />}
+        {post.deleted ? <Wrapped className="post-deleted">{plainText(post.html)}</Wrapped> : <MoodleText html={post.html} />}
       </div>
       {post.deleted ? null : post.files.map((file) => (
         <div key={file.name}>
           <i className="moodle-line" style={{ marginLeft: 56 }} />
-          <FileRow item={{ file, owner }} page={page} />
+          <FileRow item={{ file, owner }} created={post.created} page={page} />
         </div>
       ))}
     </article>

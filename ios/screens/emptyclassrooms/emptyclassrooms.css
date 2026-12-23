@@ -11,7 +11,7 @@
 .period[data-ended]:not([aria-pressed='true']) > * { opacity: 0.4; }
 
 .rooms-state { margin: 24px 16px 0; padding: 24px 16px; display: grid; justify-items: center; gap: 12px; text-align: center; }
-.rooms-state > .sf { color: var(--text-2); }
+.rooms-state .sf { color: var(--text-2); }
 .rooms-next-day { height: 34px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 17px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 
 .rooms-best { margin: 24px 16px 0; display: grid; gap: 8px; }
@@ -29,7 +29,8 @@
 .route-names { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
 
 .room-row { position: relative; width: 100%; min-height: 50px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-.room-row + .room-row::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: 0.33px; background: var(--separator); }
+.room-row + .room-row { margin-top: 0.33px; }
+.room-row + .room-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; height: 0.33px; background: var(--separator); }
 .room-name { flex: none; width: 60px; white-space: nowrap; }
 .room-bar { position: relative; flex: 1; height: 14px; }
 .room-bar i { position: absolute; top: 4px; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--green) r g b / 0.32); }
@@ -38,7 +39,7 @@
 .room-bar .room-needle { top: 0; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--text); }
 .room-until { flex: none; min-width: 44px; text-align: right; color: var(--tint-green); }
 
-.rooms-building { margin-top: 32px; }
+.rooms-building { margin-top: 40px; }
 .rooms-building > h2 { padding: 0 16px; }
 .rooms-building > .side-scroll { margin-top: 12px; }
 .rooms-floor { padding: 16px 16px 0; display: grid; gap: 4px; }

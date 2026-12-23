@@ -4,9 +4,10 @@ import { demo, text } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { meetingsOn, PERIODS, roomFor } from '../../lib/schedule';
 import { DAY_MS, minutesOf, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
-import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
 import { useJoined } from '../../ui/list';
 import { useOverlays } from '../../ui/overlays';
+import { setText } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SideScroll } from '../../ui/SideScroll';
@@ -131,7 +132,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
               })),
             }])}
           >
-            <span className="subheadline semibold">{label(day)}</span>
+            <span className="subheadline semibold">{setText(label(day))}</span>
             <Icon name={sf('chevron.down', 'bold')} size={12} />
           </Pressable>
           <span className="rooms-hours subheadline semibold digits">{timesOf(period)}</span>
@@ -201,7 +202,7 @@ const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600))
 function StateCard({ icon, title, children }: { icon: Symbol; title: string; children?: ReactNode }) {
   return (
     <div className="card rooms-state">
-      <Icon name={icon} size={34} />
+      <StackedIcon name={icon} size={34} />
       <span className="headline lines">{title}</span>
       {children}
     </div>

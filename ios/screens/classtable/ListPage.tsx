@@ -65,7 +65,7 @@ export function ListPage() {
                           <span>{person.name}</span>
                         </Pressable>
                         {person.isPenPal ? (
-                          <Pressable className="people-info" aria-label={locale === 'zh' ? '資訊' : 'Info'} onClick={() => open(person)}><Icon name={sf('info.circle')} size={17} /></Pressable>
+                          <Pressable className="people-info" aria-label={locale === 'zh' ? '資訊' : 'info'} onClick={() => open(person)}><Icon name={sf('info.circle')} size={17} /></Pressable>
                         ) : null}
                         <button
                           type="button" className="people-handle" aria-label={locale === 'zh' ? `重新排列${person.name}` : `Reorder ${person.name}`} data-no-sheet-drag {...handle(person.id)}

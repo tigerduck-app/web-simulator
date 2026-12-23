@@ -8,18 +8,18 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { bodyUrl } from './files';
 import { matching, materialsOf, moodlePage, type Material } from './moodle';
-import { Chevron, FILE_INSET, FileRow, FOLDER_INDENT, ListRow, MoodleArticle, MoodleList, MoodleText, NoMatches, OPEN_ICON, Rows } from './parts';
+import { Chevron, Clamped, FILE_INSET, FileRow, FOLDER_INDENT, ListRow, MoodleArticle, MoodleList, MoodleText, NoMatches, OPEN_ICON, Rows, Wrapped } from './parts';
 
 export function FilesPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
   const [query, setQuery] = useState('');
   const sections = matching(materialsOf(course, locale), query);
   return (
-    <MoodleList title={t('course_detail_files_label')} page={moodlePage(`/course/view.php?id=${course.moodleId}`)} search={{ query, onChange: setQuery }}>
+    <MoodleList className="files-list" title={t('course_detail_files_label')} page={moodlePage(`/course/view.php?id=${course.moodleId}`)} search={{ query, onChange: setQuery }}>
       {sections.length ? null : <NoMatches />}
       {sections.map(({ id, name, rows }) => (
         <section key={id} className="files-section">
-          <h2 className="footnote semibold secondary lines two-lines">{name}</h2>
+          {name ? <h2 className="footnote semibold secondary"><Clamped>{name}</Clamped></h2> : null}
           <Rows>{rows.map((row) => ({ key: row.id, inset: row.kind === 'text' ? 16 : row.kind === 'file' && row.indent ? FILE_INSET + FOLDER_INDENT : FILE_INSET, row: <MaterialRow row={row} section={name} /> }))}</Rows>
         </section>
       ))}
@@ -46,7 +46,7 @@ function MaterialRow({ row, section }: { row: Material; section: string }) {
       }]}
     >
       <Pressable className="moodle-button" aria-label={row.title} aria-description={site} onClick={() => open(row.url)}>
-        <ListRow icon={sf('link')} color="var(--teal)" title={row.title} subline={site} trailing={<Icon className="secondary" name={sf('arrow.up.right', 'semibold')} size={13} />} />
+        <ListRow icon={sf('link')} color="var(--ios-teal)" title={row.title} subline={site} trailing={<Icon className="secondary" name={sf('arrow.up.right', 'semibold')} size={13} />} />
       </Pressable>
     </ContextMenu>
   );
@@ -58,12 +58,11 @@ function TextRow({ row, section }: { row: Extract<Material, { kind: 'text' }>; s
   const nav = useNav();
   const line = useRef<HTMLSpanElement>(null);
   const [cut, setCut] = useState(false);
-  useLayoutEffect(() => setCut(line.current!.scrollHeight > line.current!.clientHeight + 1), [row.text]);
   const opens = cut || row.picture !== undefined || /<(a|table)\b/.test(row.html);
   const text = row.text || `[${t('moodle_materials_image_label')}]`;
   const content = (
     <span className="material-text subheadline secondary">
-      <span ref={line} className="lines two-lines">{text}</span>
+      <Clamped onCut={setCut}>{text}</Clamped>
       {opens ? <Chevron /> : null}
     </span>
   );
@@ -79,7 +78,7 @@ function TextPage({ row, section }: { row: Extract<Material, { kind: 'text' }>; 
   const { t } = useLocale();
   return (
     <MoodleArticle page={row.page} from={t('course_detail_files_label')}>
-      <h1 className="title-2 bold lines">{section}</h1>
+      <h1 className="title-2 bold"><Wrapped>{section}</Wrapped></h1>
       <i className="moodle-line moodle-line-strong" />
       <MoodleText html={row.html} />
       {row.picture ? <img className="material-picture" src={bodyUrl(row.picture)} alt={t('moodle_materials_image_label')} draggable={false} /> : null}

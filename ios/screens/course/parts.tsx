@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
@@ -7,6 +7,7 @@ import { BackButton, BarButtons } from '../../ui/bar';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { setText, useWrap } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -19,7 +20,8 @@ export const OPEN_ICON = sf('arrow.up.right.square');
 export const Chevron = () => <Icon className="moodle-chevron" name={sf('chevron.right', 'semibold')} size={13} />;
 
 /** A Moodle page with a title: `moodleListChrome`. `search` gets the field a pull reveals. */
-export function MoodleList({ title, page, menu = [], search, children }: {
+export function MoodleList({ title, className, page, menu = [], search, children }: {
+  className?: string;
   title: string;
   page: string;
   menu?: MenuSection[];
@@ -36,6 +38,7 @@ export function MoodleList({ title, page, menu = [], search, children }: {
   return (
     <Page
       title={title}
+      className={className}
       heading="center"
       leading={<Back />}
       onRefresh={() => new Promise((done) => setTimeout(done, 300))}
@@ -87,8 +90,56 @@ export function NoMatches() {
 /* ---------- Rows ---------- */
 
 export function Avatar({ name, size }: { name: string; size: number }) {
-  return <span className="moodle-avatar" style={{ width: size, height: size, fontSize: size / 2 }} aria-hidden="true">{[...name][0]}</span>;
+  return <span className="moodle-avatar" data-large={size > 40 && HAN.test(name[0]) ? '' : undefined} style={{ width: size, height: size, fontSize: size / 2 }} aria-hidden="true"><span>{[...name][0]}</span></span>;
 }
+
+const HAN = /\p{Script=Han}/u;
+/** iOS leaves a quarter of an em more after a full stop that a space follows. */
+const spaced = (text: string) => text.replace(/。 /g, '。\u2005 ');
+const wrapping = (text: string) => (HAN.test(text) ? spaced(text) : setText(text));
+
+/** A text that can wrap, inside a row, a card or a heading. iOS breaks its Chinese between any two characters. */
+export const Wrapped = ({ children, className = '' }: { children: string; className?: string }) => <span ref={useWrap<HTMLSpanElement>(children)} className={`lines ${className}`}>{wrapping(children)}</span>;
+
+/** Where the last of `lines` lines of a text begins, if more would follow it. */
+function lastLine(text: Text, lines: number): number | null {
+  const range = document.createRange();
+  let start = 0;
+  let line = 1;
+  let top: number | undefined;
+  for (let i = 0; i < text.length; i++) {
+    range.setStart(text, i);
+    range.setEnd(text, i + 1);
+    const box = range.getClientRects()[0];
+    if (!box?.width) continue;
+    if (top !== undefined && box.top > top + box.height / 2) {
+      if (++line > lines) return start;
+      start = i;
+    }
+    top = box.top;
+  }
+  return null;
+}
+
+function Cut({ text, lines, className, onCut }: { text: string; lines: number; className: string; onCut?: (cut: boolean) => void }) {
+  const node = useWrap<HTMLSpanElement>(text);
+  const [start, setStart] = useState<number | null>();
+  useLayoutEffect(() => {
+    const found = lastLine(node.current!.firstChild as Text, lines);
+    setStart(found);
+    onCut?.(found !== null);
+  }, []);
+  return (
+    <span ref={node} className={`lines clamped ${className}`}>
+      {start === undefined ? spaced(text) : start === null ? wrapping(text) : <>{spaced(text).slice(0, start)}<span className="one-line">{spaced(text).slice(start)}</span></>}
+    </span>
+  );
+}
+
+/** A text of two lines at most. iOS fills the last to the letter before it cuts, where CSS would stop at a word. */
+export const Clamped = ({ children, lines = 2, className = '', onCut }: { children: string; lines?: number; className?: string; onCut?: (cut: boolean) => void }) => (
+  <Cut key={children} text={children} lines={lines} className={className} onCut={onCut} />
+);
 
 export const Dot = () => <i className="moodle-dot" />;
 
@@ -124,7 +175,7 @@ export function ListRow({ icon, color, title, titleClass = 'body', subline, trai
     <span className="moodle-file" style={{ paddingLeft: 16 + indent }}>
       <span className="moodle-file-icon" style={{ color }}><Icon name={icon} size={22} /></span>
       <span className="moodle-file-text">
-        <span className={`${titleClass} lines two-lines`}>{title}</span>
+        <Clamped className={titleClass}>{title}</Clamped>
         {subline ? <span className="caption secondary digits">{subline}</span> : null}
       </span>
       <span className="moodle-file-mark" aria-hidden="true">{trailing}</span>
@@ -178,8 +229,7 @@ export function MoodleText({ html, className }: { html: string; className?: stri
     event.stopPropagation();
     open(url);
   };
-  // The app's Markdown needs a space between bold text and the Chinese punctuation around it, and draws it.
-  const content = useMemo(() => ({ __html: html.replace(/<\/strong>(?=[、。，．：；！？」』）])/g, '</strong> ').replace(/([「『（])(?=<strong>)/g, '$1 ') }), [html]);
+  const content = useMemo(() => ({ __html: spaced(html) }), [html]);
   return <div className={className ? `moodle-text ${className}` : 'moodle-text'} onClick={follow} onKeyDown={follow} dangerouslySetInnerHTML={content} />;
 }
 

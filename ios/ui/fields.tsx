@@ -93,6 +93,8 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: FieldProps 
     <div className="bar-search" data-active={active ? '' : undefined}>
       <label className={isGlass ? 'bar-search-field glass' : 'bar-search-field'}>
         <Icon name={sf('magnifyingglass', 'medium')} size={17} />
+        {/* A focused field cuts its own placeholder off without the dots. */}
+        {props.value ? null : <span className="bar-search-prompt one-line" aria-hidden="true">{prompt}</span>}
         <TextField
           {...props} ref={field} placeholder={prompt} enterKeyHint="search"
           onFocus={() => {

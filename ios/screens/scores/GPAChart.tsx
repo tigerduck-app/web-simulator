@@ -5,7 +5,9 @@ import { monotone, ticks } from './chart';
 import { shortTerm, termName, type TermScores } from './scores';
 
 /** The plot inside the chart's 346 by 160 points; the marks' numbers stand on its left. */
-const PLOT = { left: 26, top: 6.7, width: 320, height: 134 };
+const PLOT = { left: 21, width: 325, height: 142 };
+/** The lines between the terms go on down beside their names. */
+const COLUMN = 158;
 
 export function GPAChart({ terms, scope }: { terms: TermScores[]; scope: 'semester' | 'cumulative' }) {
   const { t } = useLocale();
@@ -15,7 +17,7 @@ export function GPAChart({ terms, scope }: { terms: TermScores[]; scope: 'semest
   const low = Math.max(0, Math.min(...values) - 0.3);
   const high = Math.min(4.3, Math.max(...values) + 0.3);
   const band = PLOT.width / terms.length;
-  const yOf = (value: number) => PLOT.top + ((high - value) / (high - low)) * PLOT.height;
+  const yOf = (value: number) => ((high - value) / (high - low)) * PLOT.height;
   const spots = terms.map((_, i) => ({ x: PLOT.left + band * (i + 0.5), y: yOf(values[i]) }));
   const at = Math.max(0, picked === null ? terms.length - 1 : terms.findIndex((term) => term.key === picked));
   const shown = terms[at];
@@ -59,18 +61,19 @@ export function GPAChart({ terms, scope }: { terms: TermScores[]; scope: 'semest
           {ticks(low, high).map((value) => (
             <g key={value}>
               <line x1={PLOT.left} x2={PLOT.left + PLOT.width} y1={yOf(value)} y2={yOf(value)} className="gpa-grid" />
-              <text x={PLOT.left - 4} y={yOf(value)} dy="3.6" textAnchor="end">{value.toFixed(1)}</text>
+              <text x="0" y={yOf(value) + 3.87}>{value.toFixed(1)}</text>
             </g>
           ))}
           {spots.map(({ x }, i) => (
             <g key={terms[i].key}>
-              <line x1={x - band / 2} x2={x - band / 2} y1={PLOT.top} y2={PLOT.top + PLOT.height} className="gpa-grid" />
-              <text x={x} y={154} textAnchor="middle">{terms[i].key}</text>
+              <line x1={x - band / 2} x2={x - band / 2} y2={COLUMN} className="gpa-grid gpa-term" />
+              <text x={x} y="156.2" textAnchor="middle">{terms[i].key}</text>
             </g>
           ))}
+          <line x1={PLOT.left + PLOT.width} x2={PLOT.left + PLOT.width} y2={COLUMN} className="gpa-grid gpa-term" />
           <path d={monotone(spots)} className="gpa-line" />
           {spots.map(({ x, y }, i) => <circle key={terms[i].key} cx={x} cy={y} r={terms[i].key === picked ? 7 : 4.5} className="gpa-spot" />)}
-          <line x1={spots[at].x} x2={spots[at].x} y1={PLOT.top} y2={PLOT.top + PLOT.height} className="gpa-rule" />
+          <line x1={spots[at].x} x2={spots[at].x} y2={PLOT.height} className="gpa-rule" />
           <circle cx={spots[at].x} cy={spots[at].y} r="4.37" className="gpa-picked" />
         </svg>
       </div>

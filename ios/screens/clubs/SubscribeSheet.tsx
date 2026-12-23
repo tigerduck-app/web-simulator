@@ -37,7 +37,7 @@ export function SubscribeSheet() {
   const matches = clubs.filter((club) => words(query).every((word) => [text(club.name, 'zh'), text(club.name, 'en')].some((name) => name.toLowerCase().includes(word))));
   const label = (club: Club) => (
     <span className="club-name">
-      <span>{nameOf(club)}</span>
+      <span className="lines">{nameOf(club)}</span>
       {text(club.tagline ?? undefined, locale) ? <span className="subheadline secondary one-line">{text(club.tagline ?? undefined, locale)}</span> : null}
     </span>
   );

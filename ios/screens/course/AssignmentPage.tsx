@@ -8,7 +8,7 @@ import { Icon, sf } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { displayName, gradesOf, moodlePage, scoreOf } from './moodle';
-import { Back, fileRows, MoodleText, Rows } from './parts';
+import { Back, fileRows, MoodleText, Rows, Wrapped } from './parts';
 
 const MINUTE = 60;
 
@@ -25,8 +25,11 @@ function duration(ms: number, locale: Locale): string {
   return new Intl.ListFormat(tag, { type: 'unit', style: 'short' }).format(parts);
 }
 
+/** iOS leaves no gap between Chinese and the digits that begin a text; a word joiner keeps WebKit from leaving one. */
+const dated = (date: string) => date.replace(/^\d+(?=\p{Script=Han})/u, '$&\u2060');
+
 function deadline(due: number, submitted: boolean, now: number, t: Translate, locale: Locale) {
-  if (due >= now) return { text: t('assignment_detail_time_left', duration(due - now, locale)), color: submitted ? 'var(--text-2)' : 'var(--orange)', strong: !submitted, overdue: false };
+  if (due >= now) return { text: t('assignment_detail_time_left', duration(due - now, locale)), color: submitted ? 'var(--text-2)' : 'var(--ios-orange)', strong: !submitted, overdue: false };
   if (submitted) return { text: t('assignment_detail_due_passed'), color: 'var(--text-2)', strong: false, overdue: false };
   return { text: t('assignment_detail_overdue_by', duration(now - due, locale)), color: 'var(--red-text)', strong: true, overdue: true };
 }
@@ -36,7 +39,7 @@ function badge(due: number, submitted: boolean, at: number | null, t: Translate,
   const icon = sf('checkmark', 'bold');
   if (at === null) return { text: t('assignment_status_submitted'), color: 'var(--green)', icon };
   return at > due
-    ? { text: t('assignment_detail_submitted_late_by', duration(at - due, locale)), color: 'var(--orange)', icon }
+    ? { text: t('assignment_detail_submitted_late_by', duration(at - due, locale)), color: 'var(--ios-orange)', icon }
     : { text: t('assignment_detail_submitted_early', duration(due - at, locale)), color: 'var(--green)', icon };
 }
 
@@ -76,13 +79,13 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
       }
     >
       <header className="assignment-head">
-        <p className="subheadline secondary lines">{assignment.courseName}</p>
-        <h1 className="title-2 bold lines">{assignment.title}</h1>
+        <Wrapped className="subheadline secondary">{assignment.courseName}</Wrapped>
+        <h1 className="title-2 bold"><Wrapped>{assignment.title}</Wrapped></h1>
       </header>
       <div className="card assignment-summary">
         <div className="assignment-due">
           <span className="assignment-day" data-overdue={left.overdue ? '' : undefined}>
-            <span className="caption semibold">{monthShort(due, locale)}</span>
+            <span className="caption semibold">{dated(monthShort(due, locale))}</span>
             <span className="title-1 bold digits">{taipei(due).day}</span>
           </span>
           <span className="assignment-due-text">
@@ -143,7 +146,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
                 inset: 16,
                 row: (
                   <div className="assignment-comment">
-                    <span className="caption secondary digits lines">{`${displayName(text(comment.author, locale))} · ${fullDayTime(demoTime(comment.time) ?? 0, locale)}`}</span>
+                    <Wrapped className="caption secondary digits">{`${displayName(text(comment.author, locale))} · ${fullDayTime(demoTime(comment.time) ?? 0, locale)}`}</Wrapped>
                     <MoodleText html={text(comment.content, locale)} />
                   </div>
                 ),
@@ -194,7 +197,7 @@ function TimeRow({ label, time, locale, inset }: { label: string; time: number |
   return (
     <div className="assignment-time footnote secondary" data-inset={inset ? '' : undefined}>
       <span>{label}</span>
-      {time === null ? null : <span className="digits">{fullDayTime(time, locale)}</span>}
+      {time === null ? null : <span className="digits">{dated(fullDayTime(time, locale))}</span>}
     </div>
   );
 }

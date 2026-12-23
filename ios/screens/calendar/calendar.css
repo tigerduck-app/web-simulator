@@ -14,7 +14,8 @@
 .calendar-day::after { content: ''; position: absolute; inset: 0; }
 .calendar-day[data-today] { color: var(--accent); }
 .calendar-day[data-today]::before { box-shadow: 0 0 0 0.75px var(--accent), inset 0 0 0 0.75px var(--accent); }
-.calendar-day[aria-pressed='true'] { color: #fff; }
+/* The app counts the circle of the chosen day to its button. */
+.calendar-day[aria-pressed='true'] { min-width: 32px; min-height: 32px; margin-top: -5.83px; padding-top: 5.83px; align-content: start; color: #fff; }
 .calendar-day[aria-pressed='true']::before { background: var(--accent); box-shadow: none; }
 .calendar-dots { height: 4px; margin-top: 8.67px; display: flex; gap: 2px; }
 .calendar-dots i { width: 4px; height: 4px; border-radius: 50%; }

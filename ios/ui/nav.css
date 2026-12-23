@@ -32,6 +32,10 @@
 .sheet:not(.sheet-full) [data-bar='soft'] { display: none; }
 [data-scrolled] > [data-bar] { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 [data-scrolled] > [data-bar='material'] { -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+.page-thumb { position: absolute; z-index: 8; top: 0; right: 3px; width: 3px; border-radius: 1.5px; background: rgb(0 0 0 / 0.35); opacity: 0; transform-origin: top; transition: opacity 0.3s ease-out; pointer-events: none; }
+.page-thumb[data-shown] { opacity: 1; transition-duration: 0s; }
+:root[data-theme='dark'] .page-thumb { background: rgb(255 255 255 / 0.5); }
+@media (prefers-reduced-motion: reduce) { .page-thumb { transition: none; } }
 .page-tools { display: flex; gap: 12px; }
 .page-overlay { position: absolute; z-index: 11; }
 

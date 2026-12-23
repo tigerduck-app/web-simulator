@@ -13,6 +13,10 @@ const ZOOMS = { least: 50, most: 200, step: 10 };
 const COVERS_MS = 500;
 /** SF Mono's line for its size, which Core Text rounds up to the screen's pixels. */
 const LINE = 1.1934;
+const ASCENT = 0.952;
+const pixels = (points: number) => Math.ceil(points * 3) / 3;
+/** An empty line of the app is this high at any size, and hangs below the baseline of its number. */
+const BLANK = 13.67;
 
 /** The app's TextFileViewer: source code in a theme of its own, the dark one at first. */
 export default function CodeViewer({ name, body }: { name: string; body: string }) {
@@ -49,7 +53,7 @@ export default function CodeViewer({ name, body }: { name: string; body: string 
         <div
           className="code-lines"
           data-wraps={settings.codeWraps ? '' : undefined}
-          style={{ fontSize: size, '--line': `${Math.ceil(size * LINE * 3) / 3}px` } as CSSProperties}
+          style={{ fontSize: size, '--line': `${pixels(size * LINE)}px`, '--blank': `${BLANK + (settings.codeNumbers ? pixels(size * ASCENT) : 0)}px` } as CSSProperties}
         >
           {lines.map((line, index) => (
             <div key={index} className="code-line" data-blank={line.length ? undefined : ''}>

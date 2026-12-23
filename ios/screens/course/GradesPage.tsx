@@ -8,7 +8,7 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { AssignmentPage } from './AssignmentPage';
 import { gradesOf, moodlePage, spokenGrade, type Grade } from './moodle';
-import { Chevron, FILE_INSET, MoodleList, MoodleText, OPEN_ICON, Rows } from './parts';
+import { Chevron, Clamped, FILE_INSET, MoodleList, MoodleText, OPEN_ICON, Rows } from './parts';
 
 export function GradesPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
@@ -53,7 +53,7 @@ function GradeRow({ grade }: { grade: Grade }) {
     <span className="grade">
       <span className="grade-icon"><Icon name={grade.symbol} size={17} /></span>
       <span className="grade-name">
-        <span className="lines two-lines">{grade.name}</span>
+        <Clamped>{grade.name}</Clamped>
         {feedback ? <Icon className="secondary" name={sf('text.bubble')} size={12} /> : null}
       </span>
       <span className="grade-points">

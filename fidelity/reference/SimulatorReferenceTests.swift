@@ -120,6 +120,8 @@ final class SimulatorReferenceTests: XCTestCase {
                     played = nil
                     if !goesOn { try open() }
                     for step in screen.steps.dropFirst(goesOn ? before.count : 0) { try perform(step) }
+                    // iOS's scroll indicator stands still a while before it goes.
+                    if let last = screen.steps.last, last.drag != nil || last.swipe != nil || last.scrollTo != nil { Thread.sleep(forTimeInterval: 1.5) }
                     let png = try settledScreen()
                     let elements = try shownElements()
                     try check()

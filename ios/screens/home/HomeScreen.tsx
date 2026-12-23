@@ -6,6 +6,7 @@ import { hhmm, monthDay, taipei, useNow } from '../../lib/time';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
 import { sf } from '../../ui/Icon';
+import { LinesSpan } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import type { MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -180,7 +181,7 @@ function AssignmentRow({ item, now, mark, onClick }: { item: Assignment; now: nu
         : past
           ? t('assignment_status_overdue')
           : '';
-  const title = <span className="home-name lines" style={{ color: mark === 'ignored' ? 'var(--text-2)' : undefined }}>{item.title}</span>;
+  const title = <LinesSpan className="home-name" style={{ color: mark === 'ignored' ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>;
   // One time stands beside both lines; two go one to each.
   if (past) {
     return (

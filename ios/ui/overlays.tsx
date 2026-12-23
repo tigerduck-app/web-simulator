@@ -13,6 +13,8 @@ import { Pressable } from './Pressable';
 import './overlays.css';
 
 const HEIGHT = 874;
+/** UIKit's alerts break Chinese anywhere, but leave no character alone on a paragraph's last line. */
+const inAlert = (message: string) => (/\p{Script=Han}/u.test(message) ? message.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}\p{P}*$)/gmu, '\u2060') : setText(message));
 /** UIKit takes no touches while a sheet comes up. */
 const PRESENTING_MS = 400;
 
@@ -79,7 +81,7 @@ export interface Overlays {
   alert: (options: AlertOptions) => void;
   /** SwiftUI's `confirmationDialog`, which iOS 26 grows out of the control that asked. */
   dialog: (options: AlertOptions, anchor?: Element | null) => void;
-  toast: (message: string, icon?: Symbol) => void;
+  toast: (message: string) => void;
 }
 
 /** An element's place without the growth of a press. */
@@ -125,7 +127,7 @@ type Layer = { key: number; opener: Element | null } & (
 /** Shows sheets, menus and alerts over the app, each over the ones before it. Only the topmost takes input. */
 export function OverlayHost({ children }: { children: ReactNode }) {
   const [layers, setLayers] = useState<Layer[]>([]);
-  const [toast, setToast] = useState<{ key: number; message: string; icon?: Symbol } | null>(null);
+  const [toasts, setToasts] = useState<ToastState[]>([]);
   const nextKey = useRef(1);
 
   const api = useMemo<Overlays>(() => {
@@ -137,15 +139,9 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       contextMenu: (element, sections) => add({ kind: 'menu', source: element, anchor: atRest(element), sections, lifts: true }),
       alert: (options) => add({ kind: 'alert', options }),
       dialog: (options, anchor) => add({ kind: 'dialog', options, anchor: anchor ? atRest(anchor) : null }),
-      toast: (message, icon) => setToast({ key: nextKey.current++, message, icon }),
+      toast: (message) => setToasts((list) => [...list.map((one) => ({ ...one, leaving: true })), { key: nextKey.current++, message, leaving: false }]),
     };
   }, []);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast((now) => (now === toast ? null : now)), 2200);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
   const remove = useCallback((layer: Layer) => {
     setLayers((list) => list.filter((other) => other.key !== layer.key));
@@ -154,6 +150,12 @@ export function OverlayHost({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  /** A sheet shows the toasts of what is in it, and scales them with it. */
+  const top = layers.findLast((layer) => layer.kind === 'sheet');
+  const shownToasts = toasts.map(({ key, message, leaving }) => (
+    <Toast key={key} message={message} leaving={leaving} gone={() => setToasts((list) => list.filter((one) => one.key !== key))} />
+  ));
+
   return (
     <OverlaysContext.Provider value={api}>
       <div className="stage" inert={layers.length > 0} data-under-sheet={layers.some((layer) => layer.kind === 'sheet') ? '' : undefined}>
@@ -161,17 +163,12 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       </div>
       {layers.map((layer, index) => {
         const props = { gone: () => remove(layer), inert: index < layers.length - 1 };
-        if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} content={layer.content} />;
+        if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} content={layer.content} toasts={layer === top ? shownToasts : null} />;
         if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} from={layer.from} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
         return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} />;
       })}
-      {toast ? (
-        <div key={toast.key} className="toast glass subheadline medium" role="status">
-          {toast.icon ? <Icon name={toast.icon} size={15} /> : null}
-          {toast.message}
-        </div>
-      ) : null}
+      {top ? null : shownToasts}
     </OverlaysContext.Provider>
   );
 }
@@ -195,7 +192,7 @@ const heightOf = (detent: Detent) => (detent === 'medium' ? 469.7 : detent === '
 const STACKED_LESS = 5.7;
 const topOf = (detent: Detent, stacked: boolean) => (detent === 'large' ? LARGE_TOP : HEIGHT - FLOAT - (heightOf(detent) - (stacked && detent === 'medium' ? STACKED_LESS : 0)) * SHRINK);
 
-function Sheet({ content, detents: first = ['large'], full, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode }) {
+function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode; toasts: ReactNode }) {
   const [detents, resize] = useState(first);
   const layer = useRef<HTMLDivElement>(null);
   const [below, setBelow] = useState<Element | null>(null);
@@ -308,12 +305,40 @@ function Sheet({ content, detents: first = ['large'], full, grabber, onDismiss, 
           <button type="button" className="sheet-grabber" aria-label={SYSTEM[locale].grabber} onClick={() => settle(tops[(tops.indexOf(resting.current) - 1 + tops.length) % tops.length])} />
         ) : null}
         <SheetContext.Provider value={api}>{content}</SheetContext.Provider>
+        {toasts}
       </Motion>
     </div>
   );
 }
 
 /* ---------- Menu ---------- */
+
+interface ToastState {
+  key: number;
+  message: string;
+  leaving: boolean;
+}
+
+const TOAST_MS = 2500;
+/** The app's toast moves in by its own height and the room under it. */
+const TOAST_HEIGHT = 68.33;
+
+function Toast({ message, leaving: replaced, gone }: Omit<ToastState, 'key'> & { gone: () => void }) {
+  const [over, setOver] = useState(false);
+  const shown = useMotionValue(0);
+  const y = useTransform(shown, (value) => (1 - value) * TOAST_HEIGHT);
+  const leaving = replaced || over;
+  const end = useRef(gone);
+  end.current = gone;
+  useEffect(() => {
+    const timer = setTimeout(() => setOver(true), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  useLayoutEffect(() => {
+    void animateTo(shown, leaving ? 0 : 1, spring('smooth')).then(() => leaving && end.current());
+  }, [leaving, shown]);
+  return <Motion className="toast card" role="status" live={{ y, opacity: shown }}>{setText(message)}</Motion>;
+}
 
 function useLeave(gone: () => void) {
   const [leaving, setLeaving] = useState(false);
@@ -597,8 +622,7 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
         >
           <div className="menu-glass glass"><div className="menu-blur" /></div>
           <h2 id={id} className={message ? 'headline' : 'alert-title'}>{setText(title, 3)}</h2>
-          {/* UIKit keeps words whole, and leaves no character alone with its mark on the last line. */}
-          {message ? <div ref={said} className="alert-message">{typeof message === 'string' ? setText(message, 3) : message}</div> : null}
+          {message ? <div ref={said} className="alert-message">{typeof message === 'string' ? inAlert(message) : message}</div> : null}
           {field ? (
             <label className="alert-field">
               <input
@@ -682,7 +706,7 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
         </div>
         <div ref={content} className="menu-content">
         <h2 id={id} className="headline lines">{setText(title, 3)}</h2>
-        {message ? <div ref={said} className="alert-message lines">{typeof message === 'string' ? setText(message, 3) : message}</div> : null}
+        {message ? <div ref={said} className="alert-message lines">{typeof message === 'string' ? inAlert(message) : message}</div> : null}
         <div className="alert-buttons">
           {choices.map((button) => <AlertChoice key={button.label} {...button} leave={leave} />)}
         </div>

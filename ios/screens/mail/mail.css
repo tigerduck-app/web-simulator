@@ -68,17 +68,19 @@
 .message-banner > .sf { color: var(--ios-orange); }
 .message-banner > div { flex: 1; display: grid; gap: 4px; justify-items: start; }
 .message-banner button { color: var(--accent); }
-.message-line { height: 0.33px; background: var(--separator); }
+.message-head h1 { font-family: 'Chinese title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
+.message-line { height: 0.33px; background: linear-gradient(var(--separator) 0 0) var(--text-2); }
 :root:not([data-theme='dark']) .message-line:not(:has(+ .message-plain, + .message-source)), .message-line[data-light-page] { display: none; }
-.message-plain { white-space: pre-wrap; line-height: 22px; }
-.message-link { display: inline; color: var(--accent); }
+.message-plain { white-space: pre-wrap; line-height: 20.29px; }
+/* A link takes touches a little past its end. */
+.message-link { display: inline; padding-right: 4.24px; margin-right: -4.24px; color: var(--accent); }
 
 .message-source { display: grid; gap: 8px; justify-items: start; }
 .message-source > button { color: var(--accent); }
 .message-source pre { margin: 0; width: 100%; font: 12px / 14.33px ui-monospace, 'SF Mono', Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
 
 /* The page the app makes around a mail's own HTML, with a browser's own look of each tag. */
-.message-html { margin: 0 -16px; overflow: hidden; color-scheme: light; background: #fff; color: #000; padding: 16px; line-height: normal; overflow-wrap: anywhere;
+.message-html { margin: 0 -16px; overflow: hidden; color-scheme: light; background: #fff; color: #000; padding: 16px; line-height: 1.2953; overflow-wrap: anywhere;
   text-autospace: no-autospace; user-select: text; -webkit-user-select: text; box-shadow: inset 0 12px 12px -12px rgb(0 0 0 / 0.5), inset 0 -12px 12px -12px rgb(0 0 0 / 0.5); --mail-link: #0000ee; }
 :root[data-theme='dark'] .message-html:not([data-light-page]) { color-scheme: dark; background: #000; color: #fff; padding: 0 16px; box-shadow: none; --mail-link: #9e9eff; }
 .message-html :is(p, ul, ol, pre) { margin: 1em 0; }

@@ -6,7 +6,7 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { AssignmentPage } from './AssignmentPage';
 import { assignmentsOf, gradesOf, moodlePage, spokenGrade } from './moodle';
-import { Chevron, MoodleList, Rows } from './parts';
+import { Chevron, Clamped, MoodleList, Rows } from './parts';
 
 export function AssignmentsPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
@@ -21,7 +21,7 @@ export function AssignmentsPage({ course }: { course: MoodleCourse }) {
             const grade = grades.find((entry) => entry.assignment?.id === item.id);
             const handedIn = demoTime(item.moodle?.submission?.time);
             const status = item.submitted
-              ? handedIn !== null && handedIn > item.due ? { text: t('assignment_status_submitted_late'), color: 'var(--orange)' } : { text: t('assignment_status_submitted'), color: 'var(--green)' }
+              ? handedIn !== null && handedIn > item.due ? { text: t('assignment_status_submitted_late'), color: 'var(--ios-orange)' } : { text: t('assignment_status_submitted'), color: 'var(--green)' }
               : item.due < now ? { text: t('assignment_status_overdue'), color: 'var(--red)' } : null;
             const points = grade?.grade ? (grade.max ? `${grade.grade} / ${grade.max}` : grade.grade) : null;
             return {
@@ -34,7 +34,7 @@ export function AssignmentsPage({ course }: { course: MoodleCourse }) {
                   onClick={() => nav.push(<AssignmentPage assignment={item} from={t('course_detail_assignments_label')} />)}
                 >
                   <span className="assignment-text">
-                    <span className="lines two-lines">{item.title}</span>
+                    <Clamped>{item.title}</Clamped>
                     {points ? <span className="caption secondary digits">{points}</span> : null}
                   </span>
                   <span className="assignment-when caption">

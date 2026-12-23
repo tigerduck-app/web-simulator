@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useLocale } from '../lib/i18n';
 import { panClaims, usePan } from '../lib/gesture';
@@ -43,8 +43,10 @@ function Heading({ children }: { children: string }) {
   useLayoutEffect(() => {
     const { style } = node.current!;
     style.fontSize = '';
-    const { scrollWidth } = node.current!;
-    if (scrollWidth > HEADING_WIDTH) style.fontSize = `${(parseFloat(getComputedStyle(node.current!).fontSize) * HEADING_WIDTH) / scrollWidth}px`;
+    // SF spaces its letters wider at a smaller size, so that once is not enough.
+    for (let i = 0; i < 4 && node.current!.scrollWidth > HEADING_WIDTH; i += 1) {
+      style.fontSize = `${(parseFloat(getComputedStyle(node.current!).fontSize) * HEADING_WIDTH) / node.current!.scrollWidth - 0.05}px`;
+    }
   }, [children]);
   return <h1 ref={node} className="page-heading title-2 bold one-line">{children}</h1>;
 }
@@ -241,9 +243,85 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         </Motion>
       </div>
       <Motion className="page-edge" data-bar={bar} live={{ opacity: edge }} />
+      <ScrollIndicator scroller={scroller} pull={pull} />
       {overlay}
     </div>
   );
+}
+
+/** How long the indicator stays once the page has stopped. */
+const LINGERS = 500;
+const INSET = 3;
+
+/** UIKit's scroll indicator: there while a finger, its momentum or a wheel moves the page, and shorter while the page is past an end. */
+function ScrollIndicator({ scroller, pull }: { scroller: RefObject<HTMLDivElement | null>; pull: MotionValue<number> }) {
+  const thumb = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const page = scroller.current!;
+    const node = thumb.current!;
+    let held = false;
+    // What the page does by itself shows nothing.
+    let moved = false;
+    let shown = false;
+    let hiding: ReturnType<typeof setTimeout>;
+    let top = 0;
+    let track = 0;
+    let length = 0;
+    const measure = () => {
+      const { paddingTop, paddingBottom } = getComputedStyle(page);
+      top = parseFloat(paddingTop) + INSET;
+      track = page.clientHeight - top - parseFloat(paddingBottom) - INSET;
+      length = Math.max(36, (track * page.clientHeight) / page.scrollHeight);
+      node.style.height = `${length}px`;
+    };
+    const rest = () => {
+      clearTimeout(hiding);
+      if (held) return;
+      hiding = setTimeout(() => {
+        moved = shown = false;
+        node.removeAttribute('data-shown');
+      }, document.documentElement.dataset.instant === undefined ? LINGERS : 0);
+    };
+    const place = () => {
+      const most = page.scrollHeight - page.clientHeight;
+      if (!moved || most <= 0) return;
+      if (!shown) measure();
+      const past = Math.max(Math.abs(pull.get()), -page.scrollTop, page.scrollTop - most);
+      const drawn = Math.max(8, length - past);
+      const share = Math.min(1, Math.max(0, page.scrollTop / most));
+      node.style.transform = `translateY(${top + (track - drawn) * share}px) scaleY(${drawn / length})`;
+      if (!shown) node.setAttribute('data-shown', '');
+      shown = true;
+      rest();
+    };
+    const grab = () => {
+      held = moved = true;
+      clearTimeout(hiding);
+    };
+    const free = () => {
+      if (!held) return;
+      held = false;
+      rest();
+    };
+    const roll = () => {
+      moved = true;
+      rest();
+    };
+    const stop = pull.on('change', place);
+    page.addEventListener('scroll', place, { passive: true });
+    page.addEventListener('wheel', roll, { passive: true });
+    for (const type of ['touchstart', 'mousedown']) page.addEventListener(type, grab, { passive: true });
+    for (const type of ['touchend', 'touchcancel', 'mouseup', 'blur']) window.addEventListener(type, free);
+    return () => {
+      stop();
+      clearTimeout(hiding);
+      page.removeEventListener('scroll', place);
+      page.removeEventListener('wheel', roll);
+      for (const type of ['touchstart', 'mousedown']) page.removeEventListener(type, grab);
+      for (const type of ['touchend', 'touchcancel', 'mouseup', 'blur']) window.removeEventListener(type, free);
+    };
+  }, [scroller, pull]);
+  return <div ref={thumb} className="page-thumb" aria-hidden="true" />;
 }
 
 /** The app's SyncStatusMark: fills as the page is pulled, then turns until the page is fresh. */

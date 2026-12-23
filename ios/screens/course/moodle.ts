@@ -41,7 +41,7 @@ const tag = (locale: Locale) => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
 
 /** The app's `Date.FormatStyle(date: .long, time: .shortened)`, which VoiceOver reads. */
 export function spokenDate(ms: number, locale: Locale): string {
-  return new Intl.DateTimeFormat(tag(locale), { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Taipei' }).format(ms).replace(/\u202f/g, ' ');
+  return new Intl.DateTimeFormat(tag(locale), { dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23', timeZone: 'Asia/Taipei' }).format(ms).replace(/\u202f/g, ' ');
 }
 
 export const compareNames = (locale: Locale) => new Intl.Collator(tag(locale), { numeric: true, sensitivity: 'base' }).compare;
@@ -65,8 +65,8 @@ export interface FileRef {
 export const fileKey = ({ file, owner }: FileRef) => `${owner}/${file.name}`;
 
 const KINDS = {
-  pdf: [sf('doc.richtext.fill'), 'var(--red)'],
-  presentation: [sf('play.rectangle.on.rectangle.fill'), 'var(--orange)'],
+  pdf: [sf('doc.richtext.fill'), 'var(--ios-red)'],
+  presentation: [sf('play.rectangle.on.rectangle.fill'), 'var(--ios-orange)'],
   spreadsheet: [sf('tablecells.fill'), 'var(--green)'],
   archive: [sf('doc.zipper'), 'var(--gray)'],
   other: [sf('doc.fill'), 'var(--gray)'],

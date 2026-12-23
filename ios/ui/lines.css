@@ -8,3 +8,5 @@
 /* The empty half of the glyph goes at the start of a line. */
 .words > .lens-opens:first-child { margin-left: -0.47em; }
 .lens-closes { margin-right: -0.157em; }
+.round-opens { margin-left: -0.27em; }
+.round-ends { margin-right: -0.5em; }

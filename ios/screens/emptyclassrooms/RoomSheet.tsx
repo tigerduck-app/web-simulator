@@ -2,6 +2,7 @@ import { useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/schedule';
 import { Icon, sf } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
+import { setText } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { timesOf } from './EmptyClassroomsScreen';
@@ -18,7 +19,7 @@ export function RoomSheet({ room, place, day, period, ended, current }: { room: 
         <div className="room-day-top">
           <div>
             <h1 className="large-title bold digits">{room.room}</h1>
-            <span className="room-day-place subheadline"><Icon name={sf('building.2')} size={15} />{place} · {day}</span>
+            <span className="room-day-place subheadline"><Icon name={sf('building.2')} size={15} />{setText(`${place} · ${day}`)}</span>
           </div>
           <Pressable className="room-day-close" aria-label={t('action_close')} onClick={sheet.dismiss}><Icon name={sf('xmark', 'semibold')} size={17} /></Pressable>
         </div>

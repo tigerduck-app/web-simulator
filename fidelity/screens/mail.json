@@ -15,7 +15,7 @@
     "mail-all": { "title": "所有信件", "from": "mail", "steps": [{ "tap": "school_mail_folder_all" }] },
     "mail-sent": { "title": "寄件備份", "from": "mail", "steps": [{ "tap": "school_mail_folder_sent" }] },
     "mail-drafts": { "title": "草稿匣", "from": "mail", "steps": [{ "tap": "school_mail_folder_drafts" }] },
-    "mail-junk": { "title": "空的資料夾", "from": "mail", "steps": [{ "tap": "school_mail_folder_junk" }] },
+    "mail-junk": { "title": "空的資料夾", "from": "mail", "steps": [{ "swipe": "school_mail_folder_drafts", "dir": "left", "by": 300 }, { "tap": "school_mail_folder_junk" }] },
     "mail-trash": { "title": "回收筒", "from": "mail-swipe-actions", "steps": [{ "tap": "school_mail_delete" }, { "swipe": "school_mail_folder_drafts", "dir": "left", "by": 300 }, { "tap": "school_mail_folder_trash" }] },
     "mail-delete-forever": { "title": "永久刪除", "from": "mail-trash", "steps": [{ "swipe": { "label": { "zh": "圖書館國慶日", "en": "Library hours over" }, "match": "contains" }, "dir": "left", "by": 180 }, { "tap": "school_mail_delete" }] },
     "mail-search": { "title": "搜尋", "from": "mail", "steps": [{ "drag": [201, 420], "to": [201, 560] }, { "waitFor": { "key": "school_mail_search_prompt", "kind": "field" } }, { "wait": 1500 }] },

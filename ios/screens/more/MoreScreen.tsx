@@ -2,6 +2,7 @@ import { k, useLocale } from '../../lib/i18n';
 import { FEATURES, type Feature } from '../../features';
 import { GlassCircle, SectionHeader } from '../../ui/controls';
 import { Icon } from '../../ui/Icon';
+import { LinesSpan } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -30,7 +31,7 @@ export function MoreScreen() {
               {category.features.map((id) => (
                 <Pressable key={id} press="card" className="more-card card" onClick={() => nav.push(FEATURES[id].page(true))}>
                   <span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span>
-                  <span className="headline lines">{t(FEATURES[id].title)}</span>
+                  <LinesSpan className="headline">{t(FEATURES[id].title)}</LinesSpan>
                 </Pressable>
               ))}
             </div>

@@ -91,9 +91,8 @@
 .color-badge { margin-left: auto; padding: 3px 8px; border-radius: 99px; corner-shape: var(--capsule); box-shadow: inset 0 0 0 0.5px rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
 
 /* The codes. */
-.qr { display: block; width: 260px; height: 260px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); }
-/* With no room in the middle UIKit puts the title beside the first button. */
-.code-page:lang(en) .page-title { left: 72px; text-align: left; }
+/* A layer of its own, or a sheet drawn smaller would soften it. */
+.qr { image-rendering: pixelated; will-change: transform; display: block; width: 260px; height: 260px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); }
 .pairing { padding: 16px 12px; display: grid; justify-items: center; gap: 12px; }
 .pairing-qr { position: relative; }
 .pairing-icon { position: absolute; left: 101.4px; top: 101.4px; width: 57.2px; height: 57.2px; padding: 4px; border-radius: calc(14.87px * var(--smooth)); corner-shape: var(--smooth-shape); background: #fff; }

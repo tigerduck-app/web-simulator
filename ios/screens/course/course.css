@@ -1,10 +1,8 @@
-:root { --teal: #30b0c7; }
-:root[data-theme='dark'] { --teal: #40c8e0; }
 .secondary { color: var(--text-2); }
 .accent { color: var(--accent); }
 .rounded { font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
-.two-lines, .four-lines { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.four-lines { -webkit-line-clamp: 4; }
+.clamped { overflow-wrap: anywhere; }
+.clamped > .one-line { display: block; }
 
 /* ---------- The course sheet ---------- */
 
@@ -16,7 +14,8 @@
 .course-title { display: flex; align-items: flex-start; gap: 12px; }
 .course-title h1 { flex: 1; min-width: 0; }
 /* iOS draws the title's Chinese a little smaller than its Latin. */
-.course-title h1:lang(zh) { position: relative; top: 0.36px; font-size: 27.05px; letter-spacing: -0.03px; }
+.course-title h1:lang(zh) { position: relative; top: 0.36px; font-family: -apple-system, system-ui, sans-serif; font-size: 27.05px; letter-spacing: -0.03px; }
+:is(h1, h2) > .lines { display: block; }
 /* On the first line's baseline. */
 .course-title button { flex: none; margin: 6.85px -0.08px 0 0; color: var(--accent); }
 .course-color { display: block; height: 6px; margin-top: 16px; border-radius: 3px; corner-shape: var(--capsule); }
@@ -50,17 +49,23 @@
 
 .moodle-body, .moodle-inset, .grades { padding: 4px 16px; }
 .moodle-body > .moodle-inset, .moodle-body > .grades { padding: 0; }
+.moodle-body:has(> :is(.files-section, .discussion-cell, .members-section)) { padding-block: 0; }
+.members-list .search-row:has(> .search-field) { padding: 4px 16px; }
+.files-list .search-row:has(> .search-field) { padding: 4px 16px 12px; }
+.discussions-list .search-row:has(> .search-field) { padding: 7px 16px; }
 .moodle-line { display: block; height: 0.33px; background: var(--separator); }
 .moodle-line-strong { background: linear-gradient(var(--separator), var(--separator)), var(--text-2); }
 .moodle-chevron { flex: none; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
 .moodle-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--accent); }
 .moodle-rows { overflow: hidden; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
-.moodle-avatar { flex: none; display: grid; place-content: center; border-radius: 50%; background: rgb(from var(--text-2) r g b / calc(alpha * 0.25)); color: var(--text-2); font-weight: 600; line-height: 1; }
+.moodle-avatar { flex: none; display: grid; place-content: center; border-radius: 50%; background: rgb(from var(--text-2) r g b / calc(alpha * 0.25)); color: var(--text); font-weight: 600; line-height: 1; }
+/* iOS draws a large Chinese letter a little smaller. */
+.moodle-avatar[data-large] > span { scale: 0.966; translate: 0.3px 0.58px; }
 .moodle-none { padding: 160px 32px 0; display: grid; justify-items: center; gap: 16px; text-align: center; color: var(--text-2); }
 .moodle-none p { color: var(--text); }
 
-.moodle-count { width: 100%; min-height: 44.67px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.moodle-count { width: 100%; min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 .moodle-count-icon { width: 28px; flex: none; display: grid; place-content: center; color: var(--accent); }
 .moodle-count-title { flex: 1; min-width: 0; }
 .moodle-count-end { flex: none; display: flex; align-items: center; gap: 8px; }
@@ -73,13 +78,14 @@
 /* Lines 24.33 pt apart at 17 pt, 10 pt between paragraphs and between the items of a list. */
 .moodle-text { display: flow-root; overflow-wrap: anywhere; }
 .moodle-text :is(p, div, pre, li, h2, h4) { margin: 0.4706em 0 -0.1176em; line-height: 1.4312em; }
+.moodle-text :is(h2, h4) { margin-top: 0.8235em; font-weight: 400; }
 .moodle-text > :first-child, .moodle-text > :first-child > li:first-child { margin-top: -0.1176em; }
 .moodle-text li { position: relative; padding-left: 2em; }
 .moodle-text ol { counter-reset: item; }
 .moodle-text ol > li { counter-increment: item; }
 .moodle-text ol > li::before { content: counter(item) '.'; position: absolute; left: 0; width: 1.5em; text-align: right; font-variant-numeric: tabular-nums; }
 .moodle-text ul > li::before { content: ''; position: absolute; left: 1.137em; top: 0.569em; width: 0.353em; height: 0.353em; border-radius: 50%; background: currentColor; }
-.moodle-text strong, .moodle-text b { font-weight: 600; }
+.moodle-text strong, .moodle-text b { font-weight: 700; }
 .moodle-text em { font-style: italic; }
 .moodle-text [data-url] { color: var(--accent); text-decoration: underline; }
 .moodle-text pre, .moodle-text code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
@@ -90,29 +96,41 @@
 /* ---------- Members ---------- */
 
 .members-section { padding-bottom: 4px; }
-.members-head { display: flex; justify-content: space-between; padding: 12px 16px 8px; }
-.member-row { width: 100%; padding: 8px 16px; display: flex; align-items: center; gap: 12px; }
+.members-head { display: flex; justify-content: space-between; padding: 12px 4px 8px; }
+/* The rows take a touch from edge to edge; the card lies under them. */
+.members-rows { position: relative; margin: 0 -16px; }
+.members-rows > .card { position: absolute; inset: 0 16px; }
+.member-row { position: relative; width: 100%; padding: 8px 32px; display: flex; align-items: center; gap: 12px; }
+.member-row:not(:last-child)::after { content: ''; position: absolute; left: 80px; right: 16px; bottom: 0; height: 0.33px; background: var(--separator); }
 .member-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.member-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.member-me { flex: none; padding: 1px 6px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); background: rgb(from var(--accent) r g b / 0.12); color: var(--accent); }
+.member-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.member-me { flex: none; padding: 1px 4px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); background: rgb(from var(--accent) r g b / 0.12); color: var(--accent); }
 .member .page-content { padding-bottom: 32px; }
-.member-profile { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.member-profile { display: grid; justify-items: center; gap: 16px; text-align: center; }
+.member-head { display: grid; justify-items: center; gap: 4px; }
+.member-head .moodle-avatar { margin-bottom: 4px; }
 .member-details { width: 100%; display: grid; gap: 12px; padding: 16px; text-align: left; }
-.member-email { color: var(--accent); }
+/* The app names a smaller box than it draws the address in: iOS measures the link at the size it may shrink to. */
+.member-email { position: relative; align-self: flex-start; font-size: 10.34px; line-height: 12.33px; color: transparent; white-space: nowrap; }
+.member-email::after { content: attr(data-shown); position: absolute; top: 0; right: 0; color: var(--accent); font-size: 17px; line-height: 20.33px; }
 .member-hold { bottom: 34px; }
 .member-about { width: 100%; text-align: left; }
 .member-interests { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
-.member-interests span { padding: 4px 8px; border-radius: 999px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.12); color: var(--accent); }
+.member-interests span { padding: 3px 8px; border-radius: 999px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.12); color: var(--accent); }
+/* This symbol's button is narrower alone than others are. */
+.member .bar-symbol { width: 29.33px; margin: 0 3.33px; }
 .member-edit { position: absolute; z-index: 11; right: 16px; bottom: 50px; width: 56px; height: 56px; border-radius: 50%; display: grid; place-content: center; background: var(--accent); color: #fff; box-shadow: 0 4px 8px rgb(0 0 0 / 0.3); }
 
 /* ---------- Announcements and forums ---------- */
 
-.discussion-slot { padding: 4px 0; }
+.discussion-slot { display: block; width: calc(100% + 32px); margin: 0 -16px; padding: 4px 16px; text-align: inherit; }
 .discussion-card { width: 100%; padding: 16px; display: grid; gap: 8px; }
 .discussion-first { display: flex; align-items: baseline; gap: 8px; }
 .discussion-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
 .discussion-title .moodle-dot { translate: 0 -2.5px; }
 .discussion-pin { color: #ff9500; }
+/* A symbol's foot is under the line its text stands on. */
+.discussion-pin, .discussion-time .sf { margin-bottom: -3.67px; }
 .discussion-time { flex: none; display: flex; align-items: baseline; gap: 4px; }
 .discussion-footer { display: flex; align-items: center; gap: 6px; }
 .discussion-replies { flex: none; margin-left: auto; display: flex; align-items: center; gap: 3px; }
@@ -161,8 +179,6 @@
 .assignment-when { flex: none; display: grid; justify-items: end; gap: 2px; }
 .assignment .page-content { gap: 24px; padding-bottom: 24px; }
 .assignment-head { display: grid; gap: 4px; }
-/* The app's dates and spans have no gap between digits and Chinese. */
-.assignment-day, .assignment-due-text, .assignment-badge, .assignment-time { text-autospace: no-autospace; }
 .assignment-summary { padding: 16px; display: grid; gap: 12px; }
 .assignment-due { display: flex; align-items: center; gap: 12px; }
 .assignment-day { min-width: 56px; min-height: 60px; padding: 4px; display: grid; place-content: center; justify-items: center; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: rgb(from var(--text) r g b / 0.07); }
@@ -170,7 +186,8 @@
 .assignment-day[data-overdue] { background: rgb(255 59 48 / 0.16); }
 .assignment-day[data-overdue] > :first-child { color: var(--red-text); }
 .assignment-due-text { min-width: 0; display: grid; gap: 2px; }
-.assignment-group { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+/* The label is the smaller text: ending together puts both on one baseline. */
+.assignment-group { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .assignment-group > :first-child { display: flex; align-items: center; gap: 8px; }
 .assignment-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .assignment-part-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -202,10 +219,10 @@
 .code-lines:not([data-wraps]) { width: max-content; min-width: 100%; }
 .code .page-scroll:has(.code-lines:not([data-wraps])) { overflow-x: auto; touch-action: pan-x pan-y; }
 .code-line { display: flex; align-items: baseline; gap: 12px; min-height: var(--line); }
-.code-line[data-blank] { padding-bottom: 10.67px; }
+.code-line[data-blank] { height: var(--blank); min-height: 0; }
 .code-number { flex: none; text-align: right; color: var(--text-2); user-select: none; -webkit-user-select: none; }
 .code-text { flex: 1; white-space: pre; }
-[data-wraps] .code-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-wraps] .code-text { min-width: 0; white-space: break-spaces; overflow-wrap: anywhere; }
 .code-text [data-kind='doctag'] { font-weight: 700; }
 [data-theme='light'] .code-text { --comment: #007400; --keyword: #aa0d91; --string: #c41a16; --number: #1c00cf; --meta: #643820; --type: #5c2699; --class: #5c2699; }
 [data-theme='dark'] .code-text { --comment: #6c7986; --keyword: #fc5fa3; --string: #fc6a5d; --number: #41a1c0; --meta: #fc5fa3; --type: #d0a8ff; --class: #41a1c0; }
