@@ -1,9 +1,8 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import type { DemoCourse } from '../../lib/demo';
 import { useForgetPointers } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/schedule';
-import { Icon, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -78,6 +77,18 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
           to(event.clientX, event.clientY);
         }}
       >
+        <svg className="period-cells" aria-hidden="true">
+          {PERIODS.map(({ id }, row) => DAYS.map((_, column) => {
+            const slot = slotOf(column + 1, id);
+            const on = picked.has(slot);
+            return (
+              <g key={slot} data-busy={busy.has(slot) ? '' : undefined} data-on={on ? '' : undefined} style={{ '--row': row, '--column': column } as CSSProperties}>
+                <rect />
+                {on ? <path d="M-2.89 .44 -.79 3.04 2.76 -2.61" /> : null}
+              </g>
+            );
+          }))}
+        </svg>
         <span aria-hidden="true" />
         {DAYS.map(([short], index) => <span key={index} aria-hidden="true">{t(short)}</span>)}
         {PERIODS.map(({ id }) => [
@@ -91,9 +102,7 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
                 aria-label={`${t(caption)} ${id}`} aria-pressed={on} aria-description={busy.has(slot) ? t('a11y_course_search_period_busy') : undefined}
                 // A finger's touch has already changed it.
                 onClick={(event) => event.detail === 0 && toggle(slot, !on)}
-              >
-                {on ? <Icon name={sf('checkmark', 'bold')} size={13} /> : null}
-              </button>
+              />
             );
           }),
         ])}
