@@ -425,6 +425,12 @@
     1.47059,
     0
   ],
+  "building.2.fill@regular~20" : [
+    1.2,
+    1.45,
+    1.45,
+    0
+  ],
   "building.2.fill@regular~22" : [
     1.21212,
     1.4697,
@@ -675,6 +681,12 @@
     1.17857,
     1.17857,
     1.17857,
+    0
+  ],
+  "checkmark.circle@regular~48" : [
+    1.17361,
+    1.17361,
+    1.17361,
     0
   ],
   "checkmark.circle@regular~menu" : [
@@ -1300,6 +1312,12 @@
     1.0119,
     1.0119,
     0
+  ],
+  "eye.fill@regular~20" : [
+    1.53333,
+    1,
+    1,
+    -0
   ],
   "eye.slash.fill@regular" : [
     1.53571,

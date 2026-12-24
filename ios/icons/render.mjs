@@ -1,7 +1,8 @@
 // Renders every symbol the iOS simulator names with sf('name', 'weight', 'large'), once for any size and once for
 // each size it is drawn at, and drops the unused ones. menu.json holds where a menu's symbols begin in the app's shots,
 // in pixels from the left of their room and from its middle down; one it lacks is drawn as any other. used.json lists the sizes: what the shots of
-// fidelity/shoot.mjs held is added to it.
+// fidelity/shoot.mjs held is added to it. phases.json holds how far the middle of a symbol of one size lies from its picture's in the app's shots,
+// in pixels to the right and down.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

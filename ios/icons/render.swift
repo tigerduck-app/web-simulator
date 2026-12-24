@@ -62,11 +62,17 @@ func menuMask(_ name: String, x: Double, y: Double) -> (image: CGImage, height: 
   let (left, down) = ((x * Double(fine)).rounded(), (y * Double(fine)).rounded())
   let (wide, high) = (image.size.width * 2, image.size.height * 2)
   let (width, height) = (Int(((wide + left) / Double(fine)).rounded(.up)), Int(((high + down) / Double(fine)).rounded(.up)))
+  var whole = CGRect(origin: .zero, size: image.size)
+  let picture = image.cgImage(forProposedRect: &whole, context: nil, hints: nil)!
+  return (covered(picture, in: CGRect(x: left, y: Double(height * fine) - down - high, width: wide, height: high), width: width, height: height, fine: fine), Double(height), 0, pointSize)
+}
+
+/// `picture`, drawn `fine` times as large in `rect`, as a mask whose pixels are as clear as the part of them it covers.
+func covered(_ picture: CGImage, in rect: CGRect, width: Int, height: Int, fine: Int) -> CGImage {
   let large = CGContext(
     data: nil, width: width * fine, height: height * fine, bitsPerComponent: 8, bytesPerRow: width * fine,
     space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue)!
-  var whole = CGRect(origin: .zero, size: image.size)
-  large.draw(image.cgImage(forProposedRect: &whole, context: nil, hints: nil)!, in: CGRect(x: left, y: Double(height * fine) - down - high, width: wide, height: high))
+  large.draw(picture, in: rect)
   let seen = large.data!.assumingMemoryBound(to: UInt8.self)
   let context = CGContext(
     data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 2,
@@ -80,7 +86,24 @@ func menuMask(_ name: String, x: Double, y: Double) -> (image: CGImage, height: 
       (pixels[(row * width + column) * 2], pixels[(row * width + column) * 2 + 1]) = (alpha, alpha)
     }
   }
-  return (context.makeImage()!, Double(height), 0, pointSize)
+  return context.makeImage()!
+}
+
+/// A symbol whose place between the pixels is known from the app's shots: as large as `plain`, with its middle
+/// `x` right of and `y` below the picture's, and each pixel as clear as the part of it that is covered.
+func placedMask(_ name: String, _ language: String, x: Double, y: Double, plain: (image: CGImage, height: Double, drop: Double, pointSize: Double)) -> (image: CGImage, height: Double, drop: Double, pointSize: Double) {
+  let fine = 10
+  let named = name.split(separator: "~")
+  let parts = named[0].split(whereSeparator: { "@+".contains($0) }).map(String.init)
+  let config = NSImage.SymbolConfiguration(pointSize: plain.pointSize * Double(fine), weight: weights[parts[1]]!, scale: parts.contains("large") ? .large : .medium)
+  let image = NSImage(systemSymbolName: parts[0], accessibilityDescription: nil)!.withSymbolConfiguration(config)!.withLocale(Locale(identifier: language))
+  let (width, height) = (plain.image.width, plain.image.height)
+  let place = CGPoint(
+    x: ((Double(width) / 2 + x) * Double(fine) - image.alignmentRect.midX).rounded(),
+    y: ((Double(height) / 2 - y) * Double(fine) - image.alignmentRect.midY).rounded())
+  var whole = CGRect(origin: .zero, size: image.size)
+  let picture = image.cgImage(forProposedRect: &whole, context: nil, hints: nil)!
+  return (covered(picture, in: CGRect(origin: place, size: image.size), width: width, height: height, fine: fine), plain.height, plain.drop, plain.pointSize)
 }
 
 /// The picture's width and height, the height a layout counts, and how far above the picture's middle the middle
@@ -95,8 +118,14 @@ func write(_ symbol: (image: CGImage, height: Double, drop: Double, pointSize: D
 
 let places = try JSONDecoder().decode([String: [Double]].self, from: Data(contentsOf: folder.appendingPathComponent("menu.json")))
 for (name, place) in places { write(menuMask(name, x: place[0] - place[0].rounded(.down), y: place[1] - place[1].rounded(.down)), "\(name)~menu") }
+let phases = try JSONDecoder().decode([String: [Double]].self, from: Data(contentsOf: folder.appendingPathComponent("phases.json")))
 for name in CommandLine.arguments.dropFirst(2) {
-  let (english, chinese) = (mask(name, "en"), mask(name, "zh-Hant"))
+  let drawn = { (language: String) in
+    let plain = mask(name, language)
+    guard let phase = phases[name] else { return plain }
+    return placedMask(name, language, x: phase[0], y: phase[1], plain: plain)
+  }
+  let (english, chinese) = (drawn("en"), drawn("zh-Hant"))
   write(english, name)
   // A few symbols are letters, which Chinese has its own of.
   let bytes = { (image: CGImage) in image.dataProvider!.data! as Data }

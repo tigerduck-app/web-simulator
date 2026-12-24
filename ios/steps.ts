@@ -202,10 +202,11 @@ function areaOf(element: Element): DOMRect {
 /** What the screen shows, in the form of the reference shots' .json. */
 export function elements(): ScreenElement[] {
   const round = (value: number) => Math.round(value * 100) / 100;
-  // The sizes `npm run icons` draws symbols at.
-  const symbols = [...document.querySelectorAll<HTMLElement>('[data-symbol]')].map((icon): ScreenElement => (
-    { kind: 'symbol', label: icon.dataset.symbol!, value: '', frame: [0, 0, 0, 0], enabled: true, selected: false }
-  ));
+  // The sizes `npm run icons` draws symbols at, and where those of the page that shows lie.
+  const symbols = [...document.querySelectorAll<HTMLElement>('[data-symbol]')].map((icon): ScreenElement => {
+    const { x, y, width, height } = icon.closest('[data-away]') ? new DOMRect() : icon.getBoundingClientRect();
+    return { kind: 'symbol', label: icon.dataset.symbol!, value: '', frame: [round(x), round(y), round(width), round(height)], enabled: true, selected: false };
+  });
   // The texts `npm run lines` asks iOS about.
   const lines = [...document.querySelectorAll<HTMLElement>('[data-text]')].map((node): ScreenElement => (
     { kind: 'lines', label: node.dataset.text!, value: settingOf(node), frame: [0, 0, 0, 0], enabled: true, selected: false }
