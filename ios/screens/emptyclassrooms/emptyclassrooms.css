@@ -1,4 +1,4 @@
-.rooms { padding: 12px 0 31.67px; }
+.rooms { padding: 12px 0 31.82px; }
 .rooms-time { padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rooms-day { padding: 8px 12px; display: flex; align-items: center; gap: 4px; }
 .rooms-hours { color: var(--text-2); }
@@ -12,6 +12,8 @@
 
 .rooms-state { margin: 24px 16px 0; padding: 24px 16px; display: grid; justify-items: center; gap: 12px; text-align: center; }
 .rooms-state .sf { color: var(--text-2); }
+/* Between two pixels WebKit rounds the other way. */
+.rooms-state > :first-child { translate: -0.33px; }
 .rooms-state :is(.rooms-next, .rooms-next-day) .sf { color: #fff; }
 .rooms-next-day { height: 32px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 16px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 
@@ -47,7 +49,8 @@
 .rooms-building { margin-top: 40px; }
 .rooms-building > h2 { padding: 0 16px; }
 .rooms-building > .side-scroll { margin-top: 12px; }
-.rooms-floor { padding: 16px 16px 0; display: grid; gap: 4px; }
+/* The hundredths make up for thirds of a point, which WebKit rounds down to its 64ths: the page ends a third further. */
+.rooms-floor { padding: 16.05px 16px 0; display: grid; gap: 4px; }
 .rooms-floor h3 { padding: 0 4px; color: var(--text-2); }
 /* iOS rounds a text's width up to a pixel. */
 .rooms-code { padding-inline: 12.07px; display: flex; align-items: center; gap: 8px; }
@@ -56,7 +59,7 @@
 .chip[aria-pressed='true'] .rooms-count { color: #fff; background: rgb(255 255 255 / 0.24); }
 .rooms-building .rooms-state { margin-top: 16px; }
 /* The symbol's frame is a little higher than its picture. */
-.rooms-building .rooms-state > :first-child { margin-block: 0.33px; translate: 0.17px; }
+.rooms-building .rooms-state > :first-child { margin-block: 0.33px; translate: none; }
 .rooms-ways { display: flex; gap: 8px; align-items: center; }
 .rooms-next { width: 36px; height: 36px; border-radius: 50%; display: grid; place-content: center; background: var(--accent); color: #fff; }
 

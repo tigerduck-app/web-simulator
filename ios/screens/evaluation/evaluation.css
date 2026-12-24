@@ -1,3 +1,5 @@
+/* iOS shrinks this title to a size a little below the largest that fits. */
+.evaluation-list .page-heading:lang(en) { scale: 0.9944; transform-origin: 0 68%; }
 .evaluation-header { display: flex; justify-content: space-between; align-items: center; }
 .evaluation-header button { color: var(--accent); }
 .evaluation-header button:disabled { color: var(--label-3); }
@@ -12,15 +14,21 @@
 .evaluation-form .list-section:first-child { margin-top: 0.19px; }
 .evaluation-form .list-section:first-child:lang(en) { margin-top: 0.15px; }
 .evaluation-form .list-section[data-header]:not(:first-child) { margin-top: 17.67px; }
-.evaluation-actions { position: absolute; z-index: 11; bottom: 91px; left: 16px; right: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; pointer-events: none; }
+.evaluation-actions { position: absolute; z-index: 11; bottom: 91px; left: 16px; right: 16px; display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; pointer-events: none; }
 .evaluation-actions > * { pointer-events: auto; }
 .evaluation-best { width: 34.67px; height: 34.67px; border-radius: 50%; display: grid; place-content: center; color: var(--accent); }
-.evaluation-send { --off: rgb(0 0 0 / 0.22); --off-text: #747474; height: 34.33px; padding: 0 12px; color: #fff; font-weight: 600; }
-:root[data-theme='dark'] .evaluation-send { --off: rgb(255 255 255 / 0.062); --off-text: #88888a; }
+.evaluation-send { --off: rgb(0 0 0 / 0.21); --off-text: rgb(0 0 0 / 0.41); min-width: 58px; height: 34.33px; padding: 0 11px; color: #fff; font-weight: 600; text-align: center; }
+.evaluation-send:lang(en) { min-width: 65px; }
+:root[data-theme='dark'] .evaluation-send { --off: rgb(255 255 255 / 0.055); --off-text: var(--label-3); }
 .evaluation-send:enabled::before { opacity: 1; background: var(--accent); }
-.evaluation-send:enabled::after { box-shadow: none; }
+.evaluation-send:enabled { --lit: rgb(from var(--accent) calc(r + 18) calc(g + 52) b); }
+:root[data-theme='light'] .evaluation-send:enabled { --glass-line: 0 0 0 0.34px rgb(from var(--accent) calc(r * 0.96) calc(g * 0.96) calc(b * 0.96)), 0 0 0 0.67px rgb(from var(--accent) calc(r * 0.9) calc(g * 0.9) calc(b * 0.9) / 0.62); }
+.evaluation-send:enabled::after { box-shadow: inset 0 0.67px rgb(from var(--lit) r g b / 0.7), inset 0 -0.67px rgb(from var(--lit) r g b / 0.7), var(--glass-line); }
 .evaluation-send:disabled { color: var(--off-text); }
 .evaluation-send:disabled::before { background: linear-gradient(var(--off) 0 0), var(--glass); }
+/* Grey glass has a dark rim with hardly any light in it. */
+:root[data-theme='light'] .evaluation-send:disabled::after { box-shadow: inset 0 0.34px rgb(255 255 255 / 0.6), inset 0 1px rgb(255 255 255 / 0.35), inset 0 -0.34px rgb(255 255 255 / 0.6), inset 0 -1px rgb(255 255 255 / 0.35),
+  0 0 0 0.34px rgb(0 0 0 / 0.17), 0 0 0 0.67px rgb(0 0 0 / 0.14), -0.34px 0 rgb(0 0 0 / 0.16), 0.34px 0 rgb(0 0 0 / 0.16); }
 .evaluation-text { flex: 1; min-width: 0; display: grid; gap: 8px; }
 .evaluation-text textarea { width: 100%; min-height: 66px; max-height: 176px; resize: none; line-height: 22px; margin-bottom: -1.67px; display: block; }
 /* UIActivityIndicatorView: eight spokes that light up in turn. */
@@ -38,11 +46,14 @@
 /* Beside its question the answer, and with it the menu, ends where the button does. */
 .evaluation-choice:not([data-below]) .list-picked { margin-right: 0; padding-right: 0; }
 .evaluation-choice > [data-pressed] .list-picked { opacity: 0.4; transition-duration: 0.05s; }
+/* The rows below make up for their 64ths themselves. */
+.evaluation-form .list-header:lang(zh, en) { padding-top: 10px; }
 /* iOS makes the row half a pixel lower than its content; what a question of one line leaves free stands above the answer. */
 .evaluation-choice[data-below] { min-height: 89.58px; margin-bottom: -0.42px; padding-block: 15px 15.25px; align-items: stretch; }
 .evaluation-choice[data-below]:lang(en) { min-height: 89.52px; }
 /* The line stands where it did before the row was so high. */
 .evaluation-choice[data-below]::after { bottom: 0.25px; }
+.evaluation-choice[data-below]:first-child::after { bottom: 0.58px; }
 .evaluation-choice[data-below] > button { row-gap: 4px; align-content: space-between; }
 .evaluation-choice[data-below] .list-picked:lang(en) { position: relative; left: -0.33px; }
 :root:not([data-theme='dark']) .evaluation-by-night, [data-theme='dark'] .evaluation-by-day { display: none; }

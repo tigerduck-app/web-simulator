@@ -7,7 +7,7 @@ import { DAY_MS, minutesOf, startOfTaipeiDay, taipei, useNow } from '../../lib/t
 import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
 import { useJoined } from '../../ui/list';
 import { useOverlays } from '../../ui/overlays';
-import { setText } from '../../ui/Lines';
+import { han, setText } from '../../ui/Lines';
 import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SideScroll } from '../../ui/SideScroll';
@@ -171,7 +171,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
             {suggestion ? <Best suggestion={suggestion} period={period} onOpen={openRoom} row={row} /> : null}
             {shown ? (
               <section className="rooms-building">
-                <h2 className="title-2 bold lines">{nameOf(shown.code)}</h2>
+                <h2 className="title-2 bold lines">{han(nameOf(shown.code))}</h2>
                 <SideScroll at={buildings.indexOf(shown)}>
                   {buildings.map((building) => <BuildingChip key={building.code} building={building} name={nameOf(building.code)} on={building === shown} onPick={() => setPicked(building.code)} />)}
                 </SideScroll>
@@ -290,7 +290,7 @@ function Leg({ move }: { move: Move | null | undefined }) {
       {move && move.kind !== 'same' ? (
         <>
           <span className="route-move footnote semibold digits">
-            <Icon name={move.kind === 'walk' ? sf('figure.walk', 'semibold') : sf('figure.stairs', 'semibold')} size={11} />
+            <Icon name={move.kind === 'walk' ? sf('figure.walk', 'medium') : sf('figure.stairs', 'medium')} size={10.5} />
             {move.kind === 'walk' ? t('empty_classroom_walk_minutes', move.minutes) : `${move.floors > 0 ? '↑' : '↓'}${Math.abs(move.floors)}`}
           </span>
           {track}

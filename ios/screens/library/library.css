@@ -7,3 +7,5 @@
 .pass-countdown svg { width: 18px; height: 18px; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
 .pass-countdown circle:first-child { stroke: var(--text-2); opacity: 0.3; }
 .pass-countdown [data-moves] { transition: stroke-dashoffset 1s linear; }
+/* Between two pixels WebKit rounds the other way. */
+:has(+ .library-prompt) { translate: -0.33px 0.33px; }

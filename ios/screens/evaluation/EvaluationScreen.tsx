@@ -38,7 +38,7 @@ export default function EvaluationScreen({ embedded }: { embedded?: boolean }) {
   }, [sending]);
 
   return (
-    <Page title={t('feature_course_evaluation')} bar="edge" hidesBack={embedded} onRefresh={refreshed}>
+    <Page title={t('feature_course_evaluation')} bar="edge" hidesBack={embedded} onRefresh={refreshed} className="evaluation-list">
       <List>
         <Section
           header={

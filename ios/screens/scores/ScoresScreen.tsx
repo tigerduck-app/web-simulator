@@ -9,7 +9,7 @@ import { Segmented } from '../../ui/controls';
 import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
 import { useOverlays } from '../../ui/overlays';
-import { setText } from '../../ui/Lines';
+import { han, setText } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
 import { Page, restBefore, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -154,9 +154,9 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
                   </span>
                 </span>
                 <span className="score-grade-place">
-                  <span className="score-grade title-3" style={{ color: gradeColor(course) }}>
+                  <span className="score-grade title-3 bold" style={{ color: gradeColor(course) }}>
                     {course.passed ? <Icon name={sf('checkmark')} size={11} /> : null}
-                    {course.passed ? <span className="score-passed">{t('score_grade_passed')}</span> : course.grade}
+                    {course.passed ? <span>{han(t('score_grade_passed'))}</span> : course.grade}
                   </span>
                 </span>
               </Pressable>
@@ -177,7 +177,7 @@ function CourseScore({ course }: { course: Grade }) {
       <div className="score-detail">
         <div className="card score-detail-head">
           <span className="score-lines">
-            <span className="title-2 bold lines">{course.name}</span>
+            <span className="title-2 bold lines">{han(course.name)}</span>
             <span className="caption">{course.term.year} {half}</span>
           </span>
           <b className="large-title digits" style={{ color: gradeColor(course) }}>{course.grade}</b>
