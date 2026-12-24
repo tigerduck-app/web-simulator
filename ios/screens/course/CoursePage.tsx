@@ -5,9 +5,9 @@ import { useFold } from '../../lib/fold';
 import { useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { changeDays, changedRoom, courseColor, meetingsOn, roomFor, type CourseChange, type Meeting } from '../../lib/schedule';
 import { dayWeekday, hhmm, monthDay } from '../../lib/time';
+import { CopyValue, EmphasisCard, Fact } from '../../ui/detail';
 import { Icon, iconHeight, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
-import { useOverlays } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { useBrowser } from '../browser/Browser';
 import { Pressable } from '../../ui/Pressable';
@@ -67,15 +67,15 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
               </Pressable>
             ) : null}
           </div>
-          <i className="course-color" style={{ background: courseColor(course) }} />
+          <i className="detail-color" style={{ background: courseColor(course) }} />
         </header>
-        <div className="course-cards">
+        <div className="detail-cards">
           <CopyValue label={t('course_detail_location_label')} value={room} toast={t('class_table_location_copied')} holds>
             <EmphasisCard label={t('course_detail_location_label')} value={room || '—'} changed={moved !== null} />
           </CopyValue>
           <EmphasisCard label={t('course_detail_time_label')} value={time} spoken={spokenTime} changed={cancelled} />
         </div>
-        <div className="course-facts">
+        <div className="detail-facts">
           <CopyValue label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} toast={t('course_detail_instructor_copied')}>
             <Fact label={t('course_detail_instructor_label')} value={text(course.instructor, locale) || '—'} />
           </CopyValue>
@@ -103,60 +103,6 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
       </div>
       {moodle ? <MoodleSection course={course} push={nav.push} /> : null}
     </Page>
-  );
-}
-
-function EmphasisCard({ label, value, spoken, changed }: { label: string; value: string; spoken?: string; changed?: boolean }) {
-  return (
-    <span className="card course-card" data-changed={changed ? '' : undefined}>
-      <span className="caption secondary">{label}</span>
-      <span className="course-card-value"><span className="one-line" aria-label={spoken}>{value}</span></span>
-    </span>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <span className="course-fact">
-      <span className="secondary">{label}</span>
-      <span>{value}</span>
-    </span>
-  );
-}
-
-const HOLD_MS = 450;
-
-/** A value that a tap copies, and with `holds` a press held for a moment. Nothing here writes to the visitor's clipboard. */
-function CopyValue({ label, value, toast, holds, children }: { label: string; value: string; toast: string; holds?: boolean; children: ReactNode }) {
-  const overlays = useOverlays();
-  const timer = useRef(0);
-  const held = useRef(false);
-  if (!value) return children;
-  const letGo = () => clearTimeout(timer.current);
-  return (
-    <Pressable
-      press={holds ? 'none' : 'fade'}
-      className={holds ? 'course-copy course-copy-holds' : 'course-copy'}
-      aria-label={`${label}, ${value}`}
-      onPointerDown={() => {
-        held.current = false;
-        letGo();
-        if (!holds) return;
-        timer.current = window.setTimeout(() => {
-          held.current = true;
-          overlays.toast(toast);
-        }, HOLD_MS);
-      }}
-      onPointerUp={letGo}
-      onPointerCancel={letGo}
-      onClick={() => {
-        letGo();
-        if (!held.current) overlays.toast(toast);
-        held.current = false;
-      }}
-    >
-      {children}
-    </Pressable>
   );
 }
 

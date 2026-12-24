@@ -10,25 +10,13 @@
 .sheet:has(.course-root) { --bar-lights: 0; }
 .sheet .course-root .page-scroll { padding-top: 0; }
 .course-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.course-stack > header, .course-cards, .course-facts, .course-changes { margin: 0 16px; }
+.course-stack > header, .detail-cards, .detail-facts, .course-changes { margin: 0 16px; }
 .course-inset { margin-left: 16px; margin-right: 16px; }
 .course-title { display: flex; align-items: flex-start; gap: 12px; }
 .course-title h1 { flex: 1; min-width: 0; }
 :is(h1, h2) > .lines { display: block; }
 /* On the first line's baseline. */
 .course-title button { flex: none; margin: 6.85px -0.08px 0 0; color: var(--accent); }
-.course-color { display: block; height: 6px; margin-top: 16px; border-radius: 3px; corner-shape: var(--capsule); }
-.course-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.course-copy { display: block; width: 100%; min-width: 0; text-align: inherit; }
-.course-copy-holds { transition: scale 0.16s ease-out; }
-.course-copy-holds[data-pressed] { scale: 0.97; }
-.course-card { display: grid; gap: 4px; padding: 12px; }
-.course-card-value { font: 600 22px / 26.33px ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
-.course-card-value > * { display: block; }
-.course-card[data-changed] .course-card-value { color: var(--change-ink); }
-.course-facts { display: grid; gap: 12px; }
-.course-fact { display: flex; justify-content: space-between; gap: 16px; }
-.course-fact > :last-child { min-width: 0; text-align: right; }
 .course-changes { display: grid; gap: 8px; }
 .course-change-grid { display: grid; gap: 8px; }
 .course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16px; }

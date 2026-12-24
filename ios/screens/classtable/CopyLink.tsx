@@ -23,8 +23,6 @@ export function CopyLink({ link, beside = [] }: { link: string; beside?: BarItem
           label: t('class_table_share_copy_link'),
           icon: copied ? sf('checkmark', 'medium', 'large') : sf('link', 'medium', 'large'),
           onClick: () => {
-            // A page that embeds the simulator may not let it use the clipboard.
-            void navigator.clipboard?.writeText(link).catch(() => {});
             setCopied(true);
             setCopies((count) => count + 1);
           },
