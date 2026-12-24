@@ -25,7 +25,8 @@
 .segmented { --segment: #fff; }
 :root[data-theme='dark'] .segmented { --segment: #5a5a5f; }
 :root[data-theme='dark'] .sheet .segmented { --segment: #717178; }
-.segmented button { position: relative; flex: 1 1 0; min-width: 0; padding: 0 4px; display: grid; place-items: center; font-size: 13px; line-height: 16px; }
+/* iOS draws these letters heavier, and no wider. */
+.segmented button { position: relative; flex: 1 1 0; min-width: 0; padding: 0 4px; display: grid; place-items: center; font-size: 13px; line-height: 16px; font-variation-settings: 'GRAD' 462; }
 .segmented button > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .segmented button[data-under], .segmented button[aria-selected='true'] { font-weight: 500; }
 .segmented { touch-action: pan-y; }
