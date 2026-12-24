@@ -49,12 +49,13 @@
 /* Between two pixels iOS takes the lower one. WebKit does too, but not on a sheet that is drawn smaller. */
 .switch:lang(zh) { top: 0.16px; }
 .switch { position: relative; flex: none; width: 63px; height: 28px; margin: -4px 0; border-radius: 14px; corner-shape: var(--capsule); touch-action: pan-y; }
-.switch-track { position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; background: var(--label-3); overflow: hidden; }
+/* iOS's own curve, which begins further along the flat side than a corner of CSS can. */
+.switch-track { clip-path: path('M15 0H48C55.86 0 63 5.28 63 14C63 22.72 55.86 28 48 28H15C7.14 28 0 22.72 0 14C0 5.28 7.14 0 15 0Z'); position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; background: var(--label-3); overflow: hidden; }
 .switch-track::before { content: ''; position: absolute; inset: 0; background: var(--switch-tint, var(--accent)); opacity: 0; transition: opacity 0.25s; }
 [data-on] > .switch-track::before { opacity: 1; }
 .switch-thumb { position: absolute; top: 2px; left: 2px; width: 37px; height: 24px; border-radius: 12px; corner-shape: var(--capsule); }
 .switch-thumb::before, .switch-thumb::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s; }
-.switch-thumb::before { background: #fff; }
+.switch-thumb::before { background: #fff; clip-path: path('M12.94 0H24.06C31.49 0 37 5.03 37 12C37 18.97 31.49 24 24.06 24H12.94C5.51 24 0 18.97 0 12C0 5.03 5.51 0 12.94 0Z'); }
 .switch-thumb::after { opacity: 0; background: rgb(255 255 255 / 0.12); box-shadow: var(--glass-shadow), 0 3px 10px rgb(0 0 0 / 0.14); }
 [data-held] > .switch-thumb::before { opacity: 0.12; scale: 1.5; }
 [data-held] > .switch-thumb::after { opacity: 1; scale: 1.5; }
