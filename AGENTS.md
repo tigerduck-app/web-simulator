@@ -46,7 +46,7 @@ patched over it from a screen's style.
 | `.swipeActions`, `.onMove` | `ui/SwipeRow`, `lib/reorder` |
 | `TextField`, `.searchable`, the app's search field | `ui/fields` |
 | `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
-| Glass | the class `glass` of `theme.css`; on a sheet of its own ground, `--bar-lights` for the bar's symbols |
+| Glass | the class `glass`: `glass/` draws it from what the page shows behind (ADR 0003), `theme.css` where WebGL2 is missing; `data-glass-pill` marks the choice in it; on a sheet of its own ground, `--bar-lights` for the bar's symbols |
 | `.spring`, `.smooth`, `.snappy` | `animateTo(value, to, spring('name'))` of `lib/springs`, drawn by `ui/Motion` |
 | A drag, a long press | `usePan`, `useHold`, `useTakePointers` of `lib/gesture` |
 | Rows that come, go and close up | `lib/listMotion`, `lib/fold` |
