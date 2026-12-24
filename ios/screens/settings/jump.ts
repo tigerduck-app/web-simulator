@@ -30,7 +30,9 @@ function find(page: HTMLElement, { title, section }: Mark): HTMLElement | null {
 export function flash(page: HTMLElement, mark: Mark) {
   const target = find(page, mark);
   if (!target) return;
-  target.scrollIntoView({ block: 'center' });
+  const scroller = target.closest('.page-scroll')!;
+  const [box, view] = [target.getBoundingClientRect(), scroller.getBoundingClientRect()];
+  scroller.scrollTop += box.top + box.height / 2 - view.top - view.height / 2;
   const glow = document.createElement('i');
   glow.className = target.classList.contains('list-row') ? 'settings-glow' : 'settings-glow settings-glow-tile';
   target.append(glow);

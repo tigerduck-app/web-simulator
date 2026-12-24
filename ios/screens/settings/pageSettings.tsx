@@ -175,7 +175,7 @@ function MailSettings() {
   return (
     <>
       <Section header={label} footer={t('school_mail_settings_display_name_hint')}>
-        <Row mark={label}><TextField value={settings.mailDisplayName ?? FOUND_NAME} onChange={(name) => set('mailDisplayName', name)} onSubmit={() => set('mailDisplayName', settings.mailDisplayName?.trim() ?? null)} placeholder={label} aria-label={label} enterKeyHint="done" /></Row>
+        <Row mark={label} disabled={!settings.mailSignedIn}><TextField disabled={!settings.mailSignedIn} value={settings.mailDisplayName ?? FOUND_NAME} onChange={(name) => set('mailDisplayName', name)} onSubmit={() => set('mailDisplayName', settings.mailDisplayName?.trim() ?? null)} placeholder={label} aria-label={label} enterKeyHint="done" /></Row>
       </Section>
       <StorageSection header={t('settings_storage_title')} kinds={['mailAttachments', 'mailCache', 'mail']} />
     </>

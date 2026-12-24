@@ -196,6 +196,14 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     let before = 0;
     let moved: typeof sheet = null;
     let last = { y: 0, t: 0, v: 0 };
+    let claiming = false;
+    const claimed = () => {
+      if (claiming || startY === null) return;
+      if (pulling && moved) moved.drag.end(0);
+      if (before || (pulling && !moved)) void letGo();
+      startY = null;
+      held = pulling = false;
+    };
     const start = (event: TouchEvent) => {
       fling.stop();
       before = unband(pull.get(), HEIGHT);
@@ -222,7 +230,9 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         if (Math.abs(dy) < UIKIT_SLOP) return;
         pulling = true;
         // The press under the finger lets go of it.
+        claiming = true;
         panClaims.dispatchEvent(new Event('claim'));
+        claiming = false;
         moved = sheet && !(refresh.current && sheet.isLargest() && dy > 0) ? sheet : null;
         moved?.drag.start();
       }
@@ -240,7 +250,9 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     node.addEventListener('touchmove', move, { passive: false });
     node.addEventListener('touchend', end);
     node.addEventListener('touchcancel', end);
+    panClaims.addEventListener('claim', claimed);
     return () => {
+      panClaims.removeEventListener('claim', claimed);
       node.removeEventListener('touchstart', start);
       node.removeEventListener('touchmove', move);
       node.removeEventListener('touchend', end);

@@ -6,6 +6,7 @@ import { PasswordField, TextField } from '../../ui/fields';
 import { sf, StackedIcon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
+import { useBrowser } from '../browser/Browser';
 
 /** What stands for the school password the app already has. Any password signs in: nothing is checked. */
 const KEPT = '············';
@@ -14,6 +15,7 @@ const KEPT = '············';
 export function MailLogin({ embedded }: { embedded?: boolean }) {
   const { t } = useLocale();
   const { set } = useSettings();
+  const open = useBrowser();
   const [id, setId] = useState(demo.studentId);
   const [password, setPassword] = useState(KEPT);
   const next = useRef<HTMLInputElement>(null);
@@ -35,7 +37,7 @@ export function MailLogin({ embedded }: { embedded?: boolean }) {
         </div>
         <p className="caption secondary lines">{t('school_mail_sign_in_note')}</p>
         <Pressable press="glass" className="login-button semibold" disabled={!id || !password} onClick={submit}>{t('action_sign_in')}</Pressable>
-        <Pressable className="login-link caption" onClick={() => {}}>{t('school_mail_forgot_password')}</Pressable>
+        <Pressable className="login-link caption" onClick={() => open('https://mail.ntust.edu.tw')}>{t('school_mail_forgot_password')}</Pressable>
       </div>
     </Page>
   );

@@ -145,7 +145,7 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
     slop: UIKIT_SLOP,
     canStart: (info) => {
       if (entries.length < 2 || busy.current === 'leaves' || info.dx <= 0) return false;
-      return !edgeOnly || info.startX - frame.current!.getBoundingClientRect().left < EDGE;
+      return edgeOnly ? info.startX - frame.current!.getBoundingClientRect().left < EDGE : !(info.target as Element).closest?.('.segmented, [data-no-sheet-drag]');
     },
     onStart: (info) => {
       busy.current = 'stays';

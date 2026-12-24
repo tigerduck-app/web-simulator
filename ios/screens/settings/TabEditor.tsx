@@ -2,8 +2,9 @@ import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { FEATURES, type Feature } from '../../features';
 import { useSwallowNextClick } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
-import { useListMotion } from '../../lib/listMotion';
+import { SMOOTH, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
+import { prefersReducedMotion } from '../../lib/springs';
 import { BarButton } from '../../ui/bar';
 import { Icon, iconHeight, sf, type Symbol } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
@@ -69,8 +70,16 @@ export function TabEditor() {
       removeEventListener('pointermove', moved);
       removeEventListener('pointerup', ended);
       removeEventListener('pointercancel', ended);
+      if (lifted) {
+        swallow(e);
+        const ghost = copy.current?.cloneNode(true) as HTMLElement | undefined;
+        if (ghost && !prefersReducedMotion()) {
+          strip.current!.append(ghost);
+          void ghost.animate([{ opacity: 1 }, { opacity: 0 }], { ...SMOOTH, fill: 'forwards' }).finished.finally(() => ghost.remove());
+          strip.current!.querySelector(`[data-tab='${id}']`)?.animate([{ opacity: 0 }, { opacity: 1 }], SMOOTH);
+        }
+      }
       setDragged(null);
-      if (lifted) swallow(e);
     };
     addEventListener('pointermove', moved);
     addEventListener('pointerup', ended);
@@ -87,7 +96,8 @@ export function TabEditor() {
         <BarButton
           label={t('tab_editor_apply_action')}
           onClick={() => {
-            if (tabs.join() !== settings.tabs.join()) set('tabs', tabs);
+            // An empty bar is the first one again, as in the app.
+            if (tabs.join() !== settings.tabs.join()) set('tabs', tabs.length ? tabs : DEFAULT_TABS);
             sheet.dismiss();
           }}
         />

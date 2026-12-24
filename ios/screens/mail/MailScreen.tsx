@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { k, useLocale, type Translate } from '../../lib/i18n';
+import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
 import { useNow } from '../../lib/time';
 import { HeaderMenu } from '../../ui/controls';
@@ -45,6 +46,15 @@ function MailList({ embedded }: { embedded?: boolean }) {
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const search = usePullSearch(focused || text !== '');
+  const chips = useRef<HTMLDivElement>(null);
+  useMouseScroll(chips, 'x');
+  // A finger that scrolls puts the keyboard away: `scrollDismissesKeyboard(.immediately)`.
+  useEffect(() => {
+    if (!focused) return;
+    const leave = () => (document.activeElement as HTMLElement | null)?.blur();
+    addEventListener('touchmove', leave, { once: true, passive: true });
+    return () => removeEventListener('touchmove', leave);
+  }, [focused]);
 
   const shown = useMemo(
     () => inFolder(box.mails, folder).filter((mail) => mail.id !== hidden && !(unreadOnly && mail.seen) && (!query || matches(mail, query, locale))),
@@ -136,9 +146,9 @@ function MailList({ embedded }: { embedded?: boolean }) {
           />
         }
       >
-        <div className="mail-chips" data-scrolls-x>
+        <div ref={chips} className="mail-chips" data-scrolls-x>
           {FOLDERS.map(({ id, title }) => (
-            <Pressable key={id} className="mail-chip subheadline" aria-pressed={folder === id} onClick={() => setFolder(id)}>{t(title)}</Pressable>
+            <Pressable key={id} className="mail-chip subheadline" aria-pressed={folder === id} onClick={() => { setFolder(id); setQuery(text.trim()); }}>{t(title)}</Pressable>
           ))}
         </div>
         {shown.map((mail) => (

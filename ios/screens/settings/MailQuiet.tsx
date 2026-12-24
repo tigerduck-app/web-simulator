@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSwallowNextClick } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
+import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings, type MuteRule } from '../../lib/settings';
 import { BarButton } from '../../ui/bar';
 import { TextField } from '../../ui/fields';
@@ -43,12 +45,18 @@ export function TimeRow({ label, minutes, disabled, onChange }: { label: string;
   const { locale } = useLocale();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const swallow = useSwallowNextClick();
   useEffect(() => {
     if (!open) return;
-    const outside = (event: PointerEvent) => !box.current?.contains(event.target as Node) && setOpen(false);
+    // The tap that closes it does nothing else.
+    const outside = (event: PointerEvent) => {
+      if (box.current?.contains(event.target as Node)) return;
+      swallow(event);
+      setOpen(false);
+    };
     addEventListener('pointerdown', outside, true);
     return () => removeEventListener('pointerdown', outside, true);
-  }, [open]);
+  }, [open, swallow]);
   return (
     <Row title={label} disabled={disabled} className="settings-time-row" trailing={
       <div ref={box} className="settings-time">
@@ -78,6 +86,7 @@ function Wheel({ count, value, onChange }: { count: number; value: number; onCha
     // Only where it opens: from then on the wheel leads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useMouseScroll(box, 'y', PITCH);
   return (
     <div
       ref={box}

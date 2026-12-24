@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useMotionValue } from 'motion/react';
 import { k, useLocale } from '../lib/i18n';
-import { animateTo, spring } from '../lib/springs';
+import { animateFrom, spring } from '../lib/springs';
 import { Icon, sf } from './Icon';
 import { Motion } from './Motion';
 import { useSheet } from './overlays';
@@ -165,8 +165,7 @@ export function PullSearch({ shown, field, children }: { shown: boolean; field: 
       if (!shown) return;
     }
     if (shown) height.current = row.current!.offsetHeight;
-    y.set(y.get() + (shown ? -height.current : height.current));
-    void animateTo(y, 0, spring('snappy'));
+    animateFrom(y, shown ? -height.current : height.current, spring('snappy'));
   }, [shown, y]);
   return (
     <>

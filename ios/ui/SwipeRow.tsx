@@ -138,7 +138,8 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
     actions.length ? (
       <Motion className={`swipe-side swipe-${edge}`} live={{ width: edge === 'leading' ? right : left }}>
         {actions.map((action, i) => (
-          <ActionButton key={action.label} action={action} open={edge === 'leading' ? right : left} appears={APPEARS + i * (widthOf([action]) - GAP)} onClick={() => run(action)} />
+          // One that turns into its opposite stays the same button.
+          <ActionButton key={i} action={action} open={edge === 'leading' ? right : left} appears={APPEARS + i * (widthOf([action]) - GAP)} onClick={() => run(action)} />
         ))}
       </Motion>
     ) : null;
