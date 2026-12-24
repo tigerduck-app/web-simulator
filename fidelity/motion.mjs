@@ -209,7 +209,7 @@ try {
         console.log(`${pass ? 'pass' : 'FAIL'}  ${name}, ${what}: pours out ${ours[0].toFixed(3)} s after the button began to swell, the app after ${least.toFixed(3)} to ${most.toFixed(3)} s`);
       }
       app.forEach((points, n) => {
-        const best = tries.map((web) => compareTakes(alike.map((other) => other[n]), web[n], grain)).reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
+        const best = tries.map((web) => compareTakes(alike.map((other) => other[n]), web[n], grain, one.pours)).reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
         const { frames, distance, largest, median, when, later, pass, only, spread, grain: least } = best;
         if (!pass) process.exitCode = 1;
         const own = spread && `the app's own spread of ${percent(spread)}`;

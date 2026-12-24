@@ -49,6 +49,7 @@ keeps that until the simulator starts again, so it is shot after all others.
 | `{ "hold": target }` | Presses it for one second |
 | `{ "press": target, "ms": 400 }` | Presses it for that long |
 | `{ "swipe": target, "dir": "left", "by": 80 }` | Drags from its middle by points, slowly, then lets go |
+| `{ "at": [x, y], "ms": 700 }` | Touches a point of the screen, to learn which control has it; without `ms` as a tap |
 | `{ "drag": [x, y], "to": [x, y] }` | Drags between two points of the screen, slowly, then holds before letting go |
 | `{ "scrollTo": target }` | Drags the page until the element is wholly between y 120 and y 760. The simulator puts it where the app's shot has it, to the third of a point at which iOS rests; a browser's own scroll stops at whole points |
 | `{ "type": "text", "into": target }` | Taps a field and types |

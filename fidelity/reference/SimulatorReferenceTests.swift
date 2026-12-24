@@ -21,6 +21,7 @@ final class SimulatorReferenceTests: XCTestCase {
         let tap: Target?
         let hold: Target?
         let press: Target?
+        let at: [Double]?
         let ms: Double?
         let swipe: Target?
         let dir: String?
@@ -218,6 +219,9 @@ final class SimulatorReferenceTests: XCTestCase {
                 try middle(of: target).press(forDuration: 1)
             } else if let target = step.press, let ms = step.ms {
                 try middle(of: target).press(forDuration: ms / 1000)
+            } else if let place = step.at {
+                let there = point(place[0], place[1])
+                if let ms = step.ms { there.press(forDuration: ms / 1000) } else { there.tap() }
             } else if let target = step.swipe, let dir = step.dir, let by = step.by {
                 let way = ["left": CGVector(dx: -by, dy: 0), "right": CGVector(dx: by, dy: 0),
                            "up": CGVector(dx: 0, dy: -by), "down": CGVector(dx: 0, dy: by)][dir]

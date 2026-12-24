@@ -8,7 +8,7 @@ export const FRAME = 1 / 60;
 const REST = 0.15;
 /** What moves so soon after it came in sight moved before, and what moved so soon before it was gone still does. */
 const SUDDEN = 0.05;
-/** What comes from off the screen is there after less than this. */
+/** What is there at once is in sight after less than this. */
 const UNSEEN = 0.1;
 /** A frame that is not on a tick is known to this many seconds. */
 export const LOOSE = 0.002;
@@ -100,6 +100,15 @@ function end(points, near) {
   return points[i][0] + ((from - near) / (from - to)) * (points[i + 1][0] - points[i][0]);
 }
 
+/** The point where a curve first meets a value: soon, or, unless it is there at `once`, later if it still comes nearer then. It may come back to it. */
+function meets(points, value, once) {
+  const away = points.map(([, own]) => Math.abs(own - value));
+  const soon = points.findIndex(([time]) => time >= points[0][0] + UNSEEN);
+  let i = away.indexOf(Math.min(...away.slice(0, soon < 1 ? undefined : soon)));
+  while (!once && away[i + 1] < away[i]) i += 1;
+  return points[i];
+}
+
 /** How far a curve stays from a value around a time, which is known to `loose` seconds. */
 function apart(points, time, value, loose) {
   const [a, b] = [at(points, time - loose) - value, at(points, time + loose) - value];
@@ -110,8 +119,9 @@ function apart(points, time, value, loose) {
  * Lets a movement of each start at the same moment, moved by at most a frame to where they agree best, and answers
  * with the largest and the median difference and how much later the simulator ends. `grain` is what the movie cannot
  * show; where it is more than the limit, it tells no end either. `only` says what a pass above the limit rests on.
+ * What was not seen to start may come in sight at any point of its way, or was there at `once`.
  */
-export function compare(app, simulator, grain = 0) {
+export function compare(app, simulator, grain = 0, once = false) {
   const web = simulator.filter(([, value]) => value !== null);
   // What comes from off the screen is first seen on its way.
   const unseen = app[0][1] === null;
@@ -122,8 +132,7 @@ export function compare(app, simulator, grain = 0) {
   const values = [...theirs, web[0]].map(([, value]) => value);
   const distance = Math.max(...values) - Math.min(...values);
   const near = LIMIT * distance;
-  const first = unseen
-    ? web.filter(([time]) => time < web[0][0] + UNSEEN).reduce((near, point) => (Math.abs(point[1] - theirs[0][1]) < Math.abs(near[1] - theirs[0][1]) ? point : near)) : web[1];
+  const first = unseen ? meets(web, theirs[0][1], once) : web[1];
   const ours = web.map(([time, value]) => [time - first[0], value]);
   let best;
   for (let shift = -FRAME; shift <= FRAME; shift += FRAME / 40) {
@@ -153,8 +162,8 @@ export function compare(app, simulator, grain = 0) {
  * The same with several recordings of the movement. Where the app itself differs from one to the next by more than
  * the limit, the simulator may be anywhere between them, and ends with one of them.
  */
-export function compareTakes(takes, simulator, grain = 0) {
-  const [plain, ...others] = takes.map((app) => compare(app, simulator, grain));
+export function compareTakes(takes, simulator, grain = 0, once = false) {
+  const [plain, ...others] = takes.map((app) => compare(app, simulator, grain, once));
   // Each tells its times from where the simulator is as far as its own first picture: here all do from the same.
   const each = [plain, ...others.map((one) => ({ ...one, app: one.app.map(([time, value]) => [time + plain.ours[0][0] - one.ours[0][0], value]) }))];
   const { distance, ours } = plain;

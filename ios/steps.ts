@@ -18,6 +18,7 @@ export type Step =
   | { tap: Target }
   | { hold: Target }
   | { press: Target; ms: number }
+  | { at: Point; ms?: number }
   | { swipe: Target; dir: 'left' | 'right' | 'up' | 'down'; by: number }
   | { drag: Point; to: Point }
   | { scrollTo: Target }
@@ -59,6 +60,8 @@ const PACE = cubicBezier(0.254, 0.17, 0.759, 0.892);
 const SLOW = 250;
 const BACK = 500;
 const HOLD_MS = 500;
+/** It rests on the screen this long before it sets off (press(forDuration:) in SimulatorReferenceTests.swift). */
+const PRESS_MS = 50;
 /** The app drops a click this soon after a drag (lib/gesture.ts). */
 const AFTER_DRAG_MS = 450;
 /** No finger or mouse has this id. */
@@ -339,6 +342,7 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, 
   // iOS begins to scroll when the finger has gone this far, and does not make up for it.
   const makes = Math.max(0, 1 - SCROLL_STARTS / far);
   const moves = pace ? (far / pace) * 60 : Math.max(4, Math.ceil(far / DRAG_STEP));
+  if (pace) await sleep(PRESS_MS);
   for (let i = 1; i < moves + late + 1; i += 1) {
     await frame();
     const share = Math.min(1, (i - late) / moves);
@@ -397,6 +401,11 @@ async function perform(step: Step, lang: Locale, app: readonly ScreenElement[], 
   } else if ('press' in step) {
     const finger = touch(...await reach(step.press));
     await sleep(step.ms);
+    finger.end();
+    finger.click();
+  } else if ('at' in step) {
+    const finger = touch(...step.at);
+    if (step.ms) await sleep(step.ms);
     finger.end();
     finger.click();
   } else if ('swipe' in step) {
