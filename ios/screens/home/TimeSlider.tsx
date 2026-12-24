@@ -1,24 +1,32 @@
 import { useMemo, useRef, useState } from 'react';
 import { JSAnimation } from 'motion/react';
 import { clubOccurrences, useClubSubscriptions, type ClubOccurrence } from '../../lib/clubs';
+import { isClassDay } from '../../lib/academicCalendar';
 import { usePan } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
+import { CALM, useListMotion } from '../../lib/listMotion';
 import { changedRoom, isAssessment, meetingsAround, tint, type Meeting } from '../../lib/schedule';
 import { prefersReducedMotion, spring } from '../../lib/springs';
 import { useSettings } from '../../lib/settings';
-import { dayWeekday, hhmm, monthDay, startOfTaipeiDay, taipei } from '../../lib/time';
+import { DAY_MS, dayWeekday, hhmm, monthDay, startOfTaipeiDay, taipei } from '../../lib/time';
 import { POINTS_PER_MINUTE, timeFor, timelineAnchors, xFor } from '../../lib/timeline';
 import { Icon, sf } from '../../ui/Icon';
 import { Pressable } from '../../ui/Pressable';
+import { HolidayClasses } from '../calendar/holidayClasses';
 import { useOwnCourses } from '../classtable/tables';
 import { CourseName } from '../course/CourseName';
 
 /** A class, or an activity of a subscribed club: the app's TimeSliderItem. */
 export type TimeItem = Meeting | ClubOccurrence;
 const isClub = (item: TimeItem): item is ClubOccurrence => 'clubId' in item;
+const nameOf = (item: TimeItem) => (isClub(item) ? `club-${item.id}` : item.id);
 
 const WIDTH = 370;
 const QUARTER = 15 * 60_000;
+/** The track reaches this many days each way, and is laid anew around the time it shows once that is so far off. */
+const DAYS = 28;
+const LAYS_AGAIN = 21 * DAY_MS;
+const DOUBLE_TAP_MS = 350;
 
 function around(items: TimeItem[], at: number): { items: TimeItem[]; dim: boolean } {
   const current = items.filter((item) => item.start <= at && at < item.end);
@@ -37,36 +45,52 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
   const { settings } = useSettings();
   const clubs = useClubSubscriptions();
   const courses = useOwnCourses();
-  const items = useMemo<TimeItem[]>(
-    () => [...meetingsAround(courses, now, locale), ...clubOccurrences(clubs.ids, now, locale, clubs).filter((club) => !club.ignored)].sort((a, b) => a.start - b.start),
-    [now, locale, clubs, courses]
-  );
-  const anchors = useMemo(() => timelineAnchors(items), [items]);
+  const [attended] = HolidayClasses.useValue();
   const [picked, setPicked] = useState<number | null>(null);
   const selected = picked ?? now;
+  const laid = useRef(startOfTaipeiDay(now));
+  if (Math.abs(selected - laid.current) >= LAYS_AGAIN) laid.current = startOfTaipeiDay(selected);
+  const center = laid.current;
+  const items = useMemo<TimeItem[]>(
+    () => [
+      ...meetingsAround(courses, center, locale, DAYS).filter(({ start }) => isClassDay(startOfTaipeiDay(start), attended)),
+      ...clubOccurrences(clubs.ids, now, locale, clubs).filter((club) => !club.ignored),
+    ].sort((a, b) => a.start - b.start),
+    [now, center, locale, clubs, courses, attended]
+  );
+  const anchors = useMemo(() => timelineAnchors(items), [items]);
   const track = useRef<HTMLDivElement>(null);
-  const from = useRef(0);
+  const live = useRef({ anchors, selected });
+  live.current = { anchors, selected };
+  const gone = useRef(0);
+  const tapped = useRef(0);
+  /** How far the classes still are from their places on the way back to now. */
+  const [drift, setDrift] = useState(0);
   const returning = useRef<{ stop: () => void } | null>(null);
 
   usePan(track, {
     axis: 'x',
     onStart: () => {
       returning.current?.stop();
-      from.current = xFor(anchors, selected);
+      setDrift(0);
+      gone.current = 0;
     },
-    onMove: (info) => setPicked(timeFor(anchors, from.current - (settings.invertSlider ? -info.dx : info.dx), selected)),
+    onMove: ({ dx }) => {
+      const { anchors, selected } = live.current;
+      const by = dx - gone.current;
+      gone.current = dx;
+      live.current.selected = timeFor(anchors, xFor(anchors, selected) + (settings.invertSlider ? by : -by), selected);
+      setPicked(live.current.selected);
+    },
     onEnd: () => {},
   });
 
   const returnToNow = () => {
-    if (prefersReducedMotion()) return setPicked(null);
-    const start = selected;
-    returning.current = new JSAnimation({
-      keyframes: [0, 1],
-      ...spring('returnToNow'),
-      onUpdate: (p: number) => setPicked(start + (Date.now() - start) * p),
-      onComplete: () => setPicked(null),
-    });
+    if (picked === null) return;
+    setPicked(null);
+    if (prefersReducedMotion()) return;
+    returning.current?.stop();
+    returning.current = new JSAnimation({ keyframes: [xFor(anchors, now) - xFor(anchors, picked) + drift, 0], ...spring('returnToNow'), onUpdate: setDrift });
   };
 
   const shown = around(items, selected);
@@ -74,6 +98,8 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
   const drawnFor = [cardsOf(shown), now, opened, locale].join();
   const cards = useRef({ drawnFor, items: shown.items });
   if (cards.current.drawnFor !== drawnFor) cards.current = { drawnFor, items: shown.items };
+  const row = useRef<HTMLDivElement>(null);
+  useListMotion(row, cards.current.items.map(nameOf).join(), 'data-card', CALM);
   const place = (time: number) => WIDTH / 2 + xFor(anchors, time) - xFor(anchors, selected);
   const reach = (WIDTH / POINTS_PER_MINUTE) * 60_000;
   const ticks: { time: number; x: number }[] = [];
@@ -88,9 +114,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
     <section className="slider">
       <div className="slider-head">
         <h2 className="headline">{t('home_time_slider_title')}</h2>
-        {picked !== null ? (
-          <Pressable press="glass" className="slider-now glass caption semibold" onClick={returnToNow}>{t('home_time_slider_now')}</Pressable>
-        ) : null}
+        <Pressable press="glass" className="slider-now glass caption semibold" inert={picked === null} onClick={returnToNow}>{t('home_time_slider_now')}</Pressable>
       </div>
       {items.length === 0 ? (
         <div className="slider-empty subheadline">
@@ -99,8 +123,8 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
         </div>
       ) : (
         <>
-          <div className="slider-cards">
-            {cards.current.items.map((item, order) => <TimeCard key={isClub(item) ? `club-${item.id}` : item.id} item={item} now={now} dim={shown.dim} onOpen={() => onOpen(shown.items[order])} />)}
+          <div ref={row} className="slider-cards">
+            {cards.current.items.map((item, order) => <TimeCard key={nameOf(item)} item={item} now={now} dim={shown.dim} onOpen={() => onOpen(shown.items[order])} />)}
           </div>
           <div className="slider-time caption semibold" aria-hidden="true">{label}</div>
           <div
@@ -113,6 +137,10 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
             aria-valuemax={anchors.at(-1)?.t}
             aria-valuenow={selected}
             aria-valuetext={label}
+            onClick={({ timeStamp }) => {
+              if (timeStamp - tapped.current < DOUBLE_TAP_MS) returnToNow();
+              tapped.current = timeStamp;
+            }}
             onKeyDown={(event) => {
               if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
               event.preventDefault();
@@ -124,11 +152,11 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
                 <i key={tick.time} className={taipei(tick.time).minute === 0 ? 'slider-hour' : 'slider-quarter'} style={{ left: tick.x }} />
               ))}
               {items.map((item) => {
-                const left = place(item.start);
-                const width = Math.max(28, place(item.end) - left);
+                const left = place(item.start) + drift;
+                const width = Math.max(28, place(item.end) + drift - left);
                 if (left > WIDTH + 50 || left + width < -50) return null;
                 const active = item.start <= selected && selected < item.end;
-                return <i key={isClub(item) ? `club-${item.id}` : item.id} className="slider-item" style={{ left, width, background: tint(item.color, active ? 0.5 : 0.3) }} />;
+                return <i key={nameOf(item)} className="slider-item" style={{ left, width, background: tint(item.color, active ? 0.5 : 0.3) }} />;
               })}
             </div>
             <i className="slider-hand" />
@@ -149,7 +177,7 @@ function TimeCard({ item, now, dim, onOpen }: { item: TimeItem; now: number; dim
   const title = isClub(item) ? item.name || item.clubName : item.title;
   const spoken = [t('a11y_time_range', hhmm(item.start), hhmm(item.end)), date, title, places.filter(Boolean).join(' · ')].filter(Boolean).join(locale === 'zh' ? '、' : ', ');
   return (
-    <Pressable press="card" className="slider-card" aria-label={spoken} data-dim={dim ? '' : undefined} style={{ ['--course' as string]: item.color }} onClick={onOpen}>
+    <Pressable press="card" data-card={nameOf(item)} className="slider-card" aria-label={spoken} data-dim={dim ? '' : undefined} style={{ ['--course' as string]: item.color }} onClick={onOpen}>
       <span className="slider-card-top caption">
         <b>{hhmm(item.start)}–{hhmm(item.end)}</b>
         {otherDay ? <small>{monthDay(item.start)} {date.split(' ')[1]}</small> : null}

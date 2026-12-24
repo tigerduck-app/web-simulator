@@ -156,7 +156,7 @@ export function meetingsOn(courses: DemoCourse[], dayMs: number, locale: Locale)
 }
 
 /** Meetings from `radius` days before to `radius` days after `now`. */
-export function meetingsAround(courses: DemoCourse[], now: number, locale: Locale, radius = 3): Meeting[] {
+export function meetingsAround(courses: DemoCourse[], now: number, locale: Locale, radius: number): Meeting[] {
   const today = startOfTaipeiDay(now);
   return Array.from({ length: radius * 2 + 1 }, (_, i) => today + (i - radius) * DAY_MS).flatMap((day) =>
     meetingsOn(courses, day, locale)

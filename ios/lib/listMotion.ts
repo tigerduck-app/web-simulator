@@ -9,9 +9,11 @@ function springEasing(response: number, damping: number): { duration: number; ea
   return { duration: seconds * 1000, easing: `linear(${Array.from({ length: 41 }, (_, i) => (i === 40 ? 1 : at((seconds * i) / 40)).toFixed(4)).join(', ')})` };
 }
 /** The app's smoothSpring. */
-const SMOOTH = springEasing(0.35, 0.8);
+export const SMOOTH = springEasing(0.35, 0.8);
 /** SwiftUI's snappy(duration: 0.28). */
 export const SNAPPY = springEasing(0.28, 0.85);
+/** SwiftUI's smooth(duration: 0.35), which does not swing. */
+export const CALM = springEasing(0.35, 0.999);
 
 interface Place {
   element: HTMLElement;
