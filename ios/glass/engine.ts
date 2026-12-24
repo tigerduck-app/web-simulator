@@ -5,7 +5,7 @@
  *
  * How a page gets under the glass is taken from github.com/Glass-HQ/liquid-glass (MIT, see LICENSE), cut down to what this one needs.
  */
-import { grown, holds, overlaps, px, type Box } from './css';
+import { colorOf, grown, holds, overlaps, px, type Box } from './css';
 import { outsetOf, recipeOf } from './optics';
 import { awaitsPictures, forgetDrawing, whenPicturesLoad } from './pictures';
 import { areaOf, cut, densityOf, isLarge, Renderer, type Frame, type Layer } from './renderer';
@@ -304,6 +304,7 @@ class Engine {
       shape,
       radius: Math.min(side / 2, px(style.borderTopLeftRadius) / smooth),
       recipe,
+      tint: colorOf(style.getPropertyValue('--glass-tint')),
       pill: chosen && { x: shape.x + (chosen.x - rect.x) / scaleX, y: shape.y + (chosen.y - rect.y) / scaleY, width: chosen.width / scaleX, height: chosen.height / scaleY },
       dark,
     };

@@ -51,8 +51,5 @@
 .login-card > :has(> .sf) { color: var(--accent); }
 .login-fields { display: grid; gap: 8px; width: 100%; text-align: left; }
 .login-field { padding: 12px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.067)); }
-/* SwiftUI's glassProminent. */
-.login-button { padding: 7px 11.5px; border-radius: 999px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
-.login-button:disabled { background: light-dark(#c9c9c9, #434343); color: light-dark(#7b7b7b, #777);
-  box-shadow: 0 0 0 0.33px light-dark(#b9b9b9, #0c0c0c), inset 0 0.67px light-dark(#e8e8e8, #6a6a6a), inset 0 -0.67px light-dark(#e8e8e8, #6a6a6a); }
+.login-button { padding: 7px 11.5px; }
 .login-link { color: var(--accent); }

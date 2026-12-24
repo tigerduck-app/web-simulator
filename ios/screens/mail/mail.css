@@ -20,8 +20,7 @@
 
 .mail-bottom { position: absolute; z-index: 11; left: 0; right: 0; bottom: 83px; display: flex; align-items: center; pointer-events: none; }
 .mail-bottom > * { pointer-events: auto; }
-.mail-compose { width: 56px; height: 56px; margin: 0 16px 8px auto; border-radius: 50%; display: grid; place-content: center; flex: none; color: #fff; background: var(--accent);
-  box-shadow: 0 0 0 0.67px light-dark(rgb(from var(--accent) calc(r * 0.9) calc(g * 0.9) calc(b * 0.94)), transparent), inset 0 1px 1px -0.33px rgb(from var(--accent) calc(r + 16) calc(g + 48) b), inset 0 -1px 1px -0.33px rgb(from var(--accent) calc(r + 16) calc(g + 48) b); }
+.mail-compose { width: 56px; height: 56px; margin: 0 16px 8px auto; display: grid; place-content: center; flex: none; }
 .mail-compose { transition: opacity 0.3s, scale 0.45s cubic-bezier(0.3, 1.2, 0.5, 1); }
 .mail-compose[data-away] { opacity: 0; scale: 0; }
 

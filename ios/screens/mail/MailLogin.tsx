@@ -37,7 +37,7 @@ export function MailLogin({ embedded }: { embedded?: boolean }) {
           </div>
         </div>
         <p className="caption secondary lines">{t('school_mail_sign_in_note')}</p>
-        <Pressable press="glass" className="login-button semibold" disabled={!id || !password} onClick={submit}>{t('action_sign_in')}</Pressable>
+        <Pressable press="glass" className="login-button glass glass-tinted semibold" disabled={!id || !password} onClick={submit}>{t('action_sign_in')}</Pressable>
         <Pressable className="login-link caption" onClick={() => open('https://mail.ntust.edu.tw')}>{t('school_mail_forgot_password')}</Pressable>
       </div>
     </Page>

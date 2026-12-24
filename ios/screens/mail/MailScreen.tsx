@@ -135,7 +135,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
       overlay={
         <div className="mail-bottom">
           <HoldBar />
-          <Pressable press="glass" className="mail-compose" data-away={focused ? '' : undefined} inert={focused} aria-label={t('school_mail_compose')} onClick={() => compose({ mode: 'new' })}>
+          <Pressable press="glass" className="mail-compose glass glass-tinted" data-away={focused ? '' : undefined} inert={focused} aria-label={t('school_mail_compose')} onClick={() => compose({ mode: 'new' })}>
             <Icon name={PENCIL} size={22} style={{ top: iconDrop(PENCIL, 22) - GLYPH_LIFT }} />
           </Pressable>
         </div>

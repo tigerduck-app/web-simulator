@@ -110,7 +110,7 @@ function LoginForm({ onSignIn }: { onSignIn: () => void }) {
           <PasswordField ref={next} value={password} onChange={setPassword} placeholder={t('library_sign_in_password')} enterKeyHint="go" onSubmit={submit} />
         </div>
       </div>
-      <Pressable press="glass" className="login-button headline" disabled={!id || !password} onClick={submit}>{t('library_sign_in_action')}</Pressable>
+      <Pressable press="glass" className="login-button glass glass-tinted headline" disabled={!id || !password} onClick={submit}>{t('library_sign_in_action')}</Pressable>
     </div>
   );
 }

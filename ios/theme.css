@@ -260,6 +260,13 @@ textarea {
   backdrop-filter: brightness(2.4) blur(14px) brightness(0.417);
 }
 
+/* SwiftUI's `.glassProminent` and glass with a `.tint`: glass filled with `--fill`, which is the accent. */
+@property --glass-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
+.glass-tinted { --fill: var(--accent); --glass-tint: var(--fill); color: #fff; }
+.glass-tinted:disabled { --fill: light-dark(rgb(0 0 0 / 0.21), rgb(255 255 255 / 0.055)); color: light-dark(rgb(0 0 0 / 0.41), var(--label-3)); }
+.glass-tinted::before { opacity: var(--seen, 1); background: linear-gradient(var(--fill) 0 0), var(--glass); }
+.glass-tinted::after { box-shadow: inset 0 0.67px 0.34px rgb(255 255 255 / 0.25), inset 0 -0.67px 0.34px rgb(255 255 255 / 0.25), 0 0 0 0.34px rgb(0 0 0 / 0.1); }
+
 :not([data-glass-drawn]) > .glass-view { display: none; }
 .glass-view { position: absolute; z-index: -2; max-width: none; pointer-events: none; opacity: var(--seen, 1); }
 .glass[data-glass-drawn]::before,

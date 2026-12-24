@@ -20,6 +20,8 @@ uniform vec4 uBleed[3];
 // The pill on a choice in the glass: its centre and half size, or no size, and its colours.
 uniform vec4 uPill;
 uniform vec4 uPillFace[3];
+// The colour laid over what the glass shows, under its light.
+uniform vec4 uTint;
 
 out vec4 color;
 
@@ -179,6 +181,7 @@ void main() {
     vec3 c = face(p, distance, normal, 0.0);
     float pill = uPill.z > 0.0 ? unit(0.5 - corner(abs(p - uPill.xy), uPill.zw, min(uPill.z, uPill.w)).x / uPixel) : 0.0;
     if (pill > 0.0) c = mix(c, unit3(apply(uPillFace, unit3(face(p, distance, normal, PILL_BLUR)))), pill);
+    c = mix(c, uTint.rgb, uTint.a);
     result = mix(result, vec4(c, 1.0), covered);
     float d = field(p - vec2(0.0, uRecipe[ringOffset])).x / uRecipe[ringBlur];
     float band = unit(falloff(d * 0.70710678) - falloff((d + uRecipe[ringWidth] / uRecipe[ringBlur]) * 0.70710678));
@@ -191,12 +194,15 @@ void main() {
     // Partly outside the glass, where it deepens the page itself.
     vec3 behind = vec3(0.0);
     vec3 c = deepen(result.rgb, hairline);
-    float a = result.a + (1.0 - result.a) * hairline;
+    // A tint fills the whole hairline and is deepened less.
+    float filled = uTint.a * unit(0.5 - (distance + uRecipe[rimOffset]) / uPixel);
+    float a = result.a + (1.0 - result.a) * max(hairline, filled);
     if (result.a < 1.0) {
       behind = page(p, 0.0);
       vec3 toned = tone(behind);
       toned = uRecipe[rimBias] < 0.0 ? min(toned, behind) : max(toned, behind);
-      c += deepen(mix(behind, toned, hairline), hairline) * (1.0 - result.a);
+      vec3 edge = deepen(mix(behind, toned, hairline), hairline);
+      c += mix(edge, min(uTint.rgb, behind) * (0.975 - 0.13 * hairline), filled) * (1.0 - result.a);
     }
     result = vec4(c - (1.0 - a) * behind, a);
   }

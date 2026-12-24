@@ -40,6 +40,8 @@ export interface Frame extends Box {
   readonly recipe: Float32Array;
   /** The pill on what is chosen in the glass, in the same points as `shape`. */
   readonly pill: Box | null;
+  /** The colour laid over what the glass shows: red, green, blue and opacity. */
+  readonly tint: readonly number[];
   readonly dark: boolean;
 }
 
@@ -213,7 +215,7 @@ export class Renderer {
       const frame = surface?.frame;
       if (!frame || isEmpty(frame)) continue;
       const area = areaOf(frame, ratio);
-      const signature = [ratio, frame.scaleX, frame.scaleY, frame.width, frame.height, frame.shape.x, frame.shape.y, frame.shape.width, frame.shape.height, frame.radius, ...frame.recipe, ...(frame.pill ? [frame.pill.x, frame.pill.y, frame.pill.width, frame.pill.height] : [])];
+      const signature = [ratio, frame.scaleX, frame.scaleY, frame.width, frame.height, frame.shape.x, frame.shape.y, frame.shape.width, frame.shape.height, frame.radius, ...frame.tint, ...frame.recipe, ...(frame.pill ? [frame.pill.x, frame.pill.y, frame.pill.width, frame.pill.height] : [])];
       const pieces = this.#pieces(index, area, signature, ratio);
       if (signature.length === surface!.signature.length && signature.every((value, i) => value === surface!.signature[i])) continue;
       surface!.signature = signature;
@@ -326,6 +328,7 @@ export class Renderer {
       uShape: middled(shape),
       uPill: pill ? middled(pill) : [0, 0, 0, 0],
       uPillFace: pillMatrix(frame.dark),
+      uTint: frame.tint,
       uRadius: frame.radius,
       uRecipe: recipe,
       uPixel: pixel,

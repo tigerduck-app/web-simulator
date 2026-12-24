@@ -127,7 +127,7 @@ function FormPage({ course, onSent }: { course: Course; onSent: () => void }) {
           </Pressable>
           <Pressable
             press="glass"
-            className="evaluation-send glass"
+            className="evaluation-send glass glass-tinted"
             disabled={!isComplete(questions, answers)}
             onClick={() => alert({
               title: t('action_send'),

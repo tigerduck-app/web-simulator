@@ -22,7 +22,7 @@ export interface BarItem {
 /** UIKit's bar buttons: 44 pt of glass around one or more words or symbols. */
 export function BarButtons({ items }: { items: BarItem[] }) {
   return (
-    <div className={items[0].prominent ? 'bar-glass bar-prominent' : 'bar-glass glass'}>
+    <div className={items[0].prominent ? 'bar-glass bar-prominent glass glass-tinted' : 'bar-glass glass'}>
       {items.map(({ label, icon, strong, disabled, menu, onClick }) => (
         <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : strong ? 'bar-item bar-strong' : 'bar-item'} aria-label={icon ? label : undefined} aria-haspopup={menu ? 'menu' : undefined} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
           {icon ? <Icon name={icon} size={17} /> : label}
