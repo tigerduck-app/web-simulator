@@ -7,10 +7,10 @@ const BRACKETS: Record<string, string> = { '「': 'bracket-opens', '」': 'brack
 const MARKS = /([「」【】]|(?<=[\d\s\p{L}])（)/u;
 const MARKS_AT_END = /([「」【】]|(?<=[\d\s\p{L}])（|[，。？！）]$)/u;
 
-/** Its list comma stays as large as the text. */
-const HAN_RUN = /([\u2e80-\u3000\u3002-\u9fff\uf900-\ufaff\uff00-\uffef]+)/u;
+/** Its list comma is a part of its own, almost as large as the text. */
+const HAN_RUN = /(、|[\u2e80-\u3000\u3002-\u9fff\uf900-\ufaff\uff00-\uffef]+)/u;
 /** For a title: iOS sets Chinese of 20 pt and more in another cut of PingFang, which `.han` in theme.css comes to. */
-export const han = (text: string): ReactNode => text.split(HAN_RUN).map((part, i) => (i % 2 ? <span key={i} className="han">{part}</span> : part));
+export const han = (text: string): ReactNode => text.split(HAN_RUN).map((part, i) => (i % 2 ? <span key={i} className={part === '、' ? 'han-comma' : 'han'}>{part}</span> : part));
 
 /** `after`: the letter, figure or space before the part, if there is one. `big`: in a title. */
 const set = (part: string, after: string, ends: boolean, big?: boolean): ReactNode => (after + part).split(ends ? MARKS_AT_END : MARKS).map((piece, i, all) => {

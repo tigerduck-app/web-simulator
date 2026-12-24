@@ -200,7 +200,8 @@ textarea {
 .semibold { font-weight: 600; }
 .bold { font-weight: 700; }
 /* From 20 pt up iOS has PingFang UI Display, and a page only its Text, whose characters are the same at this size and weight. */
-:is(.large-title, .title-1, .title-2, .title-3) .han { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 0.9662em; font-weight: 416; letter-spacing: 0; }
+:is(.large-title, .title-1, .title-2, .title-3) .han { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 0.9662em; font-weight: 416; letter-spacing: 0; line-height: 0; }
+:is(.large-title, .title-1, .title-2, .title-3) .han-comma { font-size: 0.986em; line-height: 0; }
 :is(.large-title, .title-1, .title-2, .title-3).semibold .han { font-weight: 620; }
 :is(.large-title, .title-1, .title-2, .title-3).bold .han { font-weight: 717; }
 .digits { font-variant-numeric: tabular-nums; }

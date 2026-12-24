@@ -9,6 +9,9 @@
 .search-field { display: flex; align-items: center; gap: 8px; height: 38.33px; padding: 0 12px; border-radius: 999px; corner-shape: var(--capsule); background: var(--fill-3); }
 .search-field > .sf, .search-field button { color: var(--text-2); }
 .search-field button { flex: none; }
+.search-field > .sf { translate: 0 0.33px; }
+/* A field with the focus is laid a trace further left. */
+.search-field input { position: relative; left: 0.25px; }
 /* The List gives its row two points more than the field needs. */
 .search-row:has(> .search-field) { padding: 13px 16px 1px; }
 .search-row:lang(en):has(> .search-field) { padding-top: 12.67px; }

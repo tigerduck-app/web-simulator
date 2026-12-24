@@ -5,24 +5,34 @@
 /* The blur takes in what lies beside the bar, as the app's does; WebKit's stops at the element. */
 .tabbar.glass::before { inset: -16px; border-radius: 0; clip-path: inset(16px round 31px); }
 /* What is dark under the bar, such as text, shades its glass less than a plain blur would. */
-:root[data-theme='light'] .tabbar.glass::before { -webkit-backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); }
-:root[data-theme='dark'] .tabbar.glass::before { background: none; -webkit-backdrop-filter: blur(13px) saturate(1.45) brightness(0.95); backdrop-filter: blur(13px) saturate(1.45) brightness(0.95); }
-:root[data-theme='dark'] .tabbar.glass::before { opacity: 0.955; }
+:root[data-theme='light'] .tabbar.glass::before { -webkit-backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); inset: 0; border-radius: inherit; clip-path: none; opacity: 1; background: linear-gradient(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 10px), var(--glass); -webkit-mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.96) 13px 54px, #000 58px); mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.96) 13px 54px, #000 58px); }
+/* In the dark a fifth of what the glass shows is clear, away from its rim, which bends the light. Its colours are stronger. */
+:root[data-theme='dark'] .tabbar.glass::before { background: none; opacity: 1; -webkit-backdrop-filter: blur(0.5px) saturate(2.18) brightness(0.73); backdrop-filter: blur(0.5px) saturate(2.18) brightness(0.73); }
+.tabbar-tint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(13px) saturate(0.85) brightness(0.99);
+  backdrop-filter: blur(13px) saturate(0.85) brightness(0.99);
+  -webkit-mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.81) 13px 54px, #000 58px);
+  mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.81) 13px 54px, #000 58px);
+}
 .tabbar-tint { display: none; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
 :root[data-theme='dark'] .tabbar-tint { display: block; }
-.tabbar-tint > * { position: absolute; left: 4px; top: 4px; height: 54px; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 0 / 0.15); box-shadow: 0 0 0 400px rgb(255 255 255 / 0.12); }
+.tabbar-tint > * { position: absolute; left: 4px; top: 4px; height: 54px; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 0 / 0.15); box-shadow: 0 0 0 400px rgb(255 255 255 / 0.144); }
 .tabbar-edge { position: absolute; top: -0.67px; left: 0; right: 0; height: 0; }
 .menu-lifted:has(> .tabbar-edge) { box-shadow: none; }
 .tabbar-tab { position: absolute; top: 4px; height: 54px; display: block; text-align: center; }
 .tabbar-icon { position: absolute; top: 4px; left: 0; right: 0; height: 32px; display: grid; place-items: center; }
 .tabbar-label { position: absolute; top: 35px; left: 0; right: 0; font-size: 10px; line-height: 12px; font-weight: 500; }
-.tabbar-tab[aria-selected='true'] .tabbar-label { font-weight: 600; }
+.tabbar-tab[aria-selected='true'] .tabbar-label { font-weight: 600; letter-spacing: -0.01px; }
 /* Some lie between two pixels and are a little soft. WebKit rounds a place, but not a layer's transform. */
 @media (min-resolution: 3dppx) {
   .tabbar-icon { display: block; }
   .tabbar-icon .sf, .tabbar-label { position: absolute; left: 0; right: auto; will-change: transform; }
   .tabbar-icon .sf { translate: var(--icon-x) var(--icon-y); }
-  .tabbar-label { white-space: nowrap; translate: var(--label-x) 0; }
+  /* WebKit takes the quarter of a pixel before a character's place, iOS the nearest. */
+  .tabbar-label { white-space: nowrap; text-indent: 0.04px; translate: var(--label-x) 0; }
 }
 .tabbar-tab { color: rgb(from var(--text) r g b / 0.94); }
 :root[data-theme='dark'] .tabbar-tab { color: rgb(from var(--text) r g b / 0.98); }
