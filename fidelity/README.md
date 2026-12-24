@@ -135,6 +135,7 @@ is compared. `follow` names what to compare in one:
 | `in` | The name of an outline that this one lies in and swells with |
 | `pours` | Follows the glass that a button pours out as: the button's box at `still` |
 | `lasts` | Seconds of the movement that count |
+| `held` | How opaque it is under the finger, known from a lossless picture: the movie's greys are up to 1% off, and its curve is stretched to that |
 | `select` | The element in the simulator; the last one that matches |
 | `first` | Only its first movement counts |
 

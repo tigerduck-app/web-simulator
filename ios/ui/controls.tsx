@@ -73,8 +73,8 @@ const PAST = 6;
 /** How long a page waits before it hands a touch on. */
 const SCROLLS_MS = 150;
 const SLOP = 6;
-/** The glass goes after the finger that drags it by this much. */
-const LAGS_MS = 42;
+/** The glass is where the finger that drags it was so long ago, on the mean, and so comes to rest softly. */
+const LAGS_MS = [18, 42, 67];
 
 /** UISegmentedControl: a touch lifts the thumb into a drop of glass, which swims to the finger's segment. */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label?: string }) {
@@ -130,6 +130,8 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     let goes = 0;
     /** Where the finger is, which the thumb has yet to reach. */
     let finger = 0;
+    /** And where it was at each of those moments. */
+    const was = LAGS_MS.map(() => 0);
     let held = dragged(0, 0);
     let settling = false;
     let gone = false;
@@ -202,7 +204,11 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       if (!goes && Math.abs(far) < SLOP) return;
       goes ||= Math.sign(far);
       finger = far;
-      setTimeout(() => !gone && follow(far), still ? 0 : LAGS_MS);
+      if (still) follow(far);
+      else LAGS_MS.forEach((lag, i) => setTimeout(() => {
+        was[i] = far;
+        if (!gone) follow(was.reduce((sum, one) => sum + one) / was.length);
+      }, lag));
     };
     const follow = (far: number) => {
       if (!still && !setOff.isAnimating() && setOff.get() === 0) void animateTo(setOff, BEHIND_FOR, { duration: BEHIND_FOR * 1000, ease: 'linear' });

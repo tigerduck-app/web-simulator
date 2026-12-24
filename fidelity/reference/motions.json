@@ -85,8 +85,8 @@
       {"wait": 900}
     ],
     "follow": [
-      {"name": "card", "step": 2, "still": 1, "way": "fade", "strip": [10, 250, 186, 100], "select": "section:nth-child(1) .more-card:nth-child(3)"},
-      {"name": "colour", "step": 6, "still": 5, "way": "fade", "strip": [150, 452, 40, 40], "select": "button[aria-label=Red]"}
+      {"name": "card", "step": 2, "still": 1, "way": "fade", "strip": [10, 250, 186, 100], "held": 0.75, "select": "section:nth-child(1) .more-card:nth-child(3)"},
+      {"name": "colour", "step": 6, "still": 5, "way": "fade", "strip": [150, 452, 40, 40], "held": 0.75, "select": "button[aria-label=Red]"}
     ]
   },
   "card-hold": {

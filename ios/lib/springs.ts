@@ -48,7 +48,7 @@ export const SPRINGS = {
   /** UISheetPresentationController presenting, dismissing and changing detent. */
   sheet: swiftSpring(0.344, 1),
   /** A swipe row settling open or closed. */
-  swipe: swiftSpring(0.5, 1),
+  swipe: swiftSpring(0.505, 1),
   /** A pulled list row that makes up for its way behind a finger that rests. */
   swipeFollows: swiftSpring(0.03, 1),
   /** The first of a row's buttons that takes the room of the others. */

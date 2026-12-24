@@ -39,7 +39,11 @@ const read = new Map();
 const recordings = (what) => Promise.all(Object.keys(motions).filter((name) => motions[name].follow?.some((one) => one.name === what))
   .flatMap((name) => takesOf(name).map(async (take) => {
     if (!read.has(take)) read.set(take, measure(name, take));
-    return (await read.get(take))[what];
+    const answer = (await read.get(take))[what];
+    const { held } = motions[name].follow.find((one) => one.name === what);
+    if (!held) return answer;
+    const least = Math.min(...answer.curve.map(([, value]) => value ?? 1));
+    return { ...answer, curve: answer.curve.map(([time, value]) => [time, value && 1 - ((1 - value) * (1 - held)) / (1 - least)]) };
   })));
 
 /** The app's curves, from its movie, kept beside it until the movie, what is followed or the ruler changes. */

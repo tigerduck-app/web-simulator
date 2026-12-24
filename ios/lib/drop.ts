@@ -96,19 +96,19 @@ export function between(from: Sides, to: Sides, seconds: number): Sides {
  * last falls behind by some points, every other 60th of a second. The longer it is, the less high.
  * shortcut: that side does not know how fast the finger goes, as only one pace was recorded.
  */
-const RISES = [0, 0.08, 0.23, 0.36, 0.47, 0.58, 0.7, 0.77, 0.83, 0.88, 0.92, 0.97, 1];
-const FALLS_BEHIND = [0, 2.8, 7.7, 10.9, 14.6, 17.1, 20.9, 22.6, 22.5, 21.2, 19.7, 18.5, 17.6, 16.8, 16, 15, 14, 13, 12, 11, 9.8, 9, 7.7, 6.2, 4.7, 3, 1.3, 0.4, 0.2, 0.8, 1.9, 3.2, 4.3, 6.4, 7.6, 8.9];
+const RISES = [0, 0.055, 0.21, 0.35, 0.48, 0.59, 0.7, 0.77, 0.825, 0.85, 0.86, 0.94, 1];
+const FALLS_BEHIND = [0, 2.4, 7.6, 10.6, 14.6, 17.1, 20.9, 22.6, 22.5, 21.2, 19.7, 18.5, 17.6, 16.8, 16, 15, 14, 13, 12, 11, 9.8, 9, 7.7, 6.2, 4.7, 3, 1.3, 0.4, 0.2, 0.8, 1.9, 3.2, 4.3, 6.4, 7.6, 8.9];
 export const BEHIND_FOR = (FALLS_BEHIND.length - 1) * 2 * FRAME;
 /** What is left, once the finger is gone, of how far the drop reaches past the thumb, of the way it still has, and of its height. */
 const REACH_LEFT = [1, 0.93, 0.83, 0.625, 0.43, 0.33, 0.244, 0.19, 0.16, 0.13, 0.025, 0.006, 0, -0.01, -0.02, -0.02, -0.012, 0];
 const WAY_LEFT = [1, 1, 0.97, 0.91, 0.77, 0.68, 0.61, 0.54, 0.47, 0.386, 0.33, 0.285, 0.215, 0.177, 0.15, 0.127, 0.1, 0.076, 0.05, 0.03, 0.02, 0.01, 0];
-const HEIGHT_LEFT = [1, 0.91, 0.82, 0.65, 0.47, 0.34, 0.22, 0.18, 0.145, 0.11, 0.055, 0.04, 0.025, 0.02, 0.012, 0.005, 0];
+const HEIGHT_LEFT = [1, 0.91, 0.82, 0.65, 0.52, 0.37, 0.22, 0.18, 0.145, 0.11, 0.055, 0.04, 0.025, 0.02, 0.012, 0.005, 0];
 
 /** Under a finger: how far the drop reaches past the thumb on each side, how far one falls behind, how far both have yet to catch up, and how far it reaches above and below. */
 export function dragged(seconds: number, setOff: number) {
   const rises = at(RISES, seconds);
   const behind = at(FALLS_BEHIND, setOff, 2 * FRAME);
-  return { reach: 8.1 * rises, behind, short: 8 * (1 - rises), swell: rises * (9.98 - 0.105 * behind - 0.00075 * behind ** 2) };
+  return { reach: 8.1 * rises, behind, short: 6.4 * (1 - rises), swell: rises * (10.12 - 0.112 * behind - 0.00075 * behind ** 2) };
 }
 
 /** `seconds` after the finger let go. */
