@@ -3,13 +3,13 @@ import { useMotionValue } from 'motion/react';
 import { calendarEvents, type CalendarEvent } from '../../lib/academicCalendar';
 import { assignments } from '../../lib/assignments';
 import { k, useLocale, type Locale } from '../../lib/i18n';
-import { animateTo, spring } from '../../lib/springs';
+import { animateFrom, spring } from '../../lib/springs';
 import { DAY_MS, hhmm, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
 import { useNav } from '../../ui/NavStack';
-import { Page } from '../../ui/Page';
+import { Page, refreshed } from '../../ui/Page';
 import { Toggle, useJoined } from '../../ui/list';
 import { Pressable } from '../../ui/Pressable';
 import { AssignmentPage } from '../course/AssignmentPage';
@@ -73,15 +73,15 @@ export default function CalendarScreen({ embedded }: { embedded?: boolean }) {
   const shown = useRef(weeks);
   useLayoutEffect(() => {
     if (shown.current === weeks) return;
-    shift.set(shift.get() + (shown.current - weeks) * ROW);
+    animateFrom(shift, (shown.current - weeks) * ROW, spring('smooth'));
     shown.current = weeks;
-    void animateTo(shift, 0, spring('smooth'));
   }, [shift, weeks]);
 
   return (
     <Page
       title={t('feature_calendar')}
       hidesBack={embedded}
+      onRefresh={refreshed}
       trailing={
         <Pressable
           press="glass"
@@ -91,6 +91,7 @@ export default function CalendarScreen({ embedded }: { embedded?: boolean }) {
             pager.current!.go(monthOf(now));
           }}
         >
+          <i />
           <span>{t('calendar_today')}</span>
         </Pressable>
       }

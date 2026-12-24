@@ -64,6 +64,10 @@ whose accessibility label equals it. The simulator is found through its accessib
 controls carry the app's own labels. A control without an `aria-label` is named by the texts in it joined
 with ", ", as iOS does.
 
+`fidelity/touches/` is a folder of the same kind: each of its screens touches one point beside a control, so that
+its shot tells whether the control still took it. Compare it with
+`node fidelity/shoot.mjs --simulators 4 --variant en-light --screens fidelity/touches --diff`.
+
 ## Files
 
 | Path under `.cache/` | What |

@@ -3,17 +3,22 @@ import { join } from 'node:path';
 
 const TARGETS = ['tap', 'hold', 'press', 'swipe', 'scrollTo', 'into', 'waitFor'];
 
-/** Every screen of a folder's files by id, with the steps of its `from` chain in front of its own. */
+const SCREENS = join(import.meta.dirname, '../screens');
+
+const read = (folder) => Object.assign({}, ...readdirSync(folder).filter((name) => name.endsWith('.json')).sort()
+  .map((name) => JSON.parse(readFileSync(join(folder, name), 'utf8')).screens));
+
+/** Every screen of a folder's files by id, with the steps of its `from` chain in front of its own. Another folder's may come from `screens/`. */
 export function readScreens(folder) {
-  const files = readdirSync(folder).filter((name) => name.endsWith('.json')).sort();
-  const screens = Object.assign({}, ...files.map((name) => JSON.parse(readFileSync(join(folder, name), 'utf8')).screens));
+  const own = read(folder);
+  const screens = { ...read(SCREENS), ...own };
   const steps = (id, chain = []) => {
     if (chain.includes(id)) throw new Error(`from goes round in a circle: ${[...chain, id].join(' > ')}`);
     if (!screens[id]) throw new Error(`no screen ${id}${chain.length ? `, which ${chain.at(-1)} comes from` : ''}`);
     const { from, steps: own = [] } = screens[id];
     return [...(from ? steps(from, [...chain, id]) : []), ...own];
   };
-  return Object.fromEntries(Object.keys(screens).map((id) => [id, { ...screens[id], steps: steps(id) }]));
+  return Object.fromEntries(Object.keys(own).map((id) => [id, { ...screens[id], steps: steps(id) }]));
 }
 
 /** The ids that the names stand for: all of them for no names, and for `x*` those that start with x. */

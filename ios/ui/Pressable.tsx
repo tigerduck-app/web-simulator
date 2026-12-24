@@ -1,5 +1,6 @@
-import { useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type Ref } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type Ref } from 'react';
 import { panClaims, useForgetPointers, useSwallowNextClick } from '../lib/gesture';
+import { takesNearby } from '../lib/nearby';
 import { busy } from '../lib/springs';
 
 /** How far a finger may leave a control and still press it, as UIKit allows. */
@@ -28,18 +29,15 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
  * A button that follows a finger as iOS does: it answers at once or, in a page that scrolls, a little later, lets go when the finger leaves by
  * more than `REACH` or starts a scroll, and answers again when the finger comes back.
  */
-export function Pressable({ press = 'fade', className, onPointerDown, ...props }: Props) {
+export function Pressable({ press = 'fade', className, onPointerDown, ref, ...props }: Props) {
   const [pressed, setPressed] = useState(false);
   const down = useRef(false);
   const flash = useRef<() => void>(undefined);
   const swallow = useSwallowNextClick();
   const forget = useForgetPointers();
 
-  const follow = (event: PointerEvent<HTMLButtonElement>) => {
-    onPointerDown?.(event);
-    if (event.button !== 0 || props.disabled) return;
-    const button = event.currentTarget;
-    const id = event.pointerId;
+  const follow = (button: HTMLButtonElement, { button: key, ctrlKey, pointerId: id }: Pick<PointerEvent, 'button' | 'ctrlKey' | 'pointerId'>) => {
+    if (key !== 0 || ctrlKey || props.disabled) return;
     const glass = press === 'glass' ? button : button.closest<HTMLElement>('.bar-glass');
     glass?.style.setProperty('--swell', `${1 + SWELLS / Math.max(glass.offsetWidth, glass.offsetHeight)}`);
     lastPress.on = button;
@@ -112,13 +110,27 @@ export function Pressable({ press = 'fade', className, onPointerDown, ...props }
     panClaims.addEventListener('claim', claimed);
   };
 
+  const own = useRef<HTMLButtonElement>(null);
+  const latest = useRef(follow);
+  latest.current = follow;
+  // The buttons of a menu, of a bar and of a list's rows are UIKit's and keep to their own place.
+  const nearby = press !== 'none' && press !== 'row' && !props['aria-haspopup'];
+  useEffect(() => {
+    const button = own.current;
+    if (nearby && button) return takesNearby(button, (event) => latest.current(button, event));
+  }, [nearby]);
+
   return (
     <button
+      ref={ref ?? own}
       type="button"
       {...props}
       className={className ? `press-${press} ${className}` : `press-${press}`}
       data-pressed={pressed ? '' : undefined}
-      onPointerDown={follow}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        follow(event.currentTarget, event);
+      }}
     />
   );
 }

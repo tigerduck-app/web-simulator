@@ -189,6 +189,16 @@ function valueOf(element: Element, kind: Kind): string {
   return isField(element) || element instanceof HTMLSelectElement ? element.value : element.getAttribute('aria-valuetext') ?? element.getAttribute('aria-valuenow') ?? '';
 }
 
+/** Where an element is. A card that takes the touches of its whole row is as large as that, as in the app. */
+function areaOf(element: Element): DOMRect {
+  const box = element.getBoundingClientRect();
+  if (!element.matches('.press-card')) return box;
+  const { position, top, right, bottom, left } = getComputedStyle(element, '::after');
+  if (position !== 'absolute') return box;
+  const [up, east, down, west] = [top, right, bottom, left].map((side) => -parseFloat(side));
+  return new DOMRect(box.x - west, box.y - up, box.width + west + east, box.height + up + down);
+}
+
 /** What the screen shows, in the form of the reference shots' .json. */
 export function elements(): ScreenElement[] {
   const round = (value: number) => Math.round(value * 100) / 100;
@@ -201,7 +211,7 @@ export function elements(): ScreenElement[] {
     { kind: 'lines', label: node.dataset.text!, value: settingOf(node), frame: [0, 0, 0, 0], enabled: true, selected: false }
   ));
   return [...accessible(document.body)].filter(({ element }) => shows(element)).map(({ element, kind }): ScreenElement => {
-    const { x, y, width, height } = element.getBoundingClientRect();
+    const { x, y, width, height } = areaOf(element);
     return {
       kind,
       label: labelOf(element, kind),

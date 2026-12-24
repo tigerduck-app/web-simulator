@@ -41,6 +41,7 @@
 /* The whole row takes the touch, as in the app. */
 .home-assignment::after { content: ''; position: absolute; inset: -4px -16px; }
 .home-filter + .home-row .home-assignment::after { top: -8px; }
+.home-row:last-child .home-assignment::after { bottom: 0; }
 .home-assignment { position: relative; width: 370px; padding: 16px; display: grid; gap: 2px; }
 .home-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
 .home-line > :last-child { flex: none; }
