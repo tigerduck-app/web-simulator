@@ -11,5 +11,5 @@ const CoursePage = lazy(load);
 export function useOpenCourse(): (course: DemoCourse, meeting?: Meeting) => void {
   const { sheet } = useOverlays();
   useEffect(() => void load(), []);
-  return (course, meeting) => sheet(<NavStack root={<CoursePage course={course} meeting={meeting} />} />, { detents: ['medium', 'large'] });
+  return (course, meeting) => sheet(<NavStack root={<CoursePage course={course} meeting={meeting} />} />, { detents: ['medium', 'large'], flicks: true });
 }

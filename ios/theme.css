@@ -251,12 +251,13 @@ textarea {
 }
 .glass::before {
   z-index: -1;
-  opacity: 0.96;
+  opacity: calc(0.96 * var(--seen, 1));
   background: var(--glass);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
 .glass::after {
+  opacity: var(--seen, 1);
   box-shadow: var(--glass-shadow), var(--glass-line);
 }
 /* In the dark, what is bright lights the glass only up to here: the first filter cuts off the rest. WebKit makes one

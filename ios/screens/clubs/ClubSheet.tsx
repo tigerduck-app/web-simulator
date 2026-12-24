@@ -11,7 +11,7 @@ import './clubs.css';
 /** Opens the sheet of a club's activity. */
 export function useOpenClub(): (club: ClubOccurrence) => void {
   const { sheet } = useOverlays();
-  return (club) => sheet(<NavStack root={<ClubSheet club={club} />} />, { detents: ['medium', 'large'] });
+  return (club) => sheet(<NavStack root={<ClubSheet club={club} />} />, { detents: ['medium', 'large'], flicks: true });
 }
 
 /** The app's ClubActivityDetailSheet. */

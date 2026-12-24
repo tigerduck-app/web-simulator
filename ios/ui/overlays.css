@@ -72,7 +72,7 @@
 .menu-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); animation: fade-in 0.25s; }
 :root[data-theme='dark'] .menu-dim { background: rgb(0 0 0 / 0.48); }
 .menu-dim-lifts { animation: none; }
-.menu-dim-leaving { animation: fade-in 0.25s reverse forwards; }
+.menu-dim-leaving { animation: fade-out 0.25s ease-in forwards; }
 .menu-lifted { position: absolute; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: 0 10px 36px rgb(0 0 0 / calc(0.25 * var(--up, 1))); }
 /* The app shows a held element's texts paler in the light. */
 :root[data-theme='light'] .menu-lifted:has(> .card)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(255 255 255 / 0.25); }
@@ -112,7 +112,10 @@
 :root:has(.alert, .dialog) { --picked: var(--label-3); }
 .alert-place { position: absolute; inset: 0; padding: 62px 0 34px; display: grid; place-items: center; }
 .alert { position: relative; width: 320px; padding: 22px 16px 16px; outline: 0; animation: alert-in 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
-.alert-leaving { animation: alert-out 0.2s forwards; }
+/* The glass fades by its parts: nothing would be left to blur for one inside a fading alert. */
+.alert > :not(.menu-glass) { animation: alert-text-in 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
+.alert.alert-leaving { animation: alert-out 0.2s forwards; }
+.alert-leaving > :not(.menu-glass) { animation: fade-out 0.2s forwards; }
 .alert > * { position: relative; }
 .alert.alert > .menu-glass { box-shadow: none; border-radius: calc(34px * var(--smooth)); }
 :root[data-theme='light'] :is(.alert > .menu-glass > .menu-blur, .dialog .menu-blur, .dialog-tail)::before { background: rgb(255 255 255 / 0.65); -webkit-backdrop-filter: blur(14px) saturate(2); backdrop-filter: blur(14px) saturate(2); }
@@ -158,14 +161,18 @@
 .dialog-inside .menu-glass::after { clip-path: none !important; }
 .dialog-inside .dialog-tail { display: none; }
 @keyframes fade-in { from { opacity: 0; } }
-@keyframes alert-in { from { opacity: 0; scale: 1.12; } 50% { opacity: 1; } }
-@keyframes alert-out { to { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes alert-in { from { --seen: 0; scale: 1.12; } 50% { --seen: 1; } }
+@keyframes alert-text-in { from { opacity: 0; } 50% { opacity: 1; } }
+@keyframes alert-out { to { --seen: 0; } }
+@keyframes glass-in { from { --seen: 0; } }
 
 .toast.card { position: absolute; z-index: 60; bottom: 107px; left: 16px; right: 16px; width: fit-content; margin: 0 auto; padding: 12px 16px; border-radius: 22.17px; corner-shape: var(--capsule); text-align: center; pointer-events: none; }
 .sheet > .toast.card { bottom: 58px; }
 :root[data-instant] *, :root[data-instant] *::before, :root[data-instant] *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 @media (prefers-reduced-motion: reduce) {
-  .menu, .alert, .alert-leaving { animation-name: fade-in; }
+  .menu { animation-name: fade-in; }
+  .alert { animation-name: glass-in; }
 }
 /* Glass lies flat and gray under a sheet. */
 [data-under-sheet] .glass::before { background: rgb(0 0 0 / 0.045); }

@@ -41,6 +41,8 @@ export interface SheetOptions {
   full?: boolean;
   /** Shows the grabber on a sheet of one height too. */
   grabber?: boolean;
+  /** A flick closes it from its full height too: the app's `flickClosesSheet`. */
+  flicks?: boolean;
   onDismiss?: () => void;
 }
 
@@ -95,6 +97,7 @@ export interface Overlays {
   alert: (options: AlertOptions) => void;
   /** SwiftUI's `confirmationDialog`, which iOS 26 grows out of the control that asked. */
   dialog: (options: AlertOptions, anchor?: Element | null) => void;
+  /** The app's toast of the page or sheet that shows; another message takes the place of the one that is there. */
   toast: (message: string) => void;
 }
 
@@ -147,6 +150,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const nextKey = useRef(1);
   const opening = useRef(false);
+  const sheeted = useRef(false);
 
   const api = useMemo<Overlays>(() => {
     const add = (layer: Record<string, unknown>) =>
@@ -178,7 +182,13 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       contextMenu: (element, sections, row) => add({ kind: 'menu', source: element, anchor: atRest(element), sections, lifts: true, row: row && element.offsetWidth > 370 ? { label: row.getAttribute('aria-label') ?? row.innerText, box: atRest(row) } : undefined }),
       alert: (options) => add({ kind: 'alert', options }),
       dialog: (options, anchor) => add({ kind: 'dialog', options, anchor: anchor ? atRest(anchor) : null }),
-      toast: (message) => setToasts((list) => [...list.map((one) => ({ ...one, leaving: true })), { key: nextKey.current++, message, leaving: false }]),
+      toast: (message) => {
+        const page = sheeted.current ? null : [...document.querySelectorAll('.tab-page:not([data-away]) > .nav > .nav-page')].at(-1) ?? null;
+        setToasts((list) => {
+          const there = list.find((one) => !one.leaving && one.page === page);
+          return there ? list.map((one) => (one === there ? { ...one, message, said: one.said + 1 } : one)) : [...list, { key: nextKey.current++, page, message, said: 0, leaving: false }];
+        });
+      },
     };
   }, []);
 
@@ -186,6 +196,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   /** Takes a layer away; one that still `draws` only gives the page back. */
   const remove = useCallback((layer: Layer, draws = false) => {
     setLayers((list) => (draws ? list.map((other) => (other.key === layer.key ? { ...other, free: true } : other)) : list.filter((other) => other.key !== layer.key)));
+    if (layer.kind === 'sheet') setToasts((list) => list.filter(({ page }) => page));
     if (!layer.free) backTo.current = layer.opener;
   }, []);
   // The page takes no focus before it is free again.
@@ -197,9 +208,15 @@ export function OverlayHost({ children }: { children: ReactNode }) {
 
   /** A sheet shows the toasts of what is in it, and scales them with it. */
   const top = layers.findLast((layer) => layer.kind === 'sheet');
-  const shownToasts = toasts.map(({ key, message, leaving }) => (
-    <Toast key={key} message={message} leaving={leaving} gone={() => setToasts((list) => list.filter((one) => one.key !== key))} />
-  ));
+  sheeted.current = top !== undefined;
+  const toastOf = ({ key, ...toast }: ToastState) => (
+    <Toast
+      key={key}
+      {...toast}
+      over={() => setToasts((list) => list.map((one) => (one.key === key ? { ...one, leaving: true } : one)))}
+      gone={() => setToasts((list) => list.filter((one) => one.key !== key))}
+    />
+  );
 
   return (
     <OverlaysContext.Provider value={api}>
@@ -208,12 +225,12 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       </div>
       {layers.map((layer, index) => {
         const props = { gone: (draws?: boolean) => remove(layer, draws), inert: layers.slice(index + 1).some((other) => !other.free) };
-        if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} content={layer.content} toasts={layer === top ? shownToasts : null} />;
+        if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} content={layer.content} toasts={layer === top ? toasts.filter(({ page }) => !page).map(toastOf) : null} />;
         if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} from={layer.from} stayed={layer.stayed} glass={layer.glass} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
         return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} />;
       })}
-      {top ? null : shownToasts}
+      {toasts.map((toast) => toast.page && createPortal(toastOf(toast), toast.page, String(toast.key)))}
     </OverlaysContext.Provider>
   );
 }
@@ -226,6 +243,9 @@ interface LayerProps {
 /* ---------- Sheet ---------- */
 
 const LARGE_TOP = 62;
+/** The app's SheetFlick, in points a second and points. */
+const FLICK_SPEED = 1200;
+const FLICK_TRAVEL = 40;
 /** Names that iOS gives, not the app. */
 const SYSTEM = { zh: { grabber: '表單控點' }, en: { grabber: 'Sheet Grabber' } };
 /** Below its full height a sheet floats this far inside the screen's edges, all of it drawn smaller to fit. */
@@ -248,7 +268,7 @@ const LOW_SHRINK = (402 - 2 * LOW_FLOAT) / 402;
 const isLow = (detent: Detent): detent is number => typeof detent === 'number' && detent < LOW;
 const topOf = (detent: Detent, stacked: boolean) => isLow(detent) ? HEIGHT - LOW_FLOAT - detent * LOW_SHRINK : (detent === 'large' ? LARGE_TOP + (stacked ? STACKED_LOWER : 0) : HEIGHT - FLOAT - (heightOf(detent) - (stacked && detent === 'medium' ? STACKED_LESS : 0)) * SHRINK);
 
-function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode; toasts: ReactNode }) {
+function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode; toasts: ReactNode }) {
   const [detents, resize] = useState(first);
   const layer = useRef<HTMLDivElement>(null);
   const [below, setBelow] = useState<Element | null>(null);
@@ -327,6 +347,7 @@ function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onD
 
   const drag = useMemo(() => ({
     start: () => {
+      if (leaving.current) return;
       y.stop();
       from.current = y.get();
     },
@@ -338,9 +359,12 @@ function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onD
     end: (velocity: number) => {
       if (leaving.current || full) return;
       const thrown = y.get() + velocity * 0.18;
-      settle((kept.current ? tops : [...tops, GONE]).reduce((best, stop) => (Math.abs(stop - thrown) < Math.abs(best - thrown) ? stop : best)), velocity);
+      // From its full height a sheet with another height goes no further than that, but for the app's own flick.
+      const stays = kept.current || (tops.length > 1 && from.current <= largest + 1);
+      if (stays && !kept.current && flicks && velocity >= FLICK_SPEED && y.get() - from.current >= FLICK_TRAVEL && panel.current!.querySelectorAll('.nav-page').length === 1) return settle(GONE, velocity);
+      settle((stays ? tops : [...tops, GONE]).reduce((best, stop) => (Math.abs(stop - thrown) < Math.abs(best - thrown) ? stop : best)), velocity);
     },
-  }), [full, largest, lowest, settle, tops, y]);
+  }), [flicks, full, largest, lowest, settle, tops, y]);
 
   usePan(panel, {
     axis: 'y',
@@ -417,7 +441,11 @@ function Sheet({ content, toasts, detents: first = ['large'], full, grabber, onD
 
 interface ToastState {
   key: number;
+  /** What it lies on, and goes away with; null in a sheet. */
+  page: Element | null;
   message: string;
+  /** How often another message took its place. */
+  said: number;
   leaving: boolean;
 }
 
@@ -425,19 +453,17 @@ const TOAST_MS = 2500;
 /** The app's toast moves in by its own height and the room under it. */
 const TOAST_HEIGHT = 68.33;
 
-function Toast({ message, leaving: replaced, gone }: Omit<ToastState, 'key'> & { gone: () => void }) {
-  const [over, setOver] = useState(false);
+function Toast({ message, said, leaving, over, gone }: Omit<ToastState, 'key'> & { over: () => void; gone: () => void }) {
   const shown = useMotionValue(0);
   const y = useTransform(shown, (value) => (1 - value) * TOAST_HEIGHT);
-  const leaving = replaced || over;
-  const end = useRef(gone);
-  end.current = gone;
+  const end = useRef({ over, gone });
+  end.current = { over, gone };
   useEffect(() => {
-    const timer = setTimeout(() => setOver(true), TOAST_MS);
+    const timer = setTimeout(() => end.current.over(), TOAST_MS);
     return () => clearTimeout(timer);
-  }, []);
+  }, [said]);
   useLayoutEffect(() => {
-    void animateTo(shown, leaving ? 0 : 1, spring('smooth')).then(() => leaving && end.current());
+    void animateTo(shown, leaving ? 0 : 1, spring('smooth')).then(() => leaving && end.current.gone());
   }, [leaving, shown]);
   return <Motion className="toast card" role="status" live={{ y, opacity: shown }}>{setText(message)}</Motion>;
 }

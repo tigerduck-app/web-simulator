@@ -146,7 +146,7 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
         {filled || open ? (
           <div ref={courses} className="score-courses">
             {entry.courses.map((course) => (
-              <Pressable key={course.code} className="score-course" aria-label={joined(course.name, course.code, '·', t('score_course_credits', course.credits), course.passed ? t('score_grade_passed') : course.grade)} onClick={() => sheet(<CourseScore course={course} />, { detents: ['medium', 'large'] })}>
+              <Pressable key={course.code} className="score-course" aria-label={joined(course.name, course.code, '·', t('score_course_credits', course.credits), course.passed ? t('score_grade_passed') : course.grade)} onClick={() => sheet(<CourseScore course={course} />, { detents: ['medium', 'large'], flicks: true })}>
                 <span className="score-lines">
                   <span className="body semibold lines">{setText(course.name)}</span>
                   <span className="score-code">
