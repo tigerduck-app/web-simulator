@@ -195,5 +195,3 @@
 :root:has(.scanner) .alert h2:lang(en) { letter-spacing: -0.028px; }
 /* Red on the dark glass takes light from what lies under it, here the tab bar. */
 :root[data-theme='dark']:has(.tt-bar):not(:has(.sheet)) .dialog .alert-button-destructive.alert-button { color: #ff888b; }
-/* Under an alert the camera is black, and has no colours to lose. */
-:root:has(.scanner) .alert { --alert-rim: transparent; }

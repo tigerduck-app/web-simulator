@@ -11,7 +11,7 @@
 /* A tap on a button with a menu is over long before the menu pours out. */
 [data-opening] { scale: calc(1 + (var(--swell, 1.1) - 1) * 0.24); transition: scale 0.033s linear(0, 0.2, 1); }
 [data-opening] .sf { opacity: 0.58; transition: opacity 0.1s; }
-:root[data-theme='light'] :is(.press-glass.glass[data-pressed], .bar-glass.glass:has([data-pressed]), .glass[data-opening]) { --glass: rgb(252 252 252 / 0.9); --glass-tint: rgb(252 252 252 / 0.9); }
+:root[data-theme='light'] :is(.press-glass[data-pressed], .bar-glass:has([data-pressed]), [data-opening]).glass:not(.glass-tinted) { --glass: rgb(252 252 252 / 0.9); --glass-tint: rgb(252 252 252 / 0.9); }
 .press-row { transition: background-color 0.35s; }
 .press-row[data-pressed] { background-color: var(--fill); transition-duration: 0s; }
 :disabled { pointer-events: none; }

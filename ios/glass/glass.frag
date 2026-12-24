@@ -103,7 +103,9 @@ vec3 tail(vec2 p) {
 // Two shapes as one, with a neck between them.
 vec3 join(vec3 a, vec3 b, float meld) {
   float share = unit(0.5 + 0.5 * (a.x - b.x) / max(meld, 0.001));
-  return vec3(mix(a.x, b.x, share) - meld * share * (1.0 - share), normalize(mix(a.yz, b.yz, share)));
+  vec2 way = mix(a.yz, b.yz, share);
+  // Between two that face each other there is no way out.
+  return vec3(mix(a.x, b.x, share) - meld * share * (1.0 - share), way / max(length(way), 0.001));
 }
 
 vec3 field(vec2 p) {

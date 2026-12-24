@@ -101,6 +101,8 @@ const BUDDING = [
   [0.283, 0.99, 0.5, 2, 5, 0, 1],
   [0.3, 1, 0.3, 0, 0, 0, 1],
 ];
+/** From then on it is the button, which goes on swinging by itself. */
+const WHOLE = 18;
 /** One without. */
 const ALONE = [0, 0, 1, 0, 0, 0, 0];
 /** How much higher than wide the drop on the neck is, and how far the button is pulled towards it. */
@@ -133,9 +135,16 @@ interface Morph {
 /** Plays the pour and resolves when it is over; at once when nothing should move. */
 export async function morph({ shell, content, control, panel, radius, button }: Morph, way: 'open' | 'close', onControlBack?: () => void): Promise<void> {
   if (prefersReducedMotion()) return onControlBack?.();
-  const [from, to] = way === 'open' ? [control, panel] : [panel, control];
+  // Closed while it still opens, it goes back from where it is.
+  const opening = shell.getAnimations();
+  const large = opening.length ? shell.getBoundingClientRect() : panel;
+  opening.concat(content.getAnimations()).forEach((move) => move.cancel());
+  const [from, to] = way === 'open' ? [control, panel] : [large, control];
   const { panels, bar, look } = way === 'open' ? OPENING : CLOSING;
-  const duration = (panels[0].across.length - 1) * STEP;
+  /** Only ios/glass can draw two as one. */
+  const grows = way === 'close' && shell.hasAttribute('data-glass-drawn') ? button : null;
+  const last = grows ? WHOLE : panels[0].across.length - 1;
+  const duration = last * STEP;
   const at = (a: number, b: number, share: number) => a + (b - a) * share;
   const next = panel.height < HEIGHTS[1] ? 1 : 2;
   const [low, tall] = [panels[next - 1], panels[next]];
@@ -145,20 +154,20 @@ export async function morph({ shell, content, control, panel, radius, button }: 
   const tip = [control.y + control.height / 2 > middleY, control.x + control.width / 2 > middleX];
   /** A panel above its control rises out of it as others fall. */
   const falls = tip[0] ? -1 : 1;
-  /** Only ios/glass can draw two as one. */
-  const grows = way === 'close' && shell.hasAttribute('data-glass-drawn') ? button : null;
-  const shapes = tall.across.map((_, i) => {
+  const steps = tall.across.map((_, i) => {
     const [, blur, opacity, round, point, egg, full, clear] = lookAt(look, i * STEP);
     const [, grown, keeps, aside, meld, soft, seen] = grows ? lookAt(BUDDING, i * STEP) : ALONE;
-    let width = Math.max(1, at(control.width, panel.width, pour('wide', i)));
-    let height = Math.max(1, width * at(panel.height / panel.width, 1, pour('square', i)));
+    let width = Math.max(1, at(control.width, large.width, pour('wide', i)));
+    let height = Math.max(1, width * at(large.height / large.width, 1, pour('square', i)));
     let x = at(from.x + from.width / 2, to.x + to.width / 2, pour('across', i)) - middleX;
     let y = at(from.y + from.height / 2, to.y + to.height / 2, pour('across', i)) + falls * pour('down', i) - middleY;
+    /** Where the button's end of it is. */
+    const near = y - (falls * height) / 2;
     let bud = { '--bud': 0, '--bud-x': 0, '--bud-y': 0, '--meld': 0 };
     if (grown) {
       // What was recorded is the two together: the drop hangs from the button's end of it.
       const radius = (grown * control.height) / 2;
-      const budY = y - falls * (height / 2 - radius);
+      const budY = near + falls * radius;
       const high = height;
       width *= keeps;
       height = Math.min(high, HANGS * width);
@@ -173,10 +182,10 @@ export async function morph({ shell, content, control, panel, radius, button }: 
     const kept = CORNERS.map(([bottom, right]) => (bottom === tip[0] && right === tip[1] ? at(point, 1, Math.min(1, 2 * grown)) : 1));
     const upper = 1 + egg;
     const corners = `${kept.map((share) => `${share * cornerWide}px`).join(' ')} / ${kept.map((share, i) => `${share * cornerHigh * (CORNERS[i][0] ? 2 - upper : upper)}px`).join(' ')}`;
-    return { offset: (i * STEP) / duration, width, height, x, y, corners, cornerShape: `superellipse(${Math.log2(full)})`, blur, opacity, clear, bud, soft, seen };
+    return { offset: (i * STEP) / duration, width, height, x, y, corners, cornerShape: `superellipse(${Math.log2(full)})`, blur, opacity, clear, bud, soft, seen, near };
   });
-  const style = getComputedStyle(shell);
-  const [tailX, tail] = ['--tail-x', '--tail'].map((name) => Number(style.getPropertyValue(name)));
+  const shapes = steps.slice(0, last + 1);
+  const [tailX, tail] = ['--tail-x', '--tail'].map((name) => Number(shell.style.getPropertyValue(name)));
   const options = { duration: duration * 1000, easing: 'linear', fill: 'both' as const };
   shell.classList.add('menu-pouring');
   const moves = [
@@ -217,6 +226,8 @@ export async function morph({ shell, content, control, panel, radius, button }: 
   if (grows) {
     const symbol = symbolOf(grows, control);
     shell.append(symbol);
+    const edge = control.y + (falls < 0 ? control.height : 0) - middleY;
+    grows.animate(steps.map(({ near }) => ({ translate: `0 ${near - edge}px` })), { duration: (steps.length - 1) * STEP * 1000 });
     moves.push(symbol.animate(shapes.map(({ offset, bud, soft, seen }) => ({ offset, opacity: seen, filter: `blur(${soft}px)`, transform: `translate(${bud['--bud-x'] - control.width / 2}px, ${bud['--bud-y'] - control.height / 2}px)` })), options));
   } else if (way === 'close') {
     setTimeout(() => onControlBack?.(), CONTROL_BACK_MS);
@@ -224,8 +235,8 @@ export async function morph({ shell, content, control, panel, radius, button }: 
     const fades = [0, CLEARS[0], CLEARS[1], duration].map((time, i) => ({ offset: time / duration, '--seen': i < 2 ? 1 : 0 }));
     moves.push(shell.animate(fades, options));
   }
-  await Promise.all(moves.map((move) => move.finished.catch(() => {})));
-  if (way === 'close') return;
+  const ended = await Promise.all(moves.map((move) => move.finished.then(() => true, () => false)));
+  if (way === 'close' || !ended.every(Boolean)) return;
   shell.classList.remove('menu-pouring');
   moves.forEach((move) => move.cancel());
 }

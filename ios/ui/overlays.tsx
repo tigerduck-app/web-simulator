@@ -7,6 +7,7 @@ import { trapTab } from '../lib/focus';
 import { UIKIT_SLOP, usePan, useSwallowNextClick } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { useLatest } from '../lib/latest';
+import { useMouseScroll } from '../lib/mouseScroll';
 import { animateTo, busy, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
 import { words } from '../lib/words';
 import { Icon, MenuIcon, sf, type Symbol } from './Icon';
@@ -548,7 +549,9 @@ function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean
     } else void morph({ ...parts, control: glass ?? anchor }, 'open');
     return () => {
       clearTimeout(free);
-      source && comesBack(source);
+      if (!source) return;
+      goingBack.delete(source);
+      comesBack(source);
     };
   }, [placed, leaving, anchor, source, glass]);
   return { shell, content };
@@ -686,6 +689,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
   }, [place]);
 
   const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done, glass);
+  useMouseScroll(content, 'y');
   // The held element's copy above the dimmed page.
   const up = grow(anchor);
   const [wide, high] = up.width > anchor.width ? pictured(anchor) : [anchor.width, anchor.height];

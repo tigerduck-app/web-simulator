@@ -126,7 +126,6 @@ export function shadowsOf(value: string, zoom: number): Shadow[] {
   });
 }
 
-/** Whether a colour paints nothing. */
 /** Red, green, blue and opacity of a computed colour, from 0 to 1. */
 export function colorOf(value: string): number[] {
   const [red = 0, green = 0, blue = 0, opacity = 1] = (value.replace(/^color\(\S+/, '').match(/-?[\d.]+(?:e-?\d+)?/g) ?? [0, 0, 0, 0]).map(Number);
@@ -134,6 +133,7 @@ export function colorOf(value: string): number[] {
   return [red / most, green / most, blue / most, opacity];
 }
 
+/** Whether a colour paints nothing. */
 export const isClear = (color: string): boolean =>
   color === "transparent" || /^rgba\(.*,\s*0\)$|\/\s*0(?:\.0+)?%?\s*\)$/.test(color);
 

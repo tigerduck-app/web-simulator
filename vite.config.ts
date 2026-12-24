@@ -18,7 +18,7 @@ const licences = (): Plugin => ({
       const file = readdirSync(at(folder)).find((name) => /^licen[cs]e/i.test(name));
       const named = () => {
         const { license, author } = JSON.parse(readFileSync(at(`${folder}package.json`), 'utf8'));
-        return `${license} License\n\nCopyright (c) ${author.name ?? author}`;
+        return `${license} License\n\nCopyright (c) ${author?.name ?? author ?? 'its authors'}`;
       };
       return `${folder.replace('node_modules/', '').slice(0, -1)}\n\n${file ? readFileSync(at(folder + file), 'utf8').trim() : named()}\n`;
     });
