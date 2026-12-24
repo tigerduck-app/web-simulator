@@ -247,11 +247,12 @@
 .assignment-online { padding: 12px 16px; }
 .assignment-comments { display: grid; gap: 12px; padding-top: 4px; }
 .assignment-comment { padding: 12px 16px; display: grid; gap: 4px; }
-.assignment-graded { padding-top: 8.27px; }
+/* Drawn a little higher, for WebKit rounds down; the page keeps its height, on which its end depends. */
+.assignment-graded { position: relative; top: -0.17px; padding-top: 8.27px; }
 .assignment-grade { padding: 16px; display: grid; gap: 12px; }
 .assignment-score { display: flex; align-items: baseline; gap: 8px; }
 .assignment-score > :first-child { font-size: 44px; line-height: 52.67px; font-weight: 700; color: var(--accent); }
-.assignment-feedback { display: grid; gap: 4px; }
+.assignment-feedback { position: relative; top: -0.08px; display: grid; gap: 4px; }
 .assignment-submit { position: absolute; z-index: 11; left: 16px; right: 16px; bottom: 91px; }
 .sheet .assignment-submit { bottom: 42px; }
 .assignment-submit-button {
