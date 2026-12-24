@@ -114,7 +114,8 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
   // The files that the two exports hand to iOS's share sheet are iOS's own part.
   const exports = [
     { label: t('class_table_export_screenshot'), icon: sf('square.and.arrow.up'), disabled: !courses.length },
-    { label: t('class_table_export_ics'), icon: sf('calendar'), disabled: !courses.length },
+    // An imported classmate's stays closed in the app, a pen pal's does not.
+    { label: t('class_table_export_ics'), icon: sf('calendar'), disabled: !courses.length || person?.isPenPal === false },
   ];
   const settingsItem = { label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('classTable') };
   const sections: MenuSection[] = person
