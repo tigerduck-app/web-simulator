@@ -5,7 +5,7 @@ import { List, Row, Section } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
-import { ROLES, senderOf, subjectOf, type Mail, type Role } from './mailbox';
+import { langOf, ROLES, senderOf, subjectOf, type Mail, type Role } from './mailbox';
 
 export type RowAction = 'reply' | 'replyAll' | 'forward' | 'read' | 'flag' | 'move' | 'trash';
 
@@ -27,7 +27,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
     <Page title={senderOf(mail, t)} heading="none" className="mail-actions glass-sheet">
       <div className="mail-actions-head">
         <span>
-          <b className="headline one-line">{senderOf(mail, t)}</b>
+          <b className="headline one-line" lang={langOf(senderOf(mail, t), locale)}>{senderOf(mail, t)}</b>
           <span className="subheadline secondary one-line">{subjectOf(mail, t, locale)}</span>
         </span>
         <Pressable className="mail-close" aria-label={t('action_close')} onClick={() => sheet?.dismiss()}><Icon name={sf('xmark', 'semibold')} size={15} /></Pressable>
@@ -44,6 +44,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
         <Section>
           <Row
             title={mail.seen ? t('school_mail_mark_unread') : t('school_mail_mark_read')}
+            className={mail.seen ? 'mail-mark-unread' : undefined}
             icon={mail.seen ? sf('envelope.badge', 'regular', 'large') : sf('envelope.open', 'regular', 'large')}
             onClick={() => choose('read')}
           />
@@ -55,7 +56,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
           <Row title={t('school_mail_move_to')} icon={sf('folder', 'regular', 'large')} onClick={() => choose('move')} />
         </Section>
         <Section>
-          <Row title={t('school_mail_delete')} icon={sf('trash', 'regular', 'large')} iconColor="var(--ios-red)" tint="destructive" onClick={() => choose('trash')} />
+          <Row className="mail-delete" title={t('school_mail_delete')} icon={sf('trash', 'regular', 'large')} iconColor="var(--ios-red)" tint="destructive" onClick={() => choose('trash')} />
         </Section>
       </List>
     </Page>

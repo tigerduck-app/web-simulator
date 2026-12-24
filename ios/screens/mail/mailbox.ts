@@ -119,6 +119,8 @@ export function isExternal(address: string): boolean {
 }
 
 export const senderOf = (mail: Mail, t: Translate) => mail.from.name?.trim() || mail.from.address || t('school_mail_no_sender');
+/** The language of a Chinese name in the English app, where iOS takes it from its font for simplified Chinese. */
+export const langOf = (name: string, locale: Locale) => (locale === 'en' && /\p{Script=Han}/u.test(name) ? 'zh-Hans' : undefined);
 export const subjectOf = (mail: Mail, t: Translate, locale: Locale) => text(mail.subject, locale).trim() || t('school_mail_no_subject');
 
 /** The app's MailDateFormatter: the time of a mail of today, else its day. */

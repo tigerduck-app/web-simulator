@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { k, useLocale, type Translate } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
@@ -19,9 +19,10 @@ import { usePageSettings } from '../settings/pageSettings';
 import { ActionsSheet, MoveSheet } from './ActionsSheet';
 import { ComposeSheet, type ComposeContext } from './ComposeSheet';
 import { HoldBar, useSendHold } from './sendHold';
-import { inFolder, isExternal, listDate, matches, ROLES, senderOf, subjectOf, useMailbox, type Folder, type Mail } from './mailbox';
+import { inFolder, isExternal, langOf, listDate, matches, ROLES, senderOf, subjectOf, useMailbox, type Folder, type Mail } from './mailbox';
 import { MailLogin } from './MailLogin';
 import { MessagePage } from './MessagePage';
+import '../../ui/sidescroll.css';
 import './mail.css';
 
 const FOLDERS: { id: Folder; title: string }[] = [{ id: 'all', title: k('school_mail_folder_all') }, ...ROLES];
@@ -48,6 +49,16 @@ function MailList({ embedded }: { embedded?: boolean }) {
   const search = usePullSearch(focused || text !== '');
   const chips = useRef<HTMLDivElement>(null);
   useMouseScroll(chips, 'x');
+  // iOS rounds each one's width up to a pixel, and the next begins there.
+  useLayoutEffect(() => {
+    const row = chips.current!;
+    const at = row.scrollLeft;
+    for (const chip of row.children as HTMLCollectionOf<HTMLElement>) {
+      chip.style.width = '';
+      chip.style.width = `${Math.ceil(parseFloat(getComputedStyle(chip).width) * 3 - 0.1) / 3}px`;
+    }
+    row.scrollLeft = at;
+  }, [folder, locale]);
   // A finger that scrolls puts the keyboard away: `scrollDismissesKeyboard(.immediately)`.
   useEffect(() => {
     if (!focused) return;
@@ -201,7 +212,7 @@ function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () =>
       <span className="mail-card card" data-seen={mail.seen ? '' : undefined}>
         <span className="mail-head">
           {mail.seen ? null : <i className="mail-dot" />}
-          <span className="mail-sender headline one-line">{sender}</span>
+          <span className="mail-sender headline one-line" lang={langOf(sender, locale)}>{sender}</span>
           {external ? <span className="mail-external caption-2">{t('school_mail_external_badge')}</span> : null}
           <span className="mail-marks caption">
             {mail.flagged ? <Icon className="mail-flag" name={sf('flag.fill')} size={12} /> : null}

@@ -4,6 +4,7 @@ import { useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { PasswordField, TextField } from '../../ui/fields';
 import { sf, StackedIcon } from '../../ui/Icon';
+import { han } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { useBrowser } from '../browser/Browser';
@@ -26,7 +27,7 @@ export function MailLogin({ embedded }: { embedded?: boolean }) {
     <Page title={t('feature_school_mail')} hidesBack={embedded}>
       <div className="login-card card">
         <StackedIcon name={sf('envelope.fill')} size={36} />
-        <h2 className="title-2 bold lines">{t('school_mail_sign_in_prompt_title')}</h2>
+        <h2 className="title-2 bold lines">{han(t('school_mail_sign_in_prompt_title'))}</h2>
         <div className="login-fields">
           <div className="login-field">
             <TextField value={id} onChange={setId} placeholder={t('sign_in_student_id')} autoCapitalize="characters" enterKeyHint="next" keepsFocus onSubmit={() => next.current?.focus()} />

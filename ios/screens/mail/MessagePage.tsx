@@ -14,7 +14,7 @@ import { useBrowser } from '../browser/Browser';
 import { useShowFile } from '../course/files';
 import { MoveSheet, REPLIES } from './ActionsSheet';
 import { ComposeSheet, fileSize, type ComposeContext } from './ComposeSheet';
-import { bodyText, detailDate, isExternal, linkIssues, OWN, senderOf, subjectOf, useMailbox, warnings, type Mail } from './mailbox';
+import { bodyText, detailDate, isExternal, langOf, linkIssues, OWN, senderOf, subjectOf, useMailbox, warnings, type Mail } from './mailbox';
 import { readableOnBlack } from './readable';
 import { HoldBar } from './sendHold';
 import { sourceOf } from './source';
@@ -175,12 +175,12 @@ function Head({ mail }: { mail: Mail }) {
   return (
     <div className="message-head">
       <div className="message-from">
-        <span className="headline lines">{senderOf(mail, t)}</span>
+        <span className="headline lines" lang={langOf(senderOf(mail, t), locale)}>{senderOf(mail, t)}</span>
         {isExternal(mail.from.address) ? <span className="mail-external caption-2">{t('school_mail_external_badge')}</span> : null}
         <span className="message-date caption secondary">{detailDate(mail.date)}</span>
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
-      <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 semibold lines">{locale === 'zh' ? subject.split(/(\d+)/).map((part, i) => (i % 2 ? <span key={i} className="figures">{part}</span> : <Fragment key={i}>{setText(part)}</Fragment>)) : setText(subject)}</h1>
+      <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 semibold lines">{setText(subject, undefined, true)}</h1>
       <People label={t('school_mail_details_to', '').trim()} people={mail.to} />
       <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />
     </div>
@@ -302,7 +302,7 @@ function LinkSheet({ url, issues, onOpen }: { url: string; issues: string[]; onO
   const { t } = useLocale();
   const sheet = useSheet();
   return (
-    <Page title={t('school_mail_link_title')} heading="center" className="glass-sheet" leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}>
+    <Page title={t('school_mail_link_title')} heading="center" className="mail-link glass-sheet" leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}>
       <List className="link-sheet">
         <Section>
           <Row title={<span className="message-select">{t('school_mail_link_host', url)}</span>} tint={issues.length ? 'destructive' : undefined} />

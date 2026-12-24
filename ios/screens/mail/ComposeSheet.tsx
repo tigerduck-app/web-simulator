@@ -181,7 +181,7 @@ export function ComposeSheet(context: ComposeContext) {
           <Row icon={sf('paperclip', 'regular', 'large')} title={t('school_mail_add_attachment')} tint="accent" onClick={() => pick(picker.current!, '')} />
           <Row icon={sf('photo', 'regular', 'large')} title={t('school_mail_add_attachment')} tint="accent" onClick={() => pick(picker.current!, 'image/*')} />
         </Section>
-        {error ? <Section><div className="list-row compose-error caption"><Icon name={sf('xmark.circle')} size={12} /><span className="lines">{error}</span></div></Section> : null}
+        {error ? <Section><div className="list-row compose-error caption"><span className="list-icon"><Icon name={sf('xmark.circle')} size={13} /></span><span className="lines">{error}</span></div></Section> : null}
       </List></div>
       {/* Only the names and sizes of what the visitor picks are read. */}
       <input

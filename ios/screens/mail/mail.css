@@ -1,8 +1,7 @@
 /* The list. A row of iOS's lists is 52.33 pt high at least, with what it holds in its middle. */
 .mail-chips { display: flex; gap: 8px; padding: 5px 16px 5.33px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .mail-chips::-webkit-scrollbar { display: none; }
-/* iOS rounds each text's width up. */
-.mail-chip { flex: none; padding: 12px 24.18px 12px 24px; border-radius: 999px; corner-shape: var(--capsule); color: var(--text-2); background: var(--fill-4); white-space: nowrap; }
+.mail-chip { flex: none; padding: 12px 24px; border-radius: 999px; corner-shape: var(--capsule); color: var(--text-2); background: var(--chip); white-space: nowrap; }
 .mail-chip[aria-pressed='true'] { background: var(--accent); color: #fff; font-weight: 600; }
 /* A list's rows start at 52 pt in English. */
 .mail-chips:lang(en) { padding-bottom: 5px; }
@@ -45,6 +44,11 @@
 .mail-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: clip; }
 .mail-tile { display: grid; justify-items: center; gap: 4px; padding: 12px 4px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); }
 .mail-tile .sf { color: var(--accent); }
+/* Wider than its frame, WebKit rounds it the other way. */
+.mail-mark-unread .list-icon { translate: -0.33px 0.17px; }
+.mail-delete:lang(zh) .list-icon { translate: 0 0.33px; }
+/* On dark glass iOS draws the edges of red text heavier: a shadow without an offset does the same. */
+@container (max-height: 780px) { :root[data-theme='dark'] :is(.mail-delete, .mail-link) .list-destructive { text-shadow: 0 0 0.1px rgb(from currentColor r g b / 0.4); } }
 
 /* A mail */
 .message-body { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 32px; }
@@ -66,14 +70,13 @@
 .message-banner > div { flex: 1; display: grid; gap: 4px; justify-items: start; }
 .message-banner button { color: var(--accent); }
 .message-head h1:lang(en) { letter-spacing: -0.026px; }
-/* iOS sets the Chinese of a title smaller and lower than its size says, but not its figures. */
-.message-head h1:lang(zh) { font-size: 21.25px; position: relative; top: 0.38px; }
-.message-head h1 .figures { font-size: 22px; line-height: 0; }
 .message-from:has(.mail-external) ~ * { position: relative; top: 0.36px; }
-.message-from:has(.mail-external) ~ h1:lang(zh) { top: 0.74px; }
+/* The one dark menu that opens over a white letter: its glass is as light as this red shows. */
+:root[data-theme='dark'] .look:has(.message-html[data-light-page]) .menu:has(.menu-control) { --red-on-glass: #ff8c8e; }
+.message-head h1 .han { letter-spacing: -0.02px; }
 /* Their glyphs stand closer in a title than in a line of text. */
-.message-head h1 .words > .lens-opens:first-child { margin-left: -0.44em; }
-.message-head h1 .lens-closes { margin-right: -0.4em; }
+.message-head h1 .words > .lens-opens:first-child { margin-left: -0.443em; }
+.message-head h1 .lens-closes { margin-right: -0.36em; }
 .message-line { height: 0.33px; background: linear-gradient(var(--separator) 0 0) var(--text-2); }
 :root:not([data-theme='dark']) .message-line:not(:has(+ .message-plain, + .message-source)), .message-line[data-light-page] { display: none; }
 .message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
@@ -109,12 +112,17 @@
 .message-html > div :first-child:not(.message-html > div :not(:first-child) *) { margin-top: 0 !important; }
 
 .message-files { display: grid; gap: 8px; }
-.message-file { display: flex; align-items: center; gap: 8px; padding: 16px; color: var(--text-2); }
+.message-file { display: flex; align-items: center; gap: 8px; padding: 16.33px 16px 15.67px; color: var(--text-2); }
+/* iOS counts the width of these symbols down to a pixel. */
+.message-file > .sf { margin-right: -0.33px; }
+.message-file > :last-child { margin-left: -0.33px; }
 .message-file-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .message-file-name > :first-child { color: var(--text); }
 .message-file button { color: var(--accent); }
 
 /* Writing */
+/* In English iOS takes Chinese from its font for simplified Chinese. */
+.text-editor:lang(en) { -webkit-locale: 'zh-Hans'; }
 .text-editor.text-editor[data-full] { padding-right: 1px; }
 /* Once the keyboard has been up, the app's text stands a little higher. */
 [data-typed] .text-editor.text-editor { padding-block: 7.33px 8.67px; }
@@ -140,6 +148,8 @@
 .compose-found { display: grid; gap: 0; padding-block: 8px; }
 .compose-found button { display: grid; gap: 2px; padding: 8px 0; text-align: left; }
 /* The row inside is the only child of what swipes, so it draws the line of a row that is not the last. */
-.compose-file .list-row::after { content: ''; position: absolute; left: var(--line); right: 20px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
+.compose-file .list-row::after { content: ''; position: absolute; left: var(--line); right: 20px; bottom: 0; height: 1px; background: var(--row-line); }
 .compose-size { flex: none;  color: var(--text-2); }
-.compose-error { color: var(--ios-red); align-items: baseline; }
+.compose-error, .compose-error .list-icon { color: var(--ios-red); }
+/* The word of Send has less room around it. */
+.compose .bar-strong { padding: 0 6px; }
