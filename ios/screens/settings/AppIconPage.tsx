@@ -13,15 +13,22 @@ export const ICONS: { id: Choice; name: string; picture: string }[] = [
   { id: 'Naihu', name: k('app_icon_name_naihu'), picture: 'Naihu' },
   { id: 'TigerDuckChristmas', name: k('app_icon_name_tigerduck_christmas'), picture: 'TigerDuckChristmas' },
 ];
-const pictures = import.meta.glob('../../../demo/app-icons/*.webp', { eager: true, query: '?no-inline', import: 'default' }) as Record<string, string>;
-const url = (name: string) => pictures[`../../../demo/app-icons/${name}.webp`];
+const pictures = import.meta.glob('../../../demo/app-icons/*.avif', { eager: true, query: '?no-inline', import: 'default' }) as Record<string, string>;
+const url = (name: string) => pictures[`../../../demo/app-icons/${name}.avif`];
 
 /** The chosen icon, without its shape. */
 export function AppIcon() {
   const { settings } = useSettings();
   const { picture } = ICONS.find(({ id }) => id === settings.appIcon)!;
-  return <img src={url(picture)} alt="" draggable={false} />;
+  return <IconPicture picture={picture} />;
 }
+
+const IconPicture = ({ picture }: { picture: string }) => (
+  <>
+    <img className="only-light" src={url(picture)} alt="" draggable={false} />
+    <img className="only-dark" src={url(`${picture}-dark`)} alt="" draggable={false} />
+  </>
+);
 
 export function AppIconPage() {
   const { t } = useLocale();
@@ -36,8 +43,7 @@ export function AppIconPage() {
               return (
                 <Pressable key={id} data-mark={t(name)} press="fade" aria-label={t(name)} aria-pressed={on} onClick={() => set('appIcon', id)}>
                   <span className="settings-icon" data-on={on ? '' : undefined}>
-                    <img className="only-light" src={url(picture)} alt="" draggable={false} />
-                    <img className="only-dark" src={url(`${picture}-dark`)} alt="" draggable={false} />
+                    <IconPicture picture={picture} />
                     {on ? <Icon name={sf('checkmark.circle.fill')} size={24} /> : null}
                   </span>
                   <span className="subheadline one-line" style={{ fontWeight: on ? 600 : 400 }}>{t(name)}</span>

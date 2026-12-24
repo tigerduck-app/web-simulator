@@ -285,7 +285,7 @@ export interface DemoData {
 const DAY_PREFIX = /^\d{4}-\d{2}-\d{2}/;
 const dayNumber = (day: string) => Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) / DAY_MS;
 
-/** The app's DemoFixture.shifted: every string that starts with a day moves by `days`, the rest kept. */
+/** The app's DemoFixture.shifted: every string that starts with a day moves by `days`, the rest kept. So are the `entries` of an archive, which the app reads from the file. */
 export function shifted<T>(value: T, days: number): T {
   if (typeof value === 'string') {
     if (!DAY_PREFIX.test(value)) return value;
@@ -293,7 +293,7 @@ export function shifted<T>(value: T, days: number): T {
   }
   if (Array.isArray(value)) return value.map((inner) => shifted(inner, days)) as T;
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, shifted(inner, days)])) as T;
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, key === 'entries' ? inner : shifted(inner, days)])) as T;
   }
   return value;
 }

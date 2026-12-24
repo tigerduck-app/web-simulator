@@ -116,7 +116,7 @@ from pathlib import Path
 from PIL import Image
 for picture in sys.argv[2:]:
     image = Image.open(picture)
-    image.save(Path(sys.argv[1], Path(picture).stem + '.webp'), quality=90, method=6, icc_profile=image.info.get('icc_profile'))
+    image.save(Path(sys.argv[1], Path(picture).stem + '.avif'), quality=90, subsampling='4:4:4', speed=2, icc_profile=image.info.get('icc_profile'))
 `, ICONS, ...pictures]);
 writeFileSync(path.join(OUT_DIR, 'strings.json'), `${JSON.stringify(strings, null, 1)}\n`);
 console.log(`demo.json: anchored on ${data.anchor}; strings.json: ${keys.length} keys; files: ${bodies.size}`);

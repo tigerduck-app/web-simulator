@@ -51,8 +51,8 @@ export function pdfToSvg(data) {
   return svg(width, height, out);
 }
 
-/** iOS draws a slide's lines thinner than the file says, and sets a box's text a little right of its middle and below it. */
-const THIN = 0.7;
+/** iOS draws a slide's lines thinner than the file says, those of boxes most, and sets a box's text a little right of its middle and below it. */
+const THIN = { sp: 0.7, cxnSp: 0.9 };
 
 /** The first slide of a presentation as simple as the demo's: boxes with a text, and arrows. */
 export function slideToSvg(entries) {
@@ -63,7 +63,7 @@ export function slideToSvg(entries) {
   const out = [...shapes].map(([, kind, shape]) => {
     const [, x, y, w, h] = shape.match(/<a:off x="(\d+)" y="(\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"/).map(points);
     const outline = shape.match(/<a:ln w="(\d+)"[^>]*><a:solidFill><a:srgbClr val="(\w+)"/);
-    const pen = outline ? ` stroke="#${outline[2]}" stroke-width="${points(outline[1]) * THIN}"` : '';
+    const pen = outline ? ` stroke="#${outline[2]}" stroke-width="${points(outline[1]) * THIN[kind]}"` : '';
     if (kind === 'cxnSp') {
       const head = shape.includes('tailEnd') ? `<path d="M${x + w} ${y + h}l-6.5 -4v8z" fill="#${outline[2]}"/>` : '';
       return `<path d="M${x} ${y}L${x + w - (head ? 6 : 0)} ${y + h}"${pen}/>${head}`;
@@ -71,8 +71,10 @@ export function slideToSvg(entries) {
     const box = shape.match(/<p:spPr>.*?<\/p:spPr>/s)[0].replace(/<a:ln.*<\/a:ln>/s, '').match(/<a:srgbClr val="(\w+)"/);
     const text = shape.match(/<a:t>([^<]*)/);
     const size = Number(shape.match(/ sz="(\d+)"/)?.[1] ?? 1800) / 100;
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${box ? `#${box[1]}` : 'none'}"${pen}/>`
-      + (text ? label(x + w / 2 + 8, y + h / 2 + size * 0.36 + 3.6, size, text[1], ' text-anchor="middle"') : '');
+    // The line lies around the box, from the box's corner on.
+    const line = outline ? points(outline[1]) * THIN.sp : 0;
+    return `<rect x="${x + line / 2}" y="${y + line / 2}" width="${w + line}" height="${h + line}" fill="${box ? `#${box[1]}` : 'none'}"${pen}/>`
+      + (text ? label(x + w / 2 + 6.4, y + h / 2 + size * 0.36 + 2.8, size, text[1], ' text-anchor="middle"') : '');
   });
   return svg(width, height, out.join(''));
 }
