@@ -25,7 +25,7 @@
 .tabbar-tab { position: absolute; top: 4px; height: 54px; display: block; text-align: center; }
 .tabbar-icon { position: absolute; top: 4px; left: 0; right: 0; height: 32px; display: grid; place-items: center; }
 .tabbar-label { position: absolute; top: 35px; left: 0; right: 0; font-size: 10px; line-height: 12px; font-weight: 500; }
-.tabbar-tab[aria-selected='true'] .tabbar-label { font-weight: 600; letter-spacing: -0.01px; }
+:is(.tabbar-tab[aria-selected='true'], .tabbar-grey, .tabbar-dim) .tabbar-label { font-weight: 600; letter-spacing: -0.01px; }
 /* Some lie between two pixels and are a little soft. WebKit rounds a place, but not a layer's transform. */
 @media (min-resolution: 3dppx) {
   .tabbar-icon { display: block; }
@@ -39,15 +39,20 @@
 .tabbar-tab.tabbar-tab[aria-selected='true'] { color: var(--accent); }
 /* The bar's texts take light from what lies under them; this is between a page's empty and full end. */
 :root[data-theme='dark'] .tabbar-tab.tabbar-tab[aria-selected='true'] { color: color-mix(in srgb, var(--accent) 91%, white); }
-/* On drawn glass the tab at rest takes the same amount from every colour under it, and blurs it a little more. */
-:root[data-theme] .tabbar[data-glass-drawn] > .tabbar-pill::before { background: none; -webkit-backdrop-filter: var(--rest); backdrop-filter: var(--rest); }
-:root[data-theme='light'] .tabbar { --rest: blur(3px) saturate(1.1) brightness(0.87) contrast(1.15); }
-:root[data-theme='dark'] .tabbar { --rest: blur(3px) saturate(1.15) brightness(0.83) contrast(1.22); }
+[data-glass-drawn] > .tabbar-pill::before { content: none; }
 [data-glass-drawn] > :is(.tabbar-tint > *, .tabbar-edge), [data-glass-drawn]:not(.tabbar-wet) > .tabbar-tint.tabbar-tint, [data-glass-drawn] > .tabbar-tint.tabbar-tint > * { display: none; }
 [data-glass-drawn] > .tabbar-tint::before { content: none; }
-/* The selected tab takes light from the glass under it, and in the light loses some. */
-:root[data-theme='dark']:not(:has(.alert, .dialog, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) > .tabbar-tab.tabbar-tab[aria-selected='true'] { mix-blend-mode: plus-lighter; color: rgb(from var(--accent) calc(r - 7) calc(g - 7) b); }
-:root[data-theme='light']:not(:has(.alert, .dialog, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) > .tabbar-tab.tabbar-tab[aria-selected='true'] { color: rgb(from var(--accent) calc(r - 8) calc(g - 8) calc(b - 9)); }
+/* The selected tab adds its colour to three quarters of the light of the glass under it. In the light, the glass dims it by a third of its own shade. */
+.tabbar-grey, .tabbar-dim { display: none; pointer-events: none; }
+:root:not(:has(.alert, .dialog, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) {
+  > .tabbar-grey { display: block; mix-blend-mode: saturation; color: grey; }
+  > .tabbar-dim { display: block; color: rgb(255 255 255 / 0.65); }
+  > .tabbar-tab.tabbar-tab[aria-selected='true'] { mix-blend-mode: multiply; color: rgb(from var(--accent) r calc(g - 3) b); }
+}
+:root[data-theme='dark']:not(:has(.alert, .dialog, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) {
+  > .tabbar-dim { color: rgb(0 0 0 / 0.26); }
+  > .tabbar-tab.tabbar-tab[aria-selected='true'] { mix-blend-mode: plus-lighter; color: var(--accent); }
+}
 /* The drop: what it shows of the bar, and its glass. */
 .tabbar-seen, .tabbar-drop { visibility: hidden; position: absolute; pointer-events: none; }
 /* Through the drop the bar looks a little smaller, with the page around it. Filled, it has the colour of the tab at rest. */

@@ -67,6 +67,8 @@
 .browser-notice { position: absolute !important; top: 122px; left: 50%; translate: round(-50%, 0.3333px) 0; height: 48px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px; white-space: nowrap; animation: browser-notice 0.35s ease-out; }
 .browser[data-bar='bottom'] .browser-notice { top: 66px; }
 .browser-notice .sf { color: var(--green); }
+/* On dark glass it takes light from what is under it. */
+:root[data-theme='dark'] .browser-notice[data-glass-drawn] .sf { mix-blend-mode: plus-lighter; color: rgb(from var(--green) calc(r - 9) calc(g - 9) calc(b - 9)); }
 /* iOS counts this symbol a pixel narrower than its picture. */
 .browser-refused .sf { margin-right: -0.33px; color: var(--red-on-glass); }
 .browser-refused > button:first-of-type { position: absolute; inset: 0; pointer-events: none; }
