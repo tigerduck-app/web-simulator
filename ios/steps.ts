@@ -42,6 +42,8 @@ declare global {
     /** Above zero while the app moves something that document.getAnimations() does not list. */
     __busy?: number;
     __simulator?: { play: typeof play; settled: typeof settled; elements: typeof elements };
+    /** Whether the glass is all drawn, once its engine is there. */
+    __glassRests?: () => boolean;
   }
 }
 

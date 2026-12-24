@@ -17,7 +17,8 @@ export const SKIP = 'data-glass-skip';
 /** A rounded box, in the pixels of a space, that hides what is outside it. */
 export interface Cut extends Box { readonly space: Space; readonly radius: number }
 
-interface Scope { readonly space: Space; readonly cuts: readonly Cut[]; readonly opacity: number }
+/** `element` is what paints it. */
+interface Scope { readonly element: Element; readonly space: Space; readonly cuts: readonly Cut[]; readonly opacity: number }
 
 /** One thing the page paints. Its box and its drawing are in the pixels of its space. */
 export interface Item extends Scope {
@@ -32,11 +33,11 @@ export interface Item extends Scope {
   paint(context: Paint): void;
 }
 
-export interface GlassItem { readonly kind: 'glass'; readonly surface: number; readonly space: Space; readonly opacity: number }
+export interface GlassItem extends Scope { readonly kind: 'glass'; readonly surface: number }
 export type Entry = Item | GlassItem;
 
-/** `region` is what a surface can show of the page, in viewport points. */
-export interface Glass { readonly id: number; readonly region: Box }
+/** `region` is what a surface can show of the page, in viewport points and inside the viewport, and `density` how many texels it needs to a point. */
+export interface Glass { readonly id: number; readonly region: Box; readonly density: number }
 
 /** `zoom` is the pixels of the space to one of the element's own. */
 interface State extends Scope { readonly zoom: number; readonly angle: number; readonly decorations: readonly Decoration[] }
@@ -64,7 +65,7 @@ class Walk {
   }
 
   run(root: Element): Entry[] {
-    const state: State = { space: this.#spaces.root(), cuts: [], opacity: 1, zoom: 1, angle: 0, decorations: [] };
+    const state: State = { element: root, space: this.#spaces.root(), cuts: [], opacity: 1, zoom: 1, angle: 0, decorations: [] };
     const entries: Entry[] = [];
     const fragments: Fragment[] = [];
     this.#element(root, state, entries, fragments);
@@ -76,7 +77,7 @@ class Walk {
 
   #covers({ space, box, cuts, opacity }: Item): boolean {
     if (opacity * space.opacity < 1 || space.moving) return false;
-    return [{ ...box, space, radius: 0 }, ...cuts].every((cut) => cut.radius === 0 && this.#regions.every((region) => holds(cut.space.outOf(cut), clipped(region))));
+    return [{ ...box, space, radius: 0 }, ...cuts].every((cut) => cut.radius === 0 && this.#regions.every((region) => holds(cut.space.outOf(cut), region)));
   }
 
   /** Whether glass could show any of `box`, in viewport points, now or after a little scrolling of its space. */
@@ -107,6 +108,7 @@ class Walk {
 
     const placed = style.position !== 'static';
     const state: State = {
+      element,
       space,
       opacity: outer.opacity * (apart && space.moving ? 1 : opacity),
       zoom: apart && space.own ? 1 : outer.zoom * own.scale,
@@ -132,19 +134,21 @@ class Walk {
     const { space, zoom } = state;
     const visible = style.visibility === 'visible';
     const glass = this.#glass.get(element);
-    if (visible) {
-      this.#frost(rect, style, state, entries);
-      if (style.display !== 'contents') this.#box(rect, style, state, entries);
-      if (glass) entries.push({ kind: 'glass', surface: glass.id, space, opacity: state.opacity });
-      else this.#pseudo(element, '::before', rect, style, state, entries);
-      if (style.display === 'list-item') this.#marker(element, rect, style, state, entries);
-    }
     let inner = state;
     if (style.overflow !== 'visible' || style.clipPath.startsWith('inset(')) {
       const borders = sides(style, 'border').map((side) => side * zoom);
       const radii = growRadii(radiiOf(style, rect, zoom), -Math.max(...borders));
       const radius = Math.max(0, ...radii.map(([x, y]) => Math.min(x, y)));
       inner = { ...state, cuts: [...state.cuts, { ...snapped(cutOf(rect, borders, style, zoom)), space, radius }] };
+    }
+    // What it clips are its children and its own ::before and ::after.
+    const clipped = inner;
+    if (visible) {
+      this.#frost(rect, style, state, entries);
+      if (style.display !== 'contents') this.#box(rect, style, state, entries);
+      if (glass) entries.push({ ...scopeOf(state), kind: 'glass', surface: glass.id });
+      else this.#pseudo(element, '::before', rect, style, clipped, entries);
+      if (style.display === 'list-item') this.#marker(element, rect, style, state, entries);
     }
     const content = this.#spaces.content(element, style, space, state.angle !== 0);
     if (content !== space) inner = { ...inner, space: content, zoom: content.own ? 1 : zoom };
@@ -154,7 +158,7 @@ class Walk {
     else if (element instanceof SVGSVGElement) this.#svg(element, rect, style, state, entries);
     else if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) this.#field(element, rect, style, { ...state, cuts: inner.cuts }, entries);
     else this.#children(element, inner, entries, fragments, style);
-    if (visible && !glass) this.#pseudo(element, '::after', rect, style, state, entries);
+    if (visible && !glass) this.#pseudo(element, '::after', rect, style, clipped, entries);
   }
 
   #children(parent: Element, state: State, entries: Entry[], fragments: Fragment[], style: CSSStyleDeclaration): void {
@@ -167,15 +171,13 @@ class Walk {
 
   /** Adds something painted in `box`, and up to `spread` around it. */
   #add(state: State, entries: Entry[], box: Box, look: string, paint: Drawing, spread = 0, solid?: string): void {
-    const { space, cuts, opacity, angle } = state;
+    const { space, angle } = state;
     if (box.width <= 0 || box.height <= 0 || !this.#near(box, space)) return;
     const here = snapped(box);
     const { x, y, width, height } = here;
     entries.push({
+      ...scopeOf(state),
       kind: 'item',
-      space,
-      cuts,
-      opacity,
       box: grown(here, spread + Math.abs(Math.sin(angle)) * 4),
       key: `${x},${y},${width},${height} ${state.zoom} ${angle} ${look}`,
       solid,
@@ -194,10 +196,10 @@ class Walk {
   #frost(rect: Box, style: CSSStyleDeclaration, state: State, entries: Entry[]): void {
     const filter = backdropFilterOf(style);
     if (!filter || !this.#near(rect, state.space)) return;
-    const { space, zoom, opacity } = state;
+    const { space, zoom } = state;
     const radius = Math.max(0, ...radiiOf(style, rect, zoom).map(([x]) => x));
     const cuts = [...state.cuts, { ...rect, space, radius }];
-    entries.push({ kind: 'item', space, cuts, opacity, box: rect, key: 'frost', paint: nothing, frost: { radius: filter.radius * zoom, color: filter.color } });
+    entries.push({ ...scopeOf(state), cuts, kind: 'item', box: rect, key: 'frost', paint: nothing, frost: { radius: filter.radius * zoom, color: filter.color } });
   }
 
   #box(rect: Box, style: CSSStyleDeclaration, state: State, entries: Entry[]): void {
@@ -208,12 +210,13 @@ class Walk {
       if (!isClear(color)) this.#symbol(rect, mask, color, state, entries);
       return;
     }
+    const filled = !isClear(color);
+    const pictured = image !== 'none';
     const borders = sides(style, 'border');
+    if (!filled && !pictured && boxShadow === 'none' && !borders.some((width) => width > 0)) return;
     const lines = (['Top', 'Right', 'Bottom', 'Left'] as const).map((side, index) => ({ width: borders[index] * zoom, color: style[`border${side}Color`] }));
     const bordered = lines.some((line) => line.width > 0 && !isClear(line.color));
     const shadows = shadowsOf(boxShadow, zoom).filter((shadow) => !isClear(shadow.color));
-    const filled = !isClear(color);
-    const pictured = image !== 'none';
     if (!filled && !bordered && !shadows.length && !pictured) return;
     const radii = radiiOf(style, rect, zoom);
     const images = pictured ? backgrounds(style, rect, zoom) : null;
@@ -302,9 +305,10 @@ class Walk {
 
   /** `::before` and `::after` that are placed boxes: washes, dots, lines. */
   #pseudo(element: Element, which: '::before' | '::after', rect: Box, parent: CSSStyleDeclaration, state: State, entries: Entry[]): void {
+    if (parent.position === 'static') return;
     const style = getComputedStyle(element, which);
     if (style.content === 'none' || style.content === 'normal' || style.display === 'none') return;
-    if (style.position !== 'absolute' || parent.position === 'static' || style.visibility !== 'visible' || Number(style.opacity) === 0) return;
+    if (style.position !== 'absolute' || style.visibility !== 'visible' || Number(style.opacity) === 0) return;
     const { zoom } = state;
     const inside = inset(rect, sides(parent, 'border').map((side) => side * zoom));
     const box = { x: inside.x + px(style.left) * zoom, y: inside.y + px(style.top) * zoom, width: px(style.width) * zoom, height: px(style.height) * zoom };
@@ -387,6 +391,8 @@ class Walk {
   }
 }
 
+const scopeOf = ({ element, space, cuts, opacity }: Scope): Scope => ({ element, space, cuts, opacity });
+
 /** Without the noise of measuring something that is scaled, which would pass for a change. */
 function snapped({ x, y, width, height }: Box): Box {
   const snap = (value: number) => Math.round(value * 16) / 16;
@@ -394,12 +400,6 @@ function snapped({ x, y, width, height }: Box): Box {
 }
 
 const holds = (outer: Box, box: Box) => outer.x <= box.x && outer.y <= box.y && outer.x + outer.width >= box.x + box.width && outer.y + outer.height >= box.y + box.height;
-
-/** What of a region is in the viewport. */
-const clipped = ({ x, y, width, height }: Box): Box => {
-  const [left, top] = [Math.max(0, x), Math.max(0, y)];
-  return { x: left, y: top, width: Math.min(innerWidth, x + width) - left, height: Math.min(innerHeight, y + height) - top };
-};
 
 const grown = ({ x, y, width, height }: Box, across: number, down = across): Box => ({ x: x - across, y: y - down, width: width + 2 * across, height: height + 2 * down });
 

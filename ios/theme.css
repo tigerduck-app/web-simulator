@@ -257,6 +257,7 @@ textarea {
   backdrop-filter: brightness(2.4) blur(14px) brightness(0.417);
 }
 
+:not([data-glass-drawn]) > .glass-view { display: none; }
 .glass-view { position: absolute; z-index: -2; max-width: none; pointer-events: none; opacity: var(--seen, 1); }
 .glass[data-glass-drawn]::before,
 .glass[data-glass-drawn]::after { content: none; }

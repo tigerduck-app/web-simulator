@@ -14,7 +14,7 @@ export class Space {
   scaleX = 1;
   scaleY = 1;
   opacity = 1;
-  /** How far it may move before what comes into view must be drawn. */
+  /** How far around the glass the page is looked at, for when this moves. */
   slackX = 0;
   slackY = 0;
   /** It moves or fades by itself, so its opacity is read along with its place. */
@@ -22,8 +22,9 @@ export class Space {
   outer: Space | undefined;
   /** Turned, so its size in the viewport does not tell its scale. */
   turned = false;
-  /** Where it was when the page was last drawn. */
-  #drawn = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
+  /** Where it was when the page was last looked at, and when its tiles were last drawn. */
+  #seen = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
+  #drawn = this.#seen;
   readonly element: Element;
   readonly #scrolls: boolean;
 
@@ -54,10 +55,20 @@ export class Space {
     this.opacity = (this.outer?.opacity ?? 1) * (this.moving ? Number(getComputedStyle(element).opacity) : 1);
   }
 
-  /** The page is drawn with the space where it is now. */
-  settle(): void {
+  /** Its tiles are drawn where it is now, and the page is looked at too, or not. */
+  settle(looked: boolean): void {
     const { x, y, scaleX, scaleY } = this;
     this.#drawn = { x, y, scaleX, scaleY };
+    if (looked) this.#seen = this.#drawn;
+  }
+
+  /** How far around the glass its tiles are drawn. */
+  get aheadX(): number {
+    return Math.min(AHEAD, this.slackX);
+  }
+
+  get aheadY(): number {
+    return Math.min(AHEAD, this.slackY);
   }
 
   into({ x, y, width, height }: Box): Box {
@@ -68,24 +79,35 @@ export class Space {
     return { x: x * this.scaleX + this.x, y: y * this.scaleY + this.y, width: width * this.scaleX, height: height * this.scaleY };
   }
 
-  /** Whether it went so far that content without a drawing may be in view, or grew so much that its drawing is too coarse. */
+  #went({ x, y }: { x: number; y: number }, aheadX: number, aheadY: number): boolean {
+    const far = (moved: number, ahead: number) => Math.abs(moved) > Math.max(1, ahead - LEFT);
+    return (this.#scrolls || this.moving) && (far(this.x - x, aheadX) || far(this.y - y, aheadY));
+  }
+
+  /** Whether something that was not looked at may be in view, or it grew so much that its drawing is too coarse. */
   get strayed(): boolean {
-    const { x, y, scaleX, scaleY } = this.#drawn;
-    if (this.scaleX > 2 * scaleX || this.scaleY > 2 * scaleY) return true;
-    const far = (moved: number, slack: number) => Math.abs(moved) > Math.max(1, slack - 96);
-    return (this.#scrolls || this.moving) && (far(this.x - x, this.slackX) || far(this.y - y, this.slackY));
+    return this.scaleX > 2 * this.#seen.scaleX || this.scaleY > 2 * this.#seen.scaleY || this.#went(this.#seen, this.slackX, this.slackY);
+  }
+
+  /** Whether something without a tile may be in view. */
+  get bare(): boolean {
+    return this.#went(this.#drawn, this.aheadX, this.aheadY);
   }
 }
 
-/** Drawn beyond what is in view, in points, on an axis that scrolls. */
-const SLACK = 256;
+/** Looked at beyond what is in view, in points, on an axis that scrolls; drawn beyond it; and what of either is left when there has to be more. */
+const SLACK = 512;
+const AHEAD = 128;
+const LEFT = 32;
+/** An element that has not moved for this long is drawn with what is around it again. */
+const RESTS = 1000;
 
 /** How far descendants stick out of an element of this size, clockwise from the top; null when it cannot be known. */
 interface Overhang { readonly width: number; readonly height: number; readonly out: readonly [number, number, number, number] | null }
 
 export class SpaceMap {
-  /** Elements known to move by themselves. */
-  readonly moving = new Set<Element>();
+  /** Elements that move by themselves, and when each last did. */
+  readonly moving = new Map<Element, number>();
   /** The spaces the last walk ran into. */
   readonly used = new Set<Space>();
   readonly #own = new WeakMap<Element, Space>();
@@ -94,7 +116,12 @@ export class SpaceMap {
 
   begin(): void {
     this.used.clear();
-    for (const element of this.moving) if (!element.isConnected) this.moving.delete(element);
+    const now = performance.now();
+    for (const [element, at] of this.moving) {
+      if (element.isConnected && now - at < RESTS) continue;
+      this.moving.delete(element);
+      this.forget(element);
+    }
   }
 
   root(): Space {
@@ -128,7 +155,7 @@ export class SpaceMap {
     if (!space) from.set(element, (space = new Space(element, scrolls)));
     Object.assign(space, { moving, turned, outer });
     space.measure();
-    space.settle();
+    space.settle(true);
     this.used.add(space);
     return space;
   }

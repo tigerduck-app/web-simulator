@@ -159,6 +159,11 @@ async function perform(steps, lang, app) {
     await document.fonts.ready;
     await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
     await simulator.settled();
+    // What leaves by itself, as a toast does, stays for the picture.
+    for (let timer = setTimeout(() => {}); timer > 0; timer -= 1) clearTimeout(timer);
+    // A page that never rests has its picture taken all the same.
+    const end = performance.now() + 3000;
+    while (!window.__glassRests?.() && performance.now() < end) await new Promise(requestAnimationFrame);
   }
   // A module that does not compile fails without saying why, and Vite's reply does.
   if (errors.length) {

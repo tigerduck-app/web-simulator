@@ -8,6 +8,10 @@ export type Picture = HTMLImageElement;
 const loaded = new Map<string, Picture | null>();
 const warned = new Set<string>();
 let onLoad: () => void = () => {};
+let awaited = 0;
+
+/** Whether a picture that was asked for has yet to come. */
+export const awaitsPictures = () => awaited > 0;
 
 /** Called whenever a picture that was asked for has arrived. */
 export function whenPicturesLoad(listener: () => void): void {
@@ -24,7 +28,8 @@ export function picture(source: string): Picture | null {
   const image = new Image();
   if (!source.startsWith("data:")) image.crossOrigin = "anonymous";
   image.src = source;
-  image.decode().then(
+  awaited += 1;
+  image.decode().finally(() => (awaited -= 1)).then(
     () => {
       if (!isReadable(image)) return warn(source, "it holds a <foreignObject>");
       loaded.set(source, image);

@@ -1,74 +1,84 @@
 /**
  * Turns what the page paints into the renderer's layers. Each layer is cut into tiles, and a tile is known by what is painted in it:
- * the same content is never drawn twice, wherever it went.
+ * the same content is never drawn twice, wherever it went. All that a frame draws goes to the graphics processor as one picture.
  */
 import { overlaps, type Box } from './css';
-import { type Layer, type Placed, type Renderer } from './renderer';
+import type { Layer, Placed, Renderer, Tile } from './renderer';
 import type { Space } from './spaces';
-import type { Entry, Glass, GlassItem, Item, Paint } from './walk';
+import type { Entry, Glass, GlassItem, Item } from './walk';
 
 interface Above extends Glass { readonly space: Space }
 /** Neighbours in paint order that move and fade together, and the glass above them. */
 interface Group { readonly items: Item[]; readonly under: readonly Above[] }
-interface Tile { readonly id: number; used: number }
+interface Kept extends Tile { used: number }
+/** A tile to be drawn. `flat` is one colour all over, which takes a single texel. */
+interface Fresh { readonly tile: Kept; readonly items: readonly Item[]; readonly box: Box; readonly density: number; readonly flat: boolean }
 
-/** Texels across a tile. */
+/** Texels across a tile, and across a picture of them. */
 const TEXELS = 384;
+const ACROSS = 2048;
+const HIGHEST = 4096;
 /** Tiles that nothing shows any more are kept for this many drawings, for when they scroll back. */
 const KEPT_FOR = 30;
 
 export class Tiles {
   readonly #renderer: Renderer;
-  readonly #tiles = new Map<string, Tile>();
-  readonly #context: Paint = new OffscreenCanvas(TEXELS + 2, TEXELS + 2).getContext('2d', { willReadFrequently: true })!;
+  readonly #tiles = new Map<string, Kept>();
+  readonly #canvas = new OffscreenCanvas(1, 1);
+  readonly #context = this.#canvas.getContext('2d')!;
+  #fresh: Fresh[] = [];
+  /** How many tiles are kept of each picture. */
+  readonly #pictures = new Map<number, number>();
   #clock = 0;
   #count = 0;
-  /** Texels to a point. */
-  #density = 1;
 
   constructor(renderer: Renderer) {
     this.#renderer = renderer;
-    this.#context.imageSmoothingQuality = 'high';
   }
 
   /** The renderer lost its pictures. */
   reset(): void {
     this.#tiles.clear();
-  }
-
-  #drop(key: string, { id }: Tile): void {
-    this.#renderer.dropImage(id);
-    this.#tiles.delete(key);
+    this.#pictures.clear();
   }
 
   /** Lists the page as layers, and draws the tiles that are new. */
-  layers(entries: readonly Entry[], glass: ReadonlyMap<number, Glass>, density: number): Layer[] {
+  layers(entries: readonly Entry[], glass: ReadonlyMap<number, Glass>): Layer[] {
     this.#clock += 1;
-    if (density !== this.#density) for (const [key, tile] of this.#tiles) this.#drop(key, tile);
-    this.#density = density;
     const layers: Layer[] = [];
     for (const group of groups(entries, glass)) {
       if ('surface' in group) {
-        layers.push(group);
+        layers.push({ kind: 'glass', surface: group.surface, density: glass.get(group.surface)!.density, space: group.space, opacity: group.opacity });
         continue;
       }
       const [{ space, opacity, cuts, frost, box }] = group.items;
-      const images = frost ? [{ id: 0, ...box, inset: 0 }] : this.#tiled(group);
+      const images = frost ? [{ ...box, tile: null, density: 0 }] : [...new Set(group.under.map(({ density }) => density))].flatMap((density) => this.#tiled(group, density));
       if (images.length) layers.push({ kind: 'images', space, opacity, frost, images, clips: cuts.filter((cut) => frost || cut.space !== space) });
     }
-    for (const [key, tile] of this.#tiles) if (this.#clock - tile.used >= KEPT_FOR) this.#drop(key, tile);
+    this.#draw();
+    for (const [key, { image, used }] of this.#tiles) {
+      if (this.#clock - used < KEPT_FOR) continue;
+      this.#tiles.delete(key);
+      const left = this.#pictures.get(image)! - 1;
+      this.#pictures.set(image, left);
+      if (left) continue;
+      this.#pictures.delete(image);
+      this.#renderer.dropImage(image);
+    }
     return layers;
   }
 
-  #tiled({ items, under }: Group): Placed[] {
+  /** What the glass of this density shows of a group. */
+  #tiled({ items, under }: Group, density: number): Placed[] {
     const { space } = items[0];
-    const side = TEXELS / this.#density;
+    const side = TEXELS / density;
     const cells = new Set<string>();
     const all = around(items);
-    for (const { region, space: own } of under) {
+    for (const { region, space: own, density: needs } of under) {
+      if (needs !== density) continue;
       const { x, y, width, height } = space.into(region);
       // What scrolls along with the glass stays where it is behind it.
-      const [slackX, slackY] = own === space ? [0, 0] : [space.slackX / space.scaleX, space.slackY / space.scaleY];
+      const [slackX, slackY] = own === space ? [0, 0] : [space.aheadX / space.scaleX, space.aheadY / space.scaleY];
       const lastRow = Math.floor(Math.min(all.y + all.height, y + height + slackY) / side);
       const lastColumn = Math.floor(Math.min(all.x + all.width, x + width + slackX) / side);
       for (let row = Math.floor(Math.max(all.y, y - slackY) / side); row <= lastRow; row += 1) {
@@ -83,31 +93,62 @@ export class Tiles {
       const cover = inside.findLastIndex((item) => item.solid && covers(item, box));
       if (cover > 0) inside = inside.slice(cover);
       if (!inside.length) continue;
-      const flat = inside.length === 1 && cover === 0;
-      const key = flat ? `flat ${inside[0].solid}` : `${cell} ${inside.map(hashOf).join(' ')}`;
-      const drawn = flat ? box : trimmed(box, around(inside), this.#density);
+      const flat = inside.length === 1 && cover >= 0;
+      const key = flat ? `flat ${inside[0].solid}` : `${cell} ${density} ${inside.map(hashOf).join(' ')}`;
+      const drawn = flat ? box : trimmed(box, around(inside), density);
+      if (drawn.width <= 0 || drawn.height <= 0) continue;
       let tile = this.#tiles.get(key);
       if (!tile) {
-        tile = { id: (this.#count += 1), used: 0 };
+        tile = { image: 0, source: [], used: 0 };
         this.#tiles.set(key, tile);
-        this.#draw(tile.id, inside, drawn, flat);
+        this.#fresh.push({ tile, items: inside, box: drawn, density, flat });
       }
       tile.used = this.#clock;
-      placed.push({ id: tile.id, ...drawn, inset: flat ? 0 : 1 });
+      placed.push({ ...drawn, tile, density });
     }
     return placed;
   }
 
-  /** `flat` is one colour all over, which takes a single texel. */
-  #draw(id: number, items: readonly Item[], box: Box, flat: boolean): void {
-    const context = this.#context;
-    const density = this.#density;
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, TEXELS + 2, TEXELS + 2);
+  /** Draws what is new side by side, the highest first. */
+  #draw(): void {
     // One texel more on every side, so that tiles meet without a seam.
+    const rest = this.#fresh.map((fresh) => {
+      const across = (side: number) => (fresh.flat ? 1 : Math.round(side * fresh.density) + 2);
+      return { ...fresh, x: 0, y: 0, width: across(fresh.box.width), height: across(fresh.box.height) };
+    }).sort((a, b) => b.height - a.height);
+    this.#fresh = [];
+    while (rest.length) {
+      const page: typeof rest = [];
+      let [x, y, row, wide] = [0, 0, 0, 0];
+      while (rest.length) {
+        const [next] = rest;
+        if (x + next.width > ACROSS) [x, y, row] = [0, y + row, 0];
+        if (y + next.height > HIGHEST) break;
+        Object.assign(next, { x, y });
+        x += next.width;
+        row = Math.max(row, next.height);
+        wide = Math.max(wide, x);
+        page.push(rest.shift()!);
+      }
+      Object.assign(this.#canvas, { width: wide, height: y + row });
+      this.#context.imageSmoothingQuality = 'high';
+      const image = (this.#count += 1);
+      for (const one of page) this.#paint(one, image);
+      this.#pictures.set(image, page.length);
+      this.#renderer.addImage(image, this.#canvas);
+    }
+  }
+
+  #paint({ tile, items, box, density, flat, x, y, width, height }: Fresh & Box, image: number): void {
+    const context = this.#context;
     const edge = flat ? 0 : 1;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.save();
+    context.beginPath();
+    context.rect(x, y, width, height);
+    context.clip();
     for (const item of items) {
-      context.setTransform(density, 0, 0, density, edge - box.x * density, edge - box.y * density);
+      context.setTransform(density, 0, 0, density, x + edge - box.x * density, y + edge - box.y * density);
       context.save();
       for (const cut of item.cuts) {
         if (cut.space !== item.space) continue;
@@ -118,8 +159,10 @@ export class Tiles {
       item.paint(context);
       context.restore();
     }
-    const across = (side: number) => (flat ? 1 : Math.round(side * density) + 2);
-    this.#renderer.setImage(id, context.canvas, across(box.width), across(box.height));
+    context.restore();
+    const [wide, tall] = [this.#canvas.width, this.#canvas.height];
+    const source = flat ? [x + 0.5, y + 0.5, 0, 0] : [x + 1, y + 1, width - 2, height - 2];
+    Object.assign(tile, { image, source: [source[0] / wide, source[1] / tall, source[2] / wide, source[3] / tall] });
   }
 }
 
@@ -178,7 +221,7 @@ function groups(entries: readonly Entry[], glass: ReadonlyMap<number, Glass>): (
     }
     const { space } = entry;
     const { x, y, width, height } = space.outOf(entry.box);
-    const near = { x: x - space.slackX, y: y - space.slackY, width: width + 2 * space.slackX, height: height + 2 * space.slackY };
+    const near = { x: x - space.aheadX, y: y - space.aheadY, width: width + 2 * space.aheadX, height: height + 2 * space.aheadY };
     if (!above.some(({ region }) => overlaps(region, near))) continue;
     const signature = `${space.id} ${entry.opacity} ${cutsKey(entry, false)}`;
     if (last?.signature === signature && !entry.frost) {

@@ -3,7 +3,7 @@
  * each surface it puts together the part of the page behind it, blurs that into a chain of ever softer levels, and runs the glass
  * shader over it. A surface is drawn again only if something in that part, or the surface itself, is different from last time.
  */
-import { at, reachOf, RECIPE_LENGTH, toneMatrix } from './optics';
+import { at, reachOf, RECIPE_LENGTH, toneMatrix, pillMatrix } from './optics';
 import blurSource from './blur.frag?raw';
 import frostSource from './frost.frag?raw';
 import { createTarget, deleteTarget, Program, TargetPool, type Target } from './gl';
@@ -21,12 +21,15 @@ export interface Clip extends Box { readonly space: Placement; readonly radius: 
 /** An element that filters what is behind it. `color` is three rows of red, green, blue and bias. */
 export interface Frost { readonly radius: number; readonly color: readonly number[] }
 
-/** `inset` counts the texels around a tile that are only there to blend with its neighbours. */
-export interface Placed extends Box { readonly id: number; readonly inset: number }
+/** Where a tile is in one of the renderer's pictures: a corner and a size, in shares of the picture. */
+export interface Tile { image: number; source: readonly number[] }
+
+/** `density` is that of the glass it is drawn for, or 0 for any. What only filters has no tile. */
+export interface Placed extends Box { readonly tile: Tile | null; readonly density: number }
 
 export type Layer =
   | { readonly kind: 'images'; readonly space: Placement; readonly opacity: number; readonly clips: readonly Clip[]; readonly images: readonly Placed[]; readonly frost?: Frost }
-  | { readonly kind: 'glass'; readonly surface: number; readonly space: Placement; readonly opacity: number };
+  | { readonly kind: 'glass'; readonly surface: number; readonly density: number; readonly space: Placement; readonly opacity: number };
 
 /** One surface as it is to look now: its canvas in the viewport, viewport points to one of its own, and its element in the canvas. */
 export interface Frame extends Box {
@@ -35,9 +38,12 @@ export interface Frame extends Box {
   readonly shape: Box;
   readonly radius: number;
   readonly recipe: Float32Array;
+  /** The pill on what is chosen in the glass, in the same points as `shape`. */
+  readonly pill: Box | null;
+  readonly dark: boolean;
 }
 
-interface Image { texture: WebGLTexture | null; version: number; width: number; height: number }
+interface Image { readonly texture: WebGLTexture | null; readonly version: number }
 
 interface Surface {
   readonly canvas: HTMLCanvasElement;
@@ -61,16 +67,17 @@ interface Piece {
   readonly frost?: Frost;
 }
 
-/** Texels to a point behind this glass. Small glass shows the page sharp in its middle; large glass blurs so much that half of them do. */
-const densityOf = (recipe: Float32Array, ratio: number) => (recipe[at.blurAt0] > 0.4 ? ratio / 2 : ratio);
+/** Texels to a point behind this glass. Small glass shows the page sharp in its middle; large glass blurs it so much that one does. */
+export const densityOf = (recipe: Float32Array, ratio: number) => (recipe[at.blurAt0] > 0.4 ? 1 : ratio);
 /** Drawings after which a picture of glass that nothing lies over any more is let go of. */
 const KEPT_FOR = 240;
 const HIGHEST = 2048;
-const NOTHING: Image = { texture: null, version: 0, width: 1, height: 1 };
 
 const DEFINES = `${Object.entries(at).map(([name, index]) => `#define ${name} ${index}`).join('\n')}\n#define RECIPE_LENGTH ${RECIPE_LENGTH}\n`;
 
-const cut = (a: Box, b: Box): Box => {
+/** Centre and half size. */
+const middled = ({ x, y, width, height }: Box) => [x + width / 2, y + height / 2, width / 2, height / 2];
+export const cut = (a: Box, b: Box): Box => {
   const [x, y] = [Math.max(a.x, b.x), Math.max(a.y, b.y)];
   return { x, y, width: Math.min(a.x + a.width, b.x + b.width) - x, height: Math.min(a.y + a.height, b.y + b.height) - y };
 };
@@ -134,6 +141,10 @@ export class Renderer {
     gl.bindVertexArray(gl.createVertexArray());
   }
 
+  get lost(): boolean {
+    return this.#lost;
+  }
+
   /** Whether the shaders are compiled. */
   get ready(): boolean {
     this.#compiled ||= [this.#tile, this.#blur, this.#frost, this.#glass].every((program) => program.ready);
@@ -150,19 +161,14 @@ export class Renderer {
     this.#surfaces.delete(id);
   }
 
-  /** Keeps what `source` shows from its top left corner on. */
-  setImage(id: number, source: OffscreenCanvas, width: number, height: number): void {
+  /** Keeps what a canvas shows. */
+  addImage(id: number, source: OffscreenCanvas): void {
     const gl = this.#gl;
-    let image = this.#images.get(id);
-    if (!image) {
-      image = { texture: gl.createTexture(), version: 0, width: 0, height: 0 };
-      this.#images.set(id, image);
-      gl.bindTexture(gl.TEXTURE_2D, image.texture);
-      for (const [name, value] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
-    }
-    gl.bindTexture(gl.TEXTURE_2D, image.texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    Object.assign(image, { width, height, version: ++this.#version });
+    const texture = gl.createTexture();
+    this.#images.set(id, { texture, version: ++this.#version });
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    for (const [name, value] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   }
 
   dropImage(id: number): void {
@@ -195,7 +201,7 @@ export class Renderer {
       const frame = surface?.frame;
       if (!frame || isEmpty(frame)) continue;
       const area = areaOf(frame, ratio);
-      const signature = [ratio, frame.scaleX, frame.scaleY, frame.width, frame.height, frame.shape.x, frame.shape.y, frame.shape.width, frame.shape.height, frame.radius, ...frame.recipe];
+      const signature = [ratio, frame.scaleX, frame.scaleY, frame.width, frame.height, frame.shape.x, frame.shape.y, frame.shape.width, frame.shape.height, frame.radius, ...frame.recipe, ...(frame.pill ? [frame.pill.x, frame.pill.y, frame.pill.width, frame.pill.height] : [])];
       const pieces = this.#pieces(index, area, signature, ratio);
       if (signature.length === surface!.signature.length && signature.every((value, i) => value === surface!.signature[i])) continue;
       surface!.signature = signature;
@@ -224,6 +230,7 @@ export class Renderer {
   /** What the page shows in `area` under a layer, back to front. */
   #pieces(index: number, area: Box, signature: number[], ratio: number): Piece[] {
     const pieces: Piece[] = [];
+    const { density } = this.#layers[index] as Extract<Layer, { kind: 'glass' }>;
     // Only what this surface sees counts, so that glass moving along with the page is not drawn again.
     const sign = (box: Box) => signature.push(near(box.x - area.x), near(box.y - area.y), near(box.width), near(box.height));
     const add = (piece: Piece, version: number) => {
@@ -257,12 +264,12 @@ export class Renderer {
       }
       if (isEmpty(clip)) continue;
       for (const placed of layer.images) {
+        if (placed.density && placed.density !== density) continue;
         const frost = layer.frost && { ...layer.frost, radius: layer.frost.radius * layer.space.scaleX };
-        const image = frost ? NOTHING : this.#images.get(placed.id);
-        if (!image) continue;
+        const image = placed.tile && this.#images.get(placed.tile.image);
+        if (placed.tile && !image) continue;
         if (frost) signature.push(near(frost.radius), ...frost.color);
-        const [u, v] = [placed.inset / image.width, placed.inset / image.height];
-        add({ texture: image.texture, source: [u, v, 1 - 2 * u, 1 - 2 * v], rect: placeIn(layer.space, placed), clip, clipRadius, opacity, frost }, image.version);
+        add({ texture: image?.texture ?? null, source: placed.tile?.source ?? [], rect: placeIn(layer.space, placed), clip, clipRadius, opacity, frost }, image?.version ?? 0);
       }
     }
     return pieces;
@@ -278,7 +285,7 @@ export class Renderer {
 
   #surface(surface: Surface, frame: Frame, pieces: readonly Piece[], area: Box, ratio: number, row: number): void {
     const gl = this.#gl;
-    const { recipe, shape } = frame;
+    const { recipe, shape, pill } = frame;
     const density = densityOf(recipe, ratio);
     const softest = Math.max(recipe[at.blur], recipe[at.fillBlur], recipe[at.bleedOpacity] > 0 ? recipe[at.bleedBlur] / 2 : 0, ...pieces.map(({ frost }) => (frost ? 1.2 * frost.radius : 0)));
     const levels = Math.max(2, Math.ceil(Math.log2(softest * density * 1.6)) + 1);
@@ -304,7 +311,9 @@ export class Renderer {
     const pixel = 1 / ratio;
     const uniforms = {
       uBackdrop: 0,
-      uShape: [shape.x + shape.width / 2, shape.y + shape.height / 2, shape.width / 2, shape.height / 2],
+      uShape: middled(shape),
+      uPill: pill ? middled(pill) : [0, 0, 0, 0],
+      uPillFace: pillMatrix(frame.dark),
       uRadius: frame.radius,
       uRecipe: recipe,
       uPixel: pixel,

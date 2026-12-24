@@ -17,15 +17,21 @@ uniform float uRadius;
 uniform float uRecipe[RECIPE_LENGTH];
 uniform vec4 uFace[3];
 uniform vec4 uBleed[3];
+// The pill on a choice in the glass: its centre and half size, or no size, and its colours.
+uniform vec4 uPill;
+uniform vec4 uPillFace[3];
 
 out vec4 color;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 // How much further than its radius a corner of iOS begins to turn.
 const float EXPANSION = 1.516390;
+// How much softer the glass is under a pill.
+const float PILL_BLUR = 0.5;
 
 float unit(float value) { return clamp(value, 0.0, 1.0); }
 vec2 unit2(vec2 value) { return clamp(value, 0.0, 1.0); }
+vec3 unit3(vec3 value) { return clamp(value, 0.0, 1.0); }
 vec3 apply(vec4 rows[3], vec3 c) {
   vec4 v = vec4(c, 1.0);
   return vec3(dot(rows[0], v), dot(rows[1], v), dot(rows[2], v));
@@ -94,10 +100,10 @@ vec3 tone(vec3 c) {
   return apply(uFace, mix(vec3(scale * luma), scale * c, 1.0 + 0.3 * (1.0 - scale)));
 }
 
-vec3 face(vec2 p, float distance, vec2 normal) {
+vec3 face(vec2 p, float distance, vec2 normal, float more) {
   float depth = -distance;
   float inner = bend(depth, uRecipe[innerAmount], uRecipe[innerHeight]);
-  vec3 c = page(p + inner * normal, blurAt(inner + distance));
+  vec3 c = page(p + inner * normal, length(vec2(blurAt(inner + distance), more)));
   vec3 fill = page(p, uRecipe[fillBlur]);
   float light = uRecipe[fillLighten];
   float dark = uRecipe[fillDarken];
@@ -106,7 +112,7 @@ vec3 face(vec2 p, float distance, vec2 normal) {
   float edge = unit(distance + 1.0);
   if (edge > 0.0) {
     float outer = bend(depth, uRecipe[outerAmount], uRecipe[outerHeight]);
-    c = mix(c, page(p + outer * normal, blurAt(outer + distance)), uRecipe[outerOpacity] * edge);
+    c = mix(c, page(p + outer * normal, length(vec2(blurAt(outer + distance), more))), uRecipe[outerOpacity] * edge);
   }
   c = tone(c);
   if (uRecipe[bleedOpacity] > 0.0) {
@@ -170,7 +176,10 @@ void main() {
     result.a = uRecipe[shadowAlpha] * uRecipe[shadowOpacity] * falloff(d / uRecipe[shadowRadius]);
   }
   if (covered > 0.0) {
-    result = mix(result, vec4(face(p, distance, normal), 1.0), covered);
+    vec3 c = face(p, distance, normal, 0.0);
+    float pill = uPill.z > 0.0 ? unit(0.5 - corner(abs(p - uPill.xy), uPill.zw, min(uPill.z, uPill.w)).x / uPixel) : 0.0;
+    if (pill > 0.0) c = mix(c, unit3(apply(uPillFace, unit3(face(p, distance, normal, PILL_BLUR)))), pill);
+    result = mix(result, vec4(c, 1.0), covered);
     float d = field(p - vec2(0.0, uRecipe[ringOffset])).x / uRecipe[ringBlur];
     float band = unit(falloff(d * 0.70710678) - falloff((d + uRecipe[ringWidth] / uRecipe[ringBlur]) * 0.70710678));
     float ring = uRecipe[ringOpacity] * band * mix(1.0, covered, uRecipe[ringMask]);

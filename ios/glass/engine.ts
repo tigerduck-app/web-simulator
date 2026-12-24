@@ -7,12 +7,12 @@
  */
 import { overlaps, px, type Box } from './css';
 import { outsetOf, recipeOf } from './optics';
-import { forgetDrawing, whenPicturesLoad } from './pictures';
-import { areaOf, Renderer, type Frame, type Layer } from './renderer';
+import { awaitsPictures, forgetDrawing, whenPicturesLoad } from './pictures';
+import { areaOf, cut, densityOf, Renderer, type Frame, type Layer } from './renderer';
 import { SpaceMap } from './spaces';
 import { forgetFonts } from './text';
 import { Tiles } from './tiles';
-import { SKIP, walk, type Glass } from './walk';
+import { SKIP, walk, type Entry, type Glass } from './walk';
 
 interface Surface {
   readonly id: number;
@@ -31,9 +31,22 @@ const MOVES = /(?:^|;)\s*(?:transform|translate|scale|opacity|will-change)\s*:[^
 /** Set on glass whose canvas is there, for theme.css. */
 const DRAWN = 'data-glass-drawn';
 const WATCHED = '.glass';
+/** In glass, what marks the choice. */
+const PILL = 'data-glass-pill';
+
+/** The same for the keyframes of an animation. */
+const MOVING = new Set(['transform', 'translate', 'scale', 'opacity', 'offset', 'computedOffset', 'easing', 'composite']);
 
 const withoutMoves = (style: string | null) => (style ?? '').replace(MOVES, '').replace(/[;\s]+/g, ' ').trim();
+const grown = ({ x, y, width, height }: Box, by: number): Box => ({ x: x - by, y: y - by, width: width + 2 * by, height: height + 2 * by });
 const holds = (outer: Box, box: Box) => box.x >= outer.x && box.y >= outer.y && box.x + box.width <= outer.x + outer.width && box.y + box.height <= outer.y + outer.height;
+
+const kinds = new WeakMap<KeyframeEffect, boolean>();
+function onlyMoves(effect: KeyframeEffect): boolean {
+  let moves = kinds.get(effect);
+  if (moves === undefined) kinds.set(effect, (moves = effect.getKeyframes().every((frame) => Object.keys(frame).every((name) => MOVING.has(name)))));
+  return moves;
+}
 
 class Engine {
   readonly #renderer: Renderer;
@@ -41,6 +54,9 @@ class Engine {
   readonly #spaces = new SpaceMap();
   readonly #surfaces = new Map<HTMLElement, Surface>();
   readonly #root: HTMLElement;
+  /** Elements that paint something, by themselves or with what is in them: whether glass shows any of it, now or after a little scrolling. */
+  #under = new Map<Element, boolean>();
+  #entries: readonly Entry[] = [];
   #layers: Layer[] = [];
   /** The page has to be drawn anew. */
   #dirty = true;
@@ -55,6 +71,7 @@ class Engine {
   /** Changes its size with every frame: browsers tell of that when all is laid out, and before they paint. */
   readonly #sized = document.createElement('span');
   #asked = false;
+  #broken = false;
 
   constructor(root: HTMLElement) {
     this.#root = root;
@@ -78,7 +95,7 @@ class Engine {
 
   readonly #wake = (): void => {
     this.#awakeUntil = performance.now() + LINGERS;
-    if (document.visibilityState === 'visible') this.#frame ||= requestAnimationFrame(this.#tick);
+    if (document.visibilityState === 'visible' && !this.#broken) this.#frame ||= requestAnimationFrame(this.#tick);
   };
 
   readonly #tick = (): void => {
@@ -93,7 +110,19 @@ class Engine {
     this.#asked = false;
     cancelAnimationFrame(this.#frame);
     this.#frame = 0;
-    if (this.#draw()) this.#frame = requestAnimationFrame(this.#tick);
+    try {
+      if (this.#draw()) this.#frame = requestAnimationFrame(this.#tick);
+    } catch (error) {
+      // A browser that cannot do this keeps the glass of theme.css.
+      console.warn(error);
+      this.#broken = true;
+      this.#fallBack();
+    }
+  }
+
+  /** Whether all is drawn, or never will be. */
+  get rests(): boolean {
+    return this.#broken || this.#renderer.lost || (this.#frame === 0 && !awaitsPictures());
   }
 
   // ---- What can change ----
@@ -106,10 +135,15 @@ class Engine {
       this.#changed();
     });
     for (const event of ['input', 'focusin', 'focusout']) addEventListener(event, this.#changed, everywhere);
-    for (const event of ['transitionrun', 'animationstart', 'transitionend', 'transitioncancel', 'animationend']) {
+    for (const event of ['transitionrun', 'animationstart']) {
       addEventListener(event, () => {
         this.#animating = true;
-        this.#changed();
+        this.#wake();
+      }, everywhere);
+    }
+    for (const event of ['transitionend', 'transitioncancel', 'animationend']) {
+      addEventListener(event, ({ target }) => {
+        if (target instanceof Element && this.#isUnder(target) && !this.#spaces.moving.has(target)) this.#changed();
       }, everywhere);
     }
     document.addEventListener('load', this.#changed, everywhere);
@@ -120,7 +154,9 @@ class Engine {
       this.#changed();
     });
     whenPicturesLoad(this.#changed);
-    new MutationObserver((records) => this.#mutated(records)).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true });
+    const seen = new MutationObserver((records) => this.#mutated(records));
+    seen.observe(this.#root, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true });
+    seen.observe(document.documentElement, { attributes: true, attributeOldValue: true });
   }
 
   #mutated(records: readonly MutationRecord[]): void {
@@ -129,10 +165,19 @@ class Engine {
       if (!element || element.closest(`[${SKIP}]`)) continue;
       if (attributeName === DRAWN) continue;
       if (type === 'childList' || attributeName === 'class') this.#recount = true;
-      if (type === 'attributes' && attributeName === 'style' && withoutMoves(oldValue) === withoutMoves(element.getAttribute('style'))) {
+      if (!this.#isUnder(element)) {
+        this.#spaces.forget(element);
         this.#wake();
-        if (this.#spaces.moving.has(element)) continue;
-        this.#spaces.moving.add(element);
+        continue;
+      }
+      // One that gets its first style is only being set up.
+      if (attributeName === 'style' && oldValue !== null) {
+        const style = element.getAttribute('style');
+        if (style === oldValue) continue;
+        if (withoutMoves(style) === withoutMoves(oldValue)) {
+          this.#follow(element);
+          continue;
+        }
       }
       this.#spaces.forget(element);
       forgetDrawing(element);
@@ -140,15 +185,50 @@ class Engine {
     }
   }
 
+  /** An element that only moves or fades is drawn once and then followed. */
+  #follow(element: Element): void {
+    const known = this.#spaces.moving.has(element);
+    this.#spaces.moving.set(element, performance.now());
+    this.#wake();
+    if (known) return;
+    this.#spaces.forget(element);
+    this.#dirty = true;
+  }
+
+  /** Whether a change of an element can show through glass: not in what only lies on glass, such as a button's symbol. */
+  #isUnder(element: Element): boolean {
+    for (let at: Element | null = element; at; at = at.parentElement) {
+      const under = this.#under.get(at);
+      if (under !== undefined) return under;
+    }
+    return true;
+  }
+
+  #sort(entries: readonly Entry[], glass: ReadonlyMap<number, Glass>): void {
+    this.#under = new Map();
+    const above: Box[] = [];
+    for (const entry of entries.toReversed()) {
+      const { element, space } = entry;
+      if (entry.kind === 'glass') above.push(glass.get(entry.surface)!.region);
+      const { x, y, width, height } = entry.kind === 'glass' ? element.getBoundingClientRect() : space.outOf(entry.box);
+      const box = { x: x - space.slackX, y: y - space.slackY, width: width + 2 * space.slackX, height: height + 2 * space.slackY };
+      const under = above.some((region, index) => (entry.kind !== 'glass' || index < above.length - 1) && overlaps(region, box));
+      for (let at: Element | null = element; at && (under ? !this.#under.get(at) : !this.#under.has(at)); at = at.parentElement) this.#under.set(at, under);
+    }
+  }
+
   /** Whether the browser moves something by itself. What it does to the page under glass has to be drawn. */
   #animates(): boolean {
-    const targets = document.getAnimations().filter(({ playState }) => playState === 'running').map(({ effect }) => (effect as KeyframeEffect).target);
-    for (const target of targets) {
-      if (!target || this.#dirty) continue;
+    const running = document.getAnimations().filter(({ playState }) => playState === 'running').map(({ effect }) => effect as KeyframeEffect);
+    for (const effect of running) {
+      const { target } = effect;
+      if (!target || !this.#isUnder(target)) continue;
       const rect = target.getBoundingClientRect();
-      if ([...this.#surfaces.values()].some(({ host, covered }) => covered && !host.contains(target) && overlaps(covered, rect))) this.#dirty = true;
+      if (![...this.#surfaces.values()].some(({ covered }) => covered && overlaps(covered, rect))) continue;
+      if (target instanceof HTMLElement && !effect.pseudoElement && onlyMoves(effect)) this.#follow(target);
+      else this.#dirty = true;
     }
-    return targets.length > 0;
+    return running.length > 0;
   }
 
   // ---- The glass ----
@@ -157,7 +237,7 @@ class Engine {
     this.#recount = false;
     const hosts = new Set(this.#root.querySelectorAll<HTMLElement>(WATCHED));
     for (const [host, { id, canvas }] of this.#surfaces) {
-      if (hosts.has(host) && canvas.isConnected) continue;
+      if (hosts.has(host)) continue;
       this.#surfaces.delete(host);
       this.#renderer.removeSurface(id);
       canvas.remove();
@@ -169,7 +249,6 @@ class Engine {
       canvas.setAttribute(SKIP, '');
       canvas.setAttribute('aria-hidden', 'true');
       const surface = { id: (this.#count += 1), host, canvas, covered: null };
-      host.prepend(canvas);
       this.#surfaces.set(host, surface);
       this.#renderer.addSurface(surface.id, canvas);
     }
@@ -193,6 +272,8 @@ class Engine {
     const snap = (at: number, scale: number) => (scale === 1 ? at - Math.floor((at - outset) * ratio) / ratio : outset);
     const shape = { x: snap(rect.x, scaleX), y: snap(rect.y, scaleY), width, height };
     const smooth = Number(/superellipse\(([\d.]+)\)/.exec(style.getPropertyValue('corner-top-left-shape'))?.[1] ?? 1) > 1.3 ? 1.528 : 1;
+    const pill = host.querySelector(`[${PILL}]`);
+    const chosen = pill?.checkVisibility({ visibilityProperty: true }) ? pill.getBoundingClientRect() : null;
     return {
       x: rect.x - shape.x * scaleX,
       y: rect.y - shape.y * scaleY,
@@ -203,6 +284,8 @@ class Engine {
       shape,
       radius: Math.min(side / 2, px(style.borderTopLeftRadius) / smooth),
       recipe,
+      pill: chosen && { x: shape.x + (chosen.x - rect.x) / scaleX, y: shape.y + (chosen.y - rect.y) / scaleY, width: chosen.width / scaleX, height: chosen.height / scaleY },
+      dark,
     };
   }
 
@@ -211,7 +294,7 @@ class Engine {
   /** Whether there is more to come. */
   #draw(): boolean {
     if (document.visibilityState !== 'visible') return false;
-    if (!this.#renderer.ready) return true;
+    if (!this.#renderer.ready) return !this.#renderer.lost;
     if (this.#recount) this.#findGlass();
     if (!this.#surfaces.size) return false;
     if (this.#animating) this.#animating = this.#animates();
@@ -228,10 +311,12 @@ class Engine {
       const area = frame && areaOf(frame, ratio);
       if (!frame || !area || !overlaps(area, view)) continue;
       frames.set(surface.id, frame);
-      const escaped = surface.covered !== null && !holds(surface.covered, area);
+      const seen = cut(area, view);
+      const escaped = surface.covered !== null && !holds(surface.covered, seen);
       if (escaped) this.#dirty = true;
-      const room = escaped ? ROAM : 0;
-      const entry = { id: surface.id, region: { x: area.x - room, y: area.y - room, width: area.width + 2 * room, height: area.height + 2 * room } };
+      const density = densityOf(frame.recipe, ratio);
+      // Large glass sees far, and with few texels: it has the whole page drawn at once, however it moves and grows.
+      const entry = { id: surface.id, region: density === 1 ? view : escaped ? cut(grown(seen, ROAM), view) : seen, density };
       glass.set(surface.host, entry);
       byId.set(surface.id, entry);
     }
@@ -241,7 +326,12 @@ class Engine {
       this.#shown = shown;
       for (const surface of this.#surfaces.values()) surface.covered = byId.get(surface.id)?.region ?? null;
       this.#spaces.begin();
-      this.#layers = this.#tiles.layers(walk(this.#root, this.#spaces, glass), byId, ratio);
+      this.#entries = walk(this.#root, this.#spaces, glass);
+      this.#sort(this.#entries, byId);
+      this.#layers = this.#tiles.layers(this.#entries, byId);
+    } else if ([...this.#spaces.used].some((space) => space.bare)) {
+      for (const space of this.#spaces.used) space.settle(false);
+      this.#layers = this.#tiles.layers(this.#entries, byId);
     }
     this.#renderer.draw(ratio, this.#layers, frames);
     for (const { id, host, canvas } of this.#surfaces.values()) {
@@ -253,17 +343,21 @@ class Engine {
         canvas.dataset.place = place;
         canvas.style.cssText = place;
       }
+      // Only now, when nothing is read any more, or the browser would lay the page out once again. React may have taken it out.
+      if (canvas.parentNode !== host) host.prepend(canvas);
       if (!host.hasAttribute(DRAWN)) host.setAttribute(DRAWN, '');
     }
     return this.#animating || performance.now() < this.#awakeUntil;
   }
 }
 
-/** Starts the glass, once for the page. */
-export function drawGlass(root: HTMLElement): void {
+/** Starts the glass, once for the page. The answer tells whether all of it is drawn. */
+export function drawGlass(root: HTMLElement): () => boolean {
   try {
-    new Engine(root);
+    const engine = new Engine(root);
+    return () => engine.rests;
   } catch {
     // The glass of theme.css stays.
+    return () => true;
   }
 }
