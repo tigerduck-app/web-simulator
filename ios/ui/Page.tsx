@@ -6,7 +6,7 @@ import { animateTo, decay, prefersReducedMotion, rubberBand, spring, unband } fr
 import { BackButton } from './bar';
 import { Motion } from './Motion';
 import { useNav } from './NavStack';
-import { setText } from './Lines';
+import { han, setText } from './Lines';
 import { useSheet } from './overlays';
 
 interface PageProps {
@@ -78,7 +78,7 @@ function Heading({ children }: { children: string }) {
       style.fontSize = `${(parseFloat(getComputedStyle(node.current!).fontSize) * HEADING_WIDTH) / node.current!.scrollWidth - 0.05}px`;
     }
   }, [children]);
-  return <h1 ref={node} className="page-heading title-2 bold one-line">{children}</h1>;
+  return <h1 ref={node} className="page-heading title-2 bold one-line">{han(children)}</h1>;
 }
 
 /** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
