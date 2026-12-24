@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
-import { between, END, look, settled, UP, type Sides } from '../lib/drop';
+import { BEHIND_FOR, between, dragged, dropLetsGo, END, look, UP, type Sides } from '../lib/drop';
 import { panClaims } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { animateTo, prefersReducedMotion } from '../lib/springs';
@@ -44,14 +44,13 @@ export function HeaderMenu({ label, sections }: { label?: string; sections: Menu
 
 const INSET = 2;
 const THUMB = 28;
-/** What a lifted drop is wider than its segment, and how far it may reach past the control's ends. */
-const WIDER = 20;
-const PAST = 4;
-/** A drag draws the drop out by this much as it starts. */
-const DRAWN_OUT = 13;
+/** How far a drop may reach past the control's ends. */
+const PAST = 6;
 /** How long a page waits before it hands a touch on. */
 const SCROLLS_MS = 150;
 const SLOP = 6;
+/** The glass goes after the finger that drags it by this much. */
+const LAGS_MS = 42;
 
 /** UISegmentedControl: a touch lifts the thumb into a drop of glass, which swims to the finger's segment. */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label?: string }) {
@@ -59,6 +58,8 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   const box = useRef<HTMLDivElement>(null);
   const drop = useRef<HTMLDivElement>(null);
   const time = useMotionValue(0);
+  /** Since the thumb began to follow a finger. */
+  const setOff = useMotionValue(0);
   const sides = useRef<Sides>(null);
   /** The segment that has the drop, until it has settled. */
   const [under, setUnder] = useState<number | null>(null);
@@ -90,21 +91,33 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     const holds = to === index;
     let from = sides.current ?? placeOf(index);
     let by = 0;
-    /** When the thumb began to follow, for the glass is drawn out as it sets off. */
-    let since = 0;
+    /** Which way the thumb set off, once it follows the finger. */
+    let goes = 0;
+    /** Where the finger is, which the thumb has yet to reach. */
+    let finger = 0;
+    let held = dragged(0, 0);
     let settling = false;
     let gone = false;
 
-    const middle = () => (placeOf(index).left + placeOf(index).right) / 2 + by;
-    const underFinger = (lift: number): Sides => {
-      const drag = since ? (performance.now() - since) / 1000 : 0;
-      const longer = DRAWN_OUT * (drag < 0.15 ? drag / 0.15 : Math.max(0, 1 - (drag - 0.15) / 0.45));
-      const half = (placeOf(index).right - placeOf(index).left + (WIDER + longer) * lift) / 2;
-      return { left: Math.max(-PAST, middle() - half), right: Math.min(node.offsetWidth + PAST, middle() + half) };
+    const middle = (gone = by) => (placeOf(index).left + placeOf(index).right) / 2 + gone;
+    const underFinger = (): Sides => {
+      const half = (placeOf(index).right - placeOf(index).left) / 2 + held.reach;
+      const at = middle(Math.sign(by) * Math.max(0, Math.abs(by) - held.short));
+      return { left: Math.max(-PAST, at - half - (goes > 0 ? held.behind : 0)), right: Math.min(node.offsetWidth + PAST, at + half + (goes < 0 ? held.behind : 0)) };
+    };
+    const back = (left: ReturnType<typeof dropLetsGo>): Sides => {
+      const goal = placeOf(to);
+      return {
+        left: goal.left - held.reach * left.reach + (from.left - goal.left + held.reach) * left.way,
+        right: goal.right + held.reach * left.reach + (from.right - goal.right - held.reach) * left.way,
+      };
     };
     const draw = (seconds: number) => {
-      const { swell, fill } = look(seconds, to < index);
-      const now = !holds ? between(from, placeOf(to), seconds) : settling ? settled(from, placeOf(to), seconds) : underFinger(Math.min(1, swell / 7));
+      const { swell: taps, fill } = look(seconds, to < index);
+      const left = settling ? dropLetsGo(seconds - UP) : null;
+      if (!left) held = dragged(seconds, setOff.get());
+      const now = !holds ? between(from, placeOf(to), seconds) : left ? back(left) : underFinger();
+      const swell = holds ? held.swell * (left?.height ?? 1) : taps;
       sides.current = now;
       const style = drop.current!.style;
       style.transform = `translate(${now.left}px, ${INSET - swell}px)`;
@@ -120,6 +133,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     const settle = () => {
       if (settling) return;
       settling = true;
+      setOff.stop();
       from = sides.current!;
       setUnder(to);
       void run(END, () => {
@@ -150,13 +164,16 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
         if (to !== touched) setTouched(to === index ? null : to);
         return;
       }
-      if (!since && Math.abs(far) < SLOP) return;
-      if (!since) {
-        since = performance.now();
-        if (waits) begin();
-        clearTimeout(waits);
-        waits = 0;
-      }
+      if (!goes && Math.abs(far) < SLOP) return;
+      goes ||= Math.sign(far);
+      finger = far;
+      setTimeout(() => !gone && follow(far), still ? 0 : LAGS_MS);
+    };
+    const follow = (far: number) => {
+      if (!still && !setOff.isAnimating() && setOff.get() === 0) void animateTo(setOff, BEHIND_FOR, { duration: BEHIND_FOR * 1000, ease: 'linear' });
+      if (waits) begin();
+      clearTimeout(waits);
+      waits = 0;
       by = far;
       const next = segmentAt(middle());
       if (next !== to && !still) setUnder(next);
@@ -167,9 +184,11 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     const letGo = () => {
       off();
       gone = true;
+      if (goes) to = segmentAt(middle(finger));
       setTouched(null);
       if (!holds) {
-        if (to !== index) begin();
+        // One that was still on its way goes home.
+        if (to !== index || sides.current) begin();
       } else if (waits) {
         clearTimeout(waits);
         waits = 0;
@@ -178,14 +197,14 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     };
     const lift = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
-      if (e.type === 'pointercancel') to = index;
+      if (e.type === 'pointercancel') [goes, to] = [0, index];
       letGo();
       if (to !== index) onChange(options[to].value);
       setTimeout(() => (byPointer.current = false), 250);
     };
     // The page scrolls with the finger; one that has hardly moved still clicks.
     const claimed = () => {
-      if (since) return;
+      if (goes) return;
       clearTimeout(waits);
       const lifted = holds && !waits;
       to = index;
@@ -202,12 +221,14 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       removeEventListener('pointercancel', lift);
       panClaims.removeEventListener('claim', claimed);
     };
-    const unsubscribe = time.on('change', draw);
+    setOff.jump(0);
+    const unsubscribes = [time.on('change', draw), setOff.on('change', () => !settling && !time.isAnimating() && draw(time.get()))];
     stop.current = () => {
       off();
       clearTimeout(waits);
-      unsubscribe();
+      unsubscribes.forEach((unsubscribe) => unsubscribe());
       time.stop();
+      setOff.stop();
       stop.current = undefined;
     };
     addEventListener('pointermove', move);

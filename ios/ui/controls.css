@@ -1,4 +1,6 @@
-:is(.press-fade, .press-card) { transition: opacity 0.47s ease; }
+/* The app lets go of a small button and of a card a little differently: each is measured. */
+.press-fade { transition: opacity 0.43s cubic-bezier(0.44, 0.76, 0.32, 0.82); }
+.press-card { transition: opacity 0.44s cubic-bezier(0.25, 0.1, 0.31, 1); }
 :is(.press-fade, .press-card)[data-pressed] { opacity: 0.75; transition-duration: 0s; }
 .press-glass { transition: scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 /* Under a finger glass swells by 16 pt, clears, and takes the strength from its symbol; measured from the app. */

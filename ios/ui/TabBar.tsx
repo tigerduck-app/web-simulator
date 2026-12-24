@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useMotionValue } from 'motion/react';
-import { BAR_SWELLS, FIRST_VISIT, rises, TAB_HELD, TAB_SETTLES, TAB_WIDER, tabBetween, tabEnd, tabHeld, tabLetsGo, tabLook, VISIT, VISIT_RIGHT, type Sides } from '../lib/drop';
+import { BAR_SWELLS, FIRST_VISIT, LEARNS, rises, TAB_HELD, TAB_SETTLES, TAB_WIDER, tabBetween, tabEnd, tabHeld, tabLetsGo, tabLook, VISIT, VISIT_RIGHT, type Sides } from '../lib/drop';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { Icon, iconSize, type Symbol } from './Icon';
 import { Motion } from './Motion';
@@ -18,11 +18,18 @@ const SPAN = 352;
 const TALL = 54;
 /** How far above or below the bar a finger may lift and still choose. */
 const REACH = 44;
-/** The drop's ways are this much longer than the tabs', as it moves in the swollen bar, and end 2 pt inside the screen. */
+/** The drop's ways are this much longer than the tabs', as it moves in the swollen bar, or than the finger's that drags it, and end just inside the screen. */
 const SPREADS = 0.037;
-const PAST = 23;
+const DRAG_SPREADS = 0.046;
+const PAST = 22.4;
 /** How long the drop takes to the width of the next tab. */
-const WIDENS_MS = 200;
+const WIDENS_MS = 160;
+/** Over a tab wider than the others a dragged drop is wider still, by this share, and lower by this share of it all. */
+const WIDER_STILL = 0.37;
+const LOWER = 0.25;
+/** The glass goes after the finger that drags it by this much. */
+const LAGS_MS = 75;
+const SLOP = 8;
 /** A finger that is down for longer is no tap, and the drop then takes as long to turn to that curve. */
 const TURNS = 0.1;
 const HOLD_MS = 500;
@@ -124,12 +131,12 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
     const { left: edge, top, bottom, width: drawn } = node.getBoundingClientRect();
     const zoom = drawn / node.offsetWidth;
     const inBar = (clientX: number) => (clientX - edge) / zoom - INSET;
-    const nearest = (at: number) => {
-      const away = places.map((place) => Math.abs(at - place.left - place.width / 2));
-      return away.indexOf(Math.min(...away));
-    };
+    /** What two tabs share belongs to the left one, for a tap and for a finger that dragged. */
+    const tabAt = (at: number) => places.findIndex((place, i) => i === places.length - 1 || at < place.left + place.width);
+    /** A dragged drop takes the width of the next tab from the middle of what the two share. */
+    const widthAt = (at: number) => places.find((place, i) => i === places.length - 1 || at < (place.left + place.width + places[i + 1].left) / 2)!.width;
     const start = inBar(event.clientX);
-    const first = nearest(start);
+    const first = tabAt(start);
     const still = prefersReducedMotion();
     let to = first;
     const tapTo = (i: number) => (!visited.current.has(tabs[i].id) ? FIRST_VISIT : i > index ? VISIT_RIGHT : VISIT);
@@ -137,24 +144,30 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
     const from = sides.current ?? placeOf(index);
     /** How far the finger has dragged the drop, once it does. */
     let dragged: number | null = null;
+    /** Where the finger itself is, which the drop has yet to reach, once it drags. */
+    let finger: number | null = null;
+    let gone = false;
     /** What the finger let go of at its place, and when it lifted from a drop still on its way. */
-    let letGo: (Sides & { higher: number }) | null = null;
+    let letGo: (Sides & { higher: number; swollen: number }) | null = null;
     let lifted: number | null = null;
     let settling = false;
     let higher = 0;
+    let swells = 0;
     /** How much of the way is a tap's, the rest being a finger's that stays, and when that was last drawn. */
     let tapped = first === index ? 0 : 1;
     let drawnAt = 0;
+    const narrowest = Math.min(...places.map((place) => place.width));
     let widest = places[first].width;
     byPointer.current = true;
 
     const middleOf = ({ left, right }: Sides) => (left + right) / 2;
     /** Under the finger: where it was put down, and on with it. */
     const underFinger = (seconds: number): Sides => {
-      const spread = SPAN / 2 + (middleOf(placeOf(first)) + (dragged ?? 0) - SPAN / 2) * (1 + SPREADS);
+      const home = middleOf(placeOf(first));
       const risen = first === index ? rises(seconds) : 1;
-      const middle = first === index ? middleOf(placeOf(first)) * (1 - risen) + spread * risen + (dragged ?? 0) * (1 - risen) : spread;
       const half = (wide.get() + TAB_WIDER * risen) / 2;
+      const spread = (first === index ? home : SPAN / 2 + (home - SPAN / 2) * (1 + SPREADS)) + (dragged ?? 0) * (1 + DRAG_SPREADS);
+      const middle = Math.min(SPAN + PAST - half, Math.max(half - PAST, spread));
       const rest = { left: middle - half, right: middle + half };
       return first === index ? rest : tabBetween({ left: from.left + (dragged ?? 0), right: from.right + (dragged ?? 0) }, rest, seconds);
     };
@@ -165,13 +178,15 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       let shift = 0;
       if (letGo) {
         const left = tabLetsGo(seconds - tap.up);
-        now = { left: target.left + (letGo.left - target.left) * left, right: target.right + (letGo.right - target.right) * left };
-        height = letGo.higher * left;
+        now = { left: target.left + (letGo.left - target.left) * left.drop, right: target.right + (letGo.right - target.right) * left.drop };
+        height = letGo.higher * left.drop;
+        swollen = letGo.swollen * left.bar;
       } else {
         now = underFinger(seconds);
         const held = tabHeld(seconds);
         if (first === index) held.height = TAB_WIDER * rises(seconds);
-        const goal = first === index || dragged !== null || (lifted === null && seconds > TURNS) ? 0 : 1;
+        if (dragged !== null) held.height -= LOWER * (wide.get() - narrowest);
+        const goal = first === index || dragged !== null || (seconds > TURNS && (lifted === null || lifted > VISIT.up)) ? 0 : 1;
         const most = (seconds - drawnAt) / TURNS;
         tapped += Math.min(most, Math.max(-most, goal - tapped));
         drawnAt = seconds;
@@ -183,6 +198,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       }
       sides.current = now;
       higher = height;
+      swells = swollen;
       const scale = 1 + BAR_SWELLS * swollen;
       node.style.transform = scale === 1 && !shift ? '' : `translateX(${shift}px) scale(${scale})`;
       // The curves are the screen's, and the drop is drawn in the bar.
@@ -205,8 +221,8 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
     const settle = () => {
       if (settling) return;
       settling = true;
-      if (dragged !== null || first === index || lifted! >= tap.up) {
-        letGo = { ...sides.current!, higher };
+      if (finger !== null || first === index || lifted! > VISIT.up) {
+        letGo = { ...sides.current!, higher, swollen: swells };
         time.jump(tap.up);
       }
       const end = letGo ? tap.up + TAB_SETTLES : tabEnd(tap);
@@ -221,18 +237,27 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
     const leave = () => {
       if (still) return;
       lifted = time.get();
-      if (lifted >= tap.up) settle();
-      else void animateTo(time, tap.up, { duration: (tap.up - lifted) * 1000, ease: 'linear', onComplete: settle });
+      const until = lifted > VISIT.up ? lifted + (tap === FIRST_VISIT ? LEARNS : 0) : tap.up;
+      if (lifted >= until) settle();
+      else void animateTo(time, until, { duration: (until - lifted) * 1000, ease: 'linear', onComplete: settle });
     };
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
       const by = inBar(e.clientX) - start;
-      if (dragged === null && Math.abs(by) < 8) return;
-      clearTimeout(holding);
-      if (still) return;
+      if (finger !== null || Math.abs(by) >= SLOP) {
+        finger = by;
+        clearTimeout(holding);
+      }
+      if (!still) setTimeout(() => !gone && finger !== null && follow(by), LAGS_MS);
+    };
+    const follow = (by: number) => {
       dragged = by;
-      const over = places[nearest(middleOf(placeOf(first)) + by)].width;
-      if (over !== widest) void animateTo(wide, (widest = over), { duration: WIDENS_MS, ease: 'easeInOut' });
+      const tab = widthAt(middleOf(placeOf(first)) + by);
+      const over = tab + (tab - narrowest) * WIDER_STILL;
+      if (over !== widest) {
+        void animateTo(wide, over, { duration: WIDENS_MS, ease: over > widest ? 'easeOut' : 'easeInOut' });
+        widest = over;
+      }
       if (!time.isAnimating()) draw(time.get());
     };
     const lift = (e: PointerEvent) => {
@@ -240,19 +265,22 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       off();
       setTimeout(() => (byPointer.current = false), 250);
       const near = e.type === 'pointerup' && e.clientY > top - REACH && e.clientY < bottom + REACH;
-      to = near ? nearest(dragged === null ? inBar(e.clientX) : middleOf(placeOf(first)) + dragged) : index;
+      to = near ? tabAt(inBar(e.clientX)) : index;
       tap = tapTo(to);
       if (near) onSelect(tabs[to].id);
       leave();
     };
     const off = () => {
+      gone = true;
       clearTimeout(holding);
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', lift);
       removeEventListener('pointercancel', lift);
     };
     const holding = window.setTimeout(() => {
-      if (!onHold?.(tabs[first].id, node.querySelectorAll<HTMLElement>('[role="tab"]')[first])) return;
+      // What two tabs share belongs to the right one, which lies on top, for a finger that holds.
+      const opens = (tab: Tab<T>, i: number) => start >= places[i].left && start < places[i].left + places[i].width && onHold?.(tab.id, node.querySelectorAll<HTMLElement>('[role="tab"]')[i]);
+      if (tabs.findLastIndex(opens) < 0) return;
       off();
       to = index;
       setTimeout(() => (byPointer.current = false), 250);

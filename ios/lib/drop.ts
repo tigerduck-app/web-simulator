@@ -54,8 +54,13 @@ const TAB_FRAME = 0.04;
 const HELD_LEAD = [0, 0.245, 0.518, 0.757, 0.888, 0.963, 0.999, 1.012, 1.014, 1.013, 1.009, 1.005, 1.002, 1.002, 1, 1, 1, 1, 1, 1.001, 1.002, 1.002, 1.002, 1];
 const HELD_TRAIL = [0, 0.215, 0.454, 0.687, 0.845, 0.931, 0.966, 0.986, 1.007, 1.025, 1.044, 1.05, 1.054, 1.052, 1.045, 1.038, 1.03, 1.022, 1.016, 1.011, 1.007, 1.003, 1.002, 1];
 const HELD_HEIGHT = [0, 2.4, 4.1, 5.7, 9.9, 11.9, 11.4, 12.4, 16.5, 21.6, 25.4, 28.2, 29.7, 29.7, 29, 28.1, 26.5, 24.9, 23.3, 22, 20.9, 20.5, 20.1, 19.8];
-/** What is left of a dragged drop's size after it is let go. */
-const TAB_LETS_GO = [1, 0.6, 0.27, 0.06, -0.05, -0.07, -0.04, 0];
+/** The bar meanwhile, in 4 recordings: it swells at once, and rests a little smaller. */
+const HELD_BAR = [0, 0, 0.01, 0.11, 0.264, 0.39, 0.55, 0.675, 0.8, 0.885, 0.928, 0.965, 0.992, 0.992, 0.99, 0.972, 0.962, 0.955, 0.946, 0.932, 0.917, 0.909, 0.906];
+/** What is left of a held drop's size after it is let go, read from its fifth frame on, and of the bar's. */
+const TAB_LETS_GO = [1, 0.97, 0.87, 0.73, 0.56, 0.42, 0.3, 0.2, 0.135, 0.085, 0.055, 0.027, 0.01, -0.008, -0.02, -0.018, -0.013, -0.008, -0.005, 0];
+const BAR_LETS_GO = [1, 0.97, 0.865, 0.75, 0.595, 0.45, 0.33, 0.2, 0.1, 0.05, 0.03, 0, -0.05, -0.09, -0.098, -0.095, -0.091, -0.082, -0.06, -0.045, -0.034, -0.01, 0];
+/** The app builds a tab's page on the first visit, and learns only after that, in seconds, that the finger is gone. */
+export const LEARNS = 0.22;
 /** And how long that takes. */
 export const TAB_SETTLES = 0.4;
 /** A drop under a finger has come to rest. */
@@ -86,11 +91,28 @@ export function between(from: Sides, to: Sides, seconds: number): Sides {
   };
 }
 
-/** The drop back in a thumb's place, from wherever it was when the finger let go. */
-export function settled(from: Sides, to: Sides, seconds: number): Sides {
-  const left = (1 - at(TRAIL, seconds)) / (1 - at(TRAIL, UP));
-  return { left: to.left + (from.left - to.left) * left, right: to.right + (from.right - to.right) * left };
+/*
+ * The thumb under the finger that drags it, from two recordings of one way: the drop rises, and the side that comes
+ * last falls behind by some points, every other 60th of a second. The longer it is, the less high.
+ * shortcut: that side does not know how fast the finger goes, as only one pace was recorded.
+ */
+const RISES = [0, 0.08, 0.23, 0.36, 0.47, 0.58, 0.7, 0.77, 0.83, 0.88, 0.92, 0.97, 1];
+const FALLS_BEHIND = [0, 2.8, 7.7, 10.9, 14.6, 17.1, 20.9, 22.6, 22.5, 21.2, 19.7, 18.5, 17.6, 16.8, 16, 15, 14, 13, 12, 11, 9.8, 9, 7.7, 6.2, 4.7, 3, 1.3, 0.4, 0.2, 0.8, 1.9, 3.2, 4.3, 6.4, 7.6, 8.9];
+export const BEHIND_FOR = (FALLS_BEHIND.length - 1) * 2 * FRAME;
+/** What is left, once the finger is gone, of how far the drop reaches past the thumb, of the way it still has, and of its height. */
+const REACH_LEFT = [1, 0.93, 0.83, 0.625, 0.43, 0.33, 0.244, 0.19, 0.16, 0.13, 0.025, 0.006, 0, -0.01, -0.02, -0.02, -0.012, 0];
+const WAY_LEFT = [1, 1, 0.97, 0.91, 0.77, 0.68, 0.61, 0.54, 0.47, 0.386, 0.33, 0.285, 0.215, 0.177, 0.15, 0.127, 0.1, 0.076, 0.05, 0.03, 0.02, 0.01, 0];
+const HEIGHT_LEFT = [1, 0.91, 0.82, 0.65, 0.47, 0.34, 0.22, 0.18, 0.145, 0.11, 0.055, 0.04, 0.025, 0.02, 0.012, 0.005, 0];
+
+/** Under a finger: how far the drop reaches past the thumb on each side, how far one falls behind, how far both have yet to catch up, and how far it reaches above and below. */
+export function dragged(seconds: number, setOff: number) {
+  const rises = at(RISES, seconds);
+  const behind = at(FALLS_BEHIND, setOff, 2 * FRAME);
+  return { reach: 8.1 * rises, behind, short: 8 * (1 - rises), swell: rises * (9.98 - 0.105 * behind - 0.00075 * behind ** 2) };
 }
+
+/** `seconds` after the finger let go. */
+export const dropLetsGo = (seconds: number) => ({ reach: at(REACH_LEFT, seconds), way: at(WAY_LEFT, seconds), height: at(HEIGHT_LEFT, seconds) });
 
 export const look = (seconds: number, left: boolean) => ({ swell: at(left ? SWELL_LEFT : SWELL, seconds), fill: at(FILL, seconds) });
 
@@ -109,8 +131,8 @@ export const tabLook = (tap: Tap, seconds: number) => ({
   bar: at(tap.bar, seconds),
   fill: seconds < tap.greys ? Math.max(0, 1 - seconds / 0.13) : Math.min(1, (seconds - tap.greys) / 0.195),
 });
-export const tabHeld = (seconds: number) => ({ height: at(HELD_HEIGHT, seconds, TAB_FRAME), bar: seconds < 0.2 ? at(VISIT.bar, seconds) : 1, fill: Math.max(0, 1 - seconds / 0.13) });
+export const tabHeld = (seconds: number) => ({ height: at(HELD_HEIGHT, seconds, TAB_FRAME), bar: at(HELD_BAR, seconds), fill: Math.max(0, 1 - seconds / 0.13) });
 /** `seconds` after it began to settle. */
-export const tabLetsGo = (seconds: number) => at(TAB_LETS_GO, seconds, TAB_FRAME);
+export const tabLetsGo = (seconds: number) => ({ drop: at(TAB_LETS_GO, seconds), bar: at(BAR_LETS_GO, seconds) });
 /** A drop that rises where it is, before the finger drags it. */
 export const rises = (seconds: number) => 1 - (1 + 21 * seconds) * Math.exp(-21 * seconds);
