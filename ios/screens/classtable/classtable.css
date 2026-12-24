@@ -189,5 +189,7 @@
 .level-row:lang(en) { padding-top: 15px; flex-wrap: wrap; row-gap: 10.17px; }
 .level-row:lang(en) > * { flex-basis: 100%; }
 :root:has(.scanner) .status { color: #fff; }
+/* This title is a trace wider than its alert, and iOS sets it closer. */
+:root:has(.scanner) .alert-title:lang(en) { letter-spacing: -0.028px; }
 /* Under an alert the camera is black, and has no colours to lose. */
 :root:has(.scanner) .alert { --alert-rim: transparent; }

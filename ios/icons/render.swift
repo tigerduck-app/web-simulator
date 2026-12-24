@@ -69,9 +69,10 @@ func menuMask(_ name: String, x: Double, y: Double) -> (image: CGImage, height: 
 
 /// `picture`, drawn `fine` times as large in `rect`, as a mask whose pixels are as clear as the part of them it covers.
 func covered(_ picture: CGImage, in rect: CGRect, width: Int, height: Int, fine: Int) -> CGImage {
+  // A context of alpha alone would draw the edges thinner.
   let large = CGContext(
-    data: nil, width: width * fine, height: height * fine, bitsPerComponent: 8, bytesPerRow: width * fine,
-    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue)!
+    data: nil, width: width * fine, height: height * fine, bitsPerComponent: 8, bytesPerRow: width * fine * 2,
+    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
   large.draw(picture, in: rect)
   let seen = large.data!.assumingMemoryBound(to: UInt8.self)
   let context = CGContext(
@@ -81,7 +82,7 @@ func covered(_ picture: CGImage, in rect: CGRect, width: Int, height: Int, fine:
   for row in 0..<height {
     for column in 0..<width {
       var sum = 0
-      for i in 0..<fine { for j in 0..<fine { sum += Int(seen[(row * fine + i) * width * fine + column * fine + j]) } }
+      for i in 0..<fine { for j in 0..<fine { sum += Int(seen[((row * fine + i) * width * fine + column * fine + j) * 2 + 1]) } }
       let alpha = UInt8((sum + fine * fine / 2) / (fine * fine))
       (pixels[(row * width + column) * 2], pixels[(row * width + column) * 2 + 1]) = (alpha, alpha)
     }

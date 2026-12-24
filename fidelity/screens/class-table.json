@@ -23,7 +23,7 @@
     "class-table-reset": { "title": "重置課表", "from": "class-table-menu", "steps": [{ "tap": "class_table_reset_title" }] },
     "class-table-reset-done": { "title": "重置課表後", "from": "class-table-reset", "steps": [{ "tap": "action_confirm" }] },
     "class-table-share": { "title": "分享課表", "from": "class-table-menu", "steps": [{ "tap": "class_table_share" }], "ignore": [[150, 764, 102, 24]] },
-    "class-table-share-large": { "title": "分享課表拉高", "from": "class-table-share", "steps": [{ "drag": [201, 425], "to": [201, 80] }], "ignore": [[150, 451, 102, 24]] },
+    "class-table-share-large": { "title": "分享課表拉高", "from": "class-table-share", "steps": [{ "waitFor": "action_done" }, { "drag": [201, 425], "to": [201, 80] }], "ignore": [[150, 451, 102, 24]] },
     "class-table-scan": { "title": "掃描", "from": "class-table-switcher", "steps": [{ "tap": "action_scan" }] },
     "class-table-scan-link": { "title": "輸入分享連結", "from": "class-table-scan", "steps": [{ "tap": "class_table_import_enter_link" }] },
     "class-table-scan-invalid": { "title": "分享碼損毀", "from": "class-table-scan-link", "steps": [{ "type": "abc", "into": "class_table_import_link_placeholder" }, { "tap": "action_import" }, { "wait": 1000 }] },

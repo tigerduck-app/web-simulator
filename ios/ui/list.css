@@ -44,6 +44,8 @@
 :root[data-theme='dark'] { --list-pressed: #3a3a3c; }
 
 /* UISwitch: the thumb is glass while a finger holds it. */
+/* Between two pixels iOS takes the lower one. WebKit does too, but not on a sheet that is drawn smaller. */
+.switch:lang(zh) { top: 0.16px; }
 .switch { position: relative; flex: none; width: 63px; height: 28px; margin: -4px 0; border-radius: 14px; corner-shape: var(--capsule); touch-action: pan-y; }
 .switch-track { position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; background: var(--label-3); overflow: hidden; }
 .switch-track::before { content: ''; position: absolute; inset: 0; background: var(--switch-tint, var(--accent)); opacity: 0; transition: opacity 0.25s; }
