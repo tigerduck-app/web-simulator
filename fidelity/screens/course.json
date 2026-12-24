@@ -18,6 +18,7 @@
     "course-members": {"title": "成員", "from": "course-full", "steps": [{"scrollTo": {"key": "course_detail_members_label", "match": "prefix", "kind": "button"}}, {"tap": {"key": "course_detail_members_label", "match": "prefix", "kind": "button"}}]},
     "course-members-menu": {"title": "成員選單", "from": "course-members", "steps": [{"tap": "action_more_actions"}]},
     "course-members-search": {"title": "成員搜尋", "from": "course-members", "steps": [{"drag": [201,250], "to": [201,420]}, {"waitFor": "action_search"}, {"wait": 1500}]},
+    "course-members-none": {"title": "找不到成員", "from": "course-members-search", "steps": [{"type": "xyz\n", "into": {"key": "action_search", "kind": "field"}}]},
     "course-members-end": {"title": "成員結尾", "from": "course-members", "steps": [{"scrollTo": {"label": {"zh": "曾冠霖", "en": "Tseng Kuan-Lin"}, "kind": "button"}}]},
     "course-member": {"title": "同學", "from": "course-members", "steps": [{"tap": {"label": {"zh": "陳怡君", "en": "Chen Yi-Chun"}, "kind": "button"}}]},
     "course-member-mail": {"title": "寫信給成員", "from": "course-member", "steps": [{"tap": {"label": "@mail", "match": "contains"}}, {"waitFor": "school_mail_compose"}]},
@@ -47,6 +48,7 @@
     "course-files-menu": {"title": "教材選單", "from": "course-files", "steps": [{"tap": "action_more_actions"}]},
     "course-files-hold": {"title": "長按教材", "from": "course-files", "steps": [{"hold": {"label": {"zh": "課程大綱", "en": "Syllabus"}, "kind": "button"}}]},
     "course-files-search": {"title": "教材搜尋", "from": "course-files", "steps": [{"drag": [201,250], "to": [201,420]}, {"waitFor": "action_search"}, {"wait": 1500}]},
+    "course-files-none": {"title": "找不到教材", "from": "course-files-search", "steps": [{"type": "xyz\n", "into": {"key": "action_search", "kind": "field"}}]},
     "course-files-end": {"title": "教材結尾", "from": "course-files", "steps": [{"drag": [201,650], "to": [201,150]}, {"drag": [201,650], "to": [201,150]}, {"wait": 1500}]},
     "course-label": {"title": "標籤", "from": "course-files", "steps": [{"tap": {"label": "9/25 23:59", "match": "contains", "kind": "button"}}]},
     "course-image-label": {"title": "圖片標籤", "from": "course-files-end", "steps": [{"tap": {"key": "moodle_materials_image_label", "kind": "button"}}]},
@@ -62,6 +64,7 @@
     "course-archive": {"title": "壓縮檔", "from": "course-files", "steps": [{"scrollTo": {"label": "examples.zip", "match": "prefix", "kind": "button"}}, {"tap": {"label": "examples.zip", "match": "prefix", "kind": "button"}}, {"waitFor": {"label": "dynamic_array.cpp", "match": "prefix", "kind": "button"}}]},
     "course-archive-file": {"title": "壓縮檔中的檔案", "from": "course-archive", "steps": [{"tap": {"label": "dynamic_array.cpp", "match": "prefix", "kind": "button"}}, {"waitFor": "action_more_actions"}]},
     "course-forum": {"title": "討論區", "from": "course-full", "steps": [{"scrollTo": {"key": "course_detail_forums_label", "match": "prefix", "kind": "button"}}, {"tap": {"key": "course_detail_forums_label", "match": "prefix", "kind": "button"}}]},
+    "course-forum-none": {"title": "找不到討論", "from": "course-forum", "steps": [{"drag": [201,250], "to": [201,420]}, {"waitFor": "action_search"}, {"wait": 1500}, {"type": "xyz\n", "into": {"key": "action_search", "kind": "field"}}]},
     "course-discussion": {"title": "討論串", "from": "course-forum", "steps": [{"tap": {"label": {"zh": "作業三", "en": "Homework 3"}, "match": "contains", "kind": "button"}}]},
     "course-discussion-end": {"title": "討論串結尾", "from": "course-discussion", "steps": [{"drag": [201,650], "to": [201,150]}, {"wait": 1500}]},
     "course-discussion-short": {"title": "兩則討論", "from": "course-forum", "steps": [{"tap": {"label": {"zh": "計算機", "en": "calculator"}, "match": "contains", "kind": "button"}}]}

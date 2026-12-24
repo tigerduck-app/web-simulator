@@ -1,4 +1,7 @@
 .settings-page > .list { padding-bottom: 19.8px; }
+/* What stands around a search's rows. */
+.settings-page .nothing-found { margin-top: 49.33px; }
+.settings-page .nothing-found:lang(en) { margin-top: 50px; }
 /* The licences are many rows of two lines, so that a 32nd of a point too much in each would show. */
 .settings-page .list-subtitle { --cut: -0.85px; }
 .settings-second { color: rgb(from var(--label) r g b / 0.5); }

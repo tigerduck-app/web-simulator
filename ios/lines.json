@@ -93,6 +93,7 @@
 "2. Please share your learning experience of this course or provide your comments and constructive suggestions to the instructor.": {"en 17 400 330":[44,85]},
 "3. The instructor utilized good instructional skills to make the course content understandable.": {"en 17 400 330":[46,80]},
 "Either is fine; explain your choice in the report. Both need at most O(log n) rotations.": {"en 17 400 330":[43,78]},
+"You won't need one; no question calls for it.": {"en 17 400 330":[38]},
 "Both versions are done; the array version inserts more slowly near the front.": {"en 17 400 338":[42]},
 "Draft: insertion and rotations done, deletion still in progress.": {"en 17 400 338":[46]},
 "Exercise 7 is right after the correction; thorough work overall.": {"en 17 400 338":[42]},

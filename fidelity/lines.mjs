@@ -46,9 +46,9 @@ for (const [lang, language] of [['zh', 'zh-Hant-TW'], ['en', 'en']]) {
     return JSON.parse(run('simctl', 'spawn', devices[0].udid, file('lines'), file('lines.json'), '-AppleLanguages', `(${language})`));
   };
   // A text that its box hugs must fit iOS's width of it too. Any other box stands on whole pixels, and there half a
-  // point more would let a word onto a line that the app puts on the next.
+  // point more would let a word onto a line that the app puts on the next: one of whole points hugs nothing.
   const [exact, roomy] = [ask(0), ask(0.5)];
-  const starts = some.map(({ width }, i) => (Math.abs(width * 3 - Math.round(width * 3)) < 0.03 && exact[i].length === roomy[i].length ? exact[i] : roomy[i]));
+  const starts = some.map(({ width }, i) => (Number.isInteger(width) || (Math.abs(width * 3 - Math.round(width * 3)) < 0.03 && exact[i].length === roomy[i].length) ? exact[i] : roomy[i]));
   some.forEach(({ text, size, weight, width }, i) => {
     if (starts[i].length) (answers[text] ??= {})[`${lang} ${size} ${weight} ${width}`] = inWhole(text, starts[i]);
   });

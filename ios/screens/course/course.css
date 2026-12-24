@@ -62,6 +62,10 @@
 .moodle-chevron { flex: none; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
 .moodle-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--accent); }
 .moodle-rows { overflow: hidden; }
+.moodle-body > .nothing-found { margin: 9.9px -16px 0; }
+.moodle-body > .nothing-found:lang(en) { margin-top: 10.57px; }
+.files-list .nothing-found.nothing-found { margin-top: -5.33px; }
+.files-list .nothing-found.nothing-found:lang(en) { margin-top: -4.67px; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
 /* A held row of a card lifts without a ground of its own, a held cell of a list with the page's. */
 .menu-lifted:has(> .moodle-button) { box-shadow: none; }

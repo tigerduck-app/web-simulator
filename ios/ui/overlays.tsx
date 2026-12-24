@@ -7,6 +7,7 @@ import { trapTab } from '../lib/focus';
 import { UIKIT_SLOP, usePan, useSwallowNextClick } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { animateTo, busy, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
+import { words } from '../lib/words';
 import { Icon, MenuIcon, sf, type Symbol } from './Icon';
 import { setText, useWrap } from './Lines';
 import { Motion } from './Motion';
@@ -14,8 +15,13 @@ import { lastPress, Pressable } from './Pressable';
 import './overlays.css';
 
 const HEIGHT = 874;
-/** UIKit's alerts break Chinese anywhere, but leave no character alone on a paragraph's last line. */
-const inAlert = (message: string) => (/\p{Script=Han}/u.test(message) ? message.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}\p{P}*$)/gmu, '\u2060') : setText(message));
+/** UIKit's alerts break Chinese anywhere, but leave no fewer than two words on a paragraph's last line. */
+const inAlert = (message: string) => (/\p{Script=Han}/u.test(message)
+  ? message.split('\n').map((line) => {
+      const last = words(line, 3).at(-1)!;
+      return line.slice(0, line.length - last.length) + [...last].join('\u2060');
+    }).join('\n')
+  : setText(message));
 /** A menu pours out of its button this long after the finger came down on it. */
 const POURS_MS = 238;
 /** The page takes touches again this long after a menu began to close, while its glass still goes back. */

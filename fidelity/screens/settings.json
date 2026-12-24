@@ -39,6 +39,7 @@
     "settings-source-code": { "title": "原始碼", "from": "settings-about-others", "steps": [{ "tap": { "key": "settings_view_source_code", "kind": "button" } }] },
     "settings-theme-dark": { "title": "選了暗色", "from": "settings-theme-menu", "steps": [{ "tap": "settings_theme_dark" }] },
     "settings-search-results": { "title": "搜尋結果", "from": "settings-search", "steps": [{ "type": "Moodle\n", "into": { "key": "action_search", "kind": "field" } }] },
+    "settings-search-none": { "title": "找不到設定", "from": "settings-search", "steps": [{ "type": "xyz\n", "into": { "key": "action_search", "kind": "field" } }] },
     "settings-live-activity": { "title": "即時動態（TigerSync 關閉）", "from": "settings", "steps": [{ "scrollTo": { "key": "moodle_notification_settings_title", "kind": "button" } }, { "wait": 1500 }, { "tap": { "key": "live_activity_settings_nav_title", "kind": "button" } }] },
     "settings-assignment-reminders": { "title": "作業到期提醒（TigerSync 關閉）", "from": "settings", "steps": [{ "scrollTo": { "key": "moodle_notification_settings_title", "kind": "button" } }, { "wait": 1500 }, { "tap": { "key": "settings_assignment_due_reminder", "kind": "button" } }] },
     "settings-sync-end": { "title": "TigerSync（底部）", "from": "settings-sync", "steps": [{ "drag": [201, 650], "to": [201, 100] }] },
