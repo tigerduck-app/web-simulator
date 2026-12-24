@@ -12,6 +12,7 @@ steps, and compare what each shows. Everything they write goes to `.cache/`, whi
 | `node fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
 | `node fidelity/motion.mjs [--again] [--frames] [motion...]` | Compares how the app and the simulator move. `--frames` prints every moment, `--again` measures the movie anew |
 | `uv run --quiet fidelity/align.py <variant> <screen>` | How many points each text and icon is off |
+| `uv run --quiet fidelity/symbols.py [symbol...]` | Finds where the app draws its symbols between the pixels, from the last shots, for `npm run icons` |
 | `uv run --quiet fidelity/shift.py <variant> <screen> x,y,w,h ...` | How far, to hundredths of a point, and how much larger what a rectangle holds is drawn |
 
 A name that ends in `*` stands for every screen that starts with it. `shoot.mjs` and `compare.mjs`

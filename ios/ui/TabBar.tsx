@@ -64,7 +64,9 @@ function layout(labels: string[]): Place[] {
 
 const ICON = 18;
 /** In pixels, UIKit's width of a symbol where it is not our picture's, and how far right of its middle the picture lies. */
-const COUNTS: Record<string, [width: number, right: number]> = { 'house.fill': [100, 0], 'calendar.day.timeline.left': [103, 0], 'envelope.fill': [101, 0], 'books.vertical.fill': [100, 0.5] };
+const COUNTS: Record<string, [width: number, right: number]> = { 'house.fill': [100, 0], 'calendar.day.timeline.left': [103, 0.1], 'envelope.fill': [101, 0], 'books.vertical.fill': [100, 0.3] };
+/** So many pixels further left the app draws them all. */
+const BEFORE = 0.2;
 
 /** UIKit centers a tab's icon and label on whole pixels of the tab, whose own edge may lie between two of the screen. */
 function placed({ left, width }: Place, { icon, label }: Tab<string>, chosen: boolean): CSSProperties {
@@ -77,7 +79,7 @@ function placed({ left, width }: Place, { icon, label }: Tab<string>, chosen: bo
   return {
     left: start,
     width,
-    '--icon-x': within(counts, (counts - wide * 3) / 2 + right),
+    '--icon-x': within(counts, (counts - wide * 3) / 2 + right - BEFORE),
     '--icon-y': `${Math.floor((32 - high) * 1.5 + 0.01) / 3}px`,
     // UIKit's Latin letters are a trace wider than the browser's: More takes a pixel more than its 74.95.
     '--label-x': within(Math.ceil(text * 3 + (/^[\x20-\x7e]+$/.test(label) ? 0.06 : -0.01))),

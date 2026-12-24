@@ -146,6 +146,14 @@
       {"wait": 1500}
     ]
   },
+  "mail-trash": {
+    "steps": [
+      { "tab": "feature_school_mail_short" },
+      { "wait": 2500 },
+      { "drag": [385, 522], "to": [15, 522] },
+      { "wait": 1500 }
+    ]
+  },
   "row-done": {
     "steps": [
       {"wait": 1500},
