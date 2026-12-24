@@ -64,7 +64,7 @@ function layout(labels: string[]): Place[] {
 
 const ICON = 18;
 /** In pixels, UIKit's width of a symbol where it is not our picture's, and how far right of its middle the picture lies. */
-const COUNTS: Record<string, [width: number, right: number]> = { 'house.fill': [100, 0], 'calendar.day.timeline.left': [103, 0.1], 'envelope.fill': [101, 0], 'books.vertical.fill': [100, 0.3] };
+const COUNTS: Record<string, [width: number, right: number]> = { 'house.fill': [100, -0.05], 'calendar.day.timeline.left': [103, 0.1], 'envelope.fill': [101, -0.08], 'books.vertical.fill': [100, 0.3] };
 /** So many pixels further left the app draws them all. */
 const BEFORE = 0.2;
 

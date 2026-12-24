@@ -18,7 +18,7 @@
 .list-row { position: relative; width: 100%; min-height: 52.33px; padding: 15px 20px; display: flex; align-items: center; gap: 8px; }
 :where(:lang(en)) .list-row { min-height: 52px; }
 /* The line under a row starts where its text does. */
-.list-row:not(:last-child)::after, .swipe-row:not(:last-child) .list-row::after { content: ''; position: absolute; left: var(--line, 20px); right: 20px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
+.list-row:not(:last-child)::after, .swipe-row:not(:last-child) .list-row::after { content: ''; position: absolute; left: var(--line, 20px); right: 20px; bottom: 0; height: 1px; background: var(--row-line); }
 .list-row[data-icon] { --line: 60.67px; }
 .list-texts { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .list-texts > * { overflow-wrap: anywhere; }

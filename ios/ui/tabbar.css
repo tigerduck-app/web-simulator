@@ -5,21 +5,22 @@
 /* The blur takes in what lies beside the bar, as the app's does; WebKit's stops at the element. */
 .tabbar.glass::before { inset: -16px; border-radius: 0; clip-path: inset(16px round 31px); }
 /* What is dark under the bar, such as text, shades its glass less than a plain blur would. */
-:root[data-theme='light'] .tabbar.glass::before { -webkit-backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); inset: 0; border-radius: inherit; clip-path: none; opacity: 1; background: linear-gradient(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 10px), var(--glass); -webkit-mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.96) 13px 54px, #000 58px); mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.96) 13px 54px, #000 58px); }
+:root[data-theme='light'] .tabbar.glass::before { -webkit-backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); inset: 0 -16px -16px; clip-path: inset(0 16px 16px round 31px); opacity: 1; background: linear-gradient(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 10px), var(--glass); -webkit-mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.96) 13px 49px, #000 53px); mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.96) 13px 49px, #000 53px); }
 /* In the dark a fifth of what the glass shows is clear, away from its rim, which bends the light. Its colours are stronger. */
 :root[data-theme='dark'] .tabbar.glass::before { background: none; opacity: 1; -webkit-backdrop-filter: blur(0.5px) saturate(2.18) brightness(0.73); backdrop-filter: blur(0.5px) saturate(2.18) brightness(0.73); }
 .tabbar-tint::before {
   content: '';
   position: absolute;
-  inset: 0;
-  -webkit-backdrop-filter: blur(13px) saturate(0.85) brightness(0.99);
-  backdrop-filter: blur(13px) saturate(0.85) brightness(0.99);
-  -webkit-mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.81) 13px 54px, #000 58px);
-  mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.81) 13px 54px, #000 58px);
+  inset: 0 -16px -16px;
+  clip-path: inset(0 16px 16px round 31px);
+  -webkit-backdrop-filter: blur(13px) saturate(0.85) brightness(1.01);
+  backdrop-filter: blur(13px) saturate(0.85) brightness(1.01);
+  -webkit-mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.81) 13px 49px, #000 53px);
+  mask-image: linear-gradient(#000 9px, rgb(0 0 0 / 0.81) 13px 49px, #000 53px);
 }
 .tabbar-tint { display: none; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
 :root[data-theme='dark'] .tabbar-tint { display: block; }
-.tabbar-tint > * { position: absolute; left: 4px; top: 4px; height: 54px; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 0 / 0.15); box-shadow: 0 0 0 400px rgb(255 255 255 / 0.144); }
+.tabbar-tint > * { position: absolute; left: 4px; top: 4px; height: 54px; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 0 / 0.15); box-shadow: 0 0 0 400px rgb(255 255 255 / 0.15); }
 .tabbar-edge { position: absolute; top: -0.67px; left: 0; right: 0; height: 0; }
 .menu-lifted:has(> .tabbar-edge) { box-shadow: none; }
 .tabbar-tab { position: absolute; top: 4px; height: 54px; display: block; text-align: center; }
