@@ -48,7 +48,7 @@
 /* The blur reaches past the menu's edge, so that what lies beside it shades the rim as in the app. */
 .menu-glass::before { display: none; }
 .menu-blur::before, .dialog-tail::before { content: ''; position: absolute; inset: -40px; -webkit-backdrop-filter: blur(11px) saturate(2.1) contrast(0.55) brightness(1.27); backdrop-filter: blur(11px) saturate(2.1) contrast(0.55) brightness(1.27); }
-:root[data-theme='dark'] :is(.menu-blur, .dialog-tail)::before { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); }
+:root[data-theme='dark'] :is(.menu-blur, .dialog-tail)::before { background: var(--glass); -webkit-backdrop-filter: blur(13px) saturate(1.2) brightness(0.82); backdrop-filter: blur(13px) saturate(1.2) brightness(0.82); }
 /* An alert and a dialog take in only what lies under them. */
 :is(.alert, .dialog) .menu-blur::before { inset: 0; }
 :root[data-theme='dark'] .menu-glass::after { box-shadow: var(--glass-line), inset 0 0 0 0.34px rgb(255 255 255 / 0.03), inset 0 0.34px rgb(255 255 255 / 0.1), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.09), inset 0 -0.34px rgb(255 255 255 / 0.1), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.08); }
