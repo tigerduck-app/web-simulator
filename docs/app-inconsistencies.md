@@ -12,20 +12,19 @@
 
 | # | 現象 | 位置 | 建議 |
 |---|---|---|---|
-| 1.1 | 匯入的同學課表，選單裡的「匯出 ICS」永遠是停用；自己的和筆友的課表都能用。四種語言與外觀組合、十多次拍攝都一樣（實測）。條件式看起來應該成立，原因還沒找到 | `F/ClassTable/Components/ClassTableHeaderMenu.swift:118-131` | 查同學課表為何取不到 `calendarTerm` 或上課時段 |
-| 1.2 | 三處用 `Color.accentColor`，它不吃 `.tint(...)`，所以使用者換了主題色，這三處仍是系統藍。`GPATrendChart.swift:12` 的註解已寫明這件事 | `F/ClassTable/Components/CourseSearchFilterView.swift:318`、`F/CourseEvaluation/CourseEvaluationFormView.swift:134`、`F/Browser/BrowserSheets.swift:217` | 改用 `.tint` |
-| 1.3 | 信箱的資料夾標籤加了兩次內距（12/4 之外 `glassChip` 又加 12/8），實測 92x42，其他頁的標籤約 32 高 | `F/SchoolMail/Components/MailFolderChipBar.swift:69-71`、`UI/Theme/View+GlassEffect.swift:8-12` | 改用 `presetChip`，見 2.2 |
-| 1.4 | 討論區、成績載入完成但沒有內容時，整頁空白，沒有任何說明 | `F/CourseMoodle/MoodleForumsView.swift:17`、`MoodleGradesView.swift:17` | 補 `EmptyStateView` |
-| 1.5 | 寫信頁有兩個按鈕都叫「加入附件」，只靠迴紋針與照片圖示區分，VoiceOver 唸起來相同 | `F/SchoolMail/MailComposeView.swift:93-98` | 照片那個另取名稱 |
-| 1.6 | 重新登入橫幅的 X 沒有輔助使用名稱；收件人標籤的 X 唸成「名字 ×」，其他地方都是「移除 …」 | `UI/SharedUI/NTUSTReauthErrorBanner.swift:26-33`、`MailRecipientTokenField.swift:138` | 補「關閉」與「移除 名字」 |
-| 1.7 | 公告訂閱規則的編輯頁只有「完成」，按返回會默默丟掉修改；信箱的靜音規則有「取消」與「完成」 | `F/Bulletins/Components/SubscriptionRuleEditorView.swift:119`、`F/SchoolMail/MailMuteRuleEditor.swift:99-108` | 兩者用同一種結束方式 |
+| 1.1 | 三處用 `Color.accentColor`，它不吃 `.tint(...)`，所以使用者換了主題色，這三處仍是系統藍。`GPATrendChart.swift:12` 的註解已寫明這件事 | `F/ClassTable/Components/CourseSearchFilterView.swift:318`、`F/CourseEvaluation/CourseEvaluationFormView.swift:134`、`F/Browser/BrowserSheets.swift:217` | 改用 `.tint` |
+| 1.2 | 信箱的資料夾標籤加了兩次內距（12/4 之外 `glassChip` 又加 12/8），實測 92x42，其他頁的標籤約 32 高 | `F/SchoolMail/Components/MailFolderChipBar.swift:69-71`、`UI/Theme/View+GlassEffect.swift:8-12` | 改用 `presetChip`，見 2.2 |
+| 1.3 | 討論區、成績載入完成但沒有內容時，整頁空白，沒有任何說明 | `F/CourseMoodle/MoodleForumsView.swift:17`、`MoodleGradesView.swift:17` | 補 `EmptyStateView` |
+| 1.4 | 寫信頁有兩個按鈕都叫「加入附件」，只靠迴紋針與照片圖示區分，VoiceOver 唸起來相同 | `F/SchoolMail/MailComposeView.swift:93-98` | 照片那個另取名稱 |
+| 1.5 | 重新登入橫幅的 X 沒有輔助使用名稱；收件人標籤的 X 唸成「名字 ×」，其他地方都是「移除 …」 | `UI/SharedUI/NTUSTReauthErrorBanner.swift:26-33`、`MailRecipientTokenField.swift:138` | 補「關閉」與「移除 名字」 |
+| 1.6 | 公告訂閱規則的編輯頁只有「完成」，按返回會默默丟掉修改；信箱的靜音規則有「取消」與「完成」 | `F/Bulletins/Components/SubscriptionRuleEditorView.swift:119`、`F/SchoolMail/MailMuteRuleEditor.swift:99-108` | 兩者用同一種結束方式 |
 
 ## 2. 按鈕
 
 | # | 通常的樣子 | 例外 | 建議 | 模擬器 |
 |---|---|---|---|---|
 | 2.1 登入 | 沒有通則，五個畫面五種做法 | 信箱：滿版玻璃、載入時轉圈取代文字（`MailLoginCard.swift:119-124`）。圖書館：依文字寬，實測 108x34、「登入圖書館」、轉圈在文字旁（`LibraryLoginForm.swift:58-97`）。未登入頁：滿版 `.borderedProminent`（`LoginRequiredView.swift:44-50`）。設定：表單的一列（`LoginSheet.swift:103-120`）。登入導覽：`.borderedProminent` 大尺寸 | 一個主要按鈕元件，內含 `LoadingButtonLabel` | `ui/fields.css` 的登入樣式、`course.css` 的 `.assignment-submit-button` |
-| 2.2 篩選標籤 | `presetChip`：內距 12/8、主要文字色（公告、空教室） | 信箱：見 1.3，另外選取時半粗、未選取為灰字，也不跟隨視覺風格設定 | 用 `FilterChipBar`，保留它的 `.isSelected` | `mail.css` 的 `.mail-chip` |
+| 2.2 篩選標籤 | `presetChip`：內距 12/8、主要文字色（公告、空教室） | 信箱：見 1.2，另外選取時半粗、未選取為灰字，也不跟隨視覺風格設定 | 用 `FilterChipBar`，保留它的 `.isSelected` | `mail.css` 的 `.mail-chip` |
 | 2.3 重試 | `.bordered`（5 處以上） | 玻璃、副標半粗（空教室 `EmptyClassroomView.swift:163`、圖書館 `LibraryView.swift:160`）；`.borderedProminent`（瀏覽器 `TigerDuckBrowserView.swift:139,191`） | 一個重試按鈕，橫幅裡用小尺寸 | `.browser-retry` 等三處 |
 | 2.4 浮動按鈕 | 沒有通則 | 寫信：56 圓、有色玻璃、一般字重（`MailListHeader.swift:54`）。編輯個人資料：56 圓、實色、半粗、陰影 0.2（`MoodleMemberView.swift:112-124`）。在 Moodle 開啟：實色膠囊、陰影 0.3（`MoodleScreenParts.swift:46-67`）。公告原文連結：同樣的膠囊又寫一次（`BulletinDetailView.swift:147-159`） | 圓形與膠囊各一個 `FloatingButton`，材質相同 | `mail.css`、`course.css` 三處 |
 | 2.5 面板裡的關閉鈕 | 導覽列上的文字「關閉」 | 圓形 X：教室 34、內文字級（`RoomDaySheet.swift:53-63`）；信件動作 30、副標字級（`MailRowActionsSheet.swift:47-56`） | 一個 `SheetCloseButton`，觸控區 44 | `mail.css:41`、`emptyclassrooms.css:70` |
