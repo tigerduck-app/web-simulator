@@ -15,8 +15,8 @@ after(() => browser?.close());
 
 const DRAWN = '.tabbar[data-glass-drawn]';
 
-async function phone(t, prepare) {
-  const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+async function phone(t, prepare, deviceScaleFactor = 1) {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor });
   t.after(() => page.close());
   await page.addInitScript(() => {
     const get = OffscreenCanvas.prototype.getContext;
@@ -138,4 +138,16 @@ check('without WebGL2 the page has its other glass', async (t) => {
   assert.equal(await page.locator('.glass-view').count(), 0);
   assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('.tabbar'), '::before').backdropFilter), /blur/);
   assert.deepEqual(errors, []);
+});
+
+check('its canvases lie on whole points, where no browser stretches them', async (t) => {
+  const page = await phone(t, undefined, 3);
+  await page.waitForSelector(DRAWN);
+  await page.evaluate(() => (document.querySelector('.tabbar').style.translate = '0 0.34px'));
+  await page.waitForTimeout(200);
+  const off = await page.evaluate(() => [...document.querySelectorAll('.glass-view')].flatMap((canvas) => {
+    const { x, y, width, height } = canvas.getBoundingClientRect();
+    return [x, y, width, height].map((length) => Math.abs(length - Math.round(length)));
+  }));
+  assert.ok(off.length >= 8 && Math.max(...off) < 0.03, `off by ${Math.max(...off)}`);
 });

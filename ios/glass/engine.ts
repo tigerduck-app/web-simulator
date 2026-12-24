@@ -282,12 +282,14 @@ class Engine {
     if (look === 'flat') return host.removeAttribute(DRAWN), null;
     const dark = look === 'dark';
     const [width, height] = [px(style.width), px(style.height)];
-    const [scaleX, scaleY] = [rect.width / width, rect.height / height];
+    // A style's lengths are rounded, which is no scale.
+    const [scaleX, scaleY] = [rect.width / width, rect.height / height].map((scale) => (Math.abs(scale - 1) < 0.0005 ? 1 : scale));
     const side = Math.min(width, height);
     const recipe = recipeOf(side, dark, ratio);
     const outset = outsetOf(recipe);
-    // The canvas lies on whole pixels, or the browser would blur it.
-    const snap = (at: number, scale: number) => (scale === 1 ? at - Math.floor((at - outset) * ratio) / ratio : outset);
+    // Browsers put a canvas on whole points, and would stretch and blur one that lies between them.
+    const step = Number.isInteger(ratio) ? 1 : 1 / ratio;
+    const snap = (at: number, scale: number) => (scale === 1 ? at - Math.floor((at - outset) / step) * step : outset);
     const shape = { x: snap(rect.x, scaleX), y: snap(rect.y, scaleY), width, height };
     const smooth = Number(/superellipse\(([\d.]+)\)/.exec(style.getPropertyValue('corner-top-left-shape'))?.[1] ?? 1) > 1.3 ? 1.528 : 1;
     const pill = host.querySelector(`[${PILL}]`);
@@ -295,8 +297,8 @@ class Engine {
     return {
       x: rect.x - shape.x * scaleX,
       y: rect.y - shape.y * scaleY,
-      width: Math.ceil((shape.x + width + outset) * ratio) / ratio,
-      height: Math.ceil((shape.y + height + outset) * ratio) / ratio,
+      width: Math.ceil((shape.x + width + outset) / step) * step,
+      height: Math.ceil((shape.y + height + outset) / step) * step,
       scaleX,
       scaleY,
       shape,
