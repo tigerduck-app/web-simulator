@@ -34,7 +34,7 @@ export function ExportPage() {
       <List>
         <Section className="export-code">
           <QrCode text={code} level="M" label={t('a11y_class_table_share_qr')} />
-          <p className="secondary">{`${OWN_ID} · ${label}`}</p>
+          <p className="list-subtitle">{`${OWN_ID} · ${label}`}</p>
         </Section>
         <Section>
           <PickerRow

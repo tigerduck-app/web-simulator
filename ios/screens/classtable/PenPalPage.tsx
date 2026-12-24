@@ -33,7 +33,7 @@ export function PenPalPage({ id }: { id: string }) {
       <List>
         <Section className="penpal-head">
           <p className="title-2 bold">{person.fallback}</p>
-          <p className="secondary">{person.id}</p>
+          <p className="list-subtitle">{person.id}</p>
         </Section>
         <Section header={t('pen_pal_allow_section')}>
           {SHARED.map(([shared, label]) => <ToggleRow key={shared} label={t(label)} on={allows[shared]} onChange={(on) => allow(id, shared, on)} />)}

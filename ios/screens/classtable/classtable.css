@@ -148,9 +148,8 @@
 .penpal-head { background: none; padding: 15px 20px; display: grid; justify-items: center; gap: 4px; }
 .row-centered .list-texts { text-align: center; }
 
-/* How much light dark glass gives a symbol differs from one to the next. */
-.keeps-focus .page-bar .sf { --lift: 0 !important; }
-.sheet:has(.pairing) .page-bar > .bar-glass:first-child .sf { --lift: 19 !important; }
+/* And those of these two sheets a little less. */
+:is(:root[data-theme='dark'] .sheet:has(.pairing), .sheet.sheet.sheet:has(.scanner)) .page-bar .bar-item.bar-symbol { color: rgb(from var(--accent) calc(r + 19) calc(g + 19) calc(b + 19)); }
 
 /* A sheet that searches: its field stays under the bar. */
 .keeps-focus { position: absolute; inset: 0; }

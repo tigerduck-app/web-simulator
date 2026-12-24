@@ -5,7 +5,6 @@
 .bar-glass { height: 44px; margin-top: -4px; padding: 4px; display: flex; flex: none; border-radius: 22px; corner-shape: var(--capsule); transition: scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .bar-item { position: relative; z-index: 1; height: 36px; padding: 0.67px 12.2px 0; display: grid; place-content: center; color: var(--accent); font-weight: 500; white-space: nowrap; }
 /* On dark glass a symbol, unlike a word, takes on some of the light behind it. */
-:root[data-theme='dark'] .sheet .bar-symbol:not(:disabled) .sf { --lift: 36; background: rgb(from var(--accent) calc(r + var(--lift)) calc(g + var(--lift)) calc(b + var(--lift))); }
 .bar-item::after { content: ''; position: absolute; inset: -4px; }
 .bar-item:not(:first-child)::after { left: 0; }
 .bar-item:not(:last-child)::after { right: 0; }
@@ -15,6 +14,8 @@
 .bar-glass:has(> :nth-child(2)) { gap: 16px; }
 .bar-glass:has(> :nth-child(2)) .bar-item { width: auto; padding: 0 7px; }
 .bar-item:disabled { color: var(--label-3); }
+/* On the glass of a dark sheet that is not black iOS draws the symbols lighter. */
+:root[data-theme='dark'] .sheet:not(:has(.course-root, .keeps-focus, .pairing)) .bar-glass:not(.bar-prominent) .bar-symbol:not(:disabled) { color: rgb(from var(--accent) calc(r + 36) calc(g + 36) calc(b + 36)); }
 :root[data-theme='light'] .bar-item:disabled { color: rgb(from var(--label-3) r g b / 0.445); }
 .bar-prominent { background: var(--accent); }
 .bar-prominent .bar-item { color: #fff; }

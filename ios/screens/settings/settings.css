@@ -1,8 +1,8 @@
 .settings-page > .list { padding-bottom: 20px; }
 .settings-second { color: rgb(from var(--label) r g b / 0.5); }
 .settings-out { flex: none; color: rgb(from var(--accent) r g b / 0.5); }
-.settings-badged { display: flex; align-items: center; gap: 8px; }
-.settings-badged b { padding: 2px 6px; border-radius: 999px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
+.settings-badged { display: flex; align-items: center; gap: 6px; }
+.settings-badged b { padding: 2px 6px; border-radius: 4px; background: var(--accent); color: #fff; }
 .settings-status { display: flex; align-items: center; gap: 6px; flex: none; color: var(--label-2); }
 .settings-allowed { color: rgb(from var(--accent) r g b / 0.5); }
 .settings-stack { display: grid; gap: 4px; min-width: 0; }
@@ -68,7 +68,7 @@
 .settings-icon img { width: 76px; height: 76px; display: block; }
 :root[data-theme='light'] .only-dark, :root[data-theme='dark'] .only-light { display: none; }
 .settings-icon .sf { position: absolute; right: -4px; bottom: -4px; color: var(--accent); }
-.settings-icon[data-on]::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(closest-side, #fff 60%, var(--grouped) 61%); }
+.settings-icon[data-on]::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 32.67px; height: 32.67px; border-radius: 50%; background: radial-gradient(closest-side, #fff 55%, var(--grouped) 56%); }
 .settings-icon .sf { z-index: 1; }
 
 .settings-size { flex: 1; display: grid; gap: 12px; margin: 4px 0; justify-items: center; }

@@ -59,7 +59,7 @@
   --ios-blue: #08f;
   --ios-purple: #cb30e0;
   --quaternary: rgb(0 0 0 / 0.18);
-  --orange: #ff9500;
+  --orange: #ff8d28;
   --green: #34c759;
   --indigo: #6155f5;
   --blue: #007aff;
@@ -108,7 +108,7 @@
   --ios-blue: #0091ff;
   --ios-purple: #db34f2;
   --quaternary: rgb(255 255 255 / 0.18);
-  --orange: #ff9f0a;
+  --orange: #ff9230;
   --green: #30d158;
   --indigo: #6d7cff;
   --blue: #0a84ff;
@@ -224,6 +224,9 @@ textarea {
 .semibold { font-weight: 600; }
 .bold { font-weight: 700; }
 .title-1.bold { font-family: 'Chinese large title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
+/* iOS draws bold Chinese this much smaller and further apart. */
+.title-1.bold:lang(zh) { font-size: 27.84px; letter-spacing: 0.27px; }
+.title-2.bold:lang(zh) { font-size: 21.8px; letter-spacing: 0.17px; }
 .title-2.bold { font-family: 'Chinese title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
 .digits { font-variant-numeric: tabular-nums; }
 .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

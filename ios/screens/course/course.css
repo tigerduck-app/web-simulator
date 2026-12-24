@@ -16,7 +16,7 @@
 .course-title { display: flex; align-items: flex-start; gap: 12px; }
 .course-title h1 { flex: 1; min-width: 0; }
 /* From 20 points on iOS takes PingFang's display cut, which is smaller and closer; a page gets the text cut only. */
-.course-title h1:lang(zh) { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 27.32px; letter-spacing: -0.42px; }
+.course-title h1.title-1:lang(zh) { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 27.32px; letter-spacing: -0.42px; }
 .post .title-3:lang(zh) { font-size: 19.36px; letter-spacing: -0.04px; }
 .post .title-3 .wide-mark { letter-spacing: 0.031em; }
 :is(h1, h2) > .lines { display: block; }
