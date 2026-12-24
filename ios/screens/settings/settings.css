@@ -180,3 +180,5 @@
 .settings-searching .page-bar { opacity: 0; visibility: hidden; }
 [data-instant] .settings-search { transition: none; }
 @media (prefers-reduced-motion: reduce) { .settings-search { transition: none; } }
+/* Of the halves of a point that add up between the sections, iOS leaves out every other one here. */
+.list-section:has(.settings-segments) ~ .list-section:nth-child(odd) { position: relative; top: -0.17px; }
