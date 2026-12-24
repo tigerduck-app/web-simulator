@@ -26,15 +26,23 @@ const GAP = 10;
 /** A `List`'s own. */
 const LIST_BUTTON = 60;
 /** The row follows a finger that has gone this far, and does not make up for it. */
-const FOLLOWS = 30.3;
+const FOLLOWS = 25;
 /** A button appears once this much of its place is free. */
 const APPEARS = 39.5;
-/** Once it has come so far, the row gains this much on the finger at once, in every recording. */
-const AHEAD = 1;
-const AHEAD_AT = 47;
+/** While the finger moves, the row is this much behind, less once it has come so far. It makes up for that when the finger rests. */
+const BEHIND = 5.3;
+const CLOSER = 4.3;
+const CLOSER_AT = 47;
+const RESTS_MS = 18;
 /** So much of the row must be free for a full swipe. From there on the row falls more and more behind the finger. */
 const FULL = 0.54;
 const resists = (over: number) => 60 * (1 - 1 / ((over * 0.34) / 60 + 1));
+/** The first of several buttons is about to take the room of all where the row would be past `FULL` after so many seconds. */
+const FORESEES = 0.05;
+/** Drawn out over the others it ends this much further from the row. */
+const NARROWER = 2.3;
+/** How much is left of the others within their own room, beyond it, and in a full swipe. */
+const LEFT = [1, 0.3, 0] as const;
 /** A finger that leaves slower than this throws nothing: the row settles from rest. */
 const THROWS = 300;
 
@@ -55,7 +63,7 @@ function ActionButton({ action, open, appears, onClick }: { action: SwipeAction;
   return (
     <Motion className="swipe-action" live={{ scale: size, opacity }}>
       <button type="button" style={{ background: action.color }} aria-label={action.label} onClick={onClick}>
-        <Icon name={action.icon} size={20} />
+        <Icon name={action.icon} size={18} />
       </button>
     </Motion>
   );
@@ -77,8 +85,13 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
   const row = useRef<HTMLDivElement>(null);
   const widthOf = (actions: SwipeAction[]) => (actions.length ? actions.length * ((inList ? LIST_BUTTON : BUTTON) + GAP) + GAP : 0);
   const from = useRef(0);
+  const behind = useRef(false);
+  const rests = useRef<ReturnType<typeof setTimeout>>(undefined);
   const open = useContext(OpenRow);
   const swallow = useSwallowNextClick();
+  const past = useRef<0 | 1 | 2>(0);
+  const takes = useMotionValue(0);
+  const others = useMotionValue(1);
   const right = useTransform(x, (v) => Math.max(0, v));
   const left = useTransform(x, (v) => Math.max(0, -v));
 
@@ -86,6 +99,14 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
     void animateTo(x, 0, spring('swipe'));
   }).current;
   useMotionValueEvent(x, 'change', (at) => row.current?.toggleAttribute('data-swiped', at !== 0));
+  useMotionValueEvent(takes, 'change', (share) => row.current?.style.setProperty('--takes', `${share * (((x.get() > 0 ? leading : trailing).length - 1) * (BUTTON + GAP) - NARROWER)}px`));
+  useMotionValueEvent(others, 'change', (share) => row.current?.style.setProperty('--others', String(share)));
+  const reaches = (now: 0 | 1 | 2, by: 'swipeTakes' | 'swipe') => {
+    if (past.current === now) return;
+    past.current = now;
+    void animateTo(takes, now === 2 ? 1 : 0, spring(by));
+    void animateTo(others, LEFT[now], spring(by));
+  };
 
   useEffect(() => {
     const outside = (event: PointerEvent) => {
@@ -112,22 +133,41 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
     onStart: () => {
       if (open.close && open.close !== close) open.close();
       x.stop();
-      from.current = x.get();
+      // The last of a row's way back is no way.
+      from.current = Math.abs(x.get()) < 1 ? 0 : x.get();
+      behind.current = !from.current;
     },
     onMove: (info) => {
-      const far = Math.abs(info.dx) - (from.current ? UIKIT_SLOP : FOLLOWS);
-      const to = from.current + Math.sign(info.dx) * Math.max(0, far + (!from.current && far > AHEAD_AT ? AHEAD : 0));
-      const limit = to > 0 ? widthOf(leading) : widthOf(trailing);
-      if (!limit) return x.set(0);
-      const free = fullSwipe ? row.current!.offsetWidth * FULL : limit;
-      const over = Math.abs(to) - free;
-      x.set(over > 0 ? Math.sign(to) * (free + (fullSwipe ? resists(over) : over * 0.2)) : to);
+      const place = () => {
+        const far = Math.abs(info.dx) - (from.current ? UIKIT_SLOP : FOLLOWS);
+        const to = from.current + Math.sign(info.dx) * Math.max(0, far - (!behind.current ? 0 : far - BEHIND > CLOSER_AT ? CLOSER : BEHIND));
+        const limit = to > 0 ? widthOf(leading) : widthOf(trailing);
+        if (!limit) return 0;
+        const free = fullSwipe ? row.current!.offsetWidth * FULL : limit;
+        const over = Math.abs(to) - free;
+        return over > 0 ? Math.sign(to) * (free + (fullSwipe ? resists(over) : over * 0.2)) : to;
+      };
+      const follow = (vx: number) => {
+        const at = place();
+        const far = Math.abs(at) + Math.sign(at) * vx * FORESEES;
+        reaches(fullSwipe && far > row.current!.offsetWidth * FULL ? 2 : Math.abs(at) + (behind.current ? CLOSER : 0) > widthOf(at > 0 ? leading : trailing) ? 1 : 0, 'swipeTakes');
+        return at;
+      };
+      x.set(follow(info.vx));
+      clearTimeout(rests.current);
+      if (behind.current) rests.current = setTimeout(() => {
+        behind.current = false;
+        void animateTo(x, follow(0), spring('swipeFollows'));
+      }, RESTS_MS);
     },
     onEnd: (info, cancelled) => {
+      clearTimeout(rests.current);
       const side = x.get() > 0 ? leading : trailing;
       const width = widthOf(side);
       const toward = Math.sign(x.get()) * info.vx;
-      if (!cancelled && fullSwipe && side.length && Math.abs(x.get()) > row.current!.offsetWidth * FULL) return run(side[0]);
+      const full = past.current === 2;
+      reaches(0, 'swipe');
+      if (!cancelled && full && side.length) return run(side[0]);
       const opens = !cancelled && side.length > 0 && (Math.abs(x.get()) > width / 2 || toward > THROWS) && toward > -THROWS;
       open.close = opens ? close : null;
       void animateTo(x, opens ? Math.sign(x.get()) * width : 0, { ...spring('swipe'), velocity: Math.abs(info.vx) > THROWS ? info.vx : 0 });
@@ -136,7 +176,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
 
   const side = (actions: SwipeAction[], edge: 'leading' | 'trailing') =>
     actions.length ? (
-      <Motion className={`swipe-side swipe-${edge}`} live={{ width: edge === 'leading' ? right : left }}>
+      <Motion className={`swipe-side swipe-${edge}${actions.length > 1 ? ' swipe-several' : ''}`} live={{ width: edge === 'leading' ? right : left }}>
         {actions.map((action, i) => (
           // One that turns into its opposite stays the same button.
           <ActionButton key={i} action={action} open={edge === 'leading' ? right : left} appears={APPEARS + i * (widthOf([action]) - GAP)} onClick={() => run(action)} />

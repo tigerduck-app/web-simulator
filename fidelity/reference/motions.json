@@ -154,6 +154,24 @@
       { "wait": 1500 }
     ]
   },
+  "row-short": {
+    "steps": [
+      {"wait": 1500},
+      {"drag": [15, 460], "to": [245, 460]},
+      {"wait": 1500}
+    ],
+    "follow": [
+      {"name": "row let go before a full swipe", "step": 1, "still": 0, "way": "x", "strip": [28, 436, 150, 40], "select": ".home-row:nth-child(1 of .home-row) > .swipe-content"}
+    ]
+  },
+  "mail-short": {
+    "steps": [
+      {"tab": "feature_school_mail_short"},
+      {"wait": 2500},
+      {"drag": [385, 522], "to": [151, 522]},
+      {"wait": 1500}
+    ]
+  },
   "row-done": {
     "steps": [
       {"wait": 1500},

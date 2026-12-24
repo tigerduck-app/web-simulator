@@ -10,6 +10,12 @@
 /* Drawn out, it keeps further from the row. */
 .home-row .swipe-action > button { width: calc(100% - max(0px, (100% - 50px) * 0.027)); }
 .home-row .swipe-trailing button { margin-left: auto; }
+/* Beyond their own room the first takes what there is more, and over the others all of it in a full swipe. */
+.swipe-several > .swipe-action { flex-grow: 0; display: flex; }
+.swipe-several > .swipe-action:first-child { flex-grow: 1; }
+.swipe-several.swipe-trailing > .swipe-action { justify-content: flex-end; }
+.swipe-several > .swipe-action:first-child > button { flex: none; width: calc(100% + var(--takes, 0px)); }
+.swipe-several > .swipe-action:not(:first-child) > button { opacity: var(--others, 1); }
 .swipe-listed .swipe-action { flex-basis: 60px; }
 .swipe-listed .swipe-action > button { height: 44px; border-radius: 22px; corner-shape: var(--capsule); }
 .swipe-listed[data-swiped] > .swipe-content { border-radius: 0 calc(26px * var(--smooth)) calc(26px * var(--smooth)) 0; corner-shape: var(--smooth-shape); background: light-dark(#e5e5ea, #2c2c2e); }
