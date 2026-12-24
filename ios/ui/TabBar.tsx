@@ -187,7 +187,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
         if (first === index) held.height = TAB_WIDER * rises(seconds);
         if (dragged !== null) held.height -= LOWER * (wide.get() - narrowest);
         const goal = first === index || dragged !== null || (seconds > TURNS && (lifted === null || lifted > VISIT.up)) ? 0 : 1;
-        const most = (seconds - drawnAt) / TURNS;
+        const most = Math.max(0, seconds - drawnAt) / TURNS;
         tapped += Math.min(most, Math.max(-most, goal - tapped));
         drawnAt = seconds;
         const mix = (a: number, b: number) => a + (b - a) * tapped;
@@ -298,8 +298,9 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       stop.current = undefined;
     };
     if (still) return;
-    wide.jump(widest);
+    // First, for a new width draws the drop too, and not at the time the last one ended.
     time.jump(0);
+    wide.jump(widest);
     draw(0);
     setWet(true);
     void animateTo(time, TAB_HELD, { duration: TAB_HELD * 1000, ease: 'linear' });
