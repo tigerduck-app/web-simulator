@@ -8,30 +8,52 @@ const FRAME = 1 / 60;
 /** How far the side that goes first has come, of its way. */
 const LEAD = [0, 0.045, 0.128, 0.234, 0.35, 0.462, 0.567, 0.661, 0.744, 0.814, 0.872, 0.918, 0.955, 0.984, 1.006, 1.015, 1.019, 1.019, 1.019, 1.017, 1.016, 1.015, 1.015, 1.011, 1.008, 1.007, 1.005, 1.004, 1.002, 1.002, 1.001, 1, 1, 1, 1, 1, 1, 1, 0.999, 0.999, 0.998, 0.998, 0.998, 0.998, 0.998, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1, 1, 0.999, 0.999, 0.999, 0.999, 1];
 /** And the side that follows it, which the glass stretches. */
-const TRAIL = [0, 0.034, 0.097, 0.181, 0.276, 0.374, 0.464, 0.535, 0.593, 0.638, 0.67, 0.692, 0.706, 0.717, 0.733, 0.763, 0.799, 0.843, 0.883, 0.917, 0.949, 0.976, 1.001, 1.022, 1.036, 1.045, 1.056, 1.06, 1.064, 1.064, 1.063, 1.061, 1.057, 1.051, 1.047, 1.043, 1.039, 1.034, 1.028, 1.024, 1.02, 1.014, 1.01, 1.006, 1.002, 1, 0.998, 0.996, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.996, 0.997, 0.997, 1];
+const TRAIL = [0, 0.034, 0.097, 0.181, 0.276, 0.374, 0.464, 0.535, 0.593, 0.638, 0.67, 0.692, 0.706, 0.717, 0.733, 0.763, 0.799, 0.836, 0.883, 0.917, 0.945, 0.973, 1.001, 1.022, 1.036, 1.045, 1.056, 1.06, 1.064, 1.064, 1.063, 1.061, 1.057, 1.051, 1.047, 1.043, 1.039, 1.034, 1.028, 1.024, 1.02, 1.014, 1.01, 1.006, 1.002, 1, 0.998, 0.996, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.996, 0.997, 0.997, 1];
 /** How far the drop reaches above and below the thumb, in points, going right and going left. */
 const SWELL = [0, 0.65, 1.77, 2.8, 4.1, 5.5, 6.35, 6.65, 6.75, 6.7, 6.55, 6.3, 5.95, 5.6, 5.1, 4.35, 3.4, 2.55, 1.9, 1.5, 1.4, 1.45, 1.5, 1.52, 1.55, 1.57, 1.6, 1.6, 1.57, 1.54, 1.5, 1.46, 1.41, 1.36, 1.28, 1.2, 1.13, 1.06, 0.98, 0.9, 0.82, 0.74, 0.66, 0.58, 0.5, 0.44, 0.38, 0.33, 0.28, 0.24, 0.21, 0.18, 0.15, 0.13, 0.11, 0.09, 0.07, 0.04, 0];
 const SWELL_LEFT = [0, 0.69, 1.65, 2.7, 3.85, 5.1, 5.85, 6.08, 6.1, 6.04, 5.92, 5.74, 5.54, 5.34, 5.12, 4.7, 4.05, 3.5, 2.95, 2.4, 2, 1.9, 1.9, 1.91, 1.92, 1.92, 1.92, 1.91, 1.9, 1.88, 1.8, 1.73, 1.66, 1.57, 1.48, 1.4, 1.3, 1.19, 1.07, 0.97, 0.86, 0.75, 0.64, 0.53, 0.44, 0.36, 0.3, 0.25, 0.22, 0.2, 0.18, 0.17, 0.15, 0.13, 0.12, 0.1, 0.08, 0.04, 0];
 /** How much of the thumb's own colour is left. */
 const FILL = [1, 0.74, 0.71, 0.66, 0.48, 0.3, 0.18, 0.1, 0.06, 0.02, 0, 0, 0, 0, 0, 0, 0.03, 0.12, 0.22, 0.3, 0.4, 0.48, 0.56, 0.64, 0.7, 0.72, 0.72, 0.72, 0.72, 0.73, 0.75, 0.78, 0.81, 0.85, 0.89, 0.92, 0.95, 0.97, 0.98, 1];
 
+/** A tap on a tab: when the drop begins to settle, and every 60th of a second its sides, how far it reaches above and
+ * below the tab in points, and how far the whole bar swells with it. */
+interface Tap { up: number; lead: number[]; trail: number[]; swell: number[]; bar: number[] }
 /*
- * The tab bar's drop, which shows what lies under it in the accent colour: a tap from the first tab to the third,
- * every 40 ms. It flattens as it stretches, and the whole bar swells with it.
+ * The tab bar's drop, which shows what lies under it in the accent colour. It flattens as it stretches. Measured from
+ * the first tab to the third and back. The app builds a tab's page on the first visit, and learns only after that that
+ * the finger is gone, so the drop goes on longer, in some recordings by more than here. The middle of 4 first visits and of 11 later ones.
  */
+export const FIRST_VISIT: Tap = {
+  up: 0.36,
+  lead: [0, 0.014, 0.068, 0.165, 0.284, 0.416, 0.546, 0.665, 0.781, 0.882, 0.971, 1.046, 1.103, 1.152, 1.193, 1.222, 1.247, 1.256, 1.254, 1.245, 1.23, 1.209, 1.181, 1.153, 1.125, 1.101, 1.081, 1.064, 1.051, 1.039, 1.031, 1.024, 1.019, 1.014, 1.01, 1.005, 1.003, 1.001, 1.001, 0.998, 0.996, 0.995, 0.995, 0.995, 0.994, 0.994, 0.994, 0.994, 0.994, 0.995, 0.995, 0.995, 0.996, 0.996, 0.997, 0.997, 0.997, 0.998, 0.998, 0.999, 1],
+  trail: [0, 0.008, 0.045, 0.11, 0.196, 0.291, 0.385, 0.476, 0.563, 0.638, 0.707, 0.763, 0.807, 0.847, 0.877, 0.897, 0.918, 0.933, 0.94, 0.946, 0.949, 0.952, 0.958, 0.967, 0.973, 0.981, 0.988, 0.991, 0.993, 0.995, 0.997, 0.997, 0.998, 0.998, 0.998, 0.999, 0.999, 0.999, 0.999, 1, 0.999, 1, 1, 1, 1, 1, 1, 1, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1],
+  swell: [0, 0.15, 0.7, 1.36, 1.9, 2.34, 2.49, 2.27, 1.81, 1.33, 0.77, 0.19, -0.41, -1.07, -1.66, -2.08, -2.28, -2.19, -1.95, -1.37, -0.59, -0.08, 0.05, 0.04, 0.02, -0.18, -0.33, -0.43, -0.46, -0.66, -0.71, -0.73, -0.71, -0.55, -0.51, -0.42, -0.14, -0.03, -0.02, 0.07, 0.2, 0.29, 0.34, 0.34, 0.34, 0.34, 0.33, 0.33, 0.33, 0.33, 0.33, 0.32, 0.31, 0.3, 0.28, 0.26, 0.25, 0.24, 0.23, 0.21, 0],
+  bar: [0, -0.001, 0.09, 0.228, 0.348, 0.477, 0.607, 0.727, 0.846, 0.895, 0.939, 0.965, 0.99, 0.992, 0.99, 0.964, 0.926, 0.868, 0.703, 0.559, 0.429, 0.283, 0.172, 0.118, 0.098, 0.006, -0.055, -0.087, -0.092, -0.095, -0.091, -0.081, -0.074, -0.053, -0.04, -0.036, -0.008, -0.007, -0.004, -0.004, -0.004, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+};
+export const VISIT: Tap = {
+  up: 0.2,
+  lead: [0, 0.006, 0.041, 0.114, 0.244, 0.394, 0.51, 0.641, 0.758, 0.868, 0.97, 1.038, 1.085, 1.116, 1.135, 1.14, 1.138, 1.126, 1.111, 1.094, 1.076, 1.061, 1.045, 1.032, 1.02, 1.018, 1.012, 1.009, 1.006, 1.003, 1.002, 1.001, 0.999, 0.999, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  trail: [0, 0.004, 0.03, 0.099, 0.192, 0.302, 0.372, 0.467, 0.56, 0.643, 0.719, 0.776, 0.824, 0.859, 0.883, 0.893, 0.9, 0.906, 0.915, 0.929, 0.942, 0.957, 0.97, 0.978, 0.986, 0.997, 1.003, 1.008, 1.012, 1.016, 1.018, 1.019, 1.019, 1.017, 1.016, 1.015, 1.014, 1.012, 1.011, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1.003, 1.002, 1.002, 1.001, 1.001, 1.001, 1, 1],
+  swell: [0, 0.09, 0.51, 1.39, 2.24, 2.83, 3.04, 2.96, 2.56, 2.06, 1.56, 1.25, 1.06, 1.23, 1.43, 1.53, 1.41, 0.97, 0.49, -0.05, -0.33, -0.45, -0.41, -0.34, -0.22, 0.08, 0.51, 0.71, 0.97, 1.04, 1.05, 1.23, 1.33, 1.33, 1.29, 1.23, 1.09, 0.93, 0.88, 0.8, 0.66, 0.58, 0.48, 0.38, 0.31, 0.25, 0.21, 0.17, 0.16, 0.15, 0.14, 0.13, 0],
+  bar: [0, 0, 0.001, 0.155, 0.312, 0.477, 0.598, 0.704, 0.804, 0.868, 0.907, 0.862, 0.771, 0.642, 0.488, 0.379, 0.233, 0.142, 0.093, 0.061, -0.011, -0.067, -0.072, -0.077, -0.077, -0.079, -0.066, -0.056, -0.049, -0.036, -0.021, -0.004, -0.003, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+};
+/** Going right it swings out less. */
+export const VISIT_RIGHT: Tap = {
+  up: 0.2,
+  lead: [0, 0.005, 0.058, 0.153, 0.27, 0.401, 0.531, 0.651, 0.763, 0.868, 0.946, 1.012, 1.057, 1.086, 1.108, 1.118, 1.12, 1.12, 1.11, 1.092, 1.076, 1.063, 1.051, 1.04, 1.031, 1.024, 1.018, 1.013, 1.009, 1.005, 1.002, 1, 1, 0.999, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1, 1],
+  trail: [0, 0.004, 0.044, 0.107, 0.191, 0.287, 0.379, 0.471, 0.557, 0.634, 0.703, 0.757, 0.802, 0.838, 0.865, 0.88, 0.887, 0.898, 0.91, 0.923, 0.936, 0.949, 0.961, 0.971, 0.982, 0.99, 0.999, 1.008, 1.012, 1.017, 1.023, 1.024, 1.025, 1.024, 1.023, 1.022, 1.021, 1.02, 1.018, 1.016, 1.014, 1.013, 1.011, 1.008, 1.005, 1.004, 1.003, 1.002, 1.002, 1.002, 1.001, 1.001, 1],
+  swell: [0, 0.02, 0.83, 1.64, 2.46, 2.9, 3.23, 2.92, 2.43, 1.85, 1.52, 1.41, 1.22, 1.33, 1.35, 1.44, 1.45, 1.29, 0.79, 0.13, -0.32, -0.47, -0.6, -0.7, -0.63, -0.34, 0.09, 0.67, 1.02, 1.32, 1.47, 1.67, 1.68, 1.68, 1.68, 1.66, 1.63, 1.56, 1.48, 1.33, 1.18, 1.01, 0.84, 0.6, 0.57, 0.44, 0.27, 0.23, 0.21, 0.17, 0.13, 0.09, 0],
+  bar: [0, 0, 0.001, 0.17, 0.324, 0.48, 0.617, 0.723, 0.822, 0.857, 0.815, 0.732, 0.609, 0.513, 0.375, 0.292, 0.173, 0.118, 0.046, 0.03, -0.011, -0.074, -0.076, -0.077, -0.075, -0.071, -0.056, -0.048, -0.036, -0.027, -0.004, -0.001, -0.001, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+};
 const TAB_FRAME = 0.04;
-const TAB_LEAD = [0, 0.11, 0.36, 0.62, 0.92, 1.08, 1.18, 1.25, 1.285, 1.3, 1.29, 1.255, 1.19, 1.135, 1.08, 1.05, 1.03, 1.015, 1.005, 1];
-const TAB_TRAIL = [0, 0.08, 0.25, 0.44, 0.67, 0.79, 0.865, 0.92, 0.948, 0.958, 0.957, 0.951, 0.955, 0.965, 0.983, 0.993, 0.998, 1];
-const TAB_HEIGHT = [0, 3.6, 4, 3.7, 0.9, -1.5, -4.1, -6, -7.3, -8, -7, -4.4, 0.9, 0.3, -3, -4, -2.5, -1, 0];
-const BAR = [0, 0.1, 0.42, 0.72, 0.94, 1, 1, 0.97, 0.95, 0.92, 0.8, 0.56, 0.22, -0.02, -0.1, -0.1, -0.05, 0];
 /** Under a finger that stays, the drop comes faster, and rises above its height before it rests: sides as shares of their way, and points. */
 const HELD_LEAD = [0, 0.245, 0.518, 0.757, 0.888, 0.963, 0.999, 1.012, 1.014, 1.013, 1.009, 1.005, 1.002, 1.002, 1, 1, 1, 1, 1, 1.001, 1.002, 1.002, 1.002, 1];
 const HELD_TRAIL = [0, 0.215, 0.454, 0.687, 0.845, 0.931, 0.966, 0.986, 1.007, 1.025, 1.044, 1.05, 1.054, 1.052, 1.045, 1.038, 1.03, 1.022, 1.016, 1.011, 1.007, 1.003, 1.002, 1];
 const HELD_HEIGHT = [0, 2.4, 4.1, 5.7, 9.9, 11.9, 11.4, 12.4, 16.5, 21.6, 25.4, 28.2, 29.7, 29.7, 29, 28.1, 26.5, 24.9, 23.3, 22, 20.9, 20.5, 20.1, 19.8];
 /** What is left of a dragged drop's size after it is let go. */
 const TAB_LETS_GO = [1, 0.6, 0.27, 0.06, -0.05, -0.07, -0.04, 0];
-export const TAB_UP = 0.36;
-export const TAB_END = 0.76;
+/** And how long that takes. */
+export const TAB_SETTLES = 0.4;
 /** A drop under a finger has come to rest. */
 export const TAB_HELD = 0.92;
 /** What a still drop is wider and higher than its tab, and the bar larger than itself. */
@@ -68,20 +90,23 @@ export function settled(from: Sides, to: Sides, seconds: number): Sides {
 
 export const look = (seconds: number, left: boolean) => ({ swell: at(left ? SWELL_LEFT : SWELL, seconds), fill: at(FILL, seconds) });
 
-export function tabBetween(from: Sides, to: Sides, seconds: number, held = false): Sides {
-  const [first, second] = held ? [HELD_LEAD, HELD_TRAIL] : [TAB_LEAD, TAB_TRAIL];
+/** Without a tap it is under a finger that stays. */
+export function tabBetween(from: Sides, to: Sides, seconds: number, tap?: Tap): Sides {
+  const [first, second, frame] = tap ? [tap.lead, tap.trail, FRAME] : [HELD_LEAD, HELD_TRAIL, TAB_FRAME];
   const right = to.left + to.right >= from.left + from.right;
   return {
-    left: from.left + (to.left - from.left) * at(right ? second : first, seconds, TAB_FRAME),
-    right: from.right + (to.right - from.right) * at(right ? first : second, seconds, TAB_FRAME),
+    left: from.left + (to.left - from.left) * at(right ? second : first, seconds, frame),
+    right: from.right + (to.right - from.right) * at(right ? first : second, seconds, frame),
   };
 }
-export const tabLook = (seconds: number) => ({
-  height: at(TAB_HEIGHT, seconds, TAB_FRAME),
-  bar: at(BAR, seconds, TAB_FRAME),
-  fill: seconds < TAB_UP ? Math.max(0, 1 - seconds / 0.13) : Math.min(1, Math.max(0, (seconds - TAB_UP - 0.09) / 0.1)),
+export const tabEnd = (tap: Tap) => (tap.lead.length - 1) * FRAME;
+export const tabLook = (tap: Tap, seconds: number) => ({
+  height: 2 * at(tap.swell, seconds),
+  bar: at(tap.bar, seconds),
+  fill: seconds < tap.up ? Math.max(0, 1 - seconds / 0.13) : Math.min(1, Math.max(0, (seconds - tap.up - 0.09) / 0.1)),
 });
-export const tabHeld = (seconds: number) => ({ height: at(HELD_HEIGHT, seconds, TAB_FRAME), bar: seconds < 0.2 ? at(BAR, seconds, TAB_FRAME) : 1, fill: Math.max(0, 1 - seconds / 0.13) });
-export const tabLetsGo = (seconds: number) => at(TAB_LETS_GO, seconds - TAB_UP, TAB_FRAME);
+export const tabHeld = (seconds: number) => ({ height: at(HELD_HEIGHT, seconds, TAB_FRAME), bar: seconds < 0.2 ? at(VISIT.bar, seconds) : 1, fill: Math.max(0, 1 - seconds / 0.13) });
+/** `seconds` after it began to settle. */
+export const tabLetsGo = (seconds: number) => at(TAB_LETS_GO, seconds, TAB_FRAME);
 /** A drop that rises where it is, before the finger drags it. */
 export const rises = (seconds: number) => 1 - (1 + 21 * seconds) * Math.exp(-21 * seconds);
