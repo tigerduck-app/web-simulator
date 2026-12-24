@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useMotionValue } from 'motion/react';
-import { usePan, type Axis } from './gesture';
+import { UIKIT_SLOP, past, usePan, type Axis } from './gesture';
 import { animateTo, decay, prefersReducedMotion, spring } from './springs';
 
 /** Lets a mouse drag and throw what a finger scrolls natively. It comes to rest on every `pitch` points, if that is given. */
@@ -12,6 +12,7 @@ export function useMouseScroll(ref: RefObject<HTMLElement | null>, axis: Axis, p
   useEffect(() => offset.on('change', (at) => ref.current && (ref.current[side] = at)), [offset, ref, side]);
   usePan(ref, {
     axis,
+    slop: UIKIT_SLOP,
     pointerTypes: ['mouse', 'pen'],
     // At its left end a drag to the right is the page's way back.
     canStart: ({ dx }) => most() > 0 && !(axis === 'x' && ref.current!.scrollLeft <= 0 && dx > 0),
@@ -20,7 +21,7 @@ export function useMouseScroll(ref: RefObject<HTMLElement | null>, axis: Axis, p
       from.current = ref.current![side];
       if (pitch) ref.current!.style.scrollSnapType = 'none';
     },
-    onMove: (info) => void (ref.current![side] = from.current - (axis === 'x' ? info.dx : info.dy)),
+    onMove: (info) => void (ref.current![side] = from.current - past(axis === 'x' ? info.dx : info.dy)),
     onEnd: (info) => {
       const speed = -(axis === 'x' ? info.vx : info.vy);
       offset.jump(ref.current![side]);

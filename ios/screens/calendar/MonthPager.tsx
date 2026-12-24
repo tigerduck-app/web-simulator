@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useMotionValue, useTransform } from 'motion/react';
-import { usePan } from '../../lib/gesture';
+import { UIKIT_SLOP, past, usePan } from '../../lib/gesture';
 import { animateTo, spring } from '../../lib/springs';
 import { Motion } from '../../ui/Motion';
 
@@ -61,11 +61,12 @@ export function MonthPager({ ref, start, height, onPage, onVisible, children }: 
 
   usePan(frame, {
     axis: 'x',
+    slop: UIKIT_SLOP,
     onStart: () => {
       offset.stop();
       from.current = offset.get();
     },
-    onMove: (info) => offset.set(from.current - info.dx),
+    onMove: (info) => offset.set(from.current - past(info.dx)),
     onEnd: (info, cancelled) => {
       const at = offset.get() / WIDTH;
       const rest = Math.round(from.current / WIDTH);
