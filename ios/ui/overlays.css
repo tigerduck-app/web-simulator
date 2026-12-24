@@ -31,8 +31,9 @@
 .menu {
   position: absolute; z-index: 1; width: 250px; padding: 10px 0; border-radius: 33px; outline: 0; }
 .menu:not(.menu-beside, .dialog) { margin-top: 0.67px; }
+@property --seen { syntax: '<number>'; inherits: true; initial-value: 1; }
 .menu-glass { position: absolute !important; inset: 0; box-shadow: 0 10px 44px rgb(0 0 0 / calc(0.13 * var(--seen, 1))); }
-.menu-glass::after, .menu-blur::before { opacity: var(--seen, 1); }
+:is(.menu-glass, .menu-blur, .dialog-tail)::before, .menu-glass::after, .dialog-tail > svg { opacity: var(--seen, 1); }
 :is(.menu, .alert) > .menu-glass { border-radius: calc(33px * var(--smooth)); corner-shape: var(--smooth-shape); }
 /* On its way out of its button the glass is a drop. */
 .menu.menu > .menu-pouring { corner-shape: round; }
@@ -59,7 +60,7 @@
 :root[data-theme='dark']:has([data-light-page]) .sheet:has(> .glass-sheet) > .sheet-grabber::after { background: rgb(235 235 245 / 0.6); }
 /* WebKit has no white to run into between two filters, but unlike Chromium it blends with what a filter drew. It clips nothing around a blended layer, so each has its corners itself. */
 @supports (font: -apple-system-body) {
-  :root[data-theme='dark']:has([data-light-page]) .menu-glass::before { display: block; z-index: 0; opacity: 1; background: rgb(122 122 122); mix-blend-mode: darken; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-theme='dark']:has([data-light-page]) .menu-glass::before { display: block; z-index: 0; opacity: var(--seen, 1); background: rgb(122 122 122); mix-blend-mode: darken; -webkit-backdrop-filter: none; backdrop-filter: none; }
   :root[data-theme='dark']:has([data-light-page]) .glass-sheet { border-radius: inherit; corner-shape: inherit; }
   :root[data-theme='dark']:has([data-light-page]) .glass-sheet::before { z-index: -2; border-radius: inherit; corner-shape: inherit; }
   :root[data-theme='dark']:has([data-light-page]) .glass-sheet::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; corner-shape: inherit; background: rgb(118 118 118); mix-blend-mode: darken; pointer-events: none; }

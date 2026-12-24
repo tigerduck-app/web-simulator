@@ -16,7 +16,8 @@ interface Way {
   panels: Pour[];
   bar?: Pour;
   /** Seconds, then the content's blur in points and opacity, how round the glass is, from the panel's corners (0) to a
-   * drop (1), and how much of that the corner nearest to the control keeps, which the drop is drawn out to. */
+   * drop (1), how much of that the corner nearest to the control keeps, which the drop is drawn out to, how much further
+   * down than the middle it is widest, how full its corners are (2 is an ellipse's), and how clear the glass still is. */
   look: number[][];
 }
 
@@ -45,18 +46,18 @@ const OPENING: Way = {
     square: [1.104, 0.73, 0.602, 0.469, 0.354, 0.259, 0.18, 0.117, 0.072, 0.04, 0.017, 0, -0.014, -0.022, -0.025, -0.025, -0.023, -0.019, -0.016, -0.012, -0.009, -0.007, -0.005, -0.003, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, 0],
     down: [6.24, 11.6, 16.75, 20.65, 22.21, 21.97, 20.12, 17.22, 14.07, 10.86, 7.86, 5.29, 3.24, 1.68, 0.58, -0.26, -0.63, -0.91, -0.95, -0.95, -0.84, -0.7, -0.59, -0.46, -0.36, -0.28, -0.19, -0.16, -0.16, -0.16, -0.16, -0.16, -0.16, 0] },
   look: [
-    [-0.007, 10, 0, 1, 0.9],
-    [0.026, 10, 0.3, 1, 0.45],
-    [0.059, 8, 0.6, 1, 0.6],
-    [0.093, 6, 0.8, 1, 0.85],
-    [0.126, 5, 0.9, 1, 0.95],
-    [0.159, 3.5, 1, 1, 1],
-    [0.193, 2, 1, 0.95, 1],
-    [0.226, 0.5, 1, 0.8, 1],
-    [0.259, 0, 1, 0.45, 1],
-    [0.293, 0, 1, 0.2, 1],
-    [0.326, 0, 1, 0.05, 1],
-    [0.359, 0, 1, 0, 1],
+    [-0.007, 10, 0, 1, 0.9, 0.16, 2, 0.26],
+    [0.026, 10, 0.3, 1, 0.55, 0.16, 2, 0.23],
+    [0.059, 8, 0.6, 1, 0.7, 0.14, 2, 0.16],
+    [0.093, 6, 0.8, 1, 0.85, 0.12, 2.1, 0.07],
+    [0.126, 5, 0.9, 1, 0.92, 0.09, 2.3, 0.04],
+    [0.159, 3.5, 1, 1, 0.95, 0.05, 2.3, 0.015],
+    [0.193, 2, 1, 0.92, 0.95, 0.05, 2.05, 0],
+    [0.226, 0.5, 1, 0.8, 1, 0.02, 2, 0],
+    [0.259, 0, 1, 0.45, 1, 0.02, 2, 0],
+    [0.293, 0, 1, 0.2, 1, 0, 2, 0],
+    [0.326, 0, 1, 0.05, 1, 0, 2, 0],
+    [0.359, 0, 1, 0, 1, 0, 2, 0],
   ],
 };
 const CLOSING: Way = {
@@ -71,15 +72,15 @@ const CLOSING: Way = {
     square: [0, 0.037, 0.094, 0.168, 0.23, 0.32, 0.397, 0.491, 0.525, 0.071, -0.392, -0.616, -0.616, -0.508, -0.397, -0.319, 0.169, 0.78, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     down: [0, 20.52, 37.93, 46.5, 47.27, 43.82, 37.83, 30.72, 23.8, 10.66, 1.14, -3.43, -4.38, -4.59, -4.18, -3.83, -4.55, -6.31, -6.46, -5.21, -4.01, -3.16, -2.41, -1.63, -1.06, -0.73, -0.4, -0.16, 0.07, 0.14, 0.19, 0.25, 0.31, 0] }],
   look: [
-    [0.006, 0, 1, 0, 1],
-    [0.031, 3, 0.8, 0.2, 1],
-    [0.081, 8, 0, 0.5, 0.8],
-    [0.131, 8, 0, 0.6, 0.3],
-    [0.156, 8, 0, 0.8, 0.15],
-    [0.181, 8, 0, 1, 0.12],
-    [0.206, 8, 0, 1, 0.35],
-    [0.231, 8, 0, 1, 0.9],
-    [0.256, 8, 0, 1, 1],
+    [0.006, 0, 1, 0, 1, 0, 2, 0],
+    [0.031, 3, 0.8, 0.2, 1, 0.024, 2, 0],
+    [0.081, 8, 0, 0.5, 0.8, 0.06, 2, 0],
+    [0.131, 8, 0, 0.6, 0.3, 0.072, 2, 0],
+    [0.156, 8, 0, 0.8, 0.15, 0.096, 2, 0],
+    [0.181, 8, 0, 1, 0.12, 0.12, 2, 0],
+    [0.206, 8, 0, 1, 0.35, 0.12, 2, 0],
+    [0.231, 8, 0, 1, 0.9, 0.12, 2, 0],
+    [0.256, 8, 0, 1, 1, 0.12, 2, 0],
   ],
 };
 /** The control shows again while the panel is still coming back to it. */
@@ -95,8 +96,6 @@ function lookAt(rows: number[][], seconds: number): number[] {
   return a.map((value, i) => value + ((b[i] - value) * (seconds - a[0])) / (b[0] - a[0]));
 }
 
-/** How much further down than the middle a drop is widest. */
-const EGG = 0.12;
 /** Whether a corner is at the bottom and on the right, clockwise from the top left. */
 const CORNERS = [[false, false], [false, true], [true, true], [true, false]];
 
@@ -128,7 +127,7 @@ export async function morph({ shell, content, control, panel, radius, button }: 
   /** A panel above its control rises out of it as others fall. */
   const falls = tip[0] ? -1 : 1;
   const shapes = tall.across.map((_, i) => {
-    const [, blur, opacity, round, point] = lookAt(look, i * STEP);
+    const [, blur, opacity, round, point, egg, full, clear] = lookAt(look, i * STEP);
     const width = Math.max(1, at(control.width, panel.width, pour('wide', i)));
     const height = Math.max(1, width * at(panel.height / panel.width, 1, pour('square', i)));
     const x = at(from.x + from.width / 2, to.x + to.width / 2, pour('across', i)) - middleX;
@@ -137,19 +136,20 @@ export async function morph({ shell, content, control, panel, radius, button }: 
     const cornerHigh = Math.min(at(radius, height / 2, round), height / 2);
     // Clockwise from the top left: an egg, and a drop while the control still holds a corner of it.
     const kept = CORNERS.map(([bottom, right]) => (bottom === tip[0] && right === tip[1] ? point : 1));
-    const upper = 1 + EGG * round;
+    const upper = 1 + egg;
     const corners = (a: number, b: number) => `${kept.map((share) => `${share * cornerWide * a}px`).join(' ')} / ${kept.map((share, i) => `${share * cornerHigh * (CORNERS[i][0] ? 2 - upper : upper) * b}px`).join(' ')}`;
-    return { offset: (i * STEP) / duration, width, height, x, y, corners, blur, opacity };
+    return { offset: (i * STEP) / duration, width, height, x, y, corners, cornerShape: `superellipse(${Math.log2(full)})`, blur, opacity, clear };
   });
   const options = { duration: duration * 1000, easing: 'linear', fill: 'both' as const };
+  let swing: Animation | undefined;
   shell.classList.add('menu-pouring');
   const moves = [
     shell.animate(
-      shapes.map(({ offset, width, height, x, y, corners }) => ({
+      shapes.map(({ offset, width, height, x, y, corners, cornerShape }) => ({
         offset,
         transform: `translate(${x}px, ${y}px) scale(${width / panel.width}, ${height / panel.height})`,
         borderRadius: corners(panel.width / width, panel.height / height),
-        opacity: way === 'open' ? 1 : Math.min(1, Math.max(0, (CLEARS[1] - offset * duration) / (CLEARS[1] - CLEARS[0]))),
+        cornerShape,
       })),
       options
     ),
@@ -170,14 +170,18 @@ export async function morph({ shell, content, control, panel, radius, button }: 
       options
     ),
   ];
-  if (way === 'close') {
+  if (way === 'open') moves.push(shell.querySelector('.menu-blur')!.animate(shapes.map(({ offset, clear }) => ({ offset, opacity: 1 - clear })), { ...options, pseudoElement: '::before' }));
+  else {
     setTimeout(() => onControlBack?.(), CONTROL_BACK_MS);
+    // An opacity on the glass itself would leave its blur nothing to blur in Chromium.
+    const fades = [0, CLEARS[0], CLEARS[1], duration].map((time, i) => ({ offset: time / duration, '--seen': i < 2 ? 1 : 0 }));
+    moves.push(shell.animate(fades, options));
     // The side of the panel that is nearest to where the menu came from is the button's own.
     const swings = shapes.map(({ offset, height, y }) => ({ offset, translate: `0 ${panel.y + panel.height / 2 + y - control.y - control.height / 2 - (falls * (height - control.height)) / 2}px` }));
-    if (button) moves.push(button.animate(swings, options));
+    if (button) moves.push(swing = button.animate(swings, options));
   }
   await Promise.all(moves.map((move) => move.finished.catch(() => {})));
-  if (way === 'close') return moves[2]?.cancel();
+  if (way === 'close') return swing?.cancel();
   shell.classList.remove('menu-pouring');
   moves.forEach((move) => move.cancel());
 }
