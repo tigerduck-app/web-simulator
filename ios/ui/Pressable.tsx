@@ -6,17 +6,37 @@ import { busy } from '../lib/springs';
 
 /** How far a finger may leave a control and still press it, as UIKit allows. */
 const REACH = 70;
+/** A finger that has moved less than this gets its click from every browser. */
+const SLOP = 6;
 /** A finger that stays on a button with a menu opens it after this long. */
 const OPENS_MS = 417;
 /** In a page that scrolls a press shows only now, as the finger may still begin to scroll (UIScrollView's delaysContentTouches). */
 export const SCROLL_WAITS_MS = 150;
 /** A tap that is over before that shows as it lifts, for a frame, and fades. */
 const FLASH_MS = 25;
+/** So long a browser may take to click what a finger has lifted on. */
+const CLICKS_MS = 30;
 /** How much larger a finger makes a piece of glass, in points. */
 const SWELLS = 16;
 
 /** When a finger last came down, and on what: a menu waits for its button's glass to swell. */
 export const lastPress = { on: null as Element | null, at: -Infinity };
+
+/** Clicks a button once, also where the browser does, which leaves out a finger that has moved. */
+function clickOnce(button: HTMLElement) {
+  let clicked = false;
+  const native = (event: MouseEvent) => {
+    if (event.detail === 0) return;
+    if (clicked) event.stopImmediatePropagation();
+    clicked = true;
+  };
+  button.addEventListener('click', native, true);
+  setTimeout(() => {
+    if (!clicked) button.click();
+    clicked = true;
+  }, CLICKS_MS);
+  setTimeout(() => button.removeEventListener('click', native, true), 400);
+}
 
 export type Press = 'fade' | 'glass' | 'row' | 'card' | 'none';
 
@@ -39,7 +59,7 @@ export function Pressable({ press = 'fade', alone, className, onPointerDown, ref
   const take = useTakePointers();
   useEffect(() => () => letGo.current?.(), []);
 
-  const follow = (button: HTMLButtonElement, { button: key, ctrlKey, pointerId: id }: Pick<PointerEvent, 'button' | 'ctrlKey' | 'pointerId'>) => {
+  const follow = (button: HTMLButtonElement, { button: key, ctrlKey, pointerId: id, clientX, clientY }: Pick<PointerEvent, 'button' | 'ctrlKey' | 'pointerId' | 'clientX' | 'clientY'>) => {
     if (key !== 0 || ctrlKey || props.disabled) return;
     const glass = press === 'glass' ? button : button.closest<HTMLElement>('.bar-glass');
     glass?.style.setProperty('--swell', `${1 + SWELLS / Math.max(glass.offsetWidth, glass.offsetHeight)}`);
@@ -97,7 +117,11 @@ export function Pressable({ press = 'fade', alone, className, onPointerDown, ref
         }, FLASH_MS);
         flash.current = over;
       }
-      if (outside && presses) button.click();
+      if (!presses) return;
+      const [across, down] = [Math.abs(e.clientX - clientX), Math.abs(e.clientY - clientY)];
+      if (outside) button.click();
+      // One that moved the way the page scrolls would have scrolled it.
+      else if (e.pointerType !== 'mouse' && Math.max(across, down) > SLOP && !(down > SLOP && button.closest('.page-scroll')) && !(across > SLOP && button.closest('.side-scroll'))) clickOnce(button);
     };
     letGo.current = end;
     flash.current?.();
