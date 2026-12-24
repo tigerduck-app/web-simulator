@@ -59,6 +59,18 @@ def covered(large, middle, height, width, x, y):
     return box.reshape(height, FINE, width, FINE).mean((1, 3))
 
 
+def nearest(pixels, large, middle, cx, cy, reach):
+    """Where in `pixels` the symbol's middle lies, from cx, cy: how much of its colour is missed there, the colour, and x and y."""
+    best = (1e9, 0, 0, 0)
+    for step, far in ((0.4, reach), (0.1, 0.3), (0.05, 0.05)):
+        _, _, to_x, to_y = best
+        for dx in np.arange(to_x - far, to_x + far + 0.01, step):
+            for dy in np.arange(to_y - far, to_y + far + 0.01, step):
+                error, colour = fit(pixels, covered(large, middle, *pixels.shape[:2], cx + dx, cy + dy))
+                best = min(best, (error / max(colour, 1), colour, dx, dy))
+    return best
+
+
 def measure(job):
     name, middle, places, (shift_x, shift_y) = job
     large = np.asarray(Image.open(LARGE / f"{name}.png").convert("LA"))[..., 1].astype(np.float32) / 255
@@ -71,26 +83,21 @@ def measure(job):
             continue
         ours, app = (load(CACHE / kind / variant / f"{screen}.png")[top : top + height, left : left + width] for kind in ("shots", "reference/" + VERSION))
         cx, cy = round(x) + w / 2 - left, round(y) + h / 2 - top
-        missed, colour = fit(ours, covered(large, middle, height, width, cx + shift_x, cy + shift_y))
+        missed, colour, our_x, our_y = nearest(ours, large, middle, cx + shift_x, cy + shift_y, 1.2)
         # Under something else, or in two colours.
-        if colour < 40 or missed > 0.08 * colour:
+        if colour < 40 or missed > MISSES:
             continue
-        best = (1e9, 0, 0, 0)
-        for step, reach in ((0.4, 1.2), (0.1, 0.3), (0.05, 0.05)):
-            _, _, to_x, to_y = best
-            for dx in np.arange(to_x - reach, to_x + reach + 0.01, step):
-                for dy in np.arange(to_y - reach, to_y + reach + 0.01, step):
-                    error, colour = fit(app, covered(large, middle, height, width, cx + dx, cy + dy))
-                    best = min(best, (error / max(colour, 1), colour, dx, dy))
-        # How far the middle lies from the one a picture has that begins on a whole pixel.
-        found.append((best[0], left + cx + best[2] - w / 2, top + cy + best[3] - h / 2, f"{variant} {screen}"))
+        missed, _, x, y = nearest(app, large, middle, cx + shift_x, cy + shift_y, 2.4)
+        # The layout rounds as well, so that only the way between the two counts.
+        found.append((missed, shift_x + x - our_x, shift_y + y - our_y, f"{variant} {screen}"))
     return name, found
 
 
 def around(values):
-    """The mean of places between pixels, where 0.95 and 0.05 are neighbours, and how alike they are."""
+    """The mean of places between pixels, where 0.95 and 0.05 are neighbours, with the whole pixels most have, and how alike they are."""
     mean = np.exp(2j * np.pi * np.array(values)).mean()
-    return round(float(np.angle(mean) / (2 * np.pi)), 2), abs(mean)
+    part = float(np.angle(mean) / (2 * np.pi))
+    return round(part + round(float(np.median(values)) - part), 2), abs(mean)
 
 
 if __name__ == "__main__":
@@ -117,7 +124,7 @@ if __name__ == "__main__":
                 continue
             (x, alike_x), (y, alike_y) = (around([one[axis] for one in good]) for axis in (1, 2))
             if min(alike_x, alike_y) < ALIKE:
-                print(f"{name}: differs from place to place, {[(round(float(one[1]) % 1, 2), round(float(one[2]) % 1, 2), one[3]) for one in good]}")
+                print(f"{name}: differs from place to place, {[(round(float(one[1]), 2), round(float(one[2]), 2), one[3]) for one in good]}")
                 continue
             before = phases.get(name, [0, 0])
             if max(abs(x - before[0]), abs(y - before[1])) > 0.05:

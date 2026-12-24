@@ -184,7 +184,7 @@ function TimeCard({ item, now, dim, onOpen }: { item: TimeItem; now: number; dim
       </span>
       <span className="headline one-line">{isClub(item) ? title : <CourseName name={title} assessment={isAssessment(item.changes)} />}</span>
       <span className="slider-card-place caption one-line">
-        {moved ? <b className="changed-room"><Icon name={sf('arrow.left.arrow.right', 'semibold')} size={12} />{moved}</b> : places[0]}
+        {moved ? <b className="changed-room"><Icon name={sf('arrow.left.arrow.right')} size={12} />{moved}</b> : places[0]}
         {places[0] && places[1] ? ' · ' : ''}
         {places[1]}
       </span>
