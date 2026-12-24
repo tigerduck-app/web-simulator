@@ -187,5 +187,6 @@
   .alert { animation-name: glass-in; }
 }
 /* Glass lies flat and gray under a sheet. */
+[data-under-sheet] .glass { --glass-look: flat; }
 [data-under-sheet] .glass::before { background: rgb(0 0 0 / 0.045); }
 [data-under-sheet] .glass::after { box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.08); }

@@ -21,6 +21,11 @@ export const px = (value: string): number => Number.parseFloat(value) || 0;
 export const overlaps = (a: Box, b: Box): boolean =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
+export const holds = (outer: Box, box: Box): boolean =>
+  outer.x <= box.x && outer.y <= box.y && outer.x + outer.width >= box.x + box.width && outer.y + outer.height >= box.y + box.height;
+
+export const grown = ({ x, y, width, height }: Box, across: number, down = across): Box => ({ x: x - across, y: y - down, width: width + 2 * across, height: height + 2 * down });
+
 export const inset = (box: Box, [top, right, bottom, left]: readonly number[]): Box => ({
   x: box.x + left!,
   y: box.y + top!,

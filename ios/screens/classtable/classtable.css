@@ -108,7 +108,7 @@
 .export-code { background: none; border-radius: 0; padding: 15px 20px; display: grid; justify-items: center; gap: 12px; }
 
 /* The scanner is dark in either theme. */
-.scanner { background: #000; color: #fff; --label: #fff; --glass: rgb(255 255 255 / 0.122); --glass-line: 0 0 transparent;
+.scanner { --glass-look: dark; background: #000; color: #fff; --label: #fff; --glass: rgb(255 255 255 / 0.122); --glass-line: 0 0 transparent;
   --glass-shadow: inset 0 0.34px rgb(255 255 255 / 0.085), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.07), inset 0 4px 4px -3px rgb(255 255 255 / 0.075),
     inset 0 -0.34px rgb(255 255 255 / 0.085), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.07), inset 0 -4px 4px -3px rgb(255 255 255 / 0.075); }
 .sheet .scanner .page-bar { top: 62px; height: 54px; padding-top: 4px; }

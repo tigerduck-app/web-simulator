@@ -2,9 +2,9 @@
  * Walks the page and lists what it paints, back to front: boxes, texts, pictures, and the glass among them. Only elements that can
  * show through some glass are looked at.
  */
-import { backdropFilterOf, growRadii, inset, isClear, isOpaque, length, overlaps, px, radiiOf, scaleAndAngle, shadowsOf, sides, split, type Box, type Radii } from './css';
+import { backdropFilterOf, grown, growRadii, holds, inset, isClear, isOpaque, length, overlaps, px, radiiOf, scaleAndAngle, shadowsOf, sides, split, type Box, type Radii } from './css';
 import { isGradient, paintGradient } from './gradient';
-import { drawing, fitted, picture, pictureOf } from './pictures';
+import { drawing, fitted, picture, pictureOf, versionOf } from './pictures';
 import type { Frost } from './renderer';
 import type { Space, SpaceMap } from './spaces';
 import { decorate, displayText, ellipsize, linesOf, measure, paintLine, textStyle, type Decoration, type TextStyle } from './text';
@@ -291,8 +291,8 @@ class Walk {
     const shape = picture(new URL(mask, location.href).href);
     if (!shape) return;
     this.#add(state, entries, rect, `symbol ${shape.src} ${color}`, (context, box) => {
-      const { a } = context.getTransform();
-      const [width, height] = [box.width, box.height].map((side) => Math.max(1, Math.round(side * a)));
+      const { a, b } = context.getTransform();
+      const [width, height] = [box.width, box.height].map((side) => Math.max(1, Math.round(side * Math.hypot(a, b))));
       const cut = new OffscreenCanvas(width, height);
       const at = cut.getContext('2d')!;
       at.drawImage(shape, 0, 0, width, height);
@@ -352,7 +352,7 @@ class Walk {
   #picture(rect: Box, style: CSSStyleDeclaration, state: State, entries: Entry[], source: HTMLImageElement | HTMLCanvasElement | null, width: number, height: number): void {
     if (!source || !width || !height || style.visibility !== 'visible') return;
     const radii = radiiOf(style, rect, state.zoom);
-    const name = source instanceof HTMLImageElement ? source.currentSrc : `canvas ${width} ${height}`;
+    const name = source instanceof HTMLImageElement ? source.currentSrc : `canvas ${versionOf(source)} ${width} ${height}`;
     this.#add(state, entries, rect, `${name}|${style.objectFit}|${style.objectPosition}|${JSON.stringify(radii)}`, (context, box) => {
       const content = contentOf(box, style, state.zoom);
       const at = fitted(style, content, width, height);
@@ -399,9 +399,7 @@ function snapped({ x, y, width, height }: Box): Box {
   return { x: snap(x), y: snap(y), width: snap(width), height: snap(height) };
 }
 
-const holds = (outer: Box, box: Box) => outer.x <= box.x && outer.y <= box.y && outer.x + outer.width >= box.x + box.width && outer.y + outer.height >= box.y + box.height;
 
-const grown = ({ x, y, width, height }: Box, across: number, down = across): Box => ({ x: x - across, y: y - down, width: width + 2 * across, height: height + 2 * down });
 
 const contentOf = (box: Box, style: CSSStyleDeclaration, zoom: number): Box => {
   const borders = sides(style, 'border');

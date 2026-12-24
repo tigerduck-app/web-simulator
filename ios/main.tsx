@@ -105,4 +105,4 @@ install();
 const app = document.getElementById('app')!;
 createRoot(app).render(<Root />);
 // The first screen does not wait for it: until then theme.css draws the glass.
-void import('./glass/engine').then(({ drawGlass }) => (window.__glassRests = drawGlass(app)));
+void import('./glass/engine').then(({ drawGlass }) => (window.__glassRests = drawGlass(app)), () => {});

@@ -6,7 +6,6 @@
 
 import { isClear, px, shadowsOf } from "./css";
 import type { Box, Shadow } from "./css";
-import { gradientFill } from "./gradient";
 import type { Space } from "./spaces";
 
 export interface Decoration {
@@ -192,7 +191,7 @@ export function linesOf(node: Text, style: TextStyle, space: Space, zoom: number
         if (index === 0 && !style.keepsSpace && /^\s/.test(raw) && widthAt(node, 0) > 0)
           return ` ${text}`;
         const next = data[starts[index + 1] ?? -1] ?? "";
-        const broken = raw.endsWith("­") || (style.hyphenates && /\p{L}$/u.test(raw));
+        const broken = raw.endsWith("\u00ad") || (style.hyphenates && /\p{L}$/u.test(raw));
         return broken && /\p{L}/u.test(next) ? `${text}-` : text;
       }),
     };
@@ -258,13 +257,12 @@ export function ellipsize(text: string, style: TextStyle, width: number): string
 
 const { max, min } = Math;
 
-/** Draws one line into its box, in its own colour or cut out of a gradient over `fill.box`. */
+/** Draws one line into its box. */
 export function paintLine(
   context: OffscreenCanvasRenderingContext2D,
   line: Line,
   style: TextStyle,
   zoom: number,
-  fill?: { readonly css: string; readonly box: Box },
 ): void {
   const { ascent, descent } = metricsOf(style);
   const width = line.width / zoom;
@@ -282,7 +280,8 @@ export function paintLine(
   context.textBaseline = "alphabetic";
   context.textAlign = "left";
   context.fillStyle = style.color;
-  const scale = context.getTransform().a;
+  const { a, b } = context.getTransform();
+  const scale = Math.hypot(a, b);
   for (const shadow of style.shadows.toReversed()) {
     // The shadow alone: the text is drawn far off to the side.
     context.shadowColor = shadow.color;
@@ -292,15 +291,6 @@ export function paintLine(
     context.fillText(line.text, -9999, baseline);
   }
   context.shadowColor = "transparent";
-  const gradient =
-    fill &&
-    gradientFill(context, fill.css, {
-      x: (fill.box.x - line.x) / zoom,
-      y: (fill.box.y - line.y) / zoom,
-      width: fill.box.width / zoom,
-      height: fill.box.height / zoom,
-    });
-  if (gradient) context.fillStyle = gradient.style;
   context.fillText(line.text, 0, baseline);
   for (const { line: kind, color, thickness, offset } of style.decorations) {
     context.fillStyle = color;

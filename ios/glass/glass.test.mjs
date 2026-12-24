@@ -60,9 +60,47 @@ check('it shows what lies under it, and follows', async (t) => {
   assert.ok(Math.abs(left - there) < 12 && right > left + 60, `it moved along: ${left} ${right}`);
 });
 
+/** A red box in the page, and whether the bar's glass is red at its left and at its right. */
+const box = (page, style, act = '') => page.evaluate(([style, act]) => {
+  const patch = document.createElement('div');
+  patch.id = 'patch';
+  patch.style.cssText = `position:absolute;left:0;top:760px;width:200px;height:114px;background:rgb(255, 0, 0);${style}`;
+  document.querySelector('.nav-page').append(patch);
+  new Function('patch', act)(patch);
+}, [style, act]);
+const reds = async (page) => {
+  const [left, right] = [await colour(page, 60, 58), await colour(page, 300, 58)];
+  return [left, right].map(([red, , blue]) => red > blue + 60);
+};
+
+check('it follows what a script animates', async (t) => {
+  const page = await phone(t);
+  await page.waitForSelector(DRAWN);
+  await page.waitForTimeout(600);
+  await box(page, '', "patch.animate([{ transform: 'none' }, { transform: 'translateX(200px)' }], { duration: 500, fill: 'forwards' })");
+  await page.waitForTimeout(900);
+  assert.deepEqual(await reds(page), [false, true]);
+  await box(page, 'opacity:1', "document.querySelectorAll('#patch')[0].remove(); patch.animate([{ clipPath: 'inset(0 200px 0 0)' }, { clipPath: 'inset(0)' }], { duration: 500 })");
+  await page.waitForTimeout(900);
+  assert.deepEqual(await reds(page), [true, false]);
+});
+
+check('it shows what grows until it is under it', async (t) => {
+  const page = await phone(t);
+  await page.waitForSelector(DRAWN);
+  await box(page, 'top:690px;height:40px');
+  await page.waitForTimeout(600);
+  assert.deepEqual(await reds(page), [false, false]);
+  await page.evaluate(() => (document.querySelector('#patch').style.height = '184px'));
+  await page.waitForTimeout(300);
+  assert.deepEqual(await reds(page), [true, false]);
+});
+
 check('it does nothing while nothing changes', async (t) => {
   const page = await phone(t);
   await page.waitForSelector(DRAWN);
+  // What turns for ever far from the glass does not keep it awake.
+  await box(page, 'top:430px;height:40px', "patch.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 900, iterations: Infinity })");
   await page.waitForTimeout(1500);
   const frames = await page.evaluate(async () => {
     let count = 0;
@@ -72,6 +110,13 @@ check('it does nothing while nothing changes', async (t) => {
     return count;
   });
   assert.equal(frames, 0);
+});
+
+check('it gives way for good when it cannot draw', async (t) => {
+  const page = await phone(t, () => (OffscreenCanvas.prototype.transferToImageBitmap = () => { throw new Error('broken on purpose'); }));
+  await page.waitForTimeout(800);
+  assert.equal(await page.locator('[data-glass-drawn]').count(), 0);
+  assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('.tabbar'), '::before').backdropFilter), /blur/);
 });
 
 check('it gives way when the graphics processor goes, and comes back', async (t) => {

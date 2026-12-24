@@ -103,8 +103,15 @@ const paint =
     " ",
   );
 const drawings = new WeakMap<SVGSVGElement, { look: string; source: string }>();
+/** What each showed last, until its new picture is there. */
+const shown = new WeakMap<SVGSVGElement, Picture>();
+const versions = new WeakMap<Element, number>();
+
+/** Which drawing a canvas shows: a page draws one anew by setting its size. */
+export const versionOf = (canvas: Element): number => versions.get(canvas) ?? 0;
 
 export function forgetDrawing(node: Node): void {
+  if (node instanceof HTMLCanvasElement) versions.set(node, versionOf(node) + 1);
   const svg = node instanceof Element ? node : node.parentElement;
   for (let at = svg?.closest("svg"); at; at = at.parentElement?.closest("svg")) drawings.delete(at);
 }
@@ -119,7 +126,9 @@ export function drawing(svg: SVGSVGElement, style: CSSStyleDeclaration): Picture
     known = { look, source: serialize(svg, width, height) };
     drawings.set(svg, known);
   }
-  return picture(known.source);
+  const current = picture(known.source) ?? shown.get(svg) ?? null;
+  if (current) shown.set(svg, current);
+  return current;
 }
 
 function serialize(svg: SVGSVGElement, width: number, height: number): string {

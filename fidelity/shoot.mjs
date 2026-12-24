@@ -144,7 +144,7 @@ function prepare(now) {
 }
 
 /** Runs in the page: plays steps and tells what the screen then holds. */
-async function perform(steps, lang, app) {
+async function perform(steps, lang, app, last) {
   const errors = window.__errors;
   for (let i = 0; !window.__simulator && i < (errors.length ? 20 : 200); i += 1) await new Promise((done) => setTimeout(done, 50));
   const simulator = window.__simulator;
@@ -160,7 +160,7 @@ async function perform(steps, lang, app) {
     await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
     await simulator.settled();
     // What leaves by itself, as a toast does, stays for the picture.
-    for (let timer = setTimeout(() => {}); timer > 0; timer -= 1) clearTimeout(timer);
+    if (last) for (let timer = setTimeout(() => {}); timer > 0; timer -= 1) clearTimeout(timer);
     // A page that never rests has its picture taken all the same.
     const end = performance.now() + 3000;
     while (!window.__glassRests?.() && performance.now() < end) await new Promise(requestAnimationFrame);
@@ -183,22 +183,22 @@ async function shoot(phone, job, { page, steps: each }) {
     const reference = `${referenceOf({ ...job, id })}.json`;
     if (existsSync(reference)) app.push(...JSON.parse(readFileSync(reference, 'utf8')));
   }
-  const play = (steps, url) => phone.ask({
+  const play = (steps, last, url) => phone.ask({
     url,
     start: `(${prepare})(${NOW})`,
-    script: `return (${perform})(${[steps, lang, app].map((value) => JSON.stringify(value)).join()})`,
+    script: `return (${perform})(${[steps, lang, app, last].map((value) => JSON.stringify(value)).join()})`,
   });
   const url = `${SERVER}${page}?lang=${lang}&theme=${theme}`;
   const [first, ...others] = each ? [[], ...job.steps.map((step) => [step])] : [job.steps];
-  let answer = await play(first, url);
+  let answer = await play(first, !others.length, url);
   // Vite may have rebuilt its packages under the page, or a file may have been half written or swapped for a
   // new one, whose context no provider on the page belongs to.
-  if (answer.absent || answer.errors.some((error) => error.includes('above it'))) answer = await play(first, url);
+  if (answer.absent || answer.errors.some((error) => error.includes('above it'))) answer = await play(first, !others.length, url);
   const errors = [...answer.errors];
   for (const [index, next] of others.entries()) {
     if (answer.error) break;
     await phone.picture(`${pathOf('steps', job)}-${index}.png`);
-    answer = await play(next);
+    answer = await play(next, index === others.length - 1);
     errors.push(...answer.errors);
   }
   const shot = pathOf('shots', job);

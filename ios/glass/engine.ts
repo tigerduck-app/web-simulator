@@ -5,10 +5,10 @@
  *
  * How a page gets under the glass is taken from github.com/Glass-HQ/liquid-glass (MIT, see LICENSE), cut down to what this one needs.
  */
-import { overlaps, px, type Box } from './css';
+import { grown, holds, overlaps, px, type Box } from './css';
 import { outsetOf, recipeOf } from './optics';
 import { awaitsPictures, forgetDrawing, whenPicturesLoad } from './pictures';
-import { areaOf, cut, densityOf, Renderer, type Frame, type Layer } from './renderer';
+import { areaOf, cut, densityOf, isLarge, Renderer, type Frame, type Layer } from './renderer';
 import { SpaceMap } from './spaces';
 import { forgetFonts } from './text';
 import { Tiles } from './tiles';
@@ -26,6 +26,8 @@ interface Surface {
 const ROAM = 96;
 /** The engine stays awake this long after the last sign of a movement. */
 const LINGERS = 100;
+/** What lies on glass may stand out of it by this much, such as the shadow of a text. */
+const RIM = 12;
 /** What moves an element without a new drawing of it. */
 const MOVES = /(?:^|;)\s*(?:transform|translate|scale|opacity|will-change)\s*:[^;]*/g;
 /** Set on glass whose canvas is there, for theme.css. */
@@ -38,8 +40,6 @@ const PILL = 'data-glass-pill';
 const MOVING = new Set(['transform', 'translate', 'scale', 'opacity', 'offset', 'computedOffset', 'easing', 'composite']);
 
 const withoutMoves = (style: string | null) => (style ?? '').replace(MOVES, '').replace(/[;\s]+/g, ' ').trim();
-const grown = ({ x, y, width, height }: Box, by: number): Box => ({ x: x - by, y: y - by, width: width + 2 * by, height: height + 2 * by });
-const holds = (outer: Box, box: Box) => box.x >= outer.x && box.y >= outer.y && box.x + box.width <= outer.x + outer.width && box.y + box.height <= outer.y + outer.height;
 
 const kinds = new WeakMap<KeyframeEffect, boolean>();
 function onlyMoves(effect: KeyframeEffect): boolean {
@@ -54,7 +54,7 @@ class Engine {
   readonly #spaces = new SpaceMap();
   readonly #surfaces = new Map<HTMLElement, Surface>();
   readonly #root: HTMLElement;
-  /** Elements that paint something, by themselves or with what is in them: whether glass shows any of it, now or after a little scrolling. */
+  /** Elements that paint something, by themselves or with what is in them: false for what only lies on glass, as a button's symbol does. */
   #under = new Map<Element, boolean>();
   #entries: readonly Entry[] = [];
   #layers: Layer[] = [];
@@ -64,14 +64,15 @@ class Engine {
   #recount = true;
   #shown = '';
   #awakeUntil = 0;
-  /** The browser moves or fades something by itself. */
-  #animating = false;
+  /** The browser changes something under the glass by itself. */
+  #changing = false;
   #count = 0;
   #frame = 0;
   /** Changes its size with every frame: browsers tell of that when all is laid out, and before they paint. */
   readonly #sized = document.createElement('span');
   #asked = false;
-  #broken = false;
+  /** Ends when drawing fails, and with it all that watches the page. */
+  readonly #watching = new AbortController();
 
   constructor(root: HTMLElement) {
     this.#root = root;
@@ -83,7 +84,9 @@ class Engine {
     this.#sized.setAttribute(SKIP, '');
     this.#sized.style.cssText = 'position:fixed;contain:strict;visibility:hidden;width:1px';
     root.append(this.#sized);
-    new ResizeObserver(() => this.#laidOut()).observe(this.#sized);
+    const laidOut = new ResizeObserver(() => this.#laidOut());
+    laidOut.observe(this.#sized);
+    this.#watching.signal.addEventListener('abort', () => laidOut.disconnect());
     this.#watch();
     this.#wake();
   }
@@ -95,12 +98,14 @@ class Engine {
 
   readonly #wake = (): void => {
     this.#awakeUntil = performance.now() + LINGERS;
-    if (document.visibilityState === 'visible' && !this.#broken) this.#frame ||= requestAnimationFrame(this.#tick);
+    if (document.visibilityState === 'visible' && !this.#watching.signal.aborted) this.#frame ||= requestAnimationFrame(this.#tick);
   };
 
   readonly #tick = (): void => {
+    this.#frame = 0;
+    // In a frame that is not shown nothing is laid out; it is resized when it comes.
+    if (!innerWidth || !innerHeight) return;
     this.#asked = true;
-    // The page may not be laid out at all: then it goes on until it is.
     this.#frame = requestAnimationFrame(this.#tick);
     this.#sized.style.height = this.#sized.style.height === '1px' ? '2px' : '1px';
   };
@@ -111,52 +116,53 @@ class Engine {
     cancelAnimationFrame(this.#frame);
     this.#frame = 0;
     try {
-      if (this.#draw()) this.#frame = requestAnimationFrame(this.#tick);
+      // Drawing may have asked for the next frame already: two in one would undo each other.
+      if (this.#draw()) this.#frame ||= requestAnimationFrame(this.#tick);
     } catch (error) {
+      // It comes back with the graphics processor.
+      if (this.#renderer.lost) return;
       // A browser that cannot do this keeps the glass of theme.css.
       console.warn(error);
-      this.#broken = true;
+      this.#watching.abort();
       this.#fallBack();
+      this.#renderer.end();
     }
   }
 
   /** Whether all is drawn, or never will be. */
   get rests(): boolean {
-    return this.#broken || this.#renderer.lost || (this.#frame === 0 && !awaitsPictures());
+    return this.#watching.signal.aborted || this.#renderer.lost || (this.#frame === 0 && !awaitsPictures());
   }
 
   // ---- What can change ----
 
   #watch(): void {
-    const everywhere = { capture: true, passive: true } as const;
+    const { signal } = this.#watching;
+    const everywhere = { capture: true, passive: true, signal } as const;
     addEventListener('scroll', this.#wake, everywhere);
     addEventListener('resize', () => {
       this.#spaces.forgetAll();
       this.#changed();
-    });
+    }, { signal });
     for (const event of ['input', 'focusin', 'focusout']) addEventListener(event, this.#changed, everywhere);
-    for (const event of ['transitionrun', 'animationstart']) {
-      addEventListener(event, () => {
-        this.#animating = true;
-        this.#wake();
-      }, everywhere);
-    }
+    for (const event of ['transitionrun', 'animationstart']) addEventListener(event, this.#wake, everywhere);
     for (const event of ['transitionend', 'transitioncancel', 'animationend']) {
       addEventListener(event, ({ target }) => {
         if (target instanceof Element && this.#isUnder(target) && !this.#spaces.moving.has(target)) this.#changed();
       }, everywhere);
     }
     document.addEventListener('load', this.#changed, everywhere);
-    document.addEventListener('visibilitychange', this.#changed);
+    document.addEventListener('visibilitychange', this.#changed, { signal });
     document.fonts.addEventListener('loadingdone', () => {
       forgetFonts();
       this.#spaces.forgetAll();
       this.#changed();
-    });
+    }, { signal });
     whenPicturesLoad(this.#changed);
     const seen = new MutationObserver((records) => this.#mutated(records));
     seen.observe(this.#root, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true });
     seen.observe(document.documentElement, { attributes: true, attributeOldValue: true });
+    signal.addEventListener('abort', () => seen.disconnect());
   }
 
   #mutated(records: readonly MutationRecord[]): void {
@@ -195,7 +201,7 @@ class Engine {
     this.#dirty = true;
   }
 
-  /** Whether a change of an element can show through glass: not in what only lies on glass, such as a button's symbol. */
+  /** Whether a change of an element can show through glass: not in what only lies on glass. */
   #isUnder(element: Element): boolean {
     for (let at: Element | null = element; at; at = at.parentElement) {
       const under = this.#under.get(at);
@@ -206,29 +212,37 @@ class Engine {
 
   #sort(entries: readonly Entry[], glass: ReadonlyMap<number, Glass>): void {
     this.#under = new Map();
-    const above: Box[] = [];
-    for (const entry of entries.toReversed()) {
+    const panes = entries.flatMap((entry, at) => (entry.kind === 'glass' ? [{ at, region: glass.get(entry.surface)!.region, rect: grown(entry.element.getBoundingClientRect(), RIM) }] : []));
+    for (const [index, entry] of entries.entries()) {
       const { element, space } = entry;
-      if (entry.kind === 'glass') above.push(glass.get(entry.surface)!.region);
-      const { x, y, width, height } = entry.kind === 'glass' ? element.getBoundingClientRect() : space.outOf(entry.box);
-      const box = { x: x - space.slackX, y: y - space.slackY, width: width + 2 * space.slackX, height: height + 2 * space.slackY };
-      const under = above.some((region, index) => (entry.kind !== 'glass' || index < above.length - 1) && overlaps(region, box));
+      const box = entry.kind === 'glass' ? element.getBoundingClientRect() : space.outOf(entry.box);
+      const lies = entry.kind === 'glass' || panes.some(({ at, rect }) => at < index && holds(rect, box));
+      // What is painted after all glass stays above it, however it grows.
+      const under = panes.some(({ at, region }) => at > index && (!lies || overlaps(region, grown(box, space.slackX, space.slackY))));
       for (let at: Element | null = element; at && (under ? !this.#under.get(at) : !this.#under.has(at)); at = at.parentElement) this.#under.set(at, under);
     }
   }
 
   /** Whether the browser moves something by itself. What it does to the page under glass has to be drawn. */
   #animates(): boolean {
-    const running = document.getAnimations().filter(({ playState }) => playState === 'running').map(({ effect }) => effect as KeyframeEffect);
-    for (const effect of running) {
+    const changed = this.#changing;
+    this.#changing = false;
+    let awake = false;
+    for (const { playState, effect } of document.getAnimations()) {
+      if (playState !== 'running' || !(effect instanceof KeyframeEffect) || !effect.target) continue;
       const { target } = effect;
-      if (!target || !this.#isUnder(target)) continue;
+      // What turns for ever, as a spinner does, counts only where glass shows it. All else may come under the glass.
+      awake ||= effect.getComputedTiming().endTime !== Infinity;
+      if (!this.#isUnder(target)) continue;
       const rect = target.getBoundingClientRect();
       if (![...this.#surfaces.values()].some(({ covered }) => covered && overlaps(covered, rect))) continue;
+      awake = true;
       if (target instanceof HTMLElement && !effect.pseudoElement && onlyMoves(effect)) this.#follow(target);
-      else this.#dirty = true;
+      else this.#changing = true;
     }
-    return running.length > 0;
+    // Once more when it is over, for no event tells where it ended.
+    if (changed || this.#changing) this.#dirty = true;
+    return awake;
   }
 
   // ---- The glass ----
@@ -241,6 +255,7 @@ class Engine {
       this.#surfaces.delete(host);
       this.#renderer.removeSurface(id);
       canvas.remove();
+      host.removeAttribute(DRAWN);
     }
     for (const host of hosts) {
       if (this.#surfaces.has(host)) continue;
@@ -258,11 +273,14 @@ class Engine {
     for (const host of this.#surfaces.keys()) host.removeAttribute(DRAWN);
   }
 
-  /** How a surface is to look now, or null while nobody sees it. */
-  #frameOf({ host }: Surface, ratio: number, dark: boolean): Frame | null {
+  /** How a surface is to look now, or null while nobody sees it or theme.css draws it. */
+  #frameOf({ host }: Surface, ratio: number): Frame | null {
     const rect = host.getBoundingClientRect();
     if (!rect.width || !rect.height || !host.checkVisibility({ visibilityProperty: true })) return null;
     const style = getComputedStyle(host);
+    const look = style.getPropertyValue('--glass-look');
+    if (look === 'flat') return host.removeAttribute(DRAWN), null;
+    const dark = look === 'dark';
     const [width, height] = [px(style.width), px(style.height)];
     const [scaleX, scaleY] = [rect.width / width, rect.height / height];
     const side = Math.min(width, height);
@@ -297,17 +315,16 @@ class Engine {
     if (!this.#renderer.ready) return !this.#renderer.lost;
     if (this.#recount) this.#findGlass();
     if (!this.#surfaces.size) return false;
-    if (this.#animating) this.#animating = this.#animates();
+    const animates = this.#animates();
 
     const ratio = Math.min(devicePixelRatio, 3);
-    const dark = document.documentElement.dataset.theme === 'dark';
     const view = { x: 0, y: 0, width: innerWidth, height: innerHeight };
     const frames = new Map<number, Frame>();
     const glass = new Map<Element, Glass>();
     const byId = new Map<number, Glass>();
     for (const space of this.#spaces.used) space.measure();
     for (const surface of this.#surfaces.values()) {
-      const frame = this.#frameOf(surface, ratio, dark);
+      const frame = this.#frameOf(surface, ratio);
       const area = frame && areaOf(frame, ratio);
       if (!frame || !area || !overlaps(area, view)) continue;
       frames.set(surface.id, frame);
@@ -316,7 +333,7 @@ class Engine {
       if (escaped) this.#dirty = true;
       const density = densityOf(frame.recipe, ratio);
       // Large glass sees far, and with few texels: it has the whole page drawn at once, however it moves and grows.
-      const entry = { id: surface.id, region: density === 1 ? view : escaped ? cut(grown(seen, ROAM), view) : seen, density };
+      const entry = { id: surface.id, region: isLarge(frame.recipe) ? view : escaped ? cut(grown(seen, ROAM), view) : seen, density };
       glass.set(surface.host, entry);
       byId.set(surface.id, entry);
     }
@@ -347,7 +364,9 @@ class Engine {
       if (canvas.parentNode !== host) host.prepend(canvas);
       if (!host.hasAttribute(DRAWN)) host.setAttribute(DRAWN, '');
     }
-    return this.#animating || performance.now() < this.#awakeUntil;
+    if (animates || performance.now() < this.#awakeUntil) return true;
+    if (this.#renderer.failed) throw new Error('the graphics processor has no memory left');
+    return false;
   }
 }
 

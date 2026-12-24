@@ -6,6 +6,7 @@
 .layer:has(> .sheet > .browser[data-phone='dark']) ~ .layer .sheet-dim { background: rgb(0 0 0 / 0.48); }
 :root[data-theme='dark'] { --browser-page: #000; }
 /* Glass under a sheet is flat. */
+.layer:has(> .sheet > .browser):has(~ .layer > .sheet) .glass, :root[data-theme='dark'] .browser[data-light-page] .glass { --glass-look: flat; }
 .layer:has(> .sheet > .browser):has(~ .layer > .sheet) .glass::before { background: light-dark(rgb(0 0 0 / 0.0625), rgb(255 255 255 / 0.08)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .layer:has(> .sheet > .browser):has(~ .layer > .sheet) .glass::after { box-shadow: 0 0 0 0.34px light-dark(rgb(0 0 0 / 0.2), transparent); }
 /* A web view that has painted nothing is white at night too, and the bars are grey over it. */

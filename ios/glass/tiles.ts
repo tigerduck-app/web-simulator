@@ -2,7 +2,7 @@
  * Turns what the page paints into the renderer's layers. Each layer is cut into tiles, and a tile is known by what is painted in it:
  * the same content is never drawn twice, wherever it went. All that a frame draws goes to the graphics processor as one picture.
  */
-import { overlaps, type Box } from './css';
+import { grown, holds, overlaps, type Box } from './css';
 import type { Layer, Placed, Renderer, Tile } from './renderer';
 import type { Space } from './spaces';
 import type { Entry, Glass, GlassItem, Item } from './walk';
@@ -10,7 +10,7 @@ import type { Entry, Glass, GlassItem, Item } from './walk';
 interface Above extends Glass { readonly space: Space }
 /** Neighbours in paint order that move and fade together, and the glass above them. */
 interface Group { readonly items: Item[]; readonly under: readonly Above[] }
-interface Kept extends Tile { used: number }
+interface Kept extends Tile { used: number; texels: number }
 /** A tile to be drawn. `flat` is one colour all over, which takes a single texel. */
 interface Fresh { readonly tile: Kept; readonly items: readonly Item[]; readonly box: Box; readonly density: number; readonly flat: boolean }
 
@@ -20,6 +20,8 @@ const ACROSS = 2048;
 const HIGHEST = 4096;
 /** Tiles that nothing shows any more are kept for this many drawings, for when they scroll back. */
 const KEPT_FOR = 30;
+/** A picture is kept whole while one of its tiles is. When all of them have this many texels more than thrice what is shown, all is drawn anew. */
+const SPARE = 4e6;
 
 export class Tiles {
   readonly #renderer: Renderer;
@@ -27,8 +29,8 @@ export class Tiles {
   readonly #canvas = new OffscreenCanvas(1, 1);
   readonly #context = this.#canvas.getContext('2d')!;
   #fresh: Fresh[] = [];
-  /** How many tiles are kept of each picture. */
-  readonly #pictures = new Map<number, number>();
+  /** How many tiles are kept of each picture, and its texels. */
+  readonly #pictures = new Map<number, { tiles: number; texels: number }>();
   #clock = 0;
   #count = 0;
 
@@ -56,16 +58,22 @@ export class Tiles {
       if (images.length) layers.push({ kind: 'images', space, opacity, frost, images, clips: cuts.filter((cut) => frost || cut.space !== space) });
     }
     this.#draw();
-    for (const [key, { image, used }] of this.#tiles) {
+    let shown = 0;
+    for (const [key, { image, used, texels }] of this.#tiles) {
+      if (used === this.#clock) shown += texels;
       if (this.#clock - used < KEPT_FOR) continue;
       this.#tiles.delete(key);
-      const left = this.#pictures.get(image)! - 1;
-      this.#pictures.set(image, left);
-      if (left) continue;
+      const picture = this.#pictures.get(image)!;
+      picture.tiles -= 1;
+      if (picture.tiles) continue;
       this.#pictures.delete(image);
       this.#renderer.dropImage(image);
     }
-    return layers;
+    const kept = [...this.#pictures.values()].reduce((sum, { texels }) => sum + texels, 0);
+    if (kept <= SPARE + 3 * shown) return layers;
+    for (const image of this.#pictures.keys()) this.#renderer.dropImage(image);
+    this.reset();
+    return this.layers(entries, glass);
   }
 
   /** What the glass of this density shows of a group. */
@@ -99,7 +107,7 @@ export class Tiles {
       if (drawn.width <= 0 || drawn.height <= 0) continue;
       let tile = this.#tiles.get(key);
       if (!tile) {
-        tile = { image: 0, source: [], used: 0 };
+        tile = { image: 0, source: [], used: 0, texels: 0 };
         this.#tiles.set(key, tile);
         this.#fresh.push({ tile, items: inside, box: drawn, density, flat });
       }
@@ -134,7 +142,7 @@ export class Tiles {
       this.#context.imageSmoothingQuality = 'high';
       const image = (this.#count += 1);
       for (const one of page) this.#paint(one, image);
-      this.#pictures.set(image, page.length);
+      this.#pictures.set(image, { tiles: page.length, texels: wide * (y + row) });
       this.#renderer.addImage(image, this.#canvas);
     }
   }
@@ -162,11 +170,10 @@ export class Tiles {
     context.restore();
     const [wide, tall] = [this.#canvas.width, this.#canvas.height];
     const source = flat ? [x + 0.5, y + 0.5, 0, 0] : [x + 1, y + 1, width - 2, height - 2];
-    Object.assign(tile, { image, source: [source[0] / wide, source[1] / tall, source[2] / wide, source[3] / tall] });
+    Object.assign(tile, { image, texels: width * height, source: [source[0] / wide, source[1] / tall, source[2] / wide, source[3] / tall] });
   }
 }
 
-const holds = (outer: Box, box: Box) => outer.x <= box.x && outer.y <= box.y && outer.x + outer.width >= box.x + box.width && outer.y + outer.height >= box.y + box.height;
 const covers = (item: Item, box: Box) => holds(item.box, box) && item.cuts.every((cut) => cut.space !== item.space || (cut.radius === 0 && holds(cut, box)));
 
 /** The box around all that is drawn. */
@@ -220,8 +227,7 @@ function groups(entries: readonly Entry[], glass: ReadonlyMap<number, Glass>): (
       continue;
     }
     const { space } = entry;
-    const { x, y, width, height } = space.outOf(entry.box);
-    const near = { x: x - space.aheadX, y: y - space.aheadY, width: width + 2 * space.aheadX, height: height + 2 * space.aheadY };
+    const near = grown(space.outOf(entry.box), space.aheadX, space.aheadY);
     if (!above.some(({ region }) => overlaps(region, near))) continue;
     const signature = `${space.id} ${entry.opacity} ${cutsKey(entry, false)}`;
     if (last?.signature === signature && !entry.frost) {

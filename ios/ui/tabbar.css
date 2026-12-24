@@ -40,7 +40,7 @@
 /* The bar's texts take light from what lies under them; this is between a page's empty and full end. */
 :root[data-theme='dark'] .tabbar-tab.tabbar-tab[aria-selected='true'] { color: color-mix(in srgb, var(--accent) 91%, white); }
 [data-glass-drawn] > .tabbar-pill::before { content: none; }
-[data-glass-drawn] > :is(.tabbar-tint > *, .tabbar-edge), [data-glass-drawn]:not(.tabbar-wet) > .tabbar-tint.tabbar-tint, [data-glass-drawn] > .tabbar-tint.tabbar-tint > * { display: none; }
+[data-glass-drawn]:not(.tabbar-wet) > .tabbar-tint.tabbar-tint, [data-glass-drawn] > .tabbar-tint.tabbar-tint > * { display: none; }
 [data-glass-drawn] > .tabbar-tint::before { content: none; }
 /* The selected tab adds its colour to three quarters of the light of the glass under it. In the light, the glass dims it by a third of its own shade. */
 .tabbar-grey, .tabbar-dim { display: none; pointer-events: none; }

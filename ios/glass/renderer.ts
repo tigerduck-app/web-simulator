@@ -67,8 +67,10 @@ interface Piece {
   readonly frost?: Frost;
 }
 
-/** Texels to a point behind this glass. Small glass shows the page sharp in its middle; large glass blurs it so much that one does. */
-export const densityOf = (recipe: Float32Array, ratio: number) => (recipe[at.blurAt0] > 0.4 ? 1 : ratio);
+/** Large glass blurs what is behind it all over, and sees far. Small glass shows it sharp in its middle. */
+export const isLarge = (recipe: Float32Array): boolean => recipe[at.blurAt0] > 0.4;
+/** Texels to a point behind this glass: as many as the display has where it is sharp. */
+export const densityOf = (recipe: Float32Array, ratio: number): number => (isLarge(recipe) ? 1 : ratio);
 /** Drawings after which a picture of glass that nothing lies over any more is let go of. */
 const KEPT_FOR = 240;
 const HIGHEST = 2048;
@@ -142,7 +144,17 @@ export class Renderer {
   }
 
   get lost(): boolean {
-    return this.#lost;
+    return this.#lost || this.#gl.isContextLost();
+  }
+
+  /** Whether the graphics processor had no memory left. Asking waits for all that was drawn. */
+  get failed(): boolean {
+    return this.#gl.getError() === this.#gl.OUT_OF_MEMORY;
+  }
+
+  /** Gives back all that the graphics processor keeps. */
+  end(): void {
+    this.#gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
   /** Whether the shaders are compiled. */
@@ -236,7 +248,7 @@ export class Renderer {
     const add = (piece: Piece, version: number) => {
       if (isEmpty(cut(piece.rect, piece.clip))) return;
       pieces.push(piece);
-      signature.push(version, near(piece.opacity), near(piece.clipRadius));
+      signature.push(version, ...piece.source, near(piece.opacity), near(piece.clipRadius));
       sign(piece.rect);
       if (piece.clip !== area) sign(piece.clip);
     };

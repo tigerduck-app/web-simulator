@@ -57,6 +57,8 @@
   --tint-orange: #9c4900;
   --tint-purple: #824b99;
   --card-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  /* `light`, `dark`, or `flat` for glass that ios/glass leaves to the style. */
+  --glass-look: light;
   --glass: rgb(255 255 255 / 0.45);
   --tint-spread: 0.67px;
   /* The rim lights up what lies under the glass: over a colour it is not white. */
@@ -108,6 +110,7 @@
   --tint-cyan: #45b7d1;
   --tint-orange: #e67e22;
   --tint-purple: #bb8fce;
+  --glass-look: dark;
   --glass: rgb(255 255 255 / 0.122);
   --tint-spread: 0px;
   /* A black line at its sides, which only shows on what is not black. */
