@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings, type MuteRule } from '../../lib/settings';
@@ -70,8 +70,20 @@ const PRESETS = [['mutesBulletins', k('school_mail_filter_preset_bulletin')], ['
 export const FIELDS: Record<MuteRule['field'], string> = { from: k('school_mail_filter_field_from'), toOrCc: k('school_mail_filter_field_to_cc'), subject: k('school_mail_filter_field_subject') };
 export const OPERATORS: Record<MuteRule['op'], string> = { contains: k('school_mail_filter_op_contains'), is: k('school_mail_filter_op_is') };
 
-/** A long value is cut in its middle, so its last letters stand apart from the part that shrinks. */
-const TAIL = 8;
+/** SwiftUI's `truncationMode(.middle)`: what does not fit goes from the middle, and the end keeps the odd letter. */
+function CutInMiddle({ children }: { children: string }) {
+  const node = useRef<HTMLElement>(null);
+  // Every time: the words before it change its room with the rule and the language.
+  useLayoutEffect(() => {
+    const line = node.current!;
+    const letters = [...children];
+    line.textContent = children;
+    for (let kept = letters.length - 2; kept > 0 && line.scrollWidth > line.clientWidth; kept -= 1) {
+      line.textContent = `${letters.slice(0, Math.floor(kept / 2)).join('')}…${letters.slice(-Math.ceil(kept / 2)).join('')}`;
+    }
+  });
+  return <code ref={node} className="subheadline" />;
+}
 
 export function MailNotificationsPage() {
   const { t } = useLocale();
@@ -110,7 +122,7 @@ export function MailNotificationsPage() {
               trailing={<Icon className="list-out" name={sf('chevron.right')} size={12} />}
               onClick={() => sheet(<MuteRuleSheet rule={rule} onSave={save} />)}
             >
-              <span className="settings-rule-texts"><span>{t(FIELDS[rule.field])}</span><span>{t(OPERATORS[rule.op])}</span><code className="subheadline"><span className="one-line">{rule.value.slice(0, -TAIL)}</span>{rule.value.slice(-TAIL)}</code></span>
+              <span className="settings-rule-texts"><span>{t(FIELDS[rule.field])}</span><span>{t(OPERATORS[rule.op])}</span><CutInMiddle>{rule.value}</CutInMiddle></span>
             </Row>
           </SwipeRow>
         ))}
