@@ -170,6 +170,18 @@ def poured(picture, page):
     return box if min(box[1] - box[0], box[3] - box[2]) > 24 * SCALE else None
 
 
+def evenly(box, button):
+    """A button that only swells grows alike on all sides: together they tell more of it than the whole pixels of one.
+    Glass that has just left the button, and is smaller, is half hidden by what fades of that."""
+    if box is None:
+        return None
+    ways = np.array([-1, 1, -1, 1])
+    grown = (box - button) * ways
+    if np.ptp(grown) <= 2:
+        return button + grown.mean() * ways
+    return box if min(box[1] - box[0], box[3] - box[2]) > 0.9 * (button[1] - button[0]) else None
+
+
 SIDES = {
     "left": lambda box: box[0], "right": lambda box: box[1], "top": lambda box: box[2], "bottom": lambda box: box[3],
     "width": lambda box: box[1] - box[0], "height": lambda box: box[3] - box[2],
@@ -208,7 +220,8 @@ def main():
             pictures = {index: line.astype(np.float32) for index, (line, _) in lines[ask["name"]].items()}
             if "pours" in ask:
                 page = bare(pictures[order(ask)[0]], pixels(ask["pours"], x, y))
-                boxes[same] = {index: poured(pictures[index], page) for index in order(ask)}
+                found = {index: poured(pictures[index], page) for index in order(ask)}
+                boxes[same] = {index: evenly(box, found[order(ask)[0]]) for index, box in found.items()}
                 return boxes[same]
             rests = [(next(index for index in pictures if seen[index] <= time < after[index]), pixels(box, x, y)) for time, box in ask["rests"]]
             shell = follow(next(one for one in asks if one["name"] == ask["in"])) if "in" in ask else {}

@@ -8,6 +8,8 @@ export const FRAME = 1 / 60;
 const REST = 0.15;
 /** What moves so soon after it came in sight moved before, and what moved so soon before it was gone still does. */
 const SUDDEN = 0.05;
+/** What comes from off the screen is there after less than this. */
+const UNSEEN = 0.1;
 /** A frame that is not on a tick is known to this many seconds. */
 export const LOOSE = 0.002;
 /** Of the distance: less is no movement. */
@@ -50,11 +52,12 @@ function jolts(points) {
 }
 
 /**
- * A movie's times are up to half a frame off. This puts its frames back on the screen's 60 a second, in the way
- * that lets what moves go most evenly. Null when they came faster than that: the app then drew between two ticks.
+ * A movie's times are up to half a frame off. This puts its frames back on the screen's 60 a second, near to their
+ * times and in the way that lets what moves go most evenly. Null when they came faster than that: the app then drew
+ * between two ticks.
  */
 export function onTicks(points) {
-  let best = null;
+  const ways = [];
   for (let late = -0.8; late <= 0.8; late += 0.05) {
     let tick = -1;
     let off = 0;
@@ -64,10 +67,12 @@ export function onTicks(points) {
       off = Math.max(off, Math.abs(at - tick));
       return [tick * FRAME, value];
     });
-    const uneven = jolts(put);
-    if (off < 0.8 && (!best || uneven < best.uneven)) best = { uneven, put };
+    ways.push({ off, uneven: jolts(put), put });
   }
-  return best && best.put.map(([time, value]) => [time - best.put[0][0], value]);
+  const nearest = Math.min(...ways.map(({ off }) => off));
+  if (nearest >= 0.8) return null;
+  const { put } = ways.filter(({ off }) => off < nearest + 0.2).reduce((a, b) => (b.uneven < a.uneven ? b : a));
+  return put.map(([time, value]) => [time - put[0][0], value]);
 }
 
 /** The value at a time, on a cubic through the four frames around it. */
@@ -118,7 +123,7 @@ export function compare(app, simulator, grain = 0) {
   const distance = Math.max(...values) - Math.min(...values);
   const near = LIMIT * distance;
   const first = unseen
-    ? web.reduce((near, point) => (Math.abs(point[1] - theirs[0][1]) < Math.abs(near[1] - theirs[0][1]) ? point : near)) : web[1];
+    ? web.filter(([time]) => time < web[0][0] + UNSEEN).reduce((near, point) => (Math.abs(point[1] - theirs[0][1]) < Math.abs(near[1] - theirs[0][1]) ? point : near)) : web[1];
   const ours = web.map(([time, value]) => [time - first[0], value]);
   let best;
   for (let shift = -FRAME; shift <= FRAME; shift += FRAME / 40) {
@@ -149,8 +154,9 @@ export function compare(app, simulator, grain = 0) {
  * the limit, the simulator may be anywhere between them, and ends with one of them.
  */
 export function compareTakes(takes, simulator, grain = 0) {
-  const each = takes.map((app) => compare(app, simulator, grain));
-  const [plain] = each;
+  const [plain, ...others] = takes.map((app) => compare(app, simulator, grain));
+  // Each tells its times from where the simulator is as far as its own first picture: here all do from the same.
+  const each = [plain, ...others.map((one) => ({ ...one, app: one.app.map(([time, value]) => [time + plain.ours[0][0] - one.ours[0][0], value]) }))];
   const { distance, ours } = plain;
   const near = LIMIT * distance;
   const from = Math.max(...each.map(({ app }) => app[0][0]));

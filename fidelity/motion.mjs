@@ -141,13 +141,25 @@ async function watch(browser, { steps, follow }, variant, late) {
 
 const outlined = ({ rim, pours }) => rim || pours;
 
-/** Of an outline, what the movie cannot show is no movement, and what it does after one touch is one, with its stops, for as long as it `lasts`. */
+/** A button swells by less than this many points on each side, and its menu's first picture is further off. */
+const LEAVES = 9;
+/** And it does so for longer than this. */
+const SWELLS = 0.1;
+
+/**
+ * Of an outline, what the movie cannot show is no movement, and what it does after one touch is one, with its stops, for
+ * as long as it `lasts`. Only a menu that pours out of its button does so after a wait of its own: a second one.
+ */
 function moves(one, curve) {
-  // What pours is read in whole pixels, and one of them is a movement.
-  const found = movements(curve, one.pours ? PIXEL / 2 : outlined(one) ? PIXEL : 0);
+  const found = movements(curve, outlined(one) ? PIXEL : 0);
   if (!outlined(one) || !found.length) return found.slice(0, one.first ? 1 : undefined);
   const whole = found.flat().filter(([, value]) => value !== null);
-  return [whole.filter(([time]) => time <= whole[1][0] + (one.lasts ?? Infinity))];
+  const points = whole.filter(([time]) => time <= whole[1][0] + (one.lasts ?? Infinity));
+  const pours = points.findIndex(([, value], i) => i && Math.abs(value - points[i - 1][1]) > LEAVES);
+  // One that goes back into its button does not wait.
+  if (!one.pours || pours < 2 || points[pours][0] - points[1][0] < SWELLS) return [points];
+  // Its first pictures are too small to read, so that it is first seen on its way.
+  return [points.slice(0, pours), [[points[pours][0], null], ...points.slice(pours)]];
 }
 
 /** The movements of the i-th followed thing in the simulator, in the app's terms. */
@@ -188,6 +200,14 @@ try {
       }
       const alike = apps.filter((other) => other.length === app.length);
       if (alike.length < apps.length) console.log(`      ${name}, ${what}: ${apps.length - alike.length} of ${apps.length} recordings move another number of times and are left out`);
+      // How long a button swells before its menu leaves it is chance in the app.
+      if (app.length > 1 && one === motion.follow.find(({ pours, step }) => pours && step === one.step)) {
+        const [ours, theirs] = [tries, alike].map((all) => all.map(([swells, pours]) => pours[0][0] - swells[1][0]));
+        const [least, most] = [Math.min(...theirs), Math.max(...theirs)];
+        const pass = ours.some((wait) => wait >= least - FRAME && wait <= most + FRAME);
+        if (!pass) process.exitCode = 1;
+        console.log(`${pass ? 'pass' : 'FAIL'}  ${name}, ${what}: pours out ${ours[0].toFixed(3)} s after the button began to swell, the app after ${least.toFixed(3)} to ${most.toFixed(3)} s`);
+      }
       app.forEach((points, n) => {
         const best = tries.map((web) => compareTakes(alike.map((other) => other[n]), web[n], grain)).reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
         const { frames, distance, largest, median, when, later, pass, only, spread, grain: least } = best;

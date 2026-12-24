@@ -106,6 +106,10 @@ A line that passes only by one of these says so:
   with nothing in the action to explain it. The simulator may then be anywhere between them, at most 0.8%
   outside, and ends with one of them.
 
+A menu that pours out of its button is compared in two parts, the button's swell and the pour, and the wait between them
+must be within a frame of the app's. The glass is not read while it is smaller than the button, whose picture still
+fades over it.
+
 `fidelity/reference/motions.json` lists the motions, recorded with
 `node fidelity/reference/record.mjs <motion> --variant en-light`. `--take 2` records it once more, and every take
 is compared. `follow` names what to compare in one:
