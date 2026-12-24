@@ -62,12 +62,67 @@ const simulator = async (page) => {
 const told = (page) => page.evaluate(() => window.told);
 
 check('shows the screen that its host asked for while it was starting', async (t) => {
-  const page = await visit(t, '/embed/test.html?lang=en');
+  // As soon as it starts: a moment later it may be ready with the first screen.
+  const page = await visit(t, '/embed/test.html?lang=en', () => new MutationObserver((_, watch) => {
+    const phone = document.querySelector('tigerduck-simulator[data-running]');
+    if (!phone) return;
+    watch.disconnect();
+    phone.setAttribute('screen', 'mail-message');
+  }).observe(document, { subtree: true, childList: true, attributes: true }));
   const frame = await simulator(page);
-  await page.evaluate(() => document.querySelector('tigerduck-simulator').setAttribute('screen', 'mail-message'));
   await page.waitForFunction(() => window.told.includes('ready'));
   assert.equal(await frame.locator('.nav-page-top').count(), 1);
   assert.deepEqual(await told(page), ['ready']);
+});
+
+/** A finger of the browser's own, which scrolls and clicks as a visitor's does. */
+async function realFinger(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  return { down: (x, y) => send('touchStart', [{ x, y }]), move: (x, y) => send('touchMove', [{ x, y }]), up: () => send('touchEnd', []) };
+}
+
+check('counts a tap that comes right after one that drifted', async (t) => {
+  const page = await phone(t, 'mail');
+  const filter = page.locator('.header-circle[aria-pressed]');
+  const { x, y, width, height } = await filter.boundingBox();
+  const pressed = () => filter.getAttribute('aria-pressed');
+  const before = await pressed();
+  const finger = await realFinger(page);
+  await finger.down(x + width / 2 - 6, y + height / 2);
+  for (const by of [-2, 2, 6]) await finger.move(x + width / 2 + by, y + height / 2);
+  await finger.up();
+  await page.waitForTimeout(120);
+  assert.notEqual(await pressed(), before);
+  await finger.down(x + width / 2, y + height / 2);
+  await finger.up();
+  await page.waitForTimeout(120);
+  assert.equal(await pressed(), before);
+});
+
+check('leaves the search field where a resting finger has it', async (t) => {
+  const page = await phone(t, 'announcements');
+  const failed = [];
+  page.on('pageerror', ({ message }) => failed.push(message));
+  const finger = await realFinger(page);
+  const at = () => page.evaluate(() => document.querySelector('.page-scroll:has(.search-row)').scrollTop);
+  const open = () => page.locator('.search-row[data-open]').count();
+  await finger.down(200, 400);
+  for (let by = 4; by <= 80; by += 4) await finger.move(200, 400 + by);
+  await finger.up();
+  await page.waitForTimeout(600);
+  assert.equal(await open(), 1);
+  await finger.down(200, 500);
+  for (let by = 4; by <= 40; by += 4) await finger.move(200, 500 - by);
+  await page.waitForTimeout(400);
+  const held = await at();
+  assert.ok(held > 5 && held < 50, `the finger has it at ${held}`);
+  await finger.up();
+  await page.waitForTimeout(100);
+  // Gone while it still folds.
+  await page.evaluate(() => document.querySelector('.bar-back')?.click());
+  await page.waitForTimeout(700);
+  assert.deepEqual(failed, []);
 });
 
 check('shows the last of two screens asked for in a row', async (t) => {

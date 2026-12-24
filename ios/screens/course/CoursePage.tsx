@@ -71,16 +71,16 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
           <i className="detail-color" style={{ background: courseColor(course) }} />
         </header>
         <div className="detail-cards">
-          <CopyValue label={t('course_detail_location_label')} value={room} toast={t('class_table_location_copied')} holds>
+          <CopyValue label={t('course_detail_location_label')} value={room} hint={t('class_table_copy_location')} toast={t('class_table_location_copied')} holds>
             <EmphasisCard label={t('course_detail_location_label')} value={room || '—'} changed={moved !== null} />
           </CopyValue>
           <EmphasisCard label={t('course_detail_time_label')} value={time} spoken={spokenTime} changed={cancelled} />
         </div>
         <div className="detail-facts">
-          <CopyValue label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} toast={t('course_detail_instructor_copied')}>
+          <CopyValue label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} hint={t('course_detail_copy_instructor')} toast={t('course_detail_instructor_copied')}>
             <Fact label={t('course_detail_instructor_label')} value={text(course.instructor, locale) || '—'} />
           </CopyValue>
-          <CopyValue label={t('course_detail_code_label')} value={course.courseNo} toast={t('course_detail_code_copied')}>
+          <CopyValue label={t('course_detail_code_label')} value={course.courseNo} hint={t('course_detail_copy_code')} toast={t('course_detail_code_copied')}>
             <Fact label={t('course_detail_code_label')} value={course.courseNo} />
           </CopyValue>
           <Fact label={t('course_detail_credits_label')} value={String(course.credits ?? 0)} />

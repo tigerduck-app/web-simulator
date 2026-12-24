@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useOverlays } from './overlays';
 import { Pressable } from './Pressable';
 import './detail.css';
@@ -25,19 +25,21 @@ export function Fact({ label, value }: { label: string; value: string }) {
 
 const HOLD_MS = 450;
 
-/** A value that a tap copies, and with `holds` a press held for a moment. Nothing here writes to the visitor's clipboard. */
-export function CopyValue({ label, value, toast, holds, children }: { label: string; value: string; toast: string; holds?: boolean; children: ReactNode }) {
+/** A value that a tap copies, and with `holds` a press held for a moment; `hint` says so to who does not see it. Nothing here writes to the visitor's clipboard. */
+export function CopyValue({ label, value, toast, hint, holds, children }: { label: string; value: string; toast: string; hint: string; holds?: boolean; children: ReactNode }) {
   const overlays = useOverlays();
   const timer = useRef(0);
   const held = useRef(false);
-  if (!value) return children;
   const letGo = () => clearTimeout(timer.current);
+  useEffect(() => letGo, []);
+  if (!value) return children;
   return (
     <Pressable
       press={holds ? 'none' : 'fade'}
       alone
       className={holds ? 'detail-copy detail-copy-holds' : 'detail-copy'}
       aria-label={`${label}, ${value}`}
+      aria-description={hint}
       onPointerDown={() => {
         held.current = false;
         letGo();
@@ -49,6 +51,8 @@ export function CopyValue({ label, value, toast, holds, children }: { label: str
       }}
       onPointerUp={letGo}
       onPointerCancel={letGo}
+      // A mouse may lift anywhere; a finger leaves only as it lifts.
+      onPointerLeave={letGo}
       onClick={() => {
         letGo();
         if (!held.current) overlays.toast(toast);

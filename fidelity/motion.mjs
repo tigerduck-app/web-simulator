@@ -249,7 +249,9 @@ try {
       const swell = one.pours && app.length > 1 ? await swells(motion, one) : null;
       app.forEach((points, n) => {
         const best = tries.map((web) => compareTakes(n === 0 && swell ? swell : alike.map((other) => other[n]), web[n], grain, one.pours)).reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
-        const { frames, distance, largest, median, when, later, pass, only, spread, grain: least } = best;
+        const { frames, distance, largest, median, when, later, only, spread, grain: least } = best;
+        // On whole pixels a movement still has an end.
+        const pass = best.pass && (!steps || Math.abs(later) <= FRAME);
         if (!pass) process.exitCode = 1;
         const own = spread && `the app's own spread of ${percent(spread)}`;
         const rests = {

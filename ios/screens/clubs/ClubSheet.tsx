@@ -24,7 +24,7 @@ function ClubSheet({ club }: { club: ClubOccurrence }) {
       {club.name ? <p className="club-activity secondary">{club.name}</p> : null}
       <i className="detail-color" style={{ background: club.color }} />
       <div className="detail-cards">
-        <CopyValue label={t('class_table_club_location_label')} value={club.location} toast={t('class_table_location_copied')} holds>
+        <CopyValue label={t('class_table_club_location_label')} value={club.location} hint={t('class_table_copy_location')} toast={t('class_table_location_copied')} holds>
           <EmphasisCard label={t('class_table_club_location_label')} value={club.location || '—'} />
         </CopyValue>
         <EmphasisCard label={t('class_table_club_time_label')} value={`${hhmm(club.start)}–${hhmm(club.end)}`} spoken={t('a11y_time_range', hhmm(club.start), hhmm(club.end))} />

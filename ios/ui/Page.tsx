@@ -151,7 +151,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     onMove: (info) => place(from.current - past(info.dy)),
     onEnd: (info) => {
       const node = scroller.current!;
-      field.wait();
+      field.release();
       if (Math.abs(pull.get()) > 0.5) {
         void letGo();
         return;
@@ -230,7 +230,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     };
     const end = (event: TouchEvent) => {
       if ([...event.touches].some(({ identifier }) => identifier === finger)) return;
-      field.wait();
+      field.release();
       moved?.end(event.timeStamp - last.t > 90 ? 0 : last.v, event.type === 'touchcancel');
       if (before || (pulling && !moved && !idle)) void letGo();
       moved = null;

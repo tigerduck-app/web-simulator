@@ -17,8 +17,12 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
   const row = useRef<HTMLDivElement>(null);
   const open = useRef(false);
   const still = useRef(0);
+  /** A finger has the page. */
+  const held = useRef(false);
+  /** Its height, read once: a scroll asks for it at every step. */
+  const measured = useRef(0);
 
-  const height = () => (row.current ? parseFloat(getComputedStyle(row.current).height) : 0);
+  const height = () => (row.current ? (measured.current ||= parseFloat(getComputedStyle(row.current).height)) : 0);
   /** How far the page can be pulled down before it resists. */
   const free = () => (open.current ? 0 : height());
   const inUse = () => {
@@ -52,21 +56,22 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
   };
 
   const settle = () => {
-    if (!open.current || inUse()) return;
+    if (!row.current || !open.current || inUse()) return;
     const node = scroller.current!;
     const at = node.scrollTop;
     const high = height();
     if (at >= high - 0.5) turn(false);
     else if (at > 0.5) {
+      const folds = at > high / 2;
       scrolls.set(at);
-      void animateTo(scrolls, at <= high / 2 ? 0 : Math.min(Math.ceil(high), node.scrollHeight - node.clientHeight), { ...spring('settle'), onComplete: settle });
+      void animateTo(scrolls, folds ? Math.min(Math.ceil(high), node.scrollHeight - node.clientHeight) : 0, { ...spring('settle'), onComplete: () => folds && row.current && !inUse() && turn(false) });
     }
   };
   const latest = useLatest(settle);
   const wait = () => {
     clearTimeout(still.current);
     // An animation can still have a part of a point to go.
-    if (open.current) still.current = window.setTimeout(() => (scrolls.isAnimating() ? wait() : latest.current()), STILL);
+    if (open.current && !held.current) still.current = window.setTimeout(() => (scrolls.isAnimating() ? wait() : latest.current()), STILL);
   };
 
   useEffect(() => {
@@ -74,6 +79,7 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
     const stop = pull.on('change', draw);
     return () => {
       stop();
+      scrolls.stop();
       clearTimeout(still.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -85,7 +91,15 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
     draw,
     wait,
     /** A finger takes hold of the page. */
-    hold: () => clearTimeout(still.current),
+    hold: () => {
+      held.current = true;
+      clearTimeout(still.current);
+    },
+    /** And is gone. */
+    release: () => {
+      held.current = false;
+      wait();
+    },
     /** Opens the field, wherever it is. */
     show: () => {
       if (open.current) return;

@@ -31,11 +31,14 @@ function clickOnce(button: HTMLElement) {
     clicked = true;
   };
   button.addEventListener('click', native, true);
+  const over = () => button.removeEventListener('click', native, true);
+  // The next touch has a click of its own.
+  button.addEventListener('pointerdown', over, { once: true, capture: true });
   setTimeout(() => {
     if (!clicked) button.click();
     clicked = true;
   }, CLICKS_MS);
-  setTimeout(() => button.removeEventListener('click', native, true), 400);
+  setTimeout(over, 400);
 }
 
 export type Press = 'fade' | 'glass' | 'row' | 'card' | 'none';
