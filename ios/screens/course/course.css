@@ -195,7 +195,8 @@
 .sheet:has(> .preview:not(.preview-pdf)) { --sheet-bg: #fff; }
 .preview:not(.preview-pdf) .page-scroll { padding-top: 116px; background: var(--ground); }
 .preview:not(.preview-pdf) .page-content { min-height: 758px; place-content: start; }
-.preview:not(.preview-pdf) > .page-edge { opacity: 1 !important; background: linear-gradient(light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)) 0 0) bottom / 100% 0.33px no-repeat, var(--band); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.preview:not(.preview-pdf) > .page-edge:not([data-step='1']) { display: none; }
+.preview:not(.preview-pdf) > .page-edge[data-step='1'] { height: 116px; --fades: 0px; opacity: 1 !important; background: linear-gradient(light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)) 0 0) bottom / 100% 0.33px no-repeat, var(--band); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .preview-presentation .preview-page { padding: 4px 0 0 5.5px; }
 .preview-spreadsheet .preview-page { padding: 3.8px 0 0 8px; }
 :root:has(.preview:not(.preview-pdf)) .status { color: #000; }

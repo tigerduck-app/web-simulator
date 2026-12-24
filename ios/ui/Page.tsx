@@ -309,7 +309,8 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
           {children}
         </Motion>
       </div>
-      <Motion className="page-edge" data-bar={bar} live={{ opacity: edge }} />
+      {/* iOS blurs more and more towards the top: a browser needs a layer for each step. */}
+      {(bar === 'soft' ? [1, 2, 3, 4, 5] : [0]).map((step) => <Motion key={step} className="page-edge" data-bar={bar} data-step={step || undefined} live={{ opacity: edge }} />)}
       <ScrollIndicator scroller={scroller} pull={pull} />
       {search ? <div className="page-search">{search}</div> : null}
       {overlay}

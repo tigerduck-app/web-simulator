@@ -39,10 +39,15 @@
 [data-bar='edge'] { background: linear-gradient(rgb(0 0 0 / 0.1) 0 0) bottom / 100% 0.33px no-repeat, rgb(255 255 255 / 0.72); }
 :root[data-theme='dark'] [data-bar='material'] { background: rgb(45 45 45 / 0.72); }
 :root[data-theme='dark'] [data-bar='edge'] { background: linear-gradient(rgb(255 255 255 / 0.1) 0 0) bottom / 100% 0.33px no-repeat, rgb(15 15 15 / 0.75); }
-.page-edge[data-bar='soft'] { height: 58px; background: linear-gradient(color-mix(in srgb, var(--bg) 70%, transparent), transparent 44px);
-  -webkit-mask-image: linear-gradient(#000 44px, transparent); mask-image: linear-gradient(#000 44px, transparent); }
+.page-edge[data-bar='soft'] { background: none; -webkit-mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); }
+.page-edge[data-step='1'] { height: 60px; --fades: 6px; --edge-blur: 0.5px; }
+.page-edge[data-step='2'] { height: 48.5px; --fades: 6px; --edge-blur: 0.9px; }
+.page-edge[data-step='3'] { height: 39.5px; --fades: 4.8px; --edge-blur: 2.4px; }
+.page-edge[data-step='4'] { height: 35px; --fades: 13px; --edge-blur: 4.8px; }
+/* Over them lies a haze, a little darker than a light page and lighter than a dark one. */
+.page-edge[data-bar][data-step='5'] { height: 55px; --fades: 0px; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(light-dark(rgb(231 231 235 / 0.32), rgb(4 4 4 / 0.6)) 41px, light-dark(rgb(231 231 235 / 0.22), rgb(4 4 4 / 0.25)) 45px, transparent); }
 .sheet:not(.sheet-full) [data-bar='soft'] { display: none; }
-[data-scrolled] > [data-bar] { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+[data-scrolled] > [data-bar] { -webkit-backdrop-filter: blur(var(--edge-blur, 3px)); backdrop-filter: blur(var(--edge-blur, 3px)); }
 [data-scrolled] > [data-bar='material'] { -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
 .page-thumb { position: absolute; z-index: 8; top: 0; right: 3px; width: 3px; border-radius: 1.5px; background: rgb(0 0 0 / 0.35); opacity: 0; transform-origin: top; transition: opacity 0.3s ease-out; pointer-events: none; }
 .page-thumb[data-shown] { opacity: 1; transition-duration: 0s; }
