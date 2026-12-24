@@ -69,7 +69,7 @@ const POINTER = 9041;
 
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 /** A background tab draws no frames, so the timer goes on without one. */
-const frame = () => new Promise<number>((done) => {
+export const frame = () => new Promise<number>((done) => {
   requestAnimationFrame(done);
   setTimeout(() => done(performance.now()), 100);
 });
@@ -246,12 +246,13 @@ function fitting(target: Target, lang: Locale): (label: string) => boolean {
 }
 
 /** The element a target means. `usable` leaves out the ones a step cannot use yet. */
-async function find(target: Target, lang: Locale, usable: (element: Element) => unknown, kinds?: readonly Kind[]): Promise<Element> {
+async function find(target: Target, lang: Locale, usable: (element: Element) => unknown, kinds?: readonly Kind[], signal?: AbortSignal): Promise<Element> {
   const { kind, index = 0 } = typeof target === 'string' ? {} : target;
   const allowed = kinds ?? (kind && KINDS[kind]);
   const fits = fitting(target, lang);
   const end = performance.now() + FIND_MS;
   for (;;) {
+    signal?.throwIfAborted();
     const found = [...accessible(document.body, kind === 'text')].filter((one) => (!allowed || allowed.includes(one.kind)) && fits(labelOf(one.element, one.kind)) && usable(one.element));
     // The tab bar is the lowest of what has tabs.
     const element = kinds ? found.at(-1) : found[index];
@@ -400,9 +401,9 @@ function type(field: HTMLInputElement | HTMLTextAreaElement, typed: string) {
   if (submits) field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 }
 
-async function perform(step: Step, lang: Locale, app: readonly ScreenElement[], late?: number) {
+async function perform(step: Step, { lang, app = [], late, signal }: PlayOptions) {
   const paced = late !== undefined;
-  const reach = async (target: Target, kinds?: readonly Kind[]) => middle(await find(target, lang, middle, kinds))!;
+  const reach = async (target: Target, kinds?: readonly Kind[]) => middle(await find(target, lang, middle, kinds, signal))!;
   if ('tab' in step) await tap(await reach(step.tab, ['tab']));
   else if ('tap' in step) await tap(await reach(step.tap));
   else if ('hold' in step) {
@@ -424,16 +425,16 @@ async function perform(step: Step, lang: Locale, app: readonly ScreenElement[], 
     const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[step.dir];
     await drag([x, y], [x + dx * step.by, y + dy * step.by], 0, paced ? SLOW : 0, late);
   } else if ('drag' in step) await drag(step.drag, step.to, paced ? HOLD_MS : 300, paced ? SLOW : 0, late);
-  else if ('scrollTo' in step) scrollIntoReach(await find(step.scrollTo, lang, () => true), fitting(step.scrollTo, lang), app);
+  else if ('scrollTo' in step) scrollIntoReach(await find(step.scrollTo, lang, () => true, undefined, signal), fitting(step.scrollTo, lang), app);
   else if ('type' in step) {
-    const element = await find(step.into, lang, middle);
+    const element = await find(step.into, lang, middle, undefined, signal);
     await tap(middle(element)!);
     await settled();
     const field = isField(element) ? element : document.activeElement;
     if (!isField(field)) throw new Error('there is no field to type into');
     type(field, step.type);
   } else if ('back' in step) await drag([1, HEIGHT / 2], [WIDTH - 60, HEIGHT / 2], 0, paced ? BACK : 0, late);
-  else if ('waitFor' in step) await find(step.waitFor, lang, shows);
+  else if ('waitFor' in step) await find(step.waitFor, lang, shows, undefined, signal);
   else if ('wait' in step) await sleep(step.wait);
   else throw new Error('no such step');
 }
@@ -446,18 +447,23 @@ interface PlayOptions {
   app?: readonly ScreenElement[];
   /** Drags at the pace of the app's own test, which starts this share of a frame after one. */
   late?: number;
+  /** Ends the steps, between two of them or while one looks for its target. */
+  signal?: AbortSignal;
 }
 
 /** Performs steps on the page. */
-export async function play(steps: readonly Step[], { lang, instant = false, app = [], late }: PlayOptions): Promise<void> {
+export async function play(steps: readonly Step[], options: PlayOptions): Promise<void> {
+  const { instant = false, signal } = options;
   const root = document.documentElement;
   const before = root.dataset.instant;
   if (instant) root.dataset.instant = '';
   try {
     for (const step of steps) {
+      signal?.throwIfAborted();
       try {
-        await perform(step, lang, app, late);
+        await perform(step, options);
       } catch (error) {
+        signal?.throwIfAborted();
         throw new Error(`${JSON.stringify(step)}: ${error instanceof Error ? error.message : error}`);
       }
       await settled();

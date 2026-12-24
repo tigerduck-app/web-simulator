@@ -29,11 +29,17 @@ export class TigerDuckSimulator extends HTMLElement {
   #waiting = 0;
   #pinging = 0;
   #resize = new ResizeObserver(() => this.#fit());
+  /** The screen the simulator was last told to show. */
+  #shown = '';
+  #seen = false;
+  /** Whether it still starts by itself, once for each time it is put on a page. */
+  #auto: 'waits' | 'soon' | 'over' = 'over';
   #sight = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    this.#sight.disconnect();
+    this.#seen = entries.at(-1)!.isIntersecting;
+    if (!this.#seen || this.#auto !== 'waits') return;
+    this.#auto = 'soon';
     // After the host's own first paint and work.
-    const start = () => this.start();
+    const start = () => this.#auto === 'soon' && this.start();
     if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2000 });
     else setTimeout(start, 300);
   }, { rootMargin: '200px' });
@@ -61,7 +67,10 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#poster.alt = '';
     this.#poster.decoding = 'async';
     this.#button.type = 'button';
-    this.#button.onclick = () => this.start(true);
+    this.#button.onclick = () => {
+      this.#retried = false;
+      this.start(true);
+    };
     this.#stage.append(this.#poster, this.#button, frame);
     this.#root.append(style, this.#stage);
   }
@@ -79,7 +88,9 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#fit();
     this.#show();
     addEventListener('message', this.#onMessage);
-    if (this.getAttribute('loading') !== 'tap') this.#sight.observe(this);
+    this.#auto = this.getAttribute('loading') === 'tap' ? 'over' : 'waits';
+    this.#retried = false;
+    this.#sight.observe(this);
   }
 
   disconnectedCallback() {
@@ -92,29 +103,37 @@ export class TigerDuckSimulator extends HTMLElement {
   attributeChangedCallback(name: string) {
     if (!this.isConnected) return;
     this.#show();
-    const { lang, theme, screen } = this.#state;
-    this.#send(name === 'screen' ? { type: MARK, screen } : { type: MARK, lang, theme });
+    const { lang, theme } = this.#state;
+    if (name === 'screen') this.#goTo();
+    else this.#send({ type: MARK, lang, theme });
+  }
+
+  /** Where the simulator of the platform is. */
+  get #home() {
+    return new URL(`/${encodeURIComponent(this.getAttribute('platform') ?? 'ios')}/`, ORIGIN);
   }
 
   /** Runs the simulator, now. */
   start(focus = false) {
+    this.#auto = 'over';
     if (this.#iframe) return;
-    const platform = this.getAttribute('platform') ?? 'ios';
     const { lang, theme, screen } = this.#state;
-    const url = new URL(`/${platform}/`, ORIGIN);
+    const url = this.#home;
     url.search = new URLSearchParams({ lang, theme, screen }).toString();
     const iframe = document.createElement('iframe');
     iframe.title = this.getAttribute('label') ?? 'TigerDuck';
     iframe.src = url.href;
     if (focus) iframe.addEventListener('load', () => iframe.focus({ preventScroll: true }), { once: true });
     this.#iframe = iframe;
+    this.#shown = screen;
     this.toggleAttribute('data-running', true);
     this.#stage.insertBefore(iframe, this.#button);
-    this.#waiting = window.setTimeout(() => this.#fail(), READY_MS);
+    this.#wait(READY_MS);
   }
 
   /** Goes back to the picture and frees what the simulator used. */
   stop() {
+    this.#auto = 'over';
     clearTimeout(this.#waiting);
     clearInterval(this.#pinging);
     this.#iframe?.remove();
@@ -130,9 +149,21 @@ export class TigerDuckSimulator extends HTMLElement {
 
   #show() {
     const { lang, theme, screen } = this.#state;
-    const platform = this.getAttribute('platform') ?? 'ios';
     this.#button.setAttribute('aria-label', this.getAttribute('label') ?? 'TigerDuck');
-    this.#poster.src = new URL(`/${platform}/posters/${lang}-${theme}/${screen}.webp`, ORIGIN).href;
+    this.#poster.src = new URL(`posters/${lang}-${theme}/${encodeURIComponent(screen)}.webp`, this.#home).href;
+  }
+
+  /** Gives the simulator so long to answer. A browser draws nothing on a hidden page or far out of sight, and silence there means nothing. */
+  #wait(ms: number) {
+    clearTimeout(this.#waiting);
+    this.#waiting = window.setTimeout(() => (document.hidden || !this.#seen ? this.#wait(ms) : this.#fail()), ms);
+  }
+
+  #goTo() {
+    const { screen } = this.#state;
+    if (!this.#ready || screen === this.#shown) return;
+    this.#shown = screen;
+    this.#send({ type: MARK, screen });
   }
 
   #send(message: HostMessage) {
@@ -163,12 +194,11 @@ export class TigerDuckSimulator extends HTMLElement {
       this.toggleAttribute('data-ready', true);
       const { lang, theme } = this.#state;
       this.#send({ type: MARK, lang, theme });
+      this.#goTo();
       clearInterval(this.#pinging);
       this.#pinging = window.setInterval(() => {
-        // A hidden page's timers are slowed, and silence there means nothing.
         if (document.hidden) return;
-        clearTimeout(this.#waiting);
-        this.#waiting = window.setTimeout(() => !document.hidden && this.#fail(), PONG_MS);
+        this.#wait(PONG_MS);
         this.#send({ type: MARK, ping: Date.now() });
       }, PING_MS);
     }
