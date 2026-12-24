@@ -27,7 +27,7 @@
     "class-table-scan": { "title": "掃描", "from": "class-table-switcher", "steps": [{ "tap": "action_scan" }] },
     "class-table-scan-link": { "title": "輸入分享連結", "from": "class-table-scan", "steps": [{ "tap": "class_table_import_enter_link" }] },
     "class-table-scan-invalid": { "title": "分享碼損毀", "from": "class-table-scan-link", "steps": [{ "type": "abc", "into": "class_table_import_link_placeholder" }, { "tap": "action_import" }, { "wait": 1000 }] },
-    "class-table-course-menu": { "title": "長按課程", "from": "class-table", "steps": [{ "hold": { "label": { "zh": "資料結構", "en": "Data Structures" }, "match": "contains", "kind": "button" } }] },
+    "class-table-course-menu": { "title": "長按課程", "from": "class-table", "steps": [{ "wait": 4000 }, { "hold": { "label": { "zh": "資料結構", "en": "Data Structures" }, "match": "contains", "kind": "button" } }] },
     "class-table-course-ignored": { "title": "忽略課程作業後", "from": "class-table-course-menu", "steps": [{ "tap": "assignment_ignore_course" }] },
     "class-table-course-ignored-menu": { "title": "已忽略作業的課程選單", "from": "class-table-course-ignored", "steps": [{ "hold": { "label": { "zh": "資料結構", "en": "Data Structures" }, "match": "contains", "kind": "button" } }] },
     "class-table-course-deleted": { "title": "刪除課程後", "from": "class-table-course-menu", "steps": [{ "tap": "class_table_delete" }] },
