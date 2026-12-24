@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
@@ -6,9 +6,9 @@ import { usePageSettings } from '../settings/pageSettings';
 import { BackButton, BarButtons } from '../../ui/bar';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
-import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
 import breaks from '../../lines.json';
-import { setText, settingOf, useWrap } from '../../ui/Lines';
+import { han, setText, settingOf, useWrap } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -78,17 +78,6 @@ export function MoodleList({ title, className, page, menu = [], search, children
   );
 }
 
-/** Stands for iOS's own `ContentUnavailableView.search`, whose words are the system's: the app's nearest text. */
-export function NoMatches() {
-  const { t } = useLocale();
-  return (
-    <div className="moodle-none">
-      <Icon name={sf('magnifyingglass')} size={48} />
-      <p className="title-2 bold">{t('desktop_bulletins_no_matches')}</p>
-    </div>
-  );
-}
-
 /* ---------- Rows ---------- */
 
 export function Avatar({ name, size }: { name: string; size: number }) {
@@ -101,11 +90,16 @@ const spaced = (text: string) => text.replace(/。 /g, '。\u2005 ').replace(/(-
 const wrapping = (text: string, shortest?: number) => setText(spaced(text), shortest);
 
 /** iOS's Chinese marks are a little wider than its characters. */
-const MARK = /([，。：？、！；])(?![^<>]*>)/g;
-export const marked = (text: string) => text.split(MARK).map((part, i) => (i % 2 ? <span key={i} className="wide-mark">{part}</span> : part));
+const MARK = /([，。：？、！；]\u2005?)(?![^<>]*>)/g;
+const marked = (text: string, draw = (part: string): ReactNode => part) => text.split(MARK).map((part, i) => <Fragment key={i}>{i % 2 ? <span className="wide-mark">{draw(part)}</span> : draw(part)}</Fragment>);
 
 /** A text that can wrap, inside a row, a card or a heading. */
 export const Wrapped = ({ children, className = '' }: { children: string; className?: string }) => <span ref={useWrap<HTMLSpanElement>(children)} className={`lines ${className}`}>{wrapping(children)}</span>;
+
+/** The title of a page or a post, of 20 points or more. */
+export const Title = ({ children, className }: { children: string; className: string }) => (
+  <h1 className={className}>{HAN.test(children) ? <span className="lines">{marked(children, han)}</span> : <Wrapped>{children}</Wrapped>}</h1>
+);
 
 /** Where the last of `lines` lines of a text begins, if more would follow it. Before a long name that finds no room on it, iOS ends the line above early. */
 function lastLine(text: Text, lines: number): number | null {
@@ -179,7 +173,7 @@ export function ListRow({ icon, color, title, titleClass = 'body', subline, trai
 }) {
   return (
     <span className="moodle-file" style={{ paddingLeft: 16 + indent }}>
-      <span className="moodle-file-icon" style={{ color }}><Icon name={icon} size={22} /></span>
+      <span className="moodle-file-icon" style={{ color }}><StackedIcon name={icon} size={22} /></span>
       <span className="moodle-file-text">
         <Clamped className={titleClass}>{title}</Clamped>
         {subline ? <span className="caption secondary digits">{subline}</span> : null}
@@ -275,7 +269,7 @@ function OpenCapsule({ page }: { page: string }) {
   const open = useBrowser();
   return (
     <Pressable className="moodle-capsule callout semibold" onClick={() => open(page)}>
-      <Icon name={sf('arrow.up.right.square', 'bold')} size={16} />
+      <Icon name={sf('arrow.up.right.square', 'semibold')} size={16} />
       <span>{t('action_open_in_moodle')}</span>
     </Pressable>
   );

@@ -8,9 +8,10 @@ import { refreshed } from '../../ui/Page';
 import { Icon, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
+import { NothingFound } from '../../ui/NothingFound';
 import { MemberPage } from './MembersPage';
 import { announcementsOf, forumOf, memberOf, moodleDate, moodlePage, plainText, ReadDiscussions, spokenDate, threadOf, type Discussion, type Post } from './moodle';
-import { Avatar, Clamped, Dot, FileRow, fileRows, marked, MoodleArticle, MoodleList, MoodleText, NoMatches, OPEN_ICON, Rows, Wrapped } from './parts';
+import { Avatar, Clamped, Dot, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
 
 const discussionPage = (id: number) => moodlePage(`/mod/forum/discuss.php?d=${id}`);
 
@@ -50,7 +51,7 @@ function DiscussionList({ title, course, discussions, open, footer }: {
   const shown = discussions.filter((discussion) => [discussion.title, plainText(discussion.posts[0].html), discussion.posts[0].author].some((field) => field.toLowerCase().includes(needle)));
   return (
     <MoodleList className="discussions-list" title={title} page={moodlePage(`/mod/forum/index.php?id=${course.moodleId}`)} search={{ query, onChange: setQuery }}>
-      {needle && !shown.length ? <NoMatches /> : null}
+      {needle && !shown.length ? <NothingFound query={query.trim()} /> : null}
       {shown.map((discussion) => (
         <div key={discussion.id} className="discussion-cell">
           <ContextMenu sections={() => [{ items: [{ label: t('action_open_in_moodle'), icon: OPEN_ICON, onSelect: () => browse(discussionPage(discussion.id)) }] }]}>
@@ -138,7 +139,7 @@ function AnnouncementPage({ discussion, course }: { discussion: Discussion; cour
         )}
         <span className="article-date caption secondary digits">{dateTime(post.created)}</span>
       </div>
-      <h1 className="title-2 bold"><Wrapped>{discussion.title}</Wrapped></h1>
+      <Title className="title-2 bold">{discussion.title}</Title>
       <i className="moodle-line moodle-line-strong" />
       <MoodleText html={post.html} />
       {post.files.length ? (
@@ -167,7 +168,7 @@ function DiscussionPage({ discussion, from }: { discussion: Discussion; from: st
 }
 
 function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title?: string; unread: boolean; replyingTo?: string; page: string }) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const owner = `post-${post.id}`;
   return (
     <article className="card post">
@@ -178,7 +179,7 @@ function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title
           {unread ? <Dot /> : null}
           <span className="article-date caption secondary digits">{`${moodleDate(post.created, Date.now())} ${hhmm(post.created)}`}</span>
         </div>
-        {title === undefined ? null : <h1 className="title-3 semibold">{locale === 'zh' ? <span className="lines">{marked(title)}</span> : <Wrapped>{title}</Wrapped>}</h1>}
+        {title === undefined ? null : <Title className="title-3 semibold">{title}</Title>}
         {replyingTo ? (
           <span className="post-answers caption secondary" aria-label={`${t('school_mail_reply')} ${replyingTo}`}>
             <Icon name={sf('arrowshape.turn.up.left')} size={12} />

@@ -1,5 +1,4 @@
 .sheet .club-sheet .page-scroll { padding-top: 24px; }
-.club-sheet h1.title-1:lang(zh) { font-size: 27.84px; letter-spacing: 0.27px; }
 .club-sheet h1, .club-activity, .club-kind, .club-content { padding: 0 16px; }
 .club-activity { margin-top: 4px; }
 .club-bar { display: block; height: 6px; margin: 16px 16px 0; border-radius: 8px; }
@@ -15,3 +14,6 @@
 .list-row.club-own { --line: 54px; gap: 12px; }
 .club-own button { flex: none; }
 .club-own i { display: block; width: 22px; height: 22px; border-radius: 5px; }
+/* Under a second sheet iOS's dark glass has no light on its edges, only a black line around it. */
+:root[data-theme='dark'] .sheet:has(> .sheet-over-dim):has(.club-name) .glass::before { background: rgb(255 255 255 / 0.09); }
+:root[data-theme='dark'] .sheet:has(> .sheet-over-dim):has(.club-name) .glass::after { box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.27), 0 0 0 0.67px rgb(0 0 0 / 0.25); }

@@ -7,13 +7,14 @@ import { Icon, sf } from '../../ui/Icon';
 import { List, Section } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
 import { LinesSpan } from '../../ui/Lines';
+import { NothingFound } from '../../ui/NothingFound';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { BarButton } from '../../ui/bar';
 import { useClubColor } from '../classtable/menus';
-import { NothingFound } from '../classtable/NothingFound';
 import { useReorder } from '../classtable/useReorder';
+import '../classtable/classtable.css';
 import './clubs.css';
 
 type Club = NonNullable<typeof demo.clubs>[number];

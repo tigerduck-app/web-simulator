@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
@@ -7,8 +7,11 @@ import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SideScroll } from '../../ui/SideScroll';
 import { CATEGORIES, useBrowser } from '../browser/Browser';
-import { NothingFound } from '../classtable/NothingFound';
+import { NothingFound } from '../../ui/NothingFound';
 import './informationsystem.css';
+
+/** How high a section's header is. */
+const HEADER = 40.33;
 
 export default function InformationSystemScreen({ embedded }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
@@ -17,6 +20,21 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const { shown, onOffset } = usePullSearch(focused || query !== '');
+  const pinned = useRef<HTMLDivElement>(null);
+  /** The header that the next one pushes out fades with it. */
+  const pin = () => {
+    const glass = pinned.current;
+    if (!glass) return;
+    const { top: line, width } = glass.getBoundingClientRect();
+    const all = [...glass.parentElement!.querySelectorAll<HTMLElement>('.services')];
+    // A phone in a page can be drawn smaller.
+    const drawn = width / glass.offsetWidth;
+    glass.toggleAttribute('data-shown', all[0].getBoundingClientRect().top < line);
+    for (const section of all) {
+      const pushed = HEADER - (section.getBoundingClientRect().bottom - line) / drawn;
+      (section.firstElementChild as HTMLElement).style.opacity = pushed > 0 && pushed < HEADER ? `${1 - pushed / HEADER}` : '';
+    }
+  };
   const wanted = query.trim().toLowerCase();
   const sections = Object.entries(CATEGORIES)
     .filter(([id]) => !category || id === category)
@@ -28,7 +46,7 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
     .filter(({ links }) => links.length);
 
   return (
-    <Page title={t('feature_information_system')} hidesBack={embedded} onRefresh={refreshed} onOffset={onOffset}>
+    <Page title={t('feature_information_system')} hidesBack={embedded} onRefresh={refreshed} onOffset={(offset) => { onOffset(offset); pin(); }}>
       <PullSearch
         shown={shown}
         field={<SearchField prompt={t('information_system_search_prompt')} value={query} onChange={setQuery} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />}
@@ -40,6 +58,7 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
             ))}
           </SideScroll>
         </div>
+        {sections.length ? <div ref={pinned} className="services-pinned" /> : null}
         {sections.length ? sections.map(({ id, title, links }) => (
           <section key={id} className="services">
             <h2 className="services-title headline">{t(title)}</h2>
@@ -50,7 +69,7 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
               </Pressable>
             ))}
           </section>
-        )) : <div className="services-none"><NothingFound query={query} /></div>}
+        )) : <NothingFound query={query} />}
       </PullSearch>
     </Page>
   );

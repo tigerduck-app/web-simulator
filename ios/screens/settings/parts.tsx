@@ -31,7 +31,7 @@ export function SettingsPage({ title, back, onOffset, search, children }: { titl
       className={search?.active ? 'settings-searching' : undefined}
       overlay={search ? <div className="settings-search" inert={!search.shown}>{search.field}</div> : null}
       leading={nav.depth > 0 ? <BackButton label={back ?? t('feature_settings')} onClick={nav.pop} /> : null}
-      trailing={sheet && nav.depth === 0 ? <BarButton label={t('action_done')} onClick={sheet.dismiss} /> : null}
+      trailing={sheet && nav.depth === 0 ? <BarButton label={t('action_done')} strong onClick={sheet.dismiss} /> : null}
     >
       <div ref={content} className="settings-page"><List>{children}</List></div>
     </Page>

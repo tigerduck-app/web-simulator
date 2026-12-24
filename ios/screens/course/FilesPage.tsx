@@ -6,9 +6,10 @@ import { ContextMenu } from '../../ui/ContextMenu';
 import { Icon, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
+import { NothingFound } from '../../ui/NothingFound';
 import { bodyUrl } from './files';
 import { matching, materialsOf, moodlePage, type Material } from './moodle';
-import { Chevron, Clamped, FILE_INSET, FileRow, FOLDER_INDENT, ListRow, MoodleArticle, MoodleList, MoodleText, NoMatches, OPEN_ICON, Rows, Wrapped } from './parts';
+import { Chevron, Clamped, FILE_INSET, FileRow, FOLDER_INDENT, ListRow, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title } from './parts';
 
 export function FilesPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
@@ -16,7 +17,7 @@ export function FilesPage({ course }: { course: MoodleCourse }) {
   const sections = matching(materialsOf(course, locale), query);
   return (
     <MoodleList className="files-list" title={t('course_detail_files_label')} page={moodlePage(`/course/view.php?id=${course.moodleId}`)} search={{ query, onChange: setQuery }}>
-      {sections.length ? null : <NoMatches />}
+      {sections.length ? null : <NothingFound query={query.trim()} />}
       {sections.map(({ id, name, rows }) => (
         <section key={id} className="files-section">
           {name ? <h2 className="footnote semibold secondary"><Clamped>{name}</Clamped></h2> : null}
@@ -77,7 +78,7 @@ function TextPage({ row, section }: { row: Extract<Material, { kind: 'text' }>; 
   const { t } = useLocale();
   return (
     <MoodleArticle page={row.page} from={t('course_detail_files_label')}>
-      <h1 className="title-2 bold"><Wrapped>{section}</Wrapped></h1>
+      <Title className="title-2 bold">{section}</Title>
       <i className="moodle-line moodle-line-strong" />
       {row.text ? <MoodleText html={row.html} /> : null}
       {row.picture ? <img className="material-picture" src={bodyUrl(row.picture)} alt={t('moodle_materials_image_label')} draggable={false} /> : null}

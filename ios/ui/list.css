@@ -6,7 +6,9 @@
 .list-section { margin-top: 35px; }
 .list-section[data-header], .list-section[data-footer] + .list-section { margin-top: 17.5px; }
 .list-section[data-header]:first-child, .list-section[data-footer] + .list-section[data-header] { margin-top: 0; }
-.list-header { padding: 10px 36px; color: var(--label-2); }
+/* The browser keeps lengths in 64ths of a point, so a row is a little less high than iOS's: a header makes up for the rows of its section. */
+.list-header { padding: 10.02px 36px 10px; color: var(--label-2); }
+.list-header:lang(zh) { padding-top: 10.05px; }
 .list-footer { padding: 8px 36px 6px; color: var(--label-2); }
 .list-footer > .lines + .lines { margin-top: 3.83px; }
 /* A footer's lines stand closer than the same text elsewhere. */
@@ -21,6 +23,8 @@
 .list-row:not(:last-child)::after, .swipe-row:not(:last-child) .list-row::after { content: ''; position: absolute; left: var(--line, 20px); right: 20px; bottom: 0; height: 1px; background: var(--row-line); }
 .list-row[data-icon] { --line: 60.67px; }
 .list-texts { flex: 1; min-width: 0; display: grid; gap: 2px; }
+/* A text whose place falls between two pixels goes to the lower one in iOS, to the upper one in the browser. */
+:is(.list-texts, .list-value) { margin-block: 0.06px -0.06px; }
 .list-texts > * { overflow-wrap: anywhere; }
 .list-subtitle { color: rgb(from var(--label) r g b / 0.5); }
 .list-tinted .list-subtitle { color: rgb(from var(--accent) r g b / 0.5); }
@@ -29,7 +33,7 @@
 .list-chevron { color: var(--label-3); margin: 0 1.67px 0 0; }
 .list-value + .list-chevron { margin-left: 2.67px; }
 .list-tinted { color: var(--accent); }
-.list-destructive { color: var(--red); }
+.list-destructive { color: var(--ios-red); }
 .list-row[data-disabled] :is(.list-texts, .list-value, .list-chevron, .list-icon) { opacity: 0.5; }
 .list-switch[data-disabled] .list-texts { opacity: 1; }
 

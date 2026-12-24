@@ -14,8 +14,12 @@
 .tt-day:first-child { padding-left: 0.25px; }
 .tt-today { color: var(--accent); }
 .tt-holiday { opacity: 0.45; }
-.tt-period { display: grid; place-content: center; justify-items: center; font-size: 9px; line-height: 10.67px; }
-.tt-period b { position: relative; top: 0.33px; left: 0.13px; margin-bottom: 0.33px; font-size: 12px; line-height: 14.33px; }
+.tt-period { padding-left: 18px; display: grid; align-content: center; justify-items: start; font-size: 9px; line-height: 10.67px; }
+/* iOS begins a text on a whole pixel, WebKit between two: a width is rounded up, and half of it to the nearest. iOS puts
+   a glyph on the nearest quarter of a pixel and WebKit on the one before, which the last bit makes up for.
+   100% is already the nearest whole pixel in WebKit, so the half that rounds it up is room in the box. */
+.tt-period > *, .penpal-head > p { padding-right: 0.16px; translate: calc(round(calc(round(100%, 0.3333px) / -2 + 0.01px), 0.3333px) + 0.04px); }
+.tt-period b { position: relative; top: 0.33px; margin-bottom: 0.33px; font-size: 12px; line-height: 14.33px; }
 .tt-empty { border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--empty-cell); }
 .tt-empty-holiday { opacity: 0.75; }
 .tt-cell { position: relative; min-width: 0; animation: tt-in 0.15s 0.1s ease-out both; }
@@ -27,7 +31,7 @@
 .tt-course, .tt-club { position: relative; display: block; width: 100%; height: 100%; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: hidden; color: var(--text); }
 .tt-name {
   position: absolute; inset: -0.4px 0 0; margin: auto; height: fit-content; max-height: 100%; padding: 2px; text-align: center; line-height: 1.19; font-weight: 600;
-  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; translate: var(--aside);
 }
 .tt-course .tt-name:lang(en) { top: -0.2px; line-height: 1.206; }
 .tt-name-cut { display: block; }
@@ -35,8 +39,7 @@
 .tt-name-over { bottom: calc(10.47px * var(--size) + 1.93px); }
 .tt-room { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: calc(10.47px * var(--size)); line-height: 1.21; color: var(--text-2); display: flex; align-items: center; gap: 2px; }
 .tt-room[data-marked] { right: 14px; }
-.tt-name .assessment-name { padding-bottom: 1px; }
-.tt-name:lang(en) .assessment-name { background-position-y: calc(100% - 0.67px); }
+.tt-name .assessment-name { padding-bottom: 1px; background-position-y: calc(100% - 1px); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .tt-moved { bottom: 2.1px; color: var(--change-ink); font-weight: 600; }
 .tt-note { position: absolute; top: 4px; right: 4px; color: var(--change-ink); }
 .tt-mark { position: absolute; right: 4px; bottom: 4px; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
@@ -58,6 +61,8 @@
 .menu-lifted .tt-now-held { display: block; }
 /* A layer grows as a picture, as iOS's does, and its texts are not set anew. */
 .menu-lifted:has(> :is(.tt-course, .tt-club)) { border-radius: calc(8px * var(--smooth)); will-change: transform; }
+/* There a name stays between two pixels, which only a layer does here. */
+.menu-lifted .tt-name { translate: 0 0.17px; will-change: transform; }
 .tt-none { padding: 50.67px 0 32px; }
 
 /* Today's courses, pinned to the top. */
@@ -82,7 +87,7 @@
 /* A cell is 50 pt high, and its swatch alone is the button. */
 .color-grid button { justify-self: center; margin: 4px 0; border-radius: 50%; }
 .color-dot { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
-.color-dot-chosen { outline: 2.5px solid var(--text); outline-offset: 1.5px; }
+.color-dot-chosen { outline: 2.67px solid var(--text); outline-offset: 1.67px; }
 .color-custom { margin: 16px 16px 0; }
 .color-row { display: flex; align-items: center; gap: 12px; padding: 8px 16px 0; }
 .color-well { position: relative; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(from 90deg, #e84746, #c943a2, #a044da, #6d48e7, #539ae7, #47cfc8, #49e88c, #76e75d, #aae449, #e3e349, #e8ba47, #e88646, #e84746); }
@@ -126,7 +131,7 @@
 /* Whose tables there are. */
 .people-row { position: relative; touch-action: pan-y; }
 .people-row:not(:last-child)::after { content: ''; position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
-.people-row .list-row::after, .people-row:has([data-swiped])::after, .people-row:has(+ .people-row [data-swiped])::after { display: none; }
+.row-cards > .list-row:has(+ .people-row [data-swiped])::after, .people-row .list-row::after, .people-row:has([data-swiped])::after, .people-row:has(+ .people-row [data-swiped])::after { display: none; }
 /* A swiped row bares the page behind the card. */
 .list-card.row-cards { background: none; }
 .row-cards > .list-row, .people-row:not(:has([data-swiped])) { background-color: var(--grouped); }
@@ -145,7 +150,9 @@
 .people-handle i::before { position: absolute; top: -4.8px; }
 .people-handle i::after { position: absolute; top: 4.8px; }
 .people-place .list-card:empty { display: none; }
-.penpal-head { background: none; padding: 15px 20px; display: grid; justify-items: center; gap: 4px; }
+.penpal-head { background: none; padding: 15px 0 15.2px; display: grid; grid-template-columns: 185px; justify-content: end; gap: 4px; white-space: nowrap; }
+.penpal-head > p { justify-self: start; }
+.picked-check { margin-right: 2.1px; }
 .row-centered .list-texts { text-align: center; }
 
 /* And those of these two sheets a little less. */
@@ -156,19 +163,11 @@
 .sheet .searched .page-scroll { padding-top: 124px; }
 .sheet-search { position: absolute; z-index: 11; top: 70px; left: 0; right: 0; }
 /* As the app centers it over iOS's keyboard, which is lower in Chinese. */
-.nothing-found { height: 354.5px; padding: 0 61px; display: grid; justify-items: center; align-content: center; text-align: center; color: var(--label-2); }
-.nothing-found:lang(en) { height: 360.17px; }
+.sheet .nothing-found { height: 354.5px; }
+.sheet .nothing-found:lang(en) { height: 360.17px; }
 /* Without the keyboard it has the room down to the home indicator. */
 .sheet .searched .page-scroll { container-type: size; }
 .sheet .searched:not(:has(input:focus)) .nothing-found { height: 100cqh; }
-.nothing-found .sf { margin-bottom: 15.33px; }
-.nothing-found .lines { width: 100%; }
-.nothing-found .title-2 { color: var(--label); }
-.nothing-found .title-2:lang(zh) { letter-spacing: 0.17px; font-size: 21.8px; }
-/* So large and bold, iOS's corner brackets stand closer still. */
-.nothing-found .bracket-opens { margin-left: -0.35em; }
-.nothing-found .bracket-closes { margin-right: -0.35em; }
-.nothing-found .subheadline { margin-top: 2px; }
 /* Such a sheet has the plain background, not a list's. */
 .sheet .nav-page:has(.nothing-found) { --bg: light-dark(#fff, #1c1c1e); }
 .searching { justify-content: center; }
@@ -199,7 +198,7 @@
 
 .level-row { padding-block: 14.5px; }
 .level-row .segmented { top: 0.52px; flex: none; width: 171px; }
-.level-row:lang(en) { flex-wrap: wrap; row-gap: 10.67px; }
+.level-row:lang(en) { padding-top: 15px; flex-wrap: wrap; row-gap: 10.17px; }
 .level-row:lang(en) > * { flex-basis: 100%; }
 .sheet .searched .bar-symbol { width: 30px; margin: 0 3px; }
 :root:has(.scanner) .status { color: #fff; }

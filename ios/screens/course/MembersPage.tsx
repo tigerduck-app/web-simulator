@@ -9,13 +9,14 @@ import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { useOverlays } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
+import { NothingFound } from '../../ui/NothingFound';
 import { useBrowser } from '../browser/Browser';
 import { formatAddress } from '../mail/addresses';
 import { ComposeSheet } from '../mail/ComposeSheet';
 import '../mail/mail.css';
 import { HoldBar } from '../mail/sendHold';
 import { DEPARTMENT_NAMES, memberSections, moodlePage, roleTitle, type Member } from './moodle';
-import { Avatar, Back, Chevron, MoodleList, NoMatches } from './parts';
+import { Avatar, Back, Chevron, MoodleList, Title } from './parts';
 
 const isOwn = (member: Member) => member.id === demo.moodle?.ownMemberId;
 
@@ -33,7 +34,7 @@ export function MembersPage({ course }: { course: MoodleCourse }) {
       menu={[{ items: [{ label: t('course_members_pin_myself'), checked: settings.pinMyself, onSelect: () => set('pinMyself', !settings.pinMyself) }] }]}
       search={{ query, onChange: setQuery }}
     >
-      {sections.length ? null : <NoMatches />}
+      {sections.length ? null : <NothingFound query={query.trim()} />}
       {sections.map(({ role, title, members }) => (
         <section key={role} className="members-section">
           <h2 className="members-head footnote secondary" aria-label={t(title)}>
@@ -118,7 +119,7 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
       <div className="member-profile" data-own={own ? '' : undefined}>
         <div className="member-head">
           <Avatar name={member.name} size={88} />
-          <h1 className="title-2 bold">{member.name}</h1>
+          <Title className="title-2 bold">{member.name}</Title>
           <p className="subheadline secondary">{t(roleTitle(member.role))}</p>
         </div>
         {rows.length ? (

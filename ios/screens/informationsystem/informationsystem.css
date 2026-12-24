@@ -1,11 +1,14 @@
 .services-filter { padding: 9px 0; }
-.services { margin-top: 22px; }
-.services-title { padding: 10px 16px; color: var(--label-2); }
+/* iOS keeps a section's header under the bar, on glass of its own, until the next one pushes it out. */
+.services:not(:last-child)::after { content: ''; display: block; height: 22px; }
+.services-title { position: sticky; z-index: 2; top: 0; padding: 10px 16px; color: var(--label-2); }
+.services-pinned { position: sticky; z-index: 1; top: 0; height: 40.33px; margin: 22px 0 -40.33px; visibility: hidden; pointer-events: none;
+  background: linear-gradient(light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)) 0 0) bottom / 100% 0.33px no-repeat, light-dark(rgb(251 251 255 / 0.8), rgb(10 10 10 / 0.8));
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.services-pinned[data-shown] { visibility: visible; }
 .service { position: relative; width: 100%; padding: 16px; display: flex; align-items: center; gap: 12px; }
 .service .body { flex: 1; }
 .service .sf { color: var(--text-2); }
 .service::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: light-dark(rgb(0 0 0 / 0.09), rgb(84 84 88 / 0.5)); }
 /* Chinese rows are the higher ones, as in iOS's other lists. */
 .services:lang(en) .service { padding-bottom: 15.67px; }
-.services-none .nothing-found { height: 151.17px; }
-.services-none .nothing-found:lang(en) { height: 150.33px; }

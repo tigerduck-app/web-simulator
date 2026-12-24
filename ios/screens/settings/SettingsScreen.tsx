@@ -7,6 +7,7 @@ import { k, LocaleSwitch, useLocale } from '../../lib/i18n';
 import { useSettings, type Settings } from '../../lib/settings';
 import { BarSearch, PullSearch, usePullSearch } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
+import { NothingFound } from '../../ui/NothingFound';
 import { PickerRow, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
@@ -161,19 +162,7 @@ function Results({ results, query, onOpen }: { results: Result[]; query: string;
     <Section>
       {results.map((result) => <Row key={result.path.join() + result.route.join()} title={result.path.join(' › ')} navigates={result.route.length > 0 && result.route[0] !== 'tabEditor'} onClick={() => onOpen(result)} />)}
     </Section>
-  ) : <NoResults query={query} />;
-}
-
-/** SwiftUI's ContentUnavailableView.search, in iOS's own words. */
-function NoResults({ query }: { query: string }) {
-  const { locale } = useLocale();
-  return (
-    <div className="settings-nothing">
-      <Icon name={sf('magnifyingglass', 'semibold')} size={48} />
-      <span className="title-2 bold">{locale === 'zh' ? `沒有「${query}」的結果` : `No Results for “${query}”`}</span>
-      <span className="subheadline settings-second">{locale === 'zh' ? '請檢查拼字或嘗試新搜尋。' : 'Check the spelling or try a new search.'}</span>
-    </div>
-  );
+  ) : <NothingFound query={query} />;
 }
 
 function AccountRow({ name, signedIn, onSignOut, onSignIn }: { name: string; signedIn: boolean; onSignOut: () => void; onSignIn?: () => void }) {

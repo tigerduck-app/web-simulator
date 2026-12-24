@@ -2,8 +2,9 @@
 .accent { color: var(--accent); }
 .rounded { font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
 .clamped { min-width: 0; overflow-wrap: anywhere; }
-.clamped > .one-line { display: block; }
-.wide-mark { letter-spacing: 0.0137em; }
+/* iOS starts a line it cuts a little further in. */
+.clamped > .one-line { display: block; text-indent: 0.25px; }
+.wide-mark, .wide-mark > span.han { letter-spacing: 0.0165em; }
 .clamped .mark-ends { margin-right: -0.5em; }
 
 /* ---------- The course sheet ---------- */
@@ -15,10 +16,6 @@
 .course-inset { margin-left: 16px; margin-right: 16px; }
 .course-title { display: flex; align-items: flex-start; gap: 12px; }
 .course-title h1 { flex: 1; min-width: 0; }
-/* From 20 points on iOS takes PingFang's display cut, which is smaller and closer; a page gets the text cut only. */
-.course-title h1.title-1:lang(zh) { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 27.32px; letter-spacing: -0.42px; }
-.post .title-3:lang(zh) { font-size: 19.36px; letter-spacing: -0.04px; }
-.post .title-3 .wide-mark { letter-spacing: 0.031em; }
 :is(h1, h2) > .lines { display: block; }
 /* On the first line's baseline. */
 .course-title button { flex: none; margin: 6.85px -0.08px 0 0; color: var(--accent); }
@@ -72,11 +69,10 @@
 .menu-lifted:has(> :is(.discussion-slot, .grades)) { margin-top: -0.1px; border-radius: calc(12px * var(--smooth)); will-change: transform; }
 .menu-lifted > :is(.discussion-slot, .grades) { width: 100%; margin: 0; background: var(--bg); border-radius: inherit; corner-shape: inherit; }
 .layer:has(.moodle-body) ~ .layer .menu-beside .menu-icon { color: var(--accent); }
+/* iOS leaves more room for the last symbol of two than the symbol's own. */
+.page:has(.moodle-body) .bar-symbol:last-child { width: 38.33px; }
 .moodle-avatar { flex: none; display: grid; place-content: center; border-radius: 50%; background: rgb(from var(--text-2) r g b / calc(alpha * 0.25)); color: var(--text); font-weight: 600; line-height: 1; }
-/* iOS draws a large Chinese letter a little smaller. */
-.moodle-avatar[data-large] > span { scale: 0.966; translate: 0.3px 0.58px; }
-.moodle-none { padding: 160px 32px 0; display: grid; justify-items: center; gap: 16px; text-align: center; color: var(--text-2); }
-.moodle-none p { color: var(--text); }
+.moodle-avatar[data-large] > span { position: relative; left: 0.33px; top: 0.5px; font-size: 0.9662em; font-weight: 620; }
 
 .moodle-count { width: 100%; min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 /* iOS measures the tallest symbol a pixel lower than its picture. */
@@ -108,7 +104,7 @@
 .moodle-text pre, .moodle-text code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
 .moodle-article .page-content { padding: 32px 16px 120px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.moodle-capsule { position: absolute; z-index: 11; right: 16px; bottom: 66px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; corner-shape: var(--capsule); background: var(--accent); color: #fff; box-shadow: 0 4px 8px rgb(0 0 0 / 0.3); }
+.moodle-capsule { position: absolute; z-index: 11; right: 16px; bottom: 66px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; corner-shape: var(--capsule); background: var(--accent); color: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); }
 
 /* ---------- Members ---------- */
 
@@ -137,7 +133,7 @@
 .member-interests span { padding: 3px 8px; border-radius: 999px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.12); color: var(--accent); }
 /* This symbol's button is narrower alone than others are. */
 .member .bar-symbol { width: 29.33px; margin: 0 3.33px; }
-.member-edit { position: absolute; z-index: 11; right: 16px; bottom: 50px; width: 56px; height: 56px; border-radius: 50%; display: grid; place-content: center; background: var(--accent); color: #fff; box-shadow: 0 4px 8px rgb(0 0 0 / 0.3); }
+.member-edit { position: absolute; z-index: 11; right: 16px; bottom: 50px; width: 56px; height: 56px; border-radius: 50%; display: grid; place-content: center; background: var(--accent); color: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 0.2); }
 
 /* ---------- Announcements and forums ---------- */
 
@@ -166,6 +162,8 @@
 .post { overflow: hidden; }
 .post-text { padding: 12px; display: grid; gap: 8px; }
 .post-text[data-first] { padding: 16px; }
+/* SF's semibold is 590 to iOS and 600 to a page. */
+.post .title-3:lang(en) { font-variation-settings: 'wght' 590; }
 .post-head { display: flex; align-items: center; gap: 8px; }
 .post-answers { display: flex; align-items: center; gap: 8px; }
 .post-deleted { font-style: italic; font-synthesis: none; color: var(--text-2); }
@@ -198,8 +196,15 @@
 .preview-spreadsheet .preview-page { padding: 3.8px 0 0 8px; }
 :root:has(.preview:not(.preview-pdf)) .status { color: #000; }
 :root[data-theme='dark'] .preview:not(.preview-pdf) { --glass: rgb(179 179 179); --glass-line: -0.67px 0 rgb(0 0 20 / 0.3), 0.67px 0 rgb(0 0 20 / 0.3); }
+:root[data-theme='light'] .preview.preview-presentation {
+  --glass: rgb(216 223 233);
+  --glass-shadow: inset 0 0.34px rgb(255 255 255 / 0.35), inset 0 0.67px rgb(255 255 255 / 0.3), inset 0 1px rgb(255 255 255 / 0.2), inset 0 -0.34px rgb(255 255 255 / 0.35), inset 0 -0.67px rgb(255 255 255 / 0.3), inset 0 -1px rgb(255 255 255 / 0.2);
+}
 :root[data-theme='dark'] .preview.preview-presentation { --glass: rgb(153 161 171); }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
+/* Quick Look puts its symbols two pixels lower than the pages do. */
+:is(.preview, .page:has(.archive)) > .page-bar .bar-item > .sf { position: relative; left: -0.33px; top: 0.67px; }
+.preview-more .sf { position: relative; left: -0.17px; top: 0.67px; }
 .preview-title { position: absolute; top: 11.67px; left: 72px; right: 98px; display: grid; justify-content: center; }
 .preview-title button { position: relative; min-width: 0; height: 20.67px; font-weight: 600; line-height: 22px; }
 .preview-title .one-line { display: block; margin-top: -0.33px; }
@@ -243,7 +248,7 @@
 .assignment-due-text { min-width: 0; display: grid; gap: 2px; }
 /* The label is the smaller text: ending together puts both on one baseline. */
 .assignment-group { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.assignment-group > :first-child { display: flex; align-items: center; gap: 8px; }
+.assignment-group > :first-child { display: flex; align-items: center; gap: 8.33px; }
 .assignment-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .assignment-part-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 /* Outside a date Safari's own gap is iOS's. */
@@ -299,4 +304,3 @@
 [data-kind='meta'] { color: var(--meta); }
 [data-kind='type'], [data-kind='built_in'], [data-kind='params'] { color: var(--type); }
 [data-kind='class'] { color: var(--class); }
-.assignment-due-time { font-family: 'Chinese title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }

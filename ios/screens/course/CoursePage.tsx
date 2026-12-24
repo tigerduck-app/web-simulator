@@ -18,7 +18,7 @@ import { FilesPage } from './FilesPage';
 import { GradesPage } from './GradesPage';
 import { MembersPage } from './MembersPage';
 import { moodlePage, plainText, ReadDiscussions, sectionRows, summaryOf } from './moodle';
-import { Chevron, Clamped, Dot, MoodleText, Rows, Wrapped } from './parts';
+import { Chevron, Clamped, Dot, MoodleText, Rows, Title, Wrapped } from './parts';
 
 /** The app's CourseDetailChanges: what changes on each day to come, without what the cards above already show. */
 function changeRows(course: DemoCourse, shown: Meeting | undefined, locale: Locale, t: Translate): { day: number; summary: string }[] {
@@ -60,7 +60,7 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
       <div className="course-stack">
         <header>
           <div className="course-title">
-            <h1 className="title-1 bold"><Wrapped>{text(course.name, locale)}</Wrapped></h1>
+            <Title className="title-1 bold">{text(course.name, locale)}</Title>
             {moodle ? (
               <Pressable aria-label={t('a11y_course_detail_open_moodle')} onClick={() => open(moodlePage(`/course/view.php?id=${moodle.moodleId}`))}>
                 <Icon name={sf('arrow.up.right.square.fill')} size={22} />

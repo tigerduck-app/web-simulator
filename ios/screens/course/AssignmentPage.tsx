@@ -5,11 +5,12 @@ import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { fullDayTime, monthShort, taipei, useNow, weekdayTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { useCourseName } from '../classtable/tables';
-import { Icon, sf } from '../../ui/Icon';
+import { Icon, sf, StackedIcon } from '../../ui/Icon';
+import { han } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { displayName, gradesOf, moodlePage, scoreOf } from './moodle';
-import { Back, fileRows, MoodleText, Rows, Wrapped } from './parts';
+import { Back, fileRows, MoodleText, Rows, Title, Wrapped } from './parts';
 
 const MINUTE = 60;
 
@@ -84,7 +85,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
     >
       <header className="assignment-head">
         <Wrapped className="subheadline secondary">{courseName}</Wrapped>
-        <h1 className="title-2 bold"><Wrapped>{assignment.title}</Wrapped></h1>
+        <Title className="title-2 bold">{assignment.title}</Title>
       </header>
       <div className="card assignment-summary">
         <div className="assignment-due">
@@ -94,7 +95,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
           </span>
           <span className="assignment-due-text">
             <span className="caption secondary">{t('assignment_detail_due')}</span>
-            <span className="title-3 semibold digits assignment-due-time">{weekdayTime(due, locale)}</span>
+            <span className="title-3 semibold digits">{han(weekdayTime(due, locale))}</span>
             <span className="footnote digits" style={{ color: left.color, fontWeight: left.strong ? 600 : 400 }}>{left.text}</span>
           </span>
         </div>
@@ -102,7 +103,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
           <>
             <i className="moodle-line" />
             <div className="assignment-group">
-              <span className="subheadline secondary"><Icon name={sf('person.2')} size={15} />{t('assignment_detail_group')}</span>
+              <span className="subheadline secondary"><StackedIcon name={sf('person.2')} size={15} />{t('assignment_detail_group')}</span>
               <span className="headline">{text(submission.group.name, locale)}</span>
             </div>
           </>

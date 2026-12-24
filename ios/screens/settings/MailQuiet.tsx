@@ -141,6 +141,7 @@ export function MuteRuleSheet({ rule, onSave }: { rule?: MuteRule; onSave: (rule
       trailing={
         <BarButton
           label={t(rule ? k('action_done') : k('action_add'))}
+          strong
           disabled={!draft.value.trim()}
           onClick={() => {
             onSave({ ...draft, value: draft.value.trim() });

@@ -95,6 +95,7 @@ export function TabEditor() {
       trailing={
         <BarButton
           label={t('tab_editor_apply_action')}
+          strong
           onClick={() => {
             // An empty bar is the first one again, as in the app.
             if (tabs.join() !== settings.tabs.join()) set('tabs', tabs.length ? tabs : DEFAULT_TABS);

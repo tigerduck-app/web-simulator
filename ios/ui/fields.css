@@ -24,7 +24,7 @@
 .bar-search-field { position: relative; flex: 1; min-width: 0; height: 44px; border-radius: 22px; corner-shape: var(--capsule); }
 .bar-search-field:not(.glass) { background: var(--fill-3); }
 /* As in UIKit the field is all of the capsule, with its symbols over it. */
-.bar-search-field .text-field { position: absolute; z-index: 1; inset: 0; height: 44px; padding: 0 40px 0 40.2px; }
+.bar-search-field .text-field { position: absolute; z-index: 1; inset: 0; height: 44px; padding: 0 40px 0 39.7px; }
 .bar-search-field > .sf { position: absolute; z-index: 2; top: 12px; left: 12.33px; pointer-events: none; }
 .bar-search-field button { position: absolute; z-index: 2; top: 11.67px; right: 14.33px; width: 20px; height: 20px; display: grid; place-content: center; color: var(--label); }
 .bar-search-field button::after { content: ''; position: absolute; inset: -12px; }

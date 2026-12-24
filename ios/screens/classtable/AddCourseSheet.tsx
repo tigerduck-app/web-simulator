@@ -10,7 +10,7 @@ import { Page } from '../../ui/Page';
 import { Segmented } from '../../ui/controls';
 import { BackButton, BarButton } from '../../ui/bar';
 import { busySlots, PeriodsPage } from './PeriodsPage';
-import { NothingFound } from './NothingFound';
+import { NothingFound } from '../../ui/NothingFound';
 import { useOwnCourses } from './tables';
 import './classtable.css';
 
@@ -161,7 +161,7 @@ function AnyPage({ title, searches }: { title: string; searches?: boolean }) {
       <List>
         {query.trim() ? null : (
           <Section>
-            <Row title={t('course_search_any')} selected onClick={pop} trailing={<Icon name={sf('checkmark', searches ? 'regular' : 'semibold')} size={17} className="list-tinted" />} />
+            <Row title={t('course_search_any')} selected onClick={pop} trailing={<Icon name={sf('checkmark', searches ? 'regular' : 'semibold')} size={17} className={searches ? 'list-tinted' : 'list-tinted picked-check'} />} />
           </Section>
         )}
       </List>
