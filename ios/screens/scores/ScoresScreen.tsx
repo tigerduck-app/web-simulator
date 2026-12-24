@@ -11,7 +11,7 @@ import { Motion } from '../../ui/Motion';
 import { useOverlays } from '../../ui/overlays';
 import { setText } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
-import { Page, restBefore } from '../../ui/Page';
+import { Page, restBefore, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { GPAChart } from './GPAChart';
 import { gradeColor, termName, transcript, type Grade, type TermScores } from './scores';
@@ -60,8 +60,6 @@ export default function ScoresScreen({ embedded }: { embedded?: boolean }) {
     </Page>
   );
 }
-
-const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
 function Credits({ label, value, color }: { label: string; value: number; color: string }) {
   const { t } = useLocale();

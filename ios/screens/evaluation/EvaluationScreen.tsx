@@ -8,7 +8,7 @@ import { LinesSpan } from '../../ui/Lines';
 import { List, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
-import { Page } from '../../ui/Page';
+import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { bestAnswers, isComplete, wouldReplace, type Answers } from './answers';
 import './evaluation.css';
@@ -87,8 +87,6 @@ export default function EvaluationScreen({ embedded }: { embedded?: boolean }) {
     </Page>
   );
 }
-
-const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
 function FormPage({ course, onSent }: { course: Course; onSent: () => void }) {
   const { t, locale } = useLocale();

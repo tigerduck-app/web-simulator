@@ -7,7 +7,7 @@ import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
 import { sf } from '../../ui/Icon';
 import { setText } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
-import { Page } from '../../ui/Page';
+import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { useJoined } from '../../ui/list';
@@ -106,8 +106,6 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
     </Page>
   );
 }
-
-const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
 function Card({ bulletin, isRead }: { bulletin: Bulletin; isRead: boolean }) {
   return (

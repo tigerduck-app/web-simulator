@@ -3,7 +3,7 @@ import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
-import { Page } from '../../ui/Page';
+import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SideScroll } from '../../ui/SideScroll';
 import { CATEGORIES, useBrowser } from '../browser/Browser';
@@ -55,6 +55,3 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
     </Page>
   );
 }
-
-/** The demo account's pages are always fresh; the app still takes a moment to say so. */
-const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));

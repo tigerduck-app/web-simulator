@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { FEATURES, type Feature } from '../../features';
 import { useLocale } from '../../lib/i18n';
-import { useListMotion } from '../../lib/listMotion';
+import { SMOOTH, useListMotion } from '../../lib/listMotion';
+import { prefersReducedMotion } from '../../lib/springs';
 import { BarButton, BarButtons } from '../../ui/bar';
 import { SectionHeader } from '../../ui/controls';
 import { TextField } from '../../ui/fields';
@@ -23,13 +24,16 @@ function sectionShown(page: Element): string | null {
   return [...page.querySelectorAll<HTMLElement>('[data-section]')].filter((node) => node.getBoundingClientRect().top <= line).at(-1)?.dataset.section ?? null;
 }
 
-/** Turns Home's editing on and off. The page that opens starts at the section the other one showed. */
+/** Turns Home's editing on and off. The page that opens starts at the section the other one showed, and the two fade over each other. */
 export function useHomeEdit() {
   const [editing, setEditing] = useState(false);
   const place = useRef<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const left = useRef<{ copy: HTMLElement; top: number } | null>(null);
   const turn = (on: boolean) => {
     place.current = root.current && sectionShown(root.current);
+    const content = root.current?.querySelector<HTMLElement>('.page-content');
+    left.current = content && !prefersReducedMotion() ? { copy: content.cloneNode(true) as HTMLElement, top: content.getBoundingClientRect().top } : null;
     setEditing(on);
   };
   useLayoutEffect(() => {
@@ -37,6 +41,15 @@ export function useHomeEdit() {
     // The first section starts the page, which stays at its top.
     if (target?.previousElementSibling?.matches('[data-section]')) root.current!.scrollTop += target.getBoundingClientRect().top - root.current!.getBoundingClientRect().top - BAR;
     place.current = null;
+    if (!left.current) return;
+    const [page, { copy, top }] = [root.current!, left.current];
+    left.current = null;
+    page.querySelector('.page-content')!.animate([{ opacity: 0 }, { opacity: 1 }], SMOOTH);
+    copy.inert = true;
+    copy.setAttribute('aria-hidden', 'true');
+    Object.assign(copy.style, { position: 'absolute', left: '0', right: '0', top: `${top - page.getBoundingClientRect().top + page.scrollTop}px` });
+    page.append(copy);
+    copy.animate([{ opacity: 1 }, { opacity: 0 }], { ...SMOOTH, fill: 'forwards' }).finished.finally(() => copy.remove());
   }, [editing]);
   return { editing, turn, root };
 }
@@ -48,7 +61,7 @@ export function Shortcuts({ section }: { section: HomeSection }) {
   return (
     <div className="more-grid home-widgets">
       {section.widgets.map((id) => (
-        <Pressable key={id} press="card" className="more-card card" onClick={() => nav.push(FEATURES[id].page(true))}><Widget id={id} /></Pressable>
+        <Pressable key={id} press="card" className="more-card card" onClick={() => nav.push(FEATURES[id].page())}><Widget id={id} /></Pressable>
       ))}
     </div>
   );
@@ -58,10 +71,10 @@ export function Shortcuts({ section }: { section: HomeSection }) {
 }
 
 /** The app's HomeEditPage: each section as an outline to drag, with a button that removes it. */
-export function HomeEditPage({ title, hidesBack, root, onDone }: { title: string; hidesBack?: boolean; root: RefObject<HTMLDivElement | null>; onDone: () => void }) {
+export function HomeEditPage({ title, hidesBack, sections, root, onDone }: { title: string; hidesBack?: boolean; sections: HomeSection[]; root: RefObject<HTMLDivElement | null>; onDone: () => void }) {
   const { t } = useLocale();
   const { sheet } = useOverlays();
-  const { sections, move, remove, moveShortcut, removeShortcut } = useHomeLayout();
+  const { move, remove, moveShortcut, removeShortcut } = useHomeLayout();
   const list = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   useListMotion(list, sections.map(({ id }) => id).join());

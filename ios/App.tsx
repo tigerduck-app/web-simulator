@@ -14,11 +14,11 @@ import { Downloads, ReadDiscussions } from './screens/course/moodle';
 import { MailboxProvider } from './screens/mail/mailbox';
 import { SendHoldProvider } from './screens/mail/sendHold';
 import { ReadBulletins } from './screens/bulletins/read';
-import { HomeLayoutProvider } from './screens/home/layout';
+import { HomeFilter, HomeLayoutProvider } from './screens/home/layout';
 import { HolidayClasses } from './screens/calendar/holidayClasses';
 import { StorageProvider } from './screens/settings/storage';
 import { PickedBuilding } from './screens/emptyclassrooms/picked';
-import { NavStack, useNav, type Stack } from './ui/NavStack';
+import { NavStack, type Stack } from './ui/NavStack';
 import { sf } from './ui/Icon';
 import { OverlayHost, useOverlays } from './ui/overlays';
 import { SwipeScope } from './ui/SwipeRow';
@@ -48,7 +48,7 @@ export function App({ locale, setLocale, theme }: { locale: Locale; setLocale: (
 }
 
 /** What the app keeps for as long as it runs. */
-const STORES = [ClubSubscriptionsProvider, ClassTablesProvider, AssignmentMarks.Provider, IgnoredCourses.Provider, ReadDiscussions.Provider, Downloads.Provider, SettingsProvider, StorageProvider, HomeLayoutProvider, MailboxProvider, SendHoldProvider, ReadBulletins.Provider, HolidayClasses.Provider, PickedBuilding.Provider, SwipeScope];
+const STORES = [ClubSubscriptionsProvider, ClassTablesProvider, AssignmentMarks.Provider, IgnoredCourses.Provider, ReadDiscussions.Provider, Downloads.Provider, SettingsProvider, StorageProvider, HomeLayoutProvider, HomeFilter.Provider, MailboxProvider, SendHoldProvider, ReadBulletins.Provider, HolidayClasses.Provider, PickedBuilding.Provider, SwipeScope];
 function Stores({ children }: { children: ReactNode }) {
   return STORES.reduceRight<ReactNode>((inside, Store) => <Store>{inside}</Store>, children);
 }
@@ -76,6 +76,7 @@ function Tabs() {
   const { contextMenu } = useOverlays();
   /** Counts how often the held More tab was asked for the settings. */
   const [asked, setAsked] = useState(0);
+  useEffect(() => { if (asked) stack.current?.show(FEATURES.settings.page()); }, [asked]);
   const { scan } = useCodes();
   const tables = useTableTab(() => select('classTable'));
   const hold = (id: Feature, button: HTMLElement): boolean => {
@@ -90,7 +91,7 @@ function Tabs() {
     <TabRoute.Provider value={showTab}>
       {tabs.filter((id) => opened.has(id) || id === selected).map((id) => (
         <div key={id} className="tab-page" role="tabpanel" inert={id !== selected} data-away={id !== selected ? '' : undefined}>
-          {id === 'more' && asked ? <NavStack key={asked} ref={id === selected ? stack : null} root={<>{FEATURES.more.page()}<SettingsOnTop /></>} /> : <NavStack ref={id === selected ? stack : null} root={FEATURES[id].page()} />}
+          <NavStack ref={id === selected ? stack : null} root={FEATURES[id].page()} />
         </div>
       ))}
       <TabBar
@@ -106,12 +107,4 @@ function Tabs() {
       />
     </TabRoute.Provider>
   );
-}
-
-/** Opens the settings on More's new stack, as the app does when the held tab asks for them. */
-function SettingsOnTop() {
-  const { push } = useNav();
-  const first = useRef(push);
-  useEffect(() => first.current(FEATURES.settings.page()), []);
-  return null;
 }

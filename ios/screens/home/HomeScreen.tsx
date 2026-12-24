@@ -1,9 +1,11 @@
-import { lazy, useMemo, useRef, useState } from 'react';
+import { lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { isInSession } from '../../lib/academicCalendar';
 import { AssignmentMarks, assignments, IgnoredCourses, type Assignment, type Mark } from '../../lib/assignments';
+import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
 import { k, useLocale } from '../../lib/i18n';
 import { SNAPPY, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
-import { hhmm, monthDay, taipei, useNow } from '../../lib/time';
+import { hhmm, monthDay, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
@@ -11,7 +13,7 @@ import { sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import type { MenuSection } from '../../ui/overlays';
-import { Page } from '../../ui/Page';
+import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { useCourseName } from '../classtable/tables';
@@ -19,7 +21,7 @@ import { useOpenClub } from '../clubs/ClubSheet';
 import { useOpenCourse } from '../course/CourseSheet';
 import { usePageSettings } from '../settings/pageSettings';
 import { HomeEditPage, Shortcuts, useHomeEdit } from './HomeEdit';
-import { titleOf, useHomeLayout } from './layout';
+import { HomeFilter, titleOf, useHomeLayout, type Filter } from './layout';
 import { TimeSlider } from './TimeSlider';
 import './home.css';
 
@@ -39,7 +41,6 @@ const ACTIONS = {
   unignore: { label: k('assignment_ignore_undo'), icon: sf('eye.fill'), menuIcon: sf('eye'), color: 'var(--gray)' },
 };
 
-type Filter = 'incomplete' | 'all' | 'ignored';
 const FILTERS = { incomplete: k('assignment_filter_incomplete'), all: k('assignment_filter_all'), ignored: k('assignment_filter_ignored') };
 const NONE = { incomplete: k('home_assignments_none_incomplete'), all: k('home_assignments_none'), ignored: k('home_assignments_no_ignored') };
 
@@ -51,7 +52,7 @@ function greeting(now: number): string {
 export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
   const now = useNow();
-  const [chosen, setFilter] = useState<Filter>('incomplete');
+  const [chosen, setFilter] = HomeFilter.useValue();
   const [opened, setOpened] = useState(0);
   const [marks, setMarks] = AssignmentMarks.useValue();
   const { settings, set } = useSettings();
@@ -59,7 +60,11 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const openCourse = useOpenCourse();
   const nav = useNav();
   const openSettings = usePageSettings();
-  const { sections } = useHomeLayout();
+  const layout = useHomeLayout().sections;
+  const clubs = useClubSubscriptions();
+  // Between two terms the time machine shows only while an activity is ahead.
+  const quiet = !isInSession(startOfTaipeiDay(now)) && clubOccurrences(clubs.ids, now, locale, clubs).every(({ ignored }) => ignored);
+  const sections = quiet ? layout.filter(({ type }) => type !== 'todayCourses') : layout;
   const { editing, turn, root } = useHomeEdit();
   const [ignored, setIgnored] = IgnoredCourses.useValue();
   const all = useMemo(() => assignments(locale), [locale]);
@@ -67,13 +72,14 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const isIgnored = (item: Assignment) => marks.get(item.id) === 'ignored' || ignored.has(item.courseNo);
   const filters: Filter[] = all.some(isIgnored) ? ['incomplete', 'all', 'ignored'] : ['incomplete', 'all'];
   const filter = filters.includes(chosen) ? chosen : 'all';
+  useEffect(() => setFilter(filter), [filter, setFilter]);
   const list = useRef<HTMLDivElement>(null);
-  useListMotion(list, [...marks, ...ignored].join(), 'data-item', SNAPPY);
   // What is due comes first, the soonest on top, then what is past, the latest on top.
   const ordered = [...all.filter((item) => item.due > now), ...all.filter((item) => item.due <= now).reverse()];
   const shown = ordered.filter((item) =>
-    filter === 'incomplete' ? !item.submitted && !marks.has(item.id) && !isIgnored(item) : filter === 'all' ? !isIgnored(item) || item.submitted : isIgnored(item)
+    filter === 'incomplete' ? !item.submitted && !marks.has(item.id) && !isIgnored(item) : filter === 'all' || isIgnored(item)
   );
+  useListMotion(list, shown.map(({ id }) => id).join(), 'data-item', SNAPPY);
   const mark = (item: Assignment, next?: Mark) =>
     setMarks((list) => {
       const changed = new Map(list);
@@ -113,11 +119,12 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
     ].filter(({ items }) => items.length);
   };
 
-  if (editing) return <HomeEditPage title={t(greeting(now))} hidesBack={embedded} root={root} onDone={() => turn(false)} />;
+  if (editing) return <HomeEditPage title={t(greeting(now))} hidesBack={embedded} sections={sections} root={root} onDone={() => turn(false)} />;
   return (
     <Page
       title={t(greeting(now))}
       hidesBack={embedded}
+      onRefresh={refreshed}
       scrollRef={root}
       trailing={
         <HeaderMenu

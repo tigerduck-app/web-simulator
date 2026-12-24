@@ -15,7 +15,7 @@ interface Entry {
   icon: Symbol;
   /** The same symbol as a tab draws it. */
   tab: Symbol;
-  /** Opened as a tab, or pushed from More with `embedded`. */
+  /** Opened as a tab or from Home, or pushed from More with `embedded`, which has no back button. */
   page: (embedded?: boolean) => ReactNode;
 }
 
@@ -42,7 +42,7 @@ export const fetchScreens = () => Promise.all([
 
 /** The app's AppFeature: what a tab or a card of More opens. */
 export const FEATURES: Record<Feature, Entry> = {
-  home: { title: k('feature_home'), short: k('feature_home_short'), icon: sf('house.fill'), tab: sf('house.fill', 'medium', 'large'), page: () => <HomeScreen /> },
+  home: { title: k('feature_home'), short: k('feature_home_short'), icon: sf('house.fill'), tab: sf('house.fill', 'medium', 'large'), page: (embedded) => <HomeScreen embedded={embedded} /> },
   classTable: { title: k('feature_class_table'), short: k('feature_class_table_short'), icon: sf('calendar.day.timeline.left'), tab: sf('calendar.day.timeline.left', 'medium', 'large'), page: (embedded) => <ClassTableScreen embedded={embedded} /> },
   calendar: { title: k('feature_calendar'), short: k('feature_calendar_short'), icon: sf('calendar'), tab: sf('calendar', 'medium', 'large'), page: (embedded) => <CalendarScreen embedded={embedded} /> },
   schoolMail: { title: k('feature_school_mail'), short: k('feature_school_mail_short'), icon: sf('envelope.fill'), tab: sf('envelope.fill', 'medium', 'large'), page: (embedded) => <MailScreen embedded={embedded} /> },

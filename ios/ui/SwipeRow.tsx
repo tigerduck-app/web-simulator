@@ -144,7 +144,19 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
     ) : null;
 
   return (
-    <div ref={row} data-item={item} className={['swipe-row', inList && 'swipe-listed', className].filter(Boolean).join(' ')}>
+    <div
+      ref={row}
+      data-item={item}
+      className={['swipe-row', inList && 'swipe-listed', className].filter(Boolean).join(' ')}
+      // A tap on an open row only closes it.
+      onClickCapture={(event) => {
+        if (open.close !== close || (event.target as Element).closest('.swipe-side')) return;
+        event.stopPropagation();
+        event.preventDefault();
+        open.close = null;
+        close();
+      }}
+    >
       {side(leading, 'leading')}
       {side(trailing, 'trailing')}
       <Motion className="swipe-content" live={{ x }}>{children}</Motion>

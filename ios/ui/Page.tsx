@@ -107,6 +107,9 @@ function InlineTitle({ children }: { children: string }) {
   return <h1 ref={node} className="page-title one-line"><span>{setText(children)}</span></h1>;
 }
 
+/** What stands in for asking the school again. */
+export const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
+
 export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {
   const { t } = useLocale();
   const nav = useNav();

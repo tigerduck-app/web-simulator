@@ -31,6 +31,10 @@ export const LIST_ICONS: Partial<Record<SectionType | Feature, Symbol>> = {
   gpa: sf('chart.bar.fill', 'regular', 'large'),
 };
 
+/** The app's AssignmentFilter, which it keeps. */
+export type Filter = 'incomplete' | 'all' | 'ignored';
+export const HomeFilter = phoneState<Filter>('HomeFilter', () => 'incomplete');
+
 /** The app's HomeLayout: what Home shows, and in which order. */
 const store = phoneState<HomeSection[]>('HomeLayout', () => [
   { id: 'today-courses', type: 'todayCourses', widgets: [] },

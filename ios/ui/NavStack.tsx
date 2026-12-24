@@ -50,7 +50,11 @@ function Loading() {
  * UINavigationController: pages slide in from the right; a swipe from the edge, or anywhere on the page,
  * goes back. A sheet grows to its largest height with a page pushed in it, unless `expands` is false.
  */
-export interface Stack { tappedAgain: () => void }
+export interface Stack {
+  tappedAgain: () => void;
+  /** Leaves this page alone on the first one. */
+  show: (page: ReactNode) => void;
+}
 
 export function NavStack({ root, expands = true, ref }: { root: ReactNode; expands?: boolean; ref?: Ref<Stack> }) {
   const [entries, setEntries] = useState<Entry[]>([{ key: 0, page: null }]);
@@ -62,6 +66,7 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
   const busy = useRef<false | 'stays' | 'leaves'>(false);
   const nextKey = useRef(1);
   const pushing = useRef(false);
+  const alone = useRef(false);
   const frame = useRef<HTMLDivElement>(null);
   /** Where the finger was when the swipe started, when, and where the page was. */
   const from = useRef({ x: 0, at: 0, progress: 0 });
@@ -108,7 +113,11 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
       if (entries.length > 1) popTo(0);
       else frame.current!.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     },
-  }), [entries.length, popTo]);
+    show: (page) => {
+      alone.current = !busy.current;
+      push(page);
+    },
+  }), [entries.length, popTo, push]);
 
   useLayoutEffect(() => {
     if (!pushing.current) {
@@ -121,7 +130,14 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
     pushing.current = false;
     progress.set(1);
     fade('push');
-    void animateTo(progress, 0, { ...spring('navigation'), onComplete: () => (busy.current = false) });
+    void animateTo(progress, 0, {
+      ...spring('navigation'),
+      onComplete: () => {
+        busy.current = false;
+        if (alone.current) setEntries((list) => [list[0], ...list.slice(1).slice(-1)]);
+        alone.current = false;
+      },
+    });
   }, [clear, entries, fade, progress]);
 
   const swipe = (edgeOnly: boolean): PanHandlers => ({

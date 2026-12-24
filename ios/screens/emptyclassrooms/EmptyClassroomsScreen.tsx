@@ -8,7 +8,7 @@ import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
 import { useJoined } from '../../ui/list';
 import { useOverlays } from '../../ui/overlays';
 import { setText } from '../../ui/Lines';
-import { Page } from '../../ui/Page';
+import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SideScroll } from '../../ui/SideScroll';
 import { useOwnCourses } from '../classtable/tables';
@@ -198,8 +198,6 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
     </Page>
   );
 }
-
-const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
 function StateCard({ icon, title, children }: { icon: Symbol; title: string; children?: ReactNode }) {
   return (
