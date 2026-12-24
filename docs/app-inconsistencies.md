@@ -7,6 +7,7 @@
 - 尺寸單位是 pt。標「實測」的來自 App 在 iPhone 18 Pro 模擬器上的元素框，其餘讀自原始碼。
 - 「模擬器」一欄是 App 統一後，這個 repo 可以刪掉或合併的地方。
 - 沒有檢查 Mac 版、小工具、登入導覽與「新功能」頁。
+- 2026-12-25 對照 v4.2.12：第 1 節與第 6 節逐項看過原始碼，全部仍在，只有行號稍有移動。預計在 v4.2.13 調整。
 
 ## 1. 比較像缺陷，建議先看
 
@@ -14,7 +15,7 @@
 |---|---|---|---|
 | 1.1 | 三處用 `Color.accentColor`，它不吃 `.tint(...)`，所以使用者換了主題色，這三處仍是系統藍。`GPATrendChart.swift:12` 的註解已寫明這件事 | `F/ClassTable/Components/CourseSearchFilterView.swift:318`、`F/CourseEvaluation/CourseEvaluationFormView.swift:134`、`F/Browser/BrowserSheets.swift:217` | 改用 `.tint` |
 | 1.2 | 信箱的資料夾標籤加了兩次內距（12/4 之外 `glassChip` 又加 12/8），實測 92x42，其他頁的標籤約 32 高 | `F/SchoolMail/Components/MailFolderChipBar.swift:69-71`、`UI/Theme/View+GlassEffect.swift:8-12` | 改用 `presetChip`，見 2.2 |
-| 1.3 | 討論區、成績載入完成但沒有內容時，整頁空白，沒有任何說明 | `F/CourseMoodle/MoodleForumsView.swift:17`、`MoodleGradesView.swift:17` | 補 `EmptyStateView` |
+| 1.3 | （輕微）討論區、成績載入完成但沒有內容時，整頁空白。課程頁平常不會列出沒有內容的項目（`MoodleCourseStore.swift` 的 `sectionRows`），所以只有停在那一頁、重新整理後內容剛好被清空才會看到 | `F/CourseMoodle/MoodleForumsView.swift:17`、`MoodleGradesView.swift:17` | 補 `EmptyStateView`，可以最後再做 |
 | 1.4 | 寫信頁有兩個按鈕都叫「加入附件」，只靠迴紋針與照片圖示區分，VoiceOver 唸起來相同 | `F/SchoolMail/MailComposeView.swift:93-98` | 照片那個另取名稱 |
 | 1.5 | 重新登入橫幅的 X 沒有輔助使用名稱；收件人標籤的 X 唸成「名字 ×」，其他地方都是「移除 …」 | `UI/SharedUI/NTUSTReauthErrorBanner.swift:26-33`、`MailRecipientTokenField.swift:138` | 補「關閉」與「移除 名字」 |
 | 1.6 | 公告訂閱規則的編輯頁只有「完成」，按返回會默默丟掉修改；信箱的靜音規則有「取消」與「完成」 | `F/Bulletins/Components/SubscriptionRuleEditorView.swift:119`、`F/SchoolMail/MailMuteRuleEditor.swift:99-108` | 兩者用同一種結束方式 |
