@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import demo from '../../demo/demo.json' with { type: 'json' };
 import { pick, plainStep, readScreens } from './screens.mjs';
 
 const read = (screens) => {
@@ -32,4 +33,8 @@ test('targets become objects in one language', () => {
   assert.deepEqual(plainStep({ tap: 'k' }, 'en').tap, { key: 'k' });
   assert.deepEqual(plainStep({ tap: { label: { zh: '課', en: 'Course' }, index: 1 } }, 'en').tap, { label: 'Course', index: 1 });
   assert.deepEqual(plainStep({ tap: { label: 'x' } }, 'zh').tap, { label: 'x' });
+  const course = demo.courses[1];
+  assert.deepEqual(plainStep({ tap: { demo: 'courses.1.name', match: 'contains' } }, 'en').tap, { label: course.name.en, match: 'contains' });
+  assert.deepEqual(plainStep({ tap: { demo: 'courses.1.courseNo' } }, 'zh').tap, { label: course.courseNo });
+  assert.throws(() => plainStep({ tap: { demo: 'courses.99.name' } }, 'zh'), /no courses.99.name/);
 });

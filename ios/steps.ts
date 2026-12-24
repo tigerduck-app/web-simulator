@@ -1,11 +1,13 @@
 import { cubicBezier } from 'motion/react';
 import table from '../demo/strings.json';
+import { demo as data, text as textIn, type DemoText } from './lib/demo';
 import { format, type Locale } from './lib/i18n';
 import { settingOf } from './ui/Lines';
 
-/** What a step acts on: a localization key, or a label and how to match it. See fidelity/README.md. */
+/** What a step acts on: a localization key, a text's place in demo.json, or a label, and how to match it. See fidelity/README.md. */
 export type Target = string | {
   key?: string;
+  demo?: string;
   label?: string | Record<Locale, string>;
   args?: (string | number)[];
   match?: 'equals' | 'prefix' | 'contains';
@@ -230,10 +232,10 @@ export function elements(): ScreenElement[] {
 const KINDS: Record<string, readonly Kind[]> = { button: ['button', 'link', 'tab'], text: ['text', 'header'], field: ['field'], switch: ['switch'] };
 
 function textFor(target: Target, lang: Locale): string {
-  const { key, label, args = [] } = typeof target === 'string' ? { key: target } : target;
+  const { key, demo, label, args = [] } = typeof target === 'string' ? { key: target } : target;
   if (key === undefined) {
-    const text = typeof label === 'object' ? label[lang] : label;
-    if (text === undefined) throw new Error(`a target needs a key or a label: ${JSON.stringify(target)}`);
+    const text = demo ? textIn(demo.split('.').reduce<any>((at, name) => at?.[name], data) as DemoText, lang) : typeof label === 'object' ? label[lang] : label;
+    if (!text) throw new Error(`a target needs a key, a text of demo.json or a label: ${JSON.stringify(target)}`);
     return text;
   }
   const text = (table as Record<Locale, Record<string, string>>)[lang][key];

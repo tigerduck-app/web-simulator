@@ -4,6 +4,7 @@ import { join } from 'node:path';
 const TARGETS = ['tap', 'hold', 'press', 'swipe', 'scrollTo', 'into', 'waitFor'];
 
 const SCREENS = join(import.meta.dirname, '../screens');
+const DEMO = JSON.parse(readFileSync(join(import.meta.dirname, '../../demo/demo.json'), 'utf8'));
 
 const read = (folder) => Object.assign({}, ...readdirSync(folder).filter((name) => name.endsWith('.json')).sort()
   .map((name) => JSON.parse(readFileSync(join(folder, name), 'utf8')).screens));
@@ -34,8 +35,13 @@ export function pick(ids, names) {
 
 /** A step as the test runner decodes it: targets as objects, labels in one language. */
 export function plainStep(step, language) {
-  const target = (value) => typeof value === 'string' ? { key: value }
-    : typeof value.label === 'object' ? { ...value, label: value.label[language] } : value;
+  const target = (value) => {
+    if (typeof value === 'string') return { key: value };
+    const { demo, ...rest } = value;
+    const label = demo ? demo.split('.').reduce((at, name) => at?.[name], DEMO) : value.label;
+    if (demo && !label) throw new Error(`demo.json has no ${demo}`);
+    return typeof label === 'object' ? { ...rest, label: label[language] } : demo ? { ...rest, label } : rest;
+  };
   return {
     ...step,
     ...Object.fromEntries(TARGETS.filter((name) => step[name]).map((name) => [name, target(step[name])])),

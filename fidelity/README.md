@@ -34,7 +34,7 @@ same ids, so an id is not renamed once a host uses it.
   "title": "課表",
   "screens": {
     "class-table": { "title": "課表", "steps": [{ "tab": "feature_class_table_short" }] },
-    "course": { "title": "課程", "from": "class-table", "steps": [{ "tap": { "label": { "zh": "資料結構", "en": "Data Structures" }, "match": "contains" } }] }
+    "course": { "title": "課程", "from": "class-table", "steps": [{ "tap": { "demo": "courses.1.name", "match": "contains" } }] }
   }
 }
 ```
@@ -48,7 +48,7 @@ keeps that until the simulator starts again, so it is shot after all others.
 | `{ "tab": key }` | Taps a tab of the tab bar |
 | `{ "tap": target }` | Taps the middle of an element |
 | `{ "hold": target }` | Presses it for one second |
-| `{ "press": target, "ms": 400 }` | Presses it for that long |
+| `{ "press": target, "ms": 400 }` | Presses it for that long. The app opens a menu higher the longer its button is held, up to 4 pt: `20` always gives the lowest |
 | `{ "swipe": target, "dir": "left", "by": 80 }` | Drags from its middle by points, slowly, then lets go |
 | `{ "at": [x, y], "ms": 700 }` | Touches a point of the screen, to learn which control has it; without `ms` as a tap |
 | `{ "drag": [x, y], "to": [x, y] }` | Drags between two points of the screen, slowly, then holds before letting go |
@@ -59,8 +59,9 @@ keeps that until the simulator starts again, so it is shot after all others.
 | `{ "wait": ms }` | Waits; only for what nothing else marks |
 
 A target is a localization key, or
-`{ "key" or "label", "match": "equals" | "prefix" | "contains", "kind": "button" | "text" | "field" | "switch", "index": 0, "args": [] }`.
-`label` is a string or `{ "zh", "en" }`. The default is the first hittable element, of any kind,
+`{ "key", "demo" or "label", "match": "equals" | "prefix" | "contains", "kind": "button" | "text" | "field" | "switch", "index": 0, "args": [] }`.
+`demo` is where the text stands in `demo/demo.json`, as in `"courses.1.name"`: use it for every name of the demo account.
+`label` is a string or `{ "zh", "en" }`, for what neither has. The default is the first hittable element, of any kind,
 whose accessibility label equals it. The simulator is found through its accessible names, so its
 controls carry the app's own labels. A control without an `aria-label` is named by the texts in it joined
 with ", ", as iOS does.
