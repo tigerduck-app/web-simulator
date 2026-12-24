@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { k, useLocale } from '../../lib/i18n';
 import { BackButton } from '../../ui/bar';
 import { List, Row, Section, ToggleRow } from '../../ui/list';
+import { han } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { usePersonDialogs } from './menus';
@@ -32,7 +33,7 @@ export function PenPalPage({ id }: { id: string }) {
     <Page title={person.name} heading="center" leading={<BackButton label={t('class_table_list_title')} onClick={pop} />}>
       <List>
         <Section className="penpal-head">
-          <p className="title-2 bold">{person.fallback}</p>
+          <p className="title-2 bold">{han(person.fallback)}</p>
           <p className="list-subtitle">{person.id}</p>
         </Section>
         <Section header={t('pen_pal_allow_section')}>

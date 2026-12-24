@@ -133,7 +133,7 @@ function BulletinPage({ bulletin }: { bulletin: Bulletin }) {
           <span className="footnote semibold">{bulletin.org}</span>
           <span className="caption digits">{[year, month, day].map((part) => String(part).padStart(2, '0')).join('/')}</span>
         </div>
-        <h1 className="title-2 bold lines">{setText(bulletin.title)}</h1>
+        <h1 className="title-2 bold lines">{setText(bulletin.title, undefined, true)}</h1>
         <hr />
         <p className="body lines">{setText(bulletin.summary)}</p>
         <footer>

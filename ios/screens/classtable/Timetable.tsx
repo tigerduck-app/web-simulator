@@ -100,6 +100,9 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
   const lineOver = (weekday: number, top: number, height: number) =>
     line === null || line < top || line > top + height ? null : <i className="tt-now tt-now-held" style={{ top: line - top - 0.75, left: days.indexOf(weekday) === 0 ? 0 : -10 }} />;
 
+  const wide = (394 - 36) / days.length - 3;
+  const middleOf = (weekday: number) => 43 + (wide + 3) * days.indexOf(weekday) + wide / 2;
+
   const cells = meetings.map((meeting) => {
     const { course, weekday, periods } = meeting;
     // The app shows the course's one room only when it has no list of rooms by period.
@@ -123,7 +126,7 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
         aria-label={t('a11y_timetable_cell', t(WEEKDAYS[weekday - 1]), periods[0], spoken)}
         onClick={() => onCourse(course, meeting)}
       >
-        <BlockName name={meeting.title} assessment={assessment} over={room !== null} lines={periods.length > 1 ? 3 : 2} size={size} />
+        <BlockName name={meeting.title} assessment={assessment} over={room !== null} lines={periods.length > 1 ? 3 : 2} size={size} middle={middleOf(weekday)} />
         {room ? (
           <span className={moved ? 'tt-room tt-moved' : 'tt-room'} data-marked={mark ? '' : undefined}>
             {moved ? <Icon name={sf('arrow.left.arrow.right', 'bold')} size={8.38 * size} /> : null}
@@ -181,7 +184,7 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
             aria-label={[club.clubName, club.ignored && t('a11y_class_table_club_ignored'), club.name, t('a11y_time_range', hhmm(club.start), hhmm(club.end)), club.location].filter(Boolean).join(', ')}
             onClick={() => onClub(club)}
           >
-            <BlockName name={club.clubName} over lines={3} size={size} />
+            <BlockName name={club.clubName} over lines={3} size={size} middle={middleOf(taipei(club.start).weekday) + 1.5} />
             <span className="tt-room one-line">{club.location}</span>
             {lineOver(taipei(club.start).weekday, top, height)}
           </Pressable>
@@ -210,9 +213,11 @@ interface BlockNameProps {
   over: boolean;
   lines: number;
   size: number;
+  /** Where it is centered on the page, from the left. */
+  middle: number;
 }
 
-function FittedName({ name, assessment = false, over, lines, size }: BlockNameProps) {
+function FittedName({ name, assessment = false, over, lines, size, middle }: BlockNameProps) {
   const block = useRef<HTMLSpanElement>(null);
   /** Where the last line of a name that is cut begins and ends: iOS cuts it between two letters and centers it with its dots. */
   const [[last, end], setCut] = useState([name.length, name.length]);
@@ -244,6 +249,21 @@ function FittedName({ name, assessment = false, over, lines, size }: BlockNamePr
     }
   }, [name, lines, size]);
   const cut = last < name.length;
+  useLayoutEffect(() => {
+    const node = block.current!;
+    const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let [left, right] = [Infinity, 0];
+    while (texts.nextNode()) {
+      range.selectNodeContents(texts.currentNode);
+      const line = range.getBoundingClientRect();
+      [left, right] = [Math.min(left, line.left), Math.max(right, line.right)];
+    }
+    const zoom = node.getBoundingClientRect().width / parseFloat(getComputedStyle(node).width);
+    const half = Math.ceil(((right - left) / zoom) * 3 - 0.1) / 6;
+    // iOS begins a text on a whole pixel, WebKit between two. A glyph iOS puts on the nearest quarter of one, WebKit on the one before.
+    node.style.setProperty('--aside', `${Math.round((middle - half) * 3) / 3 + half - middle + 0.04}px`);
+  }, [name, lines, size, middle, cut]);
   return (
     <span ref={block} className={`tt-name${over ? ' tt-name-over' : ''}${cut ? ' tt-name-cut' : ''}`} style={{ WebkitLineClamp: lines }}>
       <CourseName name={name.slice(0, last)} assessment={assessment} />

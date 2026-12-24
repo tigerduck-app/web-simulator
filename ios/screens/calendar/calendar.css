@@ -29,6 +29,8 @@
 .calendar-events .calendar-event .calendar-title { flex: 1; min-width: 0; margin-right: 20px; }
 /* Beside a long title the question gives way first: it and the switch take at most half of what the two share. */
 .calendar-classes { flex: none; max-width: 60.67px; color: var(--text-2); }
+/* iOS takes the room off a question mark that ends a text. */
+.calendar-classes:lang(zh) { margin-right: -2.59px; }
 .calendar-more { color: var(--text-2); }
 .calendar-today > i { position: absolute; inset: -8px 0; }
 .calendar-today { position: relative; height: 28.33px; margin-top: 4px; padding: 0 12px; color: var(--accent); }
