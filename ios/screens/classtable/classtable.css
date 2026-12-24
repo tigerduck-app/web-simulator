@@ -139,10 +139,9 @@
 .people-info { position: relative; flex: none; width: 19.67px; height: 19.67px; display: grid; place-content: center; color: var(--accent); }
 .people-info::after { content: ''; position: absolute; inset: -12px -8px; }
 /* UIKit's reorder control. */
-.people-handle { position: relative; flex: none; width: 27px; height: 44px; margin: 4px 18.5px 4px 8.17px; padding: 13.5px 2.67px 0; touch-action: none; }
+.people-handle { position: relative; flex: none; width: 27px; height: 44px; margin: 4px 18.5px 4px 8.67px; padding: 0 2.67px; touch-action: none; }
 .people-handle::after { content: ''; position: absolute; inset: -4px -18.5px -4px -8px; }
 .people-handle i, .people-handle i::before, .people-handle i::after { content: ''; display: block; position: relative; width: 21.5px; height: 1.5px; border-radius: 1px; background: var(--label-3); }
-.people-handle i { margin-top: 7.75px; }
 .people-handle i::before { position: absolute; top: -4.8px; }
 .people-handle i::after { position: absolute; top: 4.8px; }
 .people-place .list-card:empty { display: none; }
