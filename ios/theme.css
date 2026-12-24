@@ -30,6 +30,7 @@
   --picked: var(--accent);
   --red: #ff3b30;
   --red-on-glass: #f53034;
+  --off-on-glass: rgb(0 0 0 / 0.32);
   --ios-red: #ff383c;
   --ios-orange: #ff8d28;
   --ios-yellow: #fc0;
@@ -79,7 +80,8 @@
   --fill-4: rgb(118 118 128 / 0.18);
   --empty-cell: rgb(255 255 255 / 0.1);
   --red: #ff453a;
-  --red-on-glass: #ff595c;
+  --red-on-glass: #ff5c5f;
+  --off-on-glass: rgb(255 255 255 / 0.24);
   --ios-red: #ff4245;
   --ios-orange: #ff9230;
   --ios-yellow: #ffd600;

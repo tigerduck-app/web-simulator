@@ -87,16 +87,17 @@
 /* Every row leaves room for a check mark when one of the menu can have it. */
 .menu-with-checks { --check: 15px; }
 .menu-row { position: relative; width: 100%; min-height: 42px; padding: 11px 24px 11px calc(28px + var(--check, 0px)); display: flex; align-items: center; line-height: 20px; }
-.menu-row:disabled { color: rgb(from var(--label) r g b / 0.32); }
+.menu-row:disabled { color: var(--off-on-glass); }
 .menu-row:disabled small { color: rgb(from var(--label) r g b / 0.42); }
 .menu-controls { display: flex; height: 57px; margin: 0 8px; }
 .menu-control { position: relative; flex: 1; height: 77px; margin: -10px 0; display: grid; place-items: center; color: var(--label); font-size: 12px; }
 /* It takes touches from the menu's edge down to the line under the row. */
 .menu-control .sf { position: absolute; top: 28.3px; left: 50%; translate: -50% -50%; color: var(--accent); }
 .menu-control .caption { font-weight: 500; position: absolute; top: 44.6px; left: 0; right: 0; text-align: center; }
-.menu-control:disabled, .menu-control:disabled .sf { color: rgb(from var(--label) r g b / 0.32); }
+.menu-control:disabled, .menu-control:disabled .sf { color: var(--off-on-glass); }
 .menu-destructive { color: var(--red-on-glass); }
-.menu-label { flex: 1; min-width: 0; }
+/* iOS puts a glyph on the nearest quarter of a pixel, WebKit on the one before. */
+.menu-label { flex: 1; min-width: 0; text-indent: 0.04px; }
 /* UIKit keeps this much for the text beside a symbol. */
 .menu-icon + .menu-label { max-width: 157px; }
 .menu-label > span { display: block; }
