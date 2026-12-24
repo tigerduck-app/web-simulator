@@ -112,7 +112,7 @@ is compared. `follow` names what to compare in one:
 
 | Key | What |
 |---|---|
-| `name` | What the result calls it |
+| `name` | What the result calls it. The same name in two motions is the same action, and the recordings of both count |
 | `step` | The step that moves it, counted from 0 |
 | `still` | A step at whose end it rests and shows in `strip` |
 | `strip` | `[x, y, width, height]` in points, the part of the movie to look at |

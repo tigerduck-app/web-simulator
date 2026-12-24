@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Compares how the app and the simulator move: motion.mjs [--again] [--frames] [name in reference/motions.json...]
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseArgs } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 import { chromium } from 'playwright-core';
 import { FRAME, LOOSE, compareTakes, movements } from './curves.mjs';
 import { CACHE, version } from './reference/simulator.mjs';
@@ -34,8 +34,16 @@ const measuredBefore = (kept) => ['motion.py', 'rim.py'].every((one) => statSync
 /** A motion that was recorded more than once has a movie for each take. */
 const takesOf = (name) => [name, ...[2, 3, 4, 5].map((take) => `${name}.take${take}`).filter((take) => existsSync(file(take, 'json')))];
 
+const read = new Map();
+/** The recordings of the same action, which has the same name in every motion that shows it. */
+const recordings = (what) => Promise.all(Object.keys(motions).filter((name) => motions[name].follow?.some((one) => one.name === what))
+  .flatMap((name) => takesOf(name).map(async (take) => {
+    if (!read.has(take)) read.set(take, measure(name, take));
+    return (await read.get(take))[what];
+  })));
+
 /** The app's curves, from its movie, kept beside it until the movie, what is followed or the ruler changes. */
-function measure(name, take) {
+async function measure(name, take) {
   const motion = motions[name];
   const { startedAt, steps } = readJson(file(take, 'json'));
   const times = steps.map(({ from, until }) => [from, until]);
@@ -47,8 +55,9 @@ function measure(name, take) {
   const asked = JSON.stringify([startedAt, ask]);
   const kept = file(take, 'curves.json');
   if (!again && existsSync(kept) && measuredBefore(kept) && readJson(kept).asked === asked) return readJson(kept).curves;
-  const curves = JSON.parse(execFileSync('uv', ['run', '--quiet', '--no-project', '--with', 'numpy', '--with', 'scipy', 'python', ruler],
-    { input: JSON.stringify({ movie: file(take, 'mov'), ask }), maxBuffer: 1e8, encoding: 'utf8' }));
+  const run = promisify(execFile)('uv', ['run', '--quiet', '--no-project', '--with', 'numpy', '--with', 'scipy', 'python', ruler], { maxBuffer: 1e8 });
+  run.child.stdin.end(JSON.stringify({ movie: file(take, 'mov'), ask }));
+  const curves = JSON.parse((await run).stdout);
   writeFileSync(kept, JSON.stringify({ asked, curves }));
   return curves;
 }
@@ -134,7 +143,8 @@ const outlined = ({ rim, pours }) => rim || pours;
 
 /** Of an outline, what the movie cannot show is no movement, and what it does after one touch is one, with its stops, for as long as it `lasts`. */
 function moves(one, curve) {
-  const found = movements(curve, outlined(one) ? PIXEL : 0);
+  // What pours is read in whole pixels, and one of them is a movement.
+  const found = movements(curve, one.pours ? PIXEL / 2 : outlined(one) ? PIXEL : 0);
   if (!outlined(one) || !found.length) return found.slice(0, one.first ? 1 : undefined);
   const whole = found.flat().filter(([, value]) => value !== null);
   return [whole.filter(([time]) => time <= whole[1][0] + (one.lasts ?? Infinity))];
@@ -155,24 +165,26 @@ const browser = await chromium.launch({ channel: 'chrome' });
 try {
   for (const name of names.length ? names : Object.keys(motions).filter((one) => motions[one].follow)) {
     const motion = motions[name];
-    const takes = takesOf(name).map((take) => measure(name, take));
     // The app's finger did not start on a frame either; the start nearest to its own agrees best.
     const seen = [];
     for (const late of [0, 1 / 3, 2 / 3]) seen.push(await watch(browser, motion, readJson(file(name, 'json')).variant, late));
-    motion.follow.forEach((one, i) => {
+    for (const [i, one] of motion.follow.entries()) {
       const { name: what } = one;
-      const { grain } = takes[0][what];
-      const lost = takes.map((take) => (outlined(one) ? take[what].curve.filter(([, value]) => value === null).length / take[what].curve.length : 0));
+      const takes = await recordings(what);
+      const { grain } = takes[0];
+      const lost = takes.map(({ curve }) => (outlined(one) ? curve.filter(([, value]) => value === null).length / curve.length : 0));
       if (Math.max(...lost) > LOST) {
         process.exitCode = 1;
-        return console.log(`FAIL  ${name}, ${what}: the ruler lost it in ${lost.map(percent).join(', ')} of the movie's pictures`);
+        console.log(`FAIL  ${name}, ${what}: the ruler lost it in ${lost.map(percent).join(', ')} of the movie's pictures`);
+        continue;
       }
-      const apps = takes.map((take) => moves(one, take[what].curve.filter(([, value]) => !outlined(one) || value !== null)));
+      const apps = takes.map(({ curve }) => moves(one, curve.filter(([, value]) => !outlined(one) || value !== null)));
       const [app] = apps;
       const tries = seen.map((run) => simulated(motion, i, run));
       if (tries.some((web) => web.length !== app.length)) {
         process.exitCode = 1;
-        return console.log(`FAIL  ${name}, ${what}: the app moves ${app.length} times, the simulator ${tries.map((web) => web.length).join(' or ')}`);
+        console.log(`FAIL  ${name}, ${what}: the app moves ${app.length} times, the simulator ${tries.map((web) => web.length).join(' or ')}`);
+        continue;
       }
       const alike = apps.filter((other) => other.length === app.length);
       if (alike.length < apps.length) console.log(`      ${name}, ${what}: ${apps.length - alike.length} of ${apps.length} recordings move another number of times and are left out`);
@@ -188,7 +200,7 @@ try {
         console.log(`${pass ? 'pass' : 'FAIL'}${rests}  ${name}, ${what}${app.length > 1 ? ` ${n + 1}` : ''}: at most ${percent(largest)} of ${+distance.toFixed(2)} off, at ${when.toFixed(3)} s, median ${percent(median)}, ends ${(later * 1000).toFixed(0)} ms later${!pass && own ? `, beyond ${own}` : ''}`);
         if (shows) for (const [time, own, ours] of frames) console.log(`  ${time.toFixed(3)} s  ${+own.toFixed(4)}  ${+ours.toFixed(4)}  ${percent((ours - own) / distance)}`);
       });
-    });
+    }
   }
 } finally {
   await browser.close();

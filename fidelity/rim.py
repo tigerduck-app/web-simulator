@@ -58,7 +58,8 @@ def read(picture, places):
     return map_coordinates(picture, places, order=1, mode="nearest")
 
 
-def edges(steps, box, reach):
+def edges(picture, box, reach):
+    steps, outer = picture
     points, out = outline(box)
     wide = (reach[0] * np.abs(out[0]) + reach[1] * np.abs(out[1]))[:, None]
     share = np.linspace(-1, 1, 121)
@@ -69,7 +70,7 @@ def edges(steps, box, reach):
     # inside. An icon beside it is stronger still.
     strong = np.minimum(strong, 1.5 * np.median(strong))
     peak = np.zeros(found.shape, bool)
-    peak[:, 1:-1] = (found[:, 1:-1] >= found[:, :-2]) & (found[:, 1:-1] > found[:, 2:]) & (found[:, 1:-1] > strong / 2.5)
+    peak[:, 1:-1] = (found[:, 1:-1] >= found[:, :-2]) & (found[:, 1:-1] > found[:, 2:]) & (found[:, 1:-1] > strong / outer)
     seen = peak.any(1) & (strong[:, 0] > 1)
     at = np.clip(peak.shape[1] - 1 - peak[:, ::-1].argmax(1), 1, len(share) - 2)
     before, there, after = (found[np.arange(len(at)), at + i] for i in (-1, 0, 1))
@@ -112,11 +113,14 @@ def best(steps, guesses, reaches, ways=FREE):
 
 
 def steps(picture, behind, known, hidden):
-    """What tells an edge in it. Where it is known what lay there before, only what the shape changes counts. What is
-    hidden is not a number, and so is no edge, nor is what lies next to it."""
+    """What tells an edge in it, and how many times fainter than the strongest one may be. Where it is known what lay there
+    before, only what the shape changes counts. What is hidden is not a number, and so is no edge, nor is what lies next
+    to it."""
     soft, own = gaussian_filter(picture, 0.8), gaussian_filter(np.where(known, picture - behind, 0), 0.8)
     sure = known.astype(np.float32)
-    return lambda places, _: np.where(read(hidden, places) > 0, np.nan, np.gradient(np.where((read(sure, places) > 0.99).all(1)[:, None], read(own, places), read(soft, places)), axis=1))
+    tell = lambda places, _: np.where(read(hidden, places) > 0, np.nan, np.gradient(np.where((read(sure, places) > 0.99).all(1)[:, None], read(own, places), read(soft, places)), axis=1))
+    # The light of a shell's rim reaches further in than what is hidden, and is fainter than the drop's.
+    return tell, 1.5 if hidden.any() else 2.5
 
 
 def roughly(pictures, times, rests, hidden, ways=FREE):
@@ -138,14 +142,14 @@ def roughly(pictures, times, rests, hidden, ways=FREE):
         # From where it was last seen well, at its speed over a frame at least: a movie shows half of a step at times.
         sure = [j for j, (_, agree) in enumerate(found) if agree > SURE] or [0] * bool(found)
         last = found[sure[-1]][0] if sure else rests[0][1]
-        guesses = [last]
+        guesses = [last, *(box for _, box in rests)]
         if len(sure) > 1:
             since = next((j for j in sure[::-1] if times[sure[-1]] - times[j] > 0.9 / 60 and np.abs(found[j][0] - last).max() > 1), sure[0])
             for j, faster in ((since, FASTER), (sure[-2], (1,))):
                 goes = (last - found[j][0]) * (times[i] - times[sure[-1]]) / (times[sure[-1]] - times[j])
                 guesses += [last + goes * more for more in faster]
         line = steps(picture, np.nan_to_num(behind), known, hidden)
-        higher = [np.array([*box[:2], box[2] - more, box[3] + more, (box[3] - box[2]) / 2 + more, ROUND]) for box in guesses[:3] for more in HIGHER if not falls and ways is FREE]
+        higher = [np.array([*box[:2], box[2] - more, box[3] + more, (box[3] - box[2]) / 2 + more, ROUND]) for box in [last, *guesses[1 + len(rests):3 + len(rests)]] for more in HIGHER if not falls and ways is FREE]
         seen = best(line, guesses + higher * (not hidden.any()), reaches, ways)
         if higher and seen[1] < SURE:
             seen = max(seen, best(line, higher, reaches), key=lambda one: one[1])
@@ -168,7 +172,9 @@ def closely(pictures, found, hidden, ways=FREE):
     stack, again = np.stack(pictures), []
     for i, picture in enumerate(pictures):
         behind = np.take_along_axis(stack, np.clip(nearest[i], 0, count - 1)[None], 0)[0]
-        guesses = [found[j][0] for j in (i - 1, i, i + 1) if 0 <= j < count] + [box for box, _ in again[-1:]]
+        near = [found[j][0] for j in (i - 1, i, i + 1) if 0 <= j < count]
+        # An icon on each side can hold both; the middle between its neighbours is past them.
+        guesses = near + [(near[0] + near[-1]) / 2] + [box for box, _ in again[-1:]]
         again.append(best(steps(picture, behind, known[i], hidden), guesses, (CLOSE,), ways))
     return again
 
