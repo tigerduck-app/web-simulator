@@ -21,7 +21,8 @@ function Fitted({ children }: { children: (push: (page: ReactNode) => void) => R
   const { resize } = useSheet()!;
   const nav = useNav();
   const fit = useCallback(() => {
-    if (box.current) resize([box.current.offsetHeight]);
+    // `offsetHeight` would drop the thirds of a point.
+    if (box.current) resize([parseFloat(getComputedStyle(box.current).height)]);
   }, [resize]);
   useLayoutEffect(fit, [fit]);
   return <div ref={box} className="browser-sheet">{children((page) => nav.push(<Pushed onLeave={fit}>{page}</Pushed>))}</div>;
@@ -195,7 +196,7 @@ function Downloads() {
     <Page title={t('browser_downloads')} heading="center" trailing={<BarButton label={t('browser_downloads_clear')} disabled onClick={() => {}} />}>
       <div className="browser-empty">
         <Icon name={sf('arrow.down.circle')} size={48} />
-        <h2 className="title-2 bold"><LinesSpan>{t('browser_downloads_empty')}</LinesSpan></h2>
+        <h2><LinesSpan className="title-2 bold">{t('browser_downloads_empty')}</LinesSpan></h2>
       </div>
     </Page>
   );

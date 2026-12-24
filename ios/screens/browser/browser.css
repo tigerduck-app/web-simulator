@@ -26,7 +26,7 @@
 .browser-page[data-loading] { opacity: 0; }
 .browser[data-bar='bottom'] .browser-page { top: 62px; }
 .browser-page p { line-height: 22px; color: #808080; }
-.browser-page h1 { margin-top: 22px; font-family: 'Chinese large title', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; font-size: 34px; line-height: 42px; font-weight: 700; }
+.browser-page h1 { margin-top: 22px; line-height: 42px; }
 .browser-page mark { color: #000; background: #ffe8a3; }
 .browser-page mark[data-current] { background: #ffb340; }
 
@@ -57,17 +57,18 @@
 
 .browser-tools { position: absolute !important; bottom: 34px; left: 16px; right: 16px; height: 56px; display: flex; align-items: center; translate: 0 calc(120px * var(--shrunk, 0)); opacity: calc(1 - var(--shrunk, 0)); }
 .browser-tool { flex: 1; height: 44px; display: grid; place-content: center; color: var(--accent); }
-.browser-tool:disabled { color: var(--label-3); }
+/* On its glass. */
+.browser-tool:disabled, .browser-address-tools .browser-tool:disabled, .find-steps button:disabled { color: light-dark(rgb(0 0 0 / 0.305), rgb(255 255 255 / 0.23)); }
 .browser-bottom { position: absolute; bottom: 34px; left: 16px; right: 16px; display: flex; gap: 12px; align-items: flex-end; translate: 0 calc(18px * var(--shrunk, 0)); }
 .browser-address-tools { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; translate: 0 calc(10px * var(--shrunk, 0)); opacity: calc(1 - var(--shrunk, 0)); }
 .browser-address-tools .browser-tool { flex: none; width: calc(40px * (1 - var(--shrunk, 0))); overflow: hidden; pointer-events: auto; color: var(--label); }
-.browser-address-tools .browser-tool:disabled { color: var(--label-3); }
 .browser-bottom .browser-address { padding: 0 calc(40px - 29px * var(--shrunk, 0)); }
 
-.browser-notice { position: absolute !important; top: 122px; left: 50%; translate: -50% 0; height: 48px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px; white-space: nowrap; animation: browser-notice 0.35s ease-out; }
+.browser-notice { position: absolute !important; top: 122px; left: 50%; translate: round(-50%, 0.3333px) 0; height: 48px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px; white-space: nowrap; animation: browser-notice 0.35s ease-out; }
 .browser[data-bar='bottom'] .browser-notice { top: 66px; }
 .browser-notice .sf { color: var(--green); }
-.browser-refused .sf { color: var(--red-on-glass); }
+/* iOS counts this symbol a pixel narrower than its picture. */
+.browser-refused .sf { margin-right: -0.33px; color: var(--red-on-glass); }
 .browser-refused > button:first-child { position: absolute; inset: 0; pointer-events: none; }
 .browser-refused .browser-retry { margin: 0; height: 32px; font: inherit; }
 @keyframes browser-notice { from { opacity: 0; transform: translateY(-48px); } }
@@ -86,7 +87,6 @@
 .find-count { flex: none; color: light-dark(#959595, #6d6d6d); }
 .find-steps { flex: none; height: 48px; display: flex; align-items: center; }
 .find-steps button { width: 44px; height: 48px; display: grid; place-content: center; color: var(--accent); }
-.find-steps button:disabled { color: var(--label-3); }
 .find-steps i { width: 0.33px; height: 24px; background: var(--separator); }
 
 /* ---------- Its sheets ---------- */
@@ -105,8 +105,11 @@
 .browser-row .segmented button { padding: 0 9px; }
 .browser-row .segmented button:lang(en) { padding: 0 9.75px; }
 .browser-actions .browser-row { justify-content: flex-start; }
+/* WebKit draws the texts of a shrunk sheet a pixel high. */
+.browser-action-icon + span { position: relative; top: 0.25px; }
 .browser-actions .browser-row + .browser-row::before { left: 52px; }
-.browser-action-icon { width: 24px; display: grid; place-content: center; color: var(--accent); }
+/* The shrunk sheet leaves its symbols between two pixels. */
+.browser-action-icon { translate: 0.13px -0.2px; width: 24px; display: grid; place-content: center; color: var(--accent); }
 .browser-actions .browser-row:disabled { color: var(--label-3); }
 .browser-opens { margin-left: auto; color: var(--label-3); }
 .browser-zoom { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 19px; corner-shape: var(--capsule); background: var(--fill-3); }

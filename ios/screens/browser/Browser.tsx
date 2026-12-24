@@ -7,6 +7,7 @@ import { useSettings } from '../../lib/settings';
 import { animateTo, prefersReducedMotion, rubberBand, spring, unband } from '../../lib/springs';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
+import { han } from '../../ui/Lines';
 import { Motion } from '../../ui/Motion';
 import { useOverlays, useSheet } from '../../ui/overlays';
 import { useJoined } from '../../ui/list';
@@ -196,13 +197,13 @@ function Browser({ url, title }: { url: string; title?: string }) {
           <Motion className="browser-pulled" live={{ y: pull }}>
             <div className="browser-page" data-loading={loading ? '' : undefined} style={{ zoom: (settings.browserZoom[host] ?? 100) / 100 }}>
               <p><Marked piece={0} find={find} /></p>
-              <h1><Marked piece={1} find={find} /></h1>
+              <h1 className="large-title bold"><Marked piece={1} find={find} /></h1>
             </div>
           </Motion>
         ) : loading || refused ? null : (
           <div className="browser-failure">
             <Icon name={sf('wifi.exclamationmark')} size={48} />
-            <h2 className="title-2 bold lines">{t('browser_error_title')}</h2>
+            <h2 className="title-2 bold lines">{han(t('browser_error_title'))}</h2>
             <p className="subheadline lines">{t('browser_error_message', host)}</p>
             <Pressable className="browser-retry" onClick={reloadOrStop}>{t('action_retry')}</Pressable>
           </div>
@@ -266,7 +267,7 @@ function Marked({ piece, find }: { piece: number; find: ReturnType<typeof useFin
     if (of !== piece) return [];
     const before = whole.slice(at, start);
     at = end;
-    return [before, <mark key={index} data-current={index === find.index ? '' : undefined}>{whole.slice(start, end)}</mark>];
+    return [han(before), <mark key={index} data-current={index === find.index ? '' : undefined}>{han(whole.slice(start, end))}</mark>];
   });
-  return <>{parts}{whole.slice(at)}</>;
+  return <>{parts}{han(whole.slice(at))}</>;
 }
