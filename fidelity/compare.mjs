@@ -37,7 +37,7 @@ function parse(options = {}) {
   if (wrong.length) throw new Error(`no variant ${wrong.join(', ')}; there are ${VARIANTS.join(', ')}`);
   const screens = readScreens(values.screens ?? join(HERE, 'screens'));
   /** The screen and those it comes from. */
-  const chain = (id) => (id ? [id, ...chain(screens[id].from)] : []);
+  const chain = (id) => (id ? [id, ...chain(screens[id]?.from)] : []);
   const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, chain: chain(id), ignore: screens[id].ignore ?? [], steps: screens[id].steps }));
   return { values, jobs: variants.flatMap((variant) => chosen.map((screen) => ({ ...screen, variant }))) };
 }
@@ -81,7 +81,7 @@ function visibleControls(elements, bar) {
   return elements.filter(({ kind, label }) => CONTROLS.has(kind) && plain(label)).map((element) => {
     const { kind, label, frame: [x, y, w, h] } = element;
     const bottom = tabs.has(element) ? HEIGHT : bar;
-    return { kind, label: plain(label), row: w === WIDTH, sides: [Math.max(0, x), Math.max(0, y), Math.min(WIDTH, x + w), Math.min(bottom, y + h)] };
+    return { kind, label: plain(label), sides: [Math.max(0, x), Math.max(0, y), Math.min(WIDTH, x + w), Math.min(bottom, y + h)] };
   }).filter(({ sides: [left, top, right, bottom] }) => right - left > NEAR && bottom - top > NEAR);
 }
 
@@ -93,7 +93,7 @@ function keyboardOf(app) {
   return [0, top, WIDTH, HEIGHT - top];
 }
 
-/** iOS shows its home indicator in some shots and has faded it out in others. */
+/** iOS shows its home indicator in some shots. The simulator has none, for there is no Home Screen to go to. */
 const INDICATOR = [128, 860, 146, 7];
 
 /** The app's controls that the simulator lacks or has elsewhere. */
@@ -105,12 +105,9 @@ export function compareControls(all, web) {
   const bar = Math.min(HEIGHT, ...[...tabsOf(app), ...tabsOf(web)].map(({ frame }) => frame[1]));
   const others = visibleControls(web, bar);
   const gap = (a, b) => Math.max(...a.map((side, i) => Math.abs(side - b[i])));
-  return visibleControls(app, bar).flatMap(({ kind, label, row, sides }) => {
+  return visibleControls(app, bar).flatMap(({ kind, label, sides }) => {
     const [nearest] = others.filter((other) => other.label === label).sort((a, b) => gap(sides, a.sides) - gap(sides, b.sides));
     if (!nearest) return [{ problem: 'missing', kind, label, app: sides }];
-    // The app gives a button that is a row of a list the frame of its whole row, which takes no touches around the button.
-    const inRow = row && nearest.sides.every((side, i) => (i < 2 ? side > sides[i] - NEAR : side < sides[i] + NEAR));
-    if (inRow) return [];
     return gap(sides, nearest.sides) > NEAR ? [{ problem: 'moved', kind, label, app: sides, web: nearest.sides }] : [];
   });
 }
@@ -143,7 +140,7 @@ export async function compareScreen(pixels, job, { diff, error } = {}) {
   writeFileSync(result, JSON.stringify({ ...pixel, controls, error, at: new Date().toISOString() }));
 
   const { whole, worst } = pixel;
-  const pass = !error && whole <= 0.004 && worst.share <= 0.1 && !controls?.length;
+  const pass = !error && whole <= 0.004 && worst.share <= 0.03 && !controls?.length;
   const percent = (share) => `${(share * 100).toFixed(1)}%`.padStart(6);
   const sides = (values) => values.map((value) => +value.toFixed(1)).join(' ');
   const lines = (controls ?? []).map(({ problem, kind, label, app: wanted, web: got }) =>

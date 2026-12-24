@@ -9,7 +9,7 @@
 header{position:sticky;top:0;z-index:2;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
 h1{font-size:16px;margin:0}h2{font-size:14px;margin:22px 0 8px}.dim{color:var(--dim)}
 main{display:grid;grid-template-columns:440px minmax(0,1fr);gap:24px;padding:20px}
-.live{position:sticky;top:76px;align-self:start}.live iframe{display:block;width:402px;height:874px;border:0;border-radius:52px;box-shadow:0 0 0 10px #1b1b1d;margin:10px;background:#000;zoom:.9}
+.live{position:sticky;top:76px;align-self:start}.live iframe{display:block;width:402px;height:874px;border:0;border-radius:52px;box-shadow:0 0 0 10px #1b1b1d;margin:10px -30px -78px 10px;transform:scale(.9);transform-origin:0 0}
 select,button{font:inherit;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
 td,th{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--dim)}
@@ -41,7 +41,7 @@ const variant = $('variant');
 variant.value = localStorage.variant ?? 'zh-light';
 const show = (id = 'home') => { const [lang, theme] = variant.value.split('-'); $('live').src = `/ios/?lang=${lang}&theme=${theme}&screen=${id}`; };
 const pct = (n) => `${(n * 100).toFixed(1)}%`;
-const passes = (r) => r && !r.error && r.whole <= 0.004 && r.worst.share <= 0.1 && !(r.controls?.length);
+const passes = (r) => r && !r.error && r.whole <= 0.004 && r.worst.share <= 0.03 && !(r.controls?.length);
 let data, last = '';
 function cell(value, ok) { return `<td class="${value == null ? 'none' : ok ? 'ok' : 'bad'}">${value ?? '-'}</td>`; }
 function draw() {
@@ -54,7 +54,7 @@ function draw() {
   $('now').textContent = data.now ? `進行中：${data.now.text}` : '';
   $('list').innerHTML = data.features.map((f) => `<h2>${f.title}</h2><table><tr><th>畫面</th><th>整頁差異</th><th>最差區塊</th><th>按鈕範圍不符</th><th>基準圖</th></tr>${f.screens.map((s) => {
     const { reference, result: r } = s.variants[v];
-    return `<tr data-id="${s.id}"><td>${s.title} <span class="dim">${s.id}</span></td>${cell(r && pct(r.whole), r?.whole <= 0.004)}${cell(r && pct(r.worst.share), r?.worst.share <= 0.1)}${cell(r?.controls ? r.controls.length : null, !r?.controls?.length)}<td class="${reference ? 'ok' : 'none'}">${reference ? '已拍' : '未拍'}</td></tr>`;
+    return `<tr data-id="${s.id}"><td>${s.title} <span class="dim">${s.id}</span></td>${cell(r && pct(r.whole), r?.whole <= 0.004)}${cell(r && pct(r.worst.share), r?.worst.share <= 0.03)}${cell(r?.controls ? r.controls.length : null, !r?.controls?.length)}<td class="${reference ? 'ok' : 'none'}">${reference ? '已拍' : '未拍'}</td></tr>`;
   }).join('')}</table>`).join('');
 }
 async function load() {

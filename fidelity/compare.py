@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 SCALE = 3
 BLOCK = 44 * SCALE
 LIMIT = 20
-BLOCK_LIMIT = 0.1
+BLOCK_LIMIT = 0.03
 
 
 def load(path):

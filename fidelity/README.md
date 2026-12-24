@@ -73,14 +73,14 @@ with ", ", as iOS does.
 | `reference/<version>/motion/<motion>.mov`, `.json` | The app moving, and when each step began and ended |
 | `reference/<version>/motion/<motion>.curves.json` | What `motion.mjs` measured in it |
 | `shots/<variant>/<screen>.png`, `.json` | The same for the simulator |
-| `results/<variant>/<screen>.json` | `{ "whole", "worst": { "share", "x", "y" }, "over", "controls": [...], "error", "at" }`. `over` counts the blocks above 10%, `controls` lists those missing or moved, and `error` is there when a step failed, which fails the screen |
+| `results/<variant>/<screen>.json` | `{ "whole", "worst": { "share", "x", "y" }, "over", "controls": [...], "error", "at" }`. `over` counts the blocks above 3%, `controls` lists those missing or moved, and `error` is there when a step failed, which fails the screen |
 | `diff/<variant>/<screen>.png` | The app, the simulator, and what differs in red with the worst block outlined |
 | `steps/<variant>/<screen>-<n>.png` | The simulator after `n` steps |
 | `reference/version` | The reference version's tag |
 
 ## Rule
 
-At most 0.4% of a screen's pixels differ, and at most 10% of any 44 x 44 pt block. A pixel differs when a
+At most 0.4% of a screen's pixels differ, and at most 3% of any 44 x 44 pt block. A pixel differs when a
 channel is more than 20 of 255 from every pixel within one pixel of it in the other shot, both ways.
 Every control of the app has one with its label in the simulator, whose frame is within 2 pt on each side.
 
