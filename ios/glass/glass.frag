@@ -38,7 +38,7 @@ const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 // How much further than its radius a corner of iOS begins to turn.
 const float EXPANSION = 1.516390;
 // How much softer the glass is under a pill.
-const float PILL_BLUR = 0.15;
+const float PILL_BLUR = 1.5;
 // The way out of a tail's sides, how round its tip is, and how far it flows together with the panel.
 const vec2 TAIL_SIDE = vec2(0.7437, 0.6685);
 const float TAIL_TIP = 3.11;

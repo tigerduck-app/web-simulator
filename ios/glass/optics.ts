@@ -122,10 +122,10 @@ export function toneMatrix(white: number, black: number, saturation: number, vei
   return matrix;
 }
 
-/** The colours of the pill on a choice: a little stronger, and darker by the same amount all over. Rows as in `toneMatrix`. */
+/** The colours of the pill on a choice: stronger, and darker by about the same amount all over. Rows as in `toneMatrix`. */
 export function pillMatrix(dark: boolean): Float32Array {
-  const [saturation, scale, bias] = dark ? [1.15, 1.0126, -0.11] : [1.1, 1.0005, -0.075];
-  const matrix = toneMatrix(scale, 0, scale * saturation, 0);
+  const [scale, saturation, bias] = dark ? [0.862, 1.232, -0.0693] : [0.996, 1.203, -0.0705];
+  const matrix = toneMatrix(scale, 0, saturation, 0);
   for (const row of [0, 1, 2]) matrix[row * 4 + 3] = bias;
   return matrix;
 }
