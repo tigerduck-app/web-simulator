@@ -30,8 +30,9 @@ export function useListMotion(box: RefObject<HTMLElement | null>, order: string,
   const places = useRef<Map<string, Place> | null>(null);
   const last = useRef(order);
   useLayoutEffect(() => {
-    const parent = box.current!;
+    const parent = box.current;
     const before = places.current;
+    if (!parent) return void (places.current = null);
     const now = new Map<string, Place>();
     const origin = parent.getBoundingClientRect();
     for (const element of parent.querySelectorAll<HTMLElement>(`[${name}]`)) {
