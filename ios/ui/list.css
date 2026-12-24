@@ -70,3 +70,11 @@
 .slide-track { position: absolute; top: 9px; left: 0; right: 0; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--label) r g b / 0.1); overflow: hidden; }
 .slide-fill { height: 100%; background: var(--accent); }
 .slide-thumb { position: absolute; top: 0; width: 37px; height: 24px; border-radius: 12px; corner-shape: var(--capsule); background: #fff; box-shadow: 0 1px 12px rgb(0 0 0 / 0.11); }
+
+/* A row under a finger lies over its card, whose ends stay round without being cut. */
+.list-card:has([data-dragged]) { overflow: visible; }
+.list-card:has([data-dragged]) :is(.list-card > *, [data-reorder]) { corner-shape: var(--smooth-shape); }
+.list-card:has([data-dragged]) :is(.list-card > *, [data-reorder]):first-child { border-top-left-radius: calc(26px * var(--smooth)); border-top-right-radius: calc(26px * var(--smooth)); }
+.list-card:has([data-dragged]) :is(.list-card > *, [data-reorder]):last-child { border-bottom-left-radius: calc(26px * var(--smooth)); border-bottom-right-radius: calc(26px * var(--smooth)); }
+.list-card [data-reorder][data-dragged][data-dragged] { z-index: 2; background: var(--grouped); border-radius: 26px; corner-shape: round; box-shadow: 0 4px 24px rgb(0 0 0 / 0.2); }
+.list-card [data-reorder][data-dragged]::after { display: none; }

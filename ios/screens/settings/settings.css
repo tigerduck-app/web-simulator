@@ -126,7 +126,6 @@
 .accent-directions .accent-choice[aria-pressed='true']::before { border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); }
 .accent-stop { min-height: 58px; gap: 12px; --line: 60px; }
 .accent-stop[data-gradient] { --line: 98px; }
-.accent-stop[data-dragged] { z-index: 2; background: var(--grouped); box-shadow: 0 4px 16px rgb(0 0 0 / 0.2); }
 .accent-stop:last-child::after { content: ''; position: absolute; left: var(--line); right: 20px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
 .accent-remove { width: 26px; height: 26px; }
 .accent-plus { width: 28px; height: 28px; margin: -4px 6px -4px -2px; color: var(--green); }

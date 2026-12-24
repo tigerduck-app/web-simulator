@@ -131,8 +131,6 @@
 /* A swiped row bares the page behind the card. */
 .list-card.row-cards { background: none; }
 .row-cards > .list-row, .people-row:not(:has([data-swiped])) { background-color: var(--grouped); }
-.people-row[data-dragged] { z-index: 2; background: var(--grouped); border-radius: 26px; box-shadow: 0 4px 24px rgb(0 0 0 / 0.2); }
-.list-card:has([data-dragged]) { overflow: visible; }
 .people-line { display: flex; align-items: center; }
 .people-line .list-row { flex: 1; min-width: 0; padding-right: 0; }
 .people-place + .people-place .list-section { margin-top: 17.5px; }
@@ -140,7 +138,6 @@
 .people-info { position: relative; flex: none; width: 19.67px; height: 19.67px; display: grid; place-content: center; color: var(--accent); }
 .people-line .reorder-handle { margin: 4px 18.5px 4px 8.67px; }
 .people-info::after { content: ''; position: absolute; inset: -12px -8px; }
-/* UIKit's reorder control. */
 .people-place .list-card:empty { display: none; }
 .penpal-head { background: none; padding: 15px 0 15.2px; display: grid; grid-template-columns: 185px; justify-content: end; gap: 4px; white-space: nowrap; }
 .penpal-head > p { justify-self: start; }
