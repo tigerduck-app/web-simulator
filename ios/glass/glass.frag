@@ -37,8 +37,9 @@ out vec4 color;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 // How much further than its radius a corner of iOS begins to turn.
 const float EXPANSION = 1.516390;
-// How much softer the glass is under a pill.
-const float PILL_BLUR = 1.5;
+// How much softer the glass is under a pill, and how near to its edge the last of it lies that is looked up: nothing from beyond it gets in.
+const float PILL_BLUR = 1.0;
+const float PILL_REACH = 3.0;
 // The way out of a tail's sides, how round its tip is, and how far it flows together with the panel.
 const vec2 TAIL_SIDE = vec2(0.7437, 0.6685);
 const float TAIL_TIP = 3.11;
@@ -232,8 +233,11 @@ void main() {
   }
   if (covered > 0.0) {
     vec3 c = face(p, distance, normal, 0.0);
-    float pill = uPill.z > 0.0 ? unit(0.5 - corner(abs(p - uPill.xy), uPill.zw, min(uPill.z, uPill.w)).x / uPixel) : 0.0;
-    if (pill > 0.0) c = mix(c, unit3(apply(uPillFace, unit3(face(p, distance, normal, PILL_BLUR)))), pill);
+    vec2 q = p - uPill.xy;
+    vec3 edge = uPill.z > 0.0 ? corner(abs(q), uPill.zw, min(uPill.z, uPill.w)) : vec3(1.0);
+    float pill = unit(0.5 - edge.x / uPixel);
+    vec2 inside = p - max(0.0, edge.x + PILL_REACH) * edge.yz * sign(q);
+    if (pill > 0.0) c = mix(c, unit3(apply(uPillFace, unit3(face(inside, distance, normal, PILL_BLUR)))), pill);
     if (uClear > 0.0) c = mix(c, page(p, 0.0), uClear);
     c = mix(c, uTint.rgb, uTint.a);
     result = mix(result, vec4(c, 1.0), covered);
