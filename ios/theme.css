@@ -215,7 +215,10 @@ textarea {
 .accent { color: var(--accent); }
 .digits { font-variant-numeric: tabular-nums; }
 .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sf { display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
+/* WebKit rounds each side of a box to a pixel. From half a pixel to a twentieth more, where whatever is centred comes to lie, the two sides go
+   different ways and the picture is squeezed by a pixel; so all symbols stand a seventh of a pixel further up and left. They are moved by
+   `left` and `top`, for a transform is not rounded at all. */
+.sf { position: relative; left: -0.05px; top: -0.05px; display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
 
 /* iOS 27's glass, in two layers around the content so that its blur never takes the content in:
    what lies under it is mostly blurred with a faint sharp rest, and the rim is drawn over all. */

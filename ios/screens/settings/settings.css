@@ -71,7 +71,7 @@
 .settings-icon[data-on]::before { content: ''; position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: inherit; corner-shape: inherit; }
 .settings-icon img { width: 76px; height: 76px; display: block; }
 :root[data-theme='light'] .only-dark, :root[data-theme='dark'] .only-light { display: none; }
-.settings-icon .sf { position: absolute; right: -4px; bottom: -4px; translate: 0.2px 0.17px; color: var(--accent); }
+.settings-icon .sf { position: absolute; inset: auto -4.2px -4.17px auto; color: var(--accent); }
 .settings-icon[data-on]::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(closest-side, #fff 55%, var(--grouped) 56%); }
 .settings-icon .sf { z-index: 1; }
 
@@ -112,8 +112,8 @@
 .accent-circle { width: 44px; height: 44px; display: grid; place-content: center; border-radius: 50%; color: #fff; }
 .accent-capsule { width: 64px; height: 44px; display: grid; place-content: center; border-radius: 22px; corner-shape: var(--capsule); background: var(--quaternary); color: var(--accent); }
 /* A symbol with a part that hangs over, as the pencil does, is centred with it. */
-.accent-circle .sf { translate: 0 1.5px; }
-.accent-preview div > .sf { translate: -0.33px 0.33px; }
+.accent-circle .sf { top: 1.5px; }
+.accent-preview div > .sf { left: -0.33px; top: 0.33px; }
 .accent-preview .switch { margin-right: -2px; }
 .accent-thumb { transform: translateX(22px); }
 .accent-choices { flex: 1; display: flex; justify-content: space-around; margin: 4px 0; }

@@ -40,7 +40,7 @@ export const iconSize = (name: Symbol, size: number) => {
 
 /** A symbol that stands in a stack by itself, in the room SwiftUI gives it there. */
 export const StackedIcon = ({ name, size }: { name: Symbol; size: number }) => (
-  <span style={{ display: 'grid', placeContent: 'center', height: iconHeight(name, size) }}><Icon name={name} size={size} style={{ translate: `0 ${iconDrop(name, size)}px` }} /></span>
+  <span style={{ display: 'grid', placeContent: 'center', height: iconHeight(name, size) }}><Icon name={name} size={size} style={{ top: iconDrop(name, size) }} /></span>
 );
 
 /** An SF Symbol in the text colour, as large as it is at `size` points. The control around it carries the name. */

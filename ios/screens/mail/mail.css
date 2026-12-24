@@ -44,8 +44,6 @@
 .mail-tile { display: grid; justify-items: center; gap: 4px; padding: 12px 4px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); }
 .mail-tile .sf { color: var(--accent); }
 /* Wider than its frame, WebKit rounds it the other way. */
-.mail-mark-unread .list-icon { translate: -0.33px 0.17px; }
-.mail-delete:lang(zh) .list-icon { translate: 0 0.33px; }
 /* On dark glass iOS draws the edges of red text heavier: a shadow without an offset does the same. */
 @container (max-height: 780px) { :root[data-theme='dark'] :is(.mail-delete, .mail-link) .list-destructive { text-shadow: 0 0 0.1px rgb(from currentColor r g b / 0.4); } }
 

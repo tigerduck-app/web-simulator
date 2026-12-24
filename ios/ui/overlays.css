@@ -95,7 +95,7 @@
 .menu-controls { display: flex; height: 57px; margin: 0 8px; }
 .menu-control { position: relative; flex: 1; height: 77px; margin: -10px 0; display: grid; place-items: center; color: var(--label); font-size: 12px; }
 /* It takes touches from the menu's edge down to the line under the row. */
-.menu-control .sf { position: absolute; top: 28.3px; left: 50%; translate: -50% -50%; color: var(--accent); }
+.menu-control .sf { margin-bottom: 20.4px; color: var(--accent); }
 .menu-control .caption { font-weight: 500; position: absolute; top: 44.6px; left: 0; right: 0; text-align: center; }
 .menu-control:disabled, .menu-control:disabled .sf { color: var(--off-on-glass); }
 .menu-destructive { color: var(--red-on-glass); }
@@ -108,7 +108,7 @@
 .menu-label small { display: block; position: relative; top: 1.33px; font-size: 13px; line-height: 18px; color: var(--label-2); }
 .menu-icon { position: relative; width: 38px; margin: 0 5px 0 -7px; height: 20px; display: grid; place-content: center; color: var(--accent); }
 .menu-beside .menu-icon { color: var(--menu-tint, currentColor); }
-.menu-check { position: absolute; left: 21px; }
+.menu-check { position: absolute; top: auto; left: 21px; }
 
 /* The tabs pale under an alert or a sheet, and the selected one loses the app's color. */
 :is(:root:has(.alert, .dialog), [data-under-sheet]) .tabbar-tab.tabbar-tab { color: rgb(from var(--text) r g b / 0.74); }
@@ -137,7 +137,7 @@
 .alert-buttons-row { grid-template-columns: 1fr 1fr; }
 .alert-button { height: 48px; border-radius: 24px; background: var(--fill-3); text-align: center; font-weight: 500; }
 /* Next to its rim the glass of an alert shows less of the colours under it. */
-.alert > .menu-glass > .menu-blur::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; opacity: var(--seen, 1); box-shadow: inset 0 0 7px 2px light-dark(rgb(232 233 236 / 0.65), rgb(45 45 49 / 0.65)); }
+.alert > .menu-glass > .menu-blur::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; opacity: var(--seen, 1); box-shadow: inset 0 0 7px 2px var(--alert-rim, light-dark(rgb(232 233 236 / 0.65), rgb(45 45 49 / 0.65))); }
 :root[data-theme='light'] .alert { --glass-line: 0 0 0 0.34px rgb(0 0 20 / 0.05), 0 0 0 0.67px rgb(0 0 20 / 0.06), -0.34px 0 rgb(0 0 20 / 0.25), 0.34px 0 rgb(0 0 20 / 0.25), -0.67px 0 rgb(0 0 20 / 0.17), 0.67px 0 rgb(0 0 20 / 0.17); }
 .alert, .dialog { --alert-fill: rgb(0 0 0 / 0.135); }
 :root[data-theme='dark'] :is(.alert, .dialog) { --alert-fill: rgb(255 255 255 / 0.125); }

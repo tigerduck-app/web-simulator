@@ -122,7 +122,7 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldP
           onActive?.(false);
         }}
       >
-        <Icon name={sf('xmark', 'medium', 'large')} size={17} style={{ translate: '-0.33px 0.33px' }} />
+        <Icon name={sf('xmark', 'medium', 'large')} size={17} />
       </Pressable>
     </div>
   );

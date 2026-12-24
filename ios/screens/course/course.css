@@ -62,6 +62,7 @@
 .moodle-rows { overflow: hidden; }
 .moodle-body > .nothing-found { margin: 9.9px -16px 0; }
 .moodle-body > .nothing-found:lang(en) { margin-top: 10.57px; }
+.discussions-list .nothing-found:lang(zh) { margin-top: 10.3px; }
 .files-list .nothing-found.nothing-found { margin-top: -5.33px; }
 .files-list .nothing-found.nothing-found:lang(en) { margin-top: -4.67px; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
@@ -69,9 +70,9 @@
 .moodle-body { --menu-tint: var(--accent); }
 .moodle-button { --lift-shadow: none; }
 .discussion-slot, .grades { --lift-corner: 12px; --lift-layer: transform; }
-.menu-lifted:has(> :is(.discussion-slot, .grades)) { margin-top: -0.1px; }
+.menu-lifted:has(> .discussion-slot) { margin-top: -0.1px; }
+.menu-lifted:has(> .grades) { margin-top: -0.4px; }
 .menu-lifted > :is(.discussion-slot, .grades) { width: 100%; margin: 0; background: var(--bg); border-radius: inherit; corner-shape: inherit; }
-.layer:has(.moodle-body) ~ .layer .menu-beside .menu-icon { color: var(--accent); }
 /* iOS leaves more room for the last symbol of two than the symbol's own. */
 .page:has(.moodle-body) .bar-symbol:last-child { width: 38.33px; }
 .moodle-avatar { flex: none; display: grid; place-content: center; border-radius: 50%; background: rgb(from var(--text-2) r g b / calc(alpha * 0.25)); color: var(--text); font-weight: 600; line-height: 1; }
@@ -148,7 +149,7 @@
 .discussion-title .moodle-dot { translate: 0 -2.5px; }
 .discussion-pin { color: #ff9500; }
 /* A symbol's foot is under the line its text stands on. */
-.discussion-pin, .discussion-time .sf { translate: 0 3.5px; }
+.discussion-pin, .discussion-time .sf { top: 3.5px; }
 .discussion-time { flex: none; display: flex; align-items: baseline; gap: 4px; }
 .discussion-footer { display: flex; align-items: center; gap: 6px; }
 .discussion-replies { flex: none; margin-left: auto; display: flex; align-items: center; gap: 3px; }
@@ -206,8 +207,6 @@
 :root[data-theme='dark'] .preview.preview-presentation { --glass: rgb(153 161 171); }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
 /* Quick Look puts its symbols two pixels lower than the pages do. */
-:is(.preview, .page:has(.archive)) > .page-bar .bar-item > .sf { position: relative; left: -0.33px; top: 0.67px; }
-.preview-more .sf { position: relative; left: -0.17px; top: 0.67px; }
 .preview-title { position: absolute; top: 11.67px; left: 72px; right: 98px; display: grid; justify-content: center; }
 .preview-title button { position: relative; min-width: 0; height: 20.67px; font-weight: 600; line-height: 22px; }
 .preview-title .one-line { display: block; margin-top: -0.33px; }

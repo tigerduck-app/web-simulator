@@ -75,7 +75,7 @@ export function Row({ title, subtitle, icon, iconColor, value, navigates, tint, 
   };
   const inside = (
     <>
-      {icon ? <span className="list-icon" style={{ color: iconColor }}><Icon name={icon} size={17} style={{ translate: `0 ${iconDrop(icon, 17)}px` }} /></span> : null}
+      {icon ? <span className="list-icon" style={{ color: iconColor }}><Icon name={icon} size={17} style={{ top: iconDrop(icon, 17) }} /></span> : null}
       {children ?? (
         <span className={tint ? `list-texts list-${tint === 'accent' ? 'tinted' : tint}` : 'list-texts'}>
           <span className="lines">{typeof title === 'string' ? setText(title) : title}</span>
@@ -234,7 +234,7 @@ export function ToggleRow({ closed, icon, children, ...props }: Omit<ToggleProps
       {...switching}
       onClick={(event) => (closed !== undefined ? toast(closed) : switching.onClick(event))}
     >
-      {icon ? <span className="list-icon"><Icon name={icon} size={17} style={{ translate: `0 ${iconDrop(icon, 17)}px` }} /></span> : null}
+      {icon ? <span className="list-icon"><Icon name={icon} size={17} style={{ top: iconDrop(icon, 17) }} /></span> : null}
       <span className="list-texts"><span className="lines">{children ?? setText(props.label)}</span></span>
       <Switch {...props} disabled={disabled} />
     </div>

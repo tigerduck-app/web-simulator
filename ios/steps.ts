@@ -204,7 +204,7 @@ export function elements(): ScreenElement[] {
   const round = (value: number) => Math.round(value * 100) / 100;
   // The sizes `npm run icons` draws symbols at, and where those of the page that shows lie.
   const symbols = [...document.querySelectorAll<HTMLElement>('[data-symbol]')].map((icon): ScreenElement => {
-    const { x, y, width, height } = icon.closest('[data-away]') ? new DOMRect() : icon.getBoundingClientRect();
+    const { x, y, width, height } = icon.closest('[data-away], [inert]') ? new DOMRect() : icon.getBoundingClientRect();
     return { kind: 'symbol', label: icon.dataset.symbol!, value: '', frame: [round(x), round(y), round(width), round(height)], enabled: true, selected: false };
   });
   // The texts `npm run lines` asks iOS about.

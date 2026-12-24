@@ -30,7 +30,7 @@
 @media (min-resolution: 3dppx) {
   .tabbar-icon { display: block; }
   .tabbar-icon .sf, .tabbar-label { position: absolute; left: 0; right: auto; will-change: transform; }
-  .tabbar-icon .sf { translate: var(--icon-x) var(--icon-y); }
+  .tabbar-icon .sf { top: 0; translate: var(--icon-x) var(--icon-y); }
   /* WebKit takes the quarter of a pixel before a character's place, iOS the nearest. */
   .tabbar-label { white-space: nowrap; text-indent: 0.04px; translate: var(--label-x) 0; }
 }
