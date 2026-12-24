@@ -209,8 +209,8 @@ void main() {
       light += shine(lobe(-distance, 1.0, cosine, normal.y * up, true), 0.5);
       light += shine(lobe(-distance, 8.0, soft, normal.y * up, false), 0.075);
     }
-    light = unit(light * uRecipe[highlight]);
-    // Brightens what is there and deepens its colour rather than laying white over it.
+    light *= uRecipe[highlight];
+    // Brightens what is there and deepens its colour rather than laying white over it. At the very edge two lights add up to more than 1.
     float luma = dot(result.rgb, LUMA);
     vec3 vivid = 1.1765 * (result.rgb - luma) + 0.9118 * luma + 0.1471 * result.a;
     result.rgb = mix(result.rgb, clamp(vivid, 0.0, result.a), light);
