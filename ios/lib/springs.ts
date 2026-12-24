@@ -144,6 +144,13 @@ export function animateTo(value: MotionValue<number>, to: number, options: Optio
 }
 
 /** A fling that slows to a stop as UIScrollView's, bouncing back inside `min`..`max` on the spring of a pulled list. */
+/** Lets what stands `by` off its place, for the layout has just moved it, spring there with the speed it had. */
+export function animateFrom(value: MotionValue<number>, by: number, options: Options): void {
+  const velocity = value.isAnimating() ? value.getVelocity() : 0;
+  value.jump(value.get() + by);
+  void animateTo(value, 0, { ...options, velocity });
+}
+
 export function decay(value: MotionValue<number>, options: { velocity: number; min: number; max: number }): void {
   const { stiffness, damping } = SPRINGS.rubber;
   value.start(

@@ -4,7 +4,9 @@ import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
 import { text, type DemoCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { currentTerm, isAssessment, changedRoom, meetingsOn, tint, type Meeting } from '../../lib/schedule';
+import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
+import { HolidayClasses } from '../calendar/holidayClasses';
 import { hhmm, useNow } from '../../lib/time';
 import { HeaderMenu, SectionHeader } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
@@ -35,11 +37,12 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
   const now = useNow();
   const { settings } = useSettings();
   const { alert, menu, sheet } = useOverlays();
-  const { person, term: picked, colors, ownNickname, pickTerm, reset } = useClassTables();
+  const { people, person, term: picked, colors, ownNickname, pickTerm, reset } = useClassTables();
   const own = useOwnCourses();
   const subscriptions = useClubSubscriptions();
   const [marks] = AssignmentMarks.useValue();
   const [ignored, setIgnored] = IgnoredCourses.useValue();
+  const [attended] = HolidayClasses.useValue();
   const dialogs = usePersonDialogs();
   const { share } = useCodes();
   const switcher = useSwitcher('scan');
@@ -160,10 +163,10 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
           >
             {termLabel(term)}<Icon name={sf('chevron.up.chevron.down')} size={13.3} />
           </Pressable>
-          <Pressable ref={switcherButton} className="tt-switcher" aria-label={t('a11y_class_table_switch')} aria-haspopup="menu" onClick={() => menu(switcherButton.current!, switcher)}>
+          {people.length ? <Pressable ref={switcherButton} className="tt-switcher" aria-label={t('a11y_class_table_switch')} aria-haspopup="menu" onClick={() => menu(switcherButton.current!, switcher)}>
             <span className="one-line">{`${owner} · ${t('class_table_total_credits_value', credits)}`}</span>
             <Icon name={sf('chevron.up.chevron.down')} size={13.3} />
-          </Pressable>
+          </Pressable> : <span className="tt-switcher secondary one-line">{`${owner} · ${t('class_table_total_credits_value', credits)}`}</span>}
         </div>
         {empty ? (
           <div className="tt-none">
@@ -171,7 +174,7 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
           </div>
         ) : (
           <Timetable
-            courses={courses} clubs={clubs} term={term} now={now} due={due} ignored={person ? new Set() : ignored}
+            courses={courses} clubs={clubs} term={term} now={now} due={due} ignored={person ? new Set() : ignored} attended={person ? undefined : attended}
             onCourse={openCourse} onClub={openClub}
             courseMenu={person ? undefined : courseMenu} clubMenu={person ? undefined : clubMenu}
           />
@@ -190,6 +193,8 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
     for (const meeting of meetingsOn(courses, now, locale)) byCourse.set(meeting.course.courseNo, [...(byCourse.get(meeting.course.courseNo) ?? []), meeting]);
     return [...byCourse.values()];
   }, [courses, now, locale]);
+  const row = useRef<HTMLDivElement>(null);
+  useMouseScroll(row, 'x');
   const ongoing = (meetings: Meeting[], at: number) => meetings.find((meeting) => meeting.start <= at && at < meeting.end);
   if (!cards.length) return null;
   return (
@@ -199,6 +204,7 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
         className="today-row"
         // A class under way is scrolled to, with 36 pt of the card before it in sight.
         ref={(node) => {
+          row.current = node;
           const index = cards.findIndex((meetings) => ongoing(meetings, first));
           if (node && !node.dataset.placed) node.scrollLeft = index > 0 ? 16 + index * (140 + 32 + 12) - 36 : 0;
           if (node) node.dataset.placed = '';

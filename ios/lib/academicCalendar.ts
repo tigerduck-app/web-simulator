@@ -31,8 +31,9 @@ const on = (day: number) => (span: Span) => span.start <= day && day < span.end 
 export const holidayName = (holiday: Holiday, locale: Locale) => (locale === 'zh' ? holiday.nameZh : holiday.nameEn);
 export const holidaysOn = (day: number) => HOLIDAYS.filter(on(day));
 export const isInSession = (day: number) => TERMS.some(on(day));
-/** Whether classes meet on a day: in a term, and on no holiday but one the student still has class on. */
-export const isClassDay = (day: number, attended: ReadonlySet<number>) => isInSession(day) && (!holidaysOn(day).length || holidaysOn(day).some(({ id }) => attended.has(id)));
+/** Whether a holiday takes the classes from a day, unless the student still has class on one of its holidays. */
+export const isDayOff = (day: number, attended?: ReadonlySet<number>) => holidaysOn(day).length > 0 && !holidaysOn(day).some(({ id }) => attended?.has(id));
+export const isClassDay = (day: number, attended: ReadonlySet<number>) => isInSession(day) && !isDayOff(day, attended);
 
 export interface CalendarEvent {
   id: string;

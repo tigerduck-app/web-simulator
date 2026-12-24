@@ -1,12 +1,12 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLocale } from '../../lib/i18n';
+import { useMouseScroll } from '../../lib/mouseScroll';
 import { BarButtons } from '../../ui/bar';
 import { useSettings } from '../../lib/settings';
 import { prefersReducedMotion } from '../../lib/springs';
 import { sf } from '../../ui/Icon';
 import { useOverlays, useSheet, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
-import { bodyUrl } from './files';
 import { highlight, type Token } from './highlight';
 
 const ZOOMS = { least: 50, most: 200, step: 10 };
@@ -29,27 +29,24 @@ const joined = (line: Token[]) =>
   }, []);
 
 /** The app's TextFileViewer: source code in a theme of its own, the dark one at first. */
-export default function CodeViewer({ name, body }: { name: string; body: string }) {
+export default function CodeViewer({ name, source }: { name: string; source: string }) {
   const { t } = useLocale();
   const { menu } = useOverlays();
   const sheet = useSheet()!;
   const { settings } = useSettings();
-  const [lines, setLines] = useState<Token[][]>([]);
+  const lines = useMemo(() => highlight(source, !name.endsWith('.c')), [source, name]);
+  const scroller = useRef<HTMLDivElement>(null);
+  useMouseScroll(scroller, 'x');
   const theme = settings.codeDark ? 'dark' : 'light';
   const size = (13 * settings.codeZoom) / 100;
   const release = useScreenTheme(theme);
-
-  useEffect(() => {
-    let left = false;
-    void fetch(bodyUrl(body)).then((response) => response.text()).then((source) => left || setLines(highlight(source, !name.endsWith('.c'))));
-    return () => void (left = true);
-  }, [body, name]);
 
   return (
     <div className="code" data-theme={theme}>
       <Page
         title={name}
         heading="center"
+        scrollRef={scroller}
         leading={<BarButtons items={[{ label: t('action_close'), onClick: () => { release(); sheet.dismiss(); } }]} />}
         trailing={
           <BarButtons

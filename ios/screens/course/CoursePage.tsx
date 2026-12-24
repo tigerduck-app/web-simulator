@@ -1,6 +1,7 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { AssignmentMarks, assignments, IgnoredCourses } from '../../lib/assignments';
 import { moodleCourse, text, type DemoCourse } from '../../lib/demo';
+import { useFold } from '../../lib/fold';
 import { useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { changeDays, changedRoom, courseColor, meetingsOn, roomFor, type CourseChange, type Meeting } from '../../lib/schedule';
 import { dayWeekday, hhmm, monthDay } from '../../lib/time';
@@ -235,18 +236,19 @@ function MoodleSection({ course, push }: { course: DemoCourse; push: (page: Reac
 /** The course's summary: four lines of its text, and all of it after a tap. */
 function Summary({ html }: { html: string }) {
   const { t } = useLocale();
-  const [open, setOpen] = useState(false);
+  const part = useRef<HTMLElement>(null);
+  const [open, turn] = useFold(part);
   const label = t('course_detail_summary_label');
   return (
-    <section className="course-summary course-inset">
+    <section ref={part} className="course-summary course-inset">
       <h2 className="headline">{label}</h2>
       {open ? (
         <div className="course-summary-open">
           <MoodleText html={html} />
-          <Pressable aria-label={label} onClick={() => setOpen(false)}><Icon className="secondary" name={sf('chevron.up', 'semibold')} size={13} /></Pressable>
+          <Pressable aria-label={label} onClick={turn}><Icon className="secondary" name={sf('chevron.up', 'semibold')} size={13} /></Pressable>
         </div>
       ) : (
-        <Pressable className="course-summary-closed" aria-label={plainText(html)} onClick={() => setOpen(true)}>
+        <Pressable className="course-summary-closed" aria-label={plainText(html)} onClick={turn}>
           <Clamped lines={4}>{plainText(html)}</Clamped>
           <Icon className="secondary" name={sf('chevron.down', 'semibold')} size={13} />
         </Pressable>

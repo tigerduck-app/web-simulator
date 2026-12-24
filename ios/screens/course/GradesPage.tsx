@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { MoodleCourse } from '../../lib/demo';
+import { useFold } from '../../lib/fold';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
 import { ContextMenu } from '../../ui/ContextMenu';
@@ -51,7 +52,8 @@ export function GradesPage({ course }: { course: MoodleCourse }) {
 function GradeRow({ grade }: { grade: Grade }) {
   const { t } = useLocale();
   const nav = useNav();
-  const [open, setOpen] = useState(false);
+  const part = useRef<HTMLDivElement>(null);
+  const [open, turn] = useFold(part);
   const { assignment, feedback } = grade;
   const spoken = spokenGrade(grade, t);
   const line = (
@@ -73,8 +75,8 @@ function GradeRow({ grade }: { grade: Grade }) {
   if (assignment) return <Pressable className="moodle-button" aria-label={grade.name} aria-description={spoken} onClick={() => nav.push(<AssignmentPage assignment={assignment} from={t('course_detail_moodle_grades_label')} />)}>{line}</Pressable>;
   if (!feedback) return <div className="moodle-button">{line}</div>;
   return (
-    <div className="moodle-button">
-      <Pressable className="moodle-button" aria-label={grade.name} aria-description={spoken} aria-expanded={open} onClick={() => setOpen(!open)}>{line}</Pressable>
+    <div ref={part} className="moodle-button">
+      <Pressable className="moodle-button" aria-label={grade.name} aria-description={spoken} aria-expanded={open} onClick={turn}>{line}</Pressable>
       {open ? <div className="grade-feedback"><MoodleText html={feedback} /></div> : null}
     </div>
   );

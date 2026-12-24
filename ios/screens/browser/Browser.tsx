@@ -229,8 +229,9 @@ function Browser({ url, title }: { url: string; title?: string }) {
           <span>{t('browser_copied')}</span>
         </div>
       ) : null}
-      {find.active ? <FindBar find={find} /> : top ? (
-        <div className="browser-tools glass" inert={small}>
+      {find.active || find.leaves ? <FindBar find={find} leaves={find.leaves} /> : null}
+      {find.active ? null : top ? (
+        <div data-returns={find.leaves ? '' : undefined} className="browser-tools glass" inert={small}>
           <Tool icon={sf('chevron.backward', 'semibold')} size={20} label={t('browser_back')} disabled />
           <Tool icon={sf('chevron.forward', 'semibold')} size={20} label={t('browser_forward')} disabled />
           {reload(21)}
@@ -238,7 +239,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
           <Tool icon={sf('ellipsis', 'semibold')} size={20} label={t('browser_more')} onClick={more} />
         </div>
       ) : (
-        <div className="browser-bottom">
+        <div data-returns={find.leaves ? '' : undefined} className="browser-bottom">
           {close}
           {address(
             <div className="browser-address-tools" inert={small}>

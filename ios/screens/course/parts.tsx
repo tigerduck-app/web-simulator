@@ -51,6 +51,7 @@ export function MoodleList({ title, className, page, menu = [], search, children
             {
               icon: sf('ellipsis', 'medium', 'large'),
               label: t('action_more_actions'),
+              menu: true,
               onClick: (button) => showMenu(button, [...menu, { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('moodle') }] }]),
             },
           ]}
@@ -261,9 +262,9 @@ export function Back({ to }: { to?: string }) {
 }
 
 /** A Moodle text page, with the way to Moodle floating over its end: MoodleArticleView. */
-export function MoodleArticle({ page, from, className, children }: { page: string; from: string; className?: string; children: ReactNode }) {
+export function MoodleArticle({ page, from, className, onRefresh, children }: { page: string; from: string; className?: string; onRefresh?: () => Promise<void>; children: ReactNode }) {
   return (
-    <Page title="" heading="none" className={className ? `moodle-article ${className}` : 'moodle-article'} leading={<Back to={from} />} overlay={<OpenCapsule page={page} />}>
+    <Page title="" heading="none" className={className ? `moodle-article ${className}` : 'moodle-article'} leading={<Back to={from} />} onRefresh={onRefresh} overlay={<OpenCapsule page={page} />}>
       {children}
     </Page>
   );

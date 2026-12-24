@@ -1,29 +1,40 @@
-import { lazy, Suspense } from 'react';
+import { useRef } from 'react';
 import type { MoodleFile } from '../../lib/demo';
+import { later } from '../../lib/later';
 import { useOverlays } from '../../ui/overlays';
 import { Downloads, fileKey, kindOf, type FileRef } from './moodle';
 
-const CodeViewer = lazy(() => import('./CodeViewer'));
-const ArchiveBrowser = lazy(() => import('./ArchiveBrowser'));
-const FilePreview = lazy(() => import('./FilePreview'));
+const CodeViewer = later(() => import('./CodeViewer').then((module) => module.default));
+const ArchiveBrowser = later(() => import('./ArchiveBrowser').then((module) => module.default));
+const FilePreview = later(() => import('./FilePreview').then((module) => module.default));
 
 const BODIES = import.meta.glob('../../../demo/files/*', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
 /** Where a file of demo/files is, which is only loaded when it is shown. */
 export const bodyUrl = (body: string) => BODIES[`../../../demo/files/${body}`];
 
-/** Opens a file over the whole screen: source code as text, an archive as its list, any other as its picture. */
+const loadText = async (body: string) => (await fetch(bodyUrl(body))).text();
+const loadPicture = (body: string) => Object.assign(new Image(), { src: bodyUrl(body) }).decode();
+
+/** Opens a file over the whole screen, once it is read: source code as text, an archive as its list, any other as its picture. */
 export function useShowFile(): (file: Pick<MoodleFile, 'name' | 'body' | 'entries'>) => void {
   const { sheet } = useOverlays();
+  const reading = useRef(false);
+  const read = async (file: Pick<MoodleFile, 'name' | 'body' | 'entries'>) => {
+    if (file.entries) {
+      await ArchiveBrowser.fetch();
+      return <ArchiveBrowser name={file.name} entries={file.entries} />;
+    }
+    if (kindOf(file.name) === 'other') {
+      const [source] = await Promise.all([loadText(file.body!), CodeViewer.fetch()]);
+      return <CodeViewer name={file.name} source={source} />;
+    }
+    await Promise.all([loadPicture(file.body!), FilePreview.fetch()]);
+    return <FilePreview name={file.name} body={file.body!} />;
+  };
   return (file) => {
-    const kind = kindOf(file.name);
-    const page = file.entries ? (
-      <ArchiveBrowser name={file.name} entries={file.entries} />
-    ) : kind === 'other' ? (
-      <CodeViewer name={file.name} body={file.body!} />
-    ) : (
-      <FilePreview name={file.name} body={file.body!} />
-    );
-    sheet(<Suspense>{page}</Suspense>, { full: true });
+    if (reading.current) return;
+    reading.current = true;
+    void read(file).then((page) => sheet(page, { full: true })).finally(() => (reading.current = false));
   };
 }
 

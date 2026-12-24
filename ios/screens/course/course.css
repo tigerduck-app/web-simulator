@@ -47,7 +47,7 @@
 /* Chinese lines stand a little further apart in iOS; the block is as high as before. */
 .course-summary-closed > :lang(zh) { line-height: 22.11px; margin-bottom: -1.27px; }
 .course-summary-open { display: grid; justify-items: end; }
-.course-summary-open, .course-summary-closed, .grade-feedback { animation: fade-in 0.25s ease-in-out; }
+.grade-feedback { animation: fade-in 0.25s ease-in-out; }
 .course-summary-open > :first-child { width: 100%; }
 .course-summary-open button { width: 44px; height: 44px; display: grid; place-content: start end; }
 

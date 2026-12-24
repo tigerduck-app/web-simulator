@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { holidaysOn, TERMS } from '../../lib/academicCalendar';
+import { isDayOff, TERMS } from '../../lib/academicCalendar';
 import type { ClubOccurrence } from '../../lib/clubs';
 import type { DemoCourse } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
@@ -65,6 +65,8 @@ interface TimetableProps {
   /** Courses with something still to hand in, and those whose assignments are ignored. */
   due: ReadonlySet<string>;
   ignored: ReadonlySet<string>;
+  /** On the student's own table, the holidays they still have class on. */
+  attended?: ReadonlySet<number>;
   onCourse: (course: DemoCourse, meeting: Meeting) => void;
   onClub: (club: ClubOccurrence) => void;
   /** The rows of a held course's or club's menu; without them nothing answers a hold. */
@@ -73,7 +75,7 @@ interface TimetableProps {
 }
 
 /** The app's TimetableGridView in its block style. The demo account has no two classes at once, so there is no cell for a conflict. */
-export function Timetable({ courses, clubs, term, now, due, ignored, onCourse, onClub, courseMenu, clubMenu }: TimetableProps) {
+export function Timetable({ courses, clubs, term, now, due, ignored, attended, onCourse, onClub, courseMenu, clubMenu }: TimetableProps) {
   const { t, locale } = useLocale();
   const { settings } = useSettings();
   const size = settings.courseNameSize;
@@ -89,7 +91,7 @@ export function Timetable({ courses, clubs, term, now, due, ignored, onCourse, o
     return { days: [1, 2, 3, 4, 5, 6, 7].filter((day) => day < 6 || busy.has(day)), rows: PERIODS.filter(({ id }) => used.has(id)), meetings };
   }, [courses, clubs, now, locale, settings.showAllPeriods]);
 
-  const holidays = new Set(days.filter((day) => holidaysOn(comingDay(day, now)).length > 0));
+  const holidays = new Set(days.filter((day) => isDayOff(comingDay(day, now), attended)));
   const week = weekOf(term, startOfTaipeiDay(now));
   const minute = minutes(now);
   const line = minute >= minutesOf(rows[0].start) && minute <= minutesOf(rows.at(-1)!.end) ? offsetOf(minute, rows) : null;

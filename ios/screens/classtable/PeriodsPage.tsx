@@ -46,7 +46,7 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
         className="period-grid caption semibold secondary"
         data-no-sheet-drag
         onPointerDown={(event) => {
-          if (event.button !== 0 || !(event.target as Element).closest('[data-slot]')) return;
+          if (event.button !== 0) return;
           const { pointerId } = event;
           // The finger is the grid's: once this press has reached everyone, no swipe goes back with it.
           setTimeout(forget);

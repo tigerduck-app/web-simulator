@@ -4,6 +4,7 @@ import { useLocale } from '../../lib/i18n';
 import { hhmm, startOfTaipeiDay, taipei } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { ContextMenu } from '../../ui/ContextMenu';
+import { refreshed } from '../../ui/Page';
 import { Icon, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
@@ -154,7 +155,7 @@ function DiscussionPage({ discussion, from }: { discussion: Discussion; from: st
   const unread = useReading(discussion);
   const page = discussionPage(discussion.id);
   return (
-    <MoodleArticle page={page} from={from} className="discussion">
+    <MoodleArticle page={page} from={from} className="discussion" onRefresh={refreshed}>
       {threadOf(discussion.posts).map(({ post, depth, replyingTo }) => (
         <div key={post.id} className="post-slot" style={{ paddingLeft: depth * 16 }}>
           {Array.from({ length: depth }, (_, level) => <i key={level} className="post-guide" style={{ left: 7.5 + level * 16 }} />)}

@@ -95,12 +95,16 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
       stop();
       if (!lifted) return;
       holds.current = false;
-      setDragged(null);
       const row = rows().find((one) => one.dataset.reorder === id);
-      if (!row) return;
+      if (!row || prefersReducedMotion()) {
+        if (row) row.style.translate = '';
+        return setDragged(null);
+      }
       const from = row.style.translate;
       row.style.translate = '';
-      if (!prefersReducedMotion()) row.animate([{ translate: from }, { translate: '0 0' }], { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
+      // It lies over the others until it has settled.
+      const settles = row.animate([{ translate: from }, { translate: '0 0' }], { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
+      void settles.finished.catch(() => {}).then(() => setDragged((now) => (now === id && !holds.current ? null : now)));
     };
     addEventListener('pointermove', moved);
     addEventListener('pointerup', ended);

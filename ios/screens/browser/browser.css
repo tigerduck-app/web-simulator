@@ -73,7 +73,13 @@
 @keyframes browser-notice { from { opacity: 0; transform: translateY(-48px); } }
 
 .find-bar { position: absolute; bottom: 34px; left: 16px; right: 16px; display: flex; gap: 8px; animation: find-bar 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
-@keyframes find-bar { from { opacity: 0; transform: translateY(48px); } }
+.find-bar[data-leaving] { animation: find-bar-out 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+/* The glass fades by its parts, or it had nothing to blur meanwhile. */
+.find-bar .glass > *, [data-returns].glass > *, [data-returns] .glass > * { animation: fade-in 0.35s; }
+.find-bar[data-leaving] .glass > * { animation: fade-out 0.35s forwards; }
+[data-returns] { animation: glass-in 0.35s; }
+@keyframes find-bar { from { --seen: 0; transform: translateY(48px); } }
+@keyframes find-bar-out { to { --seen: 0; transform: translateY(48px); } }
 .find-close { width: 48px; height: 48px; flex: none; display: grid; place-content: center; }
 .find-field { flex: 1; min-width: 0; height: 48px; padding: 0 14px 0 4px; display: flex; align-items: center; gap: 4px; }
 .find-mode { flex: none; height: 40px; padding: 0 6px 0 8px; display: flex; align-items: center; gap: 2px; color: rgb(from var(--accent) r g b / 0.5); }

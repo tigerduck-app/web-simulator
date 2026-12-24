@@ -15,6 +15,7 @@ export function CopyLink({ link, beside = [] }: { link: string; beside?: BarItem
     const timer = setTimeout(() => setCopied(false), SHOWN_MS);
     return () => clearTimeout(timer);
   }, [copies]);
+  useEffect(() => setCopied(false), [link]);
   return (
     <>
       <BarButtons

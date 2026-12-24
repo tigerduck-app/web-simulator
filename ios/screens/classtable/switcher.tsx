@@ -1,18 +1,28 @@
-import { lazy, useRef } from 'react';
+import { useRef } from 'react';
 import { useLocale } from '../../lib/i18n';
+import { later } from '../../lib/later';
 import { sf } from '../../ui/Icon';
 import { NavStack } from '../../ui/NavStack';
 import { useOverlays, type MenuItem, type MenuSection } from '../../ui/overlays';
 import { OWN_ID, useClassTables, type ShownPerson } from './tables';
 
-const CodeSheet = lazy(() => import('./CodeSheet').then((module) => ({ default: module.CodeSheet })));
-const Scanner = lazy(() => import('./Scanner').then((module) => ({ default: module.Scanner })));
+const CodeSheet = later(() => import('./CodeSheet').then((module) => module.CodeSheet));
+const Scanner = later(() => import('./Scanner').then((module) => module.Scanner));
 
 /** The sheets that the class table's menus, the tab bar's and each other open. */
 export function useCodes() {
   const { sheet } = useOverlays();
-  const scan = () => sheet(<NavStack root={<Scanner onShare={share} />} />, { full: true });
-  const share = () => sheet(<NavStack root={<CodeSheet onScan={scan} />} />, { detents: [460, 'large'] });
+  /** Opens one that may ask for the other, which comes once this one has closed. */
+  const scan = async () => {
+    let next = false;
+    await Scanner.fetch();
+    sheet(<NavStack root={<Scanner onShare={() => (next = true)} />} />, { full: true, onDismiss: () => next && share() });
+  };
+  const share = async () => {
+    let next = false;
+    await CodeSheet.fetch();
+    sheet(<NavStack root={<CodeSheet onScan={() => (next = true)} />} />, { detents: [460, 'large'], onDismiss: () => next && scan() });
+  };
   return { scan, share };
 }
 
