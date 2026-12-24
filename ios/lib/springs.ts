@@ -50,7 +50,7 @@ export const SPRINGS = {
   /** A swipe row settling open or closed. */
   swipe: swiftSpring(0.5, 1),
   /** A pulled list row that makes up for its way behind a finger that rests. */
-  swipeFollows: swiftSpring(0.07, 1),
+  swipeFollows: swiftSpring(0.03, 1),
   /** The first of a row's buttons that takes the room of the others. */
   swipeTakes: swiftSpring(0.13, 1),
   /** A held element comes off the page, and back (UIContextMenuInteraction). */
