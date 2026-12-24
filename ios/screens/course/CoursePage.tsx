@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { AssignmentMarks, assignments, IgnoredCourses } from '../../lib/assignments';
+import { IgnoredAssignments, assignments, IgnoredCourses } from '../../lib/assignments';
 import { moodleCourse, text, type DemoCourse } from '../../lib/demo';
 import { useFold } from '../../lib/fold';
 import { useLocale, type Locale, type Translate } from '../../lib/i18n';
@@ -111,9 +111,9 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
 function Unfinished({ course }: { course: DemoCourse }) {
   const { t, locale } = useLocale();
   const nav = useNav();
-  const [marks] = AssignmentMarks.useValue();
+  const [marked] = IgnoredAssignments.useValue();
   const [ignored] = IgnoredCourses.useValue();
-  const list = assignments(locale).filter((item) => item.courseNo === course.courseNo && !item.submitted && !marks.has(item.id) && !ignored.has(item.courseNo));
+  const list = assignments(locale).filter((item) => item.courseNo === course.courseNo && !item.submitted && !marked.has(item.id) && !ignored.has(item.courseNo));
   if (!list.length) return null;
   return (
     <>

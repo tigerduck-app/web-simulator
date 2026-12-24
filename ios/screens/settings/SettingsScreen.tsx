@@ -23,7 +23,7 @@ import { LinkRow, Out, SettingsPage } from './parts';
 import { search, type Destination, type Result } from './search';
 import { bytes, useStorage } from './storage';
 import { StoragePage } from './StoragePage';
-import { SyncContentPage, SyncPage } from './SyncPages';
+import { SyncPage } from './SyncPages';
 import { TabEditor } from './TabEditor';
 import { WhatsNew } from './WhatsNew';
 
@@ -41,7 +41,6 @@ const PAGES: Record<Exclude<Destination, 'tabEditor'>, () => ReactNode> = {
   permissions: () => <PermissionsPage />,
   mailNotifications: () => <MailNotificationsPage />,
   sync: () => <SyncPage />,
-  syncContent: () => <SyncContentPage />,
   appIcon: () => <AppIconPage />,
   endpoint: () => <EndpointPage />,
   storage: () => <StoragePage />,

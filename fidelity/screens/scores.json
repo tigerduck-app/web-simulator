@@ -9,8 +9,8 @@
     "scores-collapsed": { "title": "收合學期", "from": "scores-term", "steps": [{ "tap": { "label": { "zh": "114 學年度 下學期", "en": "Academic Year 114 Spring" }, "match": "contains", "kind": "button" } }] },
     "scores-expanded": { "title": "展開學期", "from": "scores-collapsed", "steps": [{ "tap": { "label": { "zh": "113 學年度 下學期", "en": "Academic Year 113 Spring" }, "match": "contains", "kind": "button" } }] },
     "scores-end": { "title": "所有學期", "from": "scores-term", "steps": [{ "scrollTo": { "label": { "zh": "113 學年度 上學期", "en": "Academic Year 113 Fall" }, "match": "contains", "kind": "button" } }] },
-    "scores-course": { "title": "一門課的成績", "from": "scores-term", "steps": [{ "tap": { "label": { "zh": "演算法", "en": "Algorithms" }, "match": "contains", "kind": "button" } }] },
+    "scores-course": { "title": "一門課的成績", "from": "scores-term", "steps": [{ "tap": { "demo": "scores.terms.3.courses.0.name", "match": "contains", "kind": "button" } }] },
     "scores-course-large": { "title": "成績全頁", "from": "scores-course", "steps": [{ "drag": [201, 470], "to": [201, 120] }] },
-    "scores-course-copied": { "title": "複製課號", "from": "scores-course", "steps": [{ "tap": { "label": "CS2003301", "match": "contains", "kind": "button" } }] }
+    "scores-course-copied": { "title": "複製課號", "from": "scores-course", "steps": [{ "tap": { "demo": "scores.terms.3.courses.0.code", "match": "contains", "kind": "button" } }] }
   }
 }

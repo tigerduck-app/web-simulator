@@ -18,7 +18,7 @@ const set = (part: string, after: string, ends: boolean, big?: boolean): ReactNo
   const text = i ? piece : piece.slice(after.length);
   const next = all.slice(i + 1).join('')[0];
   const last = all.slice(0, i).join('').at(-1) ?? '';
-  const look = i % 2 === 0 ? undefined : text === '」' && next === '？' ? 'bracket-meets' : text === '（' && /\p{L}/u.test(last) ? (/\p{Script=Han}/u.test(last) ? 'round-after-han' : 'round-after-latin') : BRACKETS[text] ?? 'mark-ends';
+  const look = i % 2 === 0 ? undefined : text === '」' && next === '？' ? 'bracket-meets' : text === '「' && !last ? 'bracket-starts' : text === '（' && /\p{L}/u.test(last) ? (/\p{Script=Han}/u.test(last) ? 'round-after-han' : 'round-after-latin') : BRACKETS[text] ?? 'mark-ends';
   const drawn = big ? <Fragment key={i}>{han(text)}</Fragment> : text;
   return look ? <span key={i} className={look}>{drawn}</span> : drawn;
 });

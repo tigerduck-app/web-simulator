@@ -1,34 +1,34 @@
 {
- "version": "4.2.11",
- "build": "148",
+ "version": "4.2.12",
+ "build": "149",
  "whatsNew": {
   "zh": {
-   "title": "4.2.11 更新內容",
+   "title": "4.2.12 更新內容",
    "items": [
     {
-     "symbol": "calendar",
-     "title": "課表",
-     "body": "修正二次退選的顯示"
+     "symbol": "person.badge.shield.checkmark",
+     "title": "學校登入",
+     "body": "修復「第一次登入」垃圾信"
     },
     {
-     "symbol": "wifi",
-     "title": "連線",
-     "body": "修正有網路卻無法連線"
+     "symbol": "checklist",
+     "title": "作業",
+     "body": "「標示為完成」併入「忽略」"
     }
    ]
   },
   "en": {
-   "title": "What's new in 4.2.11",
+   "title": "What's new in 4.2.12",
    "items": [
     {
-     "symbol": "calendar",
-     "title": "Class table",
-     "body": "Fixes how withdrawn courses show"
+     "symbol": "person.badge.shield.checkmark",
+     "title": "School sign-in",
+     "body": "Fixes repeated \"first sign-in\" mail"
     },
     {
-     "symbol": "wifi",
-     "title": "Connection",
-     "body": "Fixes being unable to connect while online"
+     "symbol": "checklist",
+     "title": "Assignments",
+     "body": "\"Mark as complete\" is now \"Ignore\""
     }
    ]
   }

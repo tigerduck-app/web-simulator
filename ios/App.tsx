@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Theme } from '../embed/messages';
-import { AssignmentMarks, IgnoredCourses } from './lib/assignments';
+import { IgnoredAssignments, IgnoredCourses } from './lib/assignments';
 import { ClubSubscriptionsProvider } from './lib/clubs';
 import { GestureScope } from './lib/gesture';
 import { LocaleContext, LocaleSwitch, translator, useLocale, type Locale } from './lib/i18n';
@@ -48,7 +48,7 @@ export function App({ locale, setLocale, theme }: { locale: Locale; setLocale: (
 }
 
 /** What the app keeps for as long as it runs. */
-const STORES = [ClubSubscriptionsProvider, ClassTablesProvider, AssignmentMarks.Provider, IgnoredCourses.Provider, ReadDiscussions.Provider, Downloads.Provider, SettingsProvider, StorageProvider, HomeLayoutProvider, HomeFilter.Provider, MailboxProvider, SendHoldProvider, ReadBulletins.Provider, HolidayClasses.Provider, PickedBuilding.Provider, SwipeScope];
+const STORES = [ClubSubscriptionsProvider, ClassTablesProvider, IgnoredAssignments.Provider, IgnoredCourses.Provider, ReadDiscussions.Provider, Downloads.Provider, SettingsProvider, StorageProvider, HomeLayoutProvider, HomeFilter.Provider, MailboxProvider, SendHoldProvider, ReadBulletins.Provider, HolidayClasses.Provider, PickedBuilding.Provider, SwipeScope];
 function Stores({ children }: { children: ReactNode }) {
   return STORES.reduceRight<ReactNode>((inside, Store) => <Store>{inside}</Store>, children);
 }

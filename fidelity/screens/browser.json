@@ -2,7 +2,7 @@
   "title": "瀏覽器",
   "order": 13,
   "screens": {
-    "browser": { "title": "瀏覽器", "from": "information-system", "steps": [{ "tap": { "label": { "zh": "選課系統", "en": "Course Selection" }, "kind": "button" } }, { "waitFor": "browser_reload" }, { "wait": 500 }] },
+    "browser": { "title": "瀏覽器", "from": "information-system", "steps": [{ "tap": { "demo": "informationSystem.0.name", "kind": "button" } }, { "waitFor": "browser_reload" }, { "wait": 500 }] },
     "browser-address": { "title": "目前網址", "from": "browser", "steps": [{ "tap": { "label": { "zh": "目前網址", "en": "Current address" }, "match": "prefix", "kind": "button" } }] },
     "browser-address-menu": { "title": "長按網址", "from": "browser", "steps": [{ "hold": { "label": { "zh": "目前網址", "en": "Current address" }, "match": "prefix", "kind": "button" } }] },
     "browser-copied": { "title": "已複製網址", "from": "browser-address-menu", "steps": [{ "tap": "browser_copy" }] },

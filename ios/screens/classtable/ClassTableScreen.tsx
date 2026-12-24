@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { assignments, AssignmentMarks, IgnoredCourses } from '../../lib/assignments';
+import { assignments, IgnoredAssignments, IgnoredCourses } from '../../lib/assignments';
 import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
 import { text, type DemoCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
@@ -40,7 +40,7 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
   const { people, person, term: picked, colors, ownNickname, pickTerm, reset } = useClassTables();
   const own = useOwnCourses();
   const subscriptions = useClubSubscriptions();
-  const [marks] = AssignmentMarks.useValue();
+  const [marked] = IgnoredAssignments.useValue();
   const [ignored, setIgnored] = IgnoredCourses.useValue();
   const [attended] = HolidayClasses.useValue();
   const dialogs = usePersonDialogs();
@@ -67,8 +67,8 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
   const due = useMemo(
     () => new Set(person
       ? (penPal?.assignments ?? []).map(({ courseNo }) => courseNo)
-      : assignments(locale).filter((one) => !one.submitted && !marks.has(one.id) && !ignored.has(one.courseNo)).map(({ courseNo }) => courseNo)),
-    [person, penPal, locale, marks, ignored]
+      : assignments(locale).filter((one) => !one.submitted && !marked.has(one.id) && !ignored.has(one.courseNo)).map(({ courseNo }) => courseNo)),
+    [person, penPal, locale, marked, ignored]
   );
 
   // Another table may have other rows; the first row in sight stays where it is.

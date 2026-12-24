@@ -26,7 +26,6 @@
     "settings-mail": { "title": "信箱設定", "from": "settings-pages", "steps": [{ "tap": { "key": "feature_school_mail", "kind": "text" } }] },
     "settings-sync": { "title": "TigerSync", "from": "settings-pages", "steps": [{ "tap": { "key": "cloud_sync_title", "match": "prefix", "kind": "button" } }] },
     "settings-sync-on": { "title": "課程同步在示範帳號打不開", "from": "settings-sync", "steps": [{ "drag": [336, 285], "to": [337, 285] }] },
-    "settings-sync-content": { "title": "同步內容", "from": "settings-sync", "steps": [{ "tap": { "key": "sync_content_nav_label", "kind": "button" } }] },
     "settings-app-icon": { "title": "App 圖示", "from": "settings-middle", "steps": [{ "tap": { "key": "settings_app_icon", "match": "prefix", "kind": "button" } }] },
     "settings-api-endpoint": { "title": "API 端點", "from": "settings-middle", "steps": [{ "tap": { "key": "settings_api_endpoint", "kind": "button" } }] },
     "settings-storage": { "title": "儲存空間", "from": "settings-middle", "steps": [{ "tap": { "key": "settings_storage_title", "match": "prefix", "kind": "button" } }] },

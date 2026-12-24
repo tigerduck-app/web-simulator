@@ -8,7 +8,7 @@ import { addable } from './TabEditor';
 /** The pages a search result leads to, the app's SettingsDestination. */
 export type Destination =
   | 'home' | 'classTable' | 'schoolMail' | 'browser' | 'moodle' | 'accentUsage' | 'aboutOthers'
-  | 'permissions' | 'mailNotifications' | 'sync' | 'syncContent' | 'appIcon' | 'endpoint' | 'storage' | 'tabEditor' | 'nameSize';
+  | 'permissions' | 'mailNotifications' | 'sync' | 'appIcon' | 'endpoint' | 'storage' | 'tabEditor' | 'nameSize';
 
 /** The row or the part of a page that a result points at: its title, and its section's where titles repeat. */
 export interface Mark {
@@ -20,9 +20,6 @@ export interface Result {
   route: Destination[];
   mark: Mark;
 }
-interface Item extends Mark {
-  opens?: Destination;
-}
 interface Entry {
   place: string[];
   label: string;
@@ -32,9 +29,9 @@ interface Entry {
 }
 
 /** Every row of the settings in the app's order, and what there is on the pages they open. */
-function catalog(t: Translate, locale: Locale, settings: Settings): { entries: Entry[]; items: (page: Destination) => Item[] } {
-  const own = (...keys: string[]): Item[] => keys.map((key) => ({ title: t(key) }));
-  const under = (section: string, ...keys: string[]): Item[] => keys.map((key) => ({ title: t(key), section: t(section) }));
+function catalog(t: Translate, locale: Locale, settings: Settings): { entries: Entry[]; items: (page: Destination) => Mark[] } {
+  const own = (...keys: string[]): Mark[] => keys.map((key) => ({ title: t(key) }));
+  const under = (section: string, ...keys: string[]): Mark[] => keys.map((key) => ({ title: t(key), section: t(section) }));
   const kinds = (...list: StorageKind[]) => own(...list.map(storageTitle));
   const root = (section: string, label: string, items?: Destination, closed?: boolean): Entry => ({ place: [t(section)], label: t(label), route: [], items, closed });
   const on = (section: string, page: string, route: Destination) => (label: string, items?: Destination): Entry => ({ place: [t(section), t(page)], label: t(label), route: [route], items });
@@ -76,7 +73,7 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
     others(k('settings_open_source_licenses')), others(k('settings_view_source_code')),
   ];
 
-  const items = (page: Destination): Item[] => {
+  const items = (page: Destination): Mark[] => {
     switch (page) {
       case 'schoolMail': return kinds('mailAttachments', 'mailCache', 'mail');
       case 'browser': return kinds('browserDownloads', 'websiteData');
@@ -89,13 +86,10 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
         ...under(k('school_mail_filter_custom'), k('school_mail_filter_add')),
       ];
       case 'sync': return [
-        ...own(k('sync_essential_toggle'), k('sync_courses_toggle')),
-        { title: t('sync_content_nav_label'), opens: 'syncContent' },
-        ...own(k('settings_server_push_label')),
+        ...own(k('sync_essential_toggle'), k('sync_courses_toggle'), k('settings_server_push_label')),
         ...under(k('sync_status_nav_label'), k('sync_status_device_registered'), k('cloud_sync_device_id')),
         ...own(k('settings_learn_more_backend'), k('onboarding_privacy_policy_label'), k('onboarding_privacy_delete_account_label')),
       ];
-      case 'syncContent': return own(k('sync_content_assignment_reminders'), k('sync_content_live_activity'));
       case 'appIcon': return own(k('settings_app_icon_default'), k('app_icon_name_tigerduck'), k('app_icon_name_naihu'), k('app_icon_name_tigerduck_christmas'));
       case 'endpoint': return own(k('settings_api_endpoint_effective_title'), k('settings_api_endpoint_change_title'));
       case 'storage': return [...own(k('settings_storage_total')), ...STORAGE_SECTIONS.flatMap(({ title, kinds }) => under(title, ...kinds.map(storageTitle)))];
@@ -128,10 +122,7 @@ export function search(query: string, t: Translate, locale: Locale, settings: Se
       // A word that the row above has too counts only when the item itself brings another one.
       const narrows = words.some((word) => !contain(after, [word]) && contain(own, [word]));
       const found = path.length > after.length && (contain(own, words) || (contain(path, words) && narrows));
-      return [
-        ...(found ? [{ path, route, mark: { title: item.title, section: item.section } }] : []),
-        ...(item.opens ? inside(item.opens, path, [...route, item.opens]) : []),
-      ];
+      return found ? [{ path, route, mark: { title: item.title, section: item.section } }] : [];
     });
   return entries.flatMap(({ place, label, route, items: page, closed }) => {
     const path = said([...place, label]);

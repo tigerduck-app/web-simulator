@@ -31,8 +31,7 @@ export function assignments(locale: Locale): Assignment[] {
     .sort((a, b) => a.due - b.due);
 }
 
-/** What the student did to an assignment here: marked it complete, or ignored it. */
-export type Mark = 'done' | 'ignored';
-export const AssignmentMarks = phoneState<ReadonlyMap<string, Mark>>('AssignmentMarks', () => new Map());
+/** The assignments the student ignores. */
+export const IgnoredAssignments = phoneState<ReadonlySet<string>>('IgnoredAssignments', () => new Set());
 /** The courses whose assignments the student ignores. */
 export const IgnoredCourses = phoneState<ReadonlySet<string>>('IgnoredCourses', () => new Set());

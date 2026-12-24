@@ -18,7 +18,7 @@ const names = new Set(
 );
 // What is new in the app comes with its symbols.
 const about = JSON.parse(readFileSync(join(source, '../demo/about.json'), 'utf8'));
-for (const { symbol } of about.whatsNew.en.items) if (symbol) names.add(`${symbol}@regular`);
+for (const { symbol } of about.whatsNew.en.items) if (symbol) names.add(`${symbol}@regular+layers`);
 const shots = join(source, '../.cache/shots');
 const shot = existsSync(shots) ? readdirSync(shots, { recursive: true }).filter((name) => name.endsWith('.json')) : [];
 const seen = shot.flatMap((name) => readFileSync(join(shots, name), 'utf8').match(/(?<="kind":"symbol","label":")[^"]+/g) ?? []);

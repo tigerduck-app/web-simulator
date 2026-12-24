@@ -1,6 +1,6 @@
 import { lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { isInSession } from '../../lib/academicCalendar';
-import { AssignmentMarks, assignments, IgnoredCourses, type Assignment, type Mark } from '../../lib/assignments';
+import { assignments, IgnoredAssignments, IgnoredCourses, type Assignment } from '../../lib/assignments';
 import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
 import { k, useLocale } from '../../lib/i18n';
 import { SNAPPY, useListMotion } from '../../lib/listMotion';
@@ -33,16 +33,19 @@ const TOGGLES = [
   ['liveActivity', k('live_activity_settings_nav_title')],
 ] as const;
 
-/** A row's swipe actions, which its menu lists too. iOS fills the symbols of swipe actions. */
-const ACTIONS = {
-  done: { label: k('assignment_mark_complete'), icon: sf('checkmark.circle.fill'), menuIcon: sf('checkmark.circle'), color: 'var(--green)' },
-  undone: { label: k('assignment_mark_complete_undo'), icon: sf('arrow.uturn.backward'), menuIcon: sf('arrow.uturn.backward'), color: 'var(--gray)' },
-  ignore: { label: k('assignment_ignore'), icon: sf('eye.slash.fill'), menuIcon: sf('eye.slash'), color: 'var(--gray)' },
-  unignore: { label: k('assignment_ignore_undo'), icon: sf('eye.fill'), menuIcon: sf('eye'), color: 'var(--gray)' },
-};
+/** A row's swipe action, which its menu lists too. iOS fills the symbols of swipe actions. */
+const IGNORE = { label: k('assignment_ignore'), icon: sf('eye.slash.fill'), menuIcon: sf('eye.slash') };
+const UNIGNORE = { label: k('assignment_ignore_undo'), icon: sf('eye.fill'), menuIcon: sf('eye') };
 
 const FILTERS = { incomplete: k('assignment_filter_incomplete'), all: k('assignment_filter_all'), ignored: k('assignment_filter_ignored') };
 const NONE = { incomplete: k('home_assignments_none_incomplete'), all: k('home_assignments_none'), ignored: k('home_assignments_no_ignored') };
+
+/** The set without the key it had, or with the one it had not. */
+function toggled(set: ReadonlySet<string>, key: string): ReadonlySet<string> {
+  const changed = new Set(set);
+  if (!changed.delete(key)) changed.add(key);
+  return changed;
+}
 
 function greeting(now: number): string {
   const { hour } = taipei(now);
@@ -54,7 +57,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const now = useNow();
   const [chosen, setFilter] = HomeFilter.useValue();
   const [opened, setOpened] = useState(0);
-  const [marks, setMarks] = AssignmentMarks.useValue();
+  const [marked, setMarked] = IgnoredAssignments.useValue();
   const { settings, set } = useSettings();
   const openClub = useOpenClub();
   const openCourse = useOpenCourse();
@@ -69,46 +72,28 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const [ignored, setIgnored] = IgnoredCourses.useValue();
   const all = useMemo(() => assignments(locale), [locale]);
 
-  const isIgnored = (item: Assignment) => marks.get(item.id) === 'ignored' || ignored.has(item.courseNo);
+  // What is submitted is not ignored, whatever was said before.
+  const isIgnored = (item: Assignment) => !item.submitted && (marked.has(item.id) || ignored.has(item.courseNo));
   const filters: Filter[] = all.some(isIgnored) ? ['incomplete', 'all', 'ignored'] : ['incomplete', 'all'];
   const filter = filters.includes(chosen) ? chosen : 'all';
   useEffect(() => setFilter(filter), [filter, setFilter]);
   const list = useRef<HTMLDivElement>(null);
-  // What is due comes first, the soonest on top, then what is past, the latest on top.
-  const ordered = [...all.filter((item) => item.due > now), ...all.filter((item) => item.due <= now).reverse()];
-  const shown = ordered.filter((item) =>
-    filter === 'incomplete' ? !item.submitted && !marks.has(item.id) && !isIgnored(item) : filter === 'all' || isIgnored(item)
-  );
+  // With all of them shown, what is due comes first, the soonest on top, then what is past, the latest on top.
+  const shown = filter === 'all'
+    ? [...all.filter((item) => item.due > now), ...all.filter((item) => item.due <= now).reverse()]
+    : all.filter((item) => (filter === 'ignored' ? isIgnored(item) : !item.submitted && !isIgnored(item)));
   useListMotion(list, shown.map(({ id }) => id).join(), 'data-item', SNAPPY);
-  const mark = (item: Assignment, next?: Mark) =>
-    setMarks((list) => {
-      const changed = new Map(list);
-      if (next) changed.set(item.id, next);
-      else changed.delete(item.id);
-      return changed;
-    });
   // Neither a submitted assignment nor one that its course ignores takes a mark.
   const rowActions = (item: Assignment) => {
-    if (item.submitted || ignored.has(item.courseNo)) return { leading: [], trailing: [] };
-    const now = marks.get(item.id);
-    const action = (name: keyof typeof ACTIONS, next?: Mark) => ({ ...ACTIONS[name], label: t(ACTIONS[name].label), onSelect: () => mark(item, next) });
-    return {
-      leading: [now === 'done' ? action('undone') : action('done', 'done')],
-      trailing: [now === 'ignored' ? action('unignore') : action('ignore', 'ignored')],
-    };
+    if (item.submitted || ignored.has(item.courseNo)) return [];
+    const action = marked.has(item.id) ? UNIGNORE : IGNORE;
+    return [{ ...action, label: t(action.label), color: 'var(--gray)', onSelect: () => setMarked((ids) => toggled(ids, item.id)) }];
   };
   const rowMenu = (item: Assignment): MenuSection[] => {
-    const { leading, trailing } = rowActions(item);
     const byCourse = ignored.has(item.courseNo);
-    const ignoreCourse = () =>
-      setIgnored((courses) => {
-        const changed = new Set(courses);
-        if (byCourse) changed.delete(item.courseNo);
-        else changed.add(item.courseNo);
-        return changed;
-      });
+    const ignoreCourse = () => setIgnored((courses) => toggled(courses, item.courseNo));
     return [
-      { items: [...leading, ...trailing].map(({ label, menuIcon, onSelect }) => ({ label, icon: menuIcon, onSelect })) },
+      { items: rowActions(item).map(({ label, menuIcon, onSelect }) => ({ label, icon: menuIcon, onSelect })) },
       {
         items: [
           byCourse
@@ -164,9 +149,9 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
               />
             </div>
             {shown.map((item) => (
-              <SwipeRow key={item.id} item={item.id} className="home-row" {...rowActions(item)}>
+              <SwipeRow key={item.id} item={item.id} className="home-row" trailing={rowActions(item)}>
                 <ContextMenu sections={() => rowMenu(item)}>
-                  <AssignmentRow item={item} now={now} mark={marks.get(item.id)} onClick={() => {
+                  <AssignmentRow item={item} now={now} ignored={isIgnored(item)} onClick={() => {
                     setOpened(opened + 1);
                     nav.push(<AssignmentPage assignment={item} from={t('feature_home')} />);
                   }} />
@@ -194,27 +179,25 @@ function relative(t: ReturnType<typeof useLocale>['t'], ms: number): string {
   return t('assignment_time_minutes_with_suffix', Math.max(1, minutes), suffix);
 }
 
-function AssignmentRow({ item, now, mark, onClick }: { item: Assignment; now: number; mark?: Mark; onClick: () => void }) {
+function AssignmentRow({ item, now, ignored, onClick }: { item: Assignment; now: number; ignored: boolean; onClick: () => void }) {
   const { t, locale } = useLocale();
   const courseName = useCourseName(item);
-  const star = mark ? '*' : '';
+  const star = ignored ? '*' : '';
   const past = item.due <= now;
   const absolute = `${monthDay(item.due)} ${hhmm(item.due)}`;
-  const color = item.submitted || mark === 'done' ? 'var(--green)' : mark === 'ignored' ? 'var(--text-2)' : past ? 'var(--badge-red)' : 'var(--text)';
+  const color = item.submitted ? 'var(--green)' : ignored ? 'var(--text-2)' : past ? 'var(--badge-red)' : 'var(--text)';
   const status = item.submitted
     ? t('assignment_status_submitted')
-    : mark === 'done'
-      ? t('assignment_mark_complete')
-      : mark === 'ignored'
-        ? t('assignment_filter_ignored')
-        : past
-          ? t('assignment_status_overdue')
-          : '';
-  const title = <LinesSpan className="home-name" style={{ color: mark === 'ignored' ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>;
+    : ignored
+      ? t('assignment_filter_ignored')
+      : past
+        ? t('assignment_status_overdue')
+        : '';
+  const title = <LinesSpan className="home-name" style={{ color: ignored ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>;
   // One time stands beside both lines; two go one to each.
   if (past) {
     return (
-      <Pressable press="card" className="home-assignment home-single card" onClick={onClick} aria-label={[item.title, courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
+      <Pressable press="card" className="home-assignment home-single card" data-ignored={ignored ? '' : undefined} onClick={onClick} aria-label={[item.title, courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
         <span>
           {title}
           <span className="caption secondary one-line">{courseName}</span>
@@ -225,7 +208,7 @@ function AssignmentRow({ item, now, mark, onClick }: { item: Assignment; now: nu
   }
   const left = relative(t, item.due - now);
   return (
-    <Pressable press="card" className="home-assignment card" onClick={onClick} aria-label={[item.title, courseName, left, absolute, status].filter(Boolean).join(', ')}>
+    <Pressable press="card" className="home-assignment card" data-ignored={ignored ? '' : undefined} onClick={onClick} aria-label={[item.title, courseName, left, absolute, status].filter(Boolean).join(', ')}>
       <span className="home-line">
         {title}
         <span className="caption" style={{ color }}>{left}{star}</span>

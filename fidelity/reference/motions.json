@@ -117,7 +117,7 @@
     "steps": [
       {"tab": "feature_class_table_short"},
       {"wait": 500},
-      {"tap": {"label": {"zh": "資料結構", "en": "Data Structures"}, "match": "contains"}},
+      {"tap": {"demo": "courses.1.name", "match": "contains"}},
       {"wait": 500},
       {"drag": [201, 100], "to": [201, 800]},
       {"wait": 500}
@@ -132,7 +132,7 @@
   "row-swipe": {
     "steps": [
       {"wait": 500},
-      {"swipe": {"label": "Lab 2", "match": "prefix"}, "dir": "left", "by": 120},
+      {"swipe": {"demo": "assignments.1.title", "match": "prefix"}, "dir": "left", "by": 120},
       {"wait": 900}
     ],
     "follow": [
@@ -157,7 +157,7 @@
   "row-short": {
     "steps": [
       {"wait": 1500},
-      {"drag": [15, 460], "to": [245, 460]},
+      {"drag": [385, 460], "to": [155, 460]},
       {"wait": 1500}
     ],
     "follow": [
@@ -172,17 +172,27 @@
       {"wait": 1500}
     ]
   },
-  "row-done": {
+  "search-pull": {
     "steps": [
+      {"tab": "feature_more_short"},
+      {"wait": 500},
+      {"scrollTo": {"key": "feature_announcements", "kind": "button"}},
+      {"tap": {"key": "feature_announcements", "kind": "button"}},
       {"wait": 1500},
-      {"drag": [15, 460], "to": [385, 460]},
-      {"wait": 1500}
+      {"drag": [200, 300], "to": [200, 345]},
+      {"wait": 900},
+      {"drag": [200, 500], "to": [200, 455]},
+      {"wait": 900}
+    ],
+    "follow": [
+      {"name": "page as its search opens", "step": 5, "still": 6, "way": "y", "strip": [40, 180, 200, 120], "select": ".bulletin-row"},
+      {"name": "page as its search folds", "step": 7, "still": 8, "way": "y", "strip": [40, 180, 200, 120], "select": ".bulletin-row"}
     ]
   },
   "context-menu": {
     "steps": [
       {"wait": 500},
-      {"hold": {"label": "Lab 2", "match": "prefix"}},
+      {"hold": {"demo": "assignments.1.title", "match": "prefix"}},
       {"wait": 700},
       {"drag": [60, 700], "to": [60, 701]},
       {"wait": 700}

@@ -641,6 +641,18 @@
     1.5,
     -0
   ],
+  "checklist@regular+layers" : [
+    1.34524,
+    1.16667,
+    1.16667,
+    -0
+  ],
+  "checklist@regular+layers~30" : [
+    1.34444,
+    1.16667,
+    1.16667,
+    -0
+  ],
   "checklist@regular~17" : [
     1.35294,
     1.17647,
@@ -2087,6 +2099,18 @@
     1.31373,
     -0.11765
   ],
+  "person.badge.shield.checkmark@regular+layers" : [
+    1.34524,
+    1.55952,
+    1.32143,
+    -0.11905
+  ],
+  "person.badge.shield.checkmark@regular+layers~30" : [
+    1.34444,
+    1.55556,
+    1.32222,
+    -0.11667
+  ],
   "person.crop.circle.fill@semibold" : [
     1.20238,
     1.20238,
@@ -2644,18 +2668,6 @@
     1.24306,
     1.1875,
     0.02778
-  ],
-  "wifi@regular" : [
-    1.32143,
-    1,
-    0.97619,
-    0.0119
-  ],
-  "wifi@regular~30" : [
-    1.32222,
-    1,
-    0.97778,
-    0.01111
   ],
   "xmark.circle.fill@regular" : [
     1.17857,

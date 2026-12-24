@@ -3,15 +3,15 @@
   "order": 1,
   "screens": {
     "home": { "title": "首頁", "steps": [] },
-    "home-menu": { "title": "更多操作", "from": "home", "steps": [{ "wait": 4000 }, { "tap": "home_more_actions" }] },
+    "home-menu": { "title": "更多操作", "from": "home", "steps": [{ "wait": 4000 }, { "press": "home_more_actions", "ms": 20 }] },
     "home-all": { "title": "全部作業", "from": "home", "steps": [{ "tap": "assignment_filter_all" }] },
-    "home-swipe-ignore": { "title": "左滑忽略", "from": "home", "steps": [{ "swipe": { "label": "Lab 2", "match": "prefix" }, "dir": "left", "by": 100 }] },
-    "home-swipe-complete": { "title": "右滑完成", "from": "home", "steps": [{ "swipe": { "label": "Lab 2", "match": "prefix" }, "dir": "right", "by": 100 }] },
-    "home-context": { "title": "長按作業", "from": "home", "steps": [{ "hold": { "label": "Lab 2", "match": "prefix" } }] },
+    "home-swipe-ignore": { "title": "左滑忽略", "from": "home", "steps": [{ "swipe": { "demo": "assignments.1.title", "match": "prefix" }, "dir": "left", "by": 100 }] },
+    "home-context": { "title": "長按作業", "from": "home", "steps": [{ "wait": 4000 }, { "hold": { "demo": "assignments.1.title", "match": "prefix" } }] },
     "home-slider": { "title": "拖時光機", "from": "home", "steps": [{ "drag": [300, 308], "to": [120, 308] }] },
     "home-ignored": { "title": "忽略作業後", "from": "home", "steps": [{ "drag": [385, 460], "to": [15, 460] }, { "wait": 1200 }] },
     "home-ignored-list": { "title": "已忽略的作業", "from": "home-ignored", "steps": [{ "tap": "assignment_filter_ignored" }, { "wait": 800 }] },
-    "home-done": { "title": "完成作業後", "from": "home", "steps": [{ "drag": [15, 460], "to": [385, 460] }, { "wait": 1200 }] },
-    "home-all-done": { "title": "全部完成", "from": "home-done", "steps": [{ "drag": [15, 435], "to": [385, 435] }, { "wait": 1200 }] }
+    "home-ignored-menu": { "title": "長按已忽略的作業", "from": "home-ignored-list", "steps": [{ "wait": 4000 }, { "hold": { "demo": "assignments.0.title", "match": "prefix" } }] },
+    "home-ignored-course": { "title": "忽略整門課後", "from": "home-context", "steps": [{ "tap": "assignment_ignore_course" }, { "wait": 1200 }, { "tap": "assignment_filter_ignored" }, { "wait": 800 }] },
+    "home-all-ignored": { "title": "全部忽略", "from": "home-ignored", "steps": [{ "drag": [385, 435], "to": [15, 435] }, { "wait": 1200 }] }
   }
 }
