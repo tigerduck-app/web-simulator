@@ -141,7 +141,6 @@ export const Clamped = ({ children, lines = 2, className = '', onCut }: { childr
   <Cut key={children} text={children} lines={lines} className={className} onCut={onCut} />
 );
 
-export const Dot = () => <i className="moodle-dot" />;
 
 /** Rows on one card, with lines between them that start at each row's `inset`. */
 export function Rows({ children }: { children: { key: string | number; inset: number; row: ReactNode }[] }) {

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
 import { BEHIND_FOR, between, dragged, dropLetsGo, END, look, UP, type Sides } from '../lib/drop';
 import { panClaims } from '../lib/gesture';
@@ -41,6 +41,29 @@ export function HeaderMenu({ label, sections }: { label?: string; sections: Menu
   const { t } = useLocale();
   const { menu } = useOverlays();
   return <GlassCircle icon={sf('ellipsis', 'medium', 'large')} size={15} menu label={label ?? t('action_more_actions')} onClick={(button) => menu(button, sections)} />;
+}
+
+/** The app's UnreadDot. */
+export const UnreadDot = () => <i className="unread-dot" />;
+
+/** A white cross or sign in a red disc, which removes what it sits on. Its page says where. */
+export function RemoveBadge({ icon = sf('xmark.circle.fill'), size, className, ...props }: { icon?: Symbol; size: number } & ComponentProps<typeof Pressable>) {
+  return <Pressable className={`on-disc remove-badge ${className ?? ''}`} {...props}><Icon name={icon} size={size} /></Pressable>;
+}
+
+/** SwiftUI's ColorPicker, with the browser's own panel. */
+export function ColorWell({ label, color, onPick }: { label: string; color: string; onPick: (color: string) => void }) {
+  return (
+    <label className="color-well" style={{ ['--picked' as string]: color }}>
+      <input type="color" aria-label={label} value={color.toLowerCase()} onChange={(event) => onPick(event.target.value)} />
+    </label>
+  );
+}
+
+/** What moves a row of a List, with iOS's own name. */
+export function ReorderHandle({ of, ...props }: { of: string } & ComponentProps<'button'>) {
+  const { locale } = useLocale();
+  return <button type="button" className="reorder-handle" aria-label={locale === 'zh' ? `重新排列${of}` : `Reorder ${of}`} {...props}><i /><i /><i /></button>;
 }
 
 const INSET = 2;

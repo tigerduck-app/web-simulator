@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { useLatest } from '../../lib/latest';
 import { PALETTE } from '../../lib/schedule';
+import { ColorWell } from '../../ui/controls';
 import { Icon, sf } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -68,17 +69,10 @@ export function ColorSheet({ title, name, detail, color, custom, badge, swatch, 
       </div>
       <p className="color-custom caption secondary">{custom}</p>
       <div className="color-row">
-        <label className="color-well" style={{ ['--picked' as string]: color }}>
-          <input
-            type="color"
-            aria-label={custom}
-            value={color.toLowerCase()}
-            onChange={(event) => {
-              if (waiting.current) clearTimeout(waiting.current.timer);
-              waiting.current = { color: event.target.value.toUpperCase(), timer: window.setTimeout(() => flush.current(), PAUSE_MS) };
-            }}
-          />
-        </label>
+        <ColorWell label={custom} color={color} onPick={(picked) => {
+          if (waiting.current) clearTimeout(waiting.current.timer);
+          waiting.current = { color: picked.toUpperCase(), timer: window.setTimeout(() => flush.current(), PAUSE_MS) };
+        }} />
         <span className="color-hex callout secondary">{color.toUpperCase()}</span>
         {chosen < 0 ? <span className="color-badge caption-2 secondary">{badge}</span> : null}
       </div>

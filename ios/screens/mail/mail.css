@@ -9,7 +9,6 @@
 .mail-cell { display: block; width: 100%; padding: 4px 16px; }
 .mail-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; padding: 16px; }
 .mail-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.mail-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
 .mail-sender { min-width: 0; }
 [data-seen] .mail-sender { font-weight: 400; }
 .mail-external { flex: none; padding: 2px 6px; border-radius: 999px; corner-shape: var(--capsule); color: var(--tint-orange); background: rgb(from var(--tint-orange) r g b / 0.12); }

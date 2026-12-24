@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { accentColor, accentFill, hex, readable, tintFill, type Accent } from '../../lib/accent';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
+import { ColorWell, RemoveBadge, ReorderHandle } from '../../ui/controls';
 import { BarButton } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
 import { List, Row, Section, ToggleRow } from '../../ui/list';
@@ -48,7 +49,7 @@ interface Stop {
 }
 
 export function AccentEditor() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const sheet = useSheet()!;
   const { settings, set } = useSettings();
   const opening = settings.accent;
@@ -127,18 +128,14 @@ export function AccentEditor() {
               return (
                 <div key={stop.id} className="list-row accent-stop" data-gradient={gradient ? '' : undefined} {...row(`${stop.id}`)}>
                   {gradient ? (
-                    <Pressable press="fade" className="accent-remove" aria-label={removing} onClick={() => setStops((all) => all.filter((other) => other !== stop))}>
-                      <Icon name={sf('minus.circle.fill')} size={22} />
-                    </Pressable>
+                    <RemoveBadge icon={sf('minus.circle.fill')} size={22} className="accent-remove" aria-label={removing} onClick={() => setStops((all) => all.filter((other) => other !== stop))} />
                   ) : null}
-                  <label className="accent-well" style={{ ['--picked' as string]: hex(stop.rgb) }}>
-                    <input type="color" aria-label={name} value={hex(stop.rgb)} onChange={(event) => {
-                      const rgb = parseInt(event.target.value.slice(1), 16);
-                      setStops((all) => all.map((other) => (other.id === stop.id ? { ...other, rgb } : other)));
-                    }} />
-                  </label>
+                  <ColorWell label={name} color={hex(stop.rgb)} onPick={(color) => {
+                    const rgb = parseInt(color.slice(1), 16);
+                    setStops((all) => all.map((other) => (other.id === stop.id ? { ...other, rgb } : other)));
+                  }} />
                   <span className="digits" aria-hidden="true">{code}</span>
-                  <button type="button" className="accent-handle" aria-label={`${locale === 'zh' ? '重新排列' : 'Reorder '}${gradient ? removing : name}`} {...handle(`${stop.id}`)}><i /><i /><i /></button>
+                  <ReorderHandle of={gradient ? removing : name} {...handle(`${stop.id}`)} />
                 </div>
               );
             })}
@@ -149,7 +146,7 @@ export function AccentEditor() {
               label={t('action_add')}
               onClick={() => setStops((all) => [...all, { id: nextId.current++, rgb: PRESETS.find((rgb) => all.every((stop) => stop.rgb !== rgb)) ?? all[all.length - 1].rgb }])}
             >
-              <span className="accent-plus"><Icon name={sf('plus.circle.fill')} size={28} /></span><span>{t('action_add')}</span>
+              <span className="on-disc accent-plus"><Icon name={sf('plus.circle.fill')} size={28} /></span><span>{t('action_add')}</span>
             </Row>
           ) : null}
         </Section>

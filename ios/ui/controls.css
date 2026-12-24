@@ -43,3 +43,17 @@
 .section-header { display: flex; justify-content: space-between; padding: 12px 16px 0; }
 /* A finger that opened the menu goes on to a row of it, which the browser would take for a scroll. */
 :is(.header-circle, .header-wide, .bar-item, .press-glass[aria-haspopup='menu']) { touch-action: none; }
+.unread-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--accent); }
+/* A symbol cut out of its disc, with white behind it. */
+:where(.on-disc) { position: relative; flex: none; display: grid; place-content: center; }
+.on-disc::before { content: ''; position: absolute; inset: 22%; border-radius: 50%; background: #fff; }
+.remove-badge::after { content: ''; position: absolute; inset: -8px; }
+.on-disc .sf { position: relative; }
+.remove-badge { color: var(--ios-red); }
+.color-well { position: relative; width: 28px; height: 28px; flex: none; border-radius: 50%; background: conic-gradient(from 90deg, #e84746, #c943a2, #a044da, #6d48e7, #539ae7, #47cfc8, #49e88c, #76e75d, #aae449, #e3e349, #e8ba47, #e88646, #e84746); }
+.color-well::after { content: ''; position: absolute; inset: 3px; border: 2px solid var(--bg); border-radius: 50%; background: var(--picked); pointer-events: none; }
+.list-row .color-well::after { border-color: var(--grouped); }
+.color-well input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.01; }
+.reorder-handle { position: relative; width: 27px; height: 44px; margin: -8px -1.5px -8px auto; padding: 0 2.67px; flex: none; display: grid; gap: 3.33px; align-content: center; touch-action: none; }
+.reorder-handle::after { content: ''; position: absolute; inset: -4px -18.5px -4px -8px; }
+.reorder-handle i { height: 1.5px; border-radius: 1px; background: var(--label-3); }

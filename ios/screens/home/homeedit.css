@@ -15,10 +15,7 @@
 .home-shapes .home-track { height: 36px; }
 .home-shapes .home-picker { height: 32px; }
 
-.home-remove { position: absolute; top: 0; right: 16px; color: var(--ios-red); }
-.home-remove::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: #fff; }
-.home-remove .sf { position: relative; }
-.home-remove::after { content: ''; position: absolute; inset: -10px; }
+.home-remove { position: absolute; top: 0; right: 16px; }
 .more-grid.home-widgets { padding-top: 8px; }
 .home-widget { position: relative; }
 .home-widget .home-remove { top: -6px; left: -6px; right: auto; }

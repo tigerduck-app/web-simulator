@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 import { demo, demoTime, text } from '../../lib/demo';
 import { k, useLocale, type Locale } from '../../lib/i18n';
 import { monthDay, taipei } from '../../lib/time';
+import { UnreadDot } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
 import { sf } from '../../ui/Icon';
@@ -111,7 +112,7 @@ function Card({ bulletin, isRead }: { bulletin: Bulletin; isRead: boolean }) {
   return (
     <>
       <span className="bulletin-top">
-        {isRead ? null : <i className="bulletin-dot" />}
+        {isRead ? null : <UnreadDot />}
         <span className="bulletin-org subheadline semibold">{bulletin.org}</span>
         <span className="bulletin-date caption">{monthDay(bulletin.posted)}</span>
       </span>

@@ -128,15 +128,8 @@
 .accent-stop[data-gradient] { --line: 98px; }
 .accent-stop[data-dragged] { z-index: 2; background: var(--grouped); box-shadow: 0 4px 16px rgb(0 0 0 / 0.2); }
 .accent-stop:last-child::after { content: ''; position: absolute; left: var(--line); right: 20px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
-.accent-remove, .accent-plus { position: relative; width: 26px; height: 26px; flex: none; display: grid; place-content: center; color: var(--ios-red); }
-.accent-remove::before, .accent-plus::before { content: ''; position: absolute; inset: 25%; background: #fff; }
-.accent-remove .sf, .accent-plus .sf { position: relative; }
+.accent-remove { width: 26px; height: 26px; }
 .accent-plus { width: 28px; height: 28px; margin: -4px 6px -4px -2px; color: var(--green); }
-.accent-well { position: relative; width: 28px; height: 28px; flex: none; border-radius: 50%; background: conic-gradient(from 90deg, #e84746, #c943a2, #a044da, #6d48e7, #539ae7, #47cfc8, #49e88c, #76e75d, #aae449, #e3e349, #e8ba47, #e88646, #e84746); }
-.accent-well::after { content: ''; position: absolute; inset: 3px; border: 2px solid var(--grouped); border-radius: 50%; background: var(--picked); pointer-events: none; }
-.accent-well input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.01; }
-.accent-handle { width: 27px; height: 44px; margin: -8px -1.5px -8px auto; padding: 0 2.67px; flex: none; display: grid; gap: 3.33px; align-content: center; touch-action: none; }
-.accent-handle i { height: 1.5px; border-radius: 1px; background: var(--label-3); }
 
 /* The tab editor */
 .tab-editor { position: relative; display: grid; justify-items: center; padding-top: 16px; }
@@ -147,10 +140,7 @@
 .tab-preview[data-lifted] { opacity: 0; }
 .tab-preview-more { color: var(--text-2); opacity: 0.5; }
 .tab-copy { position: absolute; left: 0; top: 0; scale: 1.1; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.3)); pointer-events: none; }
-.tab-remove { position: absolute; top: -4px; right: -4px; color: var(--ios-red); }
-.tab-remove::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #fff; }
-.tab-remove .sf { position: relative; }
-.tab-remove::after { content: ''; position: absolute; inset: -8px; }
+.tab-remove { position: absolute; top: -4px; right: -4px; }
 .tab-title { justify-self: start; margin: 24px 16px 0; }
 .tab-grid { width: 370px; margin: 12.1px 0 0.6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; align-items: center; }
 .tab-grid button { padding: 16px; display: flex; align-items: center; gap: 8px; }

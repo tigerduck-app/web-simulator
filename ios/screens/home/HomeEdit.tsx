@@ -5,7 +5,7 @@ import { useLatest } from '../../lib/latest';
 import { SMOOTH, useListMotion } from '../../lib/listMotion';
 import { prefersReducedMotion } from '../../lib/springs';
 import { BarButton, BarButtons } from '../../ui/bar';
-import { SectionHeader } from '../../ui/controls';
+import { RemoveBadge, SectionHeader } from '../../ui/controls';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { List, Row, Section } from '../../ui/list';
@@ -144,7 +144,7 @@ const Card = () => <span className="card"><i /><i /></span>;
 
 function Remove({ name, onClick }: { name: string; onClick: () => void }) {
   const { t } = useLocale();
-  return <Pressable className="home-remove" aria-label={t('action_remove')} aria-description={name} onClick={onClick}><Icon name={sf('xmark.circle.fill')} size={20} /></Pressable>;
+  return <RemoveBadge className="home-remove" size={20} aria-label={t('action_remove')} aria-description={name} onClick={onClick} />;
 }
 
 function EditedShortcuts({ section, lifted, step, onMove, onRemove }: {

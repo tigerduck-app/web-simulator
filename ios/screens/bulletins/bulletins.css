@@ -2,7 +2,6 @@
 .bulletin::after { content: ''; position: absolute; inset: -4px -16px; }
 .bulletin { position: relative; width: 100%; padding: 16px; display: grid; gap: 8px; }
 .bulletin-top { display: flex; align-items: center; gap: 8px; }
-.bulletin-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .bulletin-org { padding: 4px 10px; border-radius: 13px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 .bulletin-date { margin-left: auto; color: var(--text-2); }
 .bulletin-summary { color: var(--text-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

@@ -46,7 +46,6 @@
 .moodle-line { display: block; height: 0.33px; background: var(--separator); }
 .moodle-line-strong { background: linear-gradient(var(--separator), var(--separator)), var(--text-2); }
 .moodle-chevron { flex: none; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
-.moodle-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--accent); }
 .moodle-rows { overflow: hidden; }
 .moodle-body > .nothing-found { margin: 9.9px -16px 0; }
 .moodle-body > .nothing-found:lang(en) { margin-top: 10.57px; }
@@ -134,7 +133,7 @@
 .discussion-first { display: flex; align-items: baseline; gap: 8px; }
 .discussion-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
 .discussion-title > .clamped { flex: 1; }
-.discussion-title .moodle-dot { translate: 0 -2.5px; }
+.discussion-title .unread-dot { translate: 0 -2.5px; }
 .discussion-pin { color: #ff9500; }
 /* A symbol's foot is under the line its text stands on. */
 .discussion-pin, .discussion-time .sf { top: 3.5px; }

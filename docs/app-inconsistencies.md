@@ -30,7 +30,7 @@
 | 2.4 浮動按鈕 | 沒有通則 | 寫信：56 圓、有色玻璃、一般字重（`MailListHeader.swift:54`）。編輯個人資料：56 圓、實色、半粗、陰影 0.2（`MoodleMemberView.swift:112-124`）。在 Moodle 開啟：實色膠囊、陰影 0.3（`MoodleScreenParts.swift:46-67`）。公告原文連結：同樣的膠囊又寫一次（`BulletinDetailView.swift:147-159`） | 圓形與膠囊各一個 `FloatingButton`，材質相同 | `mail.css`、`course.css` 三處 |
 | 2.5 面板裡的關閉鈕 | 導覽列上的文字「關閉」 | 圓形 X：教室 34、內文字級（`RoomDaySheet.swift:53-63`）；信件動作 30、副標字級（`MailRowActionsSheet.swift:47-56`） | 一個 `SheetCloseButton`，觸控區 44 | `mail.css:41`、`emptyclassrooms.css:70` |
 | 2.6 取消與套用 | 文字 | 主題漸層編輯是 X 與打勾（`AccentGradientEditor.swift:47-58`），同一組設定裡的分頁編輯是「取消」「套用」（`TabEditorView.swift:166-174`）；掃描頁的關閉是 X（`ClassTableImportScannerView.swift:73`） | 統一用文字 | 無 |
-| 2.7 移除標記 | 紅底白 X，`.title3`，實測 23x23（首頁編輯） | 分頁編輯用 `.caption`，實測只有 14x14（`TabEditorView.swift:229`）；漸層色用 `minus.circle.fill`、`.title2`、26x26 | 一個移除標記，觸控區 44 | `.tab-remove`、`.home-remove`、`.accent-remove` |
+| 2.7 移除標記 | 紅底白 X，`.title3`，實測 23x23（首頁編輯） | 分頁編輯用 `.caption`，實測只有 14x14（`TabEditorView.swift:229`）；漸層色用 `minus.circle.fill`、`.title2`、26x26 | 一個移除標記，觸控區 44 | 三處的大小（`RemoveBadge`） |
 | 2.8 右上角圓鈕 | `HeaderMenuButton` | 「更多」頁的齒輪另外寫了一份（`MoreView.swift:118-146`）；信件頁用 `ellipsis.circle`（`MailMessageToolbar.swift:58`），其他頁用 `ellipsis` | 用 `headerCircle()`，圖示統一 | 無 |
 | 2.9 開啟外部連結的圖示 | `arrow.up.right.square` | 沒有方框：`SourceCodePickerView.swift:46`、`InformationSystemView.swift:216`、`MoodleFileRow.swift:187`、`CourseSyllabusView.swift:95`。實心方框：`CourseDetailSheet.swift:149` | 統一成一種 | 只換圖示 |
 | 2.10 列尾箭頭 | 系統清單的箭頭 | 手刻的有五種：caption 三級灰（`UpcomingAssignmentRow.swift:34`）、caption 次要灰（`EventRowView.swift:46`、`SettingsAboutSection.swift:83`）、footnote 半粗（`ArchiveNodeRow.swift:27`、`BrowserMenu.swift:81`）等 | 一個 `DisclosureChevron` | 各頁的箭頭尺寸 |
@@ -119,5 +119,6 @@
 
 App 沒有不一致，是這個 repo 寫了兩次。
 
-- 已合併：課程與社團活動面板的重點卡、可複製的欄位、顏色條（`ios/ui/detail.tsx`）。
-- 待合併：未讀圓點、重新排列的把手、色盤按鈕、移除標記、瀏覽器的空白與失敗畫面。
+- 已合併：課程與社團活動面板的重點卡、可複製的欄位、顏色條（`ios/ui/detail.tsx`）；未讀圓點、移除標記、色盤按鈕、
+  重新排列的把手（`ios/ui/controls.tsx`）。移除標記的大小仍照 App 分三種，等 2.7 統一後才能只留一種。
+- 待合併：瀏覽器的空白與失敗畫面。

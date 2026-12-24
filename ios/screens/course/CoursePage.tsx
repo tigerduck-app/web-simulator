@@ -5,6 +5,7 @@ import { useFold } from '../../lib/fold';
 import { useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { changeDays, changedRoom, courseColor, meetingsOn, roomFor, type CourseChange, type Meeting } from '../../lib/schedule';
 import { dayWeekday, hhmm, monthDay } from '../../lib/time';
+import { UnreadDot } from '../../ui/controls';
 import { CopyValue, EmphasisCard, Fact } from '../../ui/detail';
 import { Icon, iconHeight, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
@@ -18,7 +19,7 @@ import { FilesPage } from './FilesPage';
 import { GradesPage } from './GradesPage';
 import { MembersPage } from './MembersPage';
 import { moodlePage, plainText, ReadDiscussions, sectionRows, summaryOf } from './moodle';
-import { Chevron, Clamped, Dot, MoodleText, Rows, Title, Wrapped } from './parts';
+import { Chevron, Clamped, MoodleText, Rows, Title, Wrapped } from './parts';
 
 /** The app's CourseDetailChanges: what changes on each day to come, without what the cards above already show. */
 function changeRows(course: DemoCourse, shown: Meeting | undefined, locale: Locale, t: Translate): { day: number; summary: string }[] {
@@ -165,7 +166,7 @@ function MoodleSection({ course, push }: { course: DemoCourse; push: (page: Reac
                 <span className="moodle-count-icon" style={{ height: iconHeight(row.icon, 17) }}><Icon name={row.icon} size={17} /></span>
                 <span className="moodle-count-title">{t(row.title)}</span>
                 <span className="moodle-count-end">
-                  {row.unread ? <Dot /> : null}
+                  {row.unread ? <UnreadDot /> : null}
                   <span className="secondary digits">{row.count}</span>
                   <Chevron />
                 </span>

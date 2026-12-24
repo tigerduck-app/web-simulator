@@ -3,6 +3,7 @@ import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { hhmm, startOfTaipeiDay, taipei } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
+import { UnreadDot } from '../../ui/controls';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { refreshed } from '../../ui/Page';
 import { Icon, sf } from '../../ui/Icon';
@@ -11,7 +12,7 @@ import { Pressable } from '../../ui/Pressable';
 import { NothingFound } from '../../ui/NothingFound';
 import { MemberPage } from './MembersPage';
 import { announcementsOf, forumOf, memberOf, moodleDate, moodlePage, plainText, ReadDiscussions, spokenDate, threadOf, type Discussion, type Post } from './moodle';
-import { Avatar, Clamped, Dot, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
+import { Avatar, Clamped, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
 
 const discussionPage = (id: number) => moodlePage(`/mod/forum/discuss.php?d=${id}`);
 
@@ -87,7 +88,7 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
       <span className="card discussion-card">
         <span className="discussion-first">
           <span className="discussion-title">
-            {discussion.unread ? <Dot /> : null}
+            {discussion.unread ? <UnreadDot /> : null}
             {discussion.pinned ? <Icon className="discussion-pin" name={sf('pin.fill')} size={12} /> : null}
             <Clamped className={discussion.unread ? 'semibold' : ''}>{discussion.title}</Clamped>
           </span>
@@ -176,7 +177,7 @@ function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title
         <div className="post-head">
           <Avatar name={post.author} size={32} />
           <span className="subheadline semibold one-line">{post.author}</span>
-          {unread ? <Dot /> : null}
+          {unread ? <UnreadDot /> : null}
           <span className="article-date caption secondary digits">{`${moodleDate(post.created, Date.now())} ${hhmm(post.created)}`}</span>
         </div>
         {title === undefined ? null : <Title className="title-3 semibold">{title}</Title>}

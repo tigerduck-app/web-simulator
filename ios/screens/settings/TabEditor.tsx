@@ -5,6 +5,7 @@ import { useLocale } from '../../lib/i18n';
 import { SMOOTH, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
 import { prefersReducedMotion } from '../../lib/springs';
+import { RemoveBadge } from '../../ui/controls';
 import { BarButton } from '../../ui/bar';
 import { Icon, iconHeight, sf, type Symbol } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
@@ -110,7 +111,7 @@ export function TabEditor() {
           {tabs.map((id) => (
             <div key={id} data-item={id} data-tab={id} data-mark={t(FEATURES[id].title)} className="tab-preview" data-lifted={dragged === id ? '' : undefined} onPointerDown={(event) => drag(id, event)}>
               <TabIcon name={FEATURES[id].icon} size={20} /><TabLabel>{t(FEATURES[id].title)}</TabLabel>
-              <Pressable className="tab-remove" aria-label={t('action_remove')} onClick={() => setTabs((all) => all.filter((other) => other !== id))}><Icon name={sf('xmark.circle.fill')} size={12} /></Pressable>
+              <RemoveBadge className="tab-remove" size={12} aria-label={t('action_remove')} onClick={() => setTabs((all) => all.filter((other) => other !== id))} />
             </div>
           ))}
           <div data-item="more" className="tab-preview tab-preview-more"><TabIcon name={FEATURES.more.icon} size={20} /><TabLabel>{t(FEATURES.more.title)}</TabLabel></div>

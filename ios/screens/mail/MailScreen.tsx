@@ -3,7 +3,7 @@ import { k, useLocale, type Translate } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
 import { useNow } from '../../lib/time';
-import { HeaderMenu } from '../../ui/controls';
+import { HeaderMenu, UnreadDot } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
 import { Icon, iconDrop, sf } from '../../ui/Icon';
@@ -211,7 +211,7 @@ function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () =>
     >
       <span className="mail-card card" data-seen={mail.seen ? '' : undefined}>
         <span className="mail-head">
-          {mail.seen ? null : <i className="mail-dot" />}
+          {mail.seen ? null : <UnreadDot />}
           <span className="mail-sender headline one-line" lang={langOf(sender, locale)}>{sender}</span>
           {external ? <span className="mail-external caption-2">{t('school_mail_external_badge')}</span> : null}
           <span className="mail-marks caption">
