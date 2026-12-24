@@ -1,8 +1,8 @@
-import { Suspense, createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, createContext, useCallback, useContext, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import { useMotionValue, useTransform } from 'motion/react';
 import { UIKIT_SLOP, usePan, type PanHandlers } from '../lib/gesture';
-import { animateTo, busy, spring } from '../lib/springs';
+import { animateTo, busy, prefersReducedMotion, spring } from '../lib/springs';
 import { useSheet } from './overlays';
 import { Motion } from './Motion';
 import { useNavBars } from './navBars';
@@ -50,7 +50,9 @@ function Loading() {
  * UINavigationController: pages slide in from the right; a swipe from the edge, or anywhere on the page,
  * goes back. A sheet grows to its largest height with a page pushed in it, unless `expands` is false.
  */
-export function NavStack({ root, expands = true }: { root: ReactNode; expands?: boolean }) {
+export interface Stack { tappedAgain: () => void }
+
+export function NavStack({ root, expands = true, ref }: { root: ReactNode; expands?: boolean; ref?: Ref<Stack> }) {
   const [entries, setEntries] = useState<Entry[]>([{ key: 0, page: null }]);
   // 0: the top page is in place. 1: it is off to the right.
   const progress = useMotionValue(0);
@@ -99,6 +101,14 @@ export function NavStack({ root, expands = true }: { root: ReactNode; expands?: 
     fade('pop');
     void animateTo(progress, 1, { ...spring('navigation'), onComplete: () => drop(1) });
   }, [drop, entries.length, fade, progress]);
+
+  // As UIKit does when the tab that shows is tapped: back to its first page, or to the top of that.
+  useImperativeHandle(ref, () => ({
+    tappedAgain: () => {
+      if (entries.length > 1) popTo(0);
+      else frame.current!.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    },
+  }), [entries.length, popTo]);
 
   useLayoutEffect(() => {
     if (!pushing.current) {

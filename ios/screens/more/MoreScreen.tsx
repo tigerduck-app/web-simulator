@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import { k, useLocale } from '../../lib/i18n';
+import { TabRoute } from '../../lib/tabRoute';
 import { FEATURES, type Feature } from '../../features';
 import { GlassCircle, SectionHeader } from '../../ui/controls';
 import { Icon } from '../../ui/Icon';
@@ -18,6 +20,7 @@ const CATEGORIES: { title: string; features: Feature[] }[] = [
 export function MoreScreen() {
   const { t } = useLocale();
   const nav = useNav();
+  const showTab = useContext(TabRoute);
   return (
     <Page
       title={t('feature_more')}
@@ -29,7 +32,7 @@ export function MoreScreen() {
             <SectionHeader title={t(category.title)} />
             <div className="more-grid">
               {category.features.map((id) => (
-                <Pressable key={id} press="card" className="more-card card" onClick={() => nav.push(FEATURES[id].page(true))}>
+                <Pressable key={id} press="card" className="more-card card" onClick={() => showTab(id) || nav.push(FEATURES[id].page(true))}>
                   <span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span>
                   <LinesSpan className="headline">{t(FEATURES[id].title)}</LinesSpan>
                 </Pressable>

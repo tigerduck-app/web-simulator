@@ -6,6 +6,7 @@ import { GestureScope } from './lib/gesture';
 import { LocaleContext, LocaleSwitch, translator, useLocale, type Locale } from './lib/i18n';
 import { Look } from './lib/look';
 import { SettingsProvider, useSettings } from './lib/settings';
+import { TabRoute } from './lib/tabRoute';
 import { FEATURES, type Feature } from './features';
 import { useCodes, useTableTab } from './screens/classtable/switcher';
 import { ClassTablesProvider } from './screens/classtable/tables';
@@ -17,7 +18,7 @@ import { HomeLayoutProvider } from './screens/home/layout';
 import { HolidayClasses } from './screens/calendar/holidayClasses';
 import { StorageProvider } from './screens/settings/storage';
 import { PickedBuilding } from './screens/emptyclassrooms/picked';
-import { NavStack, useNav } from './ui/NavStack';
+import { NavStack, useNav, type Stack } from './ui/NavStack';
 import { sf } from './ui/Icon';
 import { OverlayHost, useOverlays } from './ui/overlays';
 import { SwipeScope } from './ui/SwipeRow';
@@ -65,6 +66,13 @@ function Tabs() {
     setSelected(id);
     setOpened((ids) => (ids.has(id) ? ids : new Set(ids).add(id)));
   };
+  const showTab = (id: Feature) => {
+    if (!tabs.includes(id)) return false;
+    select(id);
+    return true;
+  };
+  /** Of the tab that shows. */
+  const stack = useRef<Stack>(null);
   const { contextMenu } = useOverlays();
   /** Counts how often the held More tab was asked for the settings. */
   const [asked, setAsked] = useState(0);
@@ -79,23 +87,24 @@ function Tabs() {
     return true;
   };
   return (
-    <>
+    <TabRoute.Provider value={showTab}>
       {tabs.filter((id) => opened.has(id) || id === selected).map((id) => (
         <div key={id} className="tab-page" role="tabpanel" inert={id !== selected} data-away={id !== selected ? '' : undefined}>
-          {id === 'more' && asked ? <NavStack key={asked} root={<>{FEATURES.more.page()}<SettingsOnTop /></>} /> : <NavStack root={FEATURES[id].page()} />}
+          {id === 'more' && asked ? <NavStack key={asked} ref={id === selected ? stack : null} root={<>{FEATURES.more.page()}<SettingsOnTop /></>} /> : <NavStack ref={id === selected ? stack : null} root={FEATURES[id].page()} />}
         </div>
       ))}
       <TabBar
         tabs={tabs.map((id) => ({ id, label: t(FEATURES[id].short), icon: FEATURES[id].tab }))}
         selected={selected}
         onSelect={(id) => {
+          if (selected === id) stack.current?.tappedAgain();
           if (id === 'classTable' && selected === id) tables.tapped();
           select(id);
         }}
         onHold={hold}
         label={t('tab_editor_section_current_tabs')}
       />
-    </>
+    </TabRoute.Provider>
   );
 }
 

@@ -128,7 +128,19 @@ function onClick(gestures: Gestures, event: MouseEvent) {
 
 const GestureContext = createContext<Gestures | null>(null);
 
-/** Tracks the pointers of the phone inside it, which follow a drag past its edges. */
+/** A mouse goes on past the phone's edge, where a finger has nothing left to touch: it is kept at the edge. */
+function keepInside(event: PointerEvent) {
+  if (!event.isTrusted || !event.target || (event.type === 'pointermove' && !event.buttons)) return;
+  const { left, top, right, bottom } = document.getElementById('app')!.getBoundingClientRect();
+  const clientX = Math.min(right, Math.max(left, event.clientX));
+  const clientY = Math.min(bottom, Math.max(top, event.clientY));
+  if (clientX === event.clientX && clientY === event.clientY) return;
+  event.stopImmediatePropagation();
+  const { type, bubbles, cancelable, pointerId, pointerType, isPrimary, button, buttons } = event;
+  event.target.dispatchEvent(new PointerEvent(type, { bubbles, cancelable, composed: true, pointerId, pointerType, isPrimary, button, buttons, clientX, clientY }));
+}
+
+/** Tracks the pointers of the phone inside it, which follow a drag to its edges. */
 export function GestureScope({ children }: { children: ReactNode }) {
   const [gestures] = useState<Gestures>(() => ({ tracked: new Map(), swallowClickUntil: 0, swallowedAt: 0, downAt: 0 }));
   useLayoutEffect(() => {
@@ -136,12 +148,16 @@ export function GestureScope({ children }: { children: ReactNode }) {
     const down = (event: PointerEvent) => (gestures.downAt = event.timeStamp);
     const end = (event: PointerEvent) => onEnd(gestures, event);
     const click = (event: MouseEvent) => onClick(gestures, event);
+    window.addEventListener('pointermove', keepInside, true);
+    window.addEventListener('pointerup', keepInside, true);
     window.addEventListener('pointerdown', down, true);
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     window.addEventListener('click', click, true);
     return () => {
+      window.removeEventListener('pointermove', keepInside, true);
+      window.removeEventListener('pointerup', keepInside, true);
       window.removeEventListener('pointerdown', down, true);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
