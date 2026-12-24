@@ -1,5 +1,10 @@
 /** SwiftUI gives a touch that meets no control to the nearest button within this distance: measured from the app. */
-const AROUND = 19.5;
+const AROUND = 20;
+/** From what a card or a row holds it reaches less far. */
+const AROUND_ON_CARD = 14.4;
+const HELD = ':is(.list-row, .card) *';
+/** What a list lays out as one keeps its touches. */
+const CELL = '.list-row, .list-header, .swipe-row';
 /** What has the touch itself, and the bars, whose buttons take nothing around them. */
 const TAKEN = 'button, a, input, textarea, select, label, [data-url], [role="tab"], [role="slider"], [role="switch"], [role="link"], .page-bar, .tabbar';
 
@@ -19,12 +24,12 @@ export const awayFrom = ({ left, top, right, bottom }: Pick<DOMRect, 'left' | 't
 function onDown(event: PointerEvent) {
   const target = event.target as Element;
   if (event.button !== 0 || !target.closest || target.closest(TAKEN)) return;
-  const [page, row] = [target.closest('.page'), target.closest('.list-row')];
+  const [page, cell] = [target.closest('.page'), target.closest(CELL)];
   let nearest: Take | undefined;
-  let least = AROUND;
+  let least = target.matches(HELD) ? AROUND_ON_CARD : AROUND;
   for (const [button, take] of buttons) {
-    // A row of a list keeps its touches, and no page or sheet gives any to another.
-    if (button.disabled || button.closest('.list-row') !== row || button.closest('.page') !== page || button.closest('[inert], .page-bar')) continue;
+    // No page or sheet gives a touch to another.
+    if (button.disabled || button.closest(CELL) !== cell || button.closest('.page') !== page || button.closest('[inert], .page-bar')) continue;
     const away = awayFrom(button.getBoundingClientRect(), event.clientX, event.clientY);
     if (away >= least) continue;
     least = away;

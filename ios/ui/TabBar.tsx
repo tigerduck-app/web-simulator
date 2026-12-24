@@ -289,7 +289,13 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       if (!holdAt(start)) return;
       off();
       to = index;
-      setTimeout(() => (byPointer.current = false), 250);
+      // The finger is still down, and the click that its lift makes chooses no tab.
+      const lifted = () => {
+        ended.abort();
+        setTimeout(() => (byPointer.current = false), 250);
+      };
+      const ended = new AbortController();
+      for (const end of ['pointerup', 'pointercancel']) addEventListener(end, lifted, { signal: ended.signal });
       leave();
     }, HOLD_MS);
     addEventListener('pointermove', move);
