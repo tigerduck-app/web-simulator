@@ -12,7 +12,7 @@
     "class-table-empty-menu": { "title": "沒有課程時的選單", "from": "class-table-empty", "steps": [{ "wait": 4000 }, { "tap": "class_table_more_actions" }] },
     "class-table-switcher": { "title": "切換課表", "from": "class-table", "steps": [{ "tap": "a11y_class_table_switch" }] },
     "class-table-classmate": { "title": "同學的課表", "from": "class-table-switcher", "steps": [{ "tap": { "label": { "zh": "小鴨", "en": "Duckling" } } }] },
-    "class-table-classmate-menu": { "title": "同學課表的選單", "from": "class-table", "steps": [{ "wait": 6000 }, { "tap": "a11y_class_table_switch" }, { "wait": 1000 }, { "tap": { "label": { "zh": "小鴨", "en": "Duckling" } } }, { "wait": 4000 }, { "tap": "class_table_more_actions" }] },
+    "class-table-classmate-menu": { "title": "同學課表的選單", "from": "class-table-classmate", "steps": [{ "tap": "class_table_more_actions" }] },
     "class-table-classmate-rename": { "title": "重新命名同學", "from": "class-table-classmate-menu", "steps": [{ "tap": "class_table_rename_title" }] },
     "class-table-classmate-remove": { "title": "移除同學課表", "from": "class-table-classmate-menu", "steps": [{ "tap": "class_table_remove" }] },
     "class-table-removed": { "title": "移除同學課表後", "from": "class-table-classmate-remove", "steps": [{ "tap": "action_remove" }] },

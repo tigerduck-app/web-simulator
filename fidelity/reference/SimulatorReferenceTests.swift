@@ -163,7 +163,8 @@ final class SimulatorReferenceTests: XCTestCase {
     // MARK: - Launch
 
     /// `simulator.mjs` puts the signed-in state back and starts the app: XCTest needs twelve seconds
-    /// for a launch that takes simctl one. Only the first is XCTest's, which makes the arguments.
+    /// for a launch that takes simctl one. XCTest's own is there for the arguments: the app does not find
+    /// the academic calendar among them then, and is started again.
     @MainActor
     private func open() throws {
         let ready = output("opened")
@@ -178,6 +179,7 @@ final class SimulatorReferenceTests: XCTestCase {
         if driver == nil {
             driver = AppDriver()
             driver.launch(clock: AppDriver.frozenClock(at: Self.instant), offline: true)
+            return try open()
         }
         guard driver.tabButton("feature_home_short").waitForExistence(timeout: 20) else { throw Failure("the app is not signed in") }
         try check()
