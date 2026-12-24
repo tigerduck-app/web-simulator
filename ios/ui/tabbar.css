@@ -11,12 +11,12 @@
 .tabbar-tint::before {
   content: '';
   position: absolute;
-  inset: -16px;
-  clip-path: inset(16px round 31px);
+  inset: -32px;
+  clip-path: inset(32px round 31px);
   -webkit-backdrop-filter: blur(14px) saturate(1.13) brightness(0.95);
   backdrop-filter: blur(14px) saturate(1.13) brightness(0.95);
-  -webkit-mask-image: linear-gradient(#000 25px, rgb(0 0 0 / 0.84) 29px 65px, #000 69px);
-  mask-image: linear-gradient(#000 25px, rgb(0 0 0 / 0.84) 29px 65px, #000 69px);
+  -webkit-mask-image: linear-gradient(#000 41px, rgb(0 0 0 / 0.84) 45px 81px, #000 85px);
+  mask-image: linear-gradient(#000 41px, rgb(0 0 0 / 0.84) 45px 81px, #000 85px);
 }
 .tabbar-tint { display: none; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
 :root[data-theme='dark'] .tabbar-tint { display: block; }
