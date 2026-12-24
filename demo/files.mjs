@@ -4,6 +4,8 @@ import { inflateRawSync } from 'node:zlib';
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // WebKit draws an enlarged picture in whole points, which must not leave a gap beside it.
 const svg = (width, height, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/>${body}</svg>\n`;
+/** WebKit and PDFKit put a text on whole pixels, not always on the same one: this much further, it is. */
+const pixelOf = (x, y) => [x + 0.06, y + 0.045].map((at) => +at.toFixed(3));
 const label = (x, y, size, text, more = '', font = 'Helvetica, Arial, sans-serif') => `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" xml:space="preserve"${more}>${escape(text)}</text>`;
 
 /** The one page of a PDF as simple as the demo's: lines, curves, boxes and one font, Helvetica or Courier, not compressed. */
@@ -37,7 +39,7 @@ export function pdfToSvg(data) {
     TL: () => { [leading] = stack; },
     Td: () => { at = [at[0] + stack[0], at[1] + stack[1]]; },
     'T*': () => { at = [at[0], at[1] - leading]; },
-    Tj: () => { out += label(at[0], height - at[1], size, stack[0], `${fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`} style="font-kerning:none;text-rendering:geometricPrecision"`, font); },
+    Tj: () => { out += label(...pixelOf(at[0], height - at[1]), size, stack[0], `${fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`} style="font-kerning:none;text-rendering:geometricPrecision"`, font); },
   };
   for (const [token, text] of content.matchAll(/\(((?:[^()]|\([^()]*\))*)\)|[^\s()]+/g)) {
     if (text !== undefined) stack.push(text);

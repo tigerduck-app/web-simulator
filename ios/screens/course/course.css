@@ -188,7 +188,8 @@
 .preview-page { padding: 4.75px 4px 5.25px; visibility: hidden; }
 .preview-page[data-loaded] { visibility: visible; }
 .preview-page img { display: block; background: #fff; }
-.preview-pdf img { box-shadow: 0 0 7px rgb(0 0 0 / 0.09), 0 0 36px rgb(0 0 0 / 0.02); }
+/* PDFKit shows the page between two pixels; only a layer lies there. */
+.preview-pdf img { box-shadow: 0 0 7px rgb(0 0 0 / 0.09), 0 0 36px rgb(0 0 0 / 0.02); will-change: transform; translate: -0.05px 0; }
 /* An Office file is a web page to iOS: light in both themes, from the top, with a bar that shows its line. */
 .preview:not(.preview-pdf) { --ground: #fff; --band: rgb(255 255 255 / 0.75); }
 .preview.preview-presentation { --ground: rgb(172 178 187); --band: rgb(180 189 201 / 0.75); }

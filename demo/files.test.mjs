@@ -26,8 +26,8 @@ test('draws a PDF page upside up', () => {
   const page = pdfToSvg(pdf('0.5 0 1 rg\n40 105 160 14 re f\n0 0 0 rg\nBT /F1 11 Tf 208.0 108.0 Td (a < b) Tj ET'));
   assert.match(page, /viewBox="0 0 300 170"/);
   assert.match(page, /<path d="M40 65h160v-14h-160z" fill="rgb\(128,0,255\)"\/>/);
-  assert.match(page, /<text x="208" y="62" [^>]*font-size="11"[^>]*>a &lt; b<\/text>/);
-  assert.match(pdfToSvg(pdf('BT /F1 9 Tf 18 TL 40 95 Td (a) Tj T* (b) Tj ET')), /x="40" y="75".*x="40" y="93"/);
+  assert.match(page, /<text x="208\.06" y="62\.045" [^>]*font-size="11"[^>]*>a &lt; b<\/text>/);
+  assert.match(pdfToSvg(pdf('BT /F1 9 Tf 18 TL 40 95 Td (a) Tj T* (b) Tj ET')), /x="40\.06" y="75\.045".*x="40\.06" y="93\.045"/);
 });
 
 test('keeps the font of a PDF', () => {
