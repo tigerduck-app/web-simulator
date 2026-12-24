@@ -268,6 +268,9 @@ textarea {
 @property --bud-y { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --bud { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --meld { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* A tail: where its tip is across, and how high above the glass, or below as less than 0. */
+@property --tail-x { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --tail { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --glass-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
 .glass-tinted { --fill: var(--accent); --glass-tint: var(--fill); color: #fff; }
 .glass-tinted:disabled { --fill: light-dark(rgb(0 0 0 / 0.21), rgb(255 255 255 / 0.055)); color: light-dark(rgb(0 0 0 / 0.41), var(--label-3)); }

@@ -6,6 +6,7 @@
 .home-outline { position: relative; touch-action: pan-y; }
 .home-outline[data-lifted], .home-widget[data-lifted] { opacity: 0.35; }
 .home-handle { width: fit-content; margin: 4px auto 0; padding: 4px 12px; display: flex; align-items: center; gap: 4px; border-radius: 11px; corner-shape: var(--capsule); background: #e5e5ea; color: var(--text-2); }
+.home-handle > span:lang(zh) { position: relative; top: -0.33px; left: -0.17px; }
 :root[data-theme='dark'] .home-handle { background: #2c2c2e; }
 .home-shapes { display: grid; gap: 8px; padding: 8px 16px 0; }
 .home-shapes .card { padding: 16px; display: grid; gap: 8px; }

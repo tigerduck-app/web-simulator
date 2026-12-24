@@ -47,6 +47,8 @@ export interface Frame extends Box {
   readonly full: number;
   /** The centre and radius of a round one that flows into it, and how far the two flow together. */
   readonly bud: readonly number[];
+  /** Where the tip of a tail is across, and how high above it, or below as less than 0. */
+  readonly tail: readonly number[];
   /** How much of the page shows as it is. */
   readonly clear: number;
   readonly dark: boolean;
@@ -222,7 +224,7 @@ export class Renderer {
       const frame = surface?.frame;
       if (!frame || isEmpty(frame)) continue;
       const area = areaOf(frame, ratio);
-      const signature = [ratio, frame.scaleX, frame.scaleY, frame.width, frame.height, frame.shape.x, frame.shape.y, frame.shape.width, frame.shape.height, frame.radius, frame.full, frame.clear, ...frame.corners, ...frame.bud, ...frame.tint, ...frame.recipe, ...(frame.pill ? [frame.pill.x, frame.pill.y, frame.pill.width, frame.pill.height] : [])];
+      const signature = [ratio, frame.scaleX, frame.scaleY, frame.width, frame.height, frame.shape.x, frame.shape.y, frame.shape.width, frame.shape.height, frame.radius, frame.full, frame.clear, ...frame.corners, ...frame.bud, ...frame.tail, ...frame.tint, ...frame.recipe, ...(frame.pill ? [frame.pill.x, frame.pill.y, frame.pill.width, frame.pill.height] : [])];
       const pieces = this.#pieces(index, area, signature, ratio);
       if (signature.length === surface!.signature.length && signature.every((value, i) => value === surface!.signature[i])) continue;
       surface!.signature = signature;
@@ -340,6 +342,7 @@ export class Renderer {
       uCorners: frame.corners,
       uFull: frame.full,
       uBud: frame.bud,
+      uTail: frame.tail,
       uClear: frame.clear,
       uRecipe: recipe,
       uPixel: pixel,

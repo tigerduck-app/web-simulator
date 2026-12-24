@@ -870,6 +870,8 @@ function AlertChoice({ label, role, disabled, onSelect, text = '', leave }: Aler
 }
 
 const TAIL = 13;
+/** Its glass is a little lower, where its sides would meet the panel. */
+const TAIL_HIGH = 12.45;
 /** How near its middle comes to the panel's side: the corner and half of the tail. */
 const TAIL_IN = 50;
 /** The tail's sides from the panel's edge over its tip, pointing up. */
@@ -910,12 +912,12 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
     <div className="layer" inert={inert || leaving} onPointerDown={(event) => event.target === event.currentTarget && leaveBy(event, () => cancel?.onSelect?.(''))}>
       <div
         ref={node}
-        className={placed?.inside ? 'menu dialog dialog-inside' : placed?.down ? 'menu dialog dialog-over' : 'menu dialog'}
+        className={placed?.down ? 'menu dialog dialog-over' : 'menu dialog'}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={id}
         tabIndex={-1}
-        style={placed ? { left: placed.left, top: placed.top, ['--tail' as string]: `${placed.tail}px` } : { visibility: 'hidden' }}
+        style={placed ? { left: placed.left, top: placed.top } : { visibility: 'hidden' }}
         onKeyDown={(event) => {
           if (trapTab(event, event.currentTarget)) return;
           if (event.key !== 'Escape') return;
@@ -923,8 +925,8 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
           leave(() => cancel?.onSelect?.(''));
         }}
       >
-        <div ref={shell} className="menu-glass glass">
-          <div className="dialog-tail" style={{ ['--tail-shape' as string]: `path('${TAIL_LINE}z')` }}><svg viewBox="0 0 34 13" aria-hidden="true"><path d={TAIL_LINE} /></svg></div>
+        <div ref={shell} className="menu-glass glass" style={{ ['--tail-x' as string]: placed?.tail ?? 0, ['--tail' as string]: !placed || placed.inside ? 0 : placed.down ? -TAIL_HIGH : TAIL_HIGH }}>
+          {placed && !placed.inside ? <div className="dialog-tail" style={{ left: placed.tail - 17, clipPath: `path('${TAIL_LINE}z')` }} /> : null}
         </div>
         <div ref={content} className="menu-content">
         <h2 id={id} className="headline lines">{setText(title)}</h2>

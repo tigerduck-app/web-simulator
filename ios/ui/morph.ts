@@ -175,6 +175,8 @@ export async function morph({ shell, content, control, panel, radius, button }: 
     const corners = `${kept.map((share) => `${share * cornerWide}px`).join(' ')} / ${kept.map((share, i) => `${share * cornerHigh * (CORNERS[i][0] ? 2 - upper : upper)}px`).join(' ')}`;
     return { offset: (i * STEP) / duration, width, height, x, y, corners, cornerShape: `superellipse(${Math.log2(full)})`, blur, opacity, clear, bud, soft, seen };
   });
+  const style = getComputedStyle(shell);
+  const [tailX, tail] = ['--tail-x', '--tail'].map((name) => Number(style.getPropertyValue(name)));
   const options = { duration: duration * 1000, easing: 'linear', fill: 'both' as const };
   shell.classList.add('menu-pouring');
   const moves = [
@@ -189,6 +191,9 @@ export async function morph({ shell, content, control, panel, radius, button }: 
         cornerShape,
         '--glass-clear': clear,
         ...bud,
+        // It comes out of the panel once that is almost as wide as it gets.
+        '--tail-x': tailX - x - (panel.width - width) / 2,
+        '--tail': tail * Math.min(1, Math.max(0, (width / panel.width - 0.6) / 0.4)),
       })),
       options
     ),

@@ -286,10 +286,10 @@ class Engine {
     const [width, height] = [px(style.width), px(style.height)];
     // A style's lengths are rounded, which is no scale.
     const [scaleX, scaleY] = [rect.width / width, rect.height / height].map((scale) => (Math.abs(scale - 1) < 0.0005 ? 1 : scale));
-    const [budX, budY, bud, meld] = ['--bud-x', '--bud-y', '--bud', '--meld'].map((name) => Number(style.getPropertyValue(name)));
+    const [budX, budY, bud, meld, tailX, tail] = ['--bud-x', '--bud-y', '--bud', '--meld', '--tail-x', '--tail'].map((name) => Number(style.getPropertyValue(name)));
     const side = Math.max(Math.min(width, height), 2 * bud);
-    /** How far the other one stands out of it, on the left, above, on the right and below. */
-    const [left, top, right, bottom] = [bud - budX, bud - budY, budX + bud - width, budY + bud - height].map((far) => (bud ? Math.max(0, far) : 0));
+    /** How far those stand out of it, on the left, above, on the right and below. */
+    const [left, top, right, bottom] = [bud - budX, Math.max(bud - budY, tail), budX + bud - width, Math.max(budY + bud - height, -tail)].map((far) => (bud || tail ? Math.max(0, far) : 0));
     const recipe = recipeOf(side, dark, ratio);
     const outset = outsetOf(recipe);
     // Browsers put a canvas on whole points, and would stretch and blur one that lies between them.
@@ -316,6 +316,7 @@ class Engine {
       corners: isDrop ? radii.flatMap((radius) => { const [wide, high = wide] = radius.split(' ').map(px); return [wide, high]; }) : NO_CORNERS,
       full: isDrop ? 2 ** curve : 0,
       bud: [shape.x + budX, shape.y + budY, bud, meld],
+      tail: [shape.x + tailX, tail],
       clear: Number(style.getPropertyValue('--glass-clear')),
       pill: chosen && { x: shape.x + (chosen.x - rect.x) / scaleX, y: shape.y + (chosen.y - rect.y) / scaleY, width: chosen.width / scaleX, height: chosen.height / scaleY },
       dark,

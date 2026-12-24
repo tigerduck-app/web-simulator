@@ -19,6 +19,8 @@ uniform vec2 uCorners[4];
 uniform float uFull;
 // A round one that flows into it: its centre and radius, or none, and how far the two flow together.
 uniform vec4 uBud;
+// A tail that points out of its upper edge, or down out of the lower one: where its tip is across, and how high. 0 is none.
+uniform vec2 uTail;
 uniform float uRecipe[RECIPE_LENGTH];
 uniform vec4 uFace[3];
 uniform vec4 uBleed[3];
@@ -37,6 +39,10 @@ const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 const float EXPANSION = 1.516390;
 // How much softer the glass is under a pill.
 const float PILL_BLUR = 0.5;
+// The way out of a tail's sides, how round its tip is, and how far it flows together with the panel.
+const vec2 TAIL_SIDE = vec2(0.7437, 0.6685);
+const float TAIL_TIP = 3.11;
+const float TAIL_MELD = 1.804;
 
 float unit(float value) { return clamp(value, 0.0, 1.0); }
 vec2 unit2(vec2 value) { return clamp(value, 0.0, 1.0); }
@@ -83,6 +89,23 @@ vec3 drop(vec2 local, vec2 side) {
   return beyond.x > beyond.y ? vec3(beyond.x, side.x, 0.0) : vec3(beyond.y, 0.0, side.y);
 }
 
+vec3 tail(vec2 p) {
+  float way = uTail.y > 0.0 ? -1.0 : 1.0;
+  vec2 side = vec2(p.x < uTail.x ? -1.0 : 1.0, way);
+  float out_ = (p.y - uShape.y) * way - uShape.w;
+  vec2 q = vec2(abs(p.x - uTail.x), out_ - abs(uTail.y) + TAIL_TIP);
+  bool isTip = q.y * TAIL_SIDE.x > q.x * TAIL_SIDE.y;
+  float distance = isTip ? length(q) : dot(q, TAIL_SIDE);
+  // It goes no deeper into the panel than the light does.
+  return vec3(max(distance - TAIL_TIP, -out_ - 24.0), (isTip ? normalize(q) : TAIL_SIDE) * side);
+}
+
+// Two shapes as one, with a neck between them.
+vec3 join(vec3 a, vec3 b, float meld) {
+  float share = unit(0.5 + 0.5 * (a.x - b.x) / max(meld, 0.001));
+  return vec3(mix(a.x, b.x, share) - meld * share * (1.0 - share), normalize(mix(a.yz, b.yz, share)));
+}
+
 vec3 field(vec2 p) {
   vec2 local = p - uShape.xy;
   vec2 side = vec2(local.x < 0.0 ? -1.0 : 1.0, local.y < 0.0 ? -1.0 : 1.0);
@@ -90,11 +113,14 @@ vec3 field(vec2 p) {
   vec2 normal = shape.yz;
   vec2 ellipse = vec2(local.x, uShape.z * local.y / uShape.w);
   if (uRecipe[ovalization] > 0.0 && dot(ellipse, ellipse) > 0.0) normal = normalize(mix(normal, normalize(ellipse), uRecipe[ovalization]));
-  if (uBud.z <= 0.0) return vec3(shape.x, normal);
-  vec2 away = p - uBud.xy;
-  float middle = max(length(away), 0.001);
-  float share = unit(0.5 + 0.5 * (shape.x - middle + uBud.z) / max(uBud.w, 0.001));
-  return vec3(mix(shape.x, middle - uBud.z, share) - uBud.w * share * (1.0 - share), normalize(mix(normal, away / middle, share)));
+  shape = vec3(shape.x, normal);
+  if (uTail.y != 0.0) shape = join(shape, tail(p), TAIL_MELD);
+  if (uBud.z > 0.0) {
+    vec2 away = p - uBud.xy;
+    float middle = max(length(away), 0.001);
+    shape = join(shape, vec3(middle - uBud.z, away / middle), uBud.w);
+  }
+  return shape;
 }
 
 // ---- The backdrop ----
