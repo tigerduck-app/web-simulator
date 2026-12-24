@@ -61,7 +61,7 @@ export function ContextMenu({ sections, className, style, children }: { sections
         const grow = setTimeout(() => prefersReducedMotion() || void animateTo(size, HELD, { duration: GROWS_MS, ease: grows }), SCROLL_WAITS_MS);
         const timer = setTimeout(() => {
           end();
-          take();
+          take(pointerId);
           open(target);
         }, HOLD_MS);
         addEventListener('pointermove', move);

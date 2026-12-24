@@ -91,7 +91,7 @@ export function useDragOnto(preview: RefObject<HTMLElement | null>, onOver: (kin
     };
     const timer = setTimeout(() => {
       up = true;
-      take();
+      take(pointerId);
       last = id;
       setLifted({ kind, id });
       frame = requestAnimationFrame(scroll);

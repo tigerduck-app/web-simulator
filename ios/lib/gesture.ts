@@ -209,15 +209,16 @@ export function useClaimPointers(): () => void {
   }, [tracked]);
 }
 
-/** As `useClaimPointers`, for a press that has done its work: the finger taps nothing as it lifts. */
-export function useTakePointers(): () => void {
+/** As `useClaimPointers`, for a press that has done its work: its finger taps nothing as it lifts. */
+export function useTakePointers(): (pointerId: number) => void {
   const claim = useClaimPointers();
   const swallow = useSwallowNextClick();
-  return useCallback(() => {
+  return useCallback((pointerId) => {
     claim();
     const lifted = new AbortController();
     for (const type of ['pointerup', 'pointercancel'] as const) {
       addEventListener(type, (event) => {
+        if (event.pointerId !== pointerId) return;
         lifted.abort();
         if (type === 'pointerup') swallow(event);
       }, { capture: true, signal: lifted.signal });
@@ -247,7 +248,7 @@ export function useHold(ms: number, held: (element: HTMLElement) => void) {
     };
     const timer = setTimeout(() => {
       end();
-      take();
+      take(pointerId);
       held(element);
     }, ms);
     letGo.current = end;

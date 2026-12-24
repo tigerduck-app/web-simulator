@@ -197,13 +197,16 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     let pulling = false;
     /** How far the finger is past the top that takes hold of a page on its way back. */
     let before = 0;
-    let moved: typeof sheet = null;
+    let moved: ReturnType<NonNullable<typeof sheet>['grab']> = null;
+    /** A finger on the page of a sheet that another one has moves nothing. */
+    let idle = false;
     let last = { y: 0, t: 0, v: 0 };
     let claiming = false;
     const claimed = () => {
       if (claiming || startY === null) return;
-      if (pulling && moved) moved.drag.end(0, true);
-      if (before || (pulling && !moved)) void letGo();
+      moved?.end(0, true);
+      if (before || (pulling && !moved && !idle)) void letGo();
+      moved = null;
       startY = null;
       held = pulling = false;
     };
@@ -220,7 +223,8 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     };
     const move = (event: TouchEvent) => {
       if (startY === null) return;
-      const y = event.touches[0].clientY;
+      const y = [...event.touches].find(({ identifier }) => identifier === finger)?.clientY;
+      if (y === undefined) return;
       const dy = y - startY;
       if (!held) {
         // It would begin to scroll before iOS does.
@@ -238,17 +242,19 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         claiming = true;
         panClaims.dispatchEvent(new Event('claim'));
         claiming = false;
-        moved = sheet && !(refresh.current && sheet.isLargest() && dy > 0) ? sheet : null;
-        moved?.drag.start();
+        const goes = sheet !== null && !(refresh.current && sheet.isLargest() && dy > 0);
+        moved = goes ? sheet.grab() : null;
+        idle = goes && !moved;
       }
       if (event.timeStamp > last.t) last = { y, t: event.timeStamp, v: ((y - last.y) / (event.timeStamp - last.t)) * 1000 };
-      if (moved) moved.drag.move(past(dy));
-      else place(-before - past(dy));
+      if (moved) moved.move(past(dy));
+      else if (!idle) place(-before - past(dy));
     };
     const end = (event: TouchEvent) => {
       if ([...event.touches].some(({ identifier }) => identifier === finger)) return;
-      if (pulling && moved) moved.drag.end(event.timeStamp - last.t > 90 ? 0 : last.v, event.type === 'touchcancel');
-      if (before || (pulling && !moved)) void letGo();
+      moved?.end(event.timeStamp - last.t > 90 ? 0 : last.v, event.type === 'touchcancel');
+      if (before || (pulling && !moved && !idle)) void letGo();
+      moved = null;
       startY = null;
       held = pulling = false;
     };
@@ -258,6 +264,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     node.addEventListener('touchcancel', end);
     panClaims.addEventListener('claim', claimed);
     return () => {
+      moved?.end(0, true);
       panClaims.removeEventListener('claim', claimed);
       node.removeEventListener('touchstart', start);
       node.removeEventListener('touchmove', move);

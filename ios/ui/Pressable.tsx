@@ -46,7 +46,7 @@ export function Pressable({ press = 'fade', className, onPointerDown, ref, ...pr
     lastPress.stayed = false;
     const opens = props['aria-haspopup'] !== 'menu' ? undefined : setTimeout(() => {
       end();
-      take();
+      take(id);
       lastPress.stayed = true;
       button.click();
     }, OPENS_MS);

@@ -146,8 +146,11 @@ export interface InSheet {
   resize: (detents: Detent[]) => void;
   /** While on, nothing but the sheet's own buttons closes it: `interactiveDismissDisabled`. */
   keep: (on: boolean) => void;
-  drag: { start: () => void; move: (dy: number) => void; end: (velocity: number, cancelled?: boolean) => void };
+  /** Takes hold of the sheet, unless another finger has it. */
+  grab: () => Held | null;
 }
+/** `cancelled`: the finger was taken away, which closes nothing. */
+interface Held { move: (dy: number) => void; end: (velocity: number, cancelled?: boolean) => void }
 const SheetContext = createContext<InSheet | null>(null);
 export const useSheet = () => useContext(SheetContext);
 
@@ -173,8 +176,9 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   const api = useMemo<Overlays>(() => {
     const add = (layer: Record<string, unknown>) => {
       const focused = document.activeElement;
-      // What a menu or an alert opens as it goes gives the focus back to what opened that.
-      setLayers((list) => [...list, { ...layer, key: nextKey.current++, opener: list.findLast(({ kind }) => kind !== 'sheet')?.opener ?? focused } as Layer]);
+      // What a menu or an alert opens as it goes finds no focus, and gives it back to what opened that.
+      const isLost = !focused || focused === document.body || focused.closest('[inert]') !== null;
+      setLayers((list) => [...list, { ...layer, key: nextKey.current++, opener: (isLost && list.findLast(({ kind }) => kind !== 'sheet')?.opener) || focused } as Layer]);
     };
     return {
       sheet: (content, options = {}) => add({ kind: 'sheet', content, options }),
@@ -302,9 +306,9 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
   const y = useMotionValue(HEIGHT + FROM_BELOW);
   const panel = useRef<HTMLDivElement>(null);
   const outside = useRef<HTMLDivElement>(null);
-  const from = useRef(0);
+  const held = useRef<Held | null>(null);
   /** How far the finger had gone when the sheet began to follow it. */
-  const begun = useRef<number | null>(null);
+  const begun = useRef(0);
   const { locale } = useLocale();
   const leaving = useRef(false);
   const resting = useRef(0);
@@ -363,27 +367,30 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
   }, [settle, lowest]);
   useLayoutEffect(() => panel.current?.focus({ preventScroll: true }), []);
 
-  const drag = useMemo(() => ({
-    start: () => {
-      if (leaving.current) return;
-      y.stop();
-      from.current = y.get();
-    },
-    move: (dy: number) => {
-      if (leaving.current || full) return;
-      const next = from.current + dy;
-      y.set(next < largest ? largest - rubberBand(largest - next, HEIGHT) : kept.current && next > lowest ? lowest + rubberBand(next - lowest, HEIGHT) : next);
-    },
-    /** `cancelled`: the finger was taken away, which closes nothing. */
-    end: (velocity: number, cancelled = false) => {
-      if (leaving.current || full) return;
-      const thrown = y.get() + velocity * 0.18;
-      // From its full height a sheet with another height goes no further than that, but for the app's own flick.
-      const stays = cancelled || kept.current || (tops.length > 1 && from.current <= largest + 1);
-      if (stays && !cancelled && !kept.current && flicks && velocity >= FLICK_SPEED && y.get() - from.current >= FLICK_TRAVEL && panel.current!.querySelectorAll('.nav-page').length === 1) return settle(GONE, velocity);
-      settle((stays ? tops : [...tops, GONE]).reduce((best, stop) => (Math.abs(stop - thrown) < Math.abs(best - thrown) ? stop : best)), velocity);
-    },
-  }), [flicks, full, largest, lowest, settle, tops, y]);
+  const grab = useCallback((): Held | null => {
+    if (held.current || leaving.current || full) return null;
+    y.stop();
+    const from = y.get();
+    return (held.current = {
+      move: (dy) => {
+        if (leaving.current) return;
+        const next = from + dy;
+        y.set(next < largest ? largest - rubberBand(largest - next, HEIGHT) : kept.current && next > lowest ? lowest + rubberBand(next - lowest, HEIGHT) : next);
+      },
+      end: (velocity, cancelled = false) => {
+        held.current = null;
+        if (leaving.current) return;
+        const thrown = y.get() + velocity * 0.18;
+        // From its full height a sheet with another height goes no further than that, but for the app's own flick.
+        const stays = cancelled || kept.current || (tops.length > 1 && from <= largest + 1);
+        if (stays && !cancelled && !kept.current && flicks && velocity >= FLICK_SPEED && y.get() - from >= FLICK_TRAVEL && panel.current!.querySelectorAll('.nav-page').length === 1) return settle(GONE, velocity);
+        settle((stays ? tops : [...tops, GONE]).reduce((best, stop) => (Math.abs(stop - thrown) < Math.abs(best - thrown) ? stop : best)), velocity);
+      },
+    });
+  }, [flicks, full, largest, lowest, settle, tops, y]);
+  /** By the sheet itself, or from outside it. */
+  const byPanel = useRef<Held | null>(null);
+  const byOutside = useRef<Held | null>(null);
 
   usePan(panel, {
     axis: 'y',
@@ -391,27 +398,28 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
     canStart: (info) => !full && !(info.target instanceof Element && info.target.closest('[data-no-sheet-drag]')) &&
       (info.pointerType === 'mouse' || !(info.target instanceof Element && info.target.closest('.page-scroll'))),
     onStart: (info) => {
-      begun.current = info.dy;
-      drag.start();
+      byPanel.current = grab();
+      if (byPanel.current) begun.current = info.dy;
     },
-    onMove: (info) => drag.move(info.dy - begun.current!),
-    onEnd: (info, cancelled) => drag.end(cancelled ? 0 : info.vy, cancelled),
+    onMove: (info) => byPanel.current?.move(info.dy - begun.current),
+    onEnd: (info, cancelled) => byPanel.current?.end(cancelled ? 0 : info.vy, cancelled),
   });
   // A finger that comes from outside takes the sheet along from its edge.
   usePan(outside, {
     axis: 'y',
     slop: UIKIT_SLOP,
-    onStart: () => void (begun.current = null),
+    onStart: () => void (byOutside.current = null),
     onMove: (info) => {
       const edge = panel.current!.getBoundingClientRect().top - REACHES - info.startY;
-      if (begun.current === null) {
+      if (!byOutside.current) {
         if (info.dy < edge) return;
+        byOutside.current = grab();
+        if (!byOutside.current) return;
         begun.current = edge;
-        drag.start();
       }
-      drag.move(info.dy - begun.current);
+      byOutside.current.move(info.dy - begun.current);
     },
-    onEnd: (info, cancelled) => begun.current !== null && drag.end(cancelled ? 0 : info.vy, cancelled),
+    onEnd: (info, cancelled) => byOutside.current?.end(cancelled ? 0 : info.vy, cancelled),
   });
 
   const api = useMemo<InSheet>(() => ({
@@ -422,8 +430,8 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
     },
     isLargest: () => Math.abs(y.get() - largest) < 1,
     resize,
-    drag,
-  }), [drag, largest, settle, y]);
+    grab,
+  }), [grab, largest, settle, y]);
 
   return (
     <div ref={layer} className="layer" inert={inert}>

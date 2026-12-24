@@ -89,7 +89,7 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
       const opener = list[list.length - count]?.opener;
       // A tap leaves the focus on nothing in Safari; then the page takes it, for the keys to go on working.
       requestAnimationFrame(() => {
-        const page = [...frame.current!.querySelectorAll<HTMLElement>(':scope > .nav-page')].at(-1);
+        const page = [...frame.current?.querySelectorAll<HTMLElement>(':scope > .nav-page') ?? []].at(-1);
         (opener instanceof HTMLElement && opener !== document.body && opener.isConnected ? opener : page)?.focus({ preventScroll: true });
       });
       return list.slice(0, list.length - count);
@@ -131,6 +131,8 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
       }
       return;
     }
+    // Pushed by the first page as it came up, it is not here yet.
+    if (entries.length < 2) return;
     pushing.current = false;
     const page = frame.current!.querySelector<HTMLElement>(':scope > .nav-page-top')!;
     if (!page.contains(document.activeElement)) page.focus({ preventScroll: true });
