@@ -24,6 +24,7 @@ The app's Swift source and its reference shots decide everything; what iOS usual
    `uv run --quiet fidelity/align.py zh-light <screen>` says how many points each text and icon is off.
 6. Work each control by hand in the page: the press, the area that takes a touch, what it opens, the way
    back, a scroll that starts on it, a second tap, both languages and themes.
+7. Record what is new in how it moves and compare it: `fidelity/README.md`, `motions.json`.
 
 A screen is done when it passes in all four variants. Never widen a tolerance or add an `ignore` to pass:
 `ignore` is for what changes by itself.
@@ -40,6 +41,7 @@ A screen is done when it passes in all four variants. Never widen a tolerance or
   `place-content: center`, not `place-items`.
 - Every text is a key of the app: `t('key')`, or `k('key')` where a key is only named; then
   `npm run sync-demo`. Never write a text of your own.
+- A text of several lines goes into `Lines`; after a shot of it, `npm run lines` asks iOS where it breaks.
 - Every control is a `Pressable` or a real `button`, `input` or `a` with the app's accessibility label.
 - Motion uses `lib/springs.ts` with the app's own durations and only `transform` and `opacity`. It answers a
   finger that takes hold halfway, and does nothing under `data-instant` or reduced motion.
