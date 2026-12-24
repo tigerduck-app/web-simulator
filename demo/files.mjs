@@ -37,7 +37,7 @@ export function pdfToSvg(data) {
     TL: () => { [leading] = stack; },
     Td: () => { at = [at[0] + stack[0], at[1] + stack[1]]; },
     'T*': () => { at = [at[0], at[1] - leading]; },
-    Tj: () => { out += label(at[0], height - at[1], size, stack[0], `${fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`} style="font-kerning:none"`, font); },
+    Tj: () => { out += label(at[0], height - at[1], size, stack[0], `${fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`} style="font-kerning:none;text-rendering:geometricPrecision"`, font); },
   };
   for (const [token, text] of content.matchAll(/\(((?:[^()]|\([^()]*\))*)\)|[^\s()]+/g)) {
     if (text !== undefined) stack.push(text);
