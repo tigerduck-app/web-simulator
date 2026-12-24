@@ -100,7 +100,7 @@ export interface Overlays {
       on it, so the menu starts from it as large as the press has made it. */
   menu: (anchor: Element, sections: MenuSections, from?: 'picker' | 'held' | 'back') => void;
   /** The menu of a held element, which lifts off the page. `row`: the control in it that is held. Use `ContextMenu`. */
-  contextMenu: (element: HTMLElement, sections: MenuSection[], row?: HTMLElement | null) => void;
+  contextMenu: (element: HTMLElement, sections: MenuSection[]) => void;
   alert: (options: AlertOptions) => void;
   /** SwiftUI's `confirmationDialog`, which iOS 26 grows out of the control that asked. */
   dialog: (options: AlertOptions, anchor?: Element | null) => void;
@@ -205,7 +205,11 @@ export function OverlayHost({ children }: { children: ReactNode }) {
           if (source.isConnected && !source.closest('[inert], .nav[data-moving]')) open();
         }, wait);
       },
-      contextMenu: (element, sections, row) => add({ kind: 'menu', source: element, anchor: atRest(element), sections, lifts: true, row: row && element.offsetWidth > 370 ? { label: row.getAttribute('aria-label') ?? row.innerText, box: atRest(row) } : undefined }),
+      contextMenu: (element, sections) => {
+        // Of a cell's rows iOS keeps the last within reach.
+        const row = element.offsetWidth > 370 ? [element, ...element.querySelectorAll<HTMLElement>('*')].findLast((part) => part.matches('button')) : undefined;
+        add({ kind: 'menu', source: element, anchor: atRest(element), sections, lifts: true, row: row && { label: row.getAttribute('aria-label') ?? row.innerText, box: atRest(row) } });
+      },
       alert: (options) => add({ kind: 'alert', options }),
       dialog: (options, anchor) => add({ kind: 'dialog', options, anchor: anchor ? atRest(anchor) : null }),
       toast: (message) => {
@@ -604,8 +608,8 @@ const LIFT_MOST = 26;
 const LIFT_TOP = 78;
 function grow(box: DOMRect): DOMRect {
   const by = Math.min(LIFT, 1 + LIFT_MOST / Math.max(box.width, box.height), 370 / box.width);
-  // Its sides are whole pixels.
-  const [width, height] = [box.width, box.height].map((side) => Math.ceil(side * by * 3 - 0.1) / 3);
+  // Its sides are whole pixels. WebKit keeps lengths in 64ths of a point, a little under the app's.
+  const [width, height] = [box.width, box.height].map((side) => Math.ceil(side * by * 3 - 0.05) / 3);
   return new DOMRect(box.x - (width - box.width) / 2, Math.max(LIFT_TOP, box.y - (height - box.height) / 2), width, height);
 }
 
@@ -619,8 +623,14 @@ const PICKER = 17.2;
 const toPixel = (points: number) => Math.round(points * 3) / 3;
 /** What stands beside a lifted element, and the element, go to the left when they are between two. */
 const toLeftPixel = (points: number) => Math.floor(points * 3 + 0.3) / 3;
-/** WebKit draws the texts of what is scaled down a pixel high. */
-const SHRUNK = 0.27;
+/** What iOS makes larger is a picture of the element, which lacks the last pixel of a side that is not whole points. */
+function pictured({ width, height }: DOMRect): [number, number] {
+  const whole = (side: number) => Math.round(side * 3) % 3 === 0 ? side : (Math.round(side * 3) - 1) / 3;
+  return [whole(width), whole(height)];
+}
+
+/** WebKit draws what is scaled down a pixel high. */
+const SHRUNK = 1 / 3;
 
 /** What a held element says in its style of how it is lifted, as in SwiftUI its content shape and tint do. */
 const HELD_STYLES = ['--lift-corner', '--lift-shadow', '--lift-layer', '--menu-tint'];
@@ -677,14 +687,15 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
   const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done, glass);
   // The held element's copy above the dimmed page.
   const up = grow(anchor);
-  const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, anchor, grown: up.width / anchor.width, leaving, done }, panel, shell, content);
+  const [wide, high] = up.width > anchor.width ? pictured(anchor) : [anchor.width, anchor.height];
+  const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, wider: up.width / wide, higher: up.height / high, anchor, leaving, done }, panel, shell, content);
   useLayoutEffect(() => {
     if (!lifts) return;
     const copy = source.cloneNode(true) as HTMLElement;
     copy.removeAttribute('data-pressed');
-    copy.style.scale = '';
+    Object.assign(copy.style, { scale: '', width: `${anchor.width}px`, height: `${anchor.height}px`, clipPath: wide < anchor.width || high < anchor.height ? `inset(0 ${anchor.width - wide}px ${anchor.height - high}px 0)` : '' });
     lifted.current!.replaceChildren(copy);
-  }, [lifts, source, lifted]);
+  }, [lifts, source, anchor, wide, high, lifted]);
 
   useSlideToChoose(panel, from === 'back');
   useLayoutEffect(() => {
@@ -701,7 +712,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
           <div
             ref={lifted}
             className="menu-lifted"
-            style={{ left: anchor.left + toLeftPixel(up.left) - up.left, top: toPixel(up.top) + (up.height - anchor.height) / 2 + (up.width < anchor.width ? SHRUNK : 0.1), width: anchor.width, height: anchor.height }}
+            style={{ left: toLeftPixel(up.left) + (up.width - wide) / 2, top: toPixel(up.top) + (up.height - high) / 2 + (up.width < anchor.width ? SHRUNK : 0), width: wide, height: high }}
             aria-hidden="true"
             inert
           />

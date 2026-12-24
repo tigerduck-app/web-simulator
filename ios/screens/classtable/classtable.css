@@ -61,7 +61,8 @@
 .menu-lifted .tt-now-held { display: block; }
 .tt-course, .tt-club { --lift-corner: 8px; --lift-layer: transform; }
 /* There a name stays between two pixels, which only a layer does here. */
-.menu-lifted .tt-name { translate: 0 0.17px; will-change: transform; }
+.menu-lifted .tt-name { translate: -0.05px 0.17px; will-change: transform; }
+.menu-lifted .tt-club .tt-name:lang(zh) { translate: -0.05px 0.21px; }
 .tt-none { padding: 50.67px 0 32px; }
 
 /* Today's courses, pinned to the top. */

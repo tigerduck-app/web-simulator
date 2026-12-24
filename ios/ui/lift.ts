@@ -39,15 +39,16 @@ interface Lift {
   /** Whether the menu is a held element's, and has its place. */
   opens: boolean;
   source: HTMLElement;
-  /** The held element's place, and how much larger it is drawn over the dimmed page. */
+  /** The held element's place, and how much larger it is drawn over the dimmed page: both its sides end on whole pixels. */
   anchor: DOMRect;
-  grown: number;
+  wider: number;
+  higher: number;
   leaving: boolean;
   done: () => void;
 }
 
 /** Takes a held element off the page and its menu out of it, and both back when it leaves. */
-export function useLift({ opens, source, anchor, grown, leaving, done }: Lift, panel: HTMLElementRef, glass: HTMLElementRef, rows: HTMLElementRef) {
+export function useLift({ opens, source, anchor, wider, higher, leaving, done }: Lift, panel: HTMLElementRef, glass: HTMLElementRef, rows: HTMLElementRef) {
   const dim = useRef<HTMLDivElement>(null);
   const lifted = useRef<HTMLDivElement>(null);
   const size = useMotionValue(COMES);
@@ -55,6 +56,7 @@ export function useLift({ opens, source, anchor, grown, leaving, done }: Lift, p
   const scale = useMotionValue(1);
   const back = useRef(false);
   const over = useLatest(done);
+  const bias = wider === 1 ? 1 : (higher - 1) / (wider - 1);
 
   useLayoutEffect(() => {
     if (!opens) return;
@@ -79,13 +81,13 @@ export function useLift({ opens, source, anchor, grown, leaving, done }: Lift, p
       lifted.current!.style.setProperty('--up', `${within(up.get())}`);
       if (back.current && up.get() <= 0) over.current();
     };
-    const stretch = () => void (lifted.current!.style.scale = `${scale.get()}`);
+    const stretch = () => void (lifted.current!.style.scale = `${scale.get()} ${1 + (scale.get() - 1) * bias}`);
     const stops = [size.on('change', draw), up.on('change', shade), scale.on('change', stretch)];
     draw();
     shade();
     stretch();
     return () => stops.forEach((stop) => stop());
-  }, [opens, anchor, panel, glass, rows, size, up, scale]);
+  }, [opens, anchor, bias, panel, glass, rows, size, up, scale]);
 
   useLayoutEffect(() => {
     if (!opens) return;
@@ -94,7 +96,7 @@ export function useLift({ opens, source, anchor, grown, leaving, done }: Lift, p
     if (!leaving) scale.jump(Number(getComputedStyle(source).scale) || 1);
     void animateTo(size, leaving ? GOES : 1, spring(leaving ? 'menuBack' : 'menuOut'));
     void animateTo(up, leaving ? 0 : 1, leaving ? spring('lower') : { ...spring('dim'), delay: DIMS_MS });
-    void animateTo(scale, leaving ? 1 : grown, leaving ? spring('lower') : { ...spring('lift'), ...RESTS });
-  }, [opens, leaving, source, grown, size, up, scale]);
+    void animateTo(scale, leaving ? 1 : wider, leaving ? spring('lower') : { ...spring('lift'), ...RESTS });
+  }, [opens, leaving, source, wider, size, up, scale]);
   return { dim, lifted };
 }

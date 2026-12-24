@@ -31,10 +31,10 @@ export function ContextMenu({ sections, className, style, children }: { sections
     if (child) child.style.scale = now === 1 ? '' : `${now}`;
   }), [size]);
 
-  const open = (target: EventTarget) => {
+  const open = () => {
     const child = box.current?.firstElementChild;
     const list = sections();
-    if (child && list.length) contextMenu(child as HTMLElement, list, (target as Element).closest('button'));
+    if (child && list.length) contextMenu(child as HTMLElement, list);
   };
 
   return (
@@ -43,10 +43,10 @@ export function ContextMenu({ sections, className, style, children }: { sections
       className={className}
       style={style}
       // Or the menu key. A finger's long press comes from the timer.
-      onContextMenu={(event) => secondButton(event) && open(event.target)}
+      onContextMenu={(event) => secondButton(event) && open()}
       onPointerDown={(event) => {
         if (event.button !== 0 || event.ctrlKey) return;
-        const { pointerId, clientX, clientY, target } = event;
+        const { pointerId, clientX, clientY } = event;
         const end = () => {
           clearTimeout(timer);
           clearTimeout(grow);
@@ -62,7 +62,7 @@ export function ContextMenu({ sections, className, style, children }: { sections
         const timer = setTimeout(() => {
           end();
           take(pointerId);
-          open(target);
+          open();
         }, HOLD_MS);
         addEventListener('pointermove', move);
         addEventListener('pointerup', up);
