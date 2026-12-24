@@ -31,11 +31,11 @@
 :root[data-theme='dark'] .tabbar-tab.tabbar-tab[aria-selected='true'] { color: color-mix(in srgb, var(--accent) 91%, white); }
 /* The drop: what it shows of the bar, and its glass. */
 .tabbar-seen, .tabbar-drop { visibility: hidden; position: absolute; pointer-events: none; }
-/* Through the drop the bar looks a little smaller, with the page around it. */
+/* Through the drop the bar looks a little smaller, with the page around it. Filled, it has the colour of the tab at rest. */
 .tabbar-seen { inset: 0; border-radius: inherit; corner-shape: inherit; background: #e5e5e9; }
 :root[data-theme='dark'] .tabbar-seen { background: #000; }
-.tabbar-seen::before { content: ''; position: absolute; inset: 3.2px 4px; border-radius: 28px; corner-shape: inherit; background: linear-gradient(rgb(0 0 20 / calc(0.08 * var(--fill))) 0 0) #fdfdfe; }
-:root[data-theme='dark'] .tabbar-seen::before { background: linear-gradient(rgb(0 0 0 / calc(0.6 * var(--fill))) 0 0) #303030; }
+.tabbar-seen::before { content: ''; position: absolute; inset: 3.2px 4px; border-radius: 28px; corner-shape: inherit; background: linear-gradient(rgb(0 0 33 / calc(0.095 * var(--fill))) 0 0) #fdfdfe; }
+:root[data-theme='dark'] .tabbar-seen::before { background: linear-gradient(rgb(0 0 0 / calc(0.81 * var(--fill))) 0 0) #303030; }
 :root .tabbar-seen .tabbar-tab.tabbar-tab { color: var(--accent); scale: var(--nearer); }
 :root[data-theme='dark'] .tabbar-seen .tabbar-tab.tabbar-tab { --lift: calc(30 * (1 - var(--fill))); color: rgb(from var(--accent) calc(r + var(--lift)) calc(g + var(--lift)) b); }
 .tabbar-seen .tabbar-label { font-weight: 600; }

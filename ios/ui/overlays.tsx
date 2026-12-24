@@ -1,10 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { morph } from './morph';
 import { useLift } from './lift';
 import { trapTab } from '../lib/focus';
-import { UIKIT_SLOP, usePan } from '../lib/gesture';
+import { UIKIT_SLOP, usePan, useSwallowNextClick } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { animateTo, busy, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
 import { Icon, MenuIcon, sf, type Symbol } from './Icon';
@@ -458,11 +458,17 @@ function useLeave(gone: LayerProps['gone']) {
     after.current = then;
     setLeaving(true);
   }, []);
+  /** By a tap beside it, which taps nothing else: with reduced motion the page is free before the finger is up. */
+  const swallow = useSwallowNextClick();
+  const leaveBy = (event: ReactPointerEvent, then?: () => void) => {
+    swallow(event.nativeEvent);
+    leave(then);
+  };
   // Without its animation nothing would say the layer has left.
   useEffect(() => {
     if (leaving && prefersReducedMotion()) done();
   }, [leaving, done]);
-  return { leaving, leave, done };
+  return { leaving, leave, leaveBy, done };
 }
 
 /** Pours the control, or the `glass` that was still going back to it, into the panel when it has its place, and back when it leaves. */
@@ -564,7 +570,7 @@ const toLeftPixel = (points: number) => Math.floor(points * 3 + 0.3) / 3;
 const SHRUNK = 0.27;
 
 function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; stayed?: boolean; glass?: DOMRect }) {
-  const { leaving, leave, done } = useLeave(gone);
+  const { leaving, leave, leaveBy, done } = useLeave(gone);
   /** The submenus gone into, by their items' labels. */
   const [path, setPath] = useState<string[]>([]);
   const panel = useRef<HTMLDivElement>(null);
@@ -627,7 +633,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
   }, [lifts, source]);
 
   return (
-    <div className="layer" inert={inert || leaving} onPointerDown={(event) => (event.target as Element).closest('.menu') === null && leave()}>
+    <div className="layer" inert={inert || leaving} onPointerDown={(event) => (event.target as Element).closest('.menu') === null && leaveBy(event)}>
       {lifts ? (
         <>
           <div ref={dim} className="menu-dim menu-dim-lifts" />
@@ -800,7 +806,7 @@ interface Placed { left: number; top: number; tail: number; down: boolean; insid
 function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions & LayerProps & { anchor: DOMRect | null }) {
   const { t } = useLocale();
   const said = useWrap<HTMLDivElement>(message);
-  const { leaving, leave, done } = useLeave(gone);
+  const { leaving, leave, leaveBy, done } = useLeave(gone);
   const id = useId();
   const node = useRef<HTMLDivElement>(null);
   const [placed, setPlaced] = useState<Placed | undefined>();
@@ -826,7 +832,7 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
   const choices = buttons.filter((button) => button.role !== 'cancel');
   const cancel = buttons.find((button) => button.role === 'cancel');
   return (
-    <div className="layer" inert={inert || leaving} onPointerDown={(event) => event.target === event.currentTarget && leave(() => cancel?.onSelect?.(''))}>
+    <div className="layer" inert={inert || leaving} onPointerDown={(event) => event.target === event.currentTarget && leaveBy(event, () => cancel?.onSelect?.(''))}>
       <div
         ref={node}
         className={placed?.inside ? 'menu dialog dialog-inside' : placed?.down ? 'menu dialog dialog-over' : 'menu dialog'}
