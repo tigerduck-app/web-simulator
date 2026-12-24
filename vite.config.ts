@@ -1,12 +1,33 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { board } from './fidelity/board/plugin.ts';
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
+/** Writes the licences of what others wrote and the build carries: they ask for that, and the build drops their comments. */
+const licences = (): Plugin => ({
+  name: 'licences',
+  apply: 'build',
+  generateBundle() {
+    // A style's own imports are not among the modules.
+    const folders = new Set(['ios/glass/', 'node_modules/@fontsource-variable/inter/']);
+    for (const id of this.getModuleIds()) for (const [folder] of [...id.matchAll(/node_modules\/(?:@[^/]+\/)?[^/]+\//g)].slice(-1)) folders.add(folder);
+    const texts = [...folders].sort().filter((folder) => existsSync(at(folder))).map((folder) => {
+      const file = readdirSync(at(folder)).find((name) => /^licen[cs]e/i.test(name));
+      const named = () => {
+        const { license, author } = JSON.parse(readFileSync(at(`${folder}package.json`), 'utf8'));
+        return `${license} License\n\nCopyright (c) ${author.name ?? author}`;
+      };
+      return `${folder.replace('node_modules/', '').slice(0, -1)}\n\n${file ? readFileSync(at(folder + file), 'utf8').trim() : named()}\n`;
+    });
+    this.emitFile({ type: 'asset', fileName: 'licences.txt', source: texts.join(`\n${'-'.repeat(80)}\n\n`) });
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), board()],
+  plugins: [react(), board(), licences()],
   server: { port: 5190, strictPort: true, watch: { ignored: ['**/.cache/**'] } },
   build: {
     target: 'es2022',
