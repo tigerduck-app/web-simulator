@@ -159,7 +159,7 @@ export const useSheet = () => useContext(SheetContext);
 
 type Layer = { key: number; opener: Element | null; free?: boolean } & (
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
-  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; stayed?: boolean; glass?: DOMRect }
+  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; grew?: number; glass?: DOMRect }
   | { kind: 'alert'; options: AlertOptions }
   | { kind: 'dialog'; options: AlertOptions; anchor: DOMRect | null }
 );
@@ -185,12 +185,14 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       sheet: (content, options = {}) => add({ kind: 'sheet', content, options }),
       menu: (anchor, sections, from) => {
         const source = control(anchor);
+        // The menu stands where the glass under the finger was as that let go: half as much higher as the press had made it grow.
+        const grew = prefersReducedMotion() ? 0 : (source.getBoundingClientRect().height - atRest(source).height) / 4;
         const open = () => {
           // Opened again before its glass is back, it goes on from there.
           const old = goingBack.get(source);
           const glass = old?.isConnected ? old.getBoundingClientRect() : undefined;
           if (glass) setLayers((list) => list.filter((layer) => !(layer.free && layer.kind === 'menu' && layer.source === source)));
-          add({ kind: 'menu', source, anchor: atRest(source), sections, from, stayed: lastPress.stayed, glass });
+          add({ kind: 'menu', source, anchor: atRest(source), sections, from, grew, glass });
         };
         const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? lastPress.at + POURS_MS - performance.now() : 0;
         if (wait <= 0) return open();
@@ -255,7 +257,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
         const above = layers.slice(index + 1);
         const props = { gone: (draws?: boolean) => remove(layer, draws), inert: above.some((other) => !other.free) };
         if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} covered={above.some((other) => other.kind === 'sheet')} content={layer.content} toasts={layer === top ? toasts.filter(({ page }) => !page).map(toastOf) : null} />;
-        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} from={layer.from} stayed={layer.stayed} glass={layer.glass} />;
+        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} from={layer.from} grew={layer.grew} glass={layer.glass} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
         return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} />;
       })}
@@ -633,8 +635,8 @@ function pictured({ width, height }: DOMRect): [number, number] {
   return [whole(width), whole(height)];
 }
 
-/** WebKit draws what is scaled down a pixel high. */
-const SHRUNK = 1 / 3;
+/** What does not grow as it is lifted stands a pixel lower. */
+const SUNK = 1 / 3;
 
 /** What a held element says in its style of how it is lifted, as in SwiftUI its content shape and tint do. */
 const HELD_STYLES = ['--lift-corner', '--lift-shadow', '--lift-layer', '--menu-tint'];
@@ -643,7 +645,7 @@ const heldStyle = (element: Element): CSSProperties => {
   return Object.fromEntries(HELD_STYLES.map((name) => [name, style.getPropertyValue(name)]).filter(([, value]) => value));
 };
 
-function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; stayed?: boolean; glass?: DOMRect }) {
+function Menu({ source, anchor, sections: first, lifts, row, from, grew = 0, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; grew?: number; glass?: DOMRect }) {
   const { leaving, leave, leaveBy, done } = useLeave(gone);
   /** The submenus gone into, by their items' labels. */
   const [path, setPath] = useState<string[]>([]);
@@ -668,8 +670,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
     const left = from === 'held' ? Math.min(402 - MENU_EDGE, anchor.right + HELD_REACH) - width : lifts && anchor.width > 370 ? 16 : lifts && grown.width < width ? Math.min(402 - 16 - width, Math.max(16, beside)) : Math.min(402 - MENU_EDGE - width, Math.max(MENU_EDGE, middle - width / 2));
     // A bar's menu grows over its control; a held element's stands beside it, on the side with more room.
     const below = lifts ? anchor.top + anchor.height / 2 < HEIGHT / 2 : anchor.top + height < HEIGHT - 40;
-    const bar = source.matches('.bar-glass');
-    const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : bar ? -1.33 : anchor.height < 36 ? -0.67 : source.matches('.header-circle') && !single ? (stayed ? -4.67 : -2.33) : -1;
+    const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : -0.67 - grew;
     const top = below ? grown.top + gap : grown.bottom - gap - height;
     if (from === 'picker') {
       const y = anchor.top + anchor.height / 2;
@@ -679,10 +680,10 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
     }
     setPlace({
       left: lifts ? toLeftPixel(left) : left,
-      // In a bar's glass one row stands where the first of several does.
-      top: Math.min(HEIGHT - 34 - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : 0)) : Math.ceil(top * 3 - 0.1) / 3) + (bar && single ? 1.33 : 0)),
+      // One row stands where the first of several does.
+      top: Math.min(HEIGHT - 34 - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : 0)) : Math.ceil(top * 3 - 0.1) / 3) + (single && !lifts && from !== 'held' ? 1.33 : 0)),
     });
-  }, [anchor, path, lifts, from, stayed, source, single]);
+  }, [anchor, path, lifts, from, grew, source, single]);
   // Before it has its place it is hidden, and takes no focus.
   useLayoutEffect(() => {
     if (place) panel.current!.focus({ preventScroll: true });
@@ -717,7 +718,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
           <div
             ref={lifted}
             className="menu-lifted"
-            style={{ left: toLeftPixel(up.left) + (up.width - wide) / 2, top: toPixel(up.top) + (up.height - high) / 2 + (up.width < anchor.width ? SHRUNK : 0), width: wide, height: high }}
+            style={{ left: toLeftPixel(up.left) + (up.width - wide) / 2, top: toPixel(up.top) + (up.height - high) / 2 + (up.width <= anchor.width ? SUNK : 0), width: wide, height: high }}
             aria-hidden="true"
             inert
           />

@@ -15,8 +15,8 @@ const FLASH_MS = 25;
 /** How much larger a finger makes a piece of glass, in points. */
 const SWELLS = 16;
 
-/** When a finger last came down, on what, and whether it stayed: a menu waits for its button's glass to swell. */
-export const lastPress = { on: null as Element | null, at: -Infinity, stayed: false };
+/** When a finger last came down, and on what: a menu waits for its button's glass to swell. */
+export const lastPress = { on: null as Element | null, at: -Infinity };
 
 export type Press = 'fade' | 'glass' | 'row' | 'card' | 'none';
 
@@ -45,11 +45,9 @@ export function Pressable({ press = 'fade', alone, className, onPointerDown, ref
     glass?.style.setProperty('--swell', `${1 + SWELLS / Math.max(glass.offsetWidth, glass.offsetHeight)}`);
     lastPress.on = button;
     lastPress.at = performance.now();
-    lastPress.stayed = false;
     const opens = props['aria-haspopup'] !== 'menu' ? undefined : setTimeout(() => {
       end();
       take(id);
-      lastPress.stayed = true;
       button.click();
     }, OPENS_MS);
     let isNear = true;
