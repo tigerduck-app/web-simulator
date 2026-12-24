@@ -8,7 +8,7 @@ import { List, Row, Section, ToggleRow } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
-import { useReorder } from '../classtable/useReorder';
+import { useReorder } from '../../lib/reorder';
 import { SettingsPage } from './parts';
 
 export const COLORS = [

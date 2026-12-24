@@ -77,7 +77,9 @@
 .menu-dim-lifts[data-leaving] { z-index: 1; }
 .menu-dim-lifts[data-leaving] ~ .menu { z-index: 2; }
 .menu-dim-leaving { animation: fade-out 0.25s ease-in forwards; }
-.menu-lifted { position: absolute; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: 0 10px 36px rgb(0 0 0 / calc(0.25 * var(--up, 1))); }
+/* A held element says in its own style how it is lifted: `--lift-corner`, `--lift-shadow`, `--lift-layer: transform` for one that grows
+   as a picture, its texts not set anew, and `--menu-tint` for the symbols of its menu. */
+.menu-lifted { position: absolute; border-radius: calc(var(--lift-corner, 18px) * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: var(--lift-shadow, 0 10px 36px rgb(0 0 0 / calc(0.25 * var(--up, 1)))); will-change: var(--lift-layer, auto); }
 /* The app shows a held element's texts paler in the light. */
 :root[data-theme='light'] .menu-lifted:has(> .card)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(255 255 255 / 0.25); }
 .menu-lifted > * { width: 100%; height: 100%; margin: 0; }
@@ -105,7 +107,7 @@
 .menu-label:lang(en) > span { text-wrap: pretty; }
 .menu-label small { display: block; position: relative; top: 1.33px; font-size: 13px; line-height: 18px; color: var(--label-2); }
 .menu-icon { position: relative; width: 38px; margin: 0 5px 0 -7px; height: 20px; display: grid; place-content: center; color: var(--accent); }
-.menu-beside .menu-icon { color: inherit; }
+.menu-beside .menu-icon { color: var(--menu-tint, currentColor); }
 .menu-check { position: absolute; left: 21px; }
 
 /* The tabs pale under an alert or a sheet, and the selected one loses the app's color. */
@@ -185,5 +187,3 @@
 /* Glass lies flat and gray under a sheet. */
 [data-under-sheet] .glass::before { background: rgb(0 0 0 / 0.045); }
 [data-under-sheet] .glass::after { box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.08); }
-[data-under-sheet] .slider-card { --tint-spread: 0.34px; }
-[data-under-sheet] .slider-card::before { background: rgb(0 0 0 / 0.045); box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.14); }

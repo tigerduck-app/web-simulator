@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { useMotionValue, useTransform } from 'motion/react';
 import { panClaims, usePan } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
+import { useLatest } from '../lib/latest';
 import { animateTo, spring } from '../lib/springs';
 import { Lines, setText } from './Lines';
 import { Icon, iconDrop, sf, type Symbol } from './Icon';
@@ -240,6 +241,10 @@ export function ToggleRow({ closed, icon, children, ...props }: Omit<ToggleProps
   );
 }
 
+/** A picker's menu: its options, the chosen one checked. */
+export const pickerMenu = <T extends string>(options: { value: T; label: string }[], value: T, onChange: (value: T) => void): MenuSection[] =>
+  [{ items: options.map((option) => ({ label: option.label, checked: option.value === value, onSelect: () => onChange(option.value) })) }];
+
 /** SwiftUI's Picker in a list, in its menu style. */
 export function PickerRow<T extends string>({ title, value, options, onChange, disabled }: {
   title: string;
@@ -252,10 +257,9 @@ export function PickerRow<T extends string>({ title, value, options, onChange, d
   const { menu } = useOverlays();
   const anchor = useRef<HTMLSpanElement>(null);
   const chosen = options.find((option) => option.value === value)?.label ?? '';
-  const sections: MenuSection[] = [{ items: options.map((option) => ({ label: option.label, checked: option.value === value, onSelect: () => onChange(option.value) })) }];
   return (
     <div className="list-row" data-disabled={disabled ? '' : undefined}>
-      <Pressable className="list-picker" aria-label={joined(title, chosen)} aria-haspopup="menu" disabled={disabled} onClick={() => menu(anchor.current!, sections, 'picker')}>
+      <Pressable className="list-picker" aria-label={joined(title, chosen)} aria-haspopup="menu" disabled={disabled} onClick={() => menu(anchor.current!, pickerMenu(options, value, onChange), 'picker')}>
         <span className="list-texts"><span className="lines">{title}</span></span>
         <span ref={anchor} className="list-picked"><span className="lines">{chosen}</span><Icon name={sf('chevron.up.chevron.down')} size={13.36} /></span>
       </Pressable>
@@ -278,8 +282,7 @@ export function Slider({ value, min, max, step, onChange, label, valueText, disa
   const share = useMotionValue((value - min) / (max - min));
   const [held, setHeld] = useState(false);
   const from = useRef(0);
-  const last = useRef(value);
-  last.current = value;
+  const last = useLatest(value);
   const width = useTransform(share, (s) => `calc(${s} * (100% - 37px) + 18.5px)`);
   const left = useTransform(share, (s) => `calc(${s} * (100% - 37px))`);
 

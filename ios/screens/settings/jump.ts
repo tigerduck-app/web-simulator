@@ -1,4 +1,5 @@
 import { createContext, createElement, useContext, useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useLatest } from '../../lib/latest';
 import { prefersReducedMotion } from '../../lib/springs';
 import { useNav, type Nav } from '../../ui/NavStack';
 import type { Destination, Mark } from './search';
@@ -52,8 +53,7 @@ export function follow(nav: Nav, { route: [next, ...route], ...jump }: Jump) {
 export function useArrival(page: RefObject<HTMLElement | null>) {
   const jump = useContext(JumpContext);
   const nav = useNav();
-  const latest = useRef(nav);
-  latest.current = nav;
+  const latest = useLatest(nav);
   const arrived = useRef(false);
   useEffect(() => {
     if (!jump || arrived.current) return;

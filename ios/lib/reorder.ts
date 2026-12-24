@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { panClaims, useForgetPointers } from '../../lib/gesture';
-import { prefersReducedMotion } from '../../lib/springs';
+import { useClaimPointers } from './gesture';
+import { useLatest } from './latest';
+import { prefersReducedMotion } from './springs';
 
 const MOVE_MS = 300;
 const HOLD_MS = 300;
@@ -17,9 +18,8 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
   const [dragged, setDragged] = useState<string | null>(null);
   const finger = useRef({ y: 0, from: 0, top: 0 });
   const tops = useRef(new Map<string, number>());
-  const forget = useForgetPointers();
-  const move = useRef(onMove);
-  move.current = onMove;
+  const claim = useClaimPointers();
+  const move = useLatest(onMove);
 
   const rows = () => [...(list.current?.querySelectorAll<HTMLElement>('[data-reorder]') ?? [])];
   const follow = useCallback(() => {
@@ -64,8 +64,7 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
       const row = rows().find((one) => one.dataset.reorder === id);
       if (!row) return stop();
       lifted = holds.current = true;
-      panClaims.dispatchEvent(new Event('claim'));
-      forget();
+      claim();
       tops.current = new Map(rows().map((one) => [one.dataset.reorder!, one.getBoundingClientRect().top]));
       finger.current = { y: last, from: clientY, top: row.offsetTop };
       setDragged(id);

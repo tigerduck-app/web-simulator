@@ -17,7 +17,6 @@
 .mail-flag { color: var(--ios-orange); }
 .mail-subject { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 [data-seen] > .mail-subject { color: var(--text-2); }
-.secondary { color: var(--text-2); }
 
 .mail-bottom { position: absolute; z-index: 11; left: 0; right: 0; bottom: 83px; display: flex; align-items: center; pointer-events: none; }
 .mail-bottom > * { pointer-events: auto; }

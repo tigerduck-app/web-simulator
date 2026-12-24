@@ -72,7 +72,8 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
 }) {
   const x = useMotionValue(0);
   const row = useRef<HTMLDivElement>(null);
-  const widthOf = (actions: SwipeAction[]) => (actions.length ? actions.length * ((inList ? LIST_BUTTON : BUTTON) + GAP) + GAP : 0);
+  const each = (inList ? LIST_BUTTON : BUTTON) + GAP;
+  const widthOf = (actions: SwipeAction[]) => (actions.length ? actions.length * each + GAP : 0);
   const from = useRef(0);
   const behind = useRef(false);
   const rests = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -88,7 +89,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
     void animateTo(x, 0, spring('swipe'));
   }).current;
   useMotionValueEvent(x, 'change', (at) => row.current?.toggleAttribute('data-swiped', at !== 0));
-  useMotionValueEvent(takes, 'change', (share) => row.current?.style.setProperty('--takes', `${share * (((x.get() > 0 ? leading : trailing).length - 1) * (BUTTON + GAP) - NARROWER)}px`));
+  useMotionValueEvent(takes, 'change', (share) => row.current?.style.setProperty('--takes', `${share * (((x.get() > 0 ? leading : trailing).length - 1) * each - NARROWER)}px`));
   useMotionValueEvent(others, 'change', (share) => row.current?.style.setProperty('--others', String(share)));
   const goTo = (now: Reach, by: SpringName) => {
     if (reach.current === now) return;
@@ -105,7 +106,11 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
       swallow(event);
     };
     addEventListener('pointerdown', outside, true);
-    return () => removeEventListener('pointerdown', outside, true);
+    return () => {
+      removeEventListener('pointerdown', outside, true);
+      clearTimeout(rests.current);
+      if (open.close === close) open.close = null;
+    };
   }, [close, open, swallow]);
 
   const sideAt = (out: number): Side => ({ room: widthOf(out > 0 ? leading : trailing), full: fullSwipe ? row.current!.offsetWidth : undefined });
@@ -161,7 +166,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
       <Motion className={`swipe-side swipe-${edge}${actions.length > 1 ? ' swipe-several' : ''}`} live={{ width: edge === 'leading' ? right : left }}>
         {actions.map((action, i) => (
           // One that turns into its opposite stays the same button.
-          <ActionButton key={i} action={action} open={edge === 'leading' ? right : left} appears={APPEARS + i * (widthOf([action]) - GAP)} onClick={() => run(action)} />
+          <ActionButton key={i} action={action} open={edge === 'leading' ? right : left} appears={APPEARS + i * each} onClick={() => run(action)} />
         ))}
       </Motion>
     ) : null;

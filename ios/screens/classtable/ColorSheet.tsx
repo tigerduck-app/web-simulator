@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocale } from '../../lib/i18n';
+import { useLatest } from '../../lib/latest';
 import { PALETTE } from '../../lib/schedule';
 import { Icon, sf } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
@@ -29,13 +30,12 @@ export function ColorSheet({ title, name, detail, color, custom, badge, swatch, 
   const chosen = PALETTE.indexOf(color.toUpperCase());
   // The browser's picker reports every step of a drag, as iOS's does; the app applies the one it rests on.
   const waiting = useRef<{ timer: number; color: string } | null>(null);
-  const flush = useRef(() => {});
-  flush.current = () => {
+  const flush = useLatest(() => {
     if (!waiting.current) return;
     clearTimeout(waiting.current.timer);
     onPick(waiting.current.color);
     waiting.current = null;
-  };
+  });
   useEffect(() => () => flush.current(), []);
 
   return (

@@ -1,4 +1,5 @@
-import { createContext, createElement, useCallback, useContext, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import { createContext, createElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import { useLatest } from './latest';
 
 export type Axis = 'x' | 'y';
 
@@ -59,6 +60,8 @@ interface Gestures {
   /** When what the dropped click ends began to be let go; a finger that comes down later clicks. */
   swallowedAt: number;
   downAt: number;
+  /** The mouse whose button is down. */
+  mouse: number | null;
 }
 
 /** `now`: when the finger lifts, for one that stood still before it has no speed left. */
@@ -143,15 +146,28 @@ function keepInside(event: PointerEvent) {
 
 /** Tracks the pointers of the phone inside it, which follow a drag to its edges. */
 export function GestureScope({ children }: { children: ReactNode }) {
-  const [gestures] = useState<Gestures>(() => ({ tracked: new Map(), swallowClickUntil: 0, swallowedAt: 0, downAt: 0 }));
+  const [gestures] = useState<Gestures>(() => ({ tracked: new Map(), swallowClickUntil: 0, swallowedAt: 0, downAt: 0, mouse: null }));
   useLayoutEffect(() => {
     const move = (event: PointerEvent) => onMove(gestures, event);
-    const down = (event: PointerEvent) => (gestures.downAt = event.timeStamp);
+    const down = (event: PointerEvent) => {
+      gestures.downAt = event.timeStamp;
+      if (event.pointerType === 'mouse') gestures.mouse = event.pointerId;
+    };
+    const up = () => void (gestures.mouse = null);
+    // A button let go over the site around the phone may be told to nobody here.
+    const lost = (event: PointerEvent) => {
+      if (gestures.mouse !== event.pointerId || event.buttons) return;
+      up();
+      const { pointerId, pointerType, clientX, clientY } = event;
+      (event.target ?? window).dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, composed: true, pointerId, pointerType, clientX, clientY }));
+    };
     const end = (event: PointerEvent) => onEnd(gestures, event);
     const click = (event: MouseEvent) => onClick(gestures, event);
     window.addEventListener('pointermove', keepInside, true);
     window.addEventListener('pointerup', keepInside, true);
     window.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointermove', lost, true);
+    window.addEventListener('pointerup', up, true);
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
@@ -163,6 +179,8 @@ export function GestureScope({ children }: { children: ReactNode }) {
       window.removeEventListener('pointermove', keepInside, true);
       window.removeEventListener('pointerup', keepInside, true);
       window.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('pointermove', lost, true);
+      window.removeEventListener('pointerup', up, true);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
@@ -179,10 +197,11 @@ function useGestures(): Gestures {
   return gestures;
 }
 
-/** Returns what makes every pan let go of the fingers now down, for a long press that has taken them. */
-export function useForgetPointers(): () => void {
+/** Returns what makes every press, scroll and pan let go of the fingers now down, for a long press that has taken them. */
+export function useClaimPointers(): () => void {
   const { tracked } = useGestures();
   return useCallback(() => {
+    panClaims.dispatchEvent(new Event('claim'));
     tracked.forEach((entry) => {
       entry.candidates = [];
       entry.unclaimed = true;
@@ -190,13 +209,30 @@ export function useForgetPointers(): () => void {
   }, [tracked]);
 }
 
+/** As `useClaimPointers`, for a press that has done its work: the finger taps nothing as it lifts. */
+export function useTakePointers(): () => void {
+  const claim = useClaimPointers();
+  const swallow = useSwallowNextClick();
+  return useCallback(() => {
+    claim();
+    const lifted = new AbortController();
+    for (const type of ['pointerup', 'pointercancel'] as const) {
+      addEventListener(type, (event) => {
+        lifted.abort();
+        if (type === 'pointerup') swallow(event);
+      }, { capture: true, signal: lifted.signal });
+    }
+  }, [claim, swallow]);
+}
+
 /** A mouse's second button does at once what a finger does by staying, as in iPhone Mirroring. */
 export const secondButton = (event: ReactMouseEvent) => (event.nativeEvent as PointerEvent).pointerType !== 'touch';
 
 /** Calls `held` when a finger has stayed on the element for `ms`; the press, a scroll and the click then let go of it. */
 export function useHold(ms: number, held: (element: HTMLElement) => void) {
-  const swallow = useSwallowNextClick();
-  const forget = useForgetPointers();
+  const take = useTakePointers();
+  const letGo = useRef<() => void>(undefined);
+  useEffect(() => () => letGo.current?.(), []);
   const onContextMenu = (event: ReactMouseEvent<HTMLElement>) => {
     if (secondButton(event)) held(event.currentTarget);
   };
@@ -211,11 +247,10 @@ export function useHold(ms: number, held: (element: HTMLElement) => void) {
     };
     const timer = setTimeout(() => {
       end();
-      panClaims.dispatchEvent(new Event('claim'));
-      forget();
-      addEventListener('pointerup', swallow, { capture: true, once: true });
+      take();
       held(element);
     }, ms);
+    letGo.current = end;
     for (const type of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(type, end);
   };
   return { onPointerDown, onContextMenu };
@@ -240,8 +275,7 @@ export function usePan(
   handlers: PanHandlers,
   options: { capture?: boolean; enabled?: boolean } = {}
 ): void {
-  const latest = useRef(handlers);
-  latest.current = handlers;
+  const latest = useLatest(handlers);
   const { capture = false, enabled = true } = options;
   const { tracked } = useGestures();
 

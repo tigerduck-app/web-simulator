@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { morph } from './morph';
@@ -6,6 +6,7 @@ import { useLift } from './lift';
 import { trapTab } from '../lib/focus';
 import { UIKIT_SLOP, usePan, useSwallowNextClick } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
+import { useLatest } from '../lib/latest';
 import { animateTo, busy, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
 import { words } from '../lib/words';
 import { Icon, MenuIcon, sf, type Symbol } from './Icon';
@@ -145,7 +146,7 @@ export interface InSheet {
   resize: (detents: Detent[]) => void;
   /** While on, nothing but the sheet's own buttons closes it: `interactiveDismissDisabled`. */
   keep: (on: boolean) => void;
-  drag: { start: () => void; move: (dy: number) => void; end: (velocity: number) => void };
+  drag: { start: () => void; move: (dy: number) => void; end: (velocity: number, cancelled?: boolean) => void };
 }
 const SheetContext = createContext<InSheet | null>(null);
 export const useSheet = () => useContext(SheetContext);
@@ -165,11 +166,16 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const nextKey = useRef(1);
   const opening = useRef(false);
-  const sheeted = useRef(false);
+  /** A sheet shows the toasts of what is in it, and scales them with it. */
+  const top = layers.findLast((layer) => layer.kind === 'sheet');
+  const sheeted = useLatest(top !== undefined);
 
   const api = useMemo<Overlays>(() => {
-    const add = (layer: Record<string, unknown>) =>
-      setLayers((list) => [...list, { ...layer, key: nextKey.current++, opener: document.activeElement } as Layer]);
+    const add = (layer: Record<string, unknown>) => {
+      const focused = document.activeElement;
+      // What a menu or an alert opens as it goes gives the focus back to what opened that.
+      setLayers((list) => [...list, { ...layer, key: nextKey.current++, opener: list.findLast(({ kind }) => kind !== 'sheet')?.opener ?? focused } as Layer]);
+    };
     return {
       sheet: (content, options = {}) => add({ kind: 'sheet', content, options }),
       menu: (anchor, sections, from) => {
@@ -191,7 +197,8 @@ export function OverlayHost({ children }: { children: ReactNode }) {
           busy(-1);
           opening.current = false;
           source.removeAttribute('data-opening');
-          open();
+          // Its page may be gone, or on its way, by now.
+          if (source.isConnected && !source.closest('[inert], .nav[data-moving]')) open();
         }, wait);
       },
       contextMenu: (element, sections, row) => add({ kind: 'menu', source: element, anchor: atRest(element), sections, lifts: true, row: row && element.offsetWidth > 370 ? { label: row.getAttribute('aria-label') ?? row.innerText, box: atRest(row) } : undefined }),
@@ -205,7 +212,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
         });
       },
     };
-  }, []);
+  }, [sheeted]);
 
   const backTo = useRef<Element | null>(null);
   /** Takes a layer away; one that still `draws` only gives the page back. */
@@ -221,9 +228,6 @@ export function OverlayHost({ children }: { children: ReactNode }) {
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
   }, [layers]);
 
-  /** A sheet shows the toasts of what is in it, and scales them with it. */
-  const top = layers.findLast((layer) => layer.kind === 'sheet');
-  sheeted.current = top !== undefined;
   const toastOf = ({ key, ...toast }: ToastState) => (
     <Toast
       key={key}
@@ -305,8 +309,7 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
   const leaving = useRef(false);
   const resting = useRef(0);
   const kept = useRef(false);
-  const left = useRef({ gone, onDismiss });
-  left.current = { gone, onDismiss };
+  const left = useLatest({ gone, onDismiss });
   const largest = tops[0];
   const lowest = tops[tops.length - 1];
   const large = topOf('large', stacked);
@@ -371,12 +374,13 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
       const next = from.current + dy;
       y.set(next < largest ? largest - rubberBand(largest - next, HEIGHT) : kept.current && next > lowest ? lowest + rubberBand(next - lowest, HEIGHT) : next);
     },
-    end: (velocity: number) => {
+    /** `cancelled`: the finger was taken away, which closes nothing. */
+    end: (velocity: number, cancelled = false) => {
       if (leaving.current || full) return;
       const thrown = y.get() + velocity * 0.18;
       // From its full height a sheet with another height goes no further than that, but for the app's own flick.
-      const stays = kept.current || (tops.length > 1 && from.current <= largest + 1);
-      if (stays && !kept.current && flicks && velocity >= FLICK_SPEED && y.get() - from.current >= FLICK_TRAVEL && panel.current!.querySelectorAll('.nav-page').length === 1) return settle(GONE, velocity);
+      const stays = cancelled || kept.current || (tops.length > 1 && from.current <= largest + 1);
+      if (stays && !cancelled && !kept.current && flicks && velocity >= FLICK_SPEED && y.get() - from.current >= FLICK_TRAVEL && panel.current!.querySelectorAll('.nav-page').length === 1) return settle(GONE, velocity);
       settle((stays ? tops : [...tops, GONE]).reduce((best, stop) => (Math.abs(stop - thrown) < Math.abs(best - thrown) ? stop : best)), velocity);
     },
   }), [flicks, full, largest, lowest, settle, tops, y]);
@@ -391,7 +395,7 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
       drag.start();
     },
     onMove: (info) => drag.move(info.dy - begun.current!),
-    onEnd: (info) => drag.end(info.vy),
+    onEnd: (info, cancelled) => drag.end(cancelled ? 0 : info.vy, cancelled),
   });
   // A finger that comes from outside takes the sheet along from its edge.
   usePan(outside, {
@@ -407,7 +411,7 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
       }
       drag.move(info.dy - begun.current);
     },
-    onEnd: (info) => begun.current !== null && drag.end(info.vy),
+    onEnd: (info, cancelled) => begun.current !== null && drag.end(cancelled ? 0 : info.vy, cancelled),
   });
 
   const api = useMemo<InSheet>(() => ({
@@ -452,7 +456,7 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
   );
 }
 
-/* ---------- Menu ---------- */
+/* ---------- Toast ---------- */
 
 interface ToastState {
   key: number;
@@ -471,8 +475,7 @@ const TOAST_HEIGHT = 68.33;
 function Toast({ message, said, leaving, over, gone }: Omit<ToastState, 'key'> & { over: () => void; gone: () => void }) {
   const shown = useMotionValue(0);
   const y = useTransform(shown, (value) => (1 - value) * TOAST_HEIGHT);
-  const end = useRef({ over, gone });
-  end.current = { over, gone };
+  const end = useLatest({ over, gone });
   useEffect(() => {
     const timer = setTimeout(() => end.current.over(), TOAST_MS);
     return () => clearTimeout(timer);
@@ -482,6 +485,8 @@ function Toast({ message, said, leaving, over, gone }: Omit<ToastState, 'key'> &
   }, [leaving, shown]);
   return <Motion className="toast card" role="status" live={{ y, opacity: shown }}>{setText(message)}</Motion>;
 }
+
+/* ---------- Menu ---------- */
 
 function useLeave(gone: LayerProps['gone']) {
   const [leaving, setLeaving] = useState(false);
@@ -516,8 +521,7 @@ function useLeave(gone: LayerProps['gone']) {
 function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean, leaving: boolean, done: (draws?: boolean) => void, glass?: DOMRect) {
   const shell = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const over = useRef(done);
-  over.current = done;
+  const over = useLatest(done);
   useLayoutEffect(() => {
     if (!placed || !anchor) return;
     const { offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height } = content.current!.parentElement!;
@@ -564,7 +568,7 @@ function useSlideToChoose(panel: RefObject<HTMLElement | null>, atOnce: boolean)
       if (!pressedHere && event.cancelable) event.preventDefault();
     };
     const up = (event: PointerEvent) => {
-      const row = over ?? (moved || event.type !== 'pointerup' ? null : rowAt(event));
+      const row = event.type === 'pointerup' ? over ?? (moved ? null : rowAt(event)) : null;
       moved = true;
       mark(null);
       if (!pressedHere) row?.click();
@@ -610,11 +614,19 @@ const toLeftPixel = (points: number) => Math.floor(points * 3 + 0.3) / 3;
 /** WebKit draws the texts of what is scaled down a pixel high. */
 const SHRUNK = 0.27;
 
+/** What a held element says in its style of how it is lifted, as in SwiftUI its content shape and tint do. */
+const HELD_STYLES = ['--lift-corner', '--lift-shadow', '--lift-layer', '--menu-tint'];
+const heldStyle = (element: Element): CSSProperties => {
+  const style = getComputedStyle(element);
+  return Object.fromEntries(HELD_STYLES.map((name) => [name, style.getPropertyValue(name)]).filter(([, value]) => value));
+};
+
 function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; stayed?: boolean; glass?: DOMRect }) {
   const { leaving, leave, leaveBy, done } = useLeave(gone);
   /** The submenus gone into, by their items' labels. */
   const [path, setPath] = useState<string[]>([]);
   const panel = useRef<HTMLDivElement>(null);
+  const [look] = useState(() => (lifts ? heldStyle(source) : undefined));
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const label = path[path.length - 1];
   const sections = path.reduce(
@@ -674,7 +686,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
   }, [lifts, source]);
 
   return (
-    <div className="layer" inert={inert || leaving} onPointerDown={(event) => (event.target as Element).closest('.menu') === null && leaveBy(event)}>
+    <div className="layer" style={look} inert={inert || leaving} onPointerDown={(event) => (event.target as Element).closest('.menu') === null && leaveBy(event)}>
       {lifts ? (
         <>
           <div ref={dim} className="menu-dim menu-dim-lifts" data-leaving={leaving ? '' : undefined} />
@@ -731,9 +743,9 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
                 ))}
               </div>
             ) : null}
-            {section.items.map((item) => (
+            {section.items.map((item, at) => (
               <Pressable
-                key={item.label}
+                key={at}
                 press="none"
                 className={item.destructive ? 'menu-row menu-destructive' : 'menu-row'}
                 role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
@@ -799,6 +811,8 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
             if (trapTab(event, event.currentTarget)) return;
             const main = others.find((button) => button.role !== 'destructive');
             const chosen = event.key === 'Escape' ? cancel : event.key === 'Enter' && event.target === input.current && !event.nativeEvent.isComposing ? main : undefined;
+            // The site around the phone has no part in it.
+            if (event.key === 'Escape') event.preventDefault();
             if (!chosen || !isOpen(chosen)) return;
             event.preventDefault();
             leave(() => chosen.onSelect?.(typed));

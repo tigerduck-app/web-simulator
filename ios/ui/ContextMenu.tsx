@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
-import { panClaims, secondButton, useForgetPointers, useSwallowNextClick } from '../lib/gesture';
+import { panClaims, secondButton, useTakePointers } from '../lib/gesture';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { SCROLL_WAITS_MS } from './Pressable';
 import { useOverlays, type MenuSection } from './overlays';
@@ -22,8 +22,9 @@ const grows = (time: number) => (time < 0.45 ? (time * 0.565) / 0.45 : 0.565 + (
 export function ContextMenu({ sections, className, style, children }: { sections: () => MenuSection[]; className?: string; style?: CSSProperties; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const { contextMenu } = useOverlays();
-  const swallow = useSwallowNextClick();
-  const forget = useForgetPointers();
+  const take = useTakePointers();
+  const letGo = useRef<() => void>(undefined);
+  useEffect(() => () => letGo.current?.(), []);
   const size = useMotionValue(1);
   useEffect(() => size.on('change', (now) => {
     const child = box.current?.firstElementChild as HTMLElement | null;
@@ -60,16 +61,14 @@ export function ContextMenu({ sections, className, style, children }: { sections
         const grow = setTimeout(() => prefersReducedMotion() || void animateTo(size, HELD, { duration: GROWS_MS, ease: grows }), SCROLL_WAITS_MS);
         const timer = setTimeout(() => {
           end();
-          // The press, the page's scroll and a row's swipe all let go of this finger.
-          panClaims.dispatchEvent(new Event('claim'));
-          forget();
-          addEventListener('pointerup', swallow, { capture: true, once: true });
+          take();
           open(target);
         }, HOLD_MS);
         addEventListener('pointermove', move);
         addEventListener('pointerup', up);
         addEventListener('pointercancel', up);
         panClaims.addEventListener('claim', end);
+        letGo.current = end;
       }}
     >
       {children}

@@ -195,7 +195,6 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     /** The finger has chosen `to`, or nothing. */
     const letGo = () => {
       off();
-      gone = true;
       if (goes) to = segmentAt(middle(finger));
       setTouched(null);
       if (!holds) {
@@ -228,6 +227,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       }
     };
     const off = () => {
+      gone = true;
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', lift);
       removeEventListener('pointercancel', lift);

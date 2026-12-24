@@ -29,6 +29,28 @@ The app's Swift source and its reference shots decide everything; what iOS usual
 A screen is done when it passes in all four variants. Never widen a tolerance or add an `ignore` to pass:
 `ignore` is for what changes by itself.
 
+## Shared parts
+
+What iOS draws is built once. A screen takes these and styles only its own content; what one lacks is added to it, not
+patched over it from a screen's style.
+
+| SwiftUI / UIKit | Here |
+|---|---|
+| `NavigationStack`, back button and swipe | `ui/NavStack`, `useNav()` |
+| A page with its toolbar, pull to refresh, a sheet's search field | `ui/Page` (`leading`, `trailing`, `onRefresh`, `search`), `ui/bar` |
+| `.sheet`, `.alert`, `.confirmationDialog`, `Menu`, the app's toast | `useOverlays()` of `ui/overlays` |
+| `.contextMenu` | `ui/ContextMenu`; the held element sets `--lift-corner`, `--lift-shadow`, `--lift-layer`, `--menu-tint` |
+| `Button` with its press, a glass button | `ui/Pressable` (`press`), `GlassCircle` |
+| `List`, `Section`, `Toggle`, `Picker`, `Slider` | `ui/list` |
+| Segmented control | `Segmented` of `ui/controls` |
+| `.swipeActions`, `.onMove` | `ui/SwipeRow`, `lib/reorder` |
+| `TextField`, `.searchable`, the app's search field | `ui/fields` |
+| `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
+| Glass | the class `glass` of `theme.css`; on a sheet of its own ground, `--bar-lights` for the bar's symbols |
+| `.spring`, `.smooth`, `.snappy` | `animateTo(value, to, spring('name'))` of `lib/springs`, drawn by `ui/Motion` |
+| A drag, a long press | `usePan`, `useHold`, `useTakePointers` of `lib/gesture` |
+| Rows that come, go and close up | `lib/listMotion`, `lib/fold` |
+
 ## Rules of the iOS code
 
 - One point is one CSS pixel on a 402 x 874 page. Take sizes from the reference frames, spacing and
@@ -60,5 +82,6 @@ most four at a time for each tool, one for each variant. Never stop another sess
 
 ## Checks
 
-`npm run typecheck`, `npm test`, `npm run build`, and the board. Commits are signed (`git commit -S`),
+`npm run typecheck`, `npm test` (with `npm run dev` up, for `embed/embed.test.mjs` tries fingers, keys and hosts in Chrome),
+`npm run build`, and the board. Commits are signed (`git commit -S`),
 in English, `feat(Scope): short description` with bullets, and `git add` names each path.

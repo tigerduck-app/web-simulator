@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useMotionValue, useTransform } from 'motion/react';
 import { UIKIT_SLOP, past, usePan } from '../../lib/gesture';
+import { useLatest } from '../../lib/latest';
 import { animateTo, spring } from '../../lib/springs';
 import { Motion } from '../../ui/Motion';
 
@@ -31,8 +32,7 @@ export function MonthPager({ ref, start, height, onPage, onVisible, children }: 
   const from = useRef(0);
   const [page, setPage] = useState(start);
   const seen = useRef({ page: start, first: start, last: start });
-  const report = useRef({ onPage, onVisible });
-  report.current = { onPage, onVisible };
+  const report = useLatest({ onPage, onVisible });
 
   useEffect(() => offset.on('change', (at) => {
     const now = { page: start + Math.round(at / WIDTH), first: start + Math.floor((at + 0.5) / WIDTH), last: start + Math.ceil((at - 0.5) / WIDTH) };

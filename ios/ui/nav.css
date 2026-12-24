@@ -1,5 +1,6 @@
 .nav { position: absolute; inset: 0; overflow: hidden; }
 .nav-page { position: absolute; inset: 0; background: var(--bg); }
+.nav-page:focus-visible { outline: none; }
 .nav-page-top { box-shadow: 0 0 26px rgb(0 0 0 / 0.037); }
 /* The page that slides has the screen's corners. In a sheet nobody has measured them. */
 .nav[data-moving] > .nav-page-top { border-radius: calc(62px * var(--smooth)) 0 0 calc(62px * var(--smooth)); corner-shape: var(--smooth-shape); }

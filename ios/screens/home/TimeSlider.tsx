@@ -4,6 +4,7 @@ import { clubOccurrences, useClubSubscriptions, type ClubOccurrence } from '../.
 import { isClassDay } from '../../lib/academicCalendar';
 import { usePan } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
+import { useLatest } from '../../lib/latest';
 import { CALM, useListMotion } from '../../lib/listMotion';
 import { changedRoom, isAssessment, meetingsAround, tint, type Meeting } from '../../lib/schedule';
 import { prefersReducedMotion, spring } from '../../lib/springs';
@@ -60,8 +61,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
   );
   const anchors = useMemo(() => timelineAnchors(items), [items]);
   const track = useRef<HTMLDivElement>(null);
-  const live = useRef({ anchors, selected });
-  live.current = { anchors, selected };
+  const live = useLatest({ anchors, selected });
   const gone = useRef(0);
   const tapped = useRef(0);
   /** How far the classes still are from their places on the way back to now. */

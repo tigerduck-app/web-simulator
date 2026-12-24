@@ -1,6 +1,3 @@
-.secondary { color: var(--text-2); }
-.accent { color: var(--accent); }
-.rounded { font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
 .clamped { min-width: 0; overflow-wrap: anywhere; }
 /* iOS starts a line it cuts a little further in. */
 .clamped > .one-line { display: block; text-indent: 0.25px; }
@@ -10,6 +7,7 @@
 /* ---------- The course sheet ---------- */
 
 .course-root .page-content { padding: 24px 0 16px; }
+.sheet:has(.course-root) { --bar-lights: 0; }
 .sheet .course-root .page-scroll { padding-top: 0; }
 .course-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .course-stack > header, .course-cards, .course-facts, .course-changes { margin: 0 16px; }
@@ -68,9 +66,10 @@
 .files-list .nothing-found.nothing-found:lang(en) { margin-top: -4.67px; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
 /* A held row of a card lifts without a ground of its own, a held cell of a list with the page's. */
-.menu-lifted:has(> .moodle-button) { box-shadow: none; }
-/* A layer of its own is drawn at full size and then shrunk, as iOS shrinks its picture of the cell. */
-.menu-lifted:has(> :is(.discussion-slot, .grades)) { margin-top: -0.1px; border-radius: calc(12px * var(--smooth)); will-change: transform; }
+.moodle-body { --menu-tint: var(--accent); }
+.moodle-button { --lift-shadow: none; }
+.discussion-slot, .grades { --lift-corner: 12px; --lift-layer: transform; }
+.menu-lifted:has(> :is(.discussion-slot, .grades)) { margin-top: -0.1px; }
 .menu-lifted > :is(.discussion-slot, .grades) { width: 100%; margin: 0; background: var(--bg); border-radius: inherit; corner-shape: inherit; }
 .layer:has(.moodle-body) ~ .layer .menu-beside .menu-icon { color: var(--accent); }
 /* iOS leaves more room for the last symbol of two than the symbol's own. */

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useMotionValue } from 'motion/react';
 import { k, useLocale } from '../lib/i18n';
+import { useLatest } from '../lib/latest';
 import { animateFrom, spring } from '../lib/springs';
 import { Icon, sf } from './Icon';
 import { Motion } from './Motion';
@@ -78,7 +79,7 @@ export function SearchField({ prompt, ...props }: FieldProps & { prompt: string 
  * SwiftUI's `searchable` in a bar's drawer. Focused, it has a button beside it that ends the search.
  * `onActive` hears both, for a page that hides its title meanwhile.
  */
-export function BarSearch({ prompt, onActive, autoFocus, ...props }: FieldProps & { prompt: string; onActive?: (active: boolean) => void }) {
+export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldProps, 'ref' | 'onFocus' | 'onBlur'> & { prompt: string; onActive?: (active: boolean) => void }) {
   const { t } = useLocale();
   const [focused, setFocused] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -138,8 +139,7 @@ type Zone = 'pulled' | 'top' | 'scrolled';
 export function usePullSearch(active: boolean): { shown: boolean; onOffset: (offset: number) => void } {
   const [revealed, setRevealed] = useState(false);
   const zone = useRef<Zone>('top');
-  const busy = useRef(active);
-  busy.current = active;
+  const busy = useLatest(active);
   const onOffset = useCallback((offset: number) => {
     const now: Zone = offset < REVEALS_AT ? 'pulled' : offset > FOLDS_AT ? 'scrolled' : 'top';
     if (now === zone.current) return;

@@ -17,7 +17,7 @@
 /* A single row is no higher than its two corners, which iOS then rounds like a capsule's. */
 .list-card:has(> .list-row:only-child > :is(.list-texts, .list-picker, .text-field)) { border-radius: 26.17px; corner-shape: var(--capsule); }
 
-.list-row { position: relative; width: 100%; min-height: 52.33px; padding: 15px 20px; display: flex; align-items: center; gap: 8px; }
+.list-row { position: relative; isolation: isolate; width: 100%; min-height: 52.33px; padding: 15px 20px; display: flex; align-items: center; gap: 8px; }
 :where(:lang(en)) .list-row { min-height: 52px; }
 /* The line under a row starts where its text does. */
 .list-row:not(:last-child)::after, .swipe-row:not(:last-child) .list-row::after { content: ''; position: absolute; left: var(--line, 20px); right: 20px; bottom: 0; height: 1px; background: var(--row-line); }

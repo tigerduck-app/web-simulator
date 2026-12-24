@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import type { DemoCourse } from '../../lib/demo';
-import { useForgetPointers } from '../../lib/gesture';
+import { useClaimPointers } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/schedule';
 import { useNav } from '../../ui/NavStack';
@@ -22,7 +22,7 @@ export const busySlots = (courses: DemoCourse[]): ReadonlySet<string> =>
 export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<string>; busy: ReadonlySet<string>; onChange: (periods: ReadonlySet<string>) => void }) {
   const { t } = useLocale();
   const { pop } = useNav();
-  const forget = useForgetPointers();
+  const claim = useClaimPointers();
   const [picked, setPicked] = useState(start);
   const now = useRef(picked);
   const grid = useRef<HTMLDivElement>(null);
@@ -49,7 +49,7 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
           if (event.button !== 0) return;
           const { pointerId } = event;
           // The finger is the grid's: once this press has reached everyone, no swipe goes back with it.
-          setTimeout(forget);
+          setTimeout(claim);
           let selects: boolean | null = null;
           let last = { x: event.clientX, y: event.clientY };
           // A fast finger's points lie several cells apart, so each step takes in all between.

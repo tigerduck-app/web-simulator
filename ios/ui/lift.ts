@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useMotionValue } from 'motion/react';
+import { useLatest } from '../lib/latest';
 import { animateTo, spring } from '../lib/springs';
 
 /** A held element's menu comes out of it at this share of its size, and goes back to that. */
@@ -53,8 +54,7 @@ export function useLift({ opens, source, anchor, grown, leaving, done }: Lift, p
   const up = useMotionValue(0);
   const scale = useMotionValue(1);
   const back = useRef(false);
-  const over = useRef(done);
-  over.current = done;
+  const over = useLatest(done);
 
   useLayoutEffect(() => {
     if (!opens) return;

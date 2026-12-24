@@ -50,7 +50,7 @@
 .browser-host[data-raised] { translate: 0 calc(-6px * (1 - var(--shrunk, 0))); }
 .browser-title { position: absolute; bottom: 6px; left: 14px; right: 14px; text-align: center; font-size: 11px; line-height: 13.33px; color: var(--label-2); pointer-events: none; opacity: calc(1 - var(--shrunk, 0)); }
 /* The browser tints what it opens, the menu over the address too. */
-.layer:has(> .sheet > .browser) ~ .layer .menu-beside .menu-icon { color: var(--accent); }
+.browser { --menu-tint: var(--accent); }
 .browser-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent); opacity: 0; transform-origin: 0 0; transition: opacity 0.3s ease-out; }
 .browser-progress[data-shown] { opacity: 1; transition: none; animation: browser-load 0.35s ease-out; }
 @keyframes browser-load { from { transform: scaleX(0.1); } }

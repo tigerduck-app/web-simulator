@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
-import { panClaims, useForgetPointers, useSwallowNextClick } from '../../lib/gesture';
+import { useTakePointers } from '../../lib/gesture';
+import { useLatest } from '../../lib/latest';
 
 const HOLD_MS = 500;
 const SLOP = 10;
@@ -19,11 +20,9 @@ export interface Lifted {
  */
 export function useDragOnto(preview: RefObject<HTMLElement | null>, onOver: (kind: string, id: string, over: string) => void) {
   const [lifted, setLifted] = useState<Lifted | null>(null);
-  const over = useRef(onOver);
-  over.current = onOver;
+  const over = useLatest(onOver);
   const finger = useRef({ x: 0, y: 0 });
-  const swallow = useSwallowNextClick();
-  const forget = useForgetPointers();
+  const take = useTakePointers();
   const stop = useRef<() => void>(() => {});
   useEffect(() => () => stop.current(), []);
 
@@ -92,9 +91,7 @@ export function useDragOnto(preview: RefObject<HTMLElement | null>, onOver: (kin
     };
     const timer = setTimeout(() => {
       up = true;
-      panClaims.dispatchEvent(new Event('claim'));
-      forget();
-      addEventListener('pointerup', swallow, { capture: true, once: true });
+      take();
       last = id;
       setLifted({ kind, id });
       frame = requestAnimationFrame(scroll);

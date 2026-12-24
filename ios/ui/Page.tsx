@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref,
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useLocale } from '../lib/i18n';
 import { UIKIT_SLOP, panClaims, past, usePan } from '../lib/gesture';
+import { useLatest } from '../lib/latest';
 import { animateTo, decay, prefersReducedMotion, rubberBand, spring, unband } from '../lib/springs';
 import { BackButton } from './bar';
 import { Motion } from './Motion';
@@ -20,6 +21,8 @@ interface PageProps {
   trailing?: ReactNode;
   /** The app hides the back button of a feature opened from More, and keeps the swipe. */
   hidesBack?: boolean;
+  /** A sheet's search field, which stays under the bar while the page scrolls. */
+  search?: ReactNode;
   /** Floats over the page, placed by itself. */
   overlay?: ReactNode;
   onRefresh?: () => Promise<void>;
@@ -81,7 +84,6 @@ function Heading({ children }: { children: string }) {
   return <h1 ref={node} className="page-heading title-2 bold one-line">{han(children)}</h1>;
 }
 
-/** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
 const SIDE = 16;
 const GAP = 12;
 
@@ -110,7 +112,8 @@ function InlineTitle({ children }: { children: string }) {
 /** What stands in for asking the school again. */
 export const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
-export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {
+/** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
+export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
@@ -122,10 +125,8 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
   const holds = useMotionValue(0);
   const [refreshing, setRefreshing] = useState(false);
   const [again, setAgain] = useState(false);
-  const refresh = useRef(onRefresh);
-  refresh.current = onRefresh;
-  const heard = useRef(onOffset);
-  heard.current = onOffset;
+  const refresh = useLatest(onRefresh);
+  const heard = useLatest(onOffset);
   const running = useRef(false);
 
   const letGo = async () => {
@@ -188,6 +189,8 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
   // At the top, a finger's pull moves the sheet the page is in, unless that is at its largest and the page refreshes.
   useEffect(() => {
     const node = scroller.current!;
+    /** The finger that pulls: the first on the screen. Others change nothing. */
+    let finger = 0;
     let startY: number | null = null;
     /** The browser is kept from scrolling with this finger. */
     let held = false;
@@ -199,12 +202,14 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     let claiming = false;
     const claimed = () => {
       if (claiming || startY === null) return;
-      if (pulling && moved) moved.drag.end(0);
+      if (pulling && moved) moved.drag.end(0, true);
       if (before || (pulling && !moved)) void letGo();
       startY = null;
       held = pulling = false;
     };
     const start = (event: TouchEvent) => {
+      if (event.touches.length > 1) return;
+      finger = event.touches[0].identifier;
       fling.stop();
       before = unband(pull.get(), HEIGHT);
       if (before) pull.stop();
@@ -241,7 +246,8 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       else place(-before - past(dy));
     };
     const end = (event: TouchEvent) => {
-      if (pulling && moved) moved.drag.end(event.timeStamp - last.t > 90 ? 0 : last.v);
+      if ([...event.touches].some(({ identifier }) => identifier === finger)) return;
+      if (pulling && moved) moved.drag.end(event.timeStamp - last.t > 90 ? 0 : last.v, event.type === 'touchcancel');
       if (before || (pulling && !moved)) void letGo();
       startY = null;
       held = pulling = false;
@@ -262,7 +268,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
 
   const back = !leading && nav.depth > 0 && !hidesBack;
   return (
-    <div className={className ? `page ${className}` : 'page'}>
+    <div className={['page', search && 'searched', className].filter(Boolean).join(' ')}>
       <div className="page-bar">
         {leading}
         {back ? <BackButton label={t('action_back')} onClick={nav.pop} /> : null}
@@ -298,6 +304,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       </div>
       <Motion className="page-edge" data-bar={bar} live={{ opacity: edge }} />
       <ScrollIndicator scroller={scroller} pull={pull} />
+      {search ? <div className="page-search">{search}</div> : null}
       {overlay}
     </div>
   );

@@ -59,8 +59,7 @@
 .tt-now::before { content: ''; position: absolute; left: -3.5px; top: -2.75px; width: 7px; height: 7px; border-radius: 50%; background: inherit; }
 .tt-now-held { display: none; }
 .menu-lifted .tt-now-held { display: block; }
-/* A layer grows as a picture, as iOS's does, and its texts are not set anew. */
-.menu-lifted:has(> :is(.tt-course, .tt-club)) { border-radius: calc(8px * var(--smooth)); will-change: transform; }
+.tt-course, .tt-club { --lift-corner: 8px; --lift-layer: transform; }
 /* There a name stays between two pixels, which only a layer does here. */
 .menu-lifted .tt-name { translate: 0 0.17px; will-change: transform; }
 .tt-none { padding: 50.67px 0 32px; }
@@ -155,21 +154,10 @@
 .picked-check { margin-right: 2.1px; }
 .row-centered .list-texts { text-align: center; }
 
-/* And those of these two sheets a little less. */
-:is(:root[data-theme='dark'] .sheet:has(.pairing), .sheet.sheet.sheet:has(.scanner)) .page-bar .bar-item.bar-symbol { color: rgb(from var(--accent) calc(r + 19) calc(g + 19) calc(b + 19)); }
+:root[data-theme='dark'] .sheet:has(.pairing), .sheet:has(.scanner) { --bar-lights: 19; }
 
-/* A sheet that searches: its field stays under the bar. */
 .keeps-focus { position: absolute; inset: 0; }
-.sheet .searched .page-scroll { padding-top: 124px; }
-.sheet-search { position: absolute; z-index: 11; top: 70px; left: 0; right: 0; }
-/* As the app centers it over iOS's keyboard, which is lower in Chinese. */
-.sheet .nothing-found { height: 354.5px; }
-.sheet .nothing-found:lang(en) { height: 360.17px; }
-/* Without the keyboard it has the room down to the home indicator. */
-.sheet .searched .page-scroll { container-type: size; }
-.sheet .searched:not(:has(input:focus)) .nothing-found { height: 100cqh; }
-/* Such a sheet has the plain background, not a list's. */
-.sheet .nav-page:has(.nothing-found) { --bg: light-dark(#fff, #1c1c1e); }
+.sheet:has(.keeps-focus) { --bar-lights: 0; }
 .searching { justify-content: center; }
 /* A Label in a list: the symbol in the middle of its column, the text where the column ends. */
 .search-failed { gap: 0; padding-left: 23px; color: var(--red); }
@@ -200,5 +188,4 @@
 .level-row .segmented { top: 0.52px; flex: none; width: 171px; }
 .level-row:lang(en) { padding-top: 15px; flex-wrap: wrap; row-gap: 10.17px; }
 .level-row:lang(en) > * { flex-basis: 100%; }
-.sheet .searched .bar-symbol { width: 30px; margin: 0 3px; }
 :root:has(.scanner) .status { color: #fff; }

@@ -210,6 +210,9 @@ textarea {
 :is(.large-title, .title-1, .title-2, .title-3) .han-comma { font-size: 0.986em; line-height: 0; }
 :is(.large-title, .title-1, .title-2, .title-3).semibold .han { font-weight: 620; }
 :is(.large-title, .title-1, .title-2, .title-3).bold .han { font-weight: 717; }
+.rounded { font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
+.secondary { color: var(--text-2); }
+.accent { color: var(--accent); }
 .digits { font-variant-numeric: tabular-nums; }
 .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf { display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }

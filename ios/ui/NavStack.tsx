@@ -46,16 +46,16 @@ function Loading() {
   return null;
 }
 
-/**
- * UINavigationController: pages slide in from the right; a swipe from the edge, or anywhere on the page,
- * goes back. A sheet grows to its largest height with a page pushed in it, unless `expands` is false.
- */
 export interface Stack {
   tappedAgain: () => void;
   /** Leaves this page alone on the first one. */
   show: (page: ReactNode) => void;
 }
 
+/**
+ * UINavigationController: pages slide in from the right; a swipe from the edge, or anywhere on the page,
+ * goes back. A sheet grows to its largest height with a page pushed in it, unless `expands` is false.
+ */
 export function NavStack({ root, expands = true, ref }: { root: ReactNode; expands?: boolean; ref?: Ref<Stack> }) {
   const [entries, setEntries] = useState<Entry[]>([{ key: 0, page: null }]);
   // 0: the top page is in place. 1: it is off to the right.
@@ -64,6 +64,8 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
   const belowX = useTransform(progress, (p) => `${(within(p) - 1) * PARALLAX * 100}%`);
   const dim = useTransform(progress, (p) => (1 - within(p)) * 0.1);
   const busy = useRef<false | 'stays' | 'leaves'>(false);
+  /** A finger moves the page: the swipe from the edge and the one from anywhere are one gesture. */
+  const held = useRef(false);
   const nextKey = useRef(1);
   const pushing = useRef(false);
   const alone = useRef(false);
@@ -85,8 +87,10 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
     busy.current = false;
     setEntries((list) => {
       const opener = list[list.length - count]?.opener;
+      // A tap leaves the focus on nothing in Safari; then the page takes it, for the keys to go on working.
       requestAnimationFrame(() => {
-        if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+        const page = [...frame.current!.querySelectorAll<HTMLElement>(':scope > .nav-page')].at(-1);
+        (opener instanceof HTMLElement && opener !== document.body && opener.isConnected ? opener : page)?.focus({ preventScroll: true });
       });
       return list.slice(0, list.length - count);
     });
@@ -128,6 +132,8 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
       return;
     }
     pushing.current = false;
+    const page = frame.current!.querySelector<HTMLElement>(':scope > .nav-page-top')!;
+    if (!page.contains(document.activeElement)) page.focus({ preventScroll: true });
     progress.set(1);
     fade('push');
     void animateTo(progress, 0, {
@@ -144,10 +150,11 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
     axis: 'x',
     slop: UIKIT_SLOP,
     canStart: (info) => {
-      if (entries.length < 2 || busy.current === 'leaves' || info.dx <= 0) return false;
+      if (entries.length < 2 || held.current || busy.current === 'leaves' || info.dx <= 0) return false;
       return edgeOnly ? info.startX - frame.current!.getBoundingClientRect().left < EDGE : !(info.target as Element).closest?.('.segmented, [data-no-sheet-drag]');
     },
     onStart: (info) => {
+      held.current = true;
       busy.current = 'stays';
       progress.stop();
       from.current = { x: info.dx, at: performance.now(), progress: progress.get() };
@@ -157,6 +164,7 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
       progress.set(within(from.current.progress + ((info.dx - from.current.x) * (1 - left * left)) / frame.current!.offsetWidth));
     },
     onEnd: (info, cancelled) => {
+      held.current = false;
       const velocity = info.vx / frame.current!.offsetWidth;
       const leaves = !cancelled && (velocity > 0.5 || (progress.get() > 0.5 && velocity > -0.2));
       if (leaves) {
@@ -197,6 +205,7 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
             key={entry.key}
             className={top && count > 1 ? 'nav-page nav-page-top' : below ? 'nav-page nav-page-below' : 'nav-page'}
             inert={!top}
+            tabIndex={-1}
             data-away={index < count - 2 ? '' : undefined}
             live={{ x: top && count > 1 ? topX : below ? belowX : 0 }}
           >

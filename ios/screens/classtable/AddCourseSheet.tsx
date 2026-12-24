@@ -74,7 +74,6 @@ export function AddCourseSheet() {
       <Page
         title={t('add_course_title')}
         heading="center"
-        className="searched"
         leading={<BarButton label={t('action_close')} onClick={() => sheet?.dismiss()} />}
         trailing={
           <BarButton
@@ -87,7 +86,7 @@ export function AddCourseSheet() {
             }}
           />
         }
-        overlay={<div className="sheet-search"><BarSearch value={query} prompt={t('add_course_placeholder')} autoFocus keepsFocus onChange={setQuery} onSubmit={() => state === 'failed' && setTries((count) => count + 1)} /></div>}
+        search={<BarSearch value={query} prompt={t('add_course_placeholder')} autoFocus keepsFocus onChange={setQuery} onSubmit={() => state === 'failed' && setTries((count) => count + 1)} />}
       >
         {state === 'idle' ? <NothingFound title={t('add_course_placeholder')} /> : (
           <List>
@@ -157,7 +156,7 @@ function AnyPage({ title, searches }: { title: string; searches?: boolean }) {
   const { pop } = useNav();
   const [query, setQuery] = useState('');
   return (
-    <Page title={title} heading="center" leading={<BackButton label={t('course_search_filters')} onClick={pop} />} className={searches ? 'searched' : undefined} overlay={searches ? <div className="sheet-search"><BarSearch value={query} prompt={t('action_search')} onChange={setQuery} /></div> : undefined}>
+    <Page title={title} heading="center" leading={<BackButton label={t('course_search_filters')} onClick={pop} />} search={searches ? <BarSearch value={query} prompt={t('action_search')} onChange={setQuery} /> : undefined}>
       <List>
         {query.trim() ? null : (
           <Section>

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type Ref } from 'react';
-import { panClaims, useForgetPointers, useSwallowNextClick } from '../lib/gesture';
+import { useEffect, useImperativeHandle, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type Ref } from 'react';
+import { panClaims, useTakePointers } from '../lib/gesture';
+import { useLatest } from '../lib/latest';
 import { takesNearby } from '../lib/nearby';
 import { busy } from '../lib/springs';
 
@@ -31,10 +32,10 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
  */
 export function Pressable({ press = 'fade', className, onPointerDown, ref, ...props }: Props) {
   const [pressed, setPressed] = useState(false);
-  const down = useRef(false);
   const flash = useRef<() => void>(undefined);
-  const swallow = useSwallowNextClick();
-  const forget = useForgetPointers();
+  const letGo = useRef<() => void>(undefined);
+  const take = useTakePointers();
+  useEffect(() => () => letGo.current?.(), []);
 
   const follow = (button: HTMLButtonElement, { button: key, ctrlKey, pointerId: id }: Pick<PointerEvent, 'button' | 'ctrlKey' | 'pointerId'>) => {
     if (key !== 0 || ctrlKey || props.disabled) return;
@@ -45,9 +46,7 @@ export function Pressable({ press = 'fade', className, onPointerDown, ref, ...pr
     lastPress.stayed = false;
     const opens = props['aria-haspopup'] !== 'menu' ? undefined : setTimeout(() => {
       end();
-      panClaims.dispatchEvent(new Event('claim'));
-      forget();
-      window.addEventListener('pointerup', swallow, { capture: true, once: true });
+      take();
       lastPress.stayed = true;
       button.click();
     }, OPENS_MS);
@@ -69,7 +68,6 @@ export function Pressable({ press = 'fade', className, onPointerDown, ref, ...pr
     };
     const end = (e?: globalThis.PointerEvent) => {
       if (e && e.pointerId !== id) return;
-      down.current = false;
       clearTimeout(opens);
       clearTimeout(waiting);
       setPressed(false);
@@ -101,7 +99,7 @@ export function Pressable({ press = 'fade', className, onPointerDown, ref, ...pr
       }
       if (outside && presses) button.click();
     };
-    down.current = true;
+    letGo.current = end;
     flash.current?.();
     setPressed(shows);
     window.addEventListener('pointermove', move);
@@ -111,18 +109,18 @@ export function Pressable({ press = 'fade', className, onPointerDown, ref, ...pr
   };
 
   const own = useRef<HTMLButtonElement>(null);
-  const latest = useRef(follow);
-  latest.current = follow;
+  useImperativeHandle(ref, () => own.current!, []);
+  const latest = useLatest(follow);
   // The buttons of a menu, of a bar and of a list's rows are UIKit's and keep to their own place.
   const nearby = press !== 'none' && press !== 'row' && !props['aria-haspopup'];
   useEffect(() => {
     const button = own.current;
     if (nearby && button) return takesNearby(button, (event) => latest.current(button, event));
-  }, [nearby]);
+  }, [nearby, latest]);
 
   return (
     <button
-      ref={ref ?? own}
+      ref={own}
       type="button"
       {...props}
       className={className ? `press-${press} ${className}` : `press-${press}`}

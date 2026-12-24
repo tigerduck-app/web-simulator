@@ -1,4 +1,3 @@
-.secondary { color: var(--text-2); }
 .slider { padding: 28px 16px 0; }
 .slider-head { position: relative; }
 .slider-now { transform-origin: 100% 50%; transition: opacity 0.2s ease-in-out, scale 0.2s ease-in-out, visibility 0.2s; }
@@ -49,3 +48,8 @@
 .home-single > :first-child { min-width: 0; display: grid; gap: 2px; }
 .home-single > :last-child { flex: none; }
 .home-name { min-width: 0; overflow-wrap: anywhere; }
+/* Drawn out, an action keeps further from the row. */
+.home-row .swipe-action > button { width: calc(100% - max(0px, (100% - 50px) * 0.027)); }
+.home-row .swipe-trailing button { margin-left: auto; }
+[data-under-sheet] .slider-card { --tint-spread: 0.34px; }
+[data-under-sheet] .slider-card::before { background: rgb(0 0 0 / 0.045); box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.14); }

@@ -28,7 +28,7 @@
 /* iOS draws these letters heavier, and no wider. */
 .segmented button { position: relative; flex: 1 1 0; min-width: 0; padding: 0 4px; display: grid; place-items: center; font-size: 13px; line-height: 16px; font-variation-settings: 'GRAD' 462; }
 .segmented button > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.segmented button[data-under], .segmented button[aria-selected='true'] { font-weight: 500; }
+.segmented button[data-under] { font-weight: 500; }
 .segmented { touch-action: pan-y; }
 .segmented-drop { visibility: hidden; position: absolute; z-index: 1; top: 0; left: 0; border-radius: 50vh; corner-shape: superellipse(1.03); background: rgb(from var(--segment) r g b / var(--fill)); }
 .segmented-drop::before { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; opacity: var(--glass-on); background: linear-gradient(rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.045) 9px, rgb(0 0 0 / 0) 18px); box-shadow: inset 0 0 0 0.67px rgb(70 60 80 / 0.3), inset 0 0 1.5px 1.2px rgb(255 255 255 / 0.55), 0 5px 12px rgb(0 0 0 / 0.05); }

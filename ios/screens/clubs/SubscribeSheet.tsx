@@ -13,7 +13,7 @@ import { Pressable } from '../../ui/Pressable';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { BarButton } from '../../ui/bar';
 import { useClubColor } from '../classtable/menus';
-import { useReorder } from '../classtable/useReorder';
+import { useReorder } from '../../lib/reorder';
 import '../classtable/classtable.css';
 import './clubs.css';
 
@@ -57,9 +57,8 @@ export function SubscribeSheet() {
     <Page
       title={t('class_table_subscribe_clubs')}
       heading="center"
-      className="searched"
       leading={<BarButton label={t('action_close')} onClick={() => sheet?.dismiss()} />}
-      overlay={<div className="sheet-search"><BarSearch value={query} prompt={t('class_table_club_search_prompt')} onChange={setQuery} /></div>}
+      search={<BarSearch value={query} prompt={t('class_table_club_search_prompt')} onChange={setQuery} />}
     >
       {query.trim() ? (
         matches.length ? <List><Section>{matches.map(choice)}</Section></List> : <NothingFound query={query.trim()} />

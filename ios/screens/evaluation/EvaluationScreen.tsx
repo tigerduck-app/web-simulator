@@ -5,7 +5,7 @@ import { words } from '../../lib/words';
 import { BackButton } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
-import { List, Row, Section, useJoined } from '../../ui/list';
+import { List, pickerMenu, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
 import { Page, refreshed } from '../../ui/Page';
@@ -199,7 +199,7 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
         press="none"
         aria-label={joined(title, chosen)}
         aria-haspopup="menu"
-        onClick={() => menu(answer.current!, [{ items: options.map((option) => ({ label: option.label, checked: option.value === value, onSelect: () => onChange(option.value) })) }], 'picker')}
+        onClick={() => menu(answer.current!, pickerMenu(options, value, onChange), 'picker')}
       >
         <span className="evaluation-question"><Question text={title} /></span>
         <span ref={answer} className="list-picked"><span>{chosen}</span><Icon name={sf('chevron.up.chevron.down')} size={13.36} /></span>

@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
 import type { MotionValue } from 'motion/react';
+import { useLatest } from '../lib/latest';
 
 type Live = number | string | MotionValue<number> | MotionValue<string>;
 const STYLES = ['x', 'y', 'scale', 'opacity', 'width', 'height', 'top', 'left', 'borderRadius', 'transformOrigin', 'filter'] as const;
@@ -11,9 +12,9 @@ const px = (value: number | string) => (typeof value === 'number' ? `${value}px`
 
 /** A div whose style follows motion values without rendering again. */
 export function Motion({ live, ref, ...props }: Omit<HTMLAttributes<HTMLDivElement>, 'style'> & { live: Styles; ref?: Ref<HTMLDivElement> }) {
-  const element = useRef<HTMLDivElement | null>(null);
-  const latest = useRef(live);
-  latest.current = live;
+  const element = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => element.current!, []);
+  const latest = useLatest(live);
   const paint = () => {
     const styles = latest.current;
     const node = element.current;
@@ -35,14 +36,5 @@ export function Motion({ live, ref, ...props }: Omit<HTMLAttributes<HTMLDivEleme
     // One slot per style, so that a style which starts or stops to move is noticed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, STYLES.map((name) => (isLive(live[name]) ? live[name] : undefined)));
-  return (
-    <div
-      {...props}
-      ref={(node) => {
-        element.current = node;
-        if (typeof ref === 'function') ref(node);
-        else if (ref) ref.current = node;
-      }}
-    />
-  );
+  return <div {...props} ref={element} />;
 }

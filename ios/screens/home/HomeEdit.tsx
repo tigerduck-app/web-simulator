@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { FEATURES, type Feature } from '../../features';
 import { useLocale } from '../../lib/i18n';
+import { useLatest } from '../../lib/latest';
 import { SMOOTH, useListMotion } from '../../lib/listMotion';
 import { prefersReducedMotion } from '../../lib/springs';
 import { BarButton, BarButtons } from '../../ui/bar';
@@ -81,8 +82,7 @@ export function HomeEditPage({ title, hidesBack, sections, root, onDone }: { tit
   const { lifted, onPointerDown } = useDragOnto(preview, (kind, id, over) => (kind === 'section' ? move(id, over) : moveShortcut(kind, id as Feature, over as Feature)));
 
   // Leaving Home by another tab ends editing, as Done does.
-  const done = useRef(onDone);
-  done.current = onDone;
+  const done = useLatest(onDone);
   useEffect(() => {
     const tab = list.current!.closest('.tab-page');
     if (!tab) return;

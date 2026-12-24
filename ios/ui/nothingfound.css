@@ -11,3 +11,10 @@
 .nothing-found .bracket-opens { margin-left: -0.35em; }
 .nothing-found .bracket-closes { margin-right: -0.35em; }
 .nothing-found .subheadline { margin-top: 2px; }
+/* In a sheet that searches the app centers it over iOS's keyboard, which is lower in Chinese. */
+.sheet .searched .nothing-found { height: 354.5px; }
+.sheet .searched .nothing-found:lang(en) { height: 360.17px; }
+/* Without the keyboard it has the room down to the home indicator. */
+.sheet .searched:not(:has(input:focus)) .nothing-found { height: 100cqh; }
+/* Such a sheet has the plain background, not a list's. */
+.sheet .nav-page:has(.searched .nothing-found) { --bg: light-dark(#fff, #1c1c1e); }

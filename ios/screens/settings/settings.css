@@ -29,7 +29,6 @@
 .settings-segments { flex: 1; margin-bottom: -0.83px; }
 
 /* The part a search leads to lights up twice, under the row's own content. */
-.list-row { isolation: isolate; }
 .settings-glow { position: absolute; z-index: -1; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; }
 .settings-glow-tile { z-index: 1; inset: -4px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); }
 [data-mark] { position: relative; }

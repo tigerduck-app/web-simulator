@@ -21,6 +21,10 @@
 
 /* The field makes room for the button beside it with its own width: the text in it must not be squeezed. */
 .bar-search { display: flex; padding: 0 16px 10px; }
+/* A sheet's stays under the bar. */
+.page-search { position: absolute; z-index: 11; top: 70px; left: 0; right: 0; }
+.sheet .searched .page-scroll { padding-top: 124px; container-type: size; }
+.sheet .searched .bar-symbol { width: 30px; margin: 0 3px; }
 .bar-search-field { position: relative; flex: 1; min-width: 0; height: 44px; border-radius: 22px; corner-shape: var(--capsule); }
 .bar-search-field:not(.glass) { background: var(--fill-3); }
 /* As in UIKit the field is all of the capsule, with its symbols over it. */

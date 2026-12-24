@@ -9,7 +9,7 @@ import { SwipeRow } from '../../ui/SwipeRow';
 import { usePersonDialogs } from './menus';
 import { PenPalPage } from './PenPalPage';
 import { OWN_ID, useClassTables, type Placement, type ShownPerson } from './tables';
-import { useReorder } from './useReorder';
+import { useReorder } from '../../lib/reorder';
 import './classtable.css';
 
 const PLACES: [Placement, string][] = [
