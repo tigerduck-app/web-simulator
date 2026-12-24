@@ -74,7 +74,7 @@ export function slideToSvg(entries) {
     // The line lies around the box, from the box's corner on.
     const line = outline ? points(outline[1]) * THIN.sp : 0;
     return `<rect x="${x + line / 2}" y="${y + line / 2}" width="${w + line}" height="${h + line}" fill="${box ? `#${box[1]}` : 'none'}"${pen}/>`
-      + (text ? label(x + w / 2 + 6.4, y + h / 2 + size * 0.36 + 2.8, size, text[1], ' text-anchor="middle"') : '');
+      + (text ? label(x + w / 2 + 8, y + h / 2 + size * 0.36 + 3.7, size, text[1], ' text-anchor="middle"') : '');
   });
   return svg(width, height, out.join(''));
 }
