@@ -48,11 +48,11 @@
 .moodle-line-strong { background: linear-gradient(var(--separator), var(--separator)), var(--text-2); }
 .moodle-chevron { flex: none; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
 .moodle-rows { overflow: hidden; }
-.moodle-body > .nothing-found { margin: 9.9px -16px 0; }
-.moodle-body > .nothing-found:lang(en) { margin-top: 10.57px; }
+.moodle-body > .nothing-found { margin: 10.23px -16px 0; }
+.moodle-body > .nothing-found:lang(en) { margin-top: 10.9px; }
 .discussions-list .nothing-found:lang(zh) { margin-top: 10.3px; }
-.files-list .nothing-found.nothing-found { margin-top: -5.33px; }
-.files-list .nothing-found.nothing-found:lang(en) { margin-top: -4.67px; }
+.files-list .nothing-found.nothing-found { margin-top: -5px; }
+.files-list .nothing-found.nothing-found:lang(en) { margin-top: -4.33px; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
 /* A held row of a card lifts without a ground of its own, a held cell of a list with the page's. */
 .moodle-body { --menu-tint: var(--accent); }
