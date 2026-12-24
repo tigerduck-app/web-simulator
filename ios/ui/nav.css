@@ -33,22 +33,27 @@
 .sheet:not(.sheet-full) .page-title { top: 20.33px; }
 :is(.page-title, .list-header):lang(en) { letter-spacing: -0.018px; }
 /* Between the bar and what scrolls under it. */
-.page-edge { position: absolute; z-index: 9; top: 0; left: 0; right: 0; height: 116px; pointer-events: none; opacity: 0; }
-.sheet:not(.sheet-full) .page-edge { height: 70px; }
+.page-edge { position: absolute; z-index: 9; top: 0; left: 0; right: 0; --high: 116px; height: calc(var(--high) * var(--part, 1)); pointer-events: none; opacity: 0; }
+.sheet:not(.sheet-full) .page-edge { --high: 70px; }
 [data-bar='material'] { background: rgb(241 241 242 / 0.7); }
-[data-bar='edge'] { background: linear-gradient(rgb(0 0 0 / 0.1) 0 0) bottom / 100% 0.33px no-repeat, rgb(255 255 255 / 0.72); }
+/* The blur grows towards the top, and a wide one lies over it, so that colours spread into the whole bar. */
+[data-bar='edge'][data-step='1'] { --edge-blur: 2px; }
+[data-bar='edge'][data-step='2'] { --part: 0.84; --fades: 10px; --edge-blur: 2.2px; }
+[data-bar='edge'][data-step='3'] { --part: 0.62; --fades: 10px; --edge-blur: 4px; }
+/* It reaches past the bar for what it blurs. */
+[data-bar='edge'][data-step='4'] { height: calc(var(--high) + 60px); -webkit-clip-path: inset(0 0 60px); clip-path: inset(0 0 60px); --edge-blur: 25px; }
+[data-bar='edge'][data-step='5'] { background: rgb(255 255 255 / 0.51); border-bottom: 0.33px solid rgb(0 0 0 / 0.1); }
 :root[data-theme='dark'] [data-bar='material'] { background: rgb(45 45 45 / 0.72); }
-:root[data-theme='dark'] [data-bar='edge'] { background: linear-gradient(rgb(255 255 255 / 0.1) 0 0) bottom / 100% 0.33px no-repeat, rgb(15 15 15 / 0.75); }
-.page-edge[data-bar='soft'] { background: none; -webkit-mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); }
-.page-edge[data-step='1'] { height: 60px; --fades: 6px; --edge-blur: 0.5px; }
-.page-edge[data-step='2'] { height: 48.5px; --fades: 6px; --edge-blur: 0.9px; }
-.page-edge[data-step='3'] { height: 39.5px; --fades: 4.8px; --edge-blur: 2.4px; }
-.page-edge[data-step='4'] { height: 35px; --fades: 13px; --edge-blur: 4.8px; }
+:root[data-theme='dark'] [data-bar='edge'][data-step='5'] { background: rgb(15 15 15 / 0.53); border-color: rgb(255 255 255 / 0.1); }
+.page-edge:is([data-bar='soft'], [data-step='2'], [data-step='3']) { -webkit-mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); }
+.page-edge[data-bar='soft'][data-step='1'] { height: 60px; --fades: 6px; --edge-blur: 0.5px; }
+.page-edge[data-bar='soft'][data-step='2'] { height: 48.5px; --fades: 6px; --edge-blur: 0.9px; }
+.page-edge[data-bar='soft'][data-step='3'] { height: 39.5px; --fades: 4.8px; --edge-blur: 2.4px; }
+.page-edge[data-bar='soft'][data-step='4'] { height: 35px; --fades: 13px; --edge-blur: 4.8px; }
 /* Over them lies a haze, a little darker than a light page and lighter than a dark one. */
-.page-edge[data-bar][data-step='5'] { height: 55px; --fades: 0px; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(light-dark(rgb(231 231 235 / 0.32), rgb(4 4 4 / 0.6)) 41px, light-dark(rgb(231 231 235 / 0.22), rgb(4 4 4 / 0.25)) 45px, transparent); }
+.page-edge[data-bar='soft'][data-step='5'] { height: 55px; --fades: 0px; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(light-dark(rgb(231 231 235 / 0.32), rgb(4 4 4 / 0.6)) 41px, light-dark(rgb(231 231 235 / 0.22), rgb(4 4 4 / 0.25)) 45px, transparent); }
 .sheet:not(.sheet-full) [data-bar='soft'] { display: none; }
-[data-scrolled] > [data-bar] { -webkit-backdrop-filter: blur(var(--edge-blur, 3px)); backdrop-filter: blur(var(--edge-blur, 3px)); }
-[data-scrolled] > [data-bar='material'] { -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+[data-scrolled] > [data-bar]:not([data-step='5']) { -webkit-backdrop-filter: blur(var(--edge-blur, 30px)); backdrop-filter: blur(var(--edge-blur, 30px)); }
 .page-thumb { position: absolute; z-index: 8; top: 0; right: 3px; width: 3px; border-radius: 1.5px; background: rgb(0 0 0 / 0.35); opacity: 0; transform-origin: top; transition: opacity 0.3s ease-out; pointer-events: none; }
 .page-thumb[data-shown] { opacity: 1; transition-duration: 0s; }
 :root[data-theme='dark'] .page-thumb { background: rgb(255 255 255 / 0.5); }
