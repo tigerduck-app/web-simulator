@@ -251,8 +251,9 @@ export function OverlayHost({ children }: { children: ReactNode }) {
         {children}
       </div>
       {layers.map((layer, index) => {
-        const props = { gone: (draws?: boolean) => remove(layer, draws), inert: layers.slice(index + 1).some((other) => !other.free) };
-        if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} content={layer.content} toasts={layer === top ? toasts.filter(({ page }) => !page).map(toastOf) : null} />;
+        const above = layers.slice(index + 1);
+        const props = { gone: (draws?: boolean) => remove(layer, draws), inert: above.some((other) => !other.free) };
+        if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} covered={above.some((other) => other.kind === 'sheet')} content={layer.content} toasts={layer === top ? toasts.filter(({ page }) => !page).map(toastOf) : null} />;
         if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} from={layer.from} stayed={layer.stayed} glass={layer.glass} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
         return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} />;
@@ -295,7 +296,7 @@ const LOW_SHRINK = (402 - 2 * LOW_FLOAT) / 402;
 const isLow = (detent: Detent): detent is number => typeof detent === 'number' && detent < LOW;
 const topOf = (detent: Detent, stacked: boolean) => isLow(detent) ? HEIGHT - LOW_FLOAT - detent * LOW_SHRINK : (detent === 'large' ? LARGE_TOP + (stacked ? STACKED_LOWER : 0) : HEIGHT - FLOAT - (heightOf(detent) - (stacked && detent === 'medium' ? STACKED_LESS : 0)) * SHRINK);
 
-function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode; toasts: ReactNode }) {
+function Sheet({ content, toasts, covered, detents: first = ['large'], full, flicks, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode; toasts: ReactNode; covered: boolean }) {
   const [detents, resize] = useState(first);
   const layer = useRef<HTMLDivElement>(null);
   const [below, setBelow] = useState<Element | null>(null);
@@ -438,7 +439,7 @@ function Sheet({ content, toasts, detents: first = ['large'], full, flicks, grab
   }), [grab, largest, settle, y]);
 
   return (
-    <div ref={layer} className="layer" inert={inert}>
+    <div ref={layer} className="layer" inert={inert} data-under-sheet={covered ? '' : undefined}>
       {/* iOS dims only the sheet below, in its own shape. */}
       {below && !full ? createPortal(<Motion className="sheet-over-dim" live={{ opacity: dim }} />, below) : null}
       {full ? null : <Motion className={below ? 'sheet-dim sheet-dim-clear' : 'sheet-dim'} live={{ opacity: dim }} ref={outside} onClick={(event) => kept.current || event.timeStamp - opened.current < PRESENTING_MS || settle(GONE)} />}

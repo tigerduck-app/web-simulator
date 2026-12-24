@@ -6,9 +6,9 @@
 .layer:has(> .sheet > .browser[data-phone='dark']) ~ .layer .sheet-dim { background: rgb(0 0 0 / 0.48); }
 :root[data-theme='dark'] { --browser-page: #000; }
 /* Glass under a sheet is flat. */
-.layer:has(> .sheet > .browser):has(~ .layer > .sheet) .glass, :root[data-theme='dark'] .browser[data-light-page] .glass { --glass-look: flat; }
-.layer:has(> .sheet > .browser):has(~ .layer > .sheet) .glass::before { background: light-dark(rgb(0 0 0 / 0.0625), rgb(255 255 255 / 0.08)); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.layer:has(> .sheet > .browser):has(~ .layer > .sheet) .glass::after { box-shadow: 0 0 0 0.34px light-dark(rgb(0 0 0 / 0.2), transparent); }
+:root[data-theme='dark'] .browser[data-light-page] .glass { --glass-look: flat; }
+.layer[data-under-sheet] .browser .glass::before { background: light-dark(rgb(0 0 0 / 0.0625), rgb(255 255 255 / 0.08)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root .layer[data-under-sheet] .browser .glass::after { box-shadow: 0 0 0 0.34px light-dark(rgb(0 0 0 / 0.2), transparent); }
 /* A web view that has painted nothing is white at night too, and the bars are grey over it. */
 .browser[data-light-page] { background: #fff; }
 :root[data-theme='dark'] .browser[data-light-page] .glass::before { opacity: 1; background: #b8b8b8; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -49,7 +49,7 @@
 .browser-clip { position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
 .browser-host { max-width: 100%; font-size: calc(15px - 3px * var(--shrunk, 0)); line-height: 18px; font-weight: 600; }
 .browser-host[data-raised] { translate: 0 calc(-6px * (1 - var(--shrunk, 0))); }
-.browser-title { position: absolute; bottom: 6px; left: 14px; right: 14px; text-align: center; font-size: 11px; line-height: 13.33px; color: var(--label-2); pointer-events: none; opacity: calc(1 - var(--shrunk, 0)); }
+.browser-title { position: absolute; bottom: 6.33px; left: 14px; right: 14px; text-align: center; font-size: 11px; line-height: 13.33px; color: var(--label-2); pointer-events: none; opacity: calc(1 - var(--shrunk, 0)); }
 /* The browser tints what it opens, the menu over the address too. */
 .browser { --menu-tint: var(--accent); }
 .browser-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent); opacity: 0; transform-origin: 0 0; transition: opacity 0.3s ease-out; }
