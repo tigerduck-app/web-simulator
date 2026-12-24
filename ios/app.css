@@ -1,4 +1,6 @@
 #app { position: relative; width: 402px; height: 874px; overflow: hidden; background: var(--bg); }
+/* In Chromium its glass would else take in what the host shows past the round corners of the phone. */
+@supports not (font: -apple-system-body) { #app { clip-path: inset(0); } }
 /* Only carries the accent. */
 .look { position: absolute; inset: 0; }
 .tab-page { position: absolute; inset: 0; }
