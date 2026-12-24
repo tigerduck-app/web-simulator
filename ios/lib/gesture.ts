@@ -1,4 +1,4 @@
-import { createContext, createElement, useCallback, useContext, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import { createContext, createElement, useCallback, useContext, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 
 export type Axis = 'x' | 'y';
 
@@ -120,7 +120,8 @@ function onEnd(gestures: Gestures, event: PointerEvent) {
 function onClick(gestures: Gestures, event: MouseEvent) {
   // Only a pointer's click has a count; one from the keyboard or `click()`, as of a row slid to, is meant.
   if (event.detail === 0) return;
-  if (event.timeStamp > gestures.swallowClickUntil || gestures.downAt > gestures.swallowedAt) return;
+  // On a Mac, control and a click are the second button.
+  if (!event.ctrlKey && (event.timeStamp > gestures.swallowClickUntil || gestures.downAt > gestures.swallowedAt)) return;
   gestures.swallowClickUntil = 0;
   event.preventDefault();
   event.stopPropagation();
@@ -155,6 +156,9 @@ export function GestureScope({ children }: { children: ReactNode }) {
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     window.addEventListener('click', click, true);
+    // The browser's own menu has no place on a phone.
+    const none = (event: MouseEvent) => event.preventDefault();
+    window.addEventListener('contextmenu', none);
     return () => {
       window.removeEventListener('pointermove', keepInside, true);
       window.removeEventListener('pointerup', keepInside, true);
@@ -163,6 +167,7 @@ export function GestureScope({ children }: { children: ReactNode }) {
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
       window.removeEventListener('click', click, true);
+      window.removeEventListener('contextmenu', none);
     };
   }, [gestures]);
   return createElement(GestureContext.Provider, { value: gestures }, children);
@@ -185,12 +190,18 @@ export function useForgetPointers(): () => void {
   }, [tracked]);
 }
 
+/** A mouse's second button does at once what a finger does by staying, as in iPhone Mirroring. */
+export const secondButton = (event: ReactMouseEvent) => (event.nativeEvent as PointerEvent).pointerType !== 'touch';
+
 /** Calls `held` when a finger has stayed on the element for `ms`; the press, a scroll and the click then let go of it. */
-export function useHold(ms: number, held: (element: HTMLElement) => void): (event: ReactPointerEvent<HTMLElement>) => void {
+export function useHold(ms: number, held: (element: HTMLElement) => void) {
   const swallow = useSwallowNextClick();
   const forget = useForgetPointers();
-  return (event) => {
-    if (event.button !== 0) return;
+  const onContextMenu = (event: ReactMouseEvent<HTMLElement>) => {
+    if (secondButton(event)) held(event.currentTarget);
+  };
+  const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0 || event.ctrlKey) return;
     const { pointerId, clientX, clientY, currentTarget: element } = event;
     const end = (e?: Event) => {
       if (e instanceof PointerEvent && e.pointerId !== pointerId) return;
@@ -207,6 +218,7 @@ export function useHold(ms: number, held: (element: HTMLElement) => void): (even
     }, ms);
     for (const type of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(type, end);
   };
+  return { onPointerDown, onContextMenu };
 }
 
 /** Drops the click that ends the tap `event` starts, as a tap that only closes something. */

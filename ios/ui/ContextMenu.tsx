@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
-import { panClaims, useForgetPointers, useSwallowNextClick } from '../lib/gesture';
+import { panClaims, secondButton, useForgetPointers, useSwallowNextClick } from '../lib/gesture';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { SCROLL_WAITS_MS } from './Pressable';
 import { useOverlays, type MenuSection } from './overlays';
@@ -41,13 +41,10 @@ export function ContextMenu({ sections, className, style, children }: { sections
       ref={box}
       className={className}
       style={style}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        // A mouse's second button or the menu key. A finger's long press comes from the timer.
-        if ((event.nativeEvent as PointerEvent).pointerType !== 'touch') open(event.target);
-      }}
+      // Or the menu key. A finger's long press comes from the timer.
+      onContextMenu={(event) => secondButton(event) && open(event.target)}
       onPointerDown={(event) => {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || event.ctrlKey) return;
         const { pointerId, clientX, clientY, target } = event;
         const end = () => {
           clearTimeout(timer);

@@ -23,8 +23,7 @@ export function UnreadFilter({ on, onToggle, label, readAllLabel, readAll }: {
       aria-label={label}
       aria-pressed={on}
       onClick={onToggle}
-      onContextMenu={(event) => event.preventDefault()}
-      onPointerDown={hold}
+      {...hold}
     >
       <Icon name={on ? sf('line.3.horizontal.decrease.circle.fill', 'regular', 'large+layers') : sf('line.3.horizontal.decrease.circle', 'regular', 'large+layers')} size={17} />
     </Pressable>

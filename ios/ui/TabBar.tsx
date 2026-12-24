@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useMotionValue } from 'motion/react';
 import { BAR_SWELLS, FIRST_VISIT, LEARNS, rises, TAB_HELD, TAB_SETTLES, TAB_WIDER, tabBetween, tabEnd, tabHeld, tabLetsGo, tabLook, VISIT, VISIT_RIGHT, type Sides } from '../lib/drop';
+import { secondButton } from '../lib/gesture';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { Icon, iconSize, type Symbol } from './Icon';
 import { Motion } from './Motion';
@@ -123,8 +124,12 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
 
   const placeOf = (i: number): Sides => ({ left: places[i].left, right: places[i].left + places[i].width });
 
+  /** What two tabs share belongs to the right one, which lies on top, for a finger that holds. */
+  const holdAt = (at: number) => tabs.findLastIndex(({ id }, i) =>
+    at >= places[i].left && at < places[i].left + places[i].width && onHold?.(id, bar.current!.querySelectorAll<HTMLElement>('[role="tab"]')[i])) >= 0;
+
   const press = (event: ReactPointerEvent) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || event.ctrlKey) return;
     stop.current?.();
     const node = bar.current!;
     const id = event.pointerId;
@@ -278,9 +283,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       removeEventListener('pointercancel', lift);
     };
     const holding = window.setTimeout(() => {
-      // What two tabs share belongs to the right one, which lies on top, for a finger that holds.
-      const opens = (tab: Tab<T>, i: number) => start >= places[i].left && start < places[i].left + places[i].width && onHold?.(tab.id, node.querySelectorAll<HTMLElement>('[role="tab"]')[i]);
-      if (tabs.findLastIndex(opens) < 0) return;
+      if (!holdAt(start)) return;
       off();
       to = index;
       setTimeout(() => (byPointer.current = false), 250);
@@ -320,7 +323,10 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       className={wet ? 'tabbar tabbar-wet glass' : 'tabbar glass'}
       role="tablist"
       aria-label={label}
-      onContextMenu={(event) => event.preventDefault()}
+      onContextMenu={(event) => {
+        const { left, width } = event.currentTarget.getBoundingClientRect();
+        if (secondButton(event)) holdAt((event.clientX - left) / (width / event.currentTarget.offsetWidth) - INSET);
+      }}
       onPointerDown={press}
       onKeyDown={(event) => {
         if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;

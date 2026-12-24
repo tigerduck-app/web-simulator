@@ -43,7 +43,7 @@ export function BackButton({ label, onClick }: { label: string; onClick: () => v
   const { menu } = useOverlays();
   const hold = useHold(HOLD_MS, (button) => menu(button, [{ items: titles().map((title, i) => ({ label: title, onSelect: () => popTo(depth - 1 - i) })) }], 'back'));
   return (
-    <Pressable press="glass" className="bar-back glass" aria-label={label} onClick={onClick} onPointerDown={hold} onContextMenu={(event) => event.preventDefault()}>
+    <Pressable press="glass" className="bar-back glass" aria-label={label} onClick={onClick} {...hold}>
       <Icon name={sf('chevron.backward', 'semibold', 'large')} size={17} />
     </Pressable>
   );
