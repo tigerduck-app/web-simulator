@@ -40,9 +40,10 @@
 .moodle-body, .moodle-inset, .grades { padding: 4px 16px; }
 .moodle-body > .moodle-inset, .moodle-body > .grades { padding: 0; }
 .moodle-body:has(> :is(.files-section, .discussion-cell, .members-section), > * > .grades) { padding-block: 0; }
-.members-list .search-row:has(> .search-field) { padding: 4px 16px; }
-.files-list .search-row:has(> .search-field) { padding: 4px 16px 12px; }
+.members-list .search-row:has(> .search-field) { padding: 4px 16px 3.67px; }
+.files-list .search-row:has(> .search-field) { padding: 4px 16px 11.67px; }
 .discussions-list .search-row:has(> .search-field) { padding: 7px 16px; }
+.discussions-list .search-row:lang(en):has(> .search-field) { padding-bottom: 6.67px; }
 .moodle-line { display: block; height: 0.33px; background: var(--separator); }
 .moodle-line-strong { background: linear-gradient(var(--separator), var(--separator)), var(--text-2); }
 .moodle-chevron { flex: none; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }

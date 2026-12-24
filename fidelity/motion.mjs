@@ -113,8 +113,7 @@ async function play(steps, follow, lang, late, breathe) {
       await window.__simulator.play([step], { lang, late });
       times.at(-1).push(performance.now() / 1000);
     }
-    over = true;
-  })();
+  })().finally(() => (over = true));
   while (!over) {
     rows.push(window.__tick(read));
     await new Promise((done) => breathe(done));
@@ -183,7 +182,9 @@ try {
     for (const [i, one] of motion.follow.entries()) {
       const { name: what } = one;
       const takes = await recordings(what);
-      const { grain } = takes[0];
+      // What scrolls stands on whole pixels, and shows no smaller step.
+      const steps = takes.every(({ curve }) => curve.every(([, value]) => value === null || Math.abs(value / PIXEL - Math.round(value / PIXEL)) < 0.01));
+      const grain = Math.max(takes[0].grain, steps && ['x', 'y'].includes(one.way) ? PIXEL : 0);
       const lost = takes.map(({ curve }) => (outlined(one) ? curve.filter(([, value]) => value === null).length / curve.length : 0));
       if (Math.max(...lost) > LOST) {
         process.exitCode = 1;

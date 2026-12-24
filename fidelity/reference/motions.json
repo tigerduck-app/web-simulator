@@ -189,6 +189,26 @@
       {"name": "page as its search folds", "step": 7, "still": 8, "way": "y", "strip": [40, 180, 200, 120], "select": ".bulletin-row"}
     ]
   },
+  "search-pull-sheet": {
+    "steps": [
+      {"tab": "feature_class_table_short"},
+      {"wait": 500},
+      {"tap":{"demo":"courses.1.name","match":"contains","kind":"button"}},
+      {"waitFor":"course_detail_time_label"},
+      {"drag":[201,452],"to":[201,100]},
+      {"scrollTo":{"key":"course_detail_members_label","match":"prefix","kind":"button"}},
+      {"tap":{"key":"course_detail_members_label","match":"prefix","kind":"button"}},
+      {"wait":1500},
+      {"drag":[200,500],"to":[200,545]},
+      {"wait":900},
+      {"drag":[200,600],"to":[200,555]},
+      {"wait":900}
+    ],
+    "follow": [
+      {"name": "sheet's page as its search opens", "step": 8, "still": 9, "way": "y", "strip": [40, 220, 200, 120], "select": ".sheet .members-rows"},
+      {"name": "sheet's page as its search folds", "step": 10, "still": 11, "way": "y", "strip": [40, 220, 200, 120], "select": ".sheet .members-rows"}
+    ]
+  },
   "context-menu": {
     "steps": [
       {"wait": 500},

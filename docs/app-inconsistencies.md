@@ -19,6 +19,7 @@
 | 1.4 | 寫信頁有兩個按鈕都叫「加入附件」，只靠迴紋針與照片圖示區分，VoiceOver 唸起來相同 | `F/SchoolMail/MailComposeView.swift:93-98` | 照片那個另取名稱 |
 | 1.5 | 重新登入橫幅的 X 沒有輔助使用名稱；收件人標籤的 X 唸成「名字 ×」，其他地方都是「移除 …」 | `UI/SharedUI/NTUSTReauthErrorBanner.swift:26-33`、`MailRecipientTokenField.swift:138` | 補「關閉」與「移除 名字」 |
 | 1.6 | 公告訂閱規則的編輯頁只有「完成」，按返回會默默丟掉修改；信箱的靜音規則有「取消」與「完成」 | `F/Bulletins/Components/SubscriptionRuleEditorView.swift:119`、`F/SchoolMail/MailMuteRuleEditor.swift:99-108` | 兩者用同一種結束方式 |
+| 1.7 | 下拉搜尋框（v4.2.12 新增）：往下拉開時放手有 0.3 秒動畫，往上推收起時放手卻直接跳到收好的位置。實測公告頁。確認是缺陷，v4.2.13 修復；模擬器先照有動畫的樣子做 | `UI/SharedUI/PullToRevealSearch.swift` 的 `phaseChanged` 會呼叫有動畫的 `settle()`，疑似緊接著的 `scrolled(by:)` 或 `rest()` 又直接設定了位置 | 收起也用同一個動畫 |
 
 ## 2. 按鈕
 
