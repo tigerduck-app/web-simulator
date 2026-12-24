@@ -30,12 +30,16 @@
 .slider-knob { position: absolute; left: 181px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
 .changed-room { height: 16px; display: inline-flex; gap: 3px; align-items: center; color: var(--change-ink); font-weight: 600; }
 .assessment-name { background: repeating-linear-gradient(90deg, var(--assessment) 0 4px, transparent 4px 6px) 0 calc(100% - 0.33px) / 100% 2px no-repeat; }
+.home-list, .home-section { position: relative; }
 .home-filter { padding: 8px 16px 0; }
 .slider + .section-header { padding-top: 28px; }
 .home-row { padding: 4px 16px; }
 .home-filter + .home-row { padding-top: 7px; }
 .home-row:last-child { padding-bottom: 0; }
-.home-assignment { width: 370px; padding: 16px; display: grid; gap: 2px; }
+/* The whole row takes the touch, as in the app. */
+.home-assignment::after { content: ''; position: absolute; inset: -4px -16px; }
+.home-filter + .home-row .home-assignment::after { top: -8px; }
+.home-assignment { position: relative; width: 370px; padding: 16px; display: grid; gap: 2px; }
 .home-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
 .home-line > :last-child { flex: none; }
 .home-single { display: flex; justify-content: space-between; align-items: center; gap: 28.5px; }

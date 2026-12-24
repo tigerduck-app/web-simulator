@@ -10,6 +10,8 @@ function springEasing(response: number, damping: number): { duration: number; ea
 }
 /** The app's smoothSpring. */
 const SMOOTH = springEasing(0.35, 0.8);
+/** SwiftUI's snappy(duration: 0.28). */
+export const SNAPPY = springEasing(0.28, 0.85);
 
 interface Place {
   element: HTMLElement;
@@ -22,8 +24,9 @@ interface Place {
 /**
  * Animates what SwiftUI does by itself when a list changes: every element of `box` with the attribute `name`, which must be
  * positioned, slides from its last place to its new one, a new one fades in and a gone one fades out where it was.
+ * The rows of a `List` have their own spring for all of that, and a gone one lies behind the others.
  */
-export function useListMotion(box: RefObject<HTMLElement | null>, order: string, name = 'data-item') {
+export function useListMotion(box: RefObject<HTMLElement | null>, order: string, name = 'data-item', list?: typeof SNAPPY) {
   const places = useRef<Map<string, Place> | null>(null);
   const last = useRef(order);
   useLayoutEffect(() => {
@@ -43,9 +46,9 @@ export function useListMotion(box: RefObject<HTMLElement | null>, order: string,
     if (!before || !changed || prefersReducedMotion() || !origin.width) return;
     for (const [id, place] of now) {
       const old = before.get(id);
-      if (!old) place.element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+      if (!old) place.element.animate([{ opacity: 0 }, { opacity: 1 }], list ?? { duration: 350, easing: 'ease-out' });
       else if (old.x !== place.x || old.y !== place.y) {
-        place.element.animate([{ transform: `translate(${old.x - place.x}px, ${old.y - place.y}px)` }, { transform: 'none' }], { ...SMOOTH, composite: 'add' });
+        place.element.animate([{ transform: `translate(${old.x - place.x}px, ${old.y - place.y}px)` }, { transform: 'none' }], { ...(list ?? SMOOTH), composite: 'add' });
       }
     }
     for (const [id, old] of before) {
@@ -55,8 +58,9 @@ export function useListMotion(box: RefObject<HTMLElement | null>, order: string,
       ghost.inert = true;
       ghost.setAttribute('aria-hidden', 'true');
       Object.assign(ghost.style, { position: 'absolute', left: `${old.x}px`, top: `${old.y}px`, width: `${old.width}px`, height: `${old.height}px`, margin: '0' });
-      parent.appendChild(ghost);
-      ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' }).finished.finally(() => ghost.remove());
+      if (list) parent.prepend(ghost);
+      else parent.append(ghost);
+      ghost.animate([{ opacity: 1 }, { opacity: 0 }], { ...(list ?? { duration: 300, easing: 'ease-out' }), fill: 'forwards' }).finished.finally(() => ghost.remove());
     }
   });
 }

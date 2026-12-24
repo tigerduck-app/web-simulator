@@ -1,10 +1,12 @@
-import { lazy, useMemo, useState } from 'react';
+import { lazy, useMemo, useRef, useState } from 'react';
 import { AssignmentMarks, assignments, IgnoredCourses, type Assignment, type Mark } from '../../lib/assignments';
 import { k, useLocale } from '../../lib/i18n';
+import { SNAPPY, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
 import { hhmm, monthDay, taipei, useNow } from '../../lib/time';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
+import { EmptyState } from '../../ui/EmptyState';
 import { sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
@@ -38,6 +40,8 @@ const ACTIONS = {
 };
 
 type Filter = 'incomplete' | 'all' | 'ignored';
+const FILTERS = { incomplete: k('assignment_filter_incomplete'), all: k('assignment_filter_all'), ignored: k('assignment_filter_ignored') };
+const NONE = { incomplete: k('home_assignments_none_incomplete'), all: k('home_assignments_none'), ignored: k('home_assignments_no_ignored') };
 
 function greeting(now: number): string {
   const { hour } = taipei(now);
@@ -47,7 +51,7 @@ function greeting(now: number): string {
 export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
   const now = useNow();
-  const [filter, setFilter] = useState<Filter>('incomplete');
+  const [chosen, setFilter] = useState<Filter>('incomplete');
   const [opened, setOpened] = useState(0);
   const [marks, setMarks] = AssignmentMarks.useValue();
   const { settings, set } = useSettings();
@@ -61,6 +65,10 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const all = useMemo(() => assignments(locale), [locale]);
 
   const isIgnored = (item: Assignment) => marks.get(item.id) === 'ignored' || ignored.has(item.courseNo);
+  const filters: Filter[] = all.some(isIgnored) ? ['incomplete', 'all', 'ignored'] : ['incomplete', 'all'];
+  const filter = filters.includes(chosen) ? chosen : 'all';
+  const list = useRef<HTMLDivElement>(null);
+  useListMotion(list, [...marks, ...ignored].join(), 'data-item', SNAPPY);
   // What is due comes first, the soonest on top, then what is past, the latest on top.
   const ordered = [...all.filter((item) => item.due > now), ...all.filter((item) => item.due <= now).reverse()];
   const shown = ordered.filter((item) =>
@@ -125,8 +133,9 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
         />
       }
     >
+      <div ref={list} className="home-list">
       {sections.map((section) => (
-        <div key={section.id} data-section={section.id} className="home-section">
+        <div key={section.id} data-section={section.id} data-item={section.id} className="home-section">
           {section.type === 'todayCourses' ? (
             <TimeSlider
               now={now}
@@ -144,14 +153,11 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
               <Segmented
                 value={filter}
                 onChange={setFilter}
-                options={[
-                  { value: 'incomplete', label: t('assignment_filter_incomplete') },
-                  { value: 'all', label: t('assignment_filter_all') },
-                ]}
+                options={filters.map((value) => ({ value, label: t(FILTERS[value]) }))}
               />
             </div>
             {shown.map((item) => (
-              <SwipeRow key={item.id} className="home-row" {...rowActions(item)}>
+              <SwipeRow key={item.id} item={item.id} className="home-row" {...rowActions(item)}>
                 <ContextMenu sections={() => rowMenu(item)}>
                   <AssignmentRow item={item} now={now} mark={marks.get(item.id)} onClick={() => {
                     setOpened(opened + 1);
@@ -160,12 +166,14 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
                 </ContextMenu>
               </SwipeRow>
             ))}
+            {shown.length ? null : <div className="home-none"><EmptyState icon={sf('checkmark.circle')} title={t('home_assignments_all_good')} message={t(NONE[filter])} height={157} /></div>}
             </>
           ) : (
             <><SectionHeader title={titleOf(section, t)} /><Shortcuts section={section} /></>
           )}
         </div>
       ))}
+      </div>
     </Page>
   );
 }

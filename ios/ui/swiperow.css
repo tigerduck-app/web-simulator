@@ -1,10 +1,15 @@
 .swipe-row { position: relative; touch-action: pan-y; }
 .swipe-content { position: relative; }
 .swipe-side { position: absolute; top: 0; bottom: 0; width: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px; }
+/* A row that fades away has lost its buttons. */
+[data-ghost] > .swipe-side { display: none; }
 .swipe-leading { left: 0; }
 .swipe-trailing { right: 0; flex-direction: row-reverse; }
 .swipe-action { flex: 1 0 50px; }
 .swipe-action > button { width: 100%; height: 50px; border-radius: 25px; color: #fff; display: grid; place-items: center; }
+/* Drawn out, it keeps further from the row. */
+.home-row .swipe-action > button { width: calc(100% - max(0px, (100% - 50px) * 0.027)); }
+.home-row .swipe-trailing button { margin-left: auto; }
 .swipe-listed .swipe-action { flex-basis: 60px; }
 .swipe-listed .swipe-action > button { height: 44px; border-radius: 22px; corner-shape: var(--capsule); }
 .swipe-listed[data-swiped] > .swipe-content { border-radius: 0 calc(26px * var(--smooth)) calc(26px * var(--smooth)) 0; corner-shape: var(--smooth-shape); background: light-dark(#e5e5ea, #2c2c2e); }

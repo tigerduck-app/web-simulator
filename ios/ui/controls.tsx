@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
 import { BEHIND_FOR, between, dragged, dropLetsGo, END, look, UP, type Sides } from '../lib/drop';
 import { panClaims } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
+import { SNAPPY } from '../lib/listMotion';
 import { animateTo, prefersReducedMotion } from '../lib/springs';
 import { Icon, sf, type Symbol } from './Icon';
 import { useOverlays, type MenuSection } from './overlays';
@@ -68,6 +69,17 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   const byPointer = useRef(false);
   const stop = useRef<() => void>(undefined);
   useEffect(() => () => stop.current?.(), []);
+
+  // One more or less makes the others move over, with the list below.
+  const count = useRef(options.length);
+  useLayoutEffect(() => {
+    const [was, now] = [count.current, options.length].map((parts) => box.current!.offsetWidth / parts);
+    count.current = options.length;
+    if (was === now || prefersReducedMotion()) return;
+    const [thumb, , ...buttons] = box.current!.children;
+    thumb.animate([{ width: `${was - 2 * INSET}px`, transform: `translateX(${index * was}px)` }, {}], SNAPPY);
+    buttons.forEach((button, i) => button.animate([{ transform: `translateX(${(i + 0.5) * (was - now)}px)`, opacity: (i + 1) * was > box.current!.offsetWidth + 1 ? 0 : 1 }, {}], SNAPPY));
+  }, [index, options.length]);
 
   const placeOf = (i: number): Sides => {
     const each = box.current!.offsetWidth / options.length;

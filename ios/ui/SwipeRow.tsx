@@ -1,4 +1,5 @@
 import { createContext, createElement, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react';
 import { UIKIT_SLOP, usePan, useSwallowNextClick } from '../lib/gesture';
 import { animateTo, spring } from '../lib/springs';
@@ -31,6 +32,9 @@ const APPEARS = 39.5;
 /** Once it has come so far, the row gains this much on the finger at once, in every recording. */
 const AHEAD = 1;
 const AHEAD_AT = 47;
+/** So much of the row must be free for a full swipe. From there on the row falls more and more behind the finger. */
+const FULL = 0.54;
+const resists = (over: number) => 60 * (1 - 1 / ((over * 0.34) / 60 + 1));
 /** A finger that leaves slower than this throws nothing: the row settles from rest. */
 const THROWS = 300;
 
@@ -58,12 +62,14 @@ function ActionButton({ action, open, appears, onClick }: { action: SwipeAction;
 }
 
 /** A list row with swipe actions. The first action of a side also answers a full swipe. */
-export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList, className, children }: {
+export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList, item, className, children }: {
   leading?: SwipeAction[];
   trailing?: SwipeAction[];
   fullSwipe?: boolean;
   /** A row of a `List`, which greys, rounds its end and has wider buttons. */
   inList?: boolean;
+  /** Its name for `useListMotion`. */
+  item?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -94,8 +100,9 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
 
   const run = (action: SwipeAction) => {
     open.close = null;
-    close();
-    action.onSelect();
+    // One that leaves the list with this fades where it is.
+    flushSync(action.onSelect);
+    if (row.current) close();
   };
 
   usePan(row, {
@@ -112,14 +119,15 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
       const to = from.current + Math.sign(info.dx) * Math.max(0, far + (!from.current && far > AHEAD_AT ? AHEAD : 0));
       const limit = to > 0 ? widthOf(leading) : widthOf(trailing);
       if (!limit) return x.set(0);
-      const over = Math.abs(to) - limit;
-      x.set(over > 0 && !fullSwipe ? Math.sign(to) * (limit + over * 0.2) : to);
+      const free = fullSwipe ? row.current!.offsetWidth * FULL : limit;
+      const over = Math.abs(to) - free;
+      x.set(over > 0 ? Math.sign(to) * (free + (fullSwipe ? resists(over) : over * 0.2)) : to);
     },
     onEnd: (info, cancelled) => {
       const side = x.get() > 0 ? leading : trailing;
       const width = widthOf(side);
       const toward = Math.sign(x.get()) * info.vx;
-      if (!cancelled && fullSwipe && side.length && Math.abs(x.get()) > row.current!.offsetWidth * 0.55) return run(side[0]);
+      if (!cancelled && fullSwipe && side.length && Math.abs(x.get()) > row.current!.offsetWidth * FULL) return run(side[0]);
       const opens = !cancelled && side.length > 0 && (Math.abs(x.get()) > width / 2 || toward > THROWS) && toward > -THROWS;
       open.close = opens ? close : null;
       void animateTo(x, opens ? Math.sign(x.get()) * width : 0, { ...spring('swipe'), velocity: Math.abs(info.vx) > THROWS ? info.vx : 0 });
@@ -136,7 +144,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
     ) : null;
 
   return (
-    <div ref={row} className={['swipe-row', inList && 'swipe-listed', className].filter(Boolean).join(' ')}>
+    <div ref={row} data-item={item} className={['swipe-row', inList && 'swipe-listed', className].filter(Boolean).join(' ')}>
       {side(leading, 'leading')}
       {side(trailing, 'trailing')}
       <Motion className="swipe-content" live={{ x }}>{children}</Motion>
