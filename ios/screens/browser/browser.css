@@ -69,7 +69,7 @@
 .browser-notice .sf { color: var(--green); }
 /* iOS counts this symbol a pixel narrower than its picture. */
 .browser-refused .sf { margin-right: -0.33px; color: var(--red-on-glass); }
-.browser-refused > button:first-child { position: absolute; inset: 0; pointer-events: none; }
+.browser-refused > button:first-of-type { position: absolute; inset: 0; pointer-events: none; }
 .browser-refused .browser-retry { margin: 0; height: 32px; font: inherit; }
 @keyframes browser-notice { from { opacity: 0; transform: translateY(-48px); } }
 

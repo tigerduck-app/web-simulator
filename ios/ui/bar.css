@@ -5,13 +5,13 @@
 .bar-glass { height: 44px; margin-top: -4px; padding: 4px; display: flex; flex: none; border-radius: 22px; corner-shape: var(--capsule); transition: scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .bar-item { position: relative; z-index: 1; height: 36px; padding: 0.67px 12.2px 0; display: grid; place-content: center; color: var(--accent); font-weight: 500; white-space: nowrap; }
 .bar-item::after { content: ''; position: absolute; inset: -4px; }
-.bar-item:not(:first-child)::after { left: 0; }
-.bar-item:not(:last-child)::after { right: 0; }
+.bar-item:not(:first-of-type)::after { left: 0; }
+.bar-item:not(:last-of-type)::after { right: 0; }
 .bar-symbol { width: 36px; padding: 0; }
 .bar-strong { font-weight: 600; }
 /* Side by side, buttons keep more room between them and less around their words. */
-.bar-glass:has(> :nth-child(2)) { gap: 16px; }
-.bar-glass:has(> :nth-child(2)) .bar-item { width: auto; padding: 0 7px; }
+.bar-glass:has(> :nth-of-type(2)) { gap: 16px; }
+.bar-glass:has(> :nth-of-type(2)) .bar-item { width: auto; padding: 0 7px; }
 .bar-item:disabled { color: var(--label-3); }
 /* iOS draws the symbols on a sheet's glass lighter by what is behind it: a sheet with another ground than a list's says how much. */
 :root[data-theme='dark'] { --bar-lights: 36; }

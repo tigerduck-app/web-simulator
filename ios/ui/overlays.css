@@ -37,6 +37,8 @@
 :is(.menu, .alert) > .menu-glass { border-radius: calc(33px * var(--smooth)); corner-shape: var(--smooth-shape); }
 /* On its way out of its button the glass is a drop. */
 .menu.menu > .menu-pouring { corner-shape: round; }
+.menu-glass.menu-glass.menu-glass[data-glass-drawn] { box-shadow: none; }
+[data-glass-drawn] > .menu-blur { display: none; }
 .menu-blur { position: absolute; z-index: -1; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: clip; }
 /* A menu of one row is a capsule and hardly throws a shadow. */
 .menu-of-one { margin-top: -0.67px !important; }

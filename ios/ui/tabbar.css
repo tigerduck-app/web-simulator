@@ -39,6 +39,15 @@
 .tabbar-tab.tabbar-tab[aria-selected='true'] { color: var(--accent); }
 /* The bar's texts take light from what lies under them; this is between a page's empty and full end. */
 :root[data-theme='dark'] .tabbar-tab.tabbar-tab[aria-selected='true'] { color: color-mix(in srgb, var(--accent) 91%, white); }
+/* On drawn glass the tab at rest takes the same amount from every colour under it, and blurs it a little more. */
+:root[data-theme] .tabbar[data-glass-drawn] > .tabbar-pill::before { background: none; -webkit-backdrop-filter: var(--rest); backdrop-filter: var(--rest); }
+:root[data-theme='light'] .tabbar { --rest: blur(3px) saturate(1.1) brightness(0.87) contrast(1.15); }
+:root[data-theme='dark'] .tabbar { --rest: blur(3px) saturate(1.15) brightness(0.83) contrast(1.22); }
+[data-glass-drawn] > :is(.tabbar-tint > *, .tabbar-edge), [data-glass-drawn]:not(.tabbar-wet) > .tabbar-tint.tabbar-tint, [data-glass-drawn] > .tabbar-tint.tabbar-tint > * { display: none; }
+[data-glass-drawn] > .tabbar-tint::before { content: none; }
+/* The selected tab takes light from the glass under it, and in the light loses some. */
+:root[data-theme='dark']:not(:has(.alert, .dialog, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) > .tabbar-tab.tabbar-tab[aria-selected='true'] { mix-blend-mode: plus-lighter; color: rgb(from var(--accent) calc(r - 7) calc(g - 7) b); }
+:root[data-theme='light']:not(:has(.alert, .dialog, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) > .tabbar-tab.tabbar-tab[aria-selected='true'] { color: rgb(from var(--accent) calc(r - 8) calc(g - 8) calc(b - 9)); }
 /* The drop: what it shows of the bar, and its glass. */
 .tabbar-seen, .tabbar-drop { visibility: hidden; position: absolute; pointer-events: none; }
 /* Through the drop the bar looks a little smaller, with the page around it. Filled, it has the colour of the tab at rest. */

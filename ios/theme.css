@@ -221,7 +221,8 @@ textarea {
    `left` and `top`, for a transform is not rounded at all. */
 .sf { position: relative; left: -0.05px; top: -0.05px; display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
 
-/* iOS 27's glass, in two layers around the content so that its blur never takes the content in:
+/* ios/glass draws iOS's glass on a canvas of its own. Before it does, and in a browser without WebGL2, there is this one,
+   in two layers around the content so that its blur never takes the content in:
    what lies under it is mostly blurred with a faint sharp rest, and the rim is drawn over all. */
 .glass {
   position: relative;
@@ -255,6 +256,10 @@ textarea {
   -webkit-backdrop-filter: brightness(2.4) blur(14px) brightness(0.417);
   backdrop-filter: brightness(2.4) blur(14px) brightness(0.417);
 }
+
+.glass-view { position: absolute; z-index: -2; max-width: none; pointer-events: none; opacity: var(--seen, 1); }
+.glass[data-glass-drawn]::before,
+.glass[data-glass-drawn]::after { content: none; }
 
 @supports (corner-shape: superellipse(1.7)) {
   :root { --smooth: 1.528; }

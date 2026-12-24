@@ -26,6 +26,9 @@
 .evaluation-send:enabled::after { box-shadow: inset 0 0.67px rgb(from var(--lit) r g b / 0.7), inset 0 -0.67px rgb(from var(--lit) r g b / 0.7), var(--glass-line); }
 .evaluation-send:disabled { color: var(--off-text); }
 .evaluation-send:disabled::before { background: linear-gradient(var(--off) 0 0), var(--glass); }
+/* Its colour lies over drawn glass. */
+.evaluation-send.evaluation-send[data-glass-drawn]::before { content: ''; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.evaluation-send[data-glass-drawn]:disabled::before { background: var(--off); }
 /* Grey glass has a dark rim with hardly any light in it. */
 :root[data-theme='light'] .evaluation-send:disabled::after { box-shadow: inset 0 0.34px rgb(255 255 255 / 0.6), inset 0 1px rgb(255 255 255 / 0.35), inset 0 -0.34px rgb(255 255 255 / 0.6), inset 0 -1px rgb(255 255 255 / 0.35),
   0 0 0 0.34px rgb(0 0 0 / 0.17), 0 0 0 0.67px rgb(0 0 0 / 0.14), -0.34px 0 rgb(0 0 0 / 0.16), 0.34px 0 rgb(0 0 0 / 0.16); }
