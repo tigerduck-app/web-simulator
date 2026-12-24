@@ -41,6 +41,7 @@
 /* iOS makes the row half a pixel lower than its content; what a question of one line leaves free stands above the answer. */
 .evaluation-choice[data-below] { min-height: 89.58px; margin-bottom: -0.42px; padding-block: 15px 15.25px; align-items: stretch; }
 .evaluation-choice[data-below]:lang(en) { min-height: 89.52px; }
+.evaluation-choice[data-below]:lang(zh) { min-height: 89.43px; margin-bottom: -0.37px; }
 /* The line stands where it did before the row was so high. */
 .evaluation-choice[data-below]::after { bottom: 0.25px; }
 .evaluation-choice[data-below]:first-child::after { bottom: 0.58px; }
