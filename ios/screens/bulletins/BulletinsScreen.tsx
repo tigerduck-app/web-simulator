@@ -4,7 +4,7 @@ import { k, useLocale, type Locale } from '../../lib/i18n';
 import { monthDay, taipei } from '../../lib/time';
 import { UnreadDot } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
-import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
+import { SearchField } from '../../ui/fields';
 import { sf } from '../../ui/Icon';
 import { setText } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
@@ -42,8 +42,6 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
   const [read, setRead] = ReadBulletins.useValue();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [query, setQuery] = useState('');
-  const [focused, setFocused] = useState(false);
-  const { shown: searching, onOffset } = usePullSearch(focused || query !== '');
   const all = useMemo(() => bulletinsIn(locale), [locale]);
 
   const wanted = query.trim().toLowerCase();
@@ -57,7 +55,7 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
       title={t('feature_announcements')}
       hidesBack={embedded}
       onRefresh={refreshed}
-      onOffset={onOffset}
+      hiddenSearch={<SearchField prompt={t('bulletin_search_prompt')} value={query} onChange={setQuery} />}
       trailing={
         <UnreadFilter
           on={unreadOnly}
@@ -68,10 +66,6 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
         />
       }
     >
-      <PullSearch
-        shown={searching}
-        field={<SearchField prompt={t('bulletin_search_prompt')} value={query} onChange={setQuery} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />}
-      >
         {shown.length ? shown.map((bulletin) => {
           const isRead = read.has(bulletin.id);
           return (
@@ -103,7 +97,6 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
             height={200}
           />
         )}
-      </PullSearch>
     </Page>
   );
 }

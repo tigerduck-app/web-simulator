@@ -63,6 +63,8 @@ export const SPRINGS = {
   menuBack: swiftSpring(0.224, 1),
   /** The button of a swiped row as it appears. */
   swipeButton: swiftSpring(0.55, 0.7),
+  /** A page that UIKit scrolls by itself, `setContentOffset(_:animated:)`. */
+  settle: swiftSpring(0.35, 1),
   /** A pulled list springing back after release (UIScrollView's bounce). */
   rubber: { ...swiftSpring(0.589, 1), kick: 8.86 },
 } satisfies Record<string, Spring>;

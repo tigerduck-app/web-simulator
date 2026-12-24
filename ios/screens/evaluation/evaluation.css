@@ -1,5 +1,3 @@
-/* iOS shrinks this title to a size a little below the largest that fits. */
-.evaluation-list .page-heading:lang(en) { scale: 0.9944; transform-origin: 0 68%; }
 .evaluation-header { display: flex; justify-content: space-between; align-items: center; }
 .evaluation-header button { color: var(--accent); }
 .evaluation-header button:disabled { color: var(--label-3); }

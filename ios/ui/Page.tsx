@@ -3,12 +3,14 @@ import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useLocale } from '../lib/i18n';
 import { UIKIT_SLOP, panClaims, past, usePan } from '../lib/gesture';
 import { useLatest } from '../lib/latest';
-import { animateTo, decay, prefersReducedMotion, rubberBand, spring, unband } from '../lib/springs';
+import { decay, prefersReducedMotion, rubberBand } from '../lib/springs';
 import { BackButton } from './bar';
 import { Motion } from './Motion';
 import { useNav } from './NavStack';
 import { han, setText } from './Lines';
 import { useSheet } from './overlays';
+import { endAsInIOS } from './pageEnd';
+import { useReveal } from './reveal';
 
 interface PageProps {
   title: string;
@@ -23,6 +25,8 @@ interface PageProps {
   hidesBack?: boolean;
   /** A sheet's search field, which stays under the bar while the page scrolls. */
   search?: ReactNode;
+  /** The page's search field, which a pull brings out from above its first row. */
+  hiddenSearch?: ReactNode;
   /** Floats over the page, placed by itself. */
   overlay?: ReactNode;
   onRefresh?: () => Promise<void>;
@@ -39,49 +43,17 @@ const HEIGHT = 874;
 
 const HEADING_WIDTH = 180;
 
-const contentOf = (node: HTMLElement) => node.querySelector<HTMLElement>(':scope > .page-content')!;
-
-/** Where iOS ends a page: at a third of a point. */
-function endOf(node: HTMLElement) {
-  const { paddingTop, paddingBottom } = getComputedStyle(node);
-  const exact = parseFloat(paddingTop) + parseFloat(getComputedStyle(contentOf(node)).height) + parseFloat(paddingBottom) - node.clientHeight;
-  return Math.round(exact * 3) / 3;
-}
-
-/** The browser ends a page at a whole point: at its end the content moves by what is between them. */
-function endAsInIOS(node: HTMLElement) {
-  if (rests.get(node) === node.scrollTop) return;
-  rests.delete(node);
-  const most = node.scrollHeight - node.clientHeight;
-  const by = most > 0 && node.scrollTop >= most - 0.5 ? most - endOf(node) : 0;
-  contentOf(node).style.translate = Math.abs(by) > 0.1 && Math.abs(by) < 1 ? `0 ${by}px` : '';
-}
-
-/** Where a page was put by `restBefore`, until it scrolls on. */
-const rests = new WeakMap<HTMLElement, number>();
-
-/** Puts a page `short` of its end, where iOS leaves one whose content has shrunk under it, also between two whole points. */
-export function restBefore(node: HTMLElement, short: number) {
-  const offset = endOf(node) - short;
-  node.scrollTop = offset;
-  rests.set(node, node.scrollTop);
-  contentOf(node).style.translate = `0 ${node.scrollTop - offset}px`;
-}
-
 const BARS = { leading: 'material', center: 'edge', none: 'soft' } as const;
 
-/** Too wide a heading is set smaller, not cut off. */
+/** The app's PageHeading: too wide a one is set as a headline, on two lines if it must. */
 function Heading({ children }: { children: string }) {
   const node = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
-    const { style } = node.current!;
-    style.fontSize = '';
-    // SF spaces its letters wider at a smaller size, so that once is not enough.
-    for (let i = 0; i < 4 && node.current!.scrollWidth > HEADING_WIDTH; i += 1) {
-      style.fontSize = `${(parseFloat(getComputedStyle(node.current!).fontSize) * HEADING_WIDTH) / node.current!.scrollWidth - 0.05}px`;
-    }
+    const heading = node.current!;
+    heading.className = 'page-heading title-2 bold one-line';
+    if (heading.scrollWidth > HEADING_WIDTH) heading.className = 'page-heading page-heading-small headline';
   }, [children]);
-  return <h1 ref={node} className="page-heading title-2 bold one-line">{han(children)}</h1>;
+  return <h1 ref={node}>{han(children)}</h1>;
 }
 
 const SIDE = 16;
@@ -113,7 +85,7 @@ function InlineTitle({ children }: { children: string }) {
 export const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
 /** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
-export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {
+export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
@@ -126,15 +98,17 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
   const holds = useMotionValue(0);
   const [refreshing, setRefreshing] = useState(false);
   const [again, setAgain] = useState(false);
+  const fling = useMotionValue(0);
+  const field = useReveal(scroller, pull, fling);
   const refresh = useLatest(onRefresh);
   const heard = useLatest(onOffset);
   const running = useRef(false);
 
   const letGo = async () => {
-    const pulled = pull.get();
+    const pulled = pull.get() - field.free();
     holds.set(0);
     setAgain(false);
-    void animateTo(pull, 0, spring('rubber'));
+    field.letGo();
     if (!refresh.current || running.current || pulled < REFRESH_AT) return;
     running.current = true;
     setRefreshing(true);
@@ -146,8 +120,9 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
   const pullTo = (by: number) => {
     pull.set(by);
     if (by > 0) heard.current?.(-by);
-    holds.set(refresh.current && !running.current ? Math.max(0, by) / REFRESH_AT : 0);
-    setAgain(running.current && by > 0);
+    const beyond = Math.max(0, by - field.free());
+    holds.set(refresh.current && !running.current ? beyond / REFRESH_AT : 0);
+    setAgain(running.current && beyond > 0);
   };
 
   /** Puts an offset that may lie past either end onto the scroller and the pull. */
@@ -155,13 +130,12 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     const node = scroller.current!;
     const max = node.scrollHeight - node.clientHeight;
     node.scrollTop = Math.min(max, Math.max(0, offset));
-    if (offset < 0) pullTo(rubberBand(-offset, HEIGHT));
+    if (offset < 0) pullTo(field.stretch(-offset));
     else if (offset > max) pull.set(-rubberBand(offset - max, HEIGHT));
     else pullTo(0);
   };
 
   // A mouse drags the page as a finger does; a finger scrolls it natively.
-  const fling = useMotionValue(0);
   const from = useRef(0);
   usePan(scroller, {
     axis: 'y',
@@ -171,11 +145,13 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     onStart: () => {
       fling.stop();
       pull.stop();
-      from.current = scroller.current!.scrollTop - unband(pull.get(), HEIGHT);
+      field.hold();
+      from.current = scroller.current!.scrollTop - field.unstretch(pull.get());
     },
     onMove: (info) => place(from.current - past(info.dy)),
     onEnd: (info) => {
       const node = scroller.current!;
+      field.wait();
       if (Math.abs(pull.get()) > 0.5) {
         void letGo();
         return;
@@ -215,7 +191,8 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       if (event.touches.length > 1) return;
       finger = event.touches[0].identifier;
       fling.stop();
-      before = unband(pull.get(), HEIGHT);
+      field.hold();
+      before = field.unstretch(pull.get());
       if (before) pull.stop();
       const kept = event.target instanceof Element && event.target.closest('[data-no-sheet-drag]');
       startY = node.scrollTop <= 0 && !kept ? event.touches[0].clientY : null;
@@ -253,6 +230,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     };
     const end = (event: TouchEvent) => {
       if ([...event.touches].some(({ identifier }) => identifier === finger)) return;
+      field.wait();
       moved?.end(event.timeStamp - last.t > 90 ? 0 : last.v, event.type === 'touchcancel');
       if (before || (pulling && !moved && !idle)) void letGo();
       moved = null;
@@ -299,14 +277,18 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         className="page-scroll"
         onScroll={(event) => {
           // The bar blurs only while something is under it: a page at its top costs nothing.
-          event.currentTarget.parentElement!.toggleAttribute('data-scrolled', event.currentTarget.scrollTop > 0);
+          const past = field.past(event.currentTarget.scrollTop);
+          event.currentTarget.parentElement!.toggleAttribute('data-scrolled', past > 0);
           endAsInIOS(event.currentTarget);
-          scrollY.set(event.currentTarget.scrollTop);
+          scrollY.set(past);
+          field.draw();
+          field.wait();
           heard.current?.(event.currentTarget.scrollTop);
         }}
       >
         {onRefresh ? <div className="refresh-again caption" data-shown={again ? '' : undefined}>{t('refreshing_message')}</div> : null}
         <Motion className="page-content" live={{ y: pull }}>
+          {hiddenSearch ? <div ref={field.row} className="search-row" onFocus={field.show} onBlur={field.wait}>{hiddenSearch}</div> : null}
           {children}
         </Motion>
       </div>

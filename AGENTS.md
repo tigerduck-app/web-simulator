@@ -38,7 +38,7 @@ patched over it from a screen's style.
 | SwiftUI / UIKit | Here |
 |---|---|
 | `NavigationStack`, back button and swipe | `ui/NavStack`, `useNav()` |
-| A page with its toolbar, pull to refresh, a sheet's search field | `ui/Page` (`leading`, `trailing`, `onRefresh`, `search`), `ui/bar` |
+| A page with its toolbar, pull to refresh, a sheet's search field, the app's `SearchReveal` | `ui/Page` (`leading`, `trailing`, `onRefresh`, `search`, `hiddenSearch`), `ui/bar` |
 | `.sheet`, `.alert`, `.confirmationDialog`, `Menu`, the app's toast | `useOverlays()` of `ui/overlays` |
 | `.contextMenu` | `ui/ContextMenu`; the held element sets `--lift-corner`, `--lift-shadow`, `--lift-layer`, `--menu-tint` |
 | `Button` with its press, a glass button | `ui/Pressable` (`press`), `GlassCircle` |

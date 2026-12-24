@@ -5,7 +5,7 @@ import { useSettings } from '../../lib/settings';
 import { useNow } from '../../lib/time';
 import { HeaderMenu, UnreadDot } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
-import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
+import { SearchField } from '../../ui/fields';
 import { Icon, iconDrop, sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
@@ -46,7 +46,6 @@ function MailList({ embedded }: { embedded?: boolean }) {
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
-  const search = usePullSearch(focused || text !== '');
   const chips = useRef<HTMLDivElement>(null);
   useMouseScroll(chips, 'x');
   // iOS rounds each one's width up to a pixel, and the next begins there.
@@ -114,7 +113,19 @@ function MailList({ embedded }: { embedded?: boolean }) {
       hidesBack={embedded}
       className="mail"
       onRefresh={REFRESH}
-      onOffset={search.onOffset}
+      hiddenSearch={
+        <SearchField
+          value={text}
+          prompt={t('school_mail_search_prompt')}
+          onChange={(value) => {
+            setText(value);
+            if (!value) setQuery('');
+          }}
+          onSubmit={() => setQuery(text.trim())}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+        />
+      }
       trailing={
         <>
           <UnreadFilter
@@ -141,22 +152,6 @@ function MailList({ embedded }: { embedded?: boolean }) {
         </div>
       }
     >
-      <PullSearch
-        shown={search.shown}
-        field={
-          <SearchField
-            value={text}
-            prompt={t('school_mail_search_prompt')}
-            onChange={(value) => {
-              setText(value);
-              if (!value) setQuery('');
-            }}
-            onSubmit={() => setQuery(text.trim())}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-          />
-        }
-      >
         <div ref={chips} className="mail-chips" data-scrolls-x>
           {FOLDERS.map(({ id, title }) => (
             <Pressable key={id} className="mail-chip subheadline" aria-pressed={folder === id} onClick={() => { setFolder(id); setQuery(text.trim()); }}>{t(title)}</Pressable>
@@ -168,7 +163,6 @@ function MailList({ embedded }: { embedded?: boolean }) {
           </SwipeRow>
         ))}
         {shown.length ? null : <EmptyState icon={unreadOnly ? sf('envelope.open') : sf('tray')} title={t('school_mail_empty_title')} message={t('school_mail_empty_message')} height={200} />}
-      </PullSearch>
     </Page>
   );
 }

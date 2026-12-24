@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
-import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
+import { SearchField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -18,8 +18,6 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
   const open = useBrowser();
   const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
-  const [focused, setFocused] = useState(false);
-  const { shown, onOffset } = usePullSearch(focused || query !== '');
   const pinned = useRef<HTMLDivElement>(null);
   /** The header that the next one pushes out fades with it. */
   const pin = () => {
@@ -46,11 +44,13 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
     .filter(({ links }) => links.length);
 
   return (
-    <Page title={t('feature_information_system')} hidesBack={embedded} onRefresh={refreshed} onOffset={(offset) => { onOffset(offset); pin(); }}>
-      <PullSearch
-        shown={shown}
-        field={<SearchField prompt={t('information_system_search_prompt')} value={query} onChange={setQuery} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />}
-      >
+    <Page
+      title={t('feature_information_system')}
+      hidesBack={embedded}
+      onRefresh={refreshed}
+      hiddenSearch={<SearchField prompt={t('information_system_search_prompt')} value={query} onChange={setQuery} />}
+      onOffset={pin}
+    >
         <div className="services-filter">
           <SideScroll>
             {[['', k('information_system_all_services')], ...Object.entries(CATEGORIES)].map(([id, title]) => (
@@ -70,7 +70,6 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
             ))}
           </section>
         )) : <NothingFound query={query} />}
-      </PullSearch>
     </Page>
   );
 }

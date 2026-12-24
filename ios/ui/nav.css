@@ -29,6 +29,7 @@
 .page-bar-space { flex: 1; pointer-events: none; }
 /* It shrinks until it fits, to a fraction of a point. */
 .page-heading { width: 180px; padding-top: 4.7px; text-overflow: clip; }
+.page-heading-small { padding-top: 7.83px; }
 .page-title { position: absolute; top: 4.33px; line-height: 36px; font-weight: 600; pointer-events: none; }
 .sheet:not(.sheet-full) .page-title { top: 20.33px; }
 :is(.page-title, .list-header):lang(en) { letter-spacing: -0.018px; }

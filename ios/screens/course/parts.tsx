@@ -5,7 +5,7 @@ import { useBrowser } from '../browser/Browser';
 import { usePageSettings } from '../settings/pageSettings';
 import { BackButton, BarButtons } from '../../ui/bar';
 import { ContextMenu } from '../../ui/ContextMenu';
-import { PullSearch, SearchField, usePullSearch } from '../../ui/fields';
+import { SearchField } from '../../ui/fields';
 import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
 import breaks from '../../lines.json';
 import { han, setText, settingOf, useWrap } from '../../ui/Lines';
@@ -33,9 +33,6 @@ export function MoodleList({ title, className, page, menu = [], search, children
   const { menu: showMenu } = useOverlays();
   const open = useBrowser();
   const openSettings = usePageSettings();
-  const [focused, setFocused] = useState(false);
-  const pull = usePullSearch(focused || !!search?.query);
-  const rows = <div className="moodle-body">{children}</div>;
   return (
     <Page
       title={title}
@@ -43,7 +40,7 @@ export function MoodleList({ title, className, page, menu = [], search, children
       heading="center"
       leading={<Back />}
       onRefresh={() => new Promise((done) => setTimeout(done, 300))}
-      onOffset={search ? pull.onOffset : undefined}
+      hiddenSearch={search && <SearchField prompt={t('action_search')} value={search.query} onChange={search.onChange} />}
       trailing={
         <BarButtons
           items={[
@@ -58,22 +55,7 @@ export function MoodleList({ title, className, page, menu = [], search, children
         />
       }
     >
-      {search ? (
-        <PullSearch
-          shown={pull.shown}
-          field={
-            <SearchField
-              prompt={t('action_search')}
-              value={search.query}
-              onChange={search.onChange}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-            />
-          }
-        >
-          {rows}
-        </PullSearch>
-      ) : rows}
+      <div className="moodle-body">{children}</div>
     </Page>
   );
 }

@@ -133,8 +133,8 @@ const FOLDS_AT = 8;
 type Zone = 'pulled' | 'top' | 'scrolled';
 
 /**
- * The app's PullToRevealSearch: a pull past the page's top shows its search field, and a scroll
- * folds it unless it is `active` (focused or holding text). Pass `onOffset` to the `Page`.
+ * For a `BarSearch` in the bar of a page: a pull past the page's top shows it, and a scroll folds it unless it is `active`
+ * (focused or holding text). Pass `onOffset` to the `Page`. A field that is a row of the page is the `Page`'s `hiddenSearch`.
  */
 export function usePullSearch(active: boolean): { shown: boolean; onOffset: (offset: number) => void } {
   const [revealed, setRevealed] = useState(false);
@@ -153,7 +153,7 @@ export function usePullSearch(active: boolean): { shown: boolean; onOffset: (off
   return { shown: revealed || active, onOffset };
 }
 
-/** A search field over the page's content, which makes room for it and takes the room back. */
+/** The page's content, which makes room for the field above it and takes the room back. */
 export function PullSearch({ shown, field, children }: { shown: boolean; field: ReactNode; children: ReactNode }) {
   const y = useMotionValue(0);
   const row = useRef<HTMLDivElement>(null);
@@ -169,8 +169,8 @@ export function PullSearch({ shown, field, children }: { shown: boolean; field: 
   }, [shown, y]);
   return (
     <>
-      {shown ? <div ref={row} className="search-row">{field}</div> : null}
-      <Motion className="search-rest" live={{ y }}>{children}</Motion>
+      {shown ? <div ref={row} className="bar-search-room">{field}</div> : null}
+      <Motion className="bar-search-rest" live={{ y }}>{children}</Motion>
     </>
   );
 }
