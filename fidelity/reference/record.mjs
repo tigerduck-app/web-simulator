@@ -25,6 +25,13 @@ rmSync(signals, { recursive: true, force: true });
 
 let recorder, startedAt, result;
 const steps = [];
+// It would record on by itself, for days.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.once(signal, () => {
+    recorder?.kill('SIGINT');
+    process.exit(1);
+  });
+}
 await withSimulator(variant, async (udid) => {
   try {
     await runTest(udid, variant, 'testRecord', {

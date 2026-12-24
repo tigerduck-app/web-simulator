@@ -160,7 +160,9 @@ def poured(picture, page):
     # The page's own edges change too, in the glass's shadow and with every new picture.
     changed = np.abs(sharp(picture) - before) > 3 + maximum_filter(np.abs(before), 5) / 3
     found = [[across.start, across.stop, down.start, down.stop] for down, across in find_objects(label(changed, np.ones((3, 3)))[0])]
-    found = np.array([box for box in found if max(box[1] - box[0], box[3] - box[2]) > 5] or [[0] * 4])
+    found = np.array([box for box in found if max(box[1] - box[0], box[3] - box[2]) > 5])
+    if not len(found):
+        return None
     left, right, top, bottom = found.T
     box = found[((right - left) * (bottom - top)).argmax()]
     for _ in range(3):

@@ -19,8 +19,8 @@ const CLICKS_MS = 30;
 /** How much larger a finger makes a piece of glass, in points. */
 const SWELLS = 16;
 
-/** When a finger last came down, and on what: a menu waits for its button's glass to swell. */
-export const lastPress = { on: null as Element | null, at: -Infinity };
+/** When a finger last came down and lifted, and on what: a menu waits for its button's glass to swell. */
+export const lastPress = { on: null as Element | null, at: -Infinity, over: -Infinity };
 
 /** Clicks a button once, also where the browser does, which leaves out a finger that has moved. */
 function clickOnce(button: HTMLElement) {
@@ -65,6 +65,7 @@ export function Pressable({ press = 'fade', alone, className, onPointerDown, ref
     glass?.style.setProperty('--swell', `${1 + SWELLS / Math.max(glass.offsetWidth, glass.offsetHeight)}`);
     lastPress.on = button;
     lastPress.at = performance.now();
+    lastPress.over = -Infinity;
     const opens = props['aria-haspopup'] !== 'menu' ? undefined : setTimeout(() => {
       end();
       take(id);
@@ -102,6 +103,7 @@ export function Pressable({ press = 'fade', alone, className, onPointerDown, ref
       // The browser clicks only what the finger lifts on; iOS still presses a control it left by a little.
       const outside = !button.contains(document.elementFromPoint(e.clientX, e.clientY));
       const presses = near(e);
+      lastPress.over = performance.now();
       end();
       if (presses && !shows) {
         setPressed(true);

@@ -53,7 +53,7 @@
   "header-menu": {
     "steps": [
       {"wait": 4000},
-      {"tap": "home_more_actions"},
+      {"press": "home_more_actions", "ms": 200},
       {"wait": 700},
       {"drag": [60, 600], "to": [60, 601]},
       {"wait": 700}
@@ -286,14 +286,15 @@
     ]
   },
   "mail-menu": {
-    "steps": [{"tab": "feature_school_mail_short"}, {"wait": 4000}, {"tap": "action_more_actions"}, {"wait": 700}, {"drag": [60, 600], "to": [60, 601]}, {"wait": 700}],
+    "steps": [{"tab": "feature_school_mail_short"}, {"wait": 4000}, {"press": "action_more_actions", "ms": 200}, {"wait": 700}, {"drag": [60, 600], "to": [60, 601]}, {"wait": 700}],
     "follow": [
       {"name": "mail's menu as it pours out", "step": 2, "still": 1, "way": ["left", "right", "top", "bottom"], "strip": [40, 40, 362, 220], "pours": [350, 66, 36, 36], "select": ".header-circle, .menu-glass"},
       {"name": "mail's menu as it goes back", "step": 4, "still": 1, "way": ["left", "right", "top", "bottom"], "strip": [40, 40, 362, 220], "pours": [350, 66, 36, 36], "select": ".header-circle, .menu-glass"}
     ]
   },
   "library-menu": {
-    "steps": [{"tab": "feature_library_short"}, {"wait": 4000}, {"tap": "action_more_actions"}, {"wait": 700}, {"drag": [60, 700], "to": [60, 701]}, {"wait": 700}],
+    "unlike": [3],
+    "steps": [{"tab": "feature_library_short"}, {"wait": 4000}, {"press": "action_more_actions", "ms": 200}, {"wait": 700}, {"drag": [60, 700], "to": [60, 701]}, {"wait": 700}],
     "follow": [
       {"name": "library's menu as it pours out", "step": 2, "still": 1, "way": ["left", "right", "top", "bottom"], "strip": [40, 40, 362, 220], "pours": [350, 66, 36, 36], "select": ".header-circle, .menu-glass"},
       {"name": "library's menu as it goes back", "step": 4, "still": 1, "way": ["left", "right", "top", "bottom"], "strip": [40, 40, 362, 220], "pours": [350, 66, 36, 36], "select": ".header-circle, .menu-glass"}

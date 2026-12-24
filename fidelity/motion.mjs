@@ -32,7 +32,7 @@ const ruler = join(import.meta.dirname, 'motion.py');
 const measuredBefore = (kept) => ['motion.py', 'rim.py'].every((one) => statSync(join(import.meta.dirname, one)).mtimeMs < statSync(kept).mtimeMs);
 
 /** A motion that was recorded more than once has a movie for each take. */
-const takesOf = (name) => [name, ...[2, 3, 4, 5].map((take) => `${name}.take${take}`).filter((take) => existsSync(file(take, 'json')))];
+const takesOf = (name) => [1, 2, 3, 4, 5].filter((take) => !motions[name].unlike?.includes(take)).map((take) => (take === 1 ? name : `${name}.take${take}`)).filter((take) => existsSync(file(take, 'json')));
 
 const read = new Map();
 /** The recordings of the same action, which has the same name in every motion that shows it. */
@@ -96,11 +96,20 @@ function holdTime(frame) {
 
 /** Runs in the page: plays the steps, and tells when each began and where everything was in each frame. */
 async function play(steps, follow, lang, late, breathe) {
+  /** With the button that grows out of a menu's glass, for the two are drawn as one. */
+  const outline = (element) => {
+    const { left, top, right, bottom } = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const [bud, x, y] = ['--bud', '--bud-x', '--bud-y'].map((name) => +style.getPropertyValue(name));
+    if (!bud) return new DOMRect(left, top, right - left, bottom - top);
+    const [l, t] = [Math.min(left, left + x - bud), Math.min(top, top + y - bud)];
+    return new DOMRect(l, t, Math.max(right, left + x + bud) - l, Math.max(bottom, top + y + bud) - t);
+  };
   const read = () => follow.map(({ select, way }) => {
     const element = [...document.querySelectorAll(select)].at(-1);
     if (!element) return null;
     if (way === 'size') return element.getBoundingClientRect().width;
-    if (way !== 'fade' && way !== 'shade') return element.getBoundingClientRect()[way];
+    if (way !== 'fade' && way !== 'shade') return outline(element)[way];
     const { opacity, backgroundColor } = getComputedStyle(element);
     return way === 'fade' ? +opacity : opacity * (backgroundColor.match(/[\d.]+(?=\)$)/)?.[0] ?? 1);
   });
@@ -145,16 +154,24 @@ const LEAVES = 9;
 /** And it does so for longer than this. */
 const SWELLS = 0.1;
 
+/** When the glass leaves its button: its left or its right side jumps then, the others may not. */
+const leavesAt = (sides) => Math.min(...sides.map((curve) => {
+  const points = curve.filter(([, value]) => value !== null);
+  return points.find(([, value], i) => i && Math.abs(value - points[i - 1][1]) > LEAVES)?.[0] ?? Infinity;
+}));
+/** The names of those two sides of an outline. */
+const across = (name) => ['left', 'right'].map((way) => name.replace(/\w+$/, way));
+
 /**
  * Of an outline, what the movie cannot show is no movement, and what it does after one touch is one, with its stops, for
  * as long as it `lasts`. Only a menu that pours out of its button does so after a wait of its own: a second one.
  */
-function moves(one, curve) {
+function moves(one, curve, leaves) {
   const found = movements(curve, outlined(one) ? PIXEL : 0);
   if (!outlined(one) || !found.length) return found.slice(0, one.first ? 1 : undefined);
   const whole = found.flat().filter(([, value]) => value !== null);
   const points = whole.filter(([time]) => time <= whole[1][0] + (one.lasts ?? Infinity));
-  const pours = points.findIndex(([, value], i) => i && Math.abs(value - points[i - 1][1]) > LEAVES);
+  const pours = points.findIndex(([time], i) => i && time >= leaves);
   // One that goes back into its button does not wait.
   if (!one.pours || pours < 2 || points[pours][0] - points[1][0] < SWELLS) return [points];
   // Its first pictures are too small to read, so that it is first seen on its way.
@@ -165,10 +182,26 @@ function moves(one, curve) {
 function simulated(motion, i, { rows, times }) {
   const one = motion.follow[i];
   const { from, until } = span(motion, one, times);
-  const own = rows.map(([time, ...values]) => [time, values[i]]).filter(([, value]) => value !== null);
-  const still = own.findLast(([time]) => time <= times[one.still][1])?.[1];
-  const value = { size: (raw) => raw / still, fade: (raw) => raw, shade: (raw) => raw }[one.way] ?? ((raw) => raw - still);
-  return moves(one, own.filter(([time]) => time >= from && time <= until).map(([time, raw]) => [time, value(raw)]));
+  const curve = (i) => {
+    const own = rows.map(([time, ...values]) => [time, values[i]]).filter(([, value]) => value !== null);
+    const still = own.findLast(([time]) => time <= times[one.still][1])?.[1];
+    const value = { size: (raw) => raw / still, fade: (raw) => raw, shade: (raw) => raw }[one.way] ?? ((raw) => raw - still);
+    return own.filter(([time]) => time >= from && time <= until).map(([time, raw]) => [time, value(raw)]);
+  };
+  return moves(one, curve(i), one.pours && leavesAt(across(one.name).map((name) => curve(motion.follow.findIndex((other) => other.name === name)))));
+}
+
+/** The movements of a followed thing in each recording of the app. */
+async function theirs(one) {
+  const sides = one.pours ? await Promise.all(across(one.name).map(recordings)) : [];
+  return (await recordings(one.name)).map(({ curve }, take) => moves(one, curve.filter(([, value]) => !outlined(one) || value !== null), leavesAt(sides.map((side) => side[take].curve))));
+}
+
+/** A button swells alike whatever menu it opens: all recordings of it under the same finger. */
+async function swells(motion, one) {
+  const pressed = (steps, step) => JSON.stringify([steps[step].ms, one.pours]);
+  const same = Object.values(motions).flatMap(({ steps, follow = [] }) => follow.filter((other) => other.pours && other.way === one.way && pressed(steps, other.step) === pressed(motion.steps, one.step) && JSON.stringify(other.pours) === JSON.stringify(one.pours)));
+  return (await Promise.all(same.map(theirs))).flat().filter((movements) => movements.length > 1).map(([swell]) => swell);
 }
 
 const percent = (share) => `${(share * 100).toFixed(2)}%`;
@@ -191,7 +224,7 @@ try {
         console.log(`FAIL  ${name}, ${what}: the ruler lost it in ${lost.map(percent).join(', ')} of the movie's pictures`);
         continue;
       }
-      const apps = takes.map(({ curve }) => moves(one, curve.filter(([, value]) => !outlined(one) || value !== null)));
+      const apps = await theirs(one);
       const [app] = apps;
       const tries = seen.map((run) => simulated(motion, i, run));
       if (tries.some((web) => web.length !== app.length)) {
@@ -209,8 +242,9 @@ try {
         if (!pass) process.exitCode = 1;
         console.log(`${pass ? 'pass' : 'FAIL'}  ${name}, ${what}: pours out ${ours[0].toFixed(3)} s after the button began to swell, the app after ${least.toFixed(3)} to ${most.toFixed(3)} s`);
       }
+      const swell = one.pours && app.length > 1 ? await swells(motion, one) : null;
       app.forEach((points, n) => {
-        const best = tries.map((web) => compareTakes(alike.map((other) => other[n]), web[n], grain, one.pours)).reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
+        const best = tries.map((web) => compareTakes(n === 0 && swell ? swell : alike.map((other) => other[n]), web[n], grain, one.pours)).reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
         const { frames, distance, largest, median, when, later, pass, only, spread, grain: least } = best;
         if (!pass) process.exitCode = 1;
         const own = spread && `the app's own spread of ${percent(spread)}`;

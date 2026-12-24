@@ -115,7 +115,9 @@ A line that passes only by one of these says so:
 
 A menu that pours out of its button is compared in two parts, the button's swell and the pour, and the wait between them
 must be within a frame of the app's. The glass is not read while it is smaller than the button, whose picture still
-fades over it.
+fades over it. The swell is compared with every recording of such a button under a press of the same length. As long as
+a press lasts, so large the glass grows and so high its menu stands, up to some 150 ms: the menus are opened by one of
+200 ms, which is always the same. When a menu closes, its button grows out of the glass, and the two are measured as one.
 
 `fidelity/reference/motions.json` lists the motions, recorded with
 `node fidelity/reference/record.mjs <motion> --variant en-light`. `--take 2` records it once more, and every take
@@ -135,6 +137,9 @@ is compared. `follow` names what to compare in one:
 | `lasts` | Seconds of the movement that count |
 | `select` | The element in the simulator; the last one that matches |
 | `first` | Only its first movement counts |
+
+The app pours a low menu in one of two ways, by chance: the glass falls far, or hardly. The simulator does what the app
+does more often, and `unlike` of a motion lists the takes that show the other way, which are not compared.
 
 ## The simulator's page
 

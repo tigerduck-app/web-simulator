@@ -24,8 +24,9 @@ const inAlert = (message: string) => (/\p{Script=Han}/u.test(message)
       return line.slice(0, line.length - last.length) + [...last].join('\u2060');
     }).join('\n')
   : setText(message));
-/** A menu pours out of its button this long after the finger came down on it. */
-const POURS_MS = 238;
+/** A menu pours out of its button this long after the finger came down on it, and so long at least after it lifted. */
+const POURS_MS = 210;
+const LIFTED_MS = 105;
 /** The page takes touches again this long after a menu began to close, while its glass still goes back. */
 const SHUT_MS = 320;
 /** The glass that goes back into each control. */
@@ -120,7 +121,7 @@ function atRest(element: Element): DOMRect {
 }
 
 /** Side by side in the bar, buttons share one glass, and a menu grows out of all of it. */
-const control = (element: Element) => element.closest('.bar-glass') ?? element;
+const control = (element: Element) => element.closest<HTMLElement>('.bar-glass') ?? (element as HTMLElement);
 
 /** Shows an element again whose menu has closed over it, at once and not as after a press. */
 function comesBack(source: Element) {
@@ -194,11 +195,13 @@ export function OverlayHost({ children }: { children: ReactNode }) {
           if (glass) setLayers((list) => list.filter((layer) => !(layer.free && layer.kind === 'menu' && layer.source === source)));
           add({ kind: 'menu', source, anchor: atRest(source), sections, from, grew, glass });
         };
-        const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? lastPress.at + POURS_MS - performance.now() : 0;
+        const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? Math.max(lastPress.at + POURS_MS, lastPress.over + LIFTED_MS) - performance.now() : 0;
         if (wait <= 0) return open();
         if (opening.current) return;
         opening.current = true;
         source.setAttribute('data-opening', '');
+        // Until then its glass stays as large as the press had made it.
+        source.style.setProperty('--opens', `${Math.max(0.24, grew / 4)}`);
         busy(1);
         setTimeout(() => {
           busy(-1);
