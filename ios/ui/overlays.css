@@ -51,7 +51,7 @@
 :root[data-theme='dark'] :is(.menu-blur, .dialog-tail)::before { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); backdrop-filter: blur(16px) saturate(1.2) brightness(0.82); }
 /* An alert and a dialog take in only what lies under them. */
 :is(.alert, .dialog) .menu-blur::before { inset: 0; }
-:root[data-theme='dark'] .menu-glass::after { box-shadow: inset 0 0 0 0.34px rgb(255 255 255 / 0.03), inset 0 0.34px rgb(255 255 255 / 0.1), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.09), inset 0 -0.34px rgb(255 255 255 / 0.1), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.08); }
+:root[data-theme='dark'] .menu-glass::after { box-shadow: var(--glass-line), inset 0 0 0 0.34px rgb(255 255 255 / 0.03), inset 0 0.34px rgb(255 255 255 / 0.1), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.09), inset 0 -0.34px rgb(255 255 255 / 0.1), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.08); }
 /* Dark glass takes no more than this of a light page under it: the first brightness runs into white, the second brings it down. */
 :root[data-theme='dark']:has([data-light-page]) :is(.menu-blur, .dialog-tail)::before { -webkit-backdrop-filter: blur(16px) saturate(1.2) brightness(2.04) brightness(0.402); backdrop-filter: blur(16px) saturate(1.2) brightness(2.04) brightness(0.402); }
 /* A light page above a dialog shines into its upper edge. */
@@ -120,7 +120,7 @@
 .alert.alert-leaving { animation: alert-out 0.2s forwards; }
 .alert-leaving > :not(.menu-glass) { animation: fade-out 0.2s forwards; }
 .alert > * { position: relative; }
-.alert.alert > .menu-glass { box-shadow: none; border-radius: calc(34px * var(--smooth)); }
+.alert.alert > .menu-glass { box-shadow: 0 10px 30px rgb(0 0 0 / calc(0.085 * var(--seen, 1))); border-radius: calc(34px * var(--smooth)); }
 :root[data-theme='light'] :is(.alert > .menu-glass > .menu-blur, .dialog .menu-blur, .dialog-tail)::before { background: rgb(255 255 255 / 0.65); -webkit-backdrop-filter: blur(14px) saturate(2); backdrop-filter: blur(14px) saturate(2); }
 .alert h2, .alert .alert-message { padding: 0 14px; }
 .alert .alert-message { margin: 6.33px 0 -0.67px; }
