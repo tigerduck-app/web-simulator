@@ -2,12 +2,12 @@
 :is(.press-fade, .press-card)[data-pressed] { opacity: 0.75; transition-duration: 0s; }
 .press-glass { transition: scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 /* Under a finger glass swells by 16 pt, clears, and takes the strength from its symbol; measured from the app. */
-:root { --swells: linear(0, 0.06 26%, 0.23 38.5%, 0.46 52%, 0.646 63%, 0.79 75.6%, 0.916 87.4%, 1); }
+:root { --swells: linear(0, 0.04, 0.23, 0.42, 0.625, 0.79, 0.92, 1); }
 :is(.press-glass, .bar-glass) .sf { transition: opacity 0.3s; }
-:is(.press-glass[data-pressed], .bar-glass:has([data-pressed])) { scale: var(--swell, 1.1); transition: scale 0.135s var(--swells); }
+:is(.press-glass[data-pressed], .bar-glass:has([data-pressed])) { scale: var(--swell, 1.1); transition: scale 0.117s var(--swells); }
 :is(.press-glass[data-pressed], .bar-glass:has([data-pressed])) .sf { opacity: 0.47; transition: opacity 0.12s; }
 /* A tap on a button with a menu is over long before the menu pours out. */
-[data-opening] { scale: calc(1 + (var(--swell, 1.1) - 1) * 0.24); transition: scale 0.05s; }
+[data-opening] { scale: calc(1 + (var(--swell, 1.1) - 1) * 0.24); transition: scale 0.033s linear(0, 0.2, 1); }
 [data-opening] .sf { opacity: 0.58; transition: opacity 0.1s; }
 :root[data-theme='light'] :is(.press-glass.glass[data-pressed], .bar-glass.glass:has([data-pressed]), .glass[data-opening]) { --glass: rgb(252 252 252 / 0.9); }
 .press-row { transition: background-color 0.35s; }

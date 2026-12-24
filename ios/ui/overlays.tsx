@@ -17,7 +17,11 @@ const HEIGHT = 874;
 /** UIKit's alerts break Chinese anywhere, but leave no character alone on a paragraph's last line. */
 const inAlert = (message: string) => (/\p{Script=Han}/u.test(message) ? message.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}\p{P}*$)/gmu, '\u2060') : setText(message));
 /** A menu pours out of its button this long after the finger came down on it. */
-const POURS_MS = 250;
+const POURS_MS = 238;
+/** The page takes touches again this long after a menu began to close, while its glass still goes back. */
+const SHUT_MS = 320;
+/** The glass that goes back into each control. */
+const goingBack = new WeakMap<Element, Element>();
 /** A sheet comes from this far under the screen, and goes as far as this. */
 const FROM_BELOW = 30;
 const GONE = HEIGHT + 10.6;
@@ -100,7 +104,8 @@ function atRest(element: Element): DOMRect {
   // `offsetHeight` is a whole number, and a menu would stand a pixel off.
   const style = getComputedStyle(element);
   const [width, height] = [parseFloat(style.width) || box.width, parseFloat(style.height) || box.height];
-  return new DOMRect(box.x + (box.width - width) / 2, box.y + (box.height - height) / 2, width, height);
+  const swings = parseFloat(style.translate.split(' ')[1]) || 0;
+  return new DOMRect(box.x + (box.width - width) / 2, box.y + (box.height - height) / 2 - swings, width, height);
 }
 
 /** Side by side in the bar, buttons share one glass, and a menu grows out of all of it. */
@@ -129,9 +134,9 @@ export const useSheet = () => useContext(SheetContext);
 
 /* ---------- The host ---------- */
 
-type Layer = { key: number; opener: Element | null } & (
+type Layer = { key: number; opener: Element | null; free?: boolean } & (
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
-  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back' }
+  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; stayed?: boolean; glass?: DOMRect }
   | { kind: 'alert'; options: AlertOptions }
   | { kind: 'dialog'; options: AlertOptions; anchor: DOMRect | null }
 );
@@ -150,7 +155,13 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       sheet: (content, options = {}) => add({ kind: 'sheet', content, options }),
       menu: (anchor, sections, from) => {
         const source = control(anchor);
-        const open = () => add({ kind: 'menu', source, anchor: atRest(source), sections, from });
+        const open = () => {
+          // Opened again before its glass is back, it goes on from there.
+          const old = goingBack.get(source);
+          const glass = old?.isConnected ? old.getBoundingClientRect() : undefined;
+          if (glass) setLayers((list) => list.filter((layer) => !(layer.free && layer.kind === 'menu' && layer.source === source)));
+          add({ kind: 'menu', source, anchor: atRest(source), sections, from, stayed: lastPress.stayed, glass });
+        };
         const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? lastPress.at + POURS_MS - performance.now() : 0;
         if (wait <= 0) return open();
         if (opening.current) return;
@@ -171,12 +182,18 @@ export function OverlayHost({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const remove = useCallback((layer: Layer) => {
-    setLayers((list) => list.filter((other) => other.key !== layer.key));
-    requestAnimationFrame(() => {
-      if (layer.opener instanceof HTMLElement && layer.opener.isConnected) layer.opener.focus({ preventScroll: true });
-    });
+  const backTo = useRef<Element | null>(null);
+  /** Takes a layer away; one that still `draws` only gives the page back. */
+  const remove = useCallback((layer: Layer, draws = false) => {
+    setLayers((list) => (draws ? list.map((other) => (other.key === layer.key ? { ...other, free: true } : other)) : list.filter((other) => other.key !== layer.key)));
+    if (!layer.free) backTo.current = layer.opener;
   }, []);
+  // The page takes no focus before it is free again.
+  useLayoutEffect(() => {
+    const opener = backTo.current;
+    backTo.current = null;
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+  }, [layers]);
 
   /** A sheet shows the toasts of what is in it, and scales them with it. */
   const top = layers.findLast((layer) => layer.kind === 'sheet');
@@ -186,13 +203,13 @@ export function OverlayHost({ children }: { children: ReactNode }) {
 
   return (
     <OverlaysContext.Provider value={api}>
-      <div className="stage" inert={layers.length > 0} data-under-sheet={layers.some((layer) => layer.kind === 'sheet') ? '' : undefined}>
+      <div className="stage" inert={layers.some((layer) => !layer.free)} data-under-sheet={layers.some((layer) => layer.kind === 'sheet') ? '' : undefined}>
         {children}
       </div>
       {layers.map((layer, index) => {
-        const props = { gone: () => remove(layer), inert: index < layers.length - 1 };
+        const props = { gone: (draws?: boolean) => remove(layer, draws), inert: layers.slice(index + 1).some((other) => !other.free) };
         if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} content={layer.content} toasts={layer === top ? shownToasts : null} />;
-        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} from={layer.from} />;
+        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} from={layer.from} stayed={layer.stayed} glass={layer.glass} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
         return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} />;
       })}
@@ -202,7 +219,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
 }
 
 interface LayerProps {
-  gone: () => void;
+  gone: (draws?: boolean) => void;
   inert: boolean;
 }
 
@@ -425,16 +442,17 @@ function Toast({ message, leaving: replaced, gone }: Omit<ToastState, 'key'> & {
   return <Motion className="toast card" role="status" live={{ y, opacity: shown }}>{setText(message)}</Motion>;
 }
 
-function useLeave(gone: () => void) {
+function useLeave(gone: LayerProps['gone']) {
   const [leaving, setLeaving] = useState(false);
   const after = useRef<(() => void) | undefined>(undefined);
   const over = useRef(false);
   // More than one animation may report the end.
-  const done = useCallback(() => {
+  const done = useCallback((draws = false) => {
     if (over.current) return;
-    over.current = true;
-    gone();
+    over.current = !draws;
+    gone(draws);
     after.current?.();
+    after.current = undefined;
   }, [gone]);
   const leave = useCallback((then?: () => void) => {
     after.current = then;
@@ -447,8 +465,8 @@ function useLeave(gone: () => void) {
   return { leaving, leave, done };
 }
 
-/** Pours the control into the panel when it has its place, and back when it leaves. */
-function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean, leaving: boolean, done: () => void) {
+/** Pours the control, or the `glass` that was still going back to it, into the panel when it has its place, and back when it leaves. */
+function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean, leaving: boolean, done: (draws?: boolean) => void, glass?: DOMRect) {
   const shell = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const over = useRef(done);
@@ -458,10 +476,17 @@ function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean
     const { offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height } = content.current!.parentElement!;
     const parts = { shell: shell.current!, content: content.current!, control: anchor, panel: new DOMRect(x, y, width, height), radius: Math.min(33, height / 2) };
     source?.setAttribute('data-in-menu', '');
-    if (leaving) void morph(parts, 'close', () => source?.removeAttribute('data-in-menu')).then(() => over.current());
-    else void morph(parts, 'open');
-    return () => source?.removeAttribute('data-in-menu');
-  }, [placed, leaving, anchor, source]);
+    let free: ReturnType<typeof setTimeout> | undefined;
+    if (leaving) {
+      if (source) goingBack.set(source, parts.shell);
+      free = setTimeout(() => over.current(true), SHUT_MS);
+      void morph({ ...parts, button: source?.matches('.press-glass') ? source : null }, 'close', () => source?.removeAttribute('data-in-menu')).then(() => over.current());
+    } else void morph({ ...parts, control: glass ?? anchor }, 'open');
+    return () => {
+      clearTimeout(free);
+      source?.removeAttribute('data-in-menu');
+    };
+  }, [placed, leaving, anchor, source, glass]);
   return { shell, content };
 }
 
@@ -538,7 +563,7 @@ const toLeftPixel = (points: number) => Math.floor(points * 3 + 0.3) / 3;
 /** WebKit draws the texts of what is scaled down a pixel high. */
 const SHRUNK = 0.27;
 
-function Menu({ source, anchor, sections: first, lifts, row, from, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back' }) {
+function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; stayed?: boolean; glass?: DOMRect }) {
   const { leaving, leave, done } = useLeave(gone);
   /** The submenus gone into, by their items' labels. */
   const [path, setPath] = useState<string[]>([]);
@@ -563,7 +588,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, gone, inert }
     // A bar's menu grows over its control; a held element's stands beside it, on the side with more room.
     const below = lifts ? anchor.top + anchor.height / 2 < HEIGHT / 2 : anchor.top + height < HEIGHT - 40;
     const bar = source.matches('.bar-glass');
-    const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : bar ? -1.33 : anchor.height < 36 ? -0.67 : source.matches('.header-circle') && !single ? -2.33 : -1;
+    const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : bar ? -1.33 : anchor.height < 36 ? -0.67 : source.matches('.header-circle') && !single ? (stayed ? -4.67 : -2.33) : -1;
     const top = below ? grown.top + gap : grown.bottom - gap - height;
     if (from === 'picker') {
       const y = anchor.top + anchor.height / 2;
@@ -576,13 +601,13 @@ function Menu({ source, anchor, sections: first, lifts, row, from, gone, inert }
       // In a bar's glass one row stands where the first of several does.
       top: Math.min(HEIGHT - 34 - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : 0)) : Math.ceil(top * 3 - 0.1) / 3) + (bar && single ? 1.33 : 0)),
     });
-  }, [anchor, path, lifts, from, source, single]);
+  }, [anchor, path, lifts, from, stayed, source, single]);
   // Before it has its place it is hidden, and takes no focus.
   useLayoutEffect(() => {
     if (place) panel.current!.focus({ preventScroll: true });
   }, [place]);
 
-  const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done);
+  const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done, glass);
   // The held element's copy above the dimmed page.
   const up = grow(anchor);
   const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, anchor, grown: up.width / anchor.width, leaving, done }, panel, shell, content);

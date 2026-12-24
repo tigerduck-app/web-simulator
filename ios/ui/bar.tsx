@@ -35,7 +35,7 @@ export function BarButtons({ items }: { items: BarItem[] }) {
 /** One bar button. */
 export const BarButton = (item: BarItem) => <BarButtons items={[item]} />;
 
-const HOLD_MS = 600;
+const HOLD_MS = 615;
 
 /** The round back button of a page, which iOS names after the page below. Held, it lists all pages below. */
 export function BackButton({ label, onClick }: { label: string; onClick: () => void }) {
