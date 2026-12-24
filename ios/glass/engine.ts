@@ -35,6 +35,8 @@ const DRAWN = 'data-glass-drawn';
 const WATCHED = '.glass';
 /** In glass, what marks the choice. */
 const PILL = 'data-glass-pill';
+/** Those of glass that is no drop. */
+const NO_CORNERS = [0, 0, 0, 0, 0, 0, 0, 0];
 
 /** The same for the keyframes of an animation. */
 const MOVING = new Set(['transform', 'translate', 'scale', 'opacity', 'offset', 'computedOffset', 'easing', 'composite']);
@@ -284,27 +286,37 @@ class Engine {
     const [width, height] = [px(style.width), px(style.height)];
     // A style's lengths are rounded, which is no scale.
     const [scaleX, scaleY] = [rect.width / width, rect.height / height].map((scale) => (Math.abs(scale - 1) < 0.0005 ? 1 : scale));
-    const side = Math.min(width, height);
+    const [budX, budY, bud, meld] = ['--bud-x', '--bud-y', '--bud', '--meld'].map((name) => Number(style.getPropertyValue(name)));
+    const side = Math.max(Math.min(width, height), 2 * bud);
+    /** How far the other one stands out of it, on the left, above, on the right and below. */
+    const [left, top, right, bottom] = [bud - budX, bud - budY, budX + bud - width, budY + bud - height].map((far) => (bud ? Math.max(0, far) : 0));
     const recipe = recipeOf(side, dark, ratio);
     const outset = outsetOf(recipe);
     // Browsers put a canvas on whole points, and would stretch and blur one that lies between them.
     const step = Number.isInteger(ratio) ? 1 : 1 / ratio;
-    const snap = (at: number, scale: number) => (scale === 1 ? at - Math.floor((at - outset) / step) * step : outset);
-    const shape = { x: snap(rect.x, scaleX), y: snap(rect.y, scaleY), width, height };
-    const smooth = Number(/superellipse\(([\d.]+)\)/.exec(style.getPropertyValue('corner-top-left-shape'))?.[1] ?? 1) > 1.3 ? 1.528 : 1;
+    const snap = (at: number, scale: number, before: number) => (scale === 1 ? at - Math.floor((at - before) / step) * step : before);
+    const shape = { x: snap(rect.x, scaleX, outset + left), y: snap(rect.y, scaleY, outset + top), width, height };
+    const curve = Number(/superellipse\(([\d.]+)\)/.exec(style.getPropertyValue('corner-top-left-shape'))?.[1] ?? 1);
+    const smooth = curve > 1.3 ? 1.528 : 1;
+    const radii = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius];
+    const isDrop = radii.some((radius) => radius !== radii[0] || radius.includes(' '));
     const pill = host.querySelector(`[${PILL}]`);
     const chosen = pill?.checkVisibility({ visibilityProperty: true }) ? pill.getBoundingClientRect() : null;
     return {
       x: rect.x - shape.x * scaleX,
       y: rect.y - shape.y * scaleY,
-      width: Math.ceil((shape.x + width + outset) / step) * step,
-      height: Math.ceil((shape.y + height + outset) / step) * step,
+      width: Math.ceil((shape.x + width + right + outset) / step) * step,
+      height: Math.ceil((shape.y + height + bottom + outset) / step) * step,
       scaleX,
       scaleY,
       shape,
       radius: Math.min(side / 2, px(style.borderTopLeftRadius) / smooth),
       recipe,
       tint: colorOf(style.getPropertyValue('--glass-tint')),
+      corners: isDrop ? radii.flatMap((radius) => { const [wide, high = wide] = radius.split(' ').map(px); return [wide, high]; }) : NO_CORNERS,
+      full: isDrop ? 2 ** curve : 0,
+      bud: [shape.x + budX, shape.y + budY, bud, meld],
+      clear: Number(style.getPropertyValue('--glass-clear')),
       pill: chosen && { x: shape.x + (chosen.x - rect.x) / scaleX, y: shape.y + (chosen.y - rect.y) / scaleY, width: chosen.width / scaleX, height: chosen.height / scaleY },
       dark,
     };

@@ -151,3 +151,20 @@ check('its canvases lie on whole points, where no browser stretches them', async
   }));
   assert.ok(off.length >= 8 && Math.max(...off) < 0.03, `off by ${Math.max(...off)}`);
 });
+
+check('it draws a drop with a corner of its own, and another one that flows into it', async (t) => {
+  const page = await phone(t);
+  const alpha = await page.evaluate(async () => {
+    const drop = document.createElement('div');
+    drop.className = 'glass';
+    drop.style.cssText = 'position:absolute;z-index:9;left:100px;top:200px;width:80px;height:80px;border-radius:40px 4px 40px 40px;corner-shape:round;--bud:12;--bud-x:40;--bud-y:-16;--meld:30';
+    document.querySelector('.tabbar').parentElement.append(drop);
+    while (!drop.hasAttribute('data-glass-drawn')) await new Promise(requestAnimationFrame);
+    const canvas = drop.querySelector('.glass-view');
+    const [host, box] = [drop.getBoundingClientRect(), canvas.getBoundingClientRect()];
+    const at = (x, y) => canvas.getContext('2d').getImageData(host.x - box.x + x, host.y - box.y + y, 1, 1).data[3];
+    return { round: at(4, 4), pointed: at(76, 4), bud: at(40, -16), neck: at(40, -2), beside: at(12, -16) };
+  });
+  assert.ok(alpha.pointed === 255 && alpha.bud === 255 && alpha.neck === 255, `inside: ${JSON.stringify(alpha)}`);
+  assert.ok(alpha.round < 60 && alpha.beside < 60, `outside: ${JSON.stringify(alpha)}`);
+});

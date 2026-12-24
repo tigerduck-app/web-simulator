@@ -42,6 +42,13 @@ export interface Frame extends Box {
   readonly pill: Box | null;
   /** The colour laid over what the glass shows: red, green, blue and opacity. */
   readonly tint: readonly number[];
+  /** The width and height of each corner of a drop, clockwise from the top left, and how full they are; 0 is no drop. */
+  readonly corners: readonly number[];
+  readonly full: number;
+  /** The centre and radius of a round one that flows into it, and how far the two flow together. */
+  readonly bud: readonly number[];
+  /** How much of the page shows as it is. */
+  readonly clear: number;
   readonly dark: boolean;
 }
 
@@ -215,7 +222,7 @@ export class Renderer {
       const frame = surface?.frame;
       if (!frame || isEmpty(frame)) continue;
       const area = areaOf(frame, ratio);
-      const signature = [ratio, frame.scaleX, frame.scaleY, frame.width, frame.height, frame.shape.x, frame.shape.y, frame.shape.width, frame.shape.height, frame.radius, ...frame.tint, ...frame.recipe, ...(frame.pill ? [frame.pill.x, frame.pill.y, frame.pill.width, frame.pill.height] : [])];
+      const signature = [ratio, frame.scaleX, frame.scaleY, frame.width, frame.height, frame.shape.x, frame.shape.y, frame.shape.width, frame.shape.height, frame.radius, frame.full, frame.clear, ...frame.corners, ...frame.bud, ...frame.tint, ...frame.recipe, ...(frame.pill ? [frame.pill.x, frame.pill.y, frame.pill.width, frame.pill.height] : [])];
       const pieces = this.#pieces(index, area, signature, ratio);
       if (signature.length === surface!.signature.length && signature.every((value, i) => value === surface!.signature[i])) continue;
       surface!.signature = signature;
@@ -330,6 +337,10 @@ export class Renderer {
       uPillFace: pillMatrix(frame.dark),
       uTint: frame.tint,
       uRadius: frame.radius,
+      uCorners: frame.corners,
+      uFull: frame.full,
+      uBud: frame.bud,
+      uClear: frame.clear,
       uRecipe: recipe,
       uPixel: pixel,
       uDensity: density * frame.scaleX,

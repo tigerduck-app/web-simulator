@@ -14,6 +14,11 @@ uniform float uPixel;
 // Centre and half size, and the radius of its corners.
 uniform vec4 uShape;
 uniform float uRadius;
+// Or, for a drop, the width and height of each corner, clockwise from the top left, and how full they are: 2 is an ellipse, 0 no drop.
+uniform vec2 uCorners[4];
+uniform float uFull;
+// A round one that flows into it: its centre and radius, or none, and how far the two flow together.
+uniform vec4 uBud;
 uniform float uRecipe[RECIPE_LENGTH];
 uniform vec4 uFace[3];
 uniform vec4 uBleed[3];
@@ -22,6 +27,8 @@ uniform vec4 uPill;
 uniform vec4 uPillFace[3];
 // The colour laid over what the glass shows, under its light.
 uniform vec4 uTint;
+// How much of the page it shows as it is, while it pours.
+uniform float uClear;
 
 out vec4 color;
 
@@ -62,14 +69,32 @@ vec3 corner(vec2 p, vec2 halfSize, float radius) {
   return vec3(min(max(q.x, q.y), 0.0) + extent * contour, normal);
 }
 
+vec3 drop(vec2 local, vec2 side) {
+  for (int i = 0; i < 4; i += 1) {
+    vec2 way = vec2(i == 1 || i == 2 ? 1.0 : -1.0, i > 1 ? 1.0 : -1.0);
+    vec2 radius = max(uCorners[i], 0.001);
+    vec2 q = (local * way - uShape.zw) / radius + 1.0;
+    if (q.x <= 0.0 || q.y <= 0.0) continue;
+    float along = max(pow(pow(q.x, uFull) + pow(q.y, uFull), 1.0 / uFull), 0.001);
+    vec2 slope = pow(q / along, vec2(uFull - 1.0)) / radius;
+    return vec3((along - 1.0) / length(slope), normalize(slope) * way);
+  }
+  vec2 beyond = abs(local) - uShape.zw;
+  return beyond.x > beyond.y ? vec3(beyond.x, side.x, 0.0) : vec3(beyond.y, 0.0, side.y);
+}
+
 vec3 field(vec2 p) {
   vec2 local = p - uShape.xy;
   vec2 side = vec2(local.x < 0.0 ? -1.0 : 1.0, local.y < 0.0 ? -1.0 : 1.0);
-  vec3 shape = corner(abs(local), uShape.zw, uRadius);
-  vec2 normal = shape.yz * side;
+  vec3 shape = uFull > 0.0 ? drop(local, side) : corner(abs(local), uShape.zw, uRadius) * vec3(1.0, side);
+  vec2 normal = shape.yz;
   vec2 ellipse = vec2(local.x, uShape.z * local.y / uShape.w);
   if (uRecipe[ovalization] > 0.0 && dot(ellipse, ellipse) > 0.0) normal = normalize(mix(normal, normalize(ellipse), uRecipe[ovalization]));
-  return vec3(shape.x, normal);
+  if (uBud.z <= 0.0) return vec3(shape.x, normal);
+  vec2 away = p - uBud.xy;
+  float middle = max(length(away), 0.001);
+  float share = unit(0.5 + 0.5 * (shape.x - middle + uBud.z) / max(uBud.w, 0.001));
+  return vec3(mix(shape.x, middle - uBud.z, share) - uBud.w * share * (1.0 - share), normalize(mix(normal, away / middle, share)));
 }
 
 // ---- The backdrop ----
@@ -181,6 +206,7 @@ void main() {
     vec3 c = face(p, distance, normal, 0.0);
     float pill = uPill.z > 0.0 ? unit(0.5 - corner(abs(p - uPill.xy), uPill.zw, min(uPill.z, uPill.w)).x / uPixel) : 0.0;
     if (pill > 0.0) c = mix(c, unit3(apply(uPillFace, unit3(face(p, distance, normal, PILL_BLUR)))), pill);
+    if (uClear > 0.0) c = mix(c, page(p, 0.0), uClear);
     c = mix(c, uTint.rgb, uTint.a);
     result = mix(result, vec4(c, 1.0), covered);
     float d = field(p - vec2(0.0, uRecipe[ringOffset])).x / uRecipe[ringBlur];

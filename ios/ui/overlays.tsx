@@ -737,7 +737,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
           event.preventDefault();
         }}
       >
-        <div ref={shell} className="menu-glass glass"><div className="menu-blur" /></div>
+        <div ref={shell} className="menu-glass glass" />
         <div ref={content} className="menu-content">
         {label ? (
           <button type="button" className="menu-row menu-back" role="menuitem" onClick={() => setPath((list) => list.slice(0, -1))}>
@@ -838,7 +838,7 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
             leave(() => chosen.onSelect?.(typed));
           }}
         >
-          <div className="menu-glass glass"><div className="menu-blur" /></div>
+          <div className="menu-glass glass" />
           <h2 id={id} className={message ? 'headline' : 'alert-title'}>{setText(title, 3)}</h2>
           {message ? <div ref={said} className="alert-message">{typeof message === 'string' ? inAlert(message) : message}</div> : null}
           {field ? (
@@ -924,7 +924,6 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
         }}
       >
         <div ref={shell} className="menu-glass glass">
-          <div className="menu-blur" />
           <div className="dialog-tail" style={{ ['--tail-shape' as string]: `path('${TAIL_LINE}z')` }}><svg viewBox="0 0 34 13" aria-hidden="true"><path d={TAIL_LINE} /></svg></div>
         </div>
         <div ref={content} className="menu-content">

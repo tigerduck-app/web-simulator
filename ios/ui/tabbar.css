@@ -2,22 +2,6 @@
 .tabbar-pill { position: absolute; left: 4px; top: 4px; height: 54px; }
 .tabbar-pill::before { content: ''; position: absolute; inset: 0; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 20 / 0.08); }
 :root[data-theme='dark'] .tabbar-pill::before { background: rgb(255 255 255 / 0.037); }
-/* The blur takes in what lies beside the bar, as the app's does; WebKit's stops at the element. */
-.tabbar.glass::before { inset: -16px; border-radius: 0; clip-path: inset(16px round 31px); }
-/* What is dark under the bar, such as text, shades its glass less than a plain blur would. */
-:root[data-theme='light'] .tabbar.glass::before { -webkit-backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); backdrop-filter: blur(14px) saturate(1.4) contrast(0.65) brightness(1.2); inset: -32px; clip-path: inset(32px round 31px); opacity: 1; background: linear-gradient(rgb(255 255 255 / 0.28) 32px, rgb(255 255 255 / 0) 42px), var(--glass); -webkit-mask-image: linear-gradient(#000 41px, rgb(0 0 0 / 0.96) 45px 81px, #000 85px); mask-image: linear-gradient(#000 41px, rgb(0 0 0 / 0.96) 45px 81px, #000 85px); }
-/* In the dark a fifth of what the glass shows is clear, away from its rim, which bends the light. Its colours are stronger. */
-:root[data-theme='dark'] .tabbar.glass::before { background: none; opacity: 1; -webkit-backdrop-filter: blur(0.5px) saturate(1.36) brightness(0.96); backdrop-filter: blur(0.5px) saturate(1.36) brightness(0.96); }
-.tabbar-tint::before {
-  content: '';
-  position: absolute;
-  inset: -32px;
-  clip-path: inset(32px round 31px);
-  -webkit-backdrop-filter: blur(14px) saturate(1.13) brightness(0.95);
-  backdrop-filter: blur(14px) saturate(1.13) brightness(0.95);
-  -webkit-mask-image: linear-gradient(#000 41px, rgb(0 0 0 / 0.84) 45px 81px, #000 85px);
-  mask-image: linear-gradient(#000 41px, rgb(0 0 0 / 0.84) 45px 81px, #000 85px);
-}
 .tabbar-tint { display: none; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
 :root[data-theme='dark'] .tabbar-tint { display: block; }
 .tabbar-tint > * { position: absolute; left: 4px; top: 4px; height: 54px; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 0 / 0.15); box-shadow: 0 0 0 400px rgb(255 255 255 / 0.136); }
@@ -41,7 +25,6 @@
 :root[data-theme='dark'] .tabbar-tab.tabbar-tab[aria-selected='true'] { color: color-mix(in srgb, var(--accent) 91%, white); }
 [data-glass-drawn] > .tabbar-pill::before { content: none; }
 [data-glass-drawn]:not(.tabbar-wet) > .tabbar-tint.tabbar-tint, [data-glass-drawn] > .tabbar-tint.tabbar-tint > * { display: none; }
-[data-glass-drawn] > .tabbar-tint::before { content: none; }
 /* The selected tab adds its colour to three quarters of the light of the glass under it. In the light, the glass dims it by a third of its own shade. */
 .tabbar-grey, .tabbar-dim { display: none; pointer-events: none; }
 :root:not(:has(.alert, .dialog, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) {

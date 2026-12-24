@@ -124,7 +124,6 @@
 :root:has(.alert):not(:has(.alert-field)) .scanner-sources button { color: #525252; }
 :root:has(.scanner) .alert > .menu-glass::after { box-shadow: none; }
 /* Light glass lets more of the black through than of a page. */
-:root[data-theme='light']:has(.scanner) .alert > .menu-glass > .menu-blur::before { background: rgb(255 255 255 / 0.533); }
 :root[data-theme='light']:has(.scanner) .alert { --alert-fill: rgb(0 0 0 / 0.228); }
 :root[data-theme='light']:has(.scanner) .alert .alert-message { color: rgb(0 0 0 / 0.75); }
 

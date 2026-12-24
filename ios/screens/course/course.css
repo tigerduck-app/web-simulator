@@ -200,12 +200,6 @@
 .preview-presentation .preview-page { padding: 4px 0 0 5.5px; }
 .preview-spreadsheet .preview-page { padding: 3.8px 0 0 8px; }
 :root:has(.preview:not(.preview-pdf)) .status { color: #000; }
-:root[data-theme='dark'] .preview:not(.preview-pdf) { --glass: rgb(179 179 179); --glass-line: -0.67px 0 rgb(0 0 20 / 0.3), 0.67px 0 rgb(0 0 20 / 0.3); }
-:root[data-theme='light'] .preview.preview-presentation {
-  --glass: rgb(216 223 233);
-  --glass-shadow: inset 0 0.34px rgb(255 255 255 / 0.35), inset 0 0.67px rgb(255 255 255 / 0.3), inset 0 1px rgb(255 255 255 / 0.2), inset 0 -0.34px rgb(255 255 255 / 0.35), inset 0 -0.67px rgb(255 255 255 / 0.3), inset 0 -1px rgb(255 255 255 / 0.2);
-}
-:root[data-theme='dark'] .preview.preview-presentation { --glass: rgb(153 161 171); }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
 /* Quick Look puts its symbols two pixels lower than the pages do. */
 .preview-title { position: absolute; top: 11.67px; left: 72px; right: 98px; display: grid; justify-content: center; }
