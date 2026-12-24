@@ -173,7 +173,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
                 </ContextMenu>
               </SwipeRow>
             ))}
-            {shown.length ? null : <div className="home-none"><EmptyState icon={sf('checkmark.circle')} title={t('home_assignments_all_good')} message={t(NONE[filter])} height={157} /></div>}
+            {shown.length ? null : <div className="home-none"><EmptyState icon={sf('checkmark.circle')} title={t('home_assignments_all_good')} message={t(NONE[filter])} height={167.67} /></div>}
             </>
           ) : (
             <><SectionHeader title={titleOf(section, t)} /><Shortcuts section={section} /></>
