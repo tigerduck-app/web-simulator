@@ -21,7 +21,7 @@ import { NavStack, useNav } from './ui/NavStack';
 import { sf } from './ui/Icon';
 import { OverlayHost, useOverlays } from './ui/overlays';
 import { SwipeScope } from './ui/SwipeRow';
-import { HomeIndicator, StatusBar } from './ui/StatusBar';
+import { StatusBar } from './ui/StatusBar';
 import { TabBar } from './ui/TabBar';
 import './app.css';
 
@@ -41,7 +41,6 @@ export function App({ locale, setLocale, theme }: { locale: Locale; setLocale: (
           </LocaleSwitch.Provider>
         </Stores>
         <StatusBar />
-        <HomeIndicator />
       </GestureScope>
     </LocaleContext.Provider>
   );

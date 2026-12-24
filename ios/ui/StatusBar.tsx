@@ -19,6 +19,3 @@ export function StatusBar() {
     </div>
   );
 }
-
-/** The bar at the foot of the screen that iOS draws over every app. */
-export const HomeIndicator = () => <div className="home-indicator" aria-hidden="true" />;

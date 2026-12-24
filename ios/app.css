@@ -5,8 +5,6 @@
 .tab-page[data-away] { visibility: hidden; }
 .status { position: absolute; z-index: 90; inset: 0 0 auto; height: 62px; pointer-events: none; }
 .status-time { position: absolute; top: 21.33px; left: 0; width: 163.58px; text-align: center; font-size: 18px; line-height: 22px; font-weight: 600; }
-.home-indicator { position: absolute; z-index: 90; left: 129px; top: 861px; width: 144px; height: 5px; border-radius: 2.5px; background: rgb(16 16 16 / 0.64); pointer-events: none; }
-:root[data-theme='dark'] .home-indicator { background: rgb(71 71 71 / 0.64); }
 .status-icons { position: absolute; top: 24px; left: 276px; }
 
 .card { border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--card); box-shadow: var(--card-shadow); }
