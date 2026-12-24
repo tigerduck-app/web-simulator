@@ -29,8 +29,8 @@ export class TigerDuckSimulator extends HTMLElement {
   #waiting = 0;
   #pinging = 0;
   #resize = new ResizeObserver(() => this.#fit());
-  /** The screen the simulator was last told to show. */
-  #shown = '';
+  /** What the simulator was last told to show. */
+  #told = { lang: '', screen: '' };
   #seen = false;
   /** Whether it still starts by itself, once for each time it is put on a page. */
   #auto: 'waits' | 'soon' | 'over' = 'over';
@@ -103,9 +103,8 @@ export class TigerDuckSimulator extends HTMLElement {
   attributeChangedCallback(name: string) {
     if (!this.isConnected) return;
     this.#show();
-    const { lang, theme } = this.#state;
-    if (name === 'screen') this.#goTo();
-    else this.#send({ type: MARK, lang, theme });
+    const { lang, theme, screen } = this.#state;
+    this.#send(name === 'screen' ? { type: MARK, screen } : { type: MARK, lang, theme });
   }
 
   /** Where the simulator of the platform is. */
@@ -125,7 +124,7 @@ export class TigerDuckSimulator extends HTMLElement {
     iframe.src = url.href;
     if (focus) iframe.addEventListener('load', () => iframe.focus({ preventScroll: true }), { once: true });
     this.#iframe = iframe;
-    this.#shown = screen;
+    this.#told = { lang, screen };
     this.toggleAttribute('data-running', true);
     this.#stage.insertBefore(iframe, this.#button);
     this.#wait(READY_MS);
@@ -159,15 +158,10 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#waiting = window.setTimeout(() => (document.hidden || !this.#seen ? this.#wait(ms) : this.#fail()), ms);
   }
 
-  #goTo() {
-    const { screen } = this.#state;
-    if (!this.#ready || screen === this.#shown) return;
-    this.#shown = screen;
-    this.#send({ type: MARK, screen });
-  }
-
   #send(message: HostMessage) {
-    if (this.#ready) this.#iframe?.contentWindow?.postMessage(message, ORIGIN);
+    if (!this.#ready) return;
+    this.#told = { lang: message.lang ?? this.#told.lang, screen: message.screen ?? this.#told.screen };
+    this.#iframe?.contentWindow?.postMessage(message, ORIGIN);
   }
 
   /** A simulator that never came up, or stopped answering, is started once more; after that the picture stays. */
@@ -189,12 +183,14 @@ export class TigerDuckSimulator extends HTMLElement {
       return;
     }
     if (name === 'ready') {
-      clearTimeout(this.#waiting);
       this.#ready = true;
+      const { lang, theme, screen } = this.#state;
+      const told = this.#told;
+      this.#send({ type: MARK, lang, theme, screen: screen === told.screen ? undefined : screen });
+      // Asked for something else while it came up, it starts again, and is ready once that shows.
+      if (lang !== told.lang || screen !== told.screen) return this.#wait(READY_MS);
+      clearTimeout(this.#waiting);
       this.toggleAttribute('data-ready', true);
-      const { lang, theme } = this.#state;
-      this.#send({ type: MARK, lang, theme });
-      this.#goTo();
       clearInterval(this.#pinging);
       this.#pinging = window.setInterval(() => {
         if (document.hidden) return;

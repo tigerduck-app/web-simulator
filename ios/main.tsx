@@ -38,17 +38,19 @@ function Root() {
   // Another screen starts the app again, so its steps always begin at Home.
   const [run, setRun] = useState({ count: 0, screen: asked.get('screen') ?? 'home' });
 
+  /** The language it speaks, or is about to. */
+  const speaks = useRef(locale);
   /** The steps under way. The next app starts once their last finger is off this one. */
   const opening = useRef<{ stop: () => void; over: Promise<unknown> }>({ stop: () => {}, over: Promise.resolve() });
   const restart = (lang?: Locale, screen?: string) => {
     opening.current.stop();
+    if (lang) speaks.current = lang;
     void opening.current.over.then(() => {
       if (lang) setLocale(lang);
       setRun((last) => ({ count: last.count + 1, screen: screen ?? last.screen }));
     });
   };
 
-  const speaks = useRef(locale);
   useEffect(() => {
     speaks.current = locale;
     root.lang = locale === 'en' ? 'en' : 'zh-Hant';

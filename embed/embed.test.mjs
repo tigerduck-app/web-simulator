@@ -66,7 +66,8 @@ check('shows the screen that its host asked for while it was starting', async (t
   const frame = await simulator(page);
   await page.evaluate(() => document.querySelector('tigerduck-simulator').setAttribute('screen', 'mail-message'));
   await page.waitForFunction(() => window.told.includes('ready'));
-  await frame.waitForSelector('.nav-page-top', { timeout: 15_000 });
+  assert.equal(await frame.locator('.nav-page-top').count(), 1);
+  assert.deepEqual(await told(page), ['ready']);
 });
 
 check('shows the last of two screens asked for in a row', async (t) => {
@@ -213,6 +214,40 @@ check('taps after a long press that the browser took away', async (t) => {
   assert.ok(await tab.isVisible());
 });
 
+check('taps with one finger while another holds a menu open', async (t) => {
+  const page = await phone(t, 'home');
+  const chosen = await page.evaluate(async () => {
+    const button = document.querySelector('.page [aria-haspopup="menu"]');
+    const { left, top, width, height } = button.getBoundingClientRect();
+    window.point('pointerdown', 7, left + width / 2, top + height / 2);
+    await new Promise((done) => setTimeout(done, 1200));
+    const row = document.querySelector('.menu .menu-row');
+    const box = row.getBoundingClientRect();
+    let chosen = 0;
+    row.addEventListener('click', () => (chosen += 1));
+    window.point('pointerdown', 8, box.left + 60, box.top + 20);
+    window.point('pointerup', 8, box.left + 60, box.top + 20);
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    return chosen;
+  });
+  assert.equal(chosen, 1);
+});
+
+check('keeps the last of two languages', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  const frame = await simulator(page);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.evaluate(async () => {
+    const one = document.querySelector('tigerduck-simulator');
+    one.setAttribute('screen', 'mail-reply');
+    await new Promise((done) => setTimeout(done, 100));
+    one.setAttribute('lang', 'zh');
+    one.setAttribute('lang', 'en');
+  });
+  await page.waitForTimeout(4000);
+  assert.equal(await frame.evaluate(() => document.documentElement.lang), 'en');
+});
+
 check('chooses nothing in a menu when the browser takes the finger away', async (t) => {
   const page = await phone(t, 'course-announcements-hold');
   await page.evaluate(async () => {
@@ -241,7 +276,7 @@ check('keeps a sheet open when the browser takes the finger away', async (t) => 
 
 check('lets a second finger change nothing about a sheet that the first one pulls', async (t) => {
   const page = await phone(t, 'clubs');
-  const [pulled, after] = await page.evaluate(async () => {
+  const [pulled, still, after] = await page.evaluate(async () => {
     const sheet = document.querySelector('.sheet');
     const rest = sheet.getBoundingClientRect().top;
     const row = sheet.querySelector('.page-scroll .list-row');
@@ -252,12 +287,34 @@ check('lets a second finger change nothing about a sheet that the first one pull
     // It rests before it lifts, and throws nothing.
     await new Promise((done) => setTimeout(done, 150));
     window.fingers('touchend', row, [[1, 200, 420]]);
+    await new Promise((done) => setTimeout(done, 300));
+    const still = sheet.getBoundingClientRect().top - rest;
     window.fingers('touchend', row, []);
     await new Promise((done) => setTimeout(done, 1500));
-    return [pulled, sheet.getBoundingClientRect().top - rest];
+    return [pulled, still, sheet.getBoundingClientRect().top - rest];
   });
+  assert.ok(Math.abs(still - pulled) < 1, `the second finger's end moved it from ${pulled} to ${still}`);
   assert.ok(pulled > 100, `the sheet had come ${pulled} points`);
   assert.ok(Math.abs(after) < 1, `the sheet stayed ${after} points off`);
+});
+
+check('lets one finger only hold a sheet', async (t) => {
+  const page = await phone(t, 'clubs');
+  const [one, two] = await page.evaluate(async () => {
+    const top = () => document.querySelector('.sheet').getBoundingClientRect().top;
+    // On the page's content a finger's drag is the browser's to give, a mouse's is not.
+    const mouse = { pointerType: 'mouse' };
+    window.point('pointerdown', 7, 201, 80, mouse);
+    for (let y = 80; y <= 180; y += 10) window.point('pointermove', 7, 201, y, mouse);
+    await window.frames2();
+    const one = top();
+    window.point('pointerdown', 8, 201, 20);
+    for (let y = 20; y <= 500; y += 20) window.point('pointermove', 8, 201, y);
+    await window.frames2();
+    return [one, top()];
+  });
+  assert.ok(one > 120, `the sheet had come to ${one}`);
+  assert.ok(Math.abs(two - one) < 1, `the second finger took it from ${one} to ${two}`);
 });
 
 check('goes back with one finger only', async (t) => {
