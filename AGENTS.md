@@ -5,6 +5,7 @@ A phone in a web page that looks and behaves like the TigerDuck app. `GLOSSARY.m
 
 - `ios/` draws the iOS app; `android/` will draw the Android app on its own. They share `demo/`, `embed/`
   and `fidelity/`, never UI.
+- `docs/app-inconsistencies.md` lists where the app treats one thing in two ways. Add what you find while you draw a screen.
 - `demo/` holds the app's demo account and texts, copied by `npm run sync-demo` from `.cache/app`, the app
   at its newest release tag. Never edit `demo.json` or `strings.json` by hand.
 - `npm run dev` opens the board at http://localhost:5190/. One server serves everyone: do not start another.
