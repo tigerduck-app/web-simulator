@@ -114,6 +114,15 @@ function atRest(element: Element): DOMRect {
 /** Side by side in the bar, buttons share one glass, and a menu grows out of all of it. */
 const control = (element: Element) => element.closest('.bar-glass') ?? element;
 
+/** Shows an element again whose menu has closed over it, at once and not as after a press. */
+function comesBack(source: Element) {
+  if (!(source instanceof HTMLElement)) return;
+  source.style.transition = 'none';
+  source.removeAttribute('data-in-menu');
+  void source.offsetWidth;
+  source.style.transition = '';
+}
+
 const OverlaysContext = createContext<Overlays | null>(null);
 export function useOverlays(): Overlays {
   const value = useContext(OverlaysContext);
@@ -512,11 +521,11 @@ function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean
     if (leaving) {
       if (source) goingBack.set(source, parts.shell);
       free = setTimeout(() => over.current(true), SHUT_MS);
-      void morph({ ...parts, button: source?.matches('.press-glass') ? source : null }, 'close', () => source?.removeAttribute('data-in-menu')).then(() => over.current());
+      void morph({ ...parts, button: source?.matches('.press-glass') ? source : null }, 'close', () => source && comesBack(source)).then(() => over.current());
     } else void morph({ ...parts, control: glass ?? anchor }, 'open');
     return () => {
       clearTimeout(free);
-      source?.removeAttribute('data-in-menu');
+      source && comesBack(source);
     };
   }, [placed, leaving, anchor, source, glass]);
   return { shell, content };
@@ -655,14 +664,14 @@ function Menu({ source, anchor, sections: first, lifts, row, from, stayed, glass
   useLayoutEffect(() => {
     if (!lifts) return;
     source.setAttribute('data-in-menu', '');
-    return () => source.removeAttribute('data-in-menu');
+    return () => comesBack(source);
   }, [lifts, source]);
 
   return (
     <div className="layer" inert={inert || leaving} onPointerDown={(event) => (event.target as Element).closest('.menu') === null && leaveBy(event)}>
       {lifts ? (
         <>
-          <div ref={dim} className="menu-dim menu-dim-lifts" />
+          <div ref={dim} className="menu-dim menu-dim-lifts" data-leaving={leaving ? '' : undefined} />
           <div
             ref={lifted}
             className="menu-lifted"

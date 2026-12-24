@@ -72,6 +72,9 @@
 .menu-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); animation: fade-in 0.25s; }
 :root[data-theme='dark'] .menu-dim { background: rgb(0 0 0 / 0.48); }
 .menu-dim-lifts { animation: none; }
+/* On the way back the light that returns to the page returns to the held element too. */
+.menu-dim-lifts[data-leaving] { z-index: 1; }
+.menu-dim-lifts[data-leaving] ~ .menu { z-index: 2; }
 .menu-dim-leaving { animation: fade-out 0.25s ease-in forwards; }
 .menu-lifted { position: absolute; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: 0 10px 36px rgb(0 0 0 / calc(0.25 * var(--up, 1))); }
 /* The app shows a held element's texts paler in the light. */
