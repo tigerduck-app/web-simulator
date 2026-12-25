@@ -30,7 +30,7 @@
     "mail-message-source-copied": { "title": "已複製原始碼", "from": "mail-message-source", "steps": [{ "tap": "school_mail_copy_all" }] },
     "mail-message-larger": { "title": "放大內文", "from": "mail-message-menu", "steps": [{ "tap": "text_size_larger" }, { "tap": "text_size_larger" }] },
     "mail-message-move": { "title": "從郵件移動", "from": "mail-message-menu", "steps": [{ "tap": "school_mail_move_to" }] },
-    "mail-message-delete": { "title": "刪除郵件", "from": "mail-message-menu", "steps": [{ "tap": "school_mail_delete" }] },
+    "mail-message-delete": { "title": "從郵件刪除", "from": "mail-message-menu", "steps": [{ "tap": "school_mail_delete" }] },
     "mail-attachment": { "title": "有附件的郵件", "from": "mail", "steps": [{ "tap": { "demo": "mail.messages.1.subject", "match": "contains" } }, { "waitFor": "school_mail_attachment_share" }] },
     "mail-attachment-open": { "title": "開啟附件", "from": "mail-attachment", "steps": [{ "tap": "school_mail_open" }, { "wait": 5000 }] },
     "mail-warning": { "title": "釣魚信警告", "from": "mail", "steps": [{ "tap": { "demo": "mail.messages.3.subject", "match": "contains" } }, { "waitFor": { "label": "https://mail.ntust.edu.tw" } }, { "wait": 1500 }] },
@@ -41,7 +41,7 @@
     "mail-compose-end": { "title": "新郵件的附件", "from": "mail-compose", "steps": [{ "drag": [201, 760], "to": [201, 400] }] },
     "mail-compose-no-recipient": { "title": "沒有收件者", "from": "mail-compose", "steps": [{ "tap": "school_mail_send" }] },
     "mail-compose-draft": { "title": "編輯草稿", "from": "mail-drafts", "steps": [{ "tap": { "demo": "mail.messages.4.subject", "match": "contains" } }, { "waitFor": { "demo": "mail.messages.4.to.0.address", "match": "contains" } }] },
-    "mail-compose-leave": { "title": "存成草稿嗎", "from": "mail-compose-draft", "steps": [{ "tap": { "label": "×", "match": "contains" } }, { "type": "\n", "into": { "key": "school_mail_to", "kind": "field" } }, { "tap": "action_cancel" }] },
+    "mail-compose-leave": { "title": "存成草稿嗎", "from": "mail-compose-draft", "steps": [{ "tap": { "key": "action_remove", "match": "prefix", "kind": "button" } }, { "type": "\n", "into": { "key": "school_mail_to", "kind": "field" } }, { "tap": "action_cancel" }] },
     "mail-reply": { "title": "回覆", "from": "mail-message-reply-menu", "steps": [{ "tap": "school_mail_reply" }, { "waitFor": "school_mail_send" }, { "wait": 1000 }] },
     "mail-forward": { "title": "轉寄", "from": "mail-message-reply-menu", "steps": [{ "tap": "school_mail_forward" }, { "waitFor": "school_mail_send" }, { "wait": 1000 }] }
   }

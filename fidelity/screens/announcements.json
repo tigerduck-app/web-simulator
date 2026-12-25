@@ -4,9 +4,10 @@
   "screens": {
     "announcements": { "title": "公告", "from": "more", "steps": [{ "scrollTo": { "key": "feature_announcements", "kind": "button" } }, { "tap": { "key": "feature_announcements", "kind": "button" } }, { "waitFor": "bulletin_show_unread_only_action" }] },
     "announcements-search": { "title": "搜尋公告", "from": "announcements", "steps": [{ "drag": [201, 300], "to": [201, 430] }, { "waitFor": "bulletin_search_prompt" }, { "wait": 1500 }] },
+    "announcements-time": { "title": "點時間叫出搜尋", "from": "announcements", "steps": [{ "at": [83, 30] }, { "wait": 1500 }] },
     "announcements-search-results": { "title": "搜尋結果", "from": "announcements-search", "steps": [{ "type": "02\n", "into": { "key": "bulletin_search_prompt", "kind": "field" } }] },
     "announcements-search-none": { "title": "找不到公告", "from": "announcements-search", "steps": [{ "type": "xyz\n", "into": { "key": "bulletin_search_prompt", "kind": "field" } }] },
-    "announcements-swipe": { "title": "左滑公告", "from": "announcements", "steps": [{ "swipe": { "demo": "bulletins.0.title", "match": "contains", "kind": "button" }, "dir": "left", "by": 90 }] },
+    "announcements-swipe": { "title": "右滑公告", "from": "announcements", "steps": [{ "swipe": { "demo": "bulletins.0.title", "match": "contains", "kind": "button" }, "dir": "right", "by": 90 }] },
     "announcements-read": { "title": "標示為已讀", "from": "announcements-swipe", "steps": [{ "tap": "bulletin_mark_as_read_action" }] },
     "announcements-unread": { "title": "只看未讀", "from": "announcements-read", "steps": [{ "tap": "bulletin_show_unread_only_action" }] },
     "announcements-menu": { "title": "長按未讀篩選", "from": "announcements", "steps": [{ "hold": "bulletin_show_unread_only_action" }] },
