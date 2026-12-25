@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
-import { adb, APP, AVD, boot, CACHE, elements, find, freeze, lock, pause, ROOT, saveState, SDK, shell, tap, tapAt } from './device.mjs';
+import { adb, APP, AVD, boot, CACHE, elements, find, freeze, LANGUAGES, lock, pause, ROOT, saveState, SDK, shell, tap, tapAt } from './device.mjs';
 
 const IMAGE = 'system-images;android-37.1;google_apis_playstore_ps16k;arm64-v8a';
 /** 412 x 915 dp at three pixels each, no cutout, and little room, for it holds one app. */
@@ -35,48 +35,17 @@ await boot();
 // The demo account needs no server, and `boot` leaves it none, for then every shot is the same.
 await shell('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
 await adb('install', '-r', apk);
-await shell(`pm clear ${APP}`);
-await shell(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
-await shell(`appops set ${APP} SCHEDULE_EXACT_ALARM allow`);
-await shell(`dumpsys deviceidle whitelist +${APP}`);
-await shell(`cmd locale set-app-locales ${APP} --user 0 --locales en-US`);
-await shell(`am start -W -n ${APP}/.MainActivity`);
 
-/** The page's own button at its foot. The arrows beside the dots have the same name and are square. */
-async function next() {
-  await pause(1200);
-  const button = (await elements()).find(({ kind, label, frame }) => kind === 'button' && label === 'Next' && frame[2] > 100);
-  if (!button) throw new Error('this page of the first run has no Next');
-  await tapAt([button.frame[0] + button.frame[2] / 2, button.frame[1] + button.frame[3] / 2]);
-}
-const typed = (text) => shell(`input text '${text.replaceAll("'", "'\\''")}'`);
+const texts = (name) => {
+  const { shared, android } = JSON.parse(readFileSync(join(repo, `app-translation/source/${name}.json`), 'utf8'));
+  return { ...shared, ...android };
+};
+const TEXTS = { en: texts('en'), zh: texts('zh-Hant') };
 
-await find({ label: 'Welcome to TigerDuck' });
-// The clock first: the demo account moves its dates to the day it signs in on.
-await freeze();
-await next();
-await find({ label: 'Privacy & terms' });
-for (const { frame: [x, y, w, h] } of (await elements()).filter(({ kind, frame }) => kind === 'switch' && frame[0] < 100)) await tapAt([x + w / 2, y + h / 2]);
-await next();
-for (const page of ['TigerSync', 'Wear OS support']) {
-  await find({ label: page });
-  await next();
+for (const lang of ['en', 'zh']) {
+  await signIn(TEXTS[lang], LANGUAGES[lang]);
+  await saveState(lang);
 }
-await tap({ label: 'Student ID' });
-await pause(1000);
-await typed(demo.studentId);
-await tap({ label: 'Password', kind: 'text' });
-await pause(1000);
-await typed(demo['school-password']);
-await shell('input keyevent ENTER');
-await find({ label: 'Notification & reminder permissions' }, 15_000);
-await shell('input swipe 600 2100 600 900 300');
-await next();
-await find({ label: "You're all set!" });
-await tap({ label: 'Start using TigerDuck', kind: 'button' });
-await find({ label: 'Time machine' });
-await pause(3000);
-await saveState();
 
 mkdirSync(join(CACHE, 'reference'), { recursive: true });
 writeFileSync(join(CACHE, 'reference/version'), readFileSync(join(repo, 'app/build.gradle.kts'), 'utf8').match(/versionName = "([^"]+)"/)[1]);
@@ -85,3 +54,48 @@ for (const font of ['Roboto-Regular.ttf', 'NotoSansCJK-Regular.ttc']) await adb(
 execFileSync(process.execPath, [join(ROOT, 'android/demo/sync.mjs'), repo], { stdio: 'inherit' });
 execFileSync('uv', ['run', '--quiet', '--no-project', '--with', 'fonttools', 'python', join(import.meta.dirname, 'fonts.py')], { stdio: 'inherit' });
 console.log('the reference device is ready: node android/fidelity/capture.mjs');
+
+/** Goes through the first run of the app and signs in to its demo account. */
+async function signIn(t, tag) {
+  await shell(`pm clear ${APP}`);
+  await shell(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
+  await shell(`appops set ${APP} SCHEDULE_EXACT_ALARM allow`);
+  await shell(`dumpsys deviceidle whitelist +${APP}`);
+  await shell(`cmd locale set-app-locales ${APP} --user 0 --locales ${tag}`);
+  await shell(`am start -W -n ${APP}/.MainActivity`);
+
+  /** The page's own button at its foot. The arrows beside the dots have the same name and are square. */
+  async function next() {
+    await pause(1200);
+    const button = (await elements()).find(({ kind, label, frame }) => kind === 'button' && label === t.action_next && frame[2] > 100);
+    if (!button) throw new Error('this page of the first run has no Next');
+    await tapAt([button.frame[0] + button.frame[2] / 2, button.frame[1] + button.frame[3] / 2]);
+  }
+  const typed = (text) => shell(`input text '${text.replaceAll("'", "'\\''")}'`);
+
+  await find({ label: t.onboarding_welcome_title });
+  // The clock first: the demo account moves its dates to the day it signs in on.
+  await freeze();
+  await next();
+  await find({ label: t.onboarding_privacy_title });
+  for (const { frame: [x, y, w, h] } of (await elements()).filter(({ kind, frame }) => kind === 'switch' && frame[0] < 100)) await tapAt([x + w / 2, y + h / 2]);
+  await next();
+  for (const page of [t.onboarding_sync_title, t.onboarding_flavor_play_title]) {
+    await find({ label: page });
+    await next();
+  }
+  await tap({ label: t.sign_in_student_id });
+  await pause(1000);
+  await typed(demo.studentId);
+  await tap({ label: t.sign_in_password, kind: 'text' });
+  await pause(1000);
+  await typed(demo['school-password']);
+  await shell('input keyevent ENTER');
+  await find({ label: t.onboarding_permissions_title }, 15_000);
+  await shell('input swipe 600 2100 600 900 300');
+  await next();
+  await find({ label: t.onboarding_ready_title });
+  await tap({ label: t.onboarding_start_button, kind: 'button' });
+  await find({ label: t.home_time_slider_title });
+  await pause(3000);
+}

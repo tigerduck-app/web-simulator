@@ -5,7 +5,7 @@ explains those. The pixels and the controls are compared by its code. Everything
 
 | Command | What |
 |---|---|
-| `node android/fidelity/setup.mjs <checkout>` | Makes the reference device from the system image that the SDK here has, installs the app that `./gradlew :app:assemblePlayDebug` built in that checkout, signs it in to the demo account and keeps that state |
+| `node android/fidelity/setup.mjs <checkout>` | Makes the reference device from the system image that the SDK here has, installs the app that `./gradlew :app:assemblePlayDebug` built in that checkout, signs it in to the demo account, once in each language, and keeps both states |
 | `node android/fidelity/capture.mjs [--variant zh-light,...] [screen...]` | Takes reference shots, each from the state kept |
 | `node android/fidelity/shoot.mjs [--variant ...] [--diff] [screen...]` | Shoots the simulator in this Mac's Chrome, headless, and compares |
 | `node android/fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
@@ -33,9 +33,6 @@ the left or right edge: there Android takes it for its gesture to go back.
 
 The app takes up to 8 dp of a drag's start for none, more or less each time. So a `waitFor` after a drag of the time machine says when it
 must stand, and `"nudge": [x, y]` beside it has the driver of the app set it right from there. The simulator always takes the same.
-
-The demo account's classmate and pen pal carry the names of the language it was signed in with, English here, also where the app is then set
-to Chinese. The Chinese shots that show those names cannot match, and those of their class tables are not taken.
 
 ## Motions
 

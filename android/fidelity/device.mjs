@@ -22,7 +22,7 @@ export const PORT = 5584;
 export const SERIAL = `emulator-${PORT}`;
 export const APP = 'org.ntust.app.tigerduck';
 const NOW = '2026-12-15T09:41';
-const LANGUAGES = { zh: 'zh-TW', en: 'en-US' };
+export const LANGUAGES = { zh: 'zh-TW', en: 'en-US' };
 
 const run = promisify(execFile);
 export const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -277,21 +277,23 @@ export async function perform(step, strings) {
 }
 export { tap };
 
-const STATE = join(CACHE, 'state.tar');
+/** The app keeps the demo account in the language it was signed in with, the classmate's name for one, so it is signed in once in each. */
+const stateOf = (lang) => `state-${lang}.tar`;
 
 /** Keeps the app's files as they are after its sign-in, and puts them back, so that every screen starts from the same. */
-export async function saveState() {
+export async function saveState(lang) {
   await shell(`am force-stop ${APP}`);
-  await shell(`run-as ${APP} sh -c 'tar cf - files databases shared_prefs no_backup' > /data/local/tmp/state.tar`);
-  await adb('pull', '/data/local/tmp/state.tar', STATE);
+  await shell(`run-as ${APP} sh -c 'tar cf - files databases shared_prefs no_backup' > /data/local/tmp/${stateOf(lang)}`);
+  await adb('pull', `/data/local/tmp/${stateOf(lang)}`, join(CACHE, stateOf(lang)));
 }
 
-export async function restoreState() {
-  if (!existsSync(STATE)) throw new Error('no state of the signed-in app: run android/fidelity/setup.mjs');
+export async function restoreState(lang) {
+  const [kept, there] = [join(CACHE, stateOf(lang)), `/data/local/tmp/${stateOf(lang)}`];
+  if (!existsSync(kept)) throw new Error('no state of the signed-in app: run android/fidelity/setup.mjs');
   await shell(`am force-stop ${APP}`);
-  if (!await shell('ls /data/local/tmp/state.tar').catch(() => '')) await adb('push', STATE, '/data/local/tmp/state.tar');
-  await shell('chmod 644 /data/local/tmp/state.tar');
-  await shell(`run-as ${APP} sh -c 'rm -rf files databases shared_prefs no_backup && tar xf /data/local/tmp/state.tar'`);
+  if (!await shell(`ls ${there}`).catch(() => '')) await adb('push', kept, there);
+  await shell(`chmod 644 ${there}`);
+  await shell(`run-as ${APP} sh -c 'rm -rf files databases shared_prefs no_backup && tar xf ${there}'`);
 }
 
 export async function picture(path) {

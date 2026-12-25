@@ -19,7 +19,7 @@ for (const variant of values.variant.split(',')) {
     const began = Date.now();
     const path = join(CACHE, 'reference', version(), variant, id);
     const take = async () => {
-      await restoreState();
+      await restoreState(lang);
       await start(variant);
       await freeze();
       // The rows come last.
