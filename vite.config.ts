@@ -38,7 +38,11 @@ export default defineConfig({
     rollupOptions: {
       input: { ios: at('./ios/index.html'), embed: at('./embed/index.ts') },
       // Hosts load the embed element by a name that stays.
-      output: { entryFileNames: (chunk) => (chunk.name === 'embed' ? 'embed.js' : 'assets/[name]-[hash].js') },
+      output: {
+        entryFileNames: (chunk) => (chunk.name === 'embed' ? 'embed.js' : 'assets/[name]-[hash].js'),
+        // Cloudflare answers a name with an @ by sending the browser to the same one with %40: each icon would be asked for twice.
+        assetFileNames: ({ names }) => `assets/${(names[0] ?? 'asset').replace(/\.[^.]*$/, '').replace(/[^\w.-]/g, '_')}-[hash][extname]`,
+      },
     },
   },
 });

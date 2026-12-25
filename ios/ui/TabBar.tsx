@@ -336,7 +336,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       <div className="tabbar-tint"><Motion live={{ x, width }} /></div>
       <Motion className="tabbar-pill" data-glass-pill live={{ x, width }} />
       {/* The selected tab takes light from the glass under it, but none of its colour. */}
-      {['tabbar-grey', 'tabbar-dim'].map((name) => <div key={name} className={`tabbar-tab ${name}`} aria-hidden="true" style={placed(places[index], tabs[index], true)}>{face(tabs[index])}</div>)}
+      {['tabbar-blue', 'tabbar-grey', 'tabbar-dim', 'tabbar-bright'].map((name) => <div key={name} className={`tabbar-tab ${name}`} aria-hidden="true" style={placed(places[index], tabs[index], true)}>{face(tabs[index])}</div>)}
       {tabs.map((tab, i) => (
         <button
           key={tab.id}

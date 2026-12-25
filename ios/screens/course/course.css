@@ -54,9 +54,17 @@
 .files-list .nothing-found.nothing-found { margin-top: -5px; }
 .files-list .nothing-found.nothing-found:lang(en) { margin-top: -4.33px; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
-/* A held row of a card lifts without a ground of its own, a held cell of a list with the page's. */
+/* A held cell of a list lifts with the page's ground. */
 .moodle-body { --menu-tint: var(--accent); }
-.moodle-button { --lift-shadow: none; }
+/* The app lifts a file's row as a picture, with the card behind it and the page behind the card's corners. */
+.moodle-held { --menu-tint: currentColor; --lift-corner: 8px; --lift-blur: 0 0 38px; --lift-shade: 0.288; --lift-card: 0px 0px 0px 0px; }
+.moodle-rows > :first-child .moodle-held { --lift-card: calc(18px * var(--smooth)) calc(18px * var(--smooth)) 0px 0px; }
+:is(.moodle-rows, .post) > :last-child .moodle-held { --lift-card: 0px 0px calc(18px * var(--smooth)) calc(18px * var(--smooth)); }
+.moodle-rows > :only-child .moodle-held { --lift-card: calc(18px * var(--smooth)); }
+.menu-lifted:has(> .moodle-held) { overflow: hidden; background: var(--bg); }
+.menu-lifted > .moodle-held { --lift-card: inherit; background: var(--card); border-radius: var(--lift-card); corner-shape: var(--smooth-shape); }
+/* As the press left it. */
+.menu-lifted > .moodle-held > * { opacity: 0.75; }
 .discussion-slot, .grades { --lift-corner: 12px; --lift-layer: transform; }
 .menu-lifted:has(> .discussion-slot) { margin-top: -0.1px; }
 .menu-lifted:has(> .grades) { margin-top: -0.4px; }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { k, useLocale, type Translate } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
@@ -20,6 +20,7 @@ import { ActionsSheet, MoveSheet } from './ActionsSheet';
 import { ComposeSheet, type ComposeContext } from './ComposeSheet';
 import { HoldBar, useSendHold } from './sendHold';
 import { inFolder, isExternal, langOf, listDate, matches, ROLES, senderOf, subjectOf, useMailbox, type Folder, type Mail } from './mailbox';
+import { useKeepLists } from '../settings/storage';
 import { MailLogin } from './MailLogin';
 import { MessagePage } from './MessagePage';
 import '../../ui/sidescroll.css';
@@ -29,10 +30,17 @@ const FOLDERS: { id: Folder; title: string }[] = [{ id: 'all', title: k('school_
 
 export function MailScreen({ embedded }: { embedded?: boolean }) {
   const { settings } = useSettings();
+  const nav = useNav();
+  // An open mail belongs to the one who opened it.
+  useEffect(() => {
+    if (!settings.mailSignedIn) queueMicrotask(() => nav.popTo(nav.depth));
+  }, [settings.mailSignedIn]);
   return settings.mailSignedIn ? <MailList embedded={embedded} /> : <MailLogin embedded={embedded} />;
 }
 
 function MailList({ embedded }: { embedded?: boolean }) {
+  const keepLists = useKeepLists();
+  useEffect(keepLists, []);
   const { t, locale } = useLocale();
   const now = useNow();
   const nav = useNav();
@@ -106,7 +114,10 @@ function MailList({ embedded }: { embedded?: boolean }) {
       hidesBack={embedded}
       rowsSwipeRight
       className="mail"
-      onRefresh={REFRESH}
+      onRefresh={() => {
+        keepLists();
+        return REFRESH();
+      }}
       hiddenSearch={
         <SearchField
           value={text}

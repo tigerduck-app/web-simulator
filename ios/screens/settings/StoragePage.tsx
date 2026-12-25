@@ -25,7 +25,7 @@ export const storageTitle = (kind: StorageKind) => KINDS[kind].title;
 function StorageRow({ kind }: { kind: StorageKind }) {
   const { t, locale } = useLocale();
   const { alert } = useOverlays();
-  const { sizes, clear } = useStorage();
+  const { sizes, clear } = useStorage(locale);
   const { title, icon, color, ask } = KINDS[kind];
   const remove = () => {
     if (!ask) return clear(kind);
@@ -52,7 +52,7 @@ export const StorageSection = ({ header, kinds }: { header: string; kinds: Stora
 export function StoragePage() {
   const { t, locale } = useLocale();
   const joined = useJoined();
-  const { sizes, total } = useStorage();
+  const { sizes, total } = useStorage(locale);
   const used = (Object.keys(KINDS) as StorageKind[]).filter((kind) => sizes[kind]);
   return (
     <SettingsPage title={t('settings_storage_title')}>

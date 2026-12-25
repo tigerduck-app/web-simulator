@@ -57,6 +57,7 @@ const TABLE_ROWS = [
   ['showClassroom', k('settings_class_table_show_classroom')],
   ['outlineRequiredCourses', k('settings_class_table_outline_required')],
   ['showAllPeriods', k('settings_class_table_all_periods')],
+  ['showWithdrawnCourses', k('settings_class_table_show_withdrawn')],
 ] as const;
 const MANDARIN = { original: k('settings_classroom_mandarin_display_original'), pinyin: k('settings_classroom_mandarin_display_pinyin'), translated: k('settings_classroom_mandarin_display_translated') };
 const times = (scale: number) => `${scale.toFixed(2)}×`;

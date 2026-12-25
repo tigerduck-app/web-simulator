@@ -53,7 +53,7 @@
     "settings-mail-rule-field": { "title": "規則的欄位", "from": "settings-mail-rule", "steps": [{ "tap": { "key": "school_mail_filter_field_from", "kind": "button" } }] },
     "settings-mail-rule-added": { "title": "加入規則", "from": "settings-mail-rule", "steps": [{ "type": "news@mail.ntust.edu.tw", "into": { "key": "school_mail_filter_field_from", "kind": "field" } }, { "tap": { "key": "action_add", "kind": "button" } }] },
     "settings-mail-rule-edit": { "title": "編輯規則", "from": "settings-mail-rule-added", "steps": [{ "tap": { "label": "news@mail.ntust.edu.tw", "match": "contains", "kind": "button" } }] },
-    "settings-storage-delete": { "title": "刪除已下載的郵件", "from": "settings-storage", "steps": [{ "tap": { "label": { "zh": "刪除已下載的郵件", "en": "Delete Downloaded mail" }, "kind": "button" } }] },
+    "settings-storage-delete": { "title": "刪除已下載的郵件", "from": ["mail-message-back", "settings-storage"], "steps": [{ "tap": { "label": { "zh": "刪除已下載的郵件", "en": "Delete Downloaded mail" }, "kind": "button" } }] },
     "settings-moodle-cleared": { "title": "刪除 Moodle 資料", "from": "settings-moodle", "steps": [{ "tap": { "label": { "zh": "刪除Moodle 資料", "en": "Delete Moodle data" }, "kind": "button" } }] },
     "settings-browser-bottom": { "title": "網址列在下方", "from": "settings-browser", "steps": [{ "tap": { "key": "browser_address_bar_bottom", "kind": "button" } }] },
     "settings-moodle-notifications-end": { "title": "Moodle 通知（底部）", "from": "settings-moodle-notifications", "steps": [{ "drag": [201, 650], "to": [201, 100] }] },

@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { text } from '../../lib/demo';
+import { fileSize } from '../../lib/fileSize';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
+import { useKeepMail } from '../settings/storage';
 import { BackButton, BarButton, BarButtons } from '../../ui/bar';
 import { TintBadge, WarningBanner } from '../../ui/controls';
 import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
@@ -14,7 +16,7 @@ import { Pressable } from '../../ui/Pressable';
 import { useBrowser } from '../browser/Browser';
 import { useShowFile } from '../course/files';
 import { MoveSheet, REPLIES } from './ActionsSheet';
-import { ComposeSheet, fileSize, type ComposeContext } from './ComposeSheet';
+import { ComposeSheet, type ComposeContext } from './ComposeSheet';
 import { bodyText, detailDate, isExternal, langOf, linkIssues, OWN, senderOf, subjectOf, useMailbox, warnings, type Mail } from './mailbox';
 import { readableOnBlack } from './readable';
 import { HoldBar } from './sendHold';
@@ -45,7 +47,11 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
   const source = useMemo(() => (view === 'source' ? sourceOf(mail, locale) : ''), [view, mail, locale]);
 
   const { change } = box;
-  useEffect(() => change(opened.id, { seen: true }), [opened.id]);
+  const keep = useKeepMail();
+  useEffect(() => {
+    change(opened.id, { seen: true });
+    keep(opened.origin);
+  }, [opened.id]);
 
   const compose = (context: ComposeContext) => overlays.sheet(<ComposeSheet {...context} />);
   const follow = (url: string) => {
