@@ -1,4 +1,7 @@
 {"title":"touches","screens":{
+    "touch-building-185-561":{"title":"building 185, 561","from":"empty-classrooms","steps":[{"at":[185,561]},{"wait":1500}]},
+    "touch-building-185-556":{"title":"building 185, 556","from":"empty-classrooms","steps":[{"at":[185,556]},{"wait":1500}]},
+    "touch-building-185-602":{"title":"building 185, 602","from":"empty-classrooms","steps":[{"at":[185,602]},{"wait":1500}]},
     "touch-tab-97-822":{"title":"tab 97, 822","steps":[{"at":[97,822]},{"wait":1500}]},
     "touch-tab-105-822":{"title":"tab 105, 822","steps":[{"at":[105,822]},{"wait":1500}]},
     "touch-tab-111-822":{"title":"tab 111, 822","steps":[{"at":[111,822]},{"wait":1500}]},

@@ -50,7 +50,8 @@
 
 .rooms-building { margin-top: 40px; }
 .rooms-building > h2 { padding: 0 16px; }
-.rooms-building > .side-scroll { margin-top: 12px; }
+/* A scrolling row takes no touch outside itself, which a chip's area is higher than. */
+.rooms-building > .side-scroll { margin: 8px 0 -4px; padding: 4px 0; }
 /* The hundredths make up for thirds of a point, which WebKit rounds down to its 64ths: the page ends a third further. */
 .rooms-floor { padding: 16.05px 16px 0; display: grid; gap: 4px; }
 .rooms-floor h3 { padding: 0 4px; color: var(--text-2); }
