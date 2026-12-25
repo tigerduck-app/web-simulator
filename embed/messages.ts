@@ -11,16 +11,19 @@ export interface HostMessage {
   theme?: Theme;
   /** A screen's id in `fidelity/screens/`. */
   screen?: string;
+  /** Milliseconds before each step on the way to that screen, as `800` or `800,400,1200`, to show the way. Empty shows only the screen. */
+  interval?: string;
   ping?: number;
 }
 
 /** From the simulator. */
 export interface SimulatorMessage {
   type: typeof MARK;
-  /** `ready`: drawn and answering. `touched`: first used. `escape`: Escape that closed nothing inside. `pong`: answers a ping. */
-  event: 'ready' | 'touched' | 'escape' | 'pong';
-  /** What is ready. */
+  /** `playing`: drawn, and on the way to its screen for someone who watches. `ready`: drawn and answering. `touched`: first used. `escape`: Escape that closed nothing inside. `pong`: answers a ping. */
+  event: 'playing' | 'ready' | 'touched' | 'escape' | 'pong';
+  /** What is ready, or on its way. */
   screen?: string;
+  lang?: Lang;
   ping?: number;
 }
 

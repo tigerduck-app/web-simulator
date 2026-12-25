@@ -20,11 +20,12 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
  *
  * Shows the phone with a picture of the screen, and runs the simulator inside it when it scrolls
  * into view (`loading="visible"`, the default) or is tapped (`loading="tap"`). Asked for another screen, it
- * shows that one's picture until the simulator is there. It takes its size from its width. The phone and the picture are images and nothing here has a colour of its own, so a tool
+ * shows that one's picture until the simulator is there; with `interval="800"` it shows the way there instead, so many
+ * milliseconds before each step. It takes its size from its width. The phone and the picture are images and nothing here has a colour of its own, so a tool
  * that restyles the host's page changes nothing of it. Events: `ready`, `touched`, `escape`, `failed`.
  */
 export class TigerDuckSimulator extends HTMLElement {
-  static observedAttributes = ['lang', 'theme', 'screen'];
+  static observedAttributes = ['lang', 'theme', 'screen', 'interval'];
   #root = this.attachShadow({ mode: 'open' });
   #stage = document.createElement('div');
   #poster = document.createElement('img');
@@ -34,6 +35,8 @@ export class TigerDuckSimulator extends HTMLElement {
   #opening = false;
   /** Whether the host has yet to hear that what it asked for shows. */
   #owesReady = false;
+  /** It shows, on its way to the screen, and takes no touch yet. */
+  #playing = false;
   #changes = 0;
   #retried = false;
   #waiting = 0;
@@ -97,6 +100,7 @@ export class TigerDuckSimulator extends HTMLElement {
       lang: this.getAttribute('lang') === 'en' ? ('en' as const) : ('zh' as const),
       theme: this.getAttribute('theme') === 'dark' ? ('dark' as const) : ('light' as const),
       screen: this.getAttribute('screen') ?? 'home',
+      interval: this.getAttribute('interval') ?? '',
     };
   }
 
@@ -123,7 +127,8 @@ export class TigerDuckSimulator extends HTMLElement {
     if (!this.isConnected || last === value) return;
     this.#show();
     if (name === 'theme') this.#send({ type: MARK, theme: this.#state.theme });
-    else void this.#change();
+    // It counts from the next screen on.
+    else if (name !== 'interval') void this.#change();
   }
 
   /** Whether the host asks for something else than the simulator was last told. */
@@ -158,19 +163,19 @@ export class TigerDuckSimulator extends HTMLElement {
     clearInterval(this.#pinging);
     if (this.#isBehind) {
       if (!this.#seen) return;
-      const { lang, theme, screen } = this.#state;
-      this.#send({ type: MARK, lang, theme, screen });
+      const { lang, theme, screen, interval } = this.#state;
+      this.#send({ type: MARK, lang, theme, screen, interval });
       this.#open(lang, screen);
       return;
     }
     this.toggleAttribute('data-ready', true);
-    this.#iframe.style.pointerEvents = '';
+    this.#iframe.style.pointerEvents = this.#playing ? 'none' : '';
     this.#pinging = window.setInterval(() => {
       if (document.hidden || !this.#seen) return;
       this.#wait(PONG_MS);
       this.#send({ type: MARK, ping: Date.now() });
     }, PING_MS);
-    if (!this.#owesReady) return;
+    if (this.#playing || !this.#owesReady) return;
     this.#owesReady = false;
     this.dispatchEvent(new Event('ready'));
   }
@@ -179,6 +184,7 @@ export class TigerDuckSimulator extends HTMLElement {
   #open(lang: string, screen: string) {
     this.#told = { lang, screen };
     this.#opening = this.#owesReady = true;
+    this.#playing = false;
     // Without a picture over it, a visitor's tap would come between those that open the screen.
     this.#iframe!.style.pointerEvents = 'none';
     this.#wait(READY_MS);
@@ -193,9 +199,9 @@ export class TigerDuckSimulator extends HTMLElement {
   start(focus = false) {
     this.#auto = 'over';
     if (this.#iframe) return;
-    const { lang, theme, screen } = this.#state;
+    const { lang, theme, screen, interval } = this.#state;
     const url = this.#home;
-    url.search = new URLSearchParams({ lang, theme, screen }).toString();
+    url.search = new URLSearchParams({ lang, theme, screen, interval }).toString();
     const iframe = document.createElement('iframe');
     iframe.title = this.getAttribute('label') ?? 'TigerDuck';
     iframe.src = url.href;
@@ -224,9 +230,10 @@ export class TigerDuckSimulator extends HTMLElement {
   }
 
   #show() {
-    const { lang, theme, screen } = this.#state;
+    const { lang, theme, screen, interval } = this.#state;
     this.#button.setAttribute('aria-label', this.getAttribute('label') ?? 'TigerDuck');
-    this.#poster.src = new URL(`posters/${lang}-${theme}/${encodeURIComponent(screen)}.webp`, this.#home).href;
+    // The way there begins at Home.
+    this.#poster.src = new URL(`posters/${lang}-${theme}/${interval ? 'home' : encodeURIComponent(screen)}.webp`, this.#home).href;
   }
 
   /** Gives the simulator so long to answer. A browser draws nothing on a hidden page or far out of sight, and silence there means nothing. */
@@ -253,16 +260,17 @@ export class TigerDuckSimulator extends HTMLElement {
 
   #onMessage = (event: MessageEvent) => {
     if (event.source !== this.#iframe?.contentWindow || event.origin !== ORIGIN || !isMessage<SimulatorMessage>(event.data)) return;
-    const { event: name, screen } = event.data;
+    const { event: name, screen, lang } = event.data;
     // One that was still on its way says nothing of the screen that opens now.
     if (name === 'pong') {
       if (!this.#opening) clearTimeout(this.#waiting);
       return;
     }
-    if (name === 'ready') {
+    if (name === 'ready' || name === 'playing') {
       this.#opening = false;
+      this.#playing = name === 'playing';
       // One that started anew by itself may have missed what it was told last.
-      if (screen !== undefined) this.#told.screen = screen;
+      if (screen !== undefined && lang !== undefined) this.#told = { screen, lang };
       this.#send({ type: MARK, theme: this.#state.theme });
       // Asked for something else while it came up, it starts again.
       this.#catchUp();

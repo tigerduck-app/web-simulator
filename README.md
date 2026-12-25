@@ -24,10 +24,13 @@ The element takes its size from its width.
 |---|---|
 | `platform` | `ios` |
 | `screen` | An id of `fidelity/screens/*.json`, `home` by default. Changing it starts the app again, behind the picture of the new one where there is one. The phone lives on the demo account's day, from 09:41 on, so every id opens on any date |
+| `interval` | Shows the way to `screen` instead of only its end: the milliseconds the phone rests before each tap, drag, scroll and text, as `800`, or as `800,400,1200`, the last of which goes for all that follow. The phone takes no touch until it is there |
 | `lang` | `zh` (default) or `en` |
 | `theme` | `light` (default) or `dark` |
 | `loading` | `visible` runs the phone when it scrolls into view, `tap` shows a picture until it is tapped |
 | `label` | The name assistive technology reads |
+
+The phone alone is at `https://simulator.tigerduck.app/ios/?screen=mail-compose&lang=zh&theme=dark`, with `interval` too.
 
 It fires `ready`, `touched`, `escape` and `failed`, and has `start()` and `stop()`. The phone runs in a page of
 its own, so it neither slows the page around it nor is restyled by it; if it cannot start, the picture stays.
