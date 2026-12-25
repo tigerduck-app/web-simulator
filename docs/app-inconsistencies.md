@@ -16,8 +16,10 @@
 | 3.4 | 瀏覽器的登入失敗與憑證錯誤仍用系統 `.red`，其他錯誤是 `Tint.red` | `F/Browser/TigerDuckBrowserView.swift:140`、`F/Browser/BrowserSheets.swift:128,141` | 改用 `Tint.red` | 無 |
 | 4.8 | 教學評量是分頁卻用系統的 `insetGrouped` 清單，其他分頁都是卡片。瀏覽器選單與空教室列表自己畫列，分隔線較細 | `F/CourseEvaluation/CourseEvaluationView.swift:25` | 選一種 | `browser.css`、`emptyclassrooms.css` |
 | 5.3 | 載入失敗都改用 `LoadFailureView` 了，只有瀏覽器的憑證錯誤仍是系統樣式 | `F/Browser/TigerDuckBrowserView.swift:183` | 一起改 | 無 |
+| 6.9 | 設定的搜尋框是系統清單的一列，下緣兩角被清單的圓角再裁一次，比上緣圓；公告、信箱與資訊系統的上下一樣 | `F/Settings/SettingsView.swift:39` | 這一列不要被裁，或四頁一致 | `settings.css` 的 `clip-path` |
 | 6.8 | 搜尋框的提示在 Moodle 各頁與設定只寫「搜尋」，公告、信箱與資訊系統會寫出要搜什麼 | `F/CourseMoodle/MoodleMembersView.swift:214`、`MoodleDiscussionsView.swift:107`、`MoodleMaterialsView.swift:79` | 寫出要搜什麼 | 無 |
 | 觸控 | 加課「有空的節次」每一格實測 51x13，遠小於 44 pt | `F/ClassTable/Components/CourseSearchFilterView.swift:268` | 可拖過多格來選，但單點仍難按中 | 無 |
+| 觸控 | 空教室的大樓與節次按鈕高 37.6，沒有用 `TouchArea` 放大；同款的信箱資料夾按鈕有 | `F/EmptyClassroom/Components/BuildingSection.swift:71`、`PeriodPicker.swift:107` | 一起放大 | `MailScreen.tsx` 的 `touch-area` |
 
 ## 已在 v4.2.13 修好
 
