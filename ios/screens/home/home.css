@@ -3,9 +3,8 @@
 .slider-now { transform-origin: 100% 50%; transition: opacity 0.2s ease-in-out, scale 0.2s ease-in-out, visibility 0.2s; }
 .slider-now[inert] { opacity: 0; scale: 0.85; visibility: hidden; }
 .slider-now { position: absolute; right: 0; top: -4px; height: 28px; padding: 0 12px; color: var(--accent); }
-.slider-empty { padding: 32px 0 24px; display: grid; justify-items: center; gap: 8px; opacity: 0.5; }
 .slider-cards { position: relative; display: flex; gap: 8px; margin: 8px 0 12px; }
-.slider-card { position: relative; isolation: isolate; flex: 1; min-width: 0; min-height: 85px; padding: 14px; border-radius: calc(16px * var(--smooth)); corner-shape: var(--smooth-shape); display: flex; flex-direction: column; gap: 4px; }
+.slider-card { position: relative; isolation: isolate; flex: 1; min-width: 0; min-height: 85px; padding: 16px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); display: flex; flex-direction: column; gap: 4px; }
 .slider-card::before, .slider-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; pointer-events: none; }
 .slider-card::before { background: var(--glass); box-shadow: var(--glass-shadow), var(--glass-line); }
 /* The course's colour lies over the glass and its rim, the hairline outside included. */

@@ -1,7 +1,7 @@
-import { startOfTaipeiDay } from './time';
+import { startOfTaipeiDay } from './time.ts';
 
 /** The time machine's track: class time at a fixed scale, the gaps between classes compressed. */
-export const POINTS_PER_MINUTE = 0.9;
+const POINTS_PER_MINUTE = 0.9;
 const REFERENCE_MINUTES = 30;
 const MIN_GAP = 20;
 const MAX_GAP = 80;
@@ -42,6 +42,53 @@ export function timelineAnchors(items: { start: number; end: number }[]): Anchor
   x += gapWidth(60);
   anchors.push({ t: busy[busy.length - 1].end + HOUR_MS, x });
   return anchors;
+}
+
+const MARKS_APART = 10;
+const DAY = 1440;
+/** How many minutes apart marks may be, and which of them are long: the closest that leaves them room is taken. */
+const SCALES = [[15, 60], [30, 120], [60, 240], [120, 480], [240, DAY], [480, DAY], ...[1, 2, 4, 7, 14, 28].map((days) => [days * DAY, days * DAY])];
+
+export interface Mark {
+  t: number;
+  x: number;
+  long: boolean;
+}
+
+function marksBetween(from: Anchor, to: Anchor): Mark[] {
+  const minutes = (to.t - from.t) / 60_000;
+  if (minutes <= 0) return [];
+  const scale = (to.x - from.x) / minutes;
+  const index = SCALES.findIndex(([every]) => every * scale >= MARKS_APART);
+  if (index < 0) return [];
+  const [every, long] = SCALES[index];
+  const midnight = startOfTaipeiDay(from.t);
+  const offset = (from.t - midnight) / 60_000;
+  // Where time is compressed, a mark leaves room for the one at the next class.
+  const end = offset + minutes - (index ? MARKS_APART / scale : 0);
+  const found: Mark[] = [];
+  for (let minute = Math.ceil(offset / every) * every; minute < end; minute += every) found.push({ t: midnight + minute * 60_000, x: from.x + (minute - offset) * scale, long: minute % long === 0 });
+  return found;
+}
+
+/** The marks along the track, and for `days` past its ends. */
+export function timelineMarks(anchors: Anchor[], days: number): Mark[] {
+  if (!anchors.length) return [];
+  const [first, last] = [anchors[0], anchors[anchors.length - 1]];
+  const beyond = days * DAY;
+  const all = [
+    { t: first.t - beyond * 60_000, x: first.x - beyond * POINTS_PER_MINUTE },
+    ...anchors,
+    { t: last.t + beyond * 60_000, x: last.x + beyond * POINTS_PER_MINUTE },
+  ];
+  const marks: Mark[] = [];
+  for (let i = 1; i < all.length; i++) {
+    const before = marks.length ? marks[marks.length - 1].x : -Infinity;
+    const next = marksBetween(all[i - 1], all[i]);
+    const from = next.findIndex(({ x }) => x - before >= MARKS_APART);
+    if (from >= 0) marks.push(...next.slice(from));
+  }
+  return marks;
 }
 
 function interpolate(anchors: Anchor[], value: number, from: 't' | 'x', to: 't' | 'x', perUnit: number): number {

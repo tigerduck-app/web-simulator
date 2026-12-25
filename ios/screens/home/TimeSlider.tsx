@@ -9,8 +9,9 @@ import { CALM, useListMotion } from '../../lib/listMotion';
 import { changedRoom, isAssessment, meetingsAround, tint, type Meeting } from '../../lib/schedule';
 import { prefersReducedMotion, spring } from '../../lib/springs';
 import { useSettings } from '../../lib/settings';
-import { DAY_MS, dayWeekday, hhmm, monthDay, startOfTaipeiDay, taipei } from '../../lib/time';
-import { POINTS_PER_MINUTE, timeFor, timelineAnchors, xFor } from '../../lib/timeline';
+import { DAY_MS, dayWeekday, hhmm, monthDay, startOfTaipeiDay } from '../../lib/time';
+import { timeFor, timelineAnchors, timelineMarks, xFor } from '../../lib/timeline';
+import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
 import { Pressable } from '../../ui/Pressable';
 import { HolidayClasses } from '../calendar/holidayClasses';
@@ -23,7 +24,8 @@ const isClub = (item: TimeItem): item is ClubOccurrence => 'clubId' in item;
 const nameOf = (item: TimeItem) => (isClub(item) ? `club-${item.id}` : item.id);
 
 const WIDTH = 370;
-const QUARTER = 15 * 60_000;
+/** How far an arrow key moves the time. */
+const STEP = 15 * 60_000;
 /** The track reaches this many days each way, and is laid anew around the time it shows once that is so far off. */
 const DAYS = 28;
 const LAYS_AGAIN = 21 * DAY_MS;
@@ -60,6 +62,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
     [now, center, locale, clubs, courses, attended]
   );
   const anchors = useMemo(() => timelineAnchors(items), [items]);
+  const marks = useMemo(() => timelineMarks(anchors, DAYS), [anchors]);
   const track = useRef<HTMLDivElement>(null);
   const live = useLatest({ anchors, selected });
   const gone = useRef(0);
@@ -101,12 +104,8 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
   const row = useRef<HTMLDivElement>(null);
   useListMotion(row, cards.current.items.map(nameOf).join(), 'data-card', CALM);
   const place = (time: number) => WIDTH / 2 + xFor(anchors, time) - xFor(anchors, selected);
-  const reach = (WIDTH / POINTS_PER_MINUTE) * 60_000;
-  const ticks: { time: number; x: number }[] = [];
-  for (let time = Math.floor((selected - reach) / QUARTER) * QUARTER; time <= selected + reach; time += QUARTER) {
-    const x = place(time);
-    if (x > -10 && x < WIDTH + 10) ticks.push({ time, x });
-  }
+  const shift = WIDTH / 2 - xFor(anchors, selected);
+  const ticks = marks.filter(({ x }) => x + shift > -10 && x + shift < WIDTH + 10);
   const today = startOfTaipeiDay(selected) === startOfTaipeiDay(now);
   const label = today ? hhmm(selected) : `${dayWeekday(selected, locale)} ${hhmm(selected)}`;
 
@@ -117,10 +116,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
         <Pressable press="glass" className="slider-now glass caption semibold" inert={picked === null} onClick={returnToNow}>{t('home_time_slider_now')}</Pressable>
       </div>
       {items.length === 0 ? (
-        <div className="slider-empty subheadline">
-          <Icon name={sf('checkmark.circle')} size={28} />
-          {t('home_time_slider_no_courses')}
-        </div>
+        <EmptyState icon={sf('book.closed')} title={t('home_time_slider_no_courses')} compact />
       ) : (
         <>
           <div ref={row} className="slider-cards">
@@ -144,12 +140,12 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
             onKeyDown={(event) => {
               if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
               event.preventDefault();
-              setPicked(selected + (event.key === 'ArrowRight' ? QUARTER : -QUARTER));
+              setPicked(selected + (event.key === 'ArrowRight' ? STEP : -STEP));
             }}
           >
             <div className="slider-clip">
               {ticks.map((tick) => (
-                <i key={tick.time} className={taipei(tick.time).minute === 0 ? 'slider-hour' : 'slider-quarter'} style={{ left: tick.x }} />
+                <i key={tick.t} className={tick.long ? 'slider-hour' : 'slider-quarter'} style={{ left: tick.x + shift }} />
               ))}
               {items.map((item) => {
                 const left = place(item.start) + drift;
