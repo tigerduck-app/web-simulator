@@ -1,34 +1,44 @@
 {
- "version": "4.2.12",
- "build": "149",
+ "version": "4.2.13",
+ "build": "150",
  "whatsNew": {
   "zh": {
-   "title": "4.2.12 更新內容",
+   "title": "4.2.13 更新內容",
    "items": [
     {
-     "symbol": "person.badge.shield.checkmark",
-     "title": "學校登入",
-     "body": "修復「第一次登入」垃圾信"
+     "symbol": "calendar",
+     "title": "課表",
+     "body": "修正收合問題"
     },
     {
-     "symbol": "checklist",
-     "title": "作業",
-     "body": "「標示為完成」併入「忽略」"
+     "symbol": "magnifyingglass",
+     "title": "搜尋",
+     "body": "改善搜尋框顯示"
+    },
+    {
+     "symbol": "paintbrush",
+     "title": "介面",
+     "body": "修正顯示錯誤；統一主題、元件與文字"
     }
    ]
   },
   "en": {
-   "title": "What's new in 4.2.12",
+   "title": "What's new in 4.2.13",
    "items": [
     {
-     "symbol": "person.badge.shield.checkmark",
-     "title": "School sign-in",
-     "body": "Fixes repeated \"first sign-in\" mail"
+     "symbol": "calendar",
+     "title": "Class table",
+     "body": "Fixes course sheets closing on their own"
     },
     {
-     "symbol": "checklist",
-     "title": "Assignments",
-     "body": "\"Mark as complete\" is now \"Ignore\""
+     "symbol": "magnifyingglass",
+     "title": "Search",
+     "body": "Improves how the search field shows"
+    },
+    {
+     "symbol": "paintbrush",
+     "title": "Interface",
+     "body": "Fixes display errors; consistent theme, components and text"
     }
    ]
   }
