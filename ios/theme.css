@@ -3,6 +3,7 @@
 
 /* The app's colours (UI/Theme) and iOS's own, and iOS's text styles at the default size. 1 pt is 1 px. */
 :root {
+  --rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif;
   /* iOS's corners bend sooner and slower than a circle's: write `border-radius: calc(18px * var(--smooth))`
      with `corner-shape: var(--smooth-shape)`, and `corner-shape: var(--capsule)` for a side that is all round.
      A browser without corner-shape draws the plain circle. */
@@ -214,7 +215,7 @@ textarea {
 :is(.large-title, .title-1, .title-2, .title-3) .han-comma { font-size: 0.986em; line-height: 0; }
 :is(.large-title, .title-1, .title-2, .title-3).semibold .han { font-weight: 620; }
 :is(.large-title, .title-1, .title-2, .title-3).bold .han { font-weight: 717; }
-.rounded { font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; }
+.rounded { font-family: var(--rounded); }
 .secondary { color: var(--text-2); }
 .accent { color: var(--accent); }
 .digits { font-variant-numeric: tabular-nums; }

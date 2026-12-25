@@ -4,7 +4,7 @@
 .detail-copy-holds { transition: scale 0.16s ease-out; }
 .detail-copy-holds[data-pressed] { scale: 0.97; }
 .detail-card { display: grid; gap: 4px; padding: 12px; }
-.detail-card-value { font: 600 22px / 26.33px ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
+.detail-card-value { font: 600 22px / 26.33px var(--rounded); font-variant-numeric: tabular-nums; text-align: center; }
 .detail-card-value > * { display: block; }
 .detail-card[data-changed] .detail-card-value { color: var(--change-ink); }
 .detail-facts { display: grid; gap: 12px; }

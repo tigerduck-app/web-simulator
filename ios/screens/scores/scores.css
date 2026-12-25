@@ -7,7 +7,7 @@
 .score-credit { padding: 12px; display: grid; gap: 4px; }
 .score-credit > .caption, .score-credit .caption-2 { color: var(--text-2); }
 .score-credit > span:last-child { display: flex; align-items: baseline; gap: 4.27px; }
-.scores .large-title, .score-detail .large-title { font-family: ui-rounded, -apple-system, 'Inter Variable', sans-serif; font-weight: 700; }
+.scores .large-title, .score-detail .large-title { font-family: var(--rounded); font-weight: 700; }
 
 .score-trend { padding: 12px; display: grid; gap: 8px; }
 .score-trend-top { height: 31px; display: flex; justify-content: space-between; align-items: center; }
@@ -53,7 +53,7 @@
 .score-code { display: flex; align-items: center; gap: 4.15px; color: var(--text-2); }
 .score-code .caption:first-child { font-family: ui-monospace, 'SF Mono', monospace; }
 .score-grade-place { flex: none; min-width: 64px; display: grid; justify-items: center; }
-.score-grade { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: calc(10px * var(--smooth)); corner-shape: var(--smooth-shape); font-family: ui-rounded, -apple-system, 'Inter Variable', sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; background: rgb(from currentColor r g b / 0.15); }
+.score-grade { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: calc(10px * var(--smooth)); corner-shape: var(--smooth-shape); font-family: var(--rounded); font-weight: 700; font-variant-numeric: tabular-nums; background: rgb(from currentColor r g b / 0.15); }
 
 .score-detail { margin-top: -46px; display: grid; gap: 16px; padding: 0 16px 16px; }
 .score-detail-head { padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
