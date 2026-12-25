@@ -246,6 +246,34 @@
       {"name": "drop under a finger that drags to the end", "in": "bar under a finger that drags to the end", "step": 1, "still": 0, "lasts": 1.7, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [293.57, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"}
     ]
   },
+  "time-tap": {
+    "steps": [
+      {"tab": "feature_more_short"},
+      {"wait": 500},
+      {"tap": {"key": "feature_settings", "kind": "button"}},
+      {"wait": 1500},
+      {"drag": [201, 600], "to": [201, 400]},
+      {"wait": 1500},
+      {"at": [83, 30]},
+      {"wait": 1200}
+    ],
+    "follow": [
+      {"name": "page that goes to its top and shows its search", "step": 6, "still": 7, "way": "y", "strip": [40, 420, 300, 280], "select": ".settings-page"}
+    ]
+  },
+  "time-tap-plain": {
+    "steps": [
+      {"tab": "feature_class_table_short"},
+      {"wait": 1500},
+      {"drag": [201, 600], "to": [201, 500]},
+      {"wait": 1500},
+      {"at": [83, 30]},
+      {"wait": 1200}
+    ],
+    "follow": [
+      {"name": "page that goes to its top", "step": 4, "still": 5, "way": "y", "strip": [60, 380, 300, 280], "select": ".tt"}
+    ]
+  },
   "scroll-bounce": {
     "steps": [
       {"tab": "feature_more_short"},

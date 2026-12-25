@@ -193,10 +193,10 @@ function valueOf(element: Element, kind: Kind): string {
   return isField(element) || element instanceof HTMLSelectElement ? element.value : element.getAttribute('aria-valuetext') ?? element.getAttribute('aria-valuenow') ?? '';
 }
 
-/** Where an element is. A card that takes the touches of its whole row is as large as that, as in the app, and so are a sheet's close button and a filter. */
+/** Where an element is. A card that takes the touches of its whole row is as large as that, as in the app, and so are the glyphs that are touched beside them and a filter. */
 function areaOf(element: Element): DOMRect {
   const box = element.getBoundingClientRect();
-  if (!element.matches('.press-card, .sheet-close, .chip.touch-area')) return box;
+  if (!element.matches('.press-card, .sheet-close, .chip.touch-area, .home-add')) return box;
   const { position, top, right, bottom, left } = getComputedStyle(element, '::after');
   if (position !== 'absolute') return box;
   const [up, east, down, west] = [top, right, bottom, left].map((side) => -parseFloat(side));
