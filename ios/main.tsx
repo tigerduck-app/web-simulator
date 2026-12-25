@@ -88,19 +88,20 @@ function Root() {
       if (ping !== undefined) tell('pong', ping);
     };
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !event.defaultPrevented && tell('escape');
-    const onTouch = (event: PointerEvent) => {
+    const uses = ['pointerdown', 'wheel', 'keydown'] as const;
+    const onUse = (event: Event) => {
       // The steps that open a screen press too.
       if (!event.isTrusted) return;
-      removeEventListener('pointerdown', onTouch, { capture: true });
+      uses.forEach((name) => removeEventListener(name, onUse, { capture: true }));
       tell('touched');
     };
     addEventListener('message', onMessage);
     addEventListener('keydown', onKey);
-    addEventListener('pointerdown', onTouch, { capture: true });
+    uses.forEach((name) => addEventListener(name, onUse, { capture: true, passive: true }));
     return () => {
       removeEventListener('message', onMessage);
       removeEventListener('keydown', onKey);
-      removeEventListener('pointerdown', onTouch, { capture: true });
+      uses.forEach((name) => removeEventListener(name, onUse, { capture: true }));
     };
   }, []);
 

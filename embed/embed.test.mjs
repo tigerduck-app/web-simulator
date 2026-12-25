@@ -330,6 +330,47 @@ check('shows the last of two screens asked for in a row', async (t) => {
   assert.deepEqual(wrong, []);
 });
 
+check('covers the start of another screen with its picture', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  const seen = await page.evaluate(async () => {
+    const phone = document.querySelector('tigerduck-simulator');
+    const [poster, iframe] = ['.poster', 'iframe'].map((name) => phone.shadowRoot.querySelector(name));
+    const seen = { covered: false, shownEarly: false, poster: '' };
+    // The simulator is told only once its picture hides it.
+    const { postMessage } = iframe.contentWindow;
+    iframe.contentWindow.postMessage = function (message, ...more) {
+      if (message.screen) Object.assign(seen, { covered: getComputedStyle(iframe).opacity === '0', poster: poster.src });
+      return postMessage.call(this, message, ...more);
+    };
+    phone.setAttribute('screen', 'library');
+    while (window.told.filter((name) => name === 'ready').length < 2) {
+      await new Promise(requestAnimationFrame);
+      seen.shownEarly ||= seen.covered && phone.hasAttribute('data-ready') && window.told.filter((name) => name === 'ready').length < 2;
+    }
+    return { ...seen, poster: seen.poster.split('/').slice(-2).join('/'), ready: phone.hasAttribute('data-ready') };
+  });
+  assert.deepEqual(seen, { covered: true, shownEarly: false, poster: 'en-light/library.webp', ready: true });
+  const frame = await simulator(page);
+  assert.match(await frame.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Library/);
+});
+
+check('shows a screen again that its host left and came back to at once', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.evaluate(async () => {
+    const phone = document.querySelector('tigerduck-simulator');
+    phone.setAttribute('screen', 'mail');
+    await phone.shadowRoot.querySelector('.poster').decode();
+    await new Promise((done) => setTimeout(done, 60));
+    phone.setAttribute('screen', 'home');
+  });
+  await page.waitForFunction(() => document.querySelector('tigerduck-simulator[data-ready]'));
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('tigerduck-simulator[data-ready]').count(), 1);
+  assert.deepEqual(await told(page), ['ready']);
+});
+
 check('is ready where the browser draws no frames', async (t) => {
   const page = await visit(t, '/embed/test.html', () => {
     // The test's own clock would put its own there.
