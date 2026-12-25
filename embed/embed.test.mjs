@@ -591,18 +591,33 @@ check('keeps a visitor out of the way to a screen', async (t) => {
     const page = await visit(t, `/ios/?lang=en&screen=mail-compose&interval=${interval}`, watch);
     const library = page.getByRole('tab', { name: 'Library' });
     const box = await library.boundingBox();
+    // Held, it opens a menu.
+    const table = await page.getByRole('tab', { name: 'Class table' }).boundingBox();
     for (let i = 0; i < 40 && (await page.evaluate(() => window.seen.at(-1)?.[0])) !== 'sheet'; i += 1) {
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await page.keyboard.press('Enter');
+      await page.mouse.click(table.x + table.width / 2, table.y + table.height / 2, { button: 'right' });
       await page.waitForTimeout(60);
     }
     await page.waitForFunction(() => window.seen.at(-1)?.[0] === 'sheet', undefined, { timeout: 5000 });
     await page.waitForTimeout(400);
+    assert.equal(await page.locator('[role=menu]').count(), 0);
     // Its own controls take the finger now.
     await page.getByRole('button', { name: 'Cancel' }).tap();
     await page.waitForFunction(() => !document.querySelector('.sheet'), undefined, { timeout: 5000 });
     assert.match(await page.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Mail/);
   }
+});
+
+check('tells its host of Escape also on the way to a screen', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en&screen=mail-compose&interval=1500');
+  await page.waitForFunction(() => document.querySelector('tigerduck-simulator')?.hasAttribute('data-ready'));
+  await page.evaluate(() => document.querySelector('tigerduck-simulator').shadowRoot.querySelector('iframe').focus());
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.told.length);
+  assert.deepEqual(await told(page), ['escape']);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  assert.equal(await (await simulator(page)).locator('.sheet').count(), 1);
 });
 
 check('does not take the end of one language for that of the next', async (t) => {

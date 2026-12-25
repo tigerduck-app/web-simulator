@@ -18,14 +18,16 @@ const tell = (event: SimulatorMessage['event'], more?: Pick<SimulatorMessage, 'p
   if (parent !== window) parent.postMessage({ type: MARK, event, ...more } satisfies SimulatorMessage, '*');
 };
 
-const TOUCHES = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'click', 'wheel', 'keydown', 'keyup'] as const;
+const TOUCHES = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'click', 'contextmenu', 'wheel', 'keydown', 'keyup'] as const;
 /** Keeps a visitor's fingers and keys from coming between the steps that open a screen, until it is called off. */
 function holdOff(): () => void {
   const over = new AbortController();
   const stop = (event: Event) => {
-    // Tab still leads out of the phone.
-    if (!event.isTrusted || (event instanceof KeyboardEvent && event.key === 'Tab')) return;
+    if (!event.isTrusted) return;
+    // Tab still leads out of the phone, and the browser keeps its shortcuts.
+    if (event instanceof KeyboardEvent && (event.key === 'Tab' || event.ctrlKey || event.metaKey)) return;
     event.stopImmediatePropagation();
+    if (event.type === 'keydown' && (event as KeyboardEvent).key === 'Escape') tell('escape');
     if (event.cancelable) event.preventDefault();
   };
   for (const type of TOUCHES) addEventListener(type, stop, { capture: true, passive: false, signal: over.signal });
