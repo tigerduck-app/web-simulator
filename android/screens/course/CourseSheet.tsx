@@ -1,0 +1,149 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { assignmentsOf, darkOf, text } from '../../lib/demo';
+import { k, useLocale } from '../../lib/i18n';
+import { PERIODS } from '../../lib/periods';
+import { clock, dayLabel, dayOf, midnightOf, MINUTE_MS, monthDay, useNow } from '../../lib/time';
+import { icon, Icon, type IconName } from '../../ui/Icon';
+import { Pressable } from '../../ui/Pressable';
+import { Sheet } from '../../ui/Sheet';
+import { Text } from '../../ui/Text';
+import { useTables } from '../classtable/state';
+import { changesOf, nameOf, type Lesson } from '../classtable/table';
+import { countsOf, summaryOf, type Counts } from './moodle';
+
+const COPIED_MS = 1500;
+
+/** A course (CourseDetailSheetPage): when and where it meets, what the school says of it, its homework and what Moodle has. */
+export function CourseSheet({ lesson, isTheirs, onClose, onRename }: { lesson?: Lesson; isTheirs?: boolean; onClose: () => void; onRename?: () => void }) {
+  return (
+    <Sheet isOpen={lesson !== undefined} hasHalf onClose={onClose}>
+      {lesson ? <Detail lesson={lesson} isTheirs={isTheirs} onRename={onRename} /> : null}
+    </Sheet>
+  );
+}
+
+function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boolean; onRename?: () => void }) {
+  const { t, locale } = useLocale();
+  const { names } = useTables();
+  const now = useNow(MINUTE_MS);
+  const { course, periods, room, moved } = lesson;
+  // The rows leave out the change that the cards above already tell.
+  const changes = changesOf(course.courseNo, dayOf(now)).filter(({ kind, weekday }) => !(kind === 'room' && weekday === lesson.weekday)).map((change) => {
+    const what = change.kind === 'assessment' ? t('course_change_assessment') : change.kind === 'online' ? t('course_change_online') : change.kind === 'room' ? change.room : '';
+    return { id: `${change.kind}-${change.day}`, day: dayLabel(midnightOf(change.day), locale), what: [what, text(change.note, locale)].filter(Boolean).join(' · ') };
+  });
+  const due = isTheirs ? [] : assignmentsOf(now).filter((one) => one.courseNo === course.courseNo && !one.submitted).sort((a, b) => a.due - b.due);
+  const counts = isTheirs ? undefined : countsOf(course.courseNo);
+  const summary = isTheirs ? '' : summaryOf(course.courseNo, locale);
+  return (
+    <div className="course">
+      <div className="course-head">
+        <div className="course-title">
+          <Text of="headline-small">{nameOf(course, isTheirs ? {} : names, locale)}</Text>
+          {onRename ? <Pressable className="icon-button" aria-label={t('class_table_rename_title')} onClick={onRename}><Icon name={icon('Edit')} /></Pressable> : null}
+          {counts ? <Pressable className="icon-button" aria-label={t('a11y_course_detail_open_moodle')}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable> : null}
+        </div>
+        <i className="club-color" style={{ '--color': course.colorHex, '--dark': darkOf(course.colorHex) } as React.CSSProperties} />
+      </div>
+      <div className="club-cards">
+        <Pressable className="club-card"><Text of="label-medium">{t('course_detail_classroom_label')}</Text><Text of="title-medium" className={moved ? 'changed' : ''}>{room || '—'}</Text></Pressable>
+        <div className="club-card"><Text of="label-medium">{t('course_detail_time_label')}</Text><Text of="title-medium">{`${PERIODS[periods[0]][0]} - ${PERIODS[periods.at(-1)!][1]}`}</Text></div>
+      </div>
+      <div className="course-facts">
+        <CopyFact label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} />
+        <CopyFact label={t('course_detail_code_label')} value={course.courseNo} />
+        <Fact label={t('course_detail_credits_label')}>{String(course.credits)}</Fact>
+        <Fact label={t('course_detail_enrollment_label')}>0 / 0</Fact>
+      </div>
+      {changes.length ? (
+        <Part title={t('course_detail_changes')}>
+          <div className="course-changes">{changes.map(({ id, day, what }) => <div key={id}><Text of="body-medium">{day}</Text><Text of="body-medium" className="cut">{what}</Text></div>)}</div>
+        </Part>
+      ) : null}
+      {due.length ? (
+        <Part title={t('course_detail_incomplete_assignments')}>
+          <div className="course-rows">
+            {due.map((one) => (
+              <Pressable key={one.id} className="course-row">
+                <Icon name={icon('outlined/Description')} />
+                <span><Text of="body-large" className="two-lines">{one.title}</Text><Text of="body-medium" className="course-due">{t('course_detail_due_prefix', `${monthDay(one.due)} ${clock(one.due)}`)}</Text></span>
+                <Icon name={icon('ChevronRight')} className="settings-chevron" />
+              </Pressable>
+            ))}
+          </div>
+        </Part>
+      ) : null}
+      {counts ? <Part title={t('calendar_source_moodle')}><MoodleRows counts={counts} />{summary ? <Summary words={summary} /> : null}</Part> : null}
+    </div>
+  );
+}
+
+const Part = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="course-part">
+    <hr />
+    <Text of="title-small">{title}</Text>
+    {children}
+  </section>
+);
+
+const Fact = ({ label, children }: { label: string; children: string }) => <div className="course-fact"><Text of="body-medium">{label}</Text><Text of="body-medium">{children}</Text></div>;
+
+/** A fact that a tap copies, which a check says for a moment. */
+function CopyFact({ label, value }: { label: string; value: string }) {
+  const [isCopied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const copy = () => {
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
+  };
+  return (
+    <Pressable className={`course-fact ${isCopied ? 'copied' : ''}`} onClick={copy}>
+      <Text of="body-medium">{label}</Text>
+      <Icon name={isCopied ? icon('Check') : icon('ContentCopy')} size={16} />
+      <Text of="body-medium">{value}</Text>
+    </Pressable>
+  );
+}
+
+const ROWS: readonly { id: keyof Counts; title: string; icon: IconName }[] = [
+  { id: 'announcements', title: k('feature_announcements'), icon: icon('outlined/Campaign') },
+  { id: 'materials', title: k('course_detail_files_label'), icon: icon('outlined/Folder') },
+  { id: 'assignments', title: k('course_detail_assignments_label'), icon: icon('automirrored/outlined/Assignment') },
+  { id: 'grades', title: k('course_detail_moodle_grades_label'), icon: icon('outlined/BarChart') },
+  { id: 'members', title: k('course_detail_members_label'), icon: icon('outlined/Groups') },
+  { id: 'forums', title: k('course_detail_forums_label'), icon: icon('automirrored/outlined/Chat') },
+];
+/** What the course has in Moodle, and how much of it (MoodleCourseSection). Their pages are not drawn yet. */
+function MoodleRows({ counts }: { counts: Counts }) {
+  const { t } = useLocale();
+  return (
+    <div className="course-rows">
+      {ROWS.filter(({ id }) => counts[id].count).map(({ id, title, icon: name }) => (
+        <Pressable key={id} className="course-row" aria-label={t(title)}>
+          <Icon name={name} />
+          <span><Text of="body-large">{t(title)}</Text></span>
+          {counts[id].hasUnread ? <i className="course-unread" /> : null}
+          <Text of="body-large" className="course-count">{String(counts[id].count)}</Text>
+          <Icon name={icon('ChevronRight')} className="settings-chevron" />
+        </Pressable>
+      ))}
+    </div>
+  );
+}
+
+function Summary({ words }: { words: string }) {
+  const { t } = useLocale();
+  const [isWhole, setWhole] = useState(false);
+  return (
+    <div className="course-summary">
+      <Text of="title-small">{t('course_detail_summary_label')}</Text>
+      <Pressable aria-expanded={isWhole} onClick={() => setWhole(!isWhole)}>
+        <Text of="body-medium" className={`paragraph ${isWhole ? '' : 'four-lines'}`}>{words}</Text>
+        <Icon name={isWhole ? icon('ExpandLess') : icon('ExpandMore')} size={20} />
+      </Pressable>
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useBack } from '../lib/back';
 import { isInstant, springTiming, SPRINGS } from '../lib/motion';
-import { Icon, type IconName } from './Icon';
+import { icon, Icon, type IconName } from './Icon';
 import { Layer } from './layers';
 import { placeMenu } from './place';
 import { Pressable } from './Pressable';
@@ -12,6 +12,11 @@ export interface MenuItem {
   icon?: IconName;
   /** Makes the item a switch that stands so. */
   checked?: boolean;
+  /** Makes it one to choose from, with a mark before the one that is chosen. */
+  isChosen?: boolean;
+  /** For what cannot be undone. */
+  isRisky?: boolean;
+  isOff?: boolean;
   onSelect: () => void;
 }
 
@@ -50,15 +55,16 @@ export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOp
   const row = (item: MenuItem): ReactNode => (
     <Pressable
       key={item.label}
-      className="menu-item"
-      role={item.checked === undefined ? 'menuitem' : 'switch'}
-      aria-checked={item.checked}
+      className={`menu-item ${item.isRisky ? 'risky' : ''}`}
+      role={item.isChosen !== undefined ? 'radio' : item.checked === undefined ? 'menuitem' : 'switch'}
+      aria-checked={item.isChosen ?? item.checked}
+      disabled={item.isOff}
       onClick={() => {
         onClose();
         item.onSelect();
       }}
     >
-      {item.icon ? <Icon name={item.icon} /> : null}
+      {item.icon ? <Icon name={item.icon} /> : item.isChosen === undefined ? null : item.isChosen ? <Icon name={icon('Check')} /> : <i className="menu-blank" />}
       <Text of="label-large">{item.label}</Text>
       {item.checked === undefined ? null : <i className="switch" aria-hidden="true" />}
     </Pressable>

@@ -1,13 +1,21 @@
 import { darkOf } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { clock } from '../../lib/time';
-import type { Item } from '../../lib/timeline';
 import { Pressable } from '../../ui/Pressable';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 
+/** What it shows: a block of the time machine, or of the class table. */
+export interface ClubItem {
+  title: string;
+  color: string;
+  start: number;
+  end: number;
+  club?: { name: string; location: string };
+}
+
 /** A club's activity (ClubActivityDetailSheet): whose and what it is, where, when, and of what kind. */
-export function ClubSheet({ item, onClose }: { item?: Item; onClose: () => void }) {
+export function ClubSheet({ item, onClose }: { item?: ClubItem; onClose: () => void }) {
   const { t } = useLocale();
   return (
     <Sheet isOpen={item !== undefined} onClose={onClose}>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-type Handler = () => void;
+/** One that gives `false` has nothing to go back from. */
+type Handler = () => void | false;
 /** What a back does now is the last one's. */
 const handlers: { current: Handler }[] = [];
 
@@ -18,8 +19,7 @@ export function useBack(isOn: boolean, handler: Handler) {
 /** Whether there was something to go back from. */
 export function goBack(): boolean {
   const last = handlers.at(-1);
-  last?.current();
-  return last !== undefined;
+  return last !== undefined && last.current() !== false;
 }
 
 /** Makes Escape the phone's back. One that finds nothing to go back from is the host's. */

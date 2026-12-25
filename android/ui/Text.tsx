@@ -41,6 +41,9 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
 /** A letter's own width in pixels of the reference device. A Chinese one, and what the table lacks, is taken for as wide as it is high. */
 const widthOf = (style: TextStyle, letter: string) => (letter === SOFT_HYPHEN ? 0 : advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
 
+/** How wide words are on one line, in our points. */
+export const spanOf = (style: TextStyle, words: string) => [...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)) + advances.apart[style], 0) / 3;
+
 /** 1 for a text an odd number of pixels wide, which Android sets half a pixel to the left of the middle. */
 const oddOf = (style: TextStyle, words: string) => ([...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)), 0) + Math.floor([...words].length * advances.apart[style] + 0.001)) % 2;
 

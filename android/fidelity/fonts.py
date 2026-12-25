@@ -24,14 +24,14 @@ print(f"{len(set(words))} letters, {(FONTS / 'NotoSansCJK-TC.otf').stat().st_siz
 
 # In hundredths of a pixel of the reference device, for the letters from the space to the tilde, in each style of theme.css.
 SCALE = 3
-styles = re.findall(r"^\.([\w-]+) \{ font-size: (\d+)px; --weight: (\d+);(?: --apart: ([\d.]+);)?", (ROOT / "android/theme.css").read_text(), re.M)
+styles = re.findall(r"^\.([\w-]+) \{ font-size: ([\d.]+)px; --weight: (\d+);(?: --apart: ([\d.]+);)?", (ROOT / "android/theme.css").read_text(), re.M)
 advances = {}
 
 
 def widths(weight, size):
     """How many pixels wide each letter from the space to the tilde is."""
     roboto = instantiateVariableFont(TTFont(FONTS / "Roboto-Regular.ttf"), {"wght": int(weight), "wdth": 100})
-    return [roboto["hmtx"][roboto.getBestCmap()[code]][0] * int(size) * SCALE / roboto["head"].unitsPerEm for code in range(32, 127)]
+    return [roboto["hmtx"][roboto.getBestCmap()[code]][0] * float(size) * SCALE / roboto["head"].unitsPerEm for code in range(32, 127)]
 
 
 for name, size, weight, _ in styles:
@@ -67,5 +67,5 @@ def kerning(font):
 kern = json.dumps(kerning(instantiateVariableFont(TTFont(FONTS / "Roboto-Regular.ttf"), {"wght": 600, "wdth": 100})), separators=(",", ":"))
 rows = ",\n".join(f'  "{name}": {json.dumps(advances[name], separators=(",", ":"))}' for name, *_ in styles)
 apart = json.dumps({name: float(space or 0) for name, _, _, space in styles})
-high = json.dumps({name: int(size) * SCALE for name, size, *_ in styles})
+high = json.dumps({name: round(float(size) * SCALE, 3) for name, size, *_ in styles})
 (ROOT / "android/ui/advances.json").write_text(f'{{\n "apart": {apart},\n "high": {high},\n "kern": {kern},\n "letters": {{\n{rows}\n }}\n}}\n')

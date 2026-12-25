@@ -163,7 +163,9 @@ export async function elements() {
     const own = at['content-desc'] || at.text;
     const kind = named ?? (presses ? 'button' : own ? 'text' : undefined);
     const label = kind === 'button' || kind === 'switch' ? textsIn(node).join(', ') : own;
-    if (kind && at.package === APP && right > left && bottom > top) {
+    // What a sheet leaves of the page takes a tap for a close, and Android lists it as large as the screen, sheet and all.
+    const isUnderSheet = label === 'Close' || label === '關閉' ? left === 0 && top === 0 : false;
+    if (kind && !isUnderSheet && at.package === APP && right > left && bottom > top) {
       const round = (value) => Math.round(value * 100) / 100;
       // Only the items of the bar at the foot of the screen are as tall as that there.
       const isTab = kind === 'button' && top > HEIGHT - 120 && bottom - top > 56;

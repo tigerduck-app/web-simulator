@@ -9,45 +9,73 @@ import { Layer } from './layers';
 const MOVES_MS = 300;
 const SPEED = 80;
 const FAR = 32;
+/** How high the status bar is, which a sheet that has the whole screen keeps free. */
+const STATUS = 24;
 
 /** How far along the sheet is a share `t` of the way through: a cubic that starts at `slope` and comes to rest at its end. */
 export const sheetProgress = (t: number, slope: number) => 3 * t ** 2 - 2 * t ** 3 + slope * (t ** 3 - 2 * t ** 2 + t);
 /** Its slope for a finger that let go at `speed` with `way` to go: the finger's own, between a gentle start and the steepest that does not pass the end. */
 export const sheetSlope = (speed: number, way: number) => Math.min(3, Math.max(2, Math.sign(speed) === Math.sign(way) ? (Math.abs(speed) * MOVES_MS) / 1000 / Math.abs(way) : 0));
 
-/** A sheet as tall as what it holds, up from the foot of the screen. A pull down, a tap outside or a back closes it. */
-export function Sheet({ isOpen, onClose, children }: { isOpen: boolean; onClose: () => void; children: ReactNode }) {
+/** How fast what was thrown slows down, in milliseconds, as Android's own scrolling about does. */
+const GLIDE_MS = 325;
+
+/**
+ * A sheet as tall as what it holds, up from the foot of the screen. One that `hasHalf` is as tall as the screen and opens at half of it
+ * first. A finger on it takes it up in full before it scrolls what is in it, and back down only from the top of that. A pull down, a tap
+ * outside or a back closes it, from the full height by way of the half.
+ */
+export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { isOpen: boolean; onClose: () => void; hasHalf?: boolean; className?: string; children: ReactNode }) {
   const { t, locale } = useLocale();
   const [isThere, setThere] = useState(isOpen);
   if (isOpen && !isThere) setThere(true);
   const sheet = useRef<HTMLDivElement>(null);
+  const room = useRef<HTMLDivElement>(null);
   const dim = useRef<HTMLButtonElement>(null);
   const shown = useRef(children);
   if (isOpen) shown.current = children;
-  /** How far down it is from where it rests. */
+  /** How far down it is from its full height, and where it rests. */
   const down = useRef(Infinity);
+  const rest = useRef(0);
   const speed = useRef(0);
   const stop = useRef(() => {});
-  useBack(isOpen, onClose);
 
   const at = (value: number) => {
     down.current = value;
-    if (sheet.current) sheet.current.style.transform = value ? `translateY(${value}px)` : '';
+    if (!sheet.current) return;
+    sheet.current.style.transform = value ? `translateY(${value}px)` : '';
+    if (hasHalf) sheet.current.style.paddingTop = `${Math.max(0, Math.min(STATUS, STATUS - value))}px`;
   };
   const goTo = (to: number, onEnd?: () => void) => {
     const from = down.current;
     const slope = sheetSlope(speed.current, to - from);
     speed.current = 0;
     stop.current();
-    if (from === to) return onEnd?.();
+    if (Math.abs(from - to) < 0.5) {
+      at(to);
+      return onEnd?.();
+    }
     stop.current = run(0, 1, (share) => at(from + (to - from) * sheetProgress(share, slope)), { ms: MOVES_MS, isLinear: true, onEnd });
   };
+  /** Where it can rest, but for closed. */
+  const half = () => {
+    const { offsetHeight: height, offsetParent } = sheet.current!;
+    const over = height - (offsetParent as HTMLElement).offsetHeight / 2;
+    return hasHalf && over > 0 ? over : 0;
+  };
+  const settle = (to: number) => {
+    rest.current = to;
+    goTo(to);
+  };
+  const back = () => (rest.current < half() ? settle(half()) : onClose());
+  useBack(isOpen, back);
 
   useLayoutEffect(() => {
     if (!isThere || !sheet.current) return;
     const height = sheet.current.offsetHeight;
     if (down.current === Infinity) at(height);
-    goTo(isOpen ? 0 : height, isOpen ? undefined : () => {
+    if (isOpen) settle(half());
+    else goTo(height, () => {
       down.current = Infinity;
       setThere(false);
     });
@@ -56,19 +84,42 @@ export function Sheet({ isOpen, onClose, children }: { isOpen: boolean; onClose:
 
   const pull = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button || !event.isPrimary) return;
-    let from = 0;
+    const inner = room.current!;
+    // One finger holds what the last one threw.
+    stop.current();
+    let last = 0;
+    let isScroll = false;
     track(event, {
-      onStart: () => {
-        stop.current();
-        from = down.current;
+      onStart: () => stop.current(),
+      onMove: (_, dy) => {
+        let step = dy - last;
+        last = dy;
+        if (step < 0) {
+          const lifts = Math.min(-step, down.current);
+          at(down.current - lifts);
+          step += lifts;
+          if (step < 0) isScroll = scroll(inner, -step) !== 0;
+        } else if (step > 0) {
+          step += scroll(inner, -step);
+          at(down.current + step);
+        }
       },
-      onMove: (_, dy) => at(Math.max(0, from + dy)),
       onEnd: ({ y }, isCancelled) => {
+        if (down.current <= rest.current && down.current === 0 && inner.scrollHeight > inner.clientHeight && (isScroll || inner.scrollTop > 0)) {
+          rest.current = 0;
+          if (!isCancelled) stop.current = run(0, 1, glide(inner, -y), { ms: GLIDE_MS * 4, isLinear: true });
+          return;
+        }
         speed.current = y;
-        // Thrown down, or let go far enough from where it rests.
-        const closes = !isCancelled && (Math.abs(y) >= SPEED ? y > 0 : down.current >= FAR);
-        if (closes) onClose();
-        else goTo(0);
+        const height = sheet.current!.offsetHeight;
+        const stops = [0, half(), height].filter((one, i, all) => all.indexOf(one) === i);
+        // On to the next one when thrown, or let go far enough past the last: that is the one behind it, seen from where it rested.
+        const isDown = Math.abs(y) >= SPEED ? y > 0 : down.current > rest.current;
+        const ahead = isDown ? stops.find((one) => one >= down.current) ?? height : stops.findLast((one) => one <= down.current) ?? 0;
+        const passed = isDown ? stops.findLast((one) => one <= down.current) ?? 0 : stops.find((one) => one >= down.current) ?? height;
+        const to = isCancelled ? rest.current : Math.abs(y) >= SPEED || Math.abs(down.current - passed) >= FAR ? ahead : passed;
+        if (to === height) onClose();
+        else settle(to);
       },
     });
   };
@@ -77,10 +128,26 @@ export function Sheet({ isOpen, onClose, children }: { isOpen: boolean; onClose:
   return (
     <Layer leaves={!isOpen} className="sheet-behind">
       <button ref={dim} type="button" className="sheet-dim" aria-label={t('action_close')} tabIndex={-1} onClick={onClose} />
-      <div ref={sheet} className="sheet" role="dialog" aria-modal="true" onPointerDown={pull}>
-        <button type="button" className="sheet-handle" aria-label={MATERIAL[locale].dragHandle} onClick={onClose}><i /></button>
-        {shown.current}
+      <div ref={sheet} className={`sheet ${hasHalf ? 'whole' : ''} ${className}`} role="dialog" aria-modal="true" onPointerDown={pull}>
+        <button type="button" className="sheet-handle" aria-label={MATERIAL[locale].dragHandle} onClick={() => (rest.current > 0 ? settle(0) : onClose())}><i /></button>
+        <div ref={room} className="sheet-room">{shown.current}</div>
       </div>
     </Layer>
   );
+}
+
+/** Scrolls by so much, as far as it goes, and says how far that was. */
+function scroll(room: HTMLElement, by: number): number {
+  const from = room.scrollTop;
+  room.scrollTop = from + by;
+  return room.scrollTop - from;
+}
+
+/** Lets a room that was thrown at `speed` points a second glide on, slower and slower. */
+function glide(room: HTMLElement, speed: number): (share: number) => void {
+  const from = room.scrollTop;
+  const way = (speed * GLIDE_MS) / 1000;
+  return (share) => {
+    if (Math.abs(speed) >= SPEED) room.scrollTop = from + way * (1 - Math.exp(-4 * share));
+  };
 }

@@ -3,8 +3,8 @@ import { useBack } from './back';
 import { fastOutSlowIn, isInstant, run } from './motion';
 
 /** One place in the app: a tab, or a page opened over it. */
-export type Route = 'home' | 'more' | 'settings/home';
-const TAB_ROUTES: readonly Route[] = ['home', 'more'];
+export type Route = 'home' | 'classTable' | 'more' | 'settings/home';
+const TAB_ROUTES: readonly Route[] = ['home', 'classTable', 'more'];
 /** Tabs swap at once, for they lie in no order. Every other page slides, coming and going (NavTransitions.kt). */
 const isTab = (route: Route) => TAB_ROUTES.includes(route);
 

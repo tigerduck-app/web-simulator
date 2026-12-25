@@ -1,0 +1,23 @@
+{
+  "title": "課表",
+  "order": 4,
+  "screens": {
+    "classtable": { "title": "課表", "steps": [{ "tab": "feature_class_table_short" }] },
+    "classtable-menu": { "title": "更多操作", "from": "classtable", "steps": [{ "tap": "class_table_more_actions" }] },
+    "classtable-switcher": { "title": "切換課表", "from": "classtable", "steps": [{ "tap": { "key": "a11y_class_table_switch", "match": "prefix", "kind": "button" } }] },
+    "classtable-terms": { "title": "選擇學期", "from": "classtable", "steps": [{ "tap": { "label": "115-1", "match": "prefix", "kind": "button" } }] },
+    "classtable-tab-menu": { "title": "長按分頁", "from": "home", "steps": [{ "hold": { "key": "feature_class_table_short", "kind": "tab" } }] },
+    "classtable-classmate": { "title": "同學的課表", "from": "classtable-switcher", "steps": [{ "tap": { "demo": "classmates.0.nickname" } }] },
+    "classtable-classmate-menu": { "title": "同學課表的操作", "from": "classtable-classmate", "steps": [{ "tap": "class_table_more_actions" }] },
+    "classtable-penpal": { "title": "筆友的課表", "from": "classtable-switcher", "steps": [{ "tap": { "demo": "penPal.name" } }] },
+    "classtable-course-menu": { "title": "長按課程", "from": "classtable", "steps": [{ "hold": { "demo": "courses.2.name", "match": "contains", "kind": "button" } }] },
+    "classtable-delete": { "title": "刪除前的詢問", "from": "classtable-course-menu", "steps": [{ "tap": { "key": "class_table_delete", "kind": "button" } }] },
+    "classtable-deleted": { "title": "刪除了課程", "from": "classtable-delete", "steps": [{ "tap": { "key": "class_table_delete", "kind": "button" } }] },
+    "classtable-rename": { "title": "重新命名", "from": "classtable-course-menu", "steps": [{ "tap": { "key": "class_table_rename_title", "kind": "button" } }] },
+    "classtable-color": { "title": "選擇顏色", "from": "classtable-course-menu", "steps": [{ "tap": { "key": "class_table_pick_color", "kind": "button" } }] },
+    "classtable-reset": { "title": "重置前的詢問", "from": "classtable-menu", "steps": [{ "tap": { "key": "class_table_reset_title", "kind": "button" } }] },
+    "course": { "title": "課程資訊", "from": "classtable", "steps": [{ "tap": { "demo": "courses.2.name", "match": "contains", "kind": "button" } }] },
+    "course-changed": { "title": "有異動的課程", "from": "classtable", "steps": [{ "tap": { "demo": "courses.1.name", "match": "contains", "kind": "button", "index": 1 } }] },
+    "course-end": { "title": "課程資訊的末尾", "from": "course-changed", "steps": [{ "drag": [206, 700], "to": [206, 200] }, { "drag": [206, 700], "to": [206, 200] }, { "drag": [206, 700], "to": [206, 200] }] }
+  }
+}

@@ -1,4 +1,5 @@
 import { CHANGES, CLUBS, clubColor, comingDay, COURSES, text } from './demo';
+import { ORDER, PERIODS } from './periods';
 import type { Locale } from './i18n';
 import { dayOf, MINUTE_MS, midnightOf, minutesOf, weekdayOf } from './time';
 
@@ -18,12 +19,6 @@ export interface Item {
   isAssessment: boolean;
 }
 
-/** Shared by the school's periods: when each begins and ends (PeriodTimes). */
-const PERIODS: Record<string, [string, string]> = {
-  1: ['08:10', '09:00'], 2: ['09:10', '10:00'], 3: ['10:20', '11:10'], 4: ['11:20', '12:10'], 5: ['12:20', '13:10'], 6: ['13:20', '14:10'], 7: ['14:20', '15:10'],
-  8: ['15:30', '16:20'], 9: ['16:30', '17:20'], 10: ['17:30', '18:20'], A: ['18:25', '19:15'], B: ['19:20', '20:10'], C: ['20:15', '21:05'], D: ['21:10', '22:00'],
-};
-const ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'A', 'B', 'C', 'D'];
 const DAYS = 28;
 
 /** The classes and activities from four weeks before a day to four weeks after it. No two of the demo account's overlap, so none shares its height on the track. */

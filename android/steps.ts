@@ -89,7 +89,8 @@ function kindOf(element: Element): Kind | null {
 
 /** A control is named by its label, or else by the texts in it, each on its own, as TalkBack reads them. */
 function labelOf(element: Element): string {
-  const own = element.getAttribute('aria-label');
+  // Android reads what is in a field, and its name only while it is empty.
+  const own = (element as HTMLInputElement).value && element.tagName === 'INPUT' ? (element as HTMLInputElement).value : element.getAttribute('aria-label');
   if (own !== null) return plain(own);
   if (kindOf(element) === 'text') return plain(element.textContent);
   return [...element.querySelectorAll('.text')].filter((part) => !part.closest('[aria-hidden="true"]')).map(labelOf).filter(Boolean).join(', ');
