@@ -54,7 +54,6 @@
 .message-chevron { transition: rotate 0.35s cubic-bezier(0.2, 1.1, 0.4, 1); }
 [aria-expanded='true'] > .message-chevron { rotate: 180deg; }
 .message { --bg: light-dark(#fff, #000); }
-.message-head h1:lang(en) { letter-spacing: -0.026px; }
 .message-from:has(.tint-badge) ~ * { position: relative; top: 0.36px; }
 /* The one dark menu that opens over a white letter: its glass is as light as this red shows. */
 :root[data-theme='dark'] .look:has(.message-html[data-light-page]) .menu:has(.menu-control) { --red-on-glass: #ff8c8e; }

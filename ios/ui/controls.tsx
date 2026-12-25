@@ -93,7 +93,7 @@ export function WarningBanner({ icon = sf('exclamationmark.triangle.fill'), text
     <div className="warning-banner card">
       <Icon name={icon} size={17} />
       <Lines className="subheadline">{text}</Lines>
-      {action ? <Pressable className="small-button subheadline" onClick={action.onClick}>{action.label}</Pressable> : null}
+      {action ? <Pressable className="small-button bordered subheadline" onClick={action.onClick}>{action.label}</Pressable> : null}
     </div>
   );
 }

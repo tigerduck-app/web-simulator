@@ -163,7 +163,7 @@ function AccountRow({ name, signedIn, onSignOut, onSignIn }: { name: string; sig
     <Row className="settings-account" mark={name}>
       <i style={{ background: signedIn ? 'var(--green)' : 'var(--red)' }} />
       <span className="list-texts"><span>{name}</span>{signedIn ? <span className="caption settings-second">{demo.studentId}</span> : null}</span>
-      <Pressable press="fade" className={signedIn ? 'settings-bordered callout semibold' : 'settings-bordered settings-prominent callout semibold'} onClick={signedIn ? onSignOut : onSignIn}>
+      <Pressable press="fade" className={`settings-bordered callout semibold ${signedIn ? 'bordered' : 'settings-prominent'}`} onClick={signedIn ? onSignOut : onSignIn}>
         {t(signedIn ? k('action_sign_out') : k('action_sign_in'))}
       </Pressable>
     </Row>

@@ -35,7 +35,7 @@
 .browser-failure { position: absolute; inset: 62px 0 34px; padding: 0 16px; display: grid; gap: 8px; justify-items: center; align-content: center; text-align: center; }
 .browser-failure > .sf { color: #ff9500; }
 .browser-failure > p { color: var(--text-2); white-space: pre-line; }
-.browser-retry { height: 34.33px; padding: 0 12px; border-radius: 17px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.18); color: var(--accent); }
+.browser-retry { height: 34.33px; padding: 0 12px; border-radius: 17px; }
 
 .browser-top { position: absolute; top: 66px; left: 16px; right: 16px; display: flex; gap: 12px; }
 /* `--shrunk` goes from 0 to 1 as the bars shrink to a capsule around the host, which stays; all else fades towards it. */

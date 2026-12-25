@@ -108,7 +108,7 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
         ])}
       </div>
       <Pressable
-        className="free-periods"
+        className="free-periods bordered"
         onClick={() => change(new Set(DAYS.flatMap((_, index) => PERIODS.map(({ id }) => slotOf(index + 1, id))).filter((slot) => !busy.has(slot))))}
       >
         {t('course_search_select_free_periods')}

@@ -64,8 +64,10 @@
 .warning-banner { display: flex; align-items: center; gap: 12px; padding: 16px; text-align: left; }
 .warning-banner > .sf { color: #ff9500; }
 .warning-banner > .lines { flex: 1; min-width: 0; }
-/* SwiftUI's `.bordered` at its small size. */
-.small-button { position: relative; flex: none; height: 28px; padding: 0 10px; border-radius: 14px; corner-shape: var(--capsule); color: var(--accent); background: var(--fill-3); }
+/* SwiftUI's `.bordered`. */
+.bordered { corner-shape: var(--capsule); color: var(--accent); background: rgb(from var(--accent) r g b / 0.18); }
+:root[data-theme='dark'] .bordered { background: rgb(from var(--accent) r g b / 0.25); }
+.small-button { position: relative; flex: none; height: 28px; padding: 0 10px; border-radius: 14px; }
 .color-well { position: relative; width: 28px; height: 28px; flex: none; border-radius: 50%; background: conic-gradient(from 90deg, #e84746, #c943a2, #a044da, #6d48e7, #539ae7, #47cfc8, #49e88c, #76e75d, #aae449, #e3e349, #e8ba47, #e88646, #e84746); }
 .color-well::after { content: ''; position: absolute; inset: 3px; border: 2px solid var(--bg); border-radius: 50%; background: var(--picked); pointer-events: none; }
 .list-row .color-well::after { border-color: var(--grouped); }
