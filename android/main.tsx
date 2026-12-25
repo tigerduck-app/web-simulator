@@ -106,9 +106,14 @@ function Root() {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== parent || !isMessage<HostMessage>(event.data)) return;
-      const { theme, lang, screen, interval, turn, ping } = event.data;
-      if (theme === 'light' || theme === 'dark') setTheme(theme);
-      if (typeof screen === 'string' || lang === 'zh' || lang === 'en') {
+      const { data } = event;
+      // A host may send anything: what is not known is taken for left out.
+      const theme = data.theme === 'light' || data.theme === 'dark' ? data.theme : undefined;
+      const lang = data.lang === 'zh' || data.lang === 'en' ? data.lang : undefined;
+      const [screen, interval] = [data.screen, data.interval].map((value) => (typeof value === 'string' ? value : undefined));
+      const turn = typeof data.turn === 'number' ? data.turn : undefined;
+      if (theme) setTheme(theme);
+      if (screen !== undefined || lang) {
         startDay();
         setRun((last) => ({ count: last.count + 1, screen: screen ?? last.screen, lang: lang ?? last.lang, interval: interval ?? last.interval, turn: turn ?? last.turn }));
       }
@@ -116,7 +121,7 @@ function Root() {
       const url = new URL(location.href);
       for (const [key, value] of Object.entries({ theme, lang, screen, interval, turn })) if (value !== undefined) url.searchParams.set(key, String(value));
       history.replaceState(null, '', url);
-      if (ping !== undefined) tell('pong', { ping });
+      if (data.ping !== undefined) tell('pong', { ping: data.ping });
     };
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !event.defaultPrevented && tell('escape');
     const uses = ['pointerdown', 'wheel', 'keydown', 'click'] as const;
