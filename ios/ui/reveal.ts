@@ -61,7 +61,7 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
     const node = scroller.current!;
     const at = node.scrollTop;
     const high = height();
-    if (at >= high - 0.5) turn(false);
+    if (high - at < 1) turn(false);
     else if (at > 0.5) {
       const folds = at > high / 2;
       const end = folds ? Math.min(Math.ceil(high), node.scrollHeight - node.clientHeight) : 0;

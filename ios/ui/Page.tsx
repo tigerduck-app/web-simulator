@@ -283,6 +283,12 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
           else if (scrollRef) scrollRef.current = node;
         }}
         className="page-scroll"
+        onWheel={() => {
+          // It takes hold of a page that moves by itself, as a finger does.
+          if (!fling.isAnimating()) return;
+          fling.stop();
+          field.wait();
+        }}
         onScroll={(event) => {
           // The bar blurs only while something is under it: a page at its top costs nothing.
           const past = field.past(event.currentTarget.scrollTop);
