@@ -6,6 +6,7 @@
     "classtable-menu": { "title": "更多操作", "from": "classtable", "steps": [{ "tap": "class_table_more_actions" }] },
     "classtable-switcher": { "title": "切換課表", "from": "classtable", "steps": [{ "tap": { "key": "a11y_class_table_switch", "match": "prefix", "kind": "button" } }] },
     "classtable-terms": { "title": "選擇學期", "from": "classtable", "steps": [{ "tap": { "label": "115-1", "match": "prefix", "kind": "button" } }] },
+    "classtable-term": { "title": "沒有課的學期", "from": "classtable-terms", "steps": [{ "tap": { "label": "114-2", "kind": "button" } }] },
     "classtable-tab-menu": { "title": "長按分頁", "from": "home", "steps": [{ "hold": { "key": "feature_class_table_short", "kind": "tab" } }] },
     "classtable-classmate": { "title": "同學的課表", "from": "classtable-switcher", "steps": [{ "tap": { "demo": "classmates.0.nickname" } }] },
     "classtable-classmate-menu": { "title": "同學課表的操作", "from": "classtable-classmate", "steps": [{ "tap": "class_table_more_actions" }] },

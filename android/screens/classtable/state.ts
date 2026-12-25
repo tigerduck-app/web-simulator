@@ -1,20 +1,22 @@
 import { createContext, createElement, useContext, useMemo, useState, type ReactNode } from 'react';
 import { COURSES } from '../../lib/demo';
-import { activitiesOf, coursesOf, type Owner } from './table';
+import { activitiesOf, coursesOf, TERMS, type Owner } from './table';
 
 function useTablesState() {
   const [owner, setOwner] = useState<Owner>('own');
+  const [term, setTerm] = useState(TERMS[0]);
   const [names, setNames] = useState<Readonly<Record<string, string>>>({});
   const [colors, setColors] = useState<Readonly<Record<string, string>>>({});
   const [deleted, setDeleted] = useState<ReadonlySet<string>>(() => new Set());
   return useMemo(() => {
     const own = COURSES.filter(({ courseNo }) => !deleted.has(courseNo)).map((course) => ({ ...course, colorHex: colors[course.courseNo] ?? course.colorHex }));
     return {
-      owner, show: setOwner, own,
+      owner, show: setOwner, own, term, setTerm,
       /** What the student calls their courses, by course code. */
       names,
-      courses: owner === 'own' ? own : coursesOf(owner),
-      activities: activitiesOf(owner),
+      // The demo account has courses in this term alone, and so do the people it keeps.
+      courses: owner !== 'own' ? coursesOf(owner) : term === TERMS[0] ? own : [],
+      activities: owner === 'own' && term !== TERMS[0] ? [] : activitiesOf(owner),
       rename: (courseNo: string, name?: string) => setNames(({ [courseNo]: _, ...others }) => (name ? { ...others, [courseNo]: name } : others)),
       paint: (courseNo: string, color: string) => setColors((all) => ({ ...all, [courseNo]: color })),
       remove: (courseNo: string) => setDeleted((all) => new Set(all).add(courseNo)),
@@ -25,7 +27,7 @@ function useTablesState() {
         setDeleted(new Set());
       },
     };
-  }, [owner, names, colors, deleted]);
+  }, [owner, term, names, colors, deleted]);
 }
 
 const Context = createContext<ReturnType<typeof useTablesState> | null>(null);

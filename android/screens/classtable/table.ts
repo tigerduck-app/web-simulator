@@ -12,6 +12,8 @@ export interface Person {
   id: Exclude<Owner, 'own'>;
   name: DemoText;
 }
+/** This term and the ones before it that the app offers. */
+export const TERMS: readonly string[] = ['115-1', '114-2', '114-1', '113-2'];
 export const OWN_NAME = studentId;
 export const PEOPLE: readonly Person[] = [{ id: 'classmate', name: classmates[0].nickname }, { id: 'penPal', name: penPal.name }];
 

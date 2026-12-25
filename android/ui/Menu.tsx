@@ -14,6 +14,8 @@ export interface MenuItem {
   checked?: boolean;
   /** Makes it one to choose from, with a mark before the one that is chosen. */
   isChosen?: boolean;
+  /** Marks the one that shows by its color alone. */
+  isCurrent?: boolean;
   /** For what cannot be undone. */
   isRisky?: boolean;
   isOff?: boolean;
@@ -60,6 +62,7 @@ export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOp
       className={`menu-item ${item.isRisky ? 'risky' : ''}`}
       role={item.isChosen !== undefined ? 'radio' : item.checked === undefined ? 'menuitem' : 'switch'}
       aria-checked={item.isChosen ?? item.checked}
+      data-current={item.isCurrent ? '' : undefined}
       disabled={item.isOff}
       onClick={() => {
         onClose();
