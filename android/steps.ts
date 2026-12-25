@@ -1,0 +1,251 @@
+// Plays the steps that lead to a screen, and tells what the screen shows. The steps are those of fidelity/README.md, without the
+// ones no Android screen needs yet: `type` and `scrollTo`.
+import data from './demo/demo.json';
+import table from './demo/strings.json';
+import { text as textIn, type DemoText } from './lib/demo';
+import type { Locale } from './lib/i18n';
+
+/** What a step acts on: a localization key, a text's place in demo.json, or a label, and how to match it. */
+export type Target = string | {
+  key?: string;
+  demo?: string;
+  label?: string | Record<Locale, string>;
+  match?: 'equals' | 'prefix' | 'contains';
+  kind?: 'button' | 'text' | 'switch';
+  index?: number;
+};
+type Point = [x: number, y: number];
+export type Step =
+  | { tab: string }
+  | { tap: Target }
+  | { hold: Target }
+  | { press: Target; ms: number }
+  | { at: Point; ms?: number }
+  | { swipe: Target; dir: 'left' | 'right' | 'up' | 'down'; by: number }
+  | { drag: Point; to: Point }
+  | { back: true }
+  | { waitFor: Target }
+  | { wait: number };
+
+type Kind = 'button' | 'switch' | 'tab' | 'slider' | 'header' | 'text';
+interface ScreenElement {
+  kind: Kind;
+  label: string;
+  value: string;
+  frame: [x: number, y: number, width: number, height: number];
+  enabled: boolean;
+  selected: boolean;
+}
+
+declare global {
+  interface Window {
+    /** Above zero while the app moves something that document.getAnimations() does not list. */
+    __busy?: number;
+    __simulator?: { play: typeof play; settled: typeof settled; elements: typeof elements };
+  }
+}
+
+const STILL_MS = 5000;
+const FIND_MS = 2000;
+const HOLD_MS = 600;
+/** Points a drag moves per frame, about 600 a second. */
+const DRAG_STEP = 10;
+/** No finger or mouse has this id. */
+const POINTER = 9041;
+
+const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+/** A background tab draws no frames, so the timer goes on without one. */
+export const frame = () => new Promise<void>((done) => {
+  requestAnimationFrame(() => done());
+  setTimeout(done, 100);
+});
+
+/** Waits until nothing has moved for two frames. */
+export async function settled(): Promise<void> {
+  const end = performance.now() + STILL_MS;
+  for (let still = 0; still < 2;) {
+    await frame();
+    still = (window.__busy ?? 0) > 0 || document.getAnimations().some(({ playState }) => playState === 'running') ? 0 : still + 1;
+    if (performance.now() > end) return console.error(`[steps] still moving after ${STILL_MS} ms`);
+  }
+}
+
+const ROLES: Record<string, Kind> = { button: 'button', menuitem: 'button', radio: 'button', switch: 'switch', tab: 'tab', slider: 'slider', heading: 'header' };
+
+const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
+const hidden = (element: Element) =>
+  element.getAttribute('aria-hidden') === 'true' || element.hasAttribute('inert') || !element.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+
+function kindOf(element: Element): Kind | null {
+  const role = element.getAttribute('role');
+  if (role && ROLES[role]) return ROLES[role];
+  if (element.tagName === 'BUTTON') return 'button';
+  return element.classList.contains('text') ? 'text' : null;
+}
+
+/** A control is named by its label, or else by the texts in it, each on its own, as TalkBack reads them. */
+function labelOf(element: Element): string {
+  const own = element.getAttribute('aria-label');
+  if (own !== null) return plain(own);
+  if (kindOf(element) === 'text') return plain(element.textContent);
+  return [...element.querySelectorAll('.text')].filter((part) => !part.closest('[aria-hidden="true"]')).map(labelOf).filter(Boolean).join(', ');
+}
+
+function* accessible(root: Element): Generator<{ element: Element; kind: Kind }> {
+  for (const element of root.children) {
+    if (hidden(element)) continue;
+    const kind = kindOf(element);
+    if (kind) yield { element, kind };
+    yield* accessible(element);
+  }
+}
+
+const middleOf = (element: Element): Point => {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return [x + width / 2, y + height / 2];
+};
+/** Whether a touch there reaches the element. */
+const isOpen = (element: Element, [x, y]: Point) => {
+  const hit = document.elementFromPoint(x, y);
+  return hit !== null && (element.contains(hit) || hit.contains(element));
+};
+
+/** What the screen shows, in the form of the reference shots' .json. */
+export function elements(): ScreenElement[] {
+  const round = (value: number) => Math.round(value * 100) / 100;
+  return [...accessible(document.body)].flatMap(({ element, kind }) => {
+    if (!isOpen(element, middleOf(element))) return [];
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return [{
+      kind, label: labelOf(element), value: element.getAttribute('aria-valuetext') ?? (kind === 'switch' ? String(Number(element.getAttribute('aria-checked') === 'true')) : ''),
+      frame: [round(x), round(y), round(width), round(height)], enabled: !element.matches(':disabled'),
+      selected: ['aria-selected', 'aria-checked'].some((name) => element.getAttribute(name) === 'true'),
+    }];
+  });
+}
+
+function wordsOf(target: Target, lang: Locale): string {
+  const { key, demo, label } = typeof target === 'string' ? { key: target } : target;
+  const words = key ? (table as Record<Locale, Record<string, string>>)[lang][key]
+    : demo ? textIn(demo.split('.').reduce<any>((at, name) => at?.[name], data) as DemoText, lang)
+      : typeof label === 'object' ? label[lang] : label;
+  if (!words) throw new Error(`no text for ${JSON.stringify(target)} (android/demo/sync.mjs adds the keys that steps use)`);
+  return plain(words);
+}
+
+/** Waits for the element a target means, where a touch reaches it. */
+async function find(target: Target, lang: Locale, signal?: AbortSignal, only?: Kind): Promise<Element> {
+  const { kind = only, match = 'equals', index = 0 } = typeof target === 'string' ? {} : target;
+  const words = wordsOf(target, lang);
+  const fits = (label: string) => (match === 'equals' ? label === words : match === 'prefix' ? label.startsWith(words) : label.includes(words));
+  const end = performance.now() + FIND_MS;
+  for (;;) {
+    signal?.throwIfAborted();
+    const found = [...accessible(document.body)].filter((one) => (!kind || one.kind === kind) && fits(labelOf(one.element)) && isOpen(one.element, middleOf(one.element)));
+    if (found[index]) return found[index].element;
+    if (performance.now() > end) throw new Error(`no ${kind ?? 'element'} "${words}" to use on the screen, which has: ${elements().map(({ label }) => label).join(' | ')}`);
+    await frame();
+  }
+}
+
+/** A finger on the screen: real pointer events, sent to whatever is under it or has captured it. */
+function touch([x, y]: Point) {
+  const start = document.elementFromPoint(x, y) ?? document.body;
+  let captured: Element | null = null;
+  const { setPointerCapture } = Element.prototype;
+  // Browsers refuse to capture a pointer that is not a real one.
+  Element.prototype.setPointerCapture = function (id) {
+    if (id === POINTER) captured = this;
+    else setPointerCapture.call(this, id);
+  };
+  const init = () => ({ bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y });
+  const send = (type: string) => (captured ?? start).dispatchEvent(new PointerEvent(type, { ...init(), pointerId: POINTER, pointerType: 'touch', isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1 }));
+  send('pointerdown');
+  return {
+    move(to: Point) {
+      [x, y] = to;
+      send('pointermove');
+    },
+    end() {
+      send('pointerup');
+      Element.prototype.setPointerCapture = setPointerCapture;
+      const last = document.elementFromPoint(x, y);
+      // A browser clicks what holds both where the finger came down and where it lifted.
+      let target: Element | null = start;
+      while (target && !target.contains(last)) target = target.parentElement;
+      if (start.isConnected) target?.dispatchEvent(new MouseEvent('click', { ...init(), detail: 1 }));
+    },
+  };
+}
+
+async function press(at: Point, ms = 0) {
+  const finger = touch(at);
+  await (ms ? sleep(ms) : frame());
+  finger.end();
+}
+
+async function drag([x, y]: Point, [toX, toY]: Point) {
+  const finger = touch([x, y]);
+  const moves = Math.max(4, Math.ceil(Math.hypot(toX - x, toY - y) / DRAG_STEP));
+  for (let i = 1; i <= moves; i += 1) {
+    await frame();
+    finger.move([x + ((toX - x) * i) / moves, y + ((toY - y) * i) / moves]);
+  }
+  finger.end();
+}
+
+const WAYS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+
+async function perform(step: Step, lang: Locale, signal?: AbortSignal) {
+  const reach = async (target: Target, only?: Kind) => middleOf(await find(target, lang, signal, only));
+  if ('tab' in step) await press(await reach(step.tab, 'tab'));
+  else if ('tap' in step) await press(await reach(step.tap));
+  else if ('hold' in step) await press(await reach(step.hold), HOLD_MS);
+  else if ('press' in step) await press(await reach(step.press), step.ms);
+  else if ('at' in step) await press(step.at, step.ms);
+  else if ('drag' in step) await drag(step.drag, step.to);
+  else if ('swipe' in step) {
+    const [x, y] = await reach(step.swipe);
+    const [dx, dy] = WAYS[step.dir];
+    await drag([x, y], [x + dx * step.by, y + dy * step.by]);
+  } else if ('back' in step) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  else if ('waitFor' in step) await reach(step.waitFor);
+  else if ('wait' in step) await sleep(step.wait);
+}
+
+interface PlayOptions {
+  lang: Locale;
+  /** Asks the app, by data-instant on the root, to skip its animations. */
+  instant?: boolean;
+  /** Milliseconds to wait before each step that shows, the last of them before all that follow. */
+  pauses?: readonly number[];
+  signal?: AbortSignal;
+}
+
+/** Performs steps on the page. */
+export async function play(steps: readonly Step[], { lang, instant = false, pauses, signal }: PlayOptions): Promise<void> {
+  const root = document.documentElement;
+  const before = root.dataset.instant;
+  if (instant) root.dataset.instant = '';
+  try {
+    let shown = 0;
+    for (const step of steps) {
+      signal?.throwIfAborted();
+      if (pauses && !('waitFor' in step)) await sleep(pauses[Math.min(shown++, pauses.length - 1)]);
+      signal?.throwIfAborted();
+      try {
+        await perform(step, lang, signal);
+      } catch (error) {
+        signal?.throwIfAborted();
+        throw new Error(`${JSON.stringify(step)}: ${error instanceof Error ? error.message : error}`);
+      }
+      await settled();
+    }
+  } finally {
+    if (instant && before === undefined) delete root.dataset.instant;
+  }
+}
+
+export function install(): void {
+  window.__simulator = { play, settled, elements };
+}
