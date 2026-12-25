@@ -12,7 +12,8 @@ export interface Item {
   /** The room, and who teaches: on one line where both fit, else on two. A club has one line of its own. */
   place: string;
   person: string;
-  isClub: boolean;
+  /** Of a club's activity, for its details. */
+  club?: { name: string; location: string };
   isMoved: boolean;
   isAssessment: boolean;
 }
@@ -45,7 +46,7 @@ export function timeline(now: number, locale: Locale, online: string): Item[] {
         const moved = changes.find(({ kind }) => kind === 'room' || kind === 'online');
         items.push({
           id: `${course.courseNo}-${day}-${run[0]}`, start: at(PERIODS[run[0]][0]), end: at(PERIODS[run.at(-1)!][1]), color: course.colorHex,
-          title: text(course.name, locale), person: text(course.instructor, locale), isClub: false, isMoved: moved !== undefined, isAssessment: changes.some(({ kind }) => kind === 'assessment'),
+          title: text(course.name, locale), person: text(course.instructor, locale), isMoved: moved !== undefined, isAssessment: changes.some(({ kind }) => kind === 'assessment'),
           place: moved ? moved.room ?? online : [...new Set(run.map((period) => course.classroomMap?.[`${weekday}-${period}`] ?? course.classroom))].join(', '),
         });
       }
@@ -56,7 +57,7 @@ export function timeline(now: number, locale: Locale, online: string): Item[] {
         if (comingDay(activity.weekday, today) !== day) continue;
         items.push({
           id: `club-${activity.id}`, start: at(activity.start), end: at(activity.end), color: clubColor(club.id), title: text(activity.name, locale),
-          place: [text(club.name, locale), text(activity.location, locale)].filter(Boolean).join(' · '), person: '', isClub: true, isMoved: false, isAssessment: false,
+          place: [text(club.name, locale), text(activity.location, locale)].filter(Boolean).join(' · '), person: '', club: { name: text(club.name, locale), location: text(activity.location, locale) }, isMoved: false, isAssessment: false,
         });
       }
     }

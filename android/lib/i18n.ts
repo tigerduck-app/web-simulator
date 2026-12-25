@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
-import table from '../demo/strings.json';
+// Node, which runs the tests, asks for the type.
+import table from '../demo/strings.json' with { type: 'json' };
 
 export type Locale = 'zh' | 'en';
 const STRINGS = table as Record<Locale, Record<string, string>>;
@@ -15,6 +16,9 @@ export function format(template: string, args: readonly (string | number)[]): st
     return String(args[position ? Number(position) - 1 : next++] ?? '');
   });
 }
+
+/** What Material says by itself and app-translation does not have. */
+export const MATERIAL: Record<Locale, { dragHandle: string }> = { zh: { dragHandle: '拖曳控點' }, en: { dragHandle: 'Drag handle' } };
 
 export type Translate = (key: string, ...args: (string | number)[]) => string;
 export const translator = (locale: Locale): Translate => (key, ...args) => {

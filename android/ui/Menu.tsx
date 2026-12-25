@@ -1,6 +1,9 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useBack } from '../lib/back';
 import { isInstant, springTiming, SPRINGS } from '../lib/motion';
 import { Icon, type IconName } from './Icon';
+import { Layer } from './layers';
+import { placeMenu } from './place';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 
@@ -14,40 +17,34 @@ export interface MenuItem {
 
 const SCALE = springTiming(SPRINGS.fastSpatial);
 const FADE = springTiming(SPRINGS.fastEffects);
-
-/**
- * Material's dropdown menu in the element it opens from, which is `position: relative`. `sections` stand apart by a line.
- * It opens out of the corner next to its element and takes every touch until it is closed.
- */
-export function Menu({ isOpen, sections, onClose, className = '' }: { isOpen: boolean; sections: readonly (readonly MenuItem[])[]; onClose: () => void; className?: string }) {
+/** Material's dropdown menu for the element `from`. `sections` stand apart by a line. */
+export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOpen: boolean; from: RefObject<HTMLElement | null>; sections: readonly (readonly MenuItem[])[]; onClose: () => void; className?: string }) {
   const [isThere, setThere] = useState(isOpen);
   if (isOpen && !isThere) setThere(true);
   const box = useRef<HTMLDivElement>(null);
-  const seen = useRef(false);
+  /** It keeps what it showed as it goes. */
+  const shown = useRef(sections);
+  if (isOpen) shown.current = sections;
+  useBack(isOpen, onClose);
 
   useLayoutEffect(() => {
-    if (!isThere || !box.current || seen.current === isOpen) return;
-    seen.current = isOpen;
+    const menu = box.current;
+    if (!isThere || !menu || !from.current) return;
+    if (isOpen) {
+      const phone = document.getElementById('app')!.getBoundingClientRect();
+      const { left, top, right, bottom } = from.current.getBoundingClientRect();
+      const place = placeMenu({ left: left - phone.left, top: top - phone.top, right: right - phone.left, bottom: bottom - phone.top }, { width: menu.offsetWidth, height: menu.offsetHeight }, phone);
+      Object.assign(menu.style, { left: `${place.left}px`, top: `${place.top}px`, transformOrigin: place.origin.map((share) => `${share * 100}%`).join(' ') });
+    }
     if (isInstant()) {
       if (!isOpen) setThere(false);
       return;
     }
-    const way = (from: Keyframe, to: Keyframe, timing: typeof FADE) => box.current!.animate(isOpen ? [from, to] : [to, from], { ...timing, fill: 'both' });
-    way({ transform: 'scale(0.8)' }, { transform: 'scale(1)' }, SCALE);
-    const fade = way({ opacity: 0 }, { opacity: 1 }, FADE);
+    const way = (frames: Keyframe[], timing: typeof FADE) => menu.animate(isOpen ? frames : frames.reverse(), { ...timing, fill: 'both' });
+    way([{ transform: 'scale(0.8)' }, { transform: 'scale(1)' }], SCALE);
+    const fade = way([{ opacity: 0 }, { opacity: 1 }], FADE);
     if (!isOpen) fade.finished.then(() => setThere(false), () => {});
   }, [isOpen, isThere]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      onClose();
-    };
-    addEventListener('keydown', onKey, { capture: true });
-    return () => removeEventListener('keydown', onKey, { capture: true });
-  }, [isOpen]);
 
   if (!isThere) return null;
   const row = (item: MenuItem): ReactNode => (
@@ -56,7 +53,10 @@ export function Menu({ isOpen, sections, onClose, className = '' }: { isOpen: bo
       className="menu-item"
       role={item.checked === undefined ? 'menuitem' : 'switch'}
       aria-checked={item.checked}
-      onClick={() => { onClose(); item.onSelect(); }}
+      onClick={() => {
+        onClose();
+        item.onSelect();
+      }}
     >
       {item.icon ? <Icon name={item.icon} /> : null}
       <Text of="label-large">{item.label}</Text>
@@ -64,11 +64,10 @@ export function Menu({ isOpen, sections, onClose, className = '' }: { isOpen: bo
     </Pressable>
   );
   return (
-    <>
-      <div className="menu-behind" aria-hidden="true" onPointerDown={(event) => { event.stopPropagation(); onClose(); }} />
-      <div ref={box} className={`menu ${className}`} role="menu" onPointerDown={(event) => event.stopPropagation()}>
-        {sections.map((items, i) => <Fragment key={items[0].label}>{i ? <hr /> : null}{items.map(row)}</Fragment>)}
+    <Layer leaves={!isOpen} onPointerDown={(event) => box.current?.contains(event.target as Node) || onClose()}>
+      <div ref={box} className={`menu ${className}`} role="menu">
+        {shown.current.map((items, i) => <Fragment key={items[0].label}>{i ? <hr /> : null}{items.map(row)}</Fragment>)}
       </div>
-    </>
+    </Layer>
   );
 }

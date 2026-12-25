@@ -1,5 +1,5 @@
 // Plays the steps that lead to a screen, and tells what the screen shows. The steps are those of fidelity/README.md, without the
-// ones no Android screen needs yet: `type` and `scrollTo`.
+// one no Android screen needs: `kind: "field"` of a target.
 import data from './demo/demo.json';
 import table from './demo/strings.json';
 import { text as textIn, type DemoText } from './lib/demo';
@@ -23,12 +23,15 @@ export type Step =
   | { at: Point; ms?: number }
   | { swipe: Target; dir: 'left' | 'right' | 'up' | 'down'; by: number }
   | { drag: Point; to: Point }
+  | { scrollTo: Target }
+  | { type: string; into: Target }
   | { back: true }
-  | { waitFor: Target }
+  /** `nudge` is for the app alone: where its drags, which end some points off, are set right. */
+  | { waitFor: Target; nudge?: Point }
   | { wait: number };
 
-type Kind = 'button' | 'switch' | 'tab' | 'slider' | 'header' | 'text';
-interface ScreenElement {
+type Kind = 'button' | 'field' | 'image' | 'switch' | 'tab' | 'slider' | 'header' | 'text';
+export interface ScreenElement {
   kind: Kind;
   label: string;
   value: string;
@@ -70,7 +73,7 @@ export async function settled(): Promise<void> {
   }
 }
 
-const ROLES: Record<string, Kind> = { button: 'button', menuitem: 'button', radio: 'button', switch: 'switch', tab: 'tab', slider: 'slider', heading: 'header' };
+const ROLES: Record<string, Kind> = { button: 'button', img: 'image', menuitem: 'button', radio: 'button', switch: 'switch', tab: 'tab', slider: 'slider', heading: 'header' };
 
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
 const hidden = (element: Element) =>
@@ -80,6 +83,7 @@ function kindOf(element: Element): Kind | null {
   const role = element.getAttribute('role');
   if (role && ROLES[role]) return ROLES[role];
   if (element.tagName === 'BUTTON') return 'button';
+  if (element.tagName === 'INPUT') return 'field';
   return element.classList.contains('text') ? 'text' : null;
 }
 
@@ -196,7 +200,30 @@ async function drag([x, y]: Point, [toX, toY]: Point) {
 
 const WAYS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 
-async function perform(step: Step, lang: Locale, signal?: AbortSignal) {
+/** Between these heights scrollTo leaves an element, unless the app's own shot has it elsewhere. */
+const [HIGHEST, LOWEST] = [100, 800];
+
+async function scrollTo(target: Target, lang: Locale, app: readonly ScreenElement[]) {
+  const { kind, match = 'equals' } = typeof target === 'string' ? {} : target;
+  const words = wordsOf(target, lang);
+  const fits = (label: string) => (match === 'equals' ? label === words : match === 'prefix' ? label.startsWith(words) : label.includes(words));
+  const found = [...accessible(document.querySelector('.stage') ?? document.body)].filter((one) => (!kind || one.kind === kind) && fits(labelOf(one.element)) && !one.element.closest('[data-away]')).at(-1);
+  if (!found) throw new Error(`nothing to scroll to is called "${words}"`);
+  let page: Element | null = found.element;
+  while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement;
+  const { top, bottom } = found.element.getBoundingClientRect();
+  const there = app.find((one) => one.kind === found.kind && fits(plain(one.label)));
+  page?.scrollBy({ top: there ? top - there.frame[1] : top < HIGHEST ? top - HIGHEST : Math.max(0, bottom - LOWEST), behavior: 'instant' });
+}
+
+/** React watches the value property of the element itself and would take a plain assignment for its own. */
+function type(field: HTMLInputElement, text: string) {
+  field.focus({ preventScroll: true });
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, field.value + text);
+  field.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: 'insertText' }));
+}
+
+async function perform(step: Step, { lang, app = [], signal }: PlayOptions) {
   const reach = async (target: Target, only?: Kind) => middleOf(await find(target, lang, signal, only));
   if ('tab' in step) await press(await reach(step.tab, 'tab'));
   else if ('tap' in step) await press(await reach(step.tap));
@@ -208,13 +235,17 @@ async function perform(step: Step, lang: Locale, signal?: AbortSignal) {
     const [x, y] = await reach(step.swipe);
     const [dx, dy] = WAYS[step.dir];
     await drag([x, y], [x + dx * step.by, y + dy * step.by]);
-  } else if ('back' in step) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  } else if ('scrollTo' in step) await scrollTo(step.scrollTo, lang, app);
+  else if ('type' in step) type(await find(step.into, lang, signal) as HTMLInputElement, step.type);
+  else if ('back' in step) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   else if ('waitFor' in step) await reach(step.waitFor);
   else if ('wait' in step) await sleep(step.wait);
 }
 
 interface PlayOptions {
   lang: Locale;
+  /** What the app's shot of the screen shows: scrollTo then goes as far as the app did. */
+  app?: readonly ScreenElement[];
   /** Asks the app, by data-instant on the root, to skip its animations. */
   instant?: boolean;
   /** Milliseconds to wait before each step that shows, the last of them before all that follow. */
@@ -223,7 +254,8 @@ interface PlayOptions {
 }
 
 /** Performs steps on the page. */
-export async function play(steps: readonly Step[], { lang, instant = false, pauses, signal }: PlayOptions): Promise<void> {
+export async function play(steps: readonly Step[], options: PlayOptions): Promise<void> {
+  const { instant = false, pauses, signal } = options;
   const root = document.documentElement;
   const before = root.dataset.instant;
   if (instant) root.dataset.instant = '';
@@ -235,7 +267,7 @@ export async function play(steps: readonly Step[], { lang, instant = false, paus
       if (pauses && !('waitFor' in step)) await Promise.race([sleep(pauses[Math.min(shown++, pauses.length - 1)]), isOver]);
       signal?.throwIfAborted();
       try {
-        await perform(step, lang, signal);
+        await perform(step, options);
       } catch (error) {
         signal?.throwIfAborted();
         throw new Error(`${JSON.stringify(step)}: ${error instanceof Error ? error.message : error}`);

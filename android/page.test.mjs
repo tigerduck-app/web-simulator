@@ -27,6 +27,8 @@ async function host(t, query, { prepare } = {}) {
     window.heard = [];
     addEventListener('message', ({ data }) => heard.push({ ...data, at: performance.now() }));
     document.body.replaceChildren();
+    // A page that scrolls would move the phone away from where the mouse goes.
+    document.body.style.minHeight = 0;
     const frame = Object.assign(document.createElement('iframe'), { src: `/android/?${query}` });
     Object.assign(frame.style, { position: 'absolute', left: `${left}px`, top: `${top}px`, border: 0, width: '412px', height: '915px' });
     document.body.append(frame);
@@ -134,4 +136,143 @@ check('fetches Roboto only where the system has none', async (t) => {
   await other.getByText('Good morning').waitFor();
   assert.equal(fonts.length, 1);
   assert.ok(await other.evaluate(() => [...document.fonts].some(({ family, status }) => /Roboto/.test(family) && status === 'loaded')));
+});
+
+check('puts a row back when the browser takes the finger away', async (t) => {
+  const { phone } = await host(t, 'lang=en');
+  await phone.evaluate(async () => {
+    const row = document.querySelector('.row');
+    const { y } = row.getBoundingClientRect();
+    const send = (type, x) => row.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, isPrimary: true, pointerType: 'touch', button: type === 'pointermove' ? -1 : 0, buttons: 1, clientX: x, clientY: y + 20 }));
+    row.setPointerCapture = () => {};
+    send('pointerdown', 380);
+    for (let x = 360; x >= 60; x -= 20) send('pointermove', x);
+    send('pointercancel', 60);
+  });
+  await pause(700);
+  assert.equal(await phone.locator('.row').count(), 2);
+  assert.equal(await phone.evaluate(() => getComputedStyle(document.querySelector('.row')).transform), 'matrix(1, 0, 0, 1, 0, 0)');
+});
+
+check('takes one tap for a menu that goes, and keeps the keys in one that is open', async (t) => {
+  const { page, phone, menus } = await host(t, 'lang=en');
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('switch', { name: 'Invert slider direction' }).waitFor();
+  for (let presses = 0; presses < 8; presses += 1) {
+    await page.keyboard.press('Tab');
+    assert.ok(await phone.evaluate(() => document.activeElement === document.body || document.activeElement.closest('.layer') !== null));
+  }
+  await phone.evaluate(async () => {
+    const { x, y } = document.querySelector('[role=switch]').getBoundingClientRect();
+    // As a finger does, twice before the menu has gone: only what lies under it is clicked.
+    for (let taps = 0; taps < 2; taps += 1) {
+      document.elementFromPoint(x + 20, y + 20).click();
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  await phone.waitForFunction(() => !document.querySelector('[role=menu]'));
+  assert.equal(await menus(), 0);
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  assert.equal(await phone.getByRole('switch', { name: 'Invert slider direction' }).getAttribute('aria-checked'), 'true');
+  await page.keyboard.press('Escape');
+  await phone.waitForFunction(() => !document.querySelector('[role=menu]'));
+  assert.equal(await phone.evaluate(() => document.activeElement.getAttribute('aria-label')), 'More actions');
+});
+
+check('runs no clock while nobody sees the phone', async (t) => {
+  const { page, phone } = await host(t, 'lang=en', {
+    prepare: () => {
+      const { setTimeout, clearTimeout } = window;
+      window.running = new Set();
+      window.setTimeout = (run, ms, ...rest) => {
+        const id = setTimeout(() => {
+          running.delete(id);
+          run(...rest);
+        }, ms);
+        running.add(id);
+        return id;
+      };
+      window.clearTimeout = (id) => {
+        running.delete(id);
+        clearTimeout(id);
+      };
+    },
+  });
+  await pause(1500);
+  assert.ok(await phone.evaluate(() => running.size) > 0);
+  await page.evaluate(() => {
+    document.body.style.minHeight = '300vh';
+    scrollTo(0, 2000);
+  });
+  await pause(500);
+  assert.equal(await phone.evaluate(() => running.size), 0);
+  await page.evaluate(() => scrollTo(0, 0));
+  await pause(500);
+  assert.ok(await phone.evaluate(() => running.size) > 0);
+});
+
+check('opens a page over Home and goes back by its arrow, Escape and a swipe from the edge', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en&screen=home-settings');
+  const title = () => phone.evaluate(() => [...document.querySelectorAll('.nav-page:not([inert]) .page-title')].at(-1).textContent);
+  const open = async () => {
+    await phone.getByRole('button', { name: 'More actions' }).click();
+    await phone.getByRole('menuitem', { name: 'Settings' }).click();
+    await pause(500);
+    assert.equal(await title(), 'Home');
+  };
+  assert.equal(await title(), 'Home');
+  await phone.getByRole('button', { name: 'Back' }).click();
+  await pause(500);
+  assert.equal(await title(), 'Good morning');
+  await open();
+  await phone.locator('body').press('Escape');
+  await pause(500);
+  assert.equal(await title(), 'Good morning');
+  await open();
+  // As on the reference device: 15 dp in, the page stays, 25 dp in it goes, and under a finger 200 dp in it stands at 272.
+  const swipe = async (far) => {
+    await page.mouse.move(...at(6, 500));
+    await page.mouse.down();
+    await page.mouse.move(...at(6 + far, 500), { steps: 6 });
+    await pause(150);
+  };
+  const left = () => phone.evaluate(() => [...document.querySelectorAll('.nav-page')].at(-1).getBoundingClientRect().left);
+  await swipe(200);
+  assert.ok(Math.abs(await left() - 272.3) < 1);
+  await page.mouse.move(...at(6, 500), { steps: 6 });
+  await page.mouse.up();
+  await pause(500);
+  assert.equal(await title(), 'Home');
+  for (const [far, after] of [[15, 'Home'], [25, 'Good morning']]) {
+    await swipe(far);
+    await page.mouse.up();
+    await pause(500);
+    assert.equal(await title(), after);
+  }
+  assert.equal(await phone.locator('.nav-page').count(), 1);
+});
+
+check('changes the tab at once, and comes back to Home as it was left', async (t) => {
+  const { page, phone } = await host(t, 'lang=en');
+  await phone.getByRole('radio', { name: 'All' }).click();
+  await phone.getByRole('tab', { name: 'More' }).click();
+  assert.equal(await phone.getByRole('tab', { name: 'More' }).getAttribute('aria-selected'), 'true');
+  await phone.getByText('Academics').or(phone.getByText('Academic')).first().waitFor();
+  await page.keyboard.press('Escape');
+  await phone.getByRole('radio', { name: 'All' }).waitFor();
+  assert.equal(await phone.getByRole('radio', { name: 'All' }).getAttribute('aria-checked'), 'true');
+});
+
+check('leaves arranging Home with a back, and when another tab is opened', async (t) => {
+  const { page, phone } = await host(t, 'lang=en&screen=home-edit');
+  await phone.locator('body').press('Escape');
+  await phone.locator('.time-machine').waitFor();
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Edit Home' }).click();
+  await phone.getByRole('button', { name: 'Remove Assignments' }).click();
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await phone.locator('.time-machine').waitFor();
+  assert.equal(await phone.locator('.assignments').count(), 0);
+  assert.ok(page);
 });

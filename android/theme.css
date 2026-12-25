@@ -7,6 +7,8 @@
   --time: rgb(28 28 30 / 0.9);
   --disabled: rgb(28 28 30 / 0.38);
   --surface: #f2f2f7;
+  /* What a card leaves to Material, which takes its dark ground for another one. */
+  --on-card: #1c1c1e;
   --track: rgb(229 229 234 / 0.6);
   --on-variant: #5b5f68;
   --outline: #c6c6c8;
@@ -18,6 +20,9 @@
   --chosen-tab: #5b5f68;
   /* What a menu and the bottom bar lie on, Material's surfaceContainer, for the app sets none. */
   --container: #f3edf7;
+  --high: #ece6f0;
+  --highest: #e6e0e9;
+  --error: #dc2626;
   --switch-off: #d1d1d6;
   --change: #7c2d12;
   --assessment: #a8473f;
@@ -34,6 +39,7 @@
   --time: rgb(255 255 255 / 0.9);
   --disabled: rgb(255 255 255 / 0.38);
   --surface: #3a3a3c;
+  --on-card: #e5e5ea;
   --track: rgb(72 72 74 / 0.6);
   --on-variant: #c7c7cc;
   --outline: #5a5a5c;
@@ -45,6 +51,9 @@
   --on-chip: #e5e5ea;
   --chosen-tab: #aeaeb2;
   --container: #211f26;
+  --high: #2b2930;
+  --highest: #36343b;
+  --error: #ef4444;
   --switch-off: #1c1c1e;
   --change: #fdba74;
   --assessment: #efaaa2;
@@ -82,13 +91,20 @@ svg { display: block; flex: none; }
    Dark letters on a light ground also look a little heavier there than in a browser, and light ones on a dark ground a little thinner:
    `--heavier` and `--heavier-han` make up for it. */
 .text { display: block; line-height: var(--line); font-weight: calc(var(--weight) + var(--heavier, 0) * var(--ground)); }
+/* The first line of some is taller than those under it, by `--over` pixels. */
+:where(.text:not(.han)) { padding-top: calc(var(--over, 0) * 1px / 3); }
 .text.han { line-height: var(--line-han); font-weight: calc(var(--weight) + var(--heavier-han, 0) * var(--ground)); }
 .text > span { position: relative; top: calc(var(--down, 0) * 1px / 3); }
 .text.han > span { top: calc(var(--down-han, 0) * 1px / 3); display: inline-block; transform-origin: 0 100%; transform: scaleY(var(--tall-han, 1)); }
-.title-large { font-size: 24px; --weight: 700; --heavier: -10; --line: calc(88px / 3); --line-han: calc(106px / 3); --down: -1; --down-han: 4; --heavier-han: 10; }
+/* The app's type scale. */
+.headline-small { font-size: 26px; --weight: 700; --heavier: -10; --line: 32px; --line-han: calc(112px / 3); --down: -1; --down-han: 4; --heavier-han: 20; --tall-han: 1.01; }
+.title-large { font-size: 24px; --weight: 700; --heavier: -10; --line: 28px; --over: 4; --line-han: calc(106px / 3); --down: -3; --down-han: 4; --heavier-han: 10; }
+.title-large-semibold { font-size: 24px; --weight: 600; --heavier: -10; --line: 28px; --over: 4; --line-han: calc(106px / 3); --down: -3; --down-han: 4; --heavier-han: 30; }
 .title-medium { font-size: 18px; --weight: 600; --apart: 0.6; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; --tall-han: 1.02; }
 .title-medium-bold { font-size: 18px; --weight: 700; --apart: 0.6; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; --tall-han: 1.02; }
-.body-medium { font-size: 16px; --weight: 500; --apart: 0.6; --heavier: -5; --line: 20px; --line-han: 24px; --down: -1; --down-han: 3; }
+.title-small { font-size: 16px; --weight: 600; --apart: 0.25; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
+.body-large { font-size: 18px; --weight: 500; --apart: 1.5; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; }
+.body-medium { font-size: 16px; --weight: 500; --apart: 0.6; --heavier: -5; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 .body-small { font-size: 14px; --weight: 500; --apart: 1.2; --line: 16px; --line-han: calc(62px / 3); --down-han: 3; }
 .label-large { font-size: 16px; --weight: 600; --apart: 0.25; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 .label-medium { font-size: 14px; --weight: 600; --apart: 1.5; --line: calc(50px / 3); --line-han: calc(62px / 3); --down-han: 3; --heavier-han: 20; --tall-han: 1.01; }
@@ -117,32 +133,87 @@ svg { display: block; flex: none; }
 .tab[aria-selected='true'] { color: var(--chosen-tab); }
 .tab[aria-selected='true'] .tab-icon { background: var(--chip); color: var(--on-chip); }
 .tab > .ripple { inset: 12px 10px auto; height: 32px; border-radius: 16px; }
-.gesture-bar { position: absolute; left: 152px; bottom: 10px; width: 108px; height: 4px; border-radius: 2px; background: var(--gesture-bar); }
+.gesture-bar { position: absolute; z-index: 2; pointer-events: none; left: 152px; bottom: 10px; width: 108px; height: 4px; border-radius: 2px; background: var(--gesture-bar); }
 
-.menu-place { position: relative; }
-.menu-behind { position: fixed; inset: 0; z-index: 8; }
-.menu { position: absolute; z-index: 9; padding: 8px 0; background: var(--container); color: var(--text); box-shadow: 0 2px 5px rgb(0 0 0 / 0.2), 0 0 2px rgb(0 0 0 / 0.1); width: max-content; max-width: 280px; }
+.stage, .layer { position: absolute; inset: 0; }
+.layer { z-index: 1; outline: none; }
+.pages { position: absolute; inset: 24px 0 104px; overflow: hidden; }
+.nav-page { position: absolute; inset: 0; background: var(--bg); }
+.nav-page[data-away] { visibility: hidden; }
+.status { z-index: 2; }
+/* A dialog's window dims both, and Android then draws them for a dark ground. */
+#app:has(.dialog-behind:not([inert])) .status { color: #fff; }
+#app:has(.dialog-behind:not([inert])) .gesture-bar { background: #eeedee; }
+
+.menu { position: absolute; padding: 8px 0; background: var(--container); color: var(--text); box-shadow: 0 2px 5px rgb(0 0 0 / 0.2), 0 0 2px rgb(0 0 0 / 0.1); width: max-content; max-width: 280px; }
 .menu hr { border: 0; height: 1px; background: var(--line); }
 .menu-item { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0 12px; gap: 12px; }
 .menu-item > svg { color: var(--on-variant); }
-.menu-item .text { flex: 1; padding-right: calc(2px / 3); }
-.menu-of-page { right: 0; top: 48px; border-radius: 12px; transform-origin: 100% 0; }
-.menu-of-row { left: 0; top: 100%; border-radius: 4px; transform-origin: 0 0; }
+.menu-item .text { flex: 1; }
+/* What is as wide as its text stands two pixels wider in the app. */
+:is(.menu-item, .text-button) > .text, .wide-button .text { padding-right: calc(2px / 3); }
+.menu-of-page { border-radius: 12px; }
+.menu-of-row { border-radius: 4px; }
 .switch { position: relative; width: 52px; height: 32px; border-radius: 16px; background: var(--switch-off); }
 .switch::after { content: ''; position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
 [aria-checked='true'] > .switch { background: var(--primary); }
 [aria-checked='true'] > .switch::after { left: 24px; top: 4px; width: 24px; height: 24px; }
 
-.page { position: absolute; inset: 24px 0 104px; overflow: hidden auto; scrollbar-width: none; }
+.page { position: absolute; inset: 0; overflow: hidden auto; scrollbar-width: none; }
 .page-header { display: flex; align-items: center; padding: 16px; }
 .page-title { flex: 1; }
 .icon-button { display: grid; place-items: center; width: 48px; height: 48px; color: var(--on-variant); }
 .icon-button > .ripple { inset: 4px; border-radius: 50%; }
+.icon-button.plain { color: var(--text); }
+.icon-button.accent { color: var(--primary); }
+.text-button { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 58px; height: 48px; padding: 0 12px; color: var(--primary); }
+.text-button > .ripple { inset: 4px 0; border-radius: 20px; }
+.wide-button { display: block; width: 100%; height: 48px; padding: 4px 0; flex: none; }
+.wide-button > span:first-child { display: grid; place-items: center; height: 40px; border-radius: 20px; }
+.wide-button.outlined > span:first-child { border: 1px solid var(--line); color: var(--on-variant); }
+.wide-button > .ripple { inset: 4px 0; border-radius: 20px; }
+.pushed { position: absolute; inset: 0; }
+.pushed > .page { inset: 56px 0 0; }
+.top-bar { display: flex; align-items: center; height: 56px; padding: 0 4px; background: var(--surface); }
+.top-bar .icon-button { color: var(--text); }
+.top-bar .page-title { margin-left: 4px; }
+
+.settings { padding: 12px 0 32px; }
+.settings-card { margin: 4px 16px; border-radius: 12px; background: var(--surface); overflow: hidden; }
+.settings-card + .settings-card { margin-top: 32px; }
+.settings-row { display: flex; align-items: center; width: 100%; height: 56px; padding: 0 16px; }
+.settings-row + .settings-row { margin-top: 1px; }
+.settings-row + .settings-row::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--line); }
+.settings-label { flex: 1; }
+.settings-chevron { color: var(--disabled); }
+
+.dialog-behind { background: rgb(0 0 0 / 0.6); }
+.dialog { position: absolute; left: 46px; width: 320px; padding: 28px 24px; border-radius: 28px; background: var(--high); display: flex; flex-direction: column; gap: 20px; }
+.dialog-body { display: flex; flex-direction: column; gap: 20px; max-height: 480px; overflow: hidden auto; scrollbar-width: none; }
+.dialog-title { text-align: center; margin-left: calc(var(--odd) * 1px / 3); }
+
+.sheet-dim { position: absolute; inset: 0; width: 100%; background: rgb(0 0 0 / 0.32); }
+.sheet { position: absolute; inset: auto 0 0; padding-bottom: 24px; border-radius: 28px 28px 0 0; background: var(--bg); touch-action: none; }
+.sheet-handle { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto; }
+.sheet-handle i { width: 32px; height: 4px; border-radius: 2px; background: var(--on-variant); }
+
+/* Its text begins where its round end does, and a little. */
+.field { --inset: 32px; position: relative; flex: 1; height: 64px; padding-top: 8px; }
+.field:has(.body-large.han) { --inset: calc(100px / 3); height: calc(200px / 3); }
+.field input { width: 100%; height: 100%; padding: 0 var(--inset); border: 0; outline: none; background: none; color: inherit; font: 500 18px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
+.field label { position: absolute; left: var(--inset); top: 24px; color: var(--on-variant); pointer-events: none; transform-origin: 0 0; transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+.field:is(:focus-within, [data-filled]) label { transform: translateY(-24px) scale(0.78); }
+.field:focus-within label { color: var(--primary); }
+.field fieldset { position: absolute; inset: 0; padding: 0 calc(var(--inset) - 4px); border: 1px solid var(--outline); border-radius: 34px; pointer-events: none; }
+.field:focus-within fieldset { border: 2px solid var(--primary); }
+.field legend { height: 16px; padding: 0 4px; visibility: hidden; }
+.field:not(:focus-within, [data-filled]) legend { padding: 0; width: 0; }
+[data-instant] .field label { transition: none; }
 
 /* Home. */
 .home { display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }
-.home > section { display: flex; flex-direction: column; gap: 8px; }
-.home > section > *, .home > section, .home > header { flex: none; }
+.home > div > section { display: flex; flex-direction: column; gap: 8px; }
+.home > * { flex: none; }
 .time-machine-title { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 16px; }
 /* It takes touches as far around as Android asks of a control, 48 points high. */
 .now-chip { height: 48px; margin: -10px 0; display: flex; align-items: center; color: var(--on-chip); animation: appear 0.3s; }
@@ -207,3 +278,65 @@ svg { display: block; flex: none; }
 .empty { display: flex; flex-direction: column; align-items: center; padding: 32px; }
 .empty > svg { color: var(--disabled); margin-bottom: 12px; }
 .empty > .body-small { margin-top: 4px; color: var(--text-2); --down-han: 3; }
+
+/* Home as it is arranged. */
+.editable { display: flex; flex-direction: column; gap: 8px; }
+.editable.lifted { position: relative; z-index: 1; border-radius: 18px; background: var(--bg); box-shadow: 0 6px 12px rgb(0 0 0 / 0.25); }
+.editable-bar { position: relative; display: flex; justify-content: center; margin: 0 16px; height: 48px; }
+.drag-handle { display: flex; align-items: center; height: 48px; color: var(--on-variant); touch-action: none; }
+.drag-handle > span:has(.han) { margin-left: calc(1px / 3); }
+.drag-handle > span { display: flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 16px; background: var(--highest); }
+.section-remove { position: absolute; right: 0; display: grid; place-items: center; width: 48px; height: 48px; }
+.section-remove > span:first-child { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--error); color: #fff; }
+.section-remove > .ripple { inset: 8px; border-radius: 50%; }
+.outline-card { margin: 0 16px; border-radius: 12px; background: var(--surface); }
+.outline-card > div { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.outline-card > div + div { margin-top: 1px; box-shadow: 0 -1px var(--line); clip-path: inset(-1px 16px 0); }
+.outline-bar { height: 10px; border-radius: 18px; background: var(--highest); }
+.outline-card .outline-bar:first-child { width: 60%; }
+.track-outline { height: 36px; margin: 4px 16px 0; }
+.tabs-outline { height: 32px; margin: 0 16px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 16px; }
+.shortcuts { display: flex; flex-direction: column; gap: 8px; }
+.shortcut { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 88px; padding: 16px; border-radius: 12px; background: var(--surface); }
+:is(.shortcut, .feature) { color: var(--on-card); }
+.shortcut > svg { color: var(--primary); }
+.shortcut-place { position: relative; touch-action: pan-y; }
+.shortcut-place.lifted { z-index: 1; }
+.shortcut-place.lifted > .shortcut { box-shadow: 0 6px 12px rgb(0 0 0 / 0.25); }
+.shortcut-remove { position: absolute; left: -16px; top: -16px; display: grid; place-items: center; width: 48px; height: 48px; color: #fff; }
+.shortcut-remove > span:first-child { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--error); }
+.shortcut-remove > .ripple { inset: 10px; border-radius: 50%; }
+.shortcut-handle { position: absolute; right: 8px; top: 8px; color: var(--on-variant); }
+.add-shortcuts { margin: 0 4px; align-self: flex-start; }
+
+.add { display: flex; flex-direction: column; gap: 16px; }
+.add-rows { display: flex; flex-direction: column; margin: -2px 0; }
+.add-row { display: flex; align-items: center; width: 100%; padding: 12px 0; }
+.add-row > .ripple { inset: 2px 0; }
+.add-row > svg { color: var(--primary); }
+.add-row > .text { flex: 1; margin: 0 12px; }
+.add-own { display: flex; align-items: center; gap: 8px; }
+.add-none { color: var(--on-variant); }
+
+/* A club's activity. */
+.club { display: flex; flex-direction: column; padding: 4px 16px 32px; }
+.club > .headline-small { --down-han: 5; }
+.club-activity { margin-top: 12px; color: var(--on-variant); }
+.club-color { background: var(--color); height: 6px; margin: 12px 0 20px; border-radius: 3px; }
+[data-theme='dark'] .club-color { background: var(--dark); }
+.club-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.club-card { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; padding: 12px 14px 16px; border-radius: 16px; background: var(--surface); }
+.club-card > .label-medium { color: var(--on-variant); }
+.club-card > .title-medium { margin-top: 10px; text-align: center; }
+.club-kind { display: flex; justify-content: space-between; margin-top: 20px; }
+.club-kind > .han:last-child { margin-right: calc(-1px / 3); }
+.club-kind > :first-child { color: var(--on-variant); }
+
+/* More. */
+.more { padding-bottom: 32px; }
+.more > section { margin-top: 16px; }
+.more > header + section { margin-top: 0; }
+.feature { display: flex; flex-direction: column; justify-content: space-between; min-height: 115px; height: calc(68px + var(--name, 0px)); padding: 14px; border-radius: 12px; background: var(--surface); }
+.feature > svg { color: var(--primary); }

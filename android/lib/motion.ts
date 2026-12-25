@@ -40,8 +40,8 @@ export function springTiming(spring: Spring): { duration: number; easing: string
   return { duration: seconds * 1000, easing: `linear(${points.join()})` };
 }
 
-/** Lets a value run from one place to another and tells each frame where it is. Returns what stops it there. */
-export function run(from: number, to: number, at: (value: number) => void, { spring, ms = 0, onEnd }: { spring?: Spring; ms?: number; onEnd?: () => void }): () => void {
+/** Lets a value run from one place to another, on a spring or in so many `ms`, and tells each frame where it is. Returns what stops it there. */
+export function run(from: number, to: number, at: (value: number) => void, { spring, ms = 0, isLinear, onEnd }: { spring?: Spring; ms?: number; isLinear?: boolean; onEnd?: () => void }): () => void {
   if (isInstant()) {
     at(to);
     onEnd?.();
@@ -65,7 +65,7 @@ export function run(from: number, to: number, at: (value: number) => void, { spr
       onEnd?.();
       return;
     }
-    at(spring ? to + (from - to) * springLeft(spring, gone / 1000) : from + (to - from) * fastOutSlowIn(gone / lasts));
+    at(spring ? to + (from - to) * springLeft(spring, gone / 1000) : from + (to - from) * (isLinear ? gone / lasts : fastOutSlowIn(gone / lasts)));
     frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
@@ -73,7 +73,7 @@ export function run(from: number, to: number, at: (value: number) => void, { spr
 }
 
 /** Compose's default easing, cubic-bezier(0.4, 0, 0.2, 1). */
-function fastOutSlowIn(share: number): number {
+export function fastOutSlowIn(share: number): number {
   let [low, high] = [0, 1];
   for (let i = 0; i < 16; i += 1) {
     const t = (low + high) / 2;
