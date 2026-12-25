@@ -17,7 +17,7 @@ export function readScreens(folder) {
     if (chain.includes(id)) throw new Error(`from goes round in a circle: ${[...chain, id].join(' > ')}`);
     if (!screens[id]) throw new Error(`no screen ${id}${chain.length ? `, which ${chain.at(-1)} comes from` : ''}`);
     const { from, steps: own = [] } = screens[id];
-    return [...(from ? steps(from, [...chain, id]) : []), ...own];
+    return [...[from ?? []].flat().flatMap((one) => steps(one, [...chain, id])), ...own];
   };
   return Object.fromEntries(Object.keys(own).map((id) => [id, { ...screens[id], steps: steps(id) }]));
 }

@@ -37,7 +37,7 @@ function parse(options = {}) {
   if (wrong.length) throw new Error(`no variant ${wrong.join(', ')}; there are ${VARIANTS.join(', ')}`);
   const screens = readScreens(values.screens ?? join(HERE, 'screens'));
   /** The screen and those it comes from. */
-  const chain = (id) => (id ? [id, ...chain(screens[id]?.from)] : []);
+  const chain = (id) => [id, ...[screens[id]?.from ?? []].flat().flatMap(chain)];
   const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, chain: chain(id), ignore: screens[id].ignore ?? [], steps: screens[id].steps }));
   return { values, jobs: variants.flatMap((variant) => chosen.map((screen) => ({ ...screen, variant }))) };
 }

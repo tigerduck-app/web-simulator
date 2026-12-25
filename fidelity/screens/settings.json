@@ -6,7 +6,7 @@
     "settings-middle": { "title": "設定（中段）", "from": "settings", "steps": [{ "scrollTo": { "key": "settings_storage_title", "match": "prefix", "kind": "button" } }] },
     "settings-pages": { "title": "設定（各頁）", "from": "settings", "steps": [{ "scrollTo": { "key": "cloud_sync_title", "match": "prefix", "kind": "button" } }] },
     "settings-end": { "title": "設定（底部）", "from": "settings-middle", "steps": [{ "drag": [201, 650], "to": [201, 250] }, { "drag": [201, 650], "to": [201, 250] }, { "wait": 1500 }] },
-    "settings-time": { "title": "點時間回到頂端", "from": "settings-end", "steps": [{ "at": [83, 30] }, { "wait": 1500 }] },
+    "settings-time": { "title": "點時間回到頂端", "from": "settings", "steps": [{ "drag": [201, 600], "to": [201, 300] }, { "wait": 1500 }, { "at": [83, 30] }, { "wait": 1500 }] },
     "settings-search": { "title": "搜尋設定", "from": "settings", "steps": [{ "drag": [201, 300], "to": [201, 430] }, { "wait": 1500 }, { "waitFor": { "key": "action_search", "kind": "field" } }] },
     "settings-sign-out": { "title": "登出學校帳號", "from": "settings", "steps": [{ "tap": "action_sign_out" }] },
     "settings-sign-out-library": { "title": "登出圖書館", "from": "settings", "steps": [{ "tap": { "key": "action_sign_out", "index": 1 } }] },

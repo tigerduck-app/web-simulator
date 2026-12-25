@@ -19,6 +19,7 @@ const read = (screens) => {
 test('from runs the other steps first', () => {
   const screens = read({ c: { from: 'b', steps: [3] }, b: { from: 'a', steps: [2] }, a: { steps: [1] } });
   assert.deepEqual(screens.c.steps, [1, 2, 3]);
+  assert.deepEqual(read({ c: { from: ['a', 'b'], steps: [3] }, b: { steps: [2] }, a: { steps: [1] } }).c.steps, [1, 2, 3]);
   assert.throws(() => read({ a: { from: 'b' }, b: { from: 'a' } }), /circle/);
   assert.throws(() => read({ a: { from: 'x' } }), /no screen x, which a comes from/);
 });
