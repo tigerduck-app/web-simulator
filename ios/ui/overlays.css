@@ -162,6 +162,8 @@
 
 .toast.card { position: absolute; z-index: 60; bottom: 107px; left: 16px; right: 16px; width: fit-content; margin: 0 auto; padding: 12px 16px; text-align: center; pointer-events: none; }
 .sheet > .toast.card { bottom: 58px; }
+/* In the dark a card is a material, which shows only where one lies over the page. */
+:root[data-theme='dark'] .toast.card { background: rgb(255 255 255 / 0.1215); -webkit-backdrop-filter: blur(30px) brightness(0.66); backdrop-filter: blur(30px) brightness(0.66); }
 :root[data-instant] *, :root[data-instant] *::before, :root[data-instant] *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 @media (prefers-reduced-motion: reduce) {
   .menu { animation-name: fade-in; }
