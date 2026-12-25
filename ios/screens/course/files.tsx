@@ -21,15 +21,9 @@ export function useShowFile(): (file: Pick<MoodleFile, 'name' | 'body' | 'entrie
   const { sheet } = useOverlays();
   const reading = useRef(false);
   const read = async (file: Pick<MoodleFile, 'name' | 'body' | 'entries'>) => {
-    if (file.entries) {
-      await ArchiveBrowser.fetch();
-      return <ArchiveBrowser name={file.name} entries={file.entries} />;
-    }
-    if (kindOf(file.name) === 'other') {
-      const [source] = await Promise.all([loadText(file.body!), CodeViewer.fetch()]);
-      return <CodeViewer name={file.name} source={source} />;
-    }
-    await Promise.all([loadPicture(file.body!), FilePreview.fetch()]);
+    if (file.entries) return <ArchiveBrowser name={file.name} entries={file.entries} />;
+    if (kindOf(file.name) === 'other') return <CodeViewer name={file.name} source={await loadText(file.body!)} />;
+    await loadPicture(file.body!);
     return <FilePreview name={file.name} body={file.body!} />;
   };
   return (file) => {

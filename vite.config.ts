@@ -32,6 +32,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: false,
+    // One style of 30 KB comes with the first page. Of several, one that fails or is late would leave its page without.
+    cssCodeSplit: false,
     // The board is a development page and is left out.
     rollupOptions: {
       input: { ios: at('./ios/index.html'), embed: at('./embed/index.ts') },

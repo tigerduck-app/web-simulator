@@ -1,64 +1,67 @@
-import { lazy, useState, type ComponentType } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type Ref } from 'react';
+import { Spinner } from '../ui/Spinner';
+import { useLocale } from './i18n';
 import { busy } from './springs';
 
 /** What nobody has asked for yet, the nearest first. */
 const parts: (() => Promise<unknown>)[] = [];
 const pictures: string[] = [];
-/** A style did not come. The build's loader asks for each only once, so its page would stand there without it. */
-let unstyled = false;
-/** What the background fetches now. The loader waits for a style only the first time it is asked for, so a page waits for this too. */
-let coming: Promise<unknown> = Promise.resolve();
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** A new start that did not bring a part is not tried again at once, or the phone would start for ever. */
-const hasJustStartedAnew = () => performance.now() < 60_000 && performance.getEntriesByType('navigation').some((entry) => (entry as PerformanceNavigationTiming).type === 'reload');
+/** A new deployment takes the files of the last one away. Its page names other scripts than this one runs. */
+async function isOutdated(): Promise<boolean> {
+  const page = await fetch(location.href, { cache: 'no-store' }).then((answer) => (answer.ok ? answer.text() : ''), () => '');
+  return page !== '' && [...document.scripts].some(({ src }) => src.startsWith(`${location.origin}/`) && !page.includes(new URL(src).pathname.split('/').at(-1)!));
+}
 
-/** Loads a part that a page waits for, however long it takes. What a new deployment took away comes only with a new start. */
-async function insist<T>(bring: () => Promise<T>): Promise<T> {
-  for (let tries = 1; ; tries += 1) {
-    const [part] = await Promise.all([unstyled ? undefined : bring().catch(() => undefined), coming.catch(() => {})]);
-    if (part && !unstyled) return part;
-    if ((unstyled || tries > 1) && !hasJustStartedAnew() && (await fetch(location.href, { cache: 'no-store' }).then(({ ok }) => ok, () => false))) location.reload();
-    await wait(1000);
-  }
+/** What stands in for a page whose code is on its way. */
+function Loading({ ref }: { ref: Ref<HTMLDivElement> }) {
+  const { t } = useLocale();
+  useLayoutEffect(() => {
+    busy(1);
+    return () => busy(-1);
+  }, []);
+  return <div ref={ref} className="nav-loading" role="status"><Spinner /><span className="visually-hidden">{t('refreshing_message')}</span></div>;
 }
 
 /**
  * A part whose code comes when it is needed, or before that in the background. Once it is here it draws at once, where React's
- * `lazy` shows nothing for a moment although the code is there.
+ * `lazy` shows nothing for a moment although the code is there, and one that does not come is asked for again.
  */
-export function later<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> & { fetch: () => Promise<unknown> } {
+export function later<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
   let ready: ComponentType<P> | undefined;
-  const bring = async () => {
-    try {
-      return await load();
-    } catch (error) {
-      unstyled ||= String(error).includes('preload CSS');
-      throw error;
-    }
+  const bring = async () => (ready ??= await load());
+  parts.push(bring);
+  return function Later(props: P) {
+    const [Part, setPart] = useState(() => ready);
+    const wheel = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+      if (Part) return;
+      let waits = true;
+      const insist = async () => {
+        const before = new Set(parts);
+        for (let pause = 1000; waits; pause = Math.min(pause * 2, 5000)) {
+          const part = await bring().catch(() => undefined);
+          if (part) {
+            // What the open page leads to comes before the rest.
+            const isNew = (one: (typeof parts)[number]) => !before.has(one);
+            parts.splice(0, parts.length, ...parts.filter(isNew), ...parts.filter((one) => !isNew(one)));
+            if (waits) setPart(() => part);
+            return;
+          }
+          // Only a new start brings it then, which forgets what the visitor did: not while they are on another page.
+          if ((await isOutdated()) && wheel.current?.checkVisibility({ visibilityProperty: true })) location.reload();
+          await wait(pause);
+        }
+      };
+      void insist();
+      return () => {
+        waits = false;
+      };
+    }, [Part]);
+    return Part ? <Part {...props} /> : <Loading ref={wheel} />;
   };
-  const fetch = async () => {
-    if (ready) return { default: ready };
-    busy(1);
-    const before = new Set(parts);
-    try {
-      return { default: (ready = await insist(bring)) };
-    } finally {
-      busy(-1);
-      // What the open page leads to comes before the rest.
-      const isNew = (part: (typeof parts)[number]) => !before.has(part);
-      parts.splice(0, parts.length, ...parts.filter(isNew), ...parts.filter((part) => !isNew(part)));
-    }
-  };
-  // It is ready only with its style, or a page that is drawn again meanwhile would stand there without.
-  parts.push(async () => (ready = await bring()));
-  const Lazy = lazy(fetch) as unknown as ComponentType<P>;
-  function Later(props: P) {
-    const [Part] = useState(() => ready ?? Lazy);
-    return <Part {...props} />;
-  }
-  return Object.assign(Later, { fetch });
 }
 
 /** Has the background fetch pictures too. */
@@ -71,43 +74,27 @@ const AT_ONCE = 8;
 
 /** Waits until nothing on the screen moves and the browser has nothing to do. */
 async function quiet(): Promise<void> {
-  do await ('requestIdleCallback' in window ? new Promise((done) => requestIdleCallback(done)) : wait(50));
-  while (window.__busy);
-}
-
-async function fetchParts(): Promise<void> {
-  while (parts.length) {
-    await quiet();
-    const part = parts.shift();
-    try {
-      await (coming = part?.() ?? Promise.resolve());
-    } catch (error) {
-      parts.unshift(part!);
-      throw error;
-    }
-  }
-}
-
-async function fetchPictures(): Promise<void> {
-  while (pictures.length) {
-    await quiet();
-    await Promise.all(pictures.splice(0, AT_ONCE).map((src) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: done, fetchPriority: 'low', src }))));
-  }
+  while (window.__busy) await wait(100);
+  await ('requestIdleCallback' in window ? new Promise((done) => requestIdleCallback(done)) : wait(50));
 }
 
 let fetching = false;
 
-/** Fetches all that is left, one part after another and some pictures beside it, unless the visitor saves data. Without a network it stops until there is one. */
+/** Fetches all that is left, a part and some pictures at a time, unless the visitor saves data. What does not come waits for the network. */
 export async function fetchRest(): Promise<void> {
   if (fetching || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
   fetching = true;
-  try {
-    await Promise.all([fetchParts(), fetchPictures()]);
-    // Those that the last parts named.
-    await fetchPictures();
-  } catch {
-    addEventListener('online', () => void fetchRest(), { once: true });
-  } finally {
-    fetching = false;
+  const missing: { parts: typeof parts; pictures: typeof pictures } = { parts: [], pictures: [] };
+  while (parts.length || pictures.length) {
+    await quiet();
+    const part = parts.shift();
+    await Promise.all([
+      part?.().catch(() => missing.parts.push(part)),
+      ...pictures.splice(0, AT_ONCE).map((src) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: () => done(missing.pictures.push(src)), fetchPriority: 'low', src }))),
+    ]);
   }
+  parts.push(...missing.parts);
+  pictures.push(...missing.pictures);
+  fetching = false;
+  if (parts.length || pictures.length) addEventListener('online', () => void fetchRest(), { once: true });
 }

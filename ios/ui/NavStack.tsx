@@ -1,13 +1,11 @@
-import { Suspense, createContext, useCallback, useContext, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
+import { createContext, useCallback, useContext, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import { useMotionValue, useTransform } from 'motion/react';
 import { UIKIT_SLOP, usePan, type PanHandlers } from '../lib/gesture';
-import { useLocale } from '../lib/i18n';
-import { animateTo, busy, prefersReducedMotion, spring } from '../lib/springs';
+import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { useSheet } from './overlays';
 import { Motion } from './Motion';
 import { useNavBars } from './navBars';
-import { Spinner } from './Spinner';
 import './nav.css';
 
 export interface Nav {
@@ -38,16 +36,6 @@ const within = (p: number) => Math.min(1, Math.max(0, p));
 
 /** In its first moments a page that is swiped back is behind the finger. */
 const CATCHES_UP_MS = 52;
-
-/** A page's code comes in a moment; only one that takes longer shows it. */
-function Loading() {
-  const { t } = useLocale();
-  useLayoutEffect(() => {
-    busy(1);
-    return () => busy(-1);
-  }, []);
-  return <div className="nav-loading" role="status" aria-label={t('refreshing_message')}><Spinner /></div>;
-}
 
 export interface Stack {
   tappedAgain: () => void;
@@ -214,7 +202,7 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
             data-away={index < count - 2 ? '' : undefined}
             live={{ x: top && count > 1 ? topX : below ? belowX : 0 }}
           >
-            <NavContext.Provider value={apis[index]}><Suspense fallback={<Loading />}>{index === 0 ? root : entry.page}</Suspense></NavContext.Provider>
+            <NavContext.Provider value={apis[index]}>{index === 0 ? root : entry.page}</NavContext.Provider>
             {below ? <Motion className="nav-dim" live={{ opacity: dim }} /> : null}
           </Motion>
         );

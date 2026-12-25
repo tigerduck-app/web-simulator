@@ -13,14 +13,12 @@ const Scanner = later(() => import('./Scanner').then((module) => module.Scanner)
 export function useCodes() {
   const { sheet } = useOverlays();
   /** Opens one that may ask for the other, which comes once this one has closed. */
-  const scan = async () => {
+  const scan = () => {
     let next = false;
-    await Scanner.fetch();
     sheet(<NavStack root={<Scanner onShare={() => (next = true)} />} />, { full: true, onDismiss: () => next && share() });
   };
-  const share = async () => {
+  const share = () => {
     let next = false;
-    await CodeSheet.fetch();
     sheet(<NavStack root={<CodeSheet onScan={() => (next = true)} />} />, { detents: [460, 'large'], onDismiss: () => next && scan() });
   };
   return { scan, share };

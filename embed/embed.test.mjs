@@ -175,7 +175,7 @@ check('waits for a page that does not come, and then shows it', async (t) => {
   await page.route('**/MailScreen.tsx*', (route) => (isDown ? route.abort() : route.continue()));
   await page.goto(`${SERVER}/ios/?lang=en`);
   await page.getByRole('tab', { name: 'Mail' }).click();
-  await page.getByRole('status', { name: 'Loading' }).waitFor({ timeout: 3000 });
+  await page.getByRole('status').getByText('Loading').waitFor({ state: 'attached', timeout: 3000 });
   await page.waitForTimeout(800);
   assert.equal(await page.getByRole('tab').count(), 5);
   isDown = false;
@@ -183,17 +183,32 @@ check('waits for a page that does not come, and then shows it', async (t) => {
   assert.equal(await page.locator('.nav-loading').count(), 0);
 });
 
-check('starts anew only once for a page that never comes', async (t) => {
-  // The test's own clock hides how a page was started.
+check('starts anew for a page that a new deployment took away, but only under the eyes of who waits for it', async (t) => {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   t.after(() => page.close());
-  await page.route('**/LibraryScreen.tsx*', (route) => route.abort());
+  let isDeployed = false;
+  await page.route('**/MailScreen.tsx*', (route) => route.abort());
+  await page.route(/\/ios\/\?/, async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, body: isDeployed ? (await answer.text()).replaceAll('/@vite/client', '/@vite/env') : await answer.text() });
+  });
   let starts = 0;
   page.on('domcontentloaded', () => (starts += 1));
-  await page.goto(`${SERVER}/ios/?lang=en&screen=library`);
-  await page.waitForTimeout(8000);
-  assert.equal(starts, 2);
-  assert.equal(await page.getByRole('status', { name: 'Loading' }).count(), 1);
+  await page.goto(`${SERVER}/ios/?lang=en`);
+  const tab = (name) => page.getByRole('tab', { name }).click();
+  await tab('Mail');
+  await page.waitForTimeout(2500);
+  assert.equal(starts, 1, 'it only asks again while nothing new is there');
+  await tab('Home');
+  isDeployed = true;
+  await page.waitForTimeout(5000);
+  assert.equal(starts, 1, 'it leaves a visitor on another page alone');
+  await tab('Mail');
+  await page.waitForEvent('domcontentloaded', { timeout: 12_000 });
+  await page.waitForTimeout(500);
+  await tab('Mail');
+  await page.waitForTimeout(3000);
+  assert.equal(starts, 2, 'the new start is the newest already');
 });
 
 check('opens a menu soon after a short tap', async (t) => {

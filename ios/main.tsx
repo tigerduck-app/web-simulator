@@ -78,6 +78,10 @@ function Root() {
       // iOS starts an app again for a new language; the host then still wants the screen it asked for.
       if (lang || typeof screen === 'string') restart(lang, screen);
       if (theme === 'light' || theme === 'dark') setTheme(theme);
+      // A new start then shows what the host asked for last.
+      const url = new URL(location.href);
+      for (const [key, value] of Object.entries({ theme, lang, screen })) if (typeof value === 'string') url.searchParams.set(key, value);
+      history.replaceState(null, '', url);
       if (ping !== undefined) tell('pong', ping);
     };
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !event.defaultPrevented && tell('escape');
