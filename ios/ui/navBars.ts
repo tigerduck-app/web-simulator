@@ -43,8 +43,9 @@ export function useNavBars(frame: RefObject<HTMLDivElement | null>, progress: Mo
     hold();
     if (still) return;
     const below = bar('below');
-    if (below) {
-      const page = below.closest('.page')!.cloneNode() as HTMLElement;
+    // One whose code is on its way has no page yet.
+    const page = below?.closest('.page')?.cloneNode() as HTMLElement | undefined;
+    if (below && page) {
       page.append(below.cloneNode(true));
       copies.current!.replaceChildren(page);
       const run = play(page.firstElementChild, way === 'push' ? GOES : COMES)!;

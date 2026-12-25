@@ -34,21 +34,23 @@ async function quiet(): Promise<void> {
 
 let fetching = false;
 
-/** Fetches all that is left, a part and some pictures at a time, unless the visitor saves data. What does not come waits for the network. */
+/** Fetches all that is left, a part and some pictures at a time, unless the visitor saves data. When something does not come, all waits for the network. */
 export async function fetchRest(): Promise<void> {
   if (fetching || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
   fetching = true;
-  const missing: { parts: typeof parts; pictures: typeof pictures } = { parts: [], pictures: [] };
-  while (parts.length || pictures.length) {
+  let isOnline = true;
+  while (isOnline && (parts.length || pictures.length)) {
     await quiet();
     const part = parts.shift();
+    const failed = <T>(queue: T[], one: T) => {
+      queue.push(one);
+      isOnline = false;
+    };
     await Promise.all([
-      part?.().catch(() => missing.parts.push(part)),
-      ...pictures.splice(0, AT_ONCE).map((src) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: () => done(missing.pictures.push(src)), fetchPriority: 'low', src }))),
+      part?.().catch(() => failed(parts, part)),
+      ...pictures.splice(0, AT_ONCE).map((src) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: () => done(failed(pictures, src)), fetchPriority: 'low', src }))),
     ]);
   }
-  parts.push(...missing.parts);
-  pictures.push(...missing.pictures);
   fetching = false;
-  if (parts.length || pictures.length) addEventListener('online', () => void fetchRest(), { once: true });
+  if (!isOnline) addEventListener('online', fetchRest, { once: true });
 }

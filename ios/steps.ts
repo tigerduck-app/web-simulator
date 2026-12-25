@@ -79,7 +79,7 @@ export const frame = () => new Promise<number>((done) => {
   setTimeout(() => done(performance.now()), 100);
 });
 
-const moving = () => (window.__busy ?? 0) > 0 || document.getAnimations().some((animation) =>
+const moving = () => (window.__busy ?? 0) > 0 || !!document.querySelector('.nav-loading') || document.getAnimations().some((animation) =>
   animation.playState === 'running' && animation.timeline === document.timeline && animation.effect?.getComputedTiming().endTime !== Infinity);
 
 /** Waits until nothing has moved for two frames. A spinner does not count. */

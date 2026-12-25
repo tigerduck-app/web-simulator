@@ -183,6 +183,19 @@ check('waits for a page that does not come, and then shows it', async (t) => {
   assert.equal(await page.locator('.nav-loading').count(), 0);
 });
 
+check('goes back from a page that does not come', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+  t.after(() => page.close());
+  await page.route('**/SettingsScreen.tsx*', (route) => route.abort());
+  await page.goto(`${SERVER}/ios/?lang=en`);
+  await page.getByRole('tab', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^Settings/ }).first().click();
+  await page.locator('.nav-loading').waitFor({ timeout: 3000 });
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.locator('.nav-loading').waitFor({ state: 'detached', timeout: 3000 });
+});
+
 check('closes a sheet whose page does not come', async (t) => {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   t.after(() => page.close());

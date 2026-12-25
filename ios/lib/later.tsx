@@ -1,20 +1,24 @@
 import { useLayoutEffect, useRef, useState, type ComponentType, type Ref } from 'react';
-import { SheetClose } from '../ui/controls';
+import { BackButton, SheetClose } from '../ui/controls';
+import { useNav } from '../ui/NavStack';
 import { useSheet } from '../ui/overlays';
 import { Spinner } from '../ui/Spinner';
 import { newOnesFirst, partLater, wait } from './background';
 import { useLocale } from './i18n';
 import { busy } from './springs';
 
+/** A new start that did not help is not tried again for so long. */
+const STARTS_ANEW_MS = 600_000;
+
 /**
  * Whether only a new start brings a part that did not come so many times. A new deployment takes the files of the last one
  * away: its page names other scripts than this one runs. And some browsers never ask again for code that failed once.
  */
 async function needsNewStart(tries: number): Promise<boolean> {
+  const hasStartedAnew = performance.getEntriesByType('navigation').some((entry) => (entry as PerformanceNavigationTiming).type === 'reload');
+  if (hasStartedAnew && performance.now() < STARTS_ANEW_MS) return false;
   const page = await fetch(location.href, { cache: 'no-store' }).then((answer) => (answer.ok ? answer.text() : '')).catch(() => '');
-  if (!page) return false;
-  if ([...document.scripts].some(({ src }) => src.startsWith(`${location.origin}/`) && !page.includes(new URL(src).pathname.split('/').at(-1)!))) return performance.now() > 10_000;
-  return tries > 4 && performance.getEntriesByType('navigation').every((entry) => (entry as PerformanceNavigationTiming).type !== 'reload');
+  return page !== '' && (tries > 4 || [...document.scripts].some(({ src }) => src.startsWith(`${location.origin}/`) && !page.includes(new URL(src).pathname.split('/').at(-1)!)));
 }
 
 /** Whether the visitor has an element before them: a page that is away or under a sheet is not. */
@@ -27,11 +31,17 @@ function isSeen(element: Element | null): boolean {
 /** What stands in for a page whose code is on its way. */
 function Loading({ ref }: { ref: Ref<HTMLDivElement> }) {
   const { t } = useLocale();
+  const nav = useNav();
+  const sheet = useSheet();
   return (
     <div ref={ref} className="nav-loading" role="status">
       <Spinner />
       <span className="visually-hidden">{t('refreshing_message')}</span>
-      {useSheet() ? <SheetClose /> : null}
+      <div className="page-bar">
+        {nav.depth > 0 ? <BackButton label={t('action_back')} onClick={nav.pop} /> : null}
+        <span className="page-bar-space" />
+        {sheet && !nav.depth ? <SheetClose /> : null}
+      </div>
     </div>
   );
 }
@@ -50,12 +60,17 @@ export function later<P extends object>(load: () => Promise<ComponentType<P>>): 
     useLayoutEffect(() => {
       if (Part) return;
       let waits = true;
+      let isFirst = true;
+      busy(1);
+      const free = () => {
+        if (isFirst) busy(-1);
+        isFirst = false;
+      };
       const insist = async () => {
         for (let tries = 1; waits; tries += 1) {
           const nextFirst = newOnesFirst();
-          if (tries === 1) busy(1);
           const part = await bring().catch(() => undefined);
-          if (tries === 1) busy(-1);
+          free();
           if (part) {
             // What the open page leads to comes before the rest.
             nextFirst();
@@ -63,7 +78,7 @@ export function later<P extends object>(load: () => Promise<ComponentType<P>>): 
             return;
           }
           // It forgets what the visitor did, so it is only for one who waits for this.
-          if (isSeen(wheel.current) && (await needsNewStart(tries)) && isSeen(wheel.current)) location.reload();
+          if (isSeen(wheel.current) && (await needsNewStart(tries)) && isSeen(wheel.current)) return location.reload();
           do await wait(Math.min(tries * 1000, 5000));
           while (waits && !isSeen(wheel.current));
         }
@@ -71,6 +86,7 @@ export function later<P extends object>(load: () => Promise<ComponentType<P>>): 
       void insist();
       return () => {
         waits = false;
+        free();
       };
     }, [Part]);
     return Part ? <Part {...props} /> : <Loading ref={wheel} />;
