@@ -14,6 +14,8 @@
 | 2.8 | 程式碼檢視器的「更多操作」用 `ellipsis.circle`，其他頁都是 `ellipsis` | `F/Archive/TextFileViewer.swift:50` | 改用 `ellipsis` | 只換圖示 |
 | 2.10 | 兩種列尾箭頭沒有用 `ButtonDisclosureIndicator`：課程面板的作業是 caption、次要灰；Moodle 作業列表是 footnote 半粗、次要灰的一半 | `F/ClassTable/Components/CourseDetailAssignments.swift:52`、`F/CourseMoodle/MoodleAssignmentsView.swift:43,124` | 改用 `ButtonDisclosureIndicator` | `CoursePage.tsx` 的箭頭 |
 | 3.4 | 瀏覽器的登入失敗與憑證錯誤仍用系統 `.red`，其他錯誤是 `Tint.red` | `F/Browser/TigerDuckBrowserView.swift:140`、`F/Browser/BrowserSheets.swift:128,141` | 改用 `Tint.red` | 無 |
+| 3.7 | 「TAT」風格的課表磚塊固定是淺色，異動教室與考試標記的橘字卻跟著深色模式變淺：深色下對比只有 1.2（亮色 6.5），幾乎讀不到 | `F/ClassTable/Components/TimetableSoloCell.swift:62,155`、`UI/Theme/Color+Extensions.swift:54` | 磚塊上的字與標記固定用亮色模式的橘 | 照 App 畫 |
+| 3.8 | 「Apple」風格的次要文字用系統的 `.secondary`，在空教室詳情的半高面板上會依玻璃變淡，拉到全高又變深；其他風格是固定的 `textSecondary` | `F/EmptyClassroom/Components/RoomDaySheet.swift:51,66`、`UI/Theme/VisualStylePolicy.swift:97` | 面板上改用固定的次要色 | `emptyclassrooms.css` 的 `.room-day` |
 | 4.8 | 教學評量是分頁卻用系統的 `insetGrouped` 清單，其他分頁都是卡片。瀏覽器選單與空教室列表自己畫列，分隔線較細 | `F/CourseEvaluation/CourseEvaluationView.swift:25` | 選一種 | `browser.css`、`emptyclassrooms.css` |
 | 5.3 | 載入失敗都改用 `LoadFailureView` 了，只有瀏覽器的憑證錯誤仍是系統樣式 | `F/Browser/TigerDuckBrowserView.swift:183` | 一起改 | 無 |
 | 6.9 | 設定的搜尋框是系統清單的一列，下緣兩角被清單的圓角再裁一次，比上緣圓；公告、信箱與資訊系統的上下一樣 | `F/Settings/SettingsView.swift:39` | 這一列不要被裁，或四頁一致 | `settings.css` 的 `clip-path` |
