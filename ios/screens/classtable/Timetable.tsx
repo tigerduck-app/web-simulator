@@ -210,7 +210,7 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
 function BlockName({ name, ...rest }: BlockNameProps) {
   // iOS leaves no Chinese character alone on the last line.
   const kept = name.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}$)/u, '\u2060');
-  return <FittedName key={`${kept} ${rest.size} ${rest.lines} ${rest.over}`} name={kept} {...rest} />;
+  return <FittedName key={`${kept} ${rest.size} ${rest.lines} ${rest.over} ${rest.middle}`} name={kept} {...rest} />;
 }
 
 interface BlockNameProps {

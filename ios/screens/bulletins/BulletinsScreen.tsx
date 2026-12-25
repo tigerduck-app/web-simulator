@@ -103,6 +103,7 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
 }
 
 function Card({ bulletin, isRead }: { bulletin: Bulletin; isRead: boolean }) {
+  const body = useCardBody();
   return (
     <>
       <span className="bulletin-top">
@@ -111,7 +112,7 @@ function Card({ bulletin, isRead }: { bulletin: Bulletin; isRead: boolean }) {
         <span className="bulletin-date caption">{monthDay(bulletin.posted)}</span>
       </span>
       <span className="headline lines" style={{ fontWeight: isRead ? 400 : undefined }}>{setText(bulletin.title)}</span>
-      <span className={`bulletin-summary ${useCardBody()} lines`}>{setText(bulletin.summary)}</span>
+      <span key={body} className={`bulletin-summary ${body} lines`}>{setText(bulletin.summary)}</span>
       <span className="bulletin-tags caption-2">{bulletin.tags.map((tag) => <span key={tag}>#{tag}</span>)}</span>
     </>
   );

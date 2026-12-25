@@ -99,7 +99,7 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
             {listDate(footer ? discussion.modified : first.created, Date.now())}
           </span>
         </span>
-        {preview ? <Clamped className={`secondary ${body}`}>{preview}</Clamped> : null}
+        {preview ? <Clamped key={body} className={`secondary ${body}`}>{preview}</Clamped> : null}
         {footer ? (
           <span className="discussion-footer caption secondary">
             <Avatar name={first.author} size={18} />
