@@ -953,10 +953,10 @@ check('taps after a long press that the browser took away', async (t) => {
   });
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('.menu'));
-  const tab = page.locator('.tabbar-tab').nth(3);
+  const tab = page.locator('.tabbar-tab[role=tab]').nth(3);
   // The click of the first tap is the one that was lost.
   await page.evaluate(() => {
-    const button = document.querySelectorAll('.tabbar-tab')[3];
+    const button = document.querySelectorAll('.tabbar-tab[role=tab]')[3];
     const { left, top, width, height } = button.getBoundingClientRect();
     window.clicks = 0;
     button.addEventListener('click', () => (window.clicks += 1));

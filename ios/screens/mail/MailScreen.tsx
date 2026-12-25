@@ -39,7 +39,8 @@ export function MailScreen({ embedded }: { embedded?: boolean }) {
 }
 
 function MailList({ embedded }: { embedded?: boolean }) {
-  useEffect(useKeepLists(), []);
+  const keepLists = useKeepLists();
+  useEffect(keepLists, []);
   const { t, locale } = useLocale();
   const now = useNow();
   const nav = useNav();
@@ -113,7 +114,10 @@ function MailList({ embedded }: { embedded?: boolean }) {
       hidesBack={embedded}
       rowsSwipeRight
       className="mail"
-      onRefresh={REFRESH}
+      onRefresh={() => {
+        keepLists();
+        return REFRESH();
+      }}
       hiddenSearch={
         <SearchField
           value={text}
