@@ -420,6 +420,121 @@ check('fetches nothing more while its host shows something else', async (t) => {
   assert.ok(asked > before, 'it goes on once it is seen');
 });
 
+check('changes the screen although its picture does not come', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.route('**/posters/*/library.webp', () => {});
+  await page.evaluate(() => document.querySelector('tigerduck-simulator').setAttribute('screen', 'library'));
+  await page.waitForFunction(() => window.told.length === 2, undefined, { timeout: 8000 });
+});
+
+check('covers a screen and a theme that are asked for at once', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  const covered = await page.evaluate(() => new Promise((done) => {
+    const phone = document.querySelector('tigerduck-simulator');
+    const { contentWindow } = phone.shadowRoot.querySelector('iframe');
+    const { postMessage } = contentWindow;
+    contentWindow.postMessage = function (message, ...more) {
+      if (message.screen) done(!phone.hasAttribute('data-ready'));
+      return postMessage.call(this, message, ...more);
+    };
+    phone.setAttribute('screen', 'library');
+    phone.setAttribute('theme', 'dark');
+  }));
+  assert.equal(covered, true);
+});
+
+check('stays as it is when its host asks for the same again', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en&screen=library');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  const hid = await page.evaluate(async () => {
+    const phone = document.querySelector('tigerduck-simulator');
+    let hid = false;
+    new MutationObserver(() => (hid ||= !phone.hasAttribute('data-ready'))).observe(phone, { attributes: true, attributeFilter: ['data-ready'] });
+    phone.setAttribute('screen', 'library');
+    phone.setAttribute('lang', 'en');
+    await new Promise((done) => setTimeout(done, 700));
+    return hid;
+  });
+  assert.equal(hid, false);
+});
+
+check('tells of its first screen although its host changed its mind while it was out of sight', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+  t.after(() => page.close());
+  // It comes up only after its host went away.
+  await page.route('**/ios/main.tsx', (route) => new Promise((done) => setTimeout(done, 1000)).then(() => route.continue()));
+  await page.goto(`${SERVER}/embed/test.html?lang=en`);
+  await simulator(page);
+  await page.evaluate(() => {
+    window.said = 0;
+    addEventListener('message', ({ data }) => (window.said += data.event === 'ready' ? 1 : 0));
+    scrollTo(0, document.body.scrollHeight);
+    document.querySelector('tigerduck-simulator').setAttribute('screen', 'library');
+  });
+  await page.waitForFunction(() => window.said === 1);
+  await page.waitForTimeout(500);
+  assert.deepEqual(await told(page), []);
+  await page.evaluate(() => document.querySelector('tigerduck-simulator').setAttribute('screen', 'home'));
+  await page.waitForFunction(() => window.told.includes('ready'), undefined, { timeout: 5000 });
+  assert.equal(await page.evaluate(() => window.said), 1);
+});
+
+check('is told of another screen only once it is in the window', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  // Near enough to start, but not to be seen.
+  await page.evaluate(() => {
+    const phone = document.querySelector('tigerduck-simulator');
+    phone.style.marginTop = `${innerHeight + 100}px`;
+    return new Promise((done) => setTimeout(done, 300)).then(() => phone.setAttribute('screen', 'library'));
+  });
+  await page.waitForTimeout(2000);
+  assert.deepEqual(await told(page), ['ready']);
+  await page.evaluate(() => scrollBy(0, 400));
+  await page.waitForFunction(() => window.told.length === 2);
+});
+
+check('starts anew one that hangs, although it answered an earlier ping', async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  let starts = 0;
+  // It shows its first screen, and then only answers.
+  await page.route('**/ios/?*', (route) => {
+    starts += 1;
+    return route.fulfill({ contentType: 'text/html', body: "<script>const say = (event) => parent.postMessage({ type: 'tigerduck-simulator', event }, '*'); addEventListener('message', () => say('pong')); say('ready');</script>" });
+  });
+  await page.clock.install();
+  await page.goto(`${SERVER}/embed/test.html`);
+  await page.waitForTimeout(200);
+  await page.clock.runFor(3000);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.evaluate(() => document.querySelector('tigerduck-simulator').setAttribute('screen', 'library'));
+  for (let i = 0; i < 6; i += 1) {
+    await page.waitForTimeout(100);
+    await page.clock.runFor(5000);
+  }
+  assert.equal(starts, 2);
+});
+
+check('taps a button that comes back, and nothing in its place meanwhile', async (t) => {
+  const page = await phone(t, 'mail');
+  const clicks = await page.evaluate(async () => {
+    const probe = Object.assign(document.createElement('button'), { textContent: 'Probe', style: 'position: fixed; z-index: 99; left: 100px; top: 400px; width: 200px; height: 60px' });
+    document.body.append(probe);
+    const clicks = { probe: 0, other: 0 };
+    addEventListener('click', ({ target }) => (clicks[target === probe ? 'probe' : 'other'] += 1), true);
+    addEventListener('touchend', () => {
+      setTimeout(() => probe.remove(), 150);
+      setTimeout(() => document.body.append(probe), 800);
+    }, { once: true, capture: true });
+    await window.__simulator.play([{ drag: [201, 600], to: [201, 560] }, { tap: { label: 'Probe', kind: 'button' } }], { lang: 'en', instant: true });
+    return clicks;
+  });
+  assert.deepEqual(clicks, { probe: 1, other: 0 });
+});
+
 check('is ready where the browser draws no frames', async (t) => {
   const page = await visit(t, '/embed/test.html', () => {
     // The test's own clock would put its own there.

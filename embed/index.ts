@@ -10,6 +10,10 @@ const READY_MS = 20_000;
 const PING_MS = 10_000;
 const PONG_MS = 8_000;
 const FADE_MS = 250;
+/** A picture that takes longer keeps no screen waiting. */
+const PICTURE_MS = 1000;
+
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 /**
  * `<tigerduck-simulator platform="ios" screen="library" lang="zh" theme="dark" loading="tap">`
@@ -28,6 +32,8 @@ export class TigerDuckSimulator extends HTMLElement {
   #iframe: HTMLIFrameElement | null = null;
   /** It opens what it was last told and says `ready` once that shows. Until then it is told nothing. */
   #opening = false;
+  /** Whether the host has yet to hear that what it asked for shows. */
+  #owesReady = false;
   #changes = 0;
   #retried = false;
   #waiting = 0;
@@ -38,17 +44,21 @@ export class TigerDuckSimulator extends HTMLElement {
   #seen = false;
   /** Whether it still starts by itself, once for each time it is put on a page. */
   #auto: 'waits' | 'soon' | 'over' = 'over';
-  #sight = new IntersectionObserver((entries) => {
-    this.#seen = entries.at(-1)!.isIntersecting;
-    if (!this.#seen) return;
-    this.#catchUp();
-    if (this.#auto !== 'waits') return;
+  #near = new IntersectionObserver((entries) => {
+    if (!entries.at(-1)!.isIntersecting || this.#auto !== 'waits') return;
     this.#auto = 'soon';
     // After the host's own first paint and work.
     const start = () => this.#auto === 'soon' && this.start();
     if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2000 });
     else setTimeout(start, 300);
   }, { rootMargin: '200px' });
+  /** Out of the window itself a browser lets the simulator do next to nothing: it is told of a change, and has to answer, only in there. */
+  #sight = new IntersectionObserver((entries) => {
+    this.#seen = entries.at(-1)!.isIntersecting;
+    if (!this.#seen) return;
+    if (this.#opening) this.#wait(READY_MS);
+    else if (this.#isBehind) void this.#change();
+  });
 
   constructor() {
     super();
@@ -97,52 +107,78 @@ export class TigerDuckSimulator extends HTMLElement {
     addEventListener('message', this.#onMessage);
     this.#auto = this.getAttribute('loading') === 'tap' ? 'over' : 'waits';
     this.#retried = false;
+    this.#near.observe(this);
     this.#sight.observe(this);
   }
 
   disconnectedCallback() {
     this.#resize.disconnect();
+    this.#near.disconnect();
     this.#sight.disconnect();
     removeEventListener('message', this.#onMessage);
     this.stop();
   }
 
-  attributeChangedCallback(name: string) {
-    if (!this.isConnected) return;
+  attributeChangedCallback(name: string, last: string | null, value: string | null) {
+    if (!this.isConnected || last === value) return;
     this.#show();
     if (name === 'theme') this.#send({ type: MARK, theme: this.#state.theme });
     else void this.#change();
   }
 
+  /** Whether the host asks for something else than the simulator was last told. */
+  get #isBehind() {
+    const { lang, screen } = this.#state;
+    return lang !== this.#told.lang || screen !== this.#told.screen;
+  }
+
   /** Another screen or language starts the app again. The picture of what comes covers that, where there is one. */
   async #change() {
     const change = ++this.#changes;
-    const pictured = await this.#poster.decode().then(() => true, () => false);
-    if (change !== this.#changes) return;
-    if (pictured) this.toggleAttribute('data-ready', false);
-    setTimeout(() => change === this.#changes && this.#catchUp(), pictured ? FADE_MS : 0);
+    let src: string;
+    let pictured: boolean;
+    do {
+      src = this.#poster.src;
+      pictured = await Promise.race([this.#poster.decode().then(() => true, () => false), wait(PICTURE_MS).then(() => false)]);
+      if (change !== this.#changes) return;
+      // Another theme took the picture away meanwhile.
+    } while (src !== this.#poster.src);
+    if (pictured && this.#isBehind) {
+      this.toggleAttribute('data-ready', false);
+      await wait(FADE_MS);
+      if (change !== this.#changes) return;
+    }
+    this.#catchUp();
   }
 
   /** Tells the simulator what the host asks for by now, once that can be seen, or shows it if that is what it has open. */
   #catchUp() {
     if (this.#opening || !this.#iframe) return;
-    const { lang, theme, screen } = this.#state;
+    clearTimeout(this.#waiting);
     clearInterval(this.#pinging);
-    if (lang !== this.#told.lang || screen !== this.#told.screen) {
+    if (this.#isBehind) {
       if (!this.#seen) return;
+      const { lang, theme, screen } = this.#state;
       this.#send({ type: MARK, lang, theme, screen });
-      this.#told = { lang, screen };
-      this.#opening = true;
-      this.#wait(READY_MS);
+      this.#open(lang, screen);
       return;
     }
-    clearTimeout(this.#waiting);
     this.toggleAttribute('data-ready', true);
     this.#pinging = window.setInterval(() => {
       if (document.hidden || !this.#seen) return;
       this.#wait(PONG_MS);
       this.#send({ type: MARK, ping: Date.now() });
     }, PING_MS);
+    if (!this.#owesReady) return;
+    this.#owesReady = false;
+    this.dispatchEvent(new Event('ready'));
+  }
+
+  /** From here on the simulator opens a screen, and has so long to say that it shows. */
+  #open(lang: string, screen: string) {
+    this.#told = { lang, screen };
+    this.#opening = this.#owesReady = true;
+    this.#wait(READY_MS);
   }
 
   /** Where the simulator of the platform is. */
@@ -162,11 +198,9 @@ export class TigerDuckSimulator extends HTMLElement {
     iframe.src = url.href;
     if (focus) iframe.addEventListener('load', () => iframe.focus({ preventScroll: true }), { once: true });
     this.#iframe = iframe;
-    this.#told = { lang, screen };
-    this.#opening = true;
     this.toggleAttribute('data-running', true);
     this.#stage.insertBefore(iframe, this.#button);
-    this.#wait(READY_MS);
+    this.#open(lang, screen);
   }
 
   /** Goes back to the picture and frees what the simulator used. */
@@ -216,16 +250,17 @@ export class TigerDuckSimulator extends HTMLElement {
   #onMessage = (event: MessageEvent) => {
     if (event.source !== this.#iframe?.contentWindow || event.origin !== ORIGIN || !isMessage<SimulatorMessage>(event.data)) return;
     const { event: name } = event.data;
+    // One that was still on its way says nothing of the screen that opens now.
     if (name === 'pong') {
-      clearTimeout(this.#waiting);
+      if (!this.#opening) clearTimeout(this.#waiting);
       return;
     }
     if (name === 'ready') {
       this.#opening = false;
       this.#send({ type: MARK, theme: this.#state.theme });
+      // Asked for something else while it came up, it starts again.
       this.#catchUp();
-      // Asked for something else while it came up, it starts again, and is ready once that shows.
-      if (!this.hasAttribute('data-ready')) return;
+      return;
     }
     this.dispatchEvent(new Event(name));
   };

@@ -322,11 +322,11 @@ let lastDrag = -Infinity;
 /** Taps a point. If an `element` was there and leaves before the finger lifts, that takes the finger away and answers false. */
 async function tap([x, y]: Point, element?: Element): Promise<boolean> {
   await sleep(Math.max(0, lastDrag + AFTER_DRAG_MS - performance.now()));
-  const isThere = () => !element?.isConnected || open(element, x, y);
-  if (!isThere()) return false;
+  if (element && !(element.isConnected && open(element, x, y))) return false;
   const finger = touch(x, y);
   await frame();
-  const stays = isThere();
+  // One that the press itself took away has had its tap.
+  const stays = !element?.isConnected || open(element, x, y);
   finger.end(stays ? 'pointerup' : 'pointercancel');
   if (stays) finger.click();
   return stays;
