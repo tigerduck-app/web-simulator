@@ -73,7 +73,7 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
             <SwipeRow
               key={bulletin.id}
               className="bulletin-row"
-              trailing={[{
+              leading={[{
                 label: t(isRead ? k('bulletin_mark_as_unread_action') : k('bulletin_mark_as_read_action')),
                 icon: isRead ? sf('envelope.badge.fill') : sf('envelope.open.fill'),
                 color: 'var(--accent)',
