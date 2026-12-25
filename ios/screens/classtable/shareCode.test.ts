@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { encodeClassTable, encodeTat, isOwnCode, linkOf } from './shareCode.ts';
+import { encodeClassTable, encodeTat, isOwnCode } from './shareCode.ts';
+
+/** The code as the link that the app copies. */
+const linkOf = (code: string) => code.replace(/^HTTPS:\/\/[^/]+/, (host) => host.toLowerCase()).replaceAll(' ', '%20');
 
 // The app's own ClassTableShareCodeVectors.txt, which its Android and iOS tests pin.
 const taipei = (text: string) => Date.parse(`${text}:00+08:00`);

@@ -21,7 +21,7 @@ export function Scanner({ onShare }: { onShare: () => void }) {
   const { alert } = useOverlays();
   const sheet = useSheet();
   const courses = useOwnCourses();
-  const say = (title: string, message?: string) => alert({ title, message, buttons: [{ label: t('action_confirm'), role: 'cancel' }] });
+  const say = (title: string, message?: string) => alert({ title, message, buttons: [{ label: t('action_got_it'), role: 'cancel' }] });
   const read = (text: string) => {
     const link = text.trim();
     if (PAIRING.test(link)) say(t('pen_pal_unavailable_demo'));
@@ -35,7 +35,7 @@ export function Scanner({ onShare }: { onShare: () => void }) {
       heading="center"
       className="scanner"
       leading={<BarButton label={t('class_table_share')} icon={sf('qrcode', 'medium', 'large')} onClick={() => { sheet?.dismiss(); onShare(); }} />}
-      trailing={<BarButton label={t('action_close')} icon={sf('xmark', 'medium', 'large')} onClick={() => sheet?.dismiss()} />}
+      trailing={<BarButton label={t('action_close')} onClick={() => sheet?.dismiss()} />}
       overlay={
         <div className="scanner-sources">
           <Pressable press="glass" className="glass" aria-label={t('class_table_import_choose_photo')}><Icon name={sf('photo.on.rectangle')} size={20} /></Pressable>

@@ -111,7 +111,7 @@ export function TabEditor() {
           {tabs.map((id) => (
             <div key={id} data-item={id} data-tab={id} data-mark={t(FEATURES[id].title)} className="tab-preview" data-lifted={dragged === id ? '' : undefined} onPointerDown={(event) => drag(id, event)}>
               <TabIcon name={FEATURES[id].icon} size={20} /><TabLabel>{t(FEATURES[id].title)}</TabLabel>
-              <RemoveBadge className="tab-remove" size={12} aria-label={t('action_remove')} onClick={() => setTabs((all) => all.filter((other) => other !== id))} />
+              <RemoveBadge className="tab-remove" aria-label={t('action_remove')} onClick={() => setTabs((all) => all.filter((other) => other !== id))} />
             </div>
           ))}
           <div data-item="more" className="tab-preview tab-preview-more"><TabIcon name={FEATURES.more.icon} size={20} /><TabLabel>{t(FEATURES.more.title)}</TabLabel></div>

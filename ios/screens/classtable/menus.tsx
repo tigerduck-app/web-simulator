@@ -13,7 +13,7 @@ import { OWN_ID, useClassTables, useOwnCourses, useSchoolCourses, type ShownPers
 /** The app's ClassTablePersonDialogs. */
 export function usePersonDialogs() {
   const { t } = useLocale();
-  const { alert, dialog } = useOverlays();
+  const { alert } = useOverlays();
   const { rename, renameOwn, remove, ownNickname } = useClassTables();
   const askName = (placeholder: string, value: string, save: (name: string) => void) =>
     alert({
@@ -35,15 +35,15 @@ export function usePersonDialogs() {
           { label: t('action_cancel'), role: 'cancel' },
         ],
       }),
-    end: (person: ShownPerson, anchor?: Element | null, then?: () => void) =>
-      dialog({
+    end: (person: ShownPerson) =>
+      alert({
         title: t('pen_pal_end_confirm', person.name),
         message: t('pen_pal_end_message'),
         buttons: [
-          { label: t('action_remove'), role: 'destructive', onSelect: () => { remove(person.id); then?.(); } },
+          { label: t('action_remove'), role: 'destructive', onSelect: () => remove(person.id) },
           { label: t('action_cancel'), role: 'cancel' },
         ],
-      }, anchor),
+      }),
   };
 }
 
@@ -81,10 +81,19 @@ export function useCourseMenu(): (course: DemoCourse) => MenuSection[] {
           : { label: t('assignment_ignore_course'), icon: sf('eye.slash'), onSelect: () => ignore(courseNo, true) },
         {
           label: t('class_table_delete'), icon: sf('trash'), destructive: true,
-          onSelect: () => {
-            deleteCourse(courseNo);
-            ignore(courseNo, false);
-          },
+          onSelect: () => alert({
+            title: t('class_table_delete_confirm', name),
+            buttons: [
+              {
+                label: t('class_table_delete'), role: 'destructive',
+                onSelect: () => {
+                  deleteCourse(courseNo);
+                  ignore(courseNo, false);
+                },
+              },
+              { label: t('action_cancel'), role: 'cancel' },
+            ],
+          }),
         },
       ],
     }];

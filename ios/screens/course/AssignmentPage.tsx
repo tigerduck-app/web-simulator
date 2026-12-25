@@ -5,10 +5,10 @@ import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { fullDayTime, monthShort, taipei, useNow, weekdayTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { useCourseName } from '../classtable/tables';
+import { PrimaryButton } from '../../ui/controls';
 import { Icon, sf, StackedIcon } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
-import { Pressable } from '../../ui/Pressable';
 import { displayName, gradesOf, moodlePage, scoreOf } from './moodle';
 import { Back, fileRows, MoodleText, Rows, Title, Wrapped } from './parts';
 
@@ -33,7 +33,7 @@ const Dated = ({ children }: { children: string }) => (
 );
 
 function deadline(due: number, submitted: boolean, now: number, t: Translate, locale: Locale) {
-  if (due >= now) return { text: t('assignment_detail_time_left', duration(due - now, locale)), color: submitted ? 'var(--text-2)' : 'var(--ios-orange)', strong: !submitted, overdue: false };
+  if (due >= now) return { text: t('assignment_detail_time_left', duration(due - now, locale)), color: submitted ? 'var(--text-2)' : 'var(--tint-orange)', strong: !submitted, overdue: false };
   if (submitted) return { text: t('assignment_detail_due_passed'), color: 'var(--text-2)', strong: false, overdue: false };
   return { text: t('assignment_detail_overdue_by', duration(now - due, locale)), color: 'var(--red-text)', strong: true, overdue: true };
 }
@@ -41,10 +41,10 @@ function deadline(due: number, submitted: boolean, now: number, t: Translate, lo
 function badge(due: number, submitted: boolean, at: number | null, t: Translate, locale: Locale) {
   if (!submitted) return { text: t('assignment_detail_not_submitted'), color: 'var(--text-2)', icon: sf('circle', 'bold') };
   const icon = sf('checkmark', 'bold');
-  if (at === null) return { text: t('assignment_status_submitted'), color: 'var(--green)', icon };
+  if (at === null) return { text: t('assignment_status_submitted'), color: 'var(--tint-green)', icon };
   return at > due
-    ? { text: t('assignment_detail_submitted_late_by', duration(at - due, locale)), color: 'var(--ios-orange)', icon }
-    : { text: t('assignment_detail_submitted_early', duration(due - at, locale)), color: 'var(--green)', icon };
+    ? { text: t('assignment_detail_submitted_late_by', duration(at - due, locale)), color: 'var(--tint-orange)', icon }
+    : { text: t('assignment_detail_submitted_early', duration(due - at, locale)), color: 'var(--tint-green)', icon };
 }
 
 /** An assignment of Moodle's: what it asks for, what was handed in, and what it got. */
@@ -79,7 +79,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
       className="moodle-article assignment"
       overlay={
         <div className="assignment-submit">
-          <Pressable press="glass" className="assignment-submit-button semibold" onClick={() => open(page)}>{t('assignment_detail_submit_on_moodle')}</Pressable>
+          <PrimaryButton title={t('assignment_detail_submit_on_moodle')} onClick={() => open(page)} />
         </div>
       }
     >
@@ -91,7 +91,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
         <div className="assignment-due">
           <span className="assignment-day" data-overdue={left.overdue ? '' : undefined}>
             <span className="caption semibold"><Dated>{monthShort(due, locale)}</Dated></span>
-            <span className="title-1 bold digits">{taipei(due).day}</span>
+            <span className="title-1 bold digits rounded">{taipei(due).day}</span>
           </span>
           <span className="assignment-due-text">
             <span className="caption secondary">{t('assignment_detail_due')}</span>
@@ -165,8 +165,8 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
           <div className="card assignment-grade">
             {points ? (
               <div className="assignment-score">
-                <span className="digits">{points.value}</span>
-                {points.max ? <span className="title-3 secondary digits">/ {points.max}</span> : null}
+                <span className="digits rounded">{points.value}</span>
+                {points.max ? <span className="title-3 secondary digits rounded">/ {points.max}</span> : null}
               </div>
             ) : null}
             {graded?.gradedAt ? <TimeRow label={t('assignment_detail_graded_at')} time={demoTime(graded.gradedAt)} locale={locale} /> : null}

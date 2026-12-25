@@ -91,7 +91,7 @@ export function ComposeSheet(context: ComposeContext) {
 
   const complain = (message: string) => {
     setError(message);
-    overlays.alert({ title: t('feature_school_mail'), message, buttons: [{ label: t('settings_acknowledged') }] });
+    overlays.alert({ title: t('feature_school_mail'), message, buttons: [{ label: t('action_got_it') }] });
   };
   /** The recipients, or null once the visitor knows what is wrong with them. */
   const recipients = (needsOne: boolean): { to: Address[]; cc: Address[]; bcc: Address[] } | null => {
@@ -179,7 +179,7 @@ export function ComposeSheet(context: ComposeContext) {
             </SwipeRow>
           ))}
           <Row icon={sf('paperclip', 'regular', 'large')} title={t('school_mail_add_attachment')} tint="accent" onClick={() => pick(picker.current!, '')} />
-          <Row icon={sf('photo', 'regular', 'large')} title={t('school_mail_add_attachment')} tint="accent" onClick={() => pick(picker.current!, 'image/*')} />
+          <Row icon={sf('photo', 'regular', 'large')} title={t('school_mail_add_photo')} tint="accent" onClick={() => pick(picker.current!, 'image/*')} />
         </Section>
         {error ? <Section><div className="list-row compose-error caption"><span className="list-icon"><Icon name={sf('xmark.circle')} size={13} /></span><span className="lines">{error}</span></div></Section> : null}
       </List></div>
@@ -266,7 +266,7 @@ function Recipients({ label, value, onChange, known, others }: { label: string; 
                 <LinesSpan>{token}</LinesSpan>
               </Pressable>
               <Pressable
-                aria-label={`${token} ×`}
+                aria-label={`${t('action_remove')}, ${token}`}
                 onClick={(event) => {
                   event.stopPropagation();
                   put(tokens.filter((_, at) => at !== index), typed);

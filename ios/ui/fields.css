@@ -19,9 +19,6 @@
 .page-content:has(> .search-row) { position: relative; }
 .page-content:has(> .search-row[data-open]) { min-height: calc(100% + var(--field)); }
 .search-row:not([data-open]) { position: absolute; left: 0; right: 0; bottom: 100%; pointer-events: none; }
-.bar-search-room { animation: search-room-in 0.3s ease-out; }
-.bar-search-rest { position: relative; }
-@keyframes search-room-in { from { opacity: 0; } }
 
 /* The field makes room for the button beside it with its own width: the text in it must not be squeezed. */
 .bar-search { display: flex; padding: 0 16px 10px; }
@@ -55,5 +52,4 @@
 .login-card > :has(> .sf) { color: var(--accent); }
 .login-fields { display: grid; gap: 8px; width: 100%; text-align: left; }
 .login-field { padding: 12px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.067)); }
-.login-button { padding: 7px 11.5px; }
 .login-link { color: var(--accent); }

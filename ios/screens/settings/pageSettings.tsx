@@ -95,7 +95,7 @@ function ClassTableSettings() {
           onClick={() => alert({
             title: t('settings_reset_course_colors_confirm_title'),
             message: t('settings_reset_course_colors_confirm_message'),
-            buttons: [{ label: t('action_cancel'), role: 'cancel' }, { label: t('action_confirm'), role: 'destructive', onSelect: resetColors }],
+            buttons: [{ label: t('action_cancel'), role: 'cancel' }, { label: t('action_reset'), role: 'destructive', onSelect: resetColors }],
           })}
         />
       </Section>

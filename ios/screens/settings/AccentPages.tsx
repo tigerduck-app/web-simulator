@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { accentColor, accentFill, hex, readable, tintFill, type Accent } from '../../lib/accent';
 import { k, useLocale } from '../../lib/i18n';
+import { useLatest } from '../../lib/latest';
 import { useSettings } from '../../lib/settings';
 import { ColorWell, RemoveBadge, ReorderHandle } from '../../ui/controls';
 import { BarButton } from '../../ui/bar';
@@ -52,13 +53,26 @@ export function AccentEditor() {
   const { t } = useLocale();
   const sheet = useSheet()!;
   const { settings, set } = useSettings();
-  const opening = settings.accent;
+  const [opening] = useState(settings.accent);
   const nextId = useRef(opening.stops.length);
   const [look, setLook] = useState({ style: opening.style, direction: opening.direction });
   const [stops, setStops] = useState<Stop[]>(() => opening.stops.map((rgb, id) => ({ id, rgb })));
   const gradient = stops.length > 1;
   // A new colour is moved until it reads on the cards; one that was already in use stays.
   const draft: Accent = { ...look, stops: stops.map(({ rgb }) => (opening.stops.includes(rgb) ? rgb : readable(rgb))) };
+  // The browser's own color panel reports every step of a drag, so the app takes a change once it rests, or the sheet closes.
+  const drawn = JSON.stringify(draft);
+  const saved = useRef(drawn);
+  const apply = useLatest(() => {
+    if (saved.current === drawn) return;
+    saved.current = drawn;
+    set('accent', draft);
+  });
+  useEffect(() => {
+    const timer = setTimeout(() => apply.current(), 300);
+    return () => clearTimeout(timer);
+  }, [apply, drawn]);
+  useEffect(() => () => apply.current(), [apply]);
 
   const { list, row, handle } = useReorder((id, y, rows) => setStops((all) => {
     const moved = all.find((stop) => `${stop.id}` === id)!;
@@ -72,18 +86,7 @@ export function AccentEditor() {
     <Page
       title={t('settings_accent_gradient_custom')}
       heading="center"
-      leading={<BarButton icon={sf('xmark', 'medium', 'large')} label={t('action_cancel')} onClick={sheet.dismiss} />}
-      trailing={
-        <BarButton
-          icon={sf('checkmark', 'medium', 'large')}
-          label={t('color_picker_apply')}
-          prominent
-          onClick={() => {
-            set('accent', draft);
-            sheet.dismiss();
-          }}
-        />
-      }
+      leading={<BarButton label={t('action_close')} onClick={sheet.dismiss} />}
     >
       <List>
         <Section>
@@ -128,7 +131,7 @@ export function AccentEditor() {
               return (
                 <div key={stop.id} className="list-row accent-stop" data-gradient={gradient ? '' : undefined} {...row(`${stop.id}`)}>
                   {gradient ? (
-                    <RemoveBadge icon={sf('minus.circle.fill')} size={22} className="accent-remove" aria-label={removing} onClick={() => setStops((all) => all.filter((other) => other !== stop))} />
+                    <RemoveBadge aria-label={removing} onClick={() => setStops((all) => all.filter((other) => other !== stop))} />
                   ) : null}
                   <ColorWell label={name} color={hex(stop.rgb)} onPick={(color) => {
                     const rgb = parseInt(color.slice(1), 16);

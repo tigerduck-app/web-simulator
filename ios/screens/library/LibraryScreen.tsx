@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { demo } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
+import { useSignOut } from '../../lib/signOut';
 import { prefersReducedMotion } from '../../lib/springs';
-import { HeaderMenu } from '../../ui/controls';
+import { HeaderMenu, PrimaryButton } from '../../ui/controls';
 import { PasswordField, TextField } from '../../ui/fields';
 import { sf, StackedIcon } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
 import type { MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
-import { Pressable } from '../../ui/Pressable';
 import './library.css';
 
 /** The app's LibraryView: the pass that opens the library's gate. */
@@ -17,9 +17,10 @@ export function LibraryScreen({ embedded }: { embedded?: boolean }) {
   const { t } = useLocale();
   const { settings, set } = useSettings();
   const signedIn = settings.librarySignedIn;
+  const signOut = useSignOut();
   // The app offers to turn the phone over for the pass where there is a motion sensor, and its
   // library settings hold nothing else, so this phone has neither.
-  const sections: MenuSection[] = signedIn ? [{ items: [{ label: t('settings_library_sign_out'), destructive: true, onSelect: () => set('librarySignedIn', false) }] }] : [];
+  const sections: MenuSection[] = signedIn ? [{ items: [{ label: t('settings_library_sign_out'), destructive: true, onSelect: () => signOut(t('settings_library_sign_out'), () => set('librarySignedIn', false)) }] }] : [];
   return (
     <Page title={t('feature_library')} bar="edge" hidesBack={embedded} trailing={sections.length ? <HeaderMenu sections={sections} /> : null}>
       {signedIn ? <Pass /> : <LoginForm onSignIn={() => set('librarySignedIn', true)} />}
@@ -110,7 +111,7 @@ function LoginForm({ onSignIn }: { onSignIn: () => void }) {
           <PasswordField ref={next} value={password} onChange={setPassword} placeholder={t('library_sign_in_password')} enterKeyHint="go" onSubmit={submit} />
         </div>
       </div>
-      <Pressable press="glass" className="login-button glass glass-tinted headline" disabled={!id || !password} onClick={submit}>{t('library_sign_in_action')}</Pressable>
+      <PrimaryButton title={t('library_sign_in_action')} disabled={!id || !password} onClick={submit} />
     </div>
   );
 }

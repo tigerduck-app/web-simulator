@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { demo, type MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { BarButtons } from '../../ui/bar';
+import { Disclosure, FloatingCircle, TintBadge } from '../../ui/controls';
 import { useSettings } from '../../lib/settings';
-import { Icon, sf } from '../../ui/Icon';
+import { sf } from '../../ui/Icon';
 import { Lines } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
@@ -16,7 +17,7 @@ import { ComposeSheet } from '../mail/ComposeSheet';
 import '../mail/mail.css';
 import { HoldBar } from '../mail/sendHold';
 import { DEPARTMENT_NAMES, memberSections, moodlePage, roleTitle, type Member } from './moodle';
-import { Avatar, Back, Chevron, MoodleList, Title } from './parts';
+import { Avatar, Back, MoodleList, Title } from './parts';
 
 const isOwn = (member: Member) => member.id === demo.moodle?.ownMemberId;
 
@@ -64,11 +65,11 @@ function MemberRow({ member, open }: { member: Member; open: () => void }) {
       <span className="member-text">
         <span className="member-name">
           <span className="one-line">{member.name}</span>
-          {own ? <span className="member-me caption-2 semibold">{t('course_member_me')}</span> : null}
+          {own ? <TintBadge text={t('course_member_me')} /> : null}
         </span>
         {subline ? <span className="caption secondary digits one-line">{subline}</span> : null}
       </span>
-      <Chevron />
+      <Disclosure />
     </Pressable>
   );
 }
@@ -109,9 +110,7 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
         <>
           <div className="mail-bottom member-hold"><HoldBar /></div>
           {own ? (
-            <Pressable className="member-edit" aria-label={t('course_member_edit_on_moodle')} onClick={() => open(moodlePage('/user/edit.php'))}>
-              <Icon name={sf('pencil', 'semibold')} size={22} />
-            </Pressable>
+            <div className="member-edit"><FloatingCircle icon={sf('pencil')} label={t('course_member_edit_on_moodle')} onClick={() => open(moodlePage('/user/edit.php'))} /></div>
           ) : null}
         </>
       }
@@ -135,7 +134,7 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
         {member.description ? <Lines className="member-about">{member.description}</Lines> : null}
         {member.interests.length ? (
           <div className="member-interests">
-            {member.interests.map((interest) => <span key={interest} className="caption">#{interest}</span>)}
+            {member.interests.map((interest) => <TintBadge key={interest} text={`#${interest}`} large />)}
           </div>
         ) : null}
       </div>

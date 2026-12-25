@@ -4,12 +4,13 @@ import { useFold } from '../../lib/fold';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
 import { ContextMenu } from '../../ui/ContextMenu';
+import { Disclosure } from '../../ui/controls';
 import { Icon, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { AssignmentPage } from './AssignmentPage';
 import { gradesOf, moodlePage, spokenGrade, type Grade } from './moodle';
-import { Chevron, Clamped, FILE_INSET, MoodleList, MoodleText, OPEN_ICON, Rows } from './parts';
+import { Clamped, FILE_INSET, MoodleList, MoodleText, OPEN_ICON, Rows } from './parts';
 
 export function GradesPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
@@ -69,7 +70,7 @@ function GradeRow({ grade }: { grade: Grade }) {
           {grade.max ? <span className="caption secondary digits">/ {grade.max}</span> : null}
         </span>
       </span>
-      {assignment ? <Chevron /> : null}
+      {assignment ? <Disclosure /> : null}
     </span>
   );
   if (assignment) return <Pressable className="moodle-button" aria-label={grade.name} aria-description={spoken} onClick={() => nav.push(<AssignmentPage assignment={assignment} from={t('course_detail_moodle_grades_label')} />)}>{line}</Pressable>;

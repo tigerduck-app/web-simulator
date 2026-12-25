@@ -107,18 +107,6 @@
     1.19608,
     0
   ],
-  "arrow.up.right.square.fill@regular" : [
-    1.15476,
-    1.08333,
-    1.08333,
-    -0
-  ],
-  "arrow.up.right.square.fill@regular~22" : [
-    1.15152,
-    1.09091,
-    1.09091,
-    -0
-  ],
   "arrow.up.right.square@medium+large" : [
     1.4881,
     1.39286,
@@ -160,30 +148,6 @@
     1.10417,
     1.10417,
     0
-  ],
-  "arrow.up.right@regular" : [
-    0.97619,
-    0.91667,
-    0.90476,
-    -0.00595
-  ],
-  "arrow.up.right@regular~12" : [
-    1,
-    0.91667,
-    0.91667,
-    -0
-  ],
-  "arrow.up.right@semibold" : [
-    1.0119,
-    0.95238,
-    0.94048,
-    -0.00595
-  ],
-  "arrow.up.right@semibold~13" : [
-    1.02564,
-    0.94872,
-    0.94872,
-    -0
   ],
   "arrow.uturn.backward@regular" : [
     1.17857,
@@ -533,6 +497,12 @@
     1.08333,
     -0
   ],
+  "calendar@regular+layers" : [
+    1.22619,
+    1.08333,
+    1.08333,
+    -0
+  ],
   "calendar@regular~17" : [
     1.23529,
     1.07843,
@@ -641,18 +611,6 @@
     1.5,
     -0
   ],
-  "checklist@regular+layers" : [
-    1.34524,
-    1.16667,
-    1.16667,
-    -0
-  ],
-  "checklist@regular+layers~30" : [
-    1.34444,
-    1.16667,
-    1.16667,
-    -0
-  ],
   "checklist@regular~17" : [
     1.35294,
     1.17647,
@@ -736,18 +694,6 @@
     1.0625,
     1.04167,
     -0.01042
-  ],
-  "checkmark@medium+large" : [
-    1.41667,
-    1.33333,
-    1.30952,
-    -0.0119
-  ],
-  "checkmark@medium+large~17" : [
-    1.41176,
-    1.33333,
-    1.31373,
-    -0.0098
   ],
   "checkmark@regular" : [
     1.09524,
@@ -1811,6 +1757,12 @@
     1.14286,
     -0
   ],
+  "magnifyingglass@regular+layers" : [
+    1.19048,
+    1.14286,
+    1.14286,
+    -0
+  ],
   "magnifyingglass@regular~17" : [
     1.17647,
     1.15686,
@@ -1961,6 +1913,12 @@
     1.13725,
     -0
   ],
+  "paintbrush@regular+layers" : [
+    1.2619,
+    1.39286,
+    1.39286,
+    0
+  ],
   "paintpalette@regular" : [
     1.35714,
     1.17857,
@@ -2045,18 +2003,6 @@
     0.98039,
     0
   ],
-  "pencil@semibold" : [
-    1.07143,
-    1.03571,
-    1.03571,
-    0
-  ],
-  "pencil@semibold~22" : [
-    1.07576,
-    1.0303,
-    1.0303,
-    0
-  ],
   "person.2@regular" : [
     1.61905,
     1.22619,
@@ -2098,18 +2044,6 @@
     1.54902,
     1.31373,
     -0.11765
-  ],
-  "person.badge.shield.checkmark@regular+layers" : [
-    1.34524,
-    1.55952,
-    1.32143,
-    -0.11905
-  ],
-  "person.badge.shield.checkmark@regular+layers~30" : [
-    1.34444,
-    1.55556,
-    1.32222,
-    -0.11667
   ],
   "person.crop.circle.fill@semibold" : [
     1.20238,

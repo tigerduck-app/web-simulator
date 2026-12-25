@@ -30,11 +30,10 @@ export function displayName(fullName: string): string {
   return (at < 0 ? '' : fullName.slice(at + 1).trim()) || fullName.trim();
 }
 
-/** `MM/dd`, or `yyyy/MM/dd` for another year. */
+/** `M/d`, or `yyyy/MM/dd` for another year. */
 export function moodleDate(ms: number, now: number): string {
   const { year, month, day } = taipei(ms);
-  const date = `${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
-  return year === taipei(now).year ? date : `${year}/${date}`;
+  return year === taipei(now).year ? `${month}/${day}` : [year, month, day].map((part) => String(part).padStart(2, '0')).join('/');
 }
 
 const tag = (locale: Locale) => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');

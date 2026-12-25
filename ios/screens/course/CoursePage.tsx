@@ -4,8 +4,8 @@ import { moodleCourse, text, type DemoCourse } from '../../lib/demo';
 import { useFold } from '../../lib/fold';
 import { useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { changeDays, changedRoom, courseColor, meetingsOn, roomFor, type CourseChange, type Meeting } from '../../lib/schedule';
-import { dayWeekday, hhmm, monthDay } from '../../lib/time';
-import { UnreadDot } from '../../ui/controls';
+import { dayWeekday, hhmm, monthDayTime } from '../../lib/time';
+import { Disclosure, UnreadDot } from '../../ui/controls';
 import { CopyValue, EmphasisCard, Fact } from '../../ui/detail';
 import { Icon, iconHeight, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
@@ -19,7 +19,7 @@ import { FilesPage } from './FilesPage';
 import { GradesPage } from './GradesPage';
 import { MembersPage } from './MembersPage';
 import { moodlePage, plainText, ReadDiscussions, sectionRows, summaryOf } from './moodle';
-import { Chevron, Clamped, MoodleText, Rows, Title, Wrapped } from './parts';
+import { Clamped, MoodleText, Rows, Title, Wrapped } from './parts';
 
 /** The app's CourseDetailChanges: what changes on each day to come, without what the cards above already show. */
 function changeRows(course: DemoCourse, shown: Meeting | undefined, locale: Locale, t: Translate): { day: number; summary: string }[] {
@@ -61,10 +61,10 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
       <div className="course-stack">
         <header>
           <div className="course-title">
-            <Title className="title-1 bold">{text(course.name, locale)}</Title>
+            <Title className="title-2 bold">{text(course.name, locale)}</Title>
             {moodle ? (
               <Pressable aria-label={t('a11y_course_detail_open_moodle')} onClick={() => open(moodlePage(`/course/view.php?id=${moodle.moodleId}`))}>
-                <Icon name={sf('arrow.up.right.square.fill')} size={22} />
+                <Icon name={sf('arrow.up.right.square')} size={22} />
               </Pressable>
             ) : null}
           </div>
@@ -120,11 +120,11 @@ function Unfinished({ course }: { course: DemoCourse }) {
       <i className="moodle-line moodle-line-strong course-inset" />
       <h2 className="headline course-inset">{t('course_detail_incomplete_assignments')}</h2>
       {list.map((item) => (
-        <Pressable key={item.id} className="card course-assignment course-inset" aria-label={[item.title, t('course_detail_due_prefix', monthDay(item.due))].join(locale === 'zh' ? '、' : ', ')} onClick={() => nav.push(<AssignmentPage assignment={item} />)}>
+        <Pressable key={item.id} className="card course-assignment course-inset" aria-label={[item.title, t('course_detail_due_prefix', monthDayTime(item.due))].join(locale === 'zh' ? '、' : ', ')} onClick={() => nav.push(<AssignmentPage assignment={item} />)}>
           <Icon className="accent" name={sf('doc.text')} size={17} />
           <span className="course-assignment-text">
             <Wrapped>{item.title}</Wrapped>
-            <span className="caption" style={{ color: item.due <= Date.now() ? 'var(--red)' : 'var(--text-2)' }}>{t('course_detail_due_prefix', monthDay(item.due))}</span>
+            <span className="caption" style={{ color: item.due <= Date.now() ? 'var(--red-text)' : 'var(--text-2)' }}>{t('course_detail_due_prefix', monthDayTime(item.due))}</span>
           </span>
           <Icon className="secondary" name={sf('chevron.right')} size={12} />
         </Pressable>
@@ -168,7 +168,7 @@ function MoodleSection({ course, push }: { course: DemoCourse; push: (page: Reac
                 <span className="moodle-count-end">
                   {row.unread ? <UnreadDot /> : null}
                   <span className="secondary digits">{row.count}</span>
-                  <Chevron />
+                  <Disclosure />
                 </span>
               </Pressable>
             ),

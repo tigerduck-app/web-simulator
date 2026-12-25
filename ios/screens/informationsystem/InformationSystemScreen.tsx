@@ -65,7 +65,7 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
             {links.map((link) => (
               <Pressable key={link.url} press="row" className="service" onClick={() => open(link.url, text(link.name, locale))}>
                 <span className="body lines">{text(link.name, locale)}</span>
-                <Icon name={sf('arrow.up.right', 'semibold')} size={13} />
+                <Icon name={sf('arrow.up.right.square', 'semibold')} size={13} />
               </Pressable>
             ))}
           </section>

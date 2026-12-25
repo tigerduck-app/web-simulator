@@ -17,6 +17,5 @@
 .bulletin-meta .caption { color: var(--text-2); }
 .bulletin-page footer { padding-top: 12px; display: grid; gap: 4px; }
 .bulletin-page footer div { display: flex; flex-wrap: wrap; gap: 6px; }
-.bulletin-page footer span { padding: 3px 8px; border-radius: 11px; corner-shape: var(--capsule); color: var(--accent); background: rgb(from var(--accent) r g b / 0.12); }
 /* These texts are Chinese in the English app too, where iOS draws them with its Simplified Chinese font. */
 :lang(en) .bulletin, :lang(en) .bulletin-page { -webkit-locale: 'zh-Hans'; }

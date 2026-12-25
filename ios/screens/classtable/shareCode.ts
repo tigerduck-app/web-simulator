@@ -106,9 +106,6 @@ export function encodeTat(studentId: string, term: string, courses: DemoCourse[]
   return `${TAT_PREFIX}${term}${studentId.padEnd(9)}${written.join('-')}`;
 }
 
-/** The address as a person would write it. */
-export const linkOf = (code: string) => code.replace(/^HTTPS:\/\/[^/]+/, (host) => host.toLowerCase()).replaceAll(' ', '%20');
-
 /** Whether `link` is a code this phone made for the student's own courses. */
 export function isOwnCode(link: string, studentId: string, courses: DemoCourse[], terms: string[]): boolean {
   const code = decodeURIComponent(link.trim()).toUpperCase().replace(/^HTTP:/, 'HTTPS:');

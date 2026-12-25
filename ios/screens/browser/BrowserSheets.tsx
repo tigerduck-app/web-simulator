@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
-import { Segmented } from '../../ui/controls';
+import { Disclosure, Segmented } from '../../ui/controls';
 import { BarButton } from '../../ui/bar';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
@@ -167,7 +167,7 @@ function Action({ icon, byNight, label, opens, disabled, onClick }: { icon: Symb
         {byNight ? <Icon className="browser-by-night" name={byNight} size={17} /> : null}
       </span>
       <span>{label}</span>
-      {opens ? <Icon className="browser-opens" name={sf('chevron.right', 'semibold')} size={13} /> : null}
+      {opens ? <Disclosure /> : null}
     </Pressable>
   );
 }

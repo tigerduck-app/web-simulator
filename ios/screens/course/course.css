@@ -16,7 +16,9 @@
 .course-title h1 { flex: 1; min-width: 0; }
 :is(h1, h2) > .lines { display: block; }
 /* On the first line's baseline. */
-.course-title button { flex: none; margin: 6.85px -0.08px 0 0; color: var(--accent); }
+.course-title button { flex: none; margin: 1.5px -0.08px 0 0; color: var(--accent); }
+/* On the title's baseline iOS draws it half a pixel higher. */
+.course-title .sf { translate: 0 -0.22px; }
 .course-changes { display: grid; gap: 8px; }
 .course-change-grid { display: grid; gap: 8px; }
 .course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16px; }
@@ -46,7 +48,6 @@
 .discussions-list .search-row:lang(en):has(> .search-field) { padding-bottom: 6.67px; }
 .moodle-line { display: block; height: 0.33px; background: var(--separator); }
 .moodle-line-strong { background: linear-gradient(var(--separator), var(--separator)), var(--text-2); }
-.moodle-chevron { flex: none; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
 .moodle-rows { overflow: hidden; }
 .moodle-body > .nothing-found { margin: 10.23px -16px 0; }
 .moodle-body > .nothing-found:lang(en) { margin-top: 10.9px; }
@@ -96,7 +97,7 @@
 .moodle-text pre, .moodle-text code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
 .moodle-article .page-content { padding: 32px 16px 120px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.moodle-capsule { position: absolute; z-index: 11; right: 16px; bottom: 66px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; corner-shape: var(--capsule); background: var(--accent); color: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); }
+.moodle-capsule { position: absolute; z-index: 11; right: 16px; bottom: 66px; }
 
 /* ---------- Members ---------- */
 
@@ -109,7 +110,6 @@
 .member-row:not(:last-child)::after { content: ''; position: absolute; left: 80px; right: 16px; bottom: 0; height: 0.33px; background: var(--separator); }
 .member-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .member-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.member-me { flex: none; padding: 1px 4px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); background: rgb(from var(--accent) r g b / 0.12); color: var(--accent); }
 .member .page-content { padding-bottom: 32px; }
 .member-profile { display: grid; justify-items: center; gap: 16px; text-align: center; }
 .member-head { display: grid; justify-items: center; gap: 4px; }
@@ -122,10 +122,9 @@
 .member-hold { bottom: 34px; }
 .member-about { width: 100%; text-align: left; }
 .member-interests { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
-.member-interests span { padding: 3px 8px; border-radius: 999px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.12); color: var(--accent); }
 /* This symbol's button is narrower alone than others are. */
 .member .bar-symbol { width: 29.33px; margin: 0 3.33px; }
-.member-edit { position: absolute; z-index: 11; right: 16px; bottom: 50px; width: 56px; height: 56px; border-radius: 50%; display: grid; place-content: center; background: var(--accent); color: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 0.2); }
+.member-edit { position: absolute; z-index: 11; right: 16px; bottom: 50px; }
 
 /* ---------- Announcements and forums ---------- */
 
@@ -256,13 +255,6 @@
 .assignment-feedback { position: relative; top: -0.08px; display: grid; gap: 4px; }
 .assignment-submit { position: absolute; z-index: 11; left: 16px; right: 16px; bottom: 91px; }
 .sheet .assignment-submit { bottom: 42px; }
-.assignment-submit-button {
-  width: 100%; height: 50.33px; border-radius: 25.17px; corner-shape: var(--capsule); text-align: center; background: var(--accent); color: #fff;
-  --rim: 0 0 0 0.34px rgb(from var(--accent) r calc(g * 0.925) calc(b * 0.94)), 0 0 0 0.67px rgb(from var(--accent) r calc(g * 0.925) calc(b * 0.94) / 0.62);
-  --shine-1: rgb(from var(--accent) calc(r * 1.41 + 16) calc(g * 1.41) calc(b * 1.41)); --shine-2: rgb(from var(--accent) calc(r * 1.29 + 11) calc(g * 1.29) calc(b * 1.29)); --shine-3: rgb(from var(--accent) calc(r * 1.18 + 7) calc(g * 1.18) calc(b * 1.18));
-  box-shadow: var(--rim), inset 0 0.34px var(--shine-1), inset 0 -0.34px var(--shine-1), inset 0 0.67px var(--shine-2), inset 0 -0.67px var(--shine-2), inset 0 1px var(--shine-3), inset 0 -1px var(--shine-3);
-}
-:root[data-theme='dark'] .assignment-submit-button { --rim: 0 0 transparent; }
 .assignment .page-scroll { padding-bottom: 149.33px; }
 .sheet .assignment .page-scroll { padding-bottom: 100.33px; }
 

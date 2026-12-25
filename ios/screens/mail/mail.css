@@ -1,17 +1,12 @@
 /* The list. A row of iOS's lists is 52.33 pt high at least, with what it holds in its middle. */
-.mail-chips { display: flex; gap: 8px; padding: 5px 16px 5.33px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mail-chips { display: flex; gap: 8px; padding: 9px 16px 9.33px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .mail-chips::-webkit-scrollbar { display: none; }
-.mail-chip { flex: none; padding: 12px 24px; border-radius: 999px; corner-shape: var(--capsule); color: var(--text-2); background: var(--chip); white-space: nowrap; }
-.mail-chip[aria-pressed='true'] { background: var(--accent); color: #fff; font-weight: 600; }
-/* A list's rows start at 52 pt in English. */
-.mail-chips:lang(en) { padding-bottom: 5px; }
 /* The whole row takes the touch, not only its card. */
 .mail-cell { display: block; width: 100%; padding: 4px 16px; }
 .mail-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; padding: 16px; }
 .mail-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .mail-sender { min-width: 0; }
 [data-seen] .mail-sender { font-weight: 400; }
-.mail-external { flex: none; padding: 2px 6px; border-radius: 999px; corner-shape: var(--capsule); color: var(--tint-orange); background: rgb(from var(--tint-orange) r g b / 0.12); }
 .mail-marks { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; color: var(--text-2); }
 .mail-flag { color: var(--ios-orange); }
 .mail-subject { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
@@ -19,14 +14,14 @@
 
 .mail-bottom { position: absolute; z-index: 11; left: 0; right: 0; bottom: 83px; display: flex; align-items: center; pointer-events: none; }
 .mail-bottom > * { pointer-events: auto; }
-.mail-compose { width: 56px; height: 56px; margin: 0 16px 8px auto; display: grid; place-content: center; flex: none; }
+.mail-compose { margin: 0 16px 8px auto; flex: none; }
 .mail-compose { transition: opacity 0.3s, scale 0.45s cubic-bezier(0.3, 1.2, 0.5, 1); }
 .mail-compose[data-away] { opacity: 0; scale: 0; }
 
 /* What waits to be sent */
 .hold-bar { flex: 1; min-width: 0; padding: 0 16px 8px; opacity: 0; translate: 0 100%; visibility: hidden; transition: opacity 0.35s, translate 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), visibility 0s 0.35s; }
 .hold-bar[data-shown] { opacity: 1; translate: 0; visibility: visible; transition-delay: 0s; }
-.hold-card { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 4px 4px 4px 12px; border-radius: calc(24px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.hold-card { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 4px 4px 4px 12px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); }
 .hold-ring { position: relative; width: 30px; height: 30px; display: grid; place-content: center; color: var(--accent); flex: none; }
 .hold-ring svg { position: absolute; inset: 0; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
 .hold-ring circle:first-child { stroke: var(--text-2); opacity: 0.3; }
@@ -37,7 +32,6 @@
 .mail-actions.mail-actions .page-scroll { padding-top: 0; }
 .mail-actions-head { display: flex; align-items: flex-start; gap: 12px; padding: 10px 36px 18px; }
 .mail-actions-head > span { flex: 1; min-width: 0; margin-right: 14px; display: grid; gap: 2px; }
-.mail-close { width: 30px; height: 30px; border-radius: 50%; display: grid; place-content: center; flex: none; color: var(--text-2); background: rgb(from var(--text) r g b / 0.12); }
 .mail-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: clip; }
 .mail-tile { display: grid; justify-items: center; gap: 4px; padding: 12px 4px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); }
 .mail-tile .sf { color: var(--accent); }
@@ -59,13 +53,9 @@
 .message-people [data-own] { color: var(--accent); }
 .message-chevron { transition: rotate 0.35s cubic-bezier(0.2, 1.1, 0.4, 1); }
 [aria-expanded='true'] > .message-chevron { rotate: 180deg; }
-.message-banner { display: flex; align-items: flex-start; gap: 8px; padding: 16px; }
-/* The app's own orange, the same in both themes. */
-.message-banner > .sf { color: #ff9500; }
-.message-banner > div { flex: 1; display: grid; gap: 4px; justify-items: start; }
-.message-banner button { color: var(--accent); }
+.message { --bg: light-dark(#fff, #000); }
 .message-head h1:lang(en) { letter-spacing: -0.026px; }
-.message-from:has(.mail-external) ~ * { position: relative; top: 0.36px; }
+.message-from:has(.tint-badge) ~ * { position: relative; top: 0.36px; }
 /* The one dark menu that opens over a white letter: its glass is as light as this red shows. */
 :root[data-theme='dark'] .look:has(.message-html[data-light-page]) .menu:has(.menu-control) { --red-on-glass: #ff8c8e; }
 .message-head h1 .han { letter-spacing: -0.02px; }
@@ -73,7 +63,7 @@
 .message-head h1 .words > .lens-opens:first-child { margin-left: -0.443em; }
 .message-head h1 .lens-closes { margin-right: -0.36em; }
 .message-line { height: 0.33px; background: linear-gradient(var(--separator) 0 0) var(--text-2); }
-:root:not([data-theme='dark']) .message-line:not(:has(+ .message-plain, + .message-source)), .message-line[data-light-page] { display: none; }
+:root[data-theme='dark'] .message-line[data-light-page] { display: none; }
 .message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
 /* A link takes touches a little past its end. */
 .message-link { color: var(--accent); cursor: pointer; }
@@ -87,9 +77,10 @@
 .message-source pre { margin: 0; min-height: 16px; font: 12px / 16px ui-monospace, 'SF Mono', Menlo, monospace; white-space: pre-wrap; outline: 0; }
 
 /* The page the app makes around a mail's own HTML, with a browser's own look of each tag. */
-.message-html { margin: 0 -16px; overflow: hidden; color-scheme: light; background: #fff; color: #000; padding: 16px; line-height: 1.2953; overflow-wrap: anywhere;
-  text-autospace: no-autospace; user-select: text; -webkit-user-select: text; box-shadow: inset 0 12px 12px -12px rgb(0 0 0 / 0.5), inset 0 -12px 12px -12px rgb(0 0 0 / 0.5); --mail-link: #0000ee; }
-:root[data-theme='dark'] .message-html:not([data-light-page]) { color-scheme: dark; background: #000; color: #fff; padding: 0 16px; box-shadow: none; --mail-link: #9e9eff; }
+.message-html { margin: 0 -16px; overflow: hidden; color-scheme: light; background: #fff; color: #000; padding: 0 16px; line-height: 1.2953; overflow-wrap: anywhere;
+  text-autospace: no-autospace; user-select: text; -webkit-user-select: text; --mail-link: #0000ee; }
+:root[data-theme='dark'] .message-html[data-light-page] { padding-block: 16px; }
+:root[data-theme='dark'] .message-html:not([data-light-page]) { color-scheme: dark; background: #000; color: #fff; --mail-link: #9e9eff; }
 .message-html :is(p, ul, ol, pre) { margin: 1em 0; }
 .message-html :is(ul, ol) { padding-left: 40px; list-style: disc; }
 .message-html ol { list-style: decimal; }

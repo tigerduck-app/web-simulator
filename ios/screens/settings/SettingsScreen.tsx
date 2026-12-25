@@ -5,7 +5,9 @@ import { accentFill, hex, whiteReads } from '../../lib/accent';
 import { demo } from '../../lib/demo';
 import { k, LocaleSwitch, useLocale } from '../../lib/i18n';
 import { useSettings, type Settings } from '../../lib/settings';
-import { BarSearch, PullSearch, usePullSearch } from '../../ui/fields';
+import { useSignOut } from '../../lib/signOut';
+import { Disclosure } from '../../ui/controls';
+import { SearchField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { NothingFound } from '../../ui/NothingFound';
 import { PickerRow, Row, Section, useJoined } from '../../ui/list';
@@ -52,14 +54,12 @@ export default function SettingsScreen() {
   const { t, locale } = useLocale();
   const { settings, set } = useSettings();
   const nav = useNav();
-  const { alert, sheet } = useOverlays();
+  const { sheet } = useOverlays();
+  const signOut = useSignOut();
   const setLocale = useContext(LocaleSwitch);
   const storage = useStorage();
   const joined = useJoined();
   const [query, setQuery] = useState('');
-  const [active, setActive] = useState(false);
-  const searching = active || query !== '';
-  const { shown, onOffset } = usePullSearch(searching);
   const results = useMemo(() => search(query, t, locale, settings), [query, t, locale, settings]);
   const sections = useRef<HTMLDivElement>(null);
 
@@ -69,7 +69,7 @@ export default function SettingsScreen() {
     if (route.length) return follow(nav, jump);
     // The result is on this page: the search ends and the page shows it.
     setQuery('');
-    setActive(false);
+    (document.activeElement as HTMLElement | null)?.blur();
     requestAnimationFrame(() => sections.current && flash(sections.current, mark));
   };
 
@@ -80,14 +80,10 @@ export default function SettingsScreen() {
           name={t('settings_account_ntust_system')}
           signedIn
           // What follows a sign-out is not simulated, so its button only closes the question.
-          onSignOut={() => alert({
-            title: t('action_sign_out'),
-            message: `${t('settings_sign_out_unsynced_data')}\n${t('settings_sign_out_imported_tables')}`,
-            buttons: [{ label: t('action_cancel'), role: 'cancel' }, { label: t('action_sign_out'), role: 'destructive' }],
-          })}
+          onSignOut={() => signOut(t('action_sign_out'), undefined, `${t('settings_sign_out_unsynced_data')}\n${t('settings_sign_out_imported_tables')}`)}
         />
-        <AccountRow name={t('settings_account_library_system')} signedIn={settings.librarySignedIn} onSignOut={() => set('librarySignedIn', false)} onSignIn={() => set('librarySignedIn', true)} />
-        <AccountRow name={t('school_mail_account_title')} signedIn={settings.mailSignedIn} onSignOut={() => set('mailSignedIn', false)} onSignIn={() => set('mailSignedIn', true)} />
+        <AccountRow name={t('settings_account_library_system')} signedIn={settings.librarySignedIn} onSignOut={() => signOut(t('settings_library_sign_out'), () => set('librarySignedIn', false))} onSignIn={() => set('librarySignedIn', true)} />
+        <AccountRow name={t('school_mail_account_title')} signedIn={settings.mailSignedIn} onSignOut={() => signOut(t('settings_mail_sign_out'), () => set('mailSignedIn', false))} onSignIn={() => set('mailSignedIn', true)} />
       </Section>
 
       <Section header={t('settings_section_appearance')}>
@@ -135,7 +131,7 @@ export default function SettingsScreen() {
       <Section header={t('settings_section_about')}>
         <Row title={t('settings_version')} value={`${about.version} (Build ${about.build})`} />
         <CheckForUpdates />
-        <Row title={t('settings_whats_new')} tint="accent" trailing={<Out name={sf('chevron.right')} />} onClick={() => sheet(<WhatsNew />, { grabber: true })} />
+        <Row title={t('settings_whats_new')} tint="accent" trailing={<Disclosure />} onClick={() => sheet(<WhatsNew />, { grabber: true })} />
         <LinkRow title={t('settings_official_website')} />
         <Row title={t('settings_about_others')} navigates onClick={() => nav.push(<AboutOthersPage />)} />
       </Section>
@@ -146,12 +142,9 @@ export default function SettingsScreen() {
     <SettingsPage
       title={t('feature_settings')}
       back={t('feature_more')}
-      onOffset={onOffset}
-      search={{ shown, active: searching, field: <BarSearch value={query} prompt={t('action_search')} onChange={setQuery} onActive={setActive} /> }}
+      search={<SearchField value={query} prompt={t('action_search')} onChange={setQuery} />}
     >
-      <PullSearch shown={shown && !searching} field={<div className="settings-search-space" />}>
-        {query.trim() ? <Results results={results} query={query} onOpen={open} /> : <div ref={sections}>{all()}</div>}
-      </PullSearch>
+      {query.trim() ? <Results results={results} query={query} onOpen={open} /> : <div ref={sections}>{all()}</div>}
     </SettingsPage>
   );
 }

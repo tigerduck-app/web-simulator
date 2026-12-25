@@ -98,7 +98,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
         items: [
           byCourse
             ? { label: t('assignment_ignore_course_undo'), icon: sf('eye'), onSelect: ignoreCourse }
-            : { label: t('assignment_ignore_course'), icon: sf('eye.slash'), destructive: true, onSelect: ignoreCourse },
+            : { label: t('assignment_ignore_course'), icon: sf('eye.slash'), onSelect: ignoreCourse },
         ],
       },
     ].filter(({ items }) => items.length);
@@ -185,7 +185,7 @@ function AssignmentRow({ item, now, ignored, onClick }: { item: Assignment; now:
   const star = ignored ? '*' : '';
   const past = item.due <= now;
   const absolute = `${monthDay(item.due)} ${hhmm(item.due)}`;
-  const color = item.submitted ? 'var(--green)' : ignored ? 'var(--text-2)' : past ? 'var(--badge-red)' : 'var(--text)';
+  const color = item.submitted ? 'var(--tint-green)' : ignored ? 'var(--text-2)' : past ? 'var(--red-text)' : 'var(--text)';
   const status = item.submitted
     ? t('assignment_status_submitted')
     : ignored

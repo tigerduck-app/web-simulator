@@ -3,8 +3,9 @@ import { text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { BackButton, BarButton, BarButtons } from '../../ui/bar';
+import { TintBadge, WarningBanner } from '../../ui/controls';
 import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
-import { Lines, setText, useWrap } from '../../ui/Lines';
+import { setText, useWrap } from '../../ui/Lines';
 import { List, Row, Section } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, useSheet, type MenuSection } from '../../ui/overlays';
@@ -56,17 +57,19 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
     overlays.sheet(<LinkSheet url={url} issues={linkIssues(shown, url, t)} onOpen={() => (open = true)} />, { detents: ['medium'], onDismiss: () => open && follow(url) });
   };
   const askDelete = () => {
-    const forever = mail.folder === 'trash';
+    if (mail.folder !== 'trash') {
+      box.move(mail.id, 'trash');
+      return nav.pop();
+    }
     overlays.dialog({
-      title: t(forever ? k('school_mail_delete_forever_title') : k('school_mail_delete_confirm_title')),
-      message: t(forever ? k('school_mail_delete_forever_message') : k('school_mail_delete_confirm_message')),
+      title: t('school_mail_delete_forever_title'),
+      message: t('school_mail_delete_forever_message'),
       buttons: [
         {
           label: t('school_mail_delete'),
           role: 'destructive',
           onSelect: () => {
-            if (forever) box.remove(mail.id);
-            else box.move(mail.id, 'trash');
+            box.remove(mail.id);
             nav.pop();
           },
         },
@@ -118,7 +121,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
               icon: sf('arrowshape.turn.up.left', 'medium', 'large'),
               menu: true, onClick: (button) => overlays.menu(button, [{ items: REPLIES.map(({ action, label }, index) => ({ label: t(label), icon: REPLY_ICONS[index], onSelect: () => compose({ mode: action, mail }) })) }]),
             },
-            { label: t('school_mail_message_actions'), icon: sf('ellipsis.circle', 'medium', 'large'), menu: true, onClick: (button) => overlays.menu(button, actions) },
+            { label: t('school_mail_message_actions'), icon: sf('ellipsis', 'medium', 'large'), menu: true, onClick: (button) => overlays.menu(button, actions) },
           ]}
         />
       }
@@ -126,10 +129,10 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
     >
       <div className="message-body" data-source={view === 'source' ? '' : undefined}>
         <Head mail={mail} />
-        {warnings(mail, t, locale).map((warning) => <Banner key={warning} icon={sf('exclamationmark.triangle.fill')} text={warning} />)}
+        {warnings(mail, t, locale).map((warning) => <WarningBanner key={warning} text={warning} />)}
         {mail.remoteImages && view === 'formatted' ? (
           // The demo account loads none either.
-          <Banner icon={sf('photo')} text={t('school_mail_remote_images_blocked')} action={{ label: t('school_mail_load_images'), onClick: () => {} }} />
+          <WarningBanner icon={sf('photo')} text={t('school_mail_remote_images_blocked')} action={{ label: t('school_mail_load_images'), onClick: () => {} }} />
         ) : null}
         {view === 'formatted' ? <i className="message-line" data-light-page={light ? '' : undefined} /> : <i className="message-line" />}
         {view === 'formatted' ? <HtmlBody html={html} light={light} zoom={zoom} onLink={askLink} /> : null}
@@ -174,11 +177,11 @@ function Head({ mail }: { mail: Mail }) {
     <div className="message-head">
       <div className="message-from">
         <span className="headline lines" lang={langOf(senderOf(mail, t), locale)}>{senderOf(mail, t)}</span>
-        {isExternal(mail.from.address) ? <span className="mail-external caption-2">{t('school_mail_external_badge')}</span> : null}
+        {isExternal(mail.from.address) ? <TintBadge text={t('school_mail_external_badge')} tint="var(--tint-orange)" /> : null}
         <span className="message-date caption secondary">{detailDate(mail.date)}</span>
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
-      <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 semibold lines">{setText(subject, undefined, true)}</h1>
+      <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 bold lines">{setText(subject, undefined, true)}</h1>
       <People label={t('school_mail_details_to', '').trim()} people={mail.to} />
       <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />
     </div>
@@ -207,18 +210,6 @@ function People({ label, people }: { label: string; people: string[] }) {
       {line}
       <Icon name={sf('chevron.down', 'semibold')} size={11} className="message-chevron" />
     </Pressable>
-  );
-}
-
-function Banner({ icon, text: message, action }: { icon: Symbol; text: string; action?: { label: string; onClick: () => void } }) {
-  return (
-    <div className="message-banner card caption">
-      <Icon name={icon} size={17} />
-      <div>
-        <Lines>{message}</Lines>
-        {action ? <Pressable className="caption semibold" onClick={action.onClick}>{action.label}</Pressable> : null}
-      </div>
-    </div>
   );
 }
 

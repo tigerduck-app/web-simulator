@@ -1,6 +1,7 @@
 import { k, useLocale } from '../../lib/i18n';
 import { BarButton } from '../../ui/bar';
-import { Icon, sf, StackedIcon } from '../../ui/Icon';
+import { SheetClose } from '../../ui/controls';
+import { sf, StackedIcon } from '../../ui/Icon';
 import { List, Row, Section } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -30,7 +31,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
           <b className="headline one-line" lang={langOf(senderOf(mail, t), locale)}>{senderOf(mail, t)}</b>
           <span className="subheadline secondary one-line">{subjectOf(mail, t, locale)}</span>
         </span>
-        <Pressable className="mail-close" aria-label={t('action_close')} onClick={() => sheet?.dismiss()}><Icon name={sf('xmark', 'semibold')} size={15} /></Pressable>
+        <SheetClose />
       </div>
       <div className="mail-tiles">
         {REPLIES.map(({ action, label, icon }) => (

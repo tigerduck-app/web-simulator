@@ -1,11 +1,10 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/schedule';
+import { SheetClose } from '../../ui/controls';
 import { Icon, sf } from '../../ui/Icon';
-import { useSheet } from '../../ui/overlays';
 import { setText } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
-import { Pressable } from '../../ui/Pressable';
 import { timesOf } from './EmptyClassroomsScreen';
 import type { Room } from './rooms';
 
@@ -28,17 +27,16 @@ function ClassName({ children: name }: { children: string }) {
 /** A room's whole day: free and booked in the lane, classes by name. */
 export function RoomSheet({ room, place, day, period, ended, current }: { room: Room; place: string; day: string; period: number; ended: number; current: number | null }) {
   const { t } = useLocale();
-  const sheet = useSheet()!;
   const laneOf = (index: number) => (typeof room.slots[index] === 'string' ? room.slots[index] : undefined);
   return (
     <Page title={room.room} heading="none">
       <div className="room-day">
         <div className="room-day-top">
           <div>
-            <h1 className="large-title bold digits">{room.room}</h1>
+            <h1 className="title-2 bold digits">{room.room}</h1>
             <span className="room-day-place subheadline"><Icon name={sf('building.2')} size={15} />{setText(`${place} · ${day}`)}</span>
           </div>
-          <Pressable className="room-day-close" aria-label={t('action_close')} onClick={sheet.dismiss}><Icon name={sf('xmark', 'semibold')} size={17} /></Pressable>
+          <SheetClose />
         </div>
         <div className="card room-day-rows">
           {PERIODS.map(({ id }, index) => {

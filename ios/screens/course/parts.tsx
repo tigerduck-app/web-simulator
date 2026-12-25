@@ -5,6 +5,7 @@ import { useBrowser } from '../browser/Browser';
 import { usePageSettings } from '../settings/pageSettings';
 import { BackButton, BarButtons } from '../../ui/bar';
 import { ContextMenu } from '../../ui/ContextMenu';
+import { FloatingCapsule } from '../../ui/controls';
 import { SearchField } from '../../ui/fields';
 import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
 import breaks from '../../lines.json';
@@ -18,7 +19,6 @@ import { useFiles } from './files';
 import './course.css';
 
 export const OPEN_ICON = sf('arrow.up.right.square');
-export const Chevron = () => <Icon className="moodle-chevron" name={sf('chevron.right', 'semibold')} size={13} />;
 
 /** A Moodle page with a title: `moodleListChrome`. `search` gets the field a pull reveals. */
 export function MoodleList({ title, className, page, menu = [], search, children }: {
@@ -248,10 +248,5 @@ export function MoodleArticle({ page, from, className, onRefresh, children }: { 
 function OpenCapsule({ page }: { page: string }) {
   const { t } = useLocale();
   const open = useBrowser();
-  return (
-    <Pressable className="moodle-capsule callout semibold" onClick={() => open(page)}>
-      <Icon name={sf('arrow.up.right.square', 'semibold')} size={16} />
-      <span>{t('action_open_in_moodle')}</span>
-    </Pressable>
-  );
+  return <div className="moodle-capsule"><FloatingCapsule icon={sf('arrow.up.right.square', 'semibold')} label={t('action_open_in_moodle')} onClick={() => open(page)} /></div>;
 }

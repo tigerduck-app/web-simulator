@@ -1,6 +1,5 @@
 import { lazy, useEffect } from 'react';
 import { k, useLocale } from '../../lib/i18n';
-import { sf } from '../../ui/Icon';
 import { Row, Section } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { LinkRow, SettingsPage } from './parts';
@@ -40,15 +39,14 @@ const REPOSITORIES = [
 
 function SourceCodePage() {
   const { t } = useLocale();
-  const arrow = sf('arrow.up.right');
   return (
     <SettingsPage title={t('settings_view_source_code')} back={t('settings_about_others')}>
       <Section>
-        <LinkRow title="tigerduck-app" subtitle={t('source_code_picker_org_description')} arrow={arrow} />
+        <LinkRow title="tigerduck-app" subtitle={t('source_code_picker_org_description')} />
       </Section>
       <Section header={t('source_code_picker_section_repositories')}>
         {REPOSITORIES.map(([slug, description], index) => (
-          <LinkRow key={slug} title={slug} subtitle={t(description)} badge={index === 0 ? t('source_code_picker_current_app_badge') : undefined} arrow={arrow} />
+          <LinkRow key={slug} title={slug} subtitle={t(description)} badge={index === 0 ? t('source_code_picker_current_app_badge') : undefined} />
         ))}
       </Section>
     </SettingsPage>

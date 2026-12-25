@@ -7,7 +7,7 @@ import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { CopyLink } from './CopyLink';
 import { QrCode } from './QrCode';
-import { encodeClassTable, encodeTat, linkOf } from './shareCode';
+import { encodeClassTable, encodeTat } from './shareCode';
 import { OWN_ID, termLabel, useOwnCourses } from './tables';
 import './classtable.css';
 
@@ -30,7 +30,7 @@ export function ExportPage() {
   if (!courses.length) return <Page title={t('class_table_export')} heading="center" leading={<BackButton label={t('feature_class_table')} onClick={pop} />}>{null}</Page>;
 
   return (
-    <Page title={t('class_table_export')} heading="center" leading={<BackButton label={t('feature_class_table')} onClick={pop} />} trailing={<CopyLink link={linkOf(code)} />}>
+    <Page title={t('class_table_export')} heading="center" leading={<BackButton label={t('feature_class_table')} onClick={pop} />} trailing={<CopyLink />}>
       <List>
         <Section className="export-code">
           <QrCode text={code} level="M" label={t('a11y_class_table_share_qr')} />

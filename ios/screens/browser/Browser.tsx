@@ -222,7 +222,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
           <button type="button" aria-label={joined(t('browser_sign_in_failed_short'), t('action_retry'))} />
           <Icon name={sf('exclamationmark.triangle', 'semibold')} size={15} />
           <span>{t('browser_sign_in_failed_short')}</span>
-          <Pressable className="browser-retry" tabIndex={-1}>{t('action_retry')}</Pressable>
+          <Pressable className="browser-retry accent" tabIndex={-1}>{t('action_retry')}</Pressable>
         </div>
       ) : copied ? (
         <div key={copied} className="browser-notice glass subheadline semibold" role="status">

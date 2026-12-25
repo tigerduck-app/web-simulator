@@ -1,10 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
-import { useMotionValue } from 'motion/react';
+import { useEffect, useRef, useState, type InputHTMLAttributes, type Ref } from 'react';
 import { k, useLocale } from '../lib/i18n';
-import { useLatest } from '../lib/latest';
-import { animateFrom, spring } from '../lib/springs';
 import { Icon, sf } from './Icon';
-import { Motion } from './Motion';
 import { useSheet } from './overlays';
 import { Pressable } from './Pressable';
 import './fields.css';
@@ -125,52 +121,5 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldP
         <Icon name={sf('xmark', 'medium', 'large')} size={17} />
       </Pressable>
     </div>
-  );
-}
-
-const REVEALS_AT = -32;
-const FOLDS_AT = 8;
-type Zone = 'pulled' | 'top' | 'scrolled';
-
-/**
- * For a `BarSearch` in the bar of a page: a pull past the page's top shows it, and a scroll folds it unless it is `active`
- * (focused or holding text). Pass `onOffset` to the `Page`. A field that is a row of the page is the `Page`'s `hiddenSearch`.
- */
-export function usePullSearch(active: boolean): { shown: boolean; onOffset: (offset: number) => void } {
-  const [revealed, setRevealed] = useState(false);
-  const zone = useRef<Zone>('top');
-  const busy = useLatest(active);
-  const onOffset = useCallback((offset: number) => {
-    const now: Zone = offset < REVEALS_AT ? 'pulled' : offset > FOLDS_AT ? 'scrolled' : 'top';
-    if (now === zone.current) return;
-    zone.current = now;
-    if (now === 'pulled') setRevealed(true);
-    else if (now === 'scrolled' && !busy.current) setRevealed(false);
-  }, []);
-  useEffect(() => {
-    if (!active && zone.current === 'scrolled') setRevealed(false);
-  }, [active]);
-  return { shown: revealed || active, onOffset };
-}
-
-/** The page's content, which makes room for the field above it and takes the room back. */
-export function PullSearch({ shown, field, children }: { shown: boolean; field: ReactNode; children: ReactNode }) {
-  const y = useMotionValue(0);
-  const row = useRef<HTMLDivElement>(null);
-  const height = useRef(0);
-  const first = useRef(true);
-  useLayoutEffect(() => {
-    if (first.current) {
-      first.current = false;
-      if (!shown) return;
-    }
-    if (shown) height.current = row.current!.offsetHeight;
-    animateFrom(y, shown ? -height.current : height.current, spring('snappy'));
-  }, [shown, y]);
-  return (
-    <>
-      {shown ? <div ref={row} className="bar-search-room">{field}</div> : null}
-      <Motion className="bar-search-rest" live={{ y }}>{children}</Motion>
-    </>
   );
 }

@@ -4,7 +4,8 @@ import { demo, text, type DemoCourse } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { meetingsOn, PERIODS, roomFor } from '../../lib/schedule';
 import { DAY_MS, minutesOf, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
-import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
+import { EmptyState } from '../../ui/EmptyState';
+import { Icon, StackedIcon, sf } from '../../ui/Icon';
 import { useJoined } from '../../ui/list';
 import { useOverlays } from '../../ui/overlays';
 import { han, setText } from '../../ui/Lines';
@@ -159,13 +160,14 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
           </SideScroll>
         </div>
         {off !== null ? (
-          <StateCard icon={sf('calendar')} title={off}>
+          <div className="card rooms-off">
+            <EmptyState icon={sf('calendar')} title={off} compact />
             {next === null ? null : (
               <Pressable className="rooms-next-day subheadline semibold" onClick={() => setAt((was) => ({ ...was, day: next }))}>
                 <span>{setText(weekdayText(next, locale))}</span><Icon name={sf('chevron.right', 'bold')} size={13} />
               </Pressable>
             )}
-          </StateCard>
+          </div>
         ) : (
           <>
             {suggestion ? <Best suggestion={suggestion} period={period} onOpen={openRoom} row={row} /> : null}
@@ -181,14 +183,16 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
                     <div className="card">{free.map(row)}</div>
                   </div>
                 )) : (
-                  <StateCard icon={sf('building.2')} title={t('empty_classroom_no_free_rooms')}>
+                  <div className="card rooms-state">
+                    <StackedIcon name={sf('building.2')} size={34} />
+                    <span className="headline lines">{t('empty_classroom_no_free_rooms')}</span>
                     <div className="rooms-ways">
                       {nearby(buildings, shown.code).map((building) => <BuildingChip key={building.code} building={building} name={nameOf(building.code)} onPick={() => setPicked(building.code)} />)}
                       {period + 1 < PERIODS.length ? (
                         <Pressable className="rooms-next" aria-label={t('a11y_empty_classroom_next_period')} onClick={() => setAt({ day, period: period + 1 })}><Icon name={sf('chevron.right', 'bold')} size={17} /></Pressable>
                       ) : null}
                     </div>
-                  </StateCard>
+                  </div>
                 )}
               </section>
             ) : null}
@@ -196,16 +200,6 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
         )}
       </div>
     </Page>
-  );
-}
-
-function StateCard({ icon, title, children }: { icon: Symbol; title: string; children?: ReactNode }) {
-  return (
-    <div className="card rooms-state">
-      <StackedIcon name={icon} size={34} />
-      <span className="headline lines">{title}</span>
-      {children}
-    </div>
   );
 }
 

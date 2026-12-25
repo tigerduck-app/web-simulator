@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { demo } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
+import { PrimaryButton } from '../../ui/controls';
 import { PasswordField, TextField } from '../../ui/fields';
 import { sf, StackedIcon } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
@@ -37,7 +38,7 @@ export function MailLogin({ embedded }: { embedded?: boolean }) {
           </div>
         </div>
         <p className="caption secondary lines">{t('school_mail_sign_in_note')}</p>
-        <Pressable press="glass" className="login-button glass glass-tinted semibold" disabled={!id || !password} onClick={submit}>{t('action_sign_in')}</Pressable>
+        <PrimaryButton title={t('action_sign_in')} disabled={!id || !password} onClick={submit} />
         <Pressable className="login-link caption" onClick={() => open('https://mail.ntust.edu.tw')}>{t('school_mail_forgot_password')}</Pressable>
       </div>
     </Page>

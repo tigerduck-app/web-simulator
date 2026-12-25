@@ -101,7 +101,7 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
       message: t('class_table_reset_message'),
       buttons: [
         {
-          label: t('action_confirm'), role: 'destructive',
+          label: t('action_reset'), role: 'destructive',
           onSelect: () => {
             if (!isCurrent) return;
             reset();
@@ -221,11 +221,10 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
             <Pressable
               key={meeting.course.courseNo}
               className={live ? 'card today-card today-now' : 'card today-card'}
-              style={{ ['--tint' as string]: tint(meeting.color, live ? 0.22 : 0.15), opacity: ended ? 0.35 : undefined }}
+              style={{ ['--tint' as string]: tint(meeting.color, 0.3), opacity: ended ? 0.35 : undefined }}
               aria-label={[live && t('course_card_current_class'), text(meeting.course.name, locale), room ?? meeting.room, t('a11y_time_range', hhmm(meeting.start), hhmm(end)), isDue && t('a11y_class_table_cell_assignment_indicator')].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
               onClick={() => onOpen(meeting.course, meeting)}
             >
-              {live ? <span className="today-live caption bold"><i />{t('course_card_current_class')}</span> : null}
               <span className={live ? 'headline lines today-name' : 'headline one-line'}><CourseName name={text(meeting.course.name, locale)} assessment={isAssessment(meeting.changes)} /></span>
               {meeting.room || room ? <span className={room ? 'caption changed-room' : 'caption secondary'}>{room ?? meeting.room}</span> : null}
               <span className="today-space" />

@@ -5,6 +5,7 @@ import { assignments } from '../../lib/assignments';
 import { k, useLocale, type Locale } from '../../lib/i18n';
 import { animateFrom, spring } from '../../lib/springs';
 import { DAY_MS, hhmm, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
+import { Disclosure } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
@@ -202,7 +203,7 @@ function EventRow({ event, opens }: { event: CalendarEvent; opens?: boolean }) {
           />
         </>
       )}
-      {opens ? <Icon className="calendar-more" name={sf('chevron.right')} size={12} /> : null}
+      {opens ? <Disclosure /> : null}
     </>
   );
 }

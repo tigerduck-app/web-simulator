@@ -1,12 +1,12 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { k, useLocale, type Translate } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
 import { useNow } from '../../lib/time';
-import { HeaderMenu, UnreadDot } from '../../ui/controls';
+import { FloatingCircle, HeaderMenu, UnreadDot, TintBadge } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { SearchField } from '../../ui/fields';
-import { Icon, iconDrop, sf } from '../../ui/Icon';
+import { Icon, sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
@@ -58,13 +58,6 @@ function MailList({ embedded }: { embedded?: boolean }) {
     }
     row.scrollLeft = at;
   }, [folder, locale]);
-  // A finger that scrolls puts the keyboard away: `scrollDismissesKeyboard(.immediately)`.
-  useEffect(() => {
-    if (!focused) return;
-    const leave = () => (document.activeElement as HTMLElement | null)?.blur();
-    addEventListener('touchmove', leave, { once: true, passive: true });
-    return () => removeEventListener('touchmove', leave);
-  }, [focused]);
 
   const shown = useMemo(
     () => inFolder(box.mails, folder).filter((mail) => mail.id !== hidden && !(unreadOnly && mail.seen) && (!query || matches(mail, query, locale))),
@@ -146,15 +139,15 @@ function MailList({ embedded }: { embedded?: boolean }) {
       overlay={
         <div className="mail-bottom">
           <HoldBar />
-          <Pressable press="glass" className="mail-compose glass glass-tinted" data-away={focused ? '' : undefined} inert={focused} aria-label={t('school_mail_compose')} onClick={() => compose({ mode: 'new' })}>
-            <Icon name={PENCIL} size={22} style={{ top: iconDrop(PENCIL, 22) - GLYPH_LIFT }} />
-          </Pressable>
+          <div className="mail-compose" data-away={focused ? '' : undefined} inert={focused}>
+            <FloatingCircle icon={sf('square.and.pencil')} lift={2} label={t('school_mail_compose')} onClick={() => compose({ mode: 'new' })} />
+          </div>
         </div>
       }
     >
         <div ref={chips} className="mail-chips" data-scrolls-x>
           {FOLDERS.map(({ id, title }) => (
-            <Pressable key={id} className="mail-chip subheadline" aria-pressed={folder === id} onClick={() => { setFolder(id); setQuery(text.trim()); }}>{t(title)}</Pressable>
+            <Pressable key={id} className="chip subheadline" aria-pressed={folder === id} onClick={() => { setFolder(id); setQuery(text.trim()); }}>{t(title)}</Pressable>
           ))}
         </div>
         {shown.map((mail) => (
@@ -166,10 +159,6 @@ function MailList({ embedded }: { embedded?: boolean }) {
     </Page>
   );
 }
-
-const PENCIL = sf('square.and.pencil');
-/** The app raises the pencil by this much. */
-const GLYPH_LIFT = 2;
 
 /** The demo's mailbox is on the phone, so a refresh takes no longer than its ring needs to show. */
 const REFRESH = () => new Promise<void>((done) => setTimeout(done, 300));
@@ -207,7 +196,7 @@ function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () =>
         <span className="mail-head">
           {mail.seen ? null : <UnreadDot />}
           <span className="mail-sender headline one-line" lang={langOf(sender, locale)}>{sender}</span>
-          {external ? <span className="mail-external caption-2">{t('school_mail_external_badge')}</span> : null}
+          {external ? <TintBadge text={t('school_mail_external_badge')} tint="var(--tint-orange)" /> : null}
           <span className="mail-marks caption">
             {mail.flagged ? <Icon className="mail-flag" name={sf('flag.fill')} size={12} /> : null}
             {mail.attachments.length ? <Icon name={sf('paperclip')} size={12} /> : null}

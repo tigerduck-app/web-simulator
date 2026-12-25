@@ -144,7 +144,7 @@ const Card = () => <span className="card"><i /><i /></span>;
 
 function Remove({ name, onClick }: { name: string; onClick: () => void }) {
   const { t } = useLocale();
-  return <RemoveBadge className="home-remove" size={20} aria-label={t('action_remove')} aria-description={name} onClick={onClick} />;
+  return <RemoveBadge className="home-remove" aria-label={t('action_remove')} aria-description={name} onClick={onClick} />;
 }
 
 function EditedShortcuts({ section, lifted, step, onMove, onRemove }: {

@@ -1,12 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
 import { BEHIND_FOR, between, dragged, dropLetsGo, END, look, UP, type Sides } from '../lib/drop';
 import { panClaims } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { SNAPPY } from '../lib/listMotion';
 import { animateTo, prefersReducedMotion } from '../lib/springs';
-import { Icon, sf, type Symbol } from './Icon';
-import { useOverlays, type MenuSection } from './overlays';
+import { Icon, iconDrop, sf, type Symbol } from './Icon';
+import { Lines } from './Lines';
+import { useOverlays, useSheet, type MenuSection } from './overlays';
 import { Pressable } from './Pressable';
 import './controls.css';
 
@@ -46,9 +47,55 @@ export function HeaderMenu({ label, sections }: { label?: string; sections: Menu
 /** The app's UnreadDot. */
 export const UnreadDot = () => <i className="unread-dot" />;
 
-/** A white cross or sign in a red disc, which removes what it sits on. Its page says where. */
-export function RemoveBadge({ icon = sf('xmark.circle.fill'), size, className, ...props }: { icon?: Symbol; size: number } & ComponentProps<typeof Pressable>) {
-  return <Pressable className={`on-disc remove-badge ${className ?? ''}`} {...props}><Icon name={icon} size={size} /></Pressable>;
+/** A white cross in a red disc, which removes what it sits on (the app's RemoveBadge). Its page says where. */
+export function RemoveBadge({ className, ...props }: ComponentProps<typeof Pressable>) {
+  return <Pressable className={`on-disc remove-badge ${className ?? ''}`} {...props}><Icon name={sf('xmark.circle.fill')} size={20} /></Pressable>;
+}
+
+/** Closes a sheet that draws its own header (the app's SheetCloseButton). */
+export function SheetClose() {
+  const { t } = useLocale();
+  const sheet = useSheet();
+  return <Pressable className="sheet-close" aria-label={t('action_close')} onClick={() => sheet?.dismiss()}><Icon name={sf('xmark', 'semibold')} size={15} /></Pressable>;
+}
+
+/** The chevron at the end of a row that opens a page (the app's ButtonDisclosureIndicator). */
+export const Disclosure = () => <Icon className="disclosure" name={sf('chevron.right', 'semibold')} size={13} />;
+
+/** The app's TintBadge: in a row beside other text, or `large` on the page of one item. */
+export const TintBadge = ({ text, tint = 'var(--accent)', large }: { text: string; tint?: string; large?: boolean }) => (
+  <span className={large ? 'tint-badge caption' : 'tint-badge caption-2'} style={{ '--tint': tint } as CSSProperties} data-large={large ? '' : undefined}>{text}</span>
+);
+
+/** The app's PrimaryButton, as wide as its card or page. */
+export const PrimaryButton = ({ title, ...props }: { title: string } & ComponentProps<typeof Pressable>) => (
+  <Pressable press="glass" className="primary-button glass glass-tinted semibold" {...props}>{title}</Pressable>
+);
+
+/** The app's FloatingCircleButton. `lift` raises a symbol that hangs low in its box. */
+export const FloatingCircle = ({ icon, label, lift = 0, ...props }: { icon: Symbol; label: string; lift?: number } & ComponentProps<typeof Pressable>) => (
+  <Pressable press="glass" className="floating-circle glass glass-tinted" aria-label={label} {...props}>
+    <Icon name={icon} size={22} style={lift ? { top: iconDrop(icon, 22) - lift } : undefined} />
+  </Pressable>
+);
+
+/** The app's FloatingCapsuleButton. */
+export const FloatingCapsule = ({ icon, label, onClick }: { icon: Symbol; label: string; onClick: () => void }) => (
+  <Pressable press="glass" className="floating-capsule glass glass-tinted callout semibold" onClick={onClick}>
+    <Icon name={icon} size={16} />
+    <span>{label}</span>
+  </Pressable>
+);
+
+/** The app's WarningBanner. */
+export function WarningBanner({ icon = sf('exclamationmark.triangle.fill'), text, action }: { icon?: Symbol; text: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="warning-banner card">
+      <Icon name={icon} size={17} />
+      <Lines className="subheadline">{text}</Lines>
+      {action ? <Pressable className="small-button subheadline" onClick={action.onClick}>{action.label}</Pressable> : null}
+    </div>
+  );
 }
 
 /** SwiftUI's ColorPicker, with the browser's own panel. */

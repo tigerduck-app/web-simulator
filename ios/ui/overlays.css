@@ -154,7 +154,7 @@
 @keyframes alert-out { to { --seen: 0; } }
 @keyframes glass-in { from { --seen: 0; } }
 
-.toast.card { position: absolute; z-index: 60; bottom: 107px; left: 16px; right: 16px; width: fit-content; margin: 0 auto; padding: 12px 16px; border-radius: 22.17px; corner-shape: var(--capsule); text-align: center; pointer-events: none; }
+.toast.card { position: absolute; z-index: 60; bottom: 107px; left: 16px; right: 16px; width: fit-content; margin: 0 auto; padding: 12px 16px; text-align: center; pointer-events: none; }
 .sheet > .toast.card { bottom: 58px; }
 :root[data-instant] *, :root[data-instant] *::before, :root[data-instant] *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 @media (prefers-reduced-motion: reduce) {

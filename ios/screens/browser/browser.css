@@ -98,8 +98,7 @@
 :root[data-theme='dark'] .sheet:has(.browser-sheet) { --sheet-bg: #1c1c1e; --bg: #1c1c1e; --grouped: #2c2c2e; }
 .browser-sheet { padding: 24px 16px 16px; display: grid; gap: 16px; background: var(--bg); }
 .browser-url { justify-self: center; padding: 0 4px; color: var(--label-2); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-.browser-card { border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
-.browser-card:has(> :only-child) { border-radius: 26px; corner-shape: var(--capsule); }
+.browser-card { border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
 .browser-row { position: relative; width: 100%; min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .browser-row + .browser-row { margin-top: 0.33px; }
 .browser-row + .browser-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; height: 0.33px; background: var(--separator); }

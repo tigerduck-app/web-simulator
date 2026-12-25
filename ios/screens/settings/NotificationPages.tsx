@@ -3,6 +3,7 @@ import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { useSettings, type MuteRule } from '../../lib/settings';
 import { Segmented } from '../../ui/controls';
+import { Disclosure } from '../../ui/controls';
 import { Icon, sf } from '../../ui/Icon';
 import { Lines } from '../../ui/Lines';
 import { Row, Section, ToggleRow, useJoined } from '../../ui/list';
@@ -119,7 +120,7 @@ export function MailNotificationsPage() {
               className="settings-rule"
               label={joined(t(FIELDS[rule.field]), t(OPERATORS[rule.op]), rule.value)}
               disabled={off}
-              trailing={<Icon className="list-out" name={sf('chevron.right')} size={12} />}
+              trailing={<Disclosure />}
               onClick={() => sheet(<MuteRuleSheet rule={rule} onSave={save} />)}
             >
               <span className="settings-rule-texts"><span>{t(FIELDS[rule.field])}</span><span>{t(OPERATORS[rule.op])}</span><CutInMiddle>{rule.value}</CutInMiddle></span>

@@ -3,13 +3,14 @@ import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../browser/Browser';
 import { ContextMenu } from '../../ui/ContextMenu';
+import { Disclosure } from '../../ui/controls';
 import { Icon, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { NothingFound } from '../../ui/NothingFound';
 import { bodyUrl } from './files';
 import { matching, materialsOf, moodlePage, type Material } from './moodle';
-import { Chevron, Clamped, FILE_INSET, FileRow, FOLDER_INDENT, ListRow, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title } from './parts';
+import { Clamped, FILE_INSET, FileRow, FOLDER_INDENT, ListRow, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title } from './parts';
 
 export function FilesPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
@@ -47,7 +48,7 @@ function MaterialRow({ row, section }: { row: Material; section: string }) {
       }]}
     >
       <Pressable className="moodle-button" aria-label={row.title} aria-description={site} onClick={() => open(row.url)}>
-        <ListRow icon={sf('link')} color="var(--ios-teal)" title={row.title} subline={site} trailing={<Icon className="secondary" name={sf('arrow.up.right', 'semibold')} size={13} />} />
+        <ListRow icon={sf('link')} color="var(--ios-teal)" title={row.title} subline={site} trailing={<Icon className="secondary" name={sf('arrow.up.right.square', 'semibold')} size={13} />} />
       </Pressable>
     </ContextMenu>
   );
@@ -63,7 +64,7 @@ function TextRow({ row, section }: { row: Extract<Material, { kind: 'text' }>; s
   const content = (
     <span className="material-text subheadline secondary">
       <Clamped onCut={setCut}>{text}</Clamped>
-      {opens ? <Chevron /> : null}
+      {opens ? <Disclosure /> : null}
     </span>
   );
   if (!opens) return content;

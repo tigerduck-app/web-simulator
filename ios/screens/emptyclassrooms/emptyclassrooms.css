@@ -11,14 +11,15 @@
 .period[data-ended]:not([aria-pressed='true']) > * { opacity: 0.4; }
 
 .rooms-state { margin: 24px 16px 0; padding: 24px 16px; display: grid; justify-items: center; gap: 12px; text-align: center; }
+.rooms-off { margin: 24px 16px 0; padding: 8px 0; display: grid; justify-items: center; }
 .rooms-state .sf { color: var(--text-2); }
 /* Between two pixels WebKit rounds the other way. */
 .rooms-state > :first-child { translate: -0.33px; }
-.rooms-state :is(.rooms-next, .rooms-next-day) .sf { color: #fff; }
+.rooms-state .rooms-next .sf { color: #fff; }
 .rooms-next-day { height: 32px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 16px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 
 .rooms-best { margin: 24px 16px 0; display: grid; gap: 8px; }
-.best { width: 100%; padding: 16px; border-radius: calc(24px * var(--smooth)); corner-shape: var(--smooth-shape); display: grid; gap: 16px; }
+.best { width: 100%; padding: 16px; display: grid; gap: 16px; }
 .best-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .best-free { color: var(--tint-green); }
 .route { display: grid; gap: 4px; }
@@ -67,7 +68,6 @@
 .room-day-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .room-day-top > div { display: grid; gap: 4px; }
 .room-day-place { display: flex; align-items: center; gap: 8px; color: var(--text-2); }
-.room-day-close { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-content: center; color: var(--text-2); background: rgb(from var(--text) r g b / 0.12); }
 .room-day-rows { padding: 8px 0; overflow: hidden; }
 .room-hour { position: relative; height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 12px; }
 .room-hour[data-on] { background: rgb(from var(--accent) r g b / 0.16); }

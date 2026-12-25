@@ -3,6 +3,7 @@ import { demo, demoTime, text } from '../../lib/demo';
 import { k, useLocale, type Locale } from '../../lib/i18n';
 import { monthDay, taipei } from '../../lib/time';
 import { UnreadDot } from '../../ui/controls';
+import { TintBadge } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { SearchField } from '../../ui/fields';
 import { sf } from '../../ui/Icon';
@@ -132,7 +133,7 @@ function BulletinPage({ bulletin }: { bulletin: Bulletin }) {
         <p className="body lines">{setText(bulletin.summary)}</p>
         <footer>
           <hr />
-          <div>{bulletin.tags.map((tag) => <span key={tag} className="caption">#{tag}</span>)}</div>
+          <div>{bulletin.tags.map((tag) => <TintBadge key={tag} text={`#${tag}`} large />)}</div>
         </footer>
       </article>
     </Page>

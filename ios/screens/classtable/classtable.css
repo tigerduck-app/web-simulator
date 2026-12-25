@@ -67,12 +67,11 @@
 
 /* Today's courses, pinned to the top. */
 .today { display: grid; gap: 8px; }
-.today-row { display: flex; gap: 12px; padding: 0 16px; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+/* The cards' shadows fall outside the row. */
+.today-row { display: flex; gap: 12px; margin: -12px 0; padding: 12px 16px; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .today-row::-webkit-scrollbar { display: none; }
 .today-card { position: relative; flex: none; width: 172px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(var(--tint) 0 0), var(--card); }
 .today-now { width: 232px; }
-.today-live { display: flex; align-items: center; gap: 6px; }
-.today-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
 .today-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .today-space { flex: 1; }
 .today-progress { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
@@ -117,7 +116,7 @@
 :root:has(.alert-field) .scanner-sources:lang(en) { translate: 0 -267px; }
 .scanner-sources button { width: 58px; height: 58px; display: grid; place-content: center; color: var(--accent); }
 /* An alert takes the tint from the bar's buttons, and one that only says something from these too. */
-:root:has(.alert) .scanner .bar-symbol .sf { color: #fff; }
+:root:has(.alert) .scanner .bar-item, :root:has(.alert) .scanner .bar-symbol .sf { color: #fff; }
 :root:has(.alert):not(:has(.alert-field)) .scanner-sources button { color: #525252; }
 :root:has(.scanner) .alert > .menu-glass::after { box-shadow: none; }
 /* Light glass lets more of the black through than of a page. */
