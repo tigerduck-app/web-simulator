@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import menu from '../icons/menu.json';
 import sizes from '../icons/sizes.json';
 import { useLocale } from '../lib/i18n';
+import { picturesLater } from '../lib/later';
 
 type Weight = 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy';
 /** `layers` is SwiftUI's hierarchical rendering: the symbol's lesser layers are paler. */
@@ -9,20 +10,11 @@ type Drawn = 'large' | 'layers' | 'large+layers';
 export type Symbol = `${string}@${Weight}${'' | `+${Drawn}`}`;
 
 const masks = import.meta.glob('../icons/*.png', { eager: true, query: '?no-inline', import: 'default' }) as Record<string, string>;
+picturesLater(Object.values(masks));
 
 /** Names an SF Symbol. `npm run icons` renders every one named this way. Menus and toolbars draw theirs at the large scale. */
 export function sf(name: string, weight: Weight = 'regular', drawn?: Drawn): Symbol {
   return `${name}@${weight}${drawn ? `+${drawn}` as const : ''}`;
-}
-
-/** Fetches the pictures of the symbols one after another, so that no page waits for its own. */
-export async function fetchSymbols() {
-  for (const [path, url] of Object.entries(masks)) {
-    if (!path.includes('~')) continue;
-    const picture = new Image();
-    picture.src = url;
-    await picture.decode().catch(() => {});
-  }
 }
 
 /** How high SwiftUI's layout counts a symbol of `size` points, which can be less than its picture. The table's shares are rounded, so a height just under a third counts as that third. */

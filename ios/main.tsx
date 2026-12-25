@@ -3,11 +3,10 @@ import { useEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage, type Theme } from '../embed/messages';
 import { App } from './App';
-import { fetchScreens } from './features';
 import { guard } from './lib/guard';
 import type { Locale } from './lib/i18n';
+import { fetchRest } from './lib/later';
 import { frame, install, play, type Step } from './steps';
-import { fetchSymbols } from './ui/Icon';
 
 const asked = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -17,7 +16,7 @@ const tell = (event: SimulatorMessage['event'], ping?: number) => {
 };
 
 interface ScreenFile {
-  screens: Record<string, { from?: string; steps: Step[] }>;
+  screens: Record<string, { from?: string | string[]; steps: Step[] }>;
 }
 
 /** Opens a screen by the steps a finger would take, without their animations. */
@@ -25,10 +24,9 @@ async function open(id: string, lang: Locale, signal: AbortSignal) {
   if (id === 'home') return;
   const files = import.meta.glob<ScreenFile>('../fidelity/screens/*.json', { import: 'default' });
   const screens = Object.assign({}, ...(await Promise.all(Object.values(files).map((load) => load()))).map((file) => file.screens)) as ScreenFile['screens'];
-  const steps: Step[] = [];
   // The waits are for the shots; here each step waits for its own target.
-  for (let screen = screens[id]; screen; screen = screens[screen.from ?? '']) steps.unshift(...screen.steps.filter((step) => !('wait' in step)));
-  await play(steps, { lang, instant: true, signal });
+  const stepsTo = (id: string): Step[] => (screens[id] ? [...[screens[id].from ?? []].flat().flatMap(stepsTo), ...screens[id].steps.filter((step) => !('wait' in step))] : []);
+  await play(stepsTo(id), { lang, instant: true, signal });
 }
 
 function Root() {
@@ -63,7 +61,8 @@ function Root() {
       over: open(run.screen, locale, stop.signal)
         .catch((error) => stop.signal.aborted || console.error(error))
         .then(frame)
-        .then(() => stop.signal.aborted || tell('ready')),
+        .then(() => stop.signal.aborted || tell('ready'))
+        .then(() => void fetchRest()),
     };
     // A language chosen in the simulator's own settings starts it at Home, as iOS does.
   }, [run]);
@@ -84,8 +83,6 @@ function Root() {
       if (!event.isTrusted) return;
       removeEventListener('pointerdown', onTouch, { capture: true });
       tell('touched');
-      // Only a visitor who plays with the phone pays for more than its first screen.
-      setTimeout(() => void fetchScreens().then(fetchSymbols), 300);
     };
     addEventListener('message', onMessage);
     addEventListener('keydown', onKey);

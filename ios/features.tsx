@@ -1,5 +1,6 @@
-import { lazy, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { k } from './lib/i18n';
+import { later } from './lib/later';
 import { sf, type Symbol } from './ui/Icon';
 import { HomeScreen } from './screens/home/HomeScreen';
 import { MoreScreen } from './screens/more/MoreScreen';
@@ -19,26 +20,18 @@ interface Entry {
   page: (embedded?: boolean) => ReactNode;
 }
 
-/** Every feature but the first screens loads on its own when it is first opened. */
-const ClassTableScreen = lazy(() => import('./screens/classtable/ClassTableScreen').then((module) => ({ default: module.ClassTableScreen })));
-const SettingsScreen = lazy(() => import('./screens/settings/SettingsScreen'));
-const MailScreen = lazy(() => import('./screens/mail/MailScreen').then((module) => ({ default: module.MailScreen })));
-const LibraryScreen = lazy(() => import('./screens/library/LibraryScreen').then((module) => ({ default: module.LibraryScreen })));
+/** Every feature but the first screens loads on its own: when it is opened, or before that in the background, in this order. */
+const ClassTableScreen = later(() => import('./screens/classtable/ClassTableScreen').then((module) => module.ClassTableScreen));
+const SettingsScreen = later(() => import('./screens/settings/SettingsScreen').then((module) => module.default));
+const MailScreen = later(() => import('./screens/mail/MailScreen').then((module) => module.MailScreen));
+const LibraryScreen = later(() => import('./screens/library/LibraryScreen').then((module) => module.LibraryScreen));
 
-const CalendarScreen = lazy(() => import('./screens/calendar/CalendarScreen'));
-const ScoresScreen = lazy(() => import('./screens/scores/ScoresScreen'));
-const EvaluationScreen = lazy(() => import('./screens/evaluation/EvaluationScreen'));
-const InformationSystemScreen = lazy(() => import('./screens/informationsystem/InformationSystemScreen'));
-const BulletinsScreen = lazy(() => import('./screens/bulletins/BulletinsScreen'));
-const EmptyClassroomsScreen = lazy(() => import('./screens/emptyclassrooms/EmptyClassroomsScreen'));
-
-/** Fetches what the first taps open. */
-export const fetchScreens = () => Promise.all([
-  import('./screens/classtable/ClassTableScreen'),
-  import('./screens/mail/MailScreen'),
-  import('./screens/library/LibraryScreen'),
-  import('./screens/settings/SettingsScreen'),
-]);
+const CalendarScreen = later(() => import('./screens/calendar/CalendarScreen').then((module) => module.default));
+const ScoresScreen = later(() => import('./screens/scores/ScoresScreen').then((module) => module.default));
+const EvaluationScreen = later(() => import('./screens/evaluation/EvaluationScreen').then((module) => module.default));
+const InformationSystemScreen = later(() => import('./screens/informationsystem/InformationSystemScreen').then((module) => module.default));
+const BulletinsScreen = later(() => import('./screens/bulletins/BulletinsScreen').then((module) => module.default));
+const EmptyClassroomsScreen = later(() => import('./screens/emptyclassrooms/EmptyClassroomsScreen').then((module) => module.default));
 
 /** The app's AppFeature: what a tab or a card of More opens. */
 export const FEATURES: Record<Feature, Entry> = {

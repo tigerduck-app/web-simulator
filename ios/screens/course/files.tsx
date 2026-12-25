@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { MoodleFile } from '../../lib/demo';
-import { later } from '../../lib/later';
+import { picturesLater, later } from '../../lib/later';
 import { useOverlays } from '../../ui/overlays';
 import { Downloads, fileKey, kindOf, type FileRef } from './moodle';
 
@@ -9,7 +9,8 @@ const ArchiveBrowser = later(() => import('./ArchiveBrowser').then((module) => m
 const FilePreview = later(() => import('./FilePreview').then((module) => module.default));
 
 const BODIES = import.meta.glob('../../../demo/files/*', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
-/** Where a file of demo/files is, which is only loaded when it is shown. */
+picturesLater(Object.values(BODIES));
+/** Where a file of demo/files is. */
 export const bodyUrl = (body: string) => BODIES[`../../../demo/files/${body}`];
 
 const loadText = async (body: string) => (await fetch(bodyUrl(body))).text();

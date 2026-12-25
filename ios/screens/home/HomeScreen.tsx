@@ -1,8 +1,9 @@
-import { lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isInSession } from '../../lib/academicCalendar';
 import { assignments, IgnoredAssignments, IgnoredCourses, type Assignment } from '../../lib/assignments';
 import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
 import { k, useLocale } from '../../lib/i18n';
+import { later } from '../../lib/later';
 import { SNAPPY, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
 import { hhmm, monthDay, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
@@ -25,7 +26,7 @@ import { HomeFilter, titleOf, useHomeLayout, type Filter } from './layout';
 import { TimeSlider } from './TimeSlider';
 import './home.css';
 
-const AssignmentPage = lazy(async () => ({ default: (await import('../course/AssignmentPage')).AssignmentPage }));
+const AssignmentPage = later(() => import('../course/AssignmentPage').then((module) => module.AssignmentPage));
 
 const TOGGLES = [
   ['invertSlider', k('settings_invert_slider_direction')],

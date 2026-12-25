@@ -1,4 +1,5 @@
 import { k, useLocale } from '../../lib/i18n';
+import { picturesLater } from '../../lib/later';
 import { useSettings, type Settings } from '../../lib/settings';
 import { Icon, sf } from '../../ui/Icon';
 import { Row, Section } from '../../ui/list';
@@ -14,6 +15,7 @@ export const ICONS: { id: Choice; name: string; picture: string }[] = [
   { id: 'TigerDuckChristmas', name: k('app_icon_name_tigerduck_christmas'), picture: 'TigerDuckChristmas' },
 ];
 const pictures = import.meta.glob('../../../demo/app-icons/*.avif', { eager: true, query: '?no-inline', import: 'default' }) as Record<string, string>;
+picturesLater(Object.values(pictures));
 const url = (name: string) => pictures[`../../../demo/app-icons/${name}.avif`];
 
 /** The chosen icon, without its shape. */

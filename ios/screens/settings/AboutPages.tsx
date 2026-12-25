@@ -1,12 +1,10 @@
-import { lazy, useEffect } from 'react';
 import { k, useLocale } from '../../lib/i18n';
+import { later } from '../../lib/later';
 import { Row, Section } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { LinkRow, SettingsPage } from './parts';
 
-/** The licences' texts are long: they load once the row that opens them shows. */
-const loadLicenses = () => import('./LicensePages');
-const LicensesPage = lazy(loadLicenses);
+const LicensesPage = later(() => import('./LicensePages').then((module) => module.default));
 
 /** Core Text puts a little room around a slash between Chinese words, which CSS does not. */
 const spaced = (text: string) => text.split(/(?<=\p{Script=Han})(\/)(?=\p{Script=Han})/u).map((part, i) => (part === '/' ? <span key={i} className="settings-slash">/</span> : part));
@@ -14,7 +12,6 @@ const spaced = (text: string) => text.split(/(?<=\p{Script=Han})(\/)(?=\p{Script
 export function AboutOthersPage() {
   const { t } = useLocale();
   const nav = useNav();
-  useEffect(() => void loadLicenses(), []);
   return (
     <SettingsPage title={t('settings_about_others')}>
       <Section>

@@ -147,6 +147,28 @@ check('shows the search field by a tap on the time after it was folded without m
   assert.equal(await open(), 1);
 });
 
+check('fetches every page by itself, and then opens each at once', async (t) => {
+  const page = await visit(t, '/ios/?lang=en');
+  // The last of all, behind three pages of the settings.
+  await page.waitForEvent('requestfinished', { predicate: (request) => request.url().includes('/LicensePages'), timeout: 15_000 });
+  await page.waitForTimeout(300);
+  await page.context().setOffline(true);
+  /** Pages on the screen that show nothing two frames after a tap. */
+  const empty = () => page.evaluate(async () => {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const pages = [...document.querySelectorAll('.tab-page:not([data-away]) .nav-page')];
+    return pages.length ? pages.filter((one) => !one.querySelector('.page-scroll')).length : 'no page';
+  });
+  const tabs = page.getByRole('tab');
+  for (const at of [1, 2, 3, 4]) {
+    await tabs.nth(at).click();
+    assert.equal(await empty(), 0, `tab ${at}`);
+  }
+  await page.getByRole('button', { name: 'Scores' }).click();
+  assert.equal(await empty(), 0);
+  await page.getByText('GPA').first().waitFor({ timeout: 3000 });
+});
+
 check('shows the last of two screens asked for in a row', async (t) => {
   const page = await visit(t, '/embed/test.html?lang=en');
   const wrong = [];

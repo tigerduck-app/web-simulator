@@ -1,7 +1,8 @@
-import { lazy, useCallback, type ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import type { Feature } from '../../features';
 import { demo } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
+import { later } from '../../lib/later';
 import { useSettings, type Settings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
@@ -14,8 +15,8 @@ import { useClassTables, useOwnCourses } from '../classtable/tables';
 import { SettingsPage } from './parts';
 import { StorageSection } from './StoragePage';
 
-const ListPage = lazy(() => import('../classtable/ListPage').then((module) => ({ default: module.ListPage })));
-const ExportPage = lazy(() => import('../classtable/ExportPage').then((module) => ({ default: module.ExportPage })));
+const ListPage = later(() => import('../classtable/ListPage').then((module) => module.ListPage));
+const ExportPage = later(() => import('../classtable/ExportPage').then((module) => module.ExportPage));
 
 /** The app's PageSettings: the pages whose own settings a menu can open. */
 export type SettingsOf = Extract<Feature, 'home' | 'classTable' | 'schoolMail'> | 'browser' | 'moodle';

@@ -32,6 +32,9 @@ The element takes its size from its width.
 It fires `ready`, `touched`, `escape` and `failed`, and has `start()` and `stop()`. The phone runs in a page of
 its own, so it neither slows the page around it nor is restyled by it; if it cannot start, the picture stays.
 
+The first screen takes some 230 KB. Once it stands, the phone fetches its other pages in the background, one after another
+while nothing moves, 1.1 MB in all.
+
 The pictures are in `public/ios/posters/`. After a shot of it in all four variants,
 `uv run --quiet fidelity/posters.py <screen>` makes the one of another screen.
 
