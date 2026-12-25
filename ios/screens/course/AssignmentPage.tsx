@@ -115,7 +115,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
           <Rows>{fileRows(moodle.attachments, `module-${moodle.cmid}`, page)}</Rows>
         </Part>
       ) : null}
-      <i className="moodle-line moodle-line-strong" />
+      <i className="moodle-line" />
       <Part
         title={t('assignment_detail_submission')}
         trailing={

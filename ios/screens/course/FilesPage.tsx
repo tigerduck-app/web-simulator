@@ -80,7 +80,7 @@ function TextPage({ row, section }: { row: Extract<Material, { kind: 'text' }>; 
   return (
     <MoodleArticle page={row.page} from={t('course_detail_files_label')}>
       <Title className="title-2 bold">{section}</Title>
-      <i className="moodle-line moodle-line-strong" />
+      <i className="moodle-line" />
       {row.text ? <MoodleText html={row.html} /> : null}
       {row.picture ? <img className="material-picture" src={bodyUrl(row.picture)} alt={t('moodle_materials_image_label')} draggable={false} /> : null}
     </MoodleArticle>

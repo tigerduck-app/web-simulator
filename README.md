@@ -23,7 +23,7 @@ The element takes its size from its width.
 | Attribute | Values |
 |---|---|
 | `platform` | `ios` |
-| `screen` | An id of `fidelity/screens/*.json`, `home` by default. Changing it starts the app again, behind the picture of the new one where there is one. The phone lives on the demo account's day, from 09:41 on, so every id opens on any date |
+| `screen` | An id of `fidelity/screens/*.json`, `home` by default. Another one opens behind its picture, where there is one: from the screen that shows, if it lies behind that and nobody has touched the phone (`library`, then `library-menu`), and from a new start of the app if not. The phone lives on the demo account's day, from 09:41 on, so every id opens on any date |
 | `interval` | Shows the way to `screen` instead of only its end: the milliseconds the phone rests before each tap, drag, scroll and text, as `800`, or as `800,400,1200`, the last of which goes for all that follow. The phone takes no touch until it is there |
 | `lang` | `zh` (default) or `en` |
 | `theme` | `light` (default) or `dark` |
@@ -32,7 +32,8 @@ The element takes its size from its width.
 
 The phone alone is at `https://simulator.tigerduck.app/ios/?screen=mail-compose&lang=zh&theme=dark`, with `interval` too.
 
-It fires `ready`, `touched`, `escape` and `failed`, and has `start()` and `stop()`. The phone runs in a page of
+It fires `ready`, `touched`, `escape` and `failed`, and has `start()`, `stop()` and, once it is ready, `version`: the release
+of the app that it follows, as `4.2.14`. `https://simulator.tigerduck.app/ios/version.json` says the same without a phone. The phone runs in a page of
 its own, so it neither slows the page around it nor is restyled by it; if it cannot start, the picture stays.
 
 The first screen takes some 270 KB. Once it stands, the phone fetches its other pages in the background, one after another

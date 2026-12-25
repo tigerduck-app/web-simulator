@@ -52,7 +52,7 @@ export default function CodeViewer({ name, source }: { name: string; source: str
           <BarButtons
             items={[
               { icon: sf('square.and.arrow.up', 'medium', 'large'), label: t('file_viewer_share'), onClick: () => {} },
-              { icon: sf('ellipsis.circle', 'medium', 'large'), label: t('action_more_actions'), menu: true, onClick: (button) => menu(button, useCodeMenu) },
+              { icon: sf('ellipsis', 'medium', 'large'), label: t('action_more_actions'), menu: true, onClick: (button) => menu(button, useCodeMenu) },
             ]}
           />
         }

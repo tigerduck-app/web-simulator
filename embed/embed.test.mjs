@@ -466,8 +466,9 @@ check('tells of its first screen although its host changed its mind while it was
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   t.after(() => page.close());
   // It comes up only after its host went away.
-  await page.route('**/ios/main.tsx', (route) => new Promise((done) => setTimeout(done, 1000)).then(() => route.continue()));
-  await page.goto(`${SERVER}/embed/test.html?lang=en`);
+  await page.route('**/ios/main.tsx*', (route) => new Promise((done) => setTimeout(done, 1000)).then(() => route.continue()));
+  // Its load waits for that of the simulator, which is ready a moment later.
+  await page.goto(`${SERVER}/embed/test.html?lang=en`, { waitUntil: 'domcontentloaded' });
   await simulator(page);
   await page.evaluate(() => {
     window.said = 0;
@@ -584,6 +585,91 @@ check('shows the way inside its host, and takes a touch only at its end', async 
   assert.deepEqual(await phone(), { shown: true, touch: 'none', poster: 'home.webp', told: '' });
   await page.waitForFunction(() => window.told.length);
   assert.deepEqual(await phone(), { shown: true, touch: 'auto', poster: 'home.webp', told: 'ready' });
+});
+
+/** The host asks for another screen, and says whether the app went on to it or started again. */
+const goTo = async (page, screen, attributes = {}) => {
+  const frame = await simulator(page);
+  await frame.evaluate(() => (document.querySelector('#app .look').isOld = true));
+  const before = (await told(page)).filter((name) => name === 'ready').length;
+  await page.evaluate(([screen, attributes]) => {
+    const phone = document.querySelector('tigerduck-simulator');
+    for (const [name, value] of Object.entries({ ...attributes, screen })) phone.setAttribute(name, value);
+  }, [screen, attributes]);
+  await page.waitForFunction((before) => window.told.filter((name) => name === 'ready').length > before, before);
+  return frame.evaluate(() => (document.querySelector('#app .look').isOld ? 'went on' : 'started again'));
+};
+
+check('goes on to what lies behind the screen that shows', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  const frame = await simulator(page);
+  assert.equal(await goTo(page, 'library'), 'went on');
+  assert.equal(await goTo(page, 'library-menu'), 'went on');
+  assert.equal(await frame.locator('[role=menu]').count(), 1);
+  assert.equal(await goTo(page, 'library-sign-out'), 'went on');
+  assert.equal(await frame.locator('.alert').count(), 1);
+  // Nothing leads back, or from one language to the other.
+  assert.equal(await goTo(page, 'library'), 'started again');
+  assert.equal(await frame.locator('.alert, [role=menu]').count(), 0);
+  assert.equal(await goTo(page, 'library-menu', { lang: 'zh' }), 'started again');
+});
+
+check('starts again for one who has touched the phone', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en&screen=library');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.waitForTimeout(400);
+  await (await simulator(page)).getByRole('tab', { name: 'Home' }).tap();
+  await page.waitForFunction(() => window.told.includes('touched'));
+  assert.equal(await goTo(page, 'library-menu'), 'started again');
+  assert.equal(await (await simulator(page)).locator('[role=menu]').count(), 1);
+});
+
+check('says ready although the list of screens does not come', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.route('**/fidelity/screens/mail.json*', (route) => route.abort());
+  await page.evaluate(() => {
+    window.told = [];
+    document.querySelector('tigerduck-simulator').setAttribute('screen', 'library');
+  });
+  await page.waitForFunction(() => window.told.includes('ready'), undefined, { timeout: 6000 });
+});
+
+check('takes what is written without a key for a touch', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en&screen=mail-compose');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  assert.ok(!(await told(page)).includes('touched'));
+  await (await simulator(page)).getByRole('textbox', { name: 'To' }).focus();
+  await page.keyboard.insertText('a');
+  await page.waitForFunction(() => window.told.includes('touched'), undefined, { timeout: 5000 });
+});
+
+check('shows only the steps that are left on the way to a screen', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en&screen=library&interval=300', watch);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  const frame = await simulator(page);
+  await frame.evaluate(() => {
+    window.homes = 0;
+    const look = () => {
+      if (document.querySelector('.tabbar-tab[aria-selected="true"]')?.textContent.includes('Home') || document.querySelector('.cover')) window.homes += 1;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const hid = page.evaluate(() => new Promise((done) => {
+    const phone = document.querySelector('tigerduck-simulator');
+    let hid = false;
+    new MutationObserver(() => (hid ||= !phone.hasAttribute('data-ready'))).observe(phone, { attributes: true });
+    phone.addEventListener('ready', () => done(hid));
+  }));
+  const asked = Date.now();
+  assert.equal(await goTo(page, 'library-sign-out'), 'went on');
+  // The countdown on that page runs on, and nothing waits for it.
+  assert.ok(Date.now() - asked < 5000, `${Date.now() - asked} ms for two steps`);
+  assert.equal(await hid, false);
+  assert.equal(await frame.evaluate(() => window.homes), 0);
+  assert.equal(await frame.locator('.alert').count(), 1);
 });
 
 check('keeps a visitor out of the way to a screen', async (t) => {
@@ -788,6 +874,14 @@ check('starts nothing once it is off the page', async (t) => {
     return one.shadowRoot.querySelectorAll('iframe').length;
   });
   assert.equal(started, 0);
+});
+
+check('says which release of the app it follows', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  const { version } = await (await page.request.get(`${SERVER}/ios/version.json`)).json();
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  assert.equal(await page.evaluate(() => document.querySelector('tigerduck-simulator').version), version);
 });
 
 check('keeps a platform within its own site', async (t) => {

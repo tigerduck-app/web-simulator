@@ -209,7 +209,7 @@ function BuildingChip({ building, name, on, onPick }: { building: Building; name
   const count = building.free.length;
   return (
     <div role="group" aria-label={name}>
-      <Pressable className="chip rooms-code" aria-label={joined(building.code, String(count))} aria-description={t('a11y_empty_classroom_free_count', count)} aria-pressed={on ?? false} onClick={onPick}>
+      <Pressable className="chip rooms-code touch-area" aria-label={joined(building.code, String(count))} aria-description={t('a11y_empty_classroom_free_count', count)} aria-pressed={on ?? false} onClick={onPick}>
         <span className="subheadline bold">{building.code}</span>
         <span className="rooms-count footnote bold digits" data-none={count ? undefined : ''}>{count}</span>
       </Pressable>

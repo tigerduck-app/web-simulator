@@ -5,10 +5,10 @@
 .settings-page .nothing-found:lang(en) { margin-top: 50px; }
 /* The licences are many rows of two lines, so that a 32nd of a point too much in each would show. */
 .settings-page .list-subtitle { --cut: -0.85px; }
-/* There the field is a row of the system's list, which rounds its lower corners once more. */
-.search-row:has(+ .settings-page) .search-field { clip-path: inset(-20px 0 0 round 26px); }
-/* They come 8 pt under the search field, without the room of a section with a header. */
-.settings-results { margin-top: -27px; }
+/* There the list leaves no room of its own under the field's row. */
+.search-row:has(> .search-field):has(+ .settings-page) { padding: 11.67px 16px 8px; }
+/* They come right under the search field's row, without the room of a section with a header. */
+.settings-results { margin-top: -35px; }
 .settings-second { color: rgb(from var(--label) r g b / 0.5); }
 .settings-out { flex: none; color: rgb(from var(--accent) r g b / 0.5); }
 .settings-badged { display: flex; align-items: center; gap: 6px; }

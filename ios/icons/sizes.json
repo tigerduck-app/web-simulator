@@ -41,6 +41,12 @@
     1.17857,
     0
   ],
+  "arrow.down.circle@regular+layers" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
   "arrow.down.circle@regular~17" : [
     1.17647,
     1.17647,
@@ -148,6 +154,12 @@
     1.10714,
     1.10714,
     -0
+  ],
+  "arrow.up.right.square@semibold~13" : [
+    1.17949,
+    1.10256,
+    1.10256,
+    0
   ],
   "arrow.up.right.square@semibold~16" : [
     1.1875,
@@ -498,12 +510,6 @@
     -0
   ],
   "calendar@regular" : [
-    1.22619,
-    1.08333,
-    1.08333,
-    -0
-  ],
-  "calendar@regular+layers" : [
     1.22619,
     1.08333,
     1.08333,
@@ -1089,18 +1095,6 @@
     1.16667,
     1.16667,
     1.16667,
-    0
-  ],
-  "ellipsis.circle@medium+large" : [
-    1.52381,
-    1.52381,
-    1.52381,
-    0
-  ],
-  "ellipsis.circle@medium+large~17" : [
-    1.5098,
-    1.5098,
-    1.5098,
     0
   ],
   "ellipsis@bold" : [
@@ -1769,12 +1763,6 @@
     1.14286,
     -0
   ],
-  "magnifyingglass@regular+layers" : [
-    1.19048,
-    1.14286,
-    1.14286,
-    -0
-  ],
   "magnifyingglass@regular~17" : [
     1.17647,
     1.15686,
@@ -1842,6 +1830,12 @@
     0
   ],
   "megaphone@regular" : [
+    1.34524,
+    1.2381,
+    1.22619,
+    -0.00595
+  ],
+  "megaphone@regular+layers" : [
     1.34524,
     1.2381,
     1.22619,
@@ -1931,6 +1925,12 @@
     1.39286,
     0
   ],
+  "paintbrush@regular+layers~30" : [
+    1.26667,
+    1.38889,
+    1.38889,
+    0
+  ],
   "paintpalette@regular" : [
     1.35714,
     1.17857,
@@ -2007,6 +2007,12 @@
     1.0119,
     0.96429,
     0.96429,
+    0
+  ],
+  "pencil@regular~22" : [
+    1.01515,
+    0.9697,
+    0.9697,
     0
   ],
   "pencil@regular~menu" : [

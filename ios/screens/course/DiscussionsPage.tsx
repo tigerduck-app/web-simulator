@@ -143,7 +143,7 @@ function AnnouncementPage({ discussion, course }: { discussion: Discussion; cour
         <span className="article-date caption secondary digits">{dateTime(post.created)}</span>
       </div>
       <Title className="title-2 bold">{discussion.title}</Title>
-      <i className="moodle-line moodle-line-strong" />
+      <i className="moodle-line" />
       <MoodleText html={post.html} />
       {post.files.length ? (
         <section className="article-files">

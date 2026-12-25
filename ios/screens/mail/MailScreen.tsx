@@ -104,6 +104,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
     <Page
       title={t('feature_school_mail')}
       hidesBack={embedded}
+      rowsSwipeRight
       className="mail"
       onRefresh={REFRESH}
       hiddenSearch={

@@ -45,6 +45,9 @@ export class TigerDuckSimulator extends HTMLElement {
   /** What the simulator was last told to show. */
   #told = { lang: '', screen: '' };
   #seen = false;
+  #version = '';
+  /** The last request for a screen. */
+  #turn = 0;
   /** Whether it still starts by itself, once for each time it is put on a page. */
   #auto: 'waits' | 'soon' | 'over' = 'over';
   #near = new IntersectionObserver((entries) => {
@@ -95,6 +98,11 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#root.append(style, this.#stage);
   }
 
+  /** The release of the app that the phone follows, as `4.2.14`. Known once it is ready. */
+  get version() {
+    return this.#version;
+  }
+
   get #state() {
     return {
       lang: this.getAttribute('lang') === 'en' ? ('en' as const) : ('zh' as const),
@@ -137,9 +145,14 @@ export class TigerDuckSimulator extends HTMLElement {
     return lang !== this.#told.lang || screen !== this.#told.screen;
   }
 
-  /** Another screen or language starts the app again. The picture of what comes covers that, where there is one. */
+  /** The picture of what comes covers the way to another screen, where there is one. */
   async #change() {
     const change = ++this.#changes;
+    // Its host may set several attributes in one go.
+    await null;
+    if (change !== this.#changes) return;
+    // Someone who watches sees it go there from where it is.
+    if (this.#state.interval) return this.#catchUp();
     let src: string;
     let pictured: boolean;
     do {
@@ -164,7 +177,7 @@ export class TigerDuckSimulator extends HTMLElement {
     if (this.#isBehind) {
       if (!this.#seen) return;
       const { lang, theme, screen, interval } = this.#state;
-      this.#send({ type: MARK, lang, theme, screen, interval });
+      this.#send({ type: MARK, lang, theme, screen, interval, turn: ++this.#turn });
       this.#open(lang, screen);
       return;
     }
@@ -207,6 +220,7 @@ export class TigerDuckSimulator extends HTMLElement {
     iframe.src = url.href;
     if (focus) iframe.addEventListener('load', () => iframe.focus({ preventScroll: true }), { once: true });
     this.#iframe = iframe;
+    this.#turn = 0;
     this.toggleAttribute('data-running', true);
     this.#stage.insertBefore(iframe, this.#button);
     this.#open(lang, screen);
@@ -260,7 +274,8 @@ export class TigerDuckSimulator extends HTMLElement {
 
   #onMessage = (event: MessageEvent) => {
     if (event.source !== this.#iframe?.contentWindow || event.origin !== ORIGIN || !isMessage<SimulatorMessage>(event.data)) return;
-    const { event: name, screen, lang } = event.data;
+    const { event: name, screen, lang, version, turn = this.#turn } = event.data;
+    if (version) this.#version = version;
     // One that was still on its way says nothing of the screen that opens now.
     if (name === 'pong') {
       if (!this.#opening) clearTimeout(this.#waiting);
@@ -271,6 +286,8 @@ export class TigerDuckSimulator extends HTMLElement {
       this.#playing = name === 'playing';
       // One that started anew by itself may have missed what it was told last.
       if (screen !== undefined && lang !== undefined) this.#told = { screen, lang };
+      // It answers an earlier request, and what it shows by now is not known.
+      if (turn !== this.#turn) this.#told = { lang: '', screen: '' };
       this.#send({ type: MARK, theme: this.#state.theme });
       // Asked for something else while it came up, it starts again.
       this.#catchUp();

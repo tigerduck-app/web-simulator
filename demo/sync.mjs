@@ -105,6 +105,8 @@ for (const [name, body] of bodies) writeFileSync(path.join(FILES, name), body);
 writeFileSync(path.join(OUT_DIR, 'academic-calendar.json'), `${JSON.stringify({ terms: days(calendar.terms), holidays: days(calendar.holidays) }, null, 1)}\n`);
 writeFileSync(path.join(OUT_DIR, 'short-names.json'), `${JSON.stringify(shortNames, null, 1)}\n`);
 writeFileSync(path.join(OUT_DIR, 'about.json'), `${JSON.stringify(about, null, 1)}\n`);
+// For whoever asks which release the phone follows, without starting one.
+writeFileSync(path.join(OUT_DIR, '../public/ios/version.json'), `${JSON.stringify({ version: about.version, build: about.build })}\n`);
 writeFileSync(path.join(OUT_DIR, 'licenses.json'), `${JSON.stringify(licenses, null, 1)}\n`);
 const ICONS = path.join(OUT_DIR, 'app-icons');
 const previews = path.join(repo, 'swift/AppIcons/Previews.xcassets');
