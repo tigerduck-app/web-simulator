@@ -156,7 +156,10 @@ const outlined = ({ rim, pours }) => rim || pours;
 /** So many points a drop's sides seem to move as its tab's grey turns into glass, where it stands. */
 const TURNS = 1;
 /** From the last moment at which it stands. */
-const begun = (points) => points.slice(Math.max(0, points.findIndex(([, value]) => value !== null && Math.abs(value - points[0][1]) > TURNS) - 1));
+function begun(points) {
+  const [, still] = points.find(([, value]) => value !== null) ?? [];
+  return points.slice(Math.max(0, points.findIndex(([, value]) => value !== null && Math.abs(value - still) > TURNS) - 1));
+}
 /** The share of an outline's pictures, for as long as it `lasts`, that the ruler could not read. */
 function lostOf({ lasts = Infinity }, curve) {
   const counted = curve.filter(([time]) => time <= begun(curve)[0][0] + lasts);
@@ -199,6 +202,8 @@ function moves(one, curve, leaves, letsGo) {
   const pours = points.findIndex(([time], i) => i && time >= leaves);
   if (letsGo) {
     const held = begun(points).findLastIndex(([time]) => time <= letsGo) + 1;
+    // A side that stands until then moves once.
+    if (!held) return [begun(points)];
     const [down, up] = [begun(points).slice(0, held), begun(points).slice(held)];
     return up.length > 1 ? [down, [[letsGo, down.at(-1)[1]], ...up]] : [down];
   }
