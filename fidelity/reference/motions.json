@@ -274,6 +274,21 @@
       {"name": "page that goes to its top", "step": 4, "still": 5, "way": "y", "strip": [60, 380, 300, 280], "select": ".tt"}
     ]
   },
+  "time-tap-far": {
+    "steps": [
+      {"tab": "feature_more_short"},
+      {"wait": 500},
+      {"tap": "feature_score"},
+      {"wait": 1500},
+      {"drag": [201, 700], "to": [201, 200]},
+      {"wait": 1500},
+      {"at": [83, 30]},
+      {"wait": 1500}
+    ],
+    "follow": [
+      {"name": "long page that goes to its top", "step": 6, "still": 7, "way": "y", "strip": [40, 420, 300, 280], "select": ".page-content"}
+    ]
+  },
   "scroll-bounce": {
     "steps": [
       {"tab": "feature_more_short"},

@@ -3,6 +3,7 @@ import table from '../demo/strings.json';
 import { demo as data, text as textIn, type DemoText } from './lib/demo';
 import { format, type Locale } from './lib/i18n';
 import { settingOf } from './ui/Lines';
+import { restAt, restSharp } from './ui/pageEnd';
 
 /** What a step acts on: a localization key, a text's place in demo.json, or a label, and how to match it. See fidelity/README.md. */
 export type Target = string | {
@@ -354,9 +355,8 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, 
   };
   tell('touchstart', x, y);
   const from = [scroller?.scrollLeft ?? 0, scroller?.scrollTop ?? 0];
+  const page = scroller instanceof HTMLElement && scroller.matches(':has(> .page-content)') ? scroller : null;
   const far = Math.hypot(toX - x, toY - y);
-  // iOS begins to scroll when the finger has gone this far, and does not make up for it.
-  const makes = Math.max(0, 1 - SCROLL_STARTS / far);
   const moves = pace ? (far / pace) * 60 : Math.max(4, Math.ceil(far / DRAG_STEP));
   if (pace) await sleep(PRESS_MS);
   for (let i = 1; i < moves + late + 1; i += 1) {
@@ -365,11 +365,18 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, 
     const gone = pace ? PACE(share) : share;
     const [atX, atY] = [x + (toX - x) * gone, y + (toY - y) * gone];
     if (!scroller) finger.move(atX, atY);
-    else if (tell('touchmove', atX, atY)) scroller.scrollTo({ left: from[0] + (x - toX) * makes * gone, top: from[1] + (y - toY) * makes * gone, behavior: 'instant' });
+    else if (tell('touchmove', atX, atY)) {
+      // iOS begins to scroll when the finger has gone this far, and does not make up for it.
+      const scrolled = Math.max(0, gone - SCROLL_STARTS / far);
+      const top = from[1] + (y - toY) * scrolled;
+      scroller.scrollTo({ left: from[0] + (x - toX) * scrolled, top, behavior: 'instant' });
+      if (page && pace) restAt(page, top);
+    }
   }
   if (holdMs) await sleep(holdMs);
   // An end of the page has no fraction left of what a `scrollTo` before added.
-  if (scroller && (scroller.scrollTop <= 0 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)) scroller.querySelector<HTMLElement>(':scope > .page-content')?.style.removeProperty('top');
+  if (scroller && (scroller.scrollTop <= 0 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)) page?.querySelector<HTMLElement>(':scope > .page-content')!.style.removeProperty('top');
+  if (page && pace) restSharp(page);
   if (scroller) tell('touchend', toX, toY);
   else {
     finger.end();

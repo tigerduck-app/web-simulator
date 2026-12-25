@@ -64,8 +64,21 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
     if (at >= high - 0.5) turn(false);
     else if (at > 0.5) {
       const folds = at > high / 2;
+      const end = folds ? Math.min(Math.ceil(high), node.scrollHeight - node.clientHeight) : 0;
       scrolls.set(at);
-      void animateTo(scrolls, folds ? Math.min(Math.ceil(high), node.scrollHeight - node.clientHeight) : 0, { ...spring('settle'), onComplete: () => folds && row.current && !inUse() && turn(false) });
+      if (folds) {
+        // The app takes the field away as soon as less than a point is left.
+        const stops = [
+          scrolls.on('change', (now) => {
+            if (end - now >= 1 || !row.current || inUse()) return;
+            scrolls.stop();
+            turn(false);
+          }),
+          scrolls.on('animationCancel', () => stops.forEach((stop) => stop())),
+          scrolls.on('animationComplete', () => stops.forEach((stop) => stop())),
+        ];
+      }
+      void animateTo(scrolls, end, spring('settle'));
     }
   };
   const latest = useLatest(settle);
@@ -139,7 +152,7 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
         pull.set(0);
       }
       scrolls.set(node.scrollTop);
-      void animateTo(scrolls, 0, spring('settle'));
+      void animateTo(scrolls, 0, spring(row.current ? 'settle' : 'toTop'));
     },
     /** How far the page is scrolled past its first row. */
     past: (offset: number) => (open.current ? Math.max(0, offset - height()) : offset),

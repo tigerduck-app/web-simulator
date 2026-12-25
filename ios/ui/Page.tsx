@@ -9,7 +9,7 @@ import { Motion } from './Motion';
 import { useNav } from './NavStack';
 import { han, setText } from './Lines';
 import { useSheet } from './overlays';
-import { endAsInIOS } from './pageEnd';
+import { endAsInIOS, restAt, restSharp } from './pageEnd';
 import { useReveal } from './reveal';
 
 interface PageProps {
@@ -129,7 +129,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
   const place = (offset: number) => {
     const node = scroller.current!;
     const max = node.scrollHeight - node.clientHeight;
-    node.scrollTop = Math.min(max, Math.max(0, offset));
+    restAt(node, Math.min(max, Math.max(0, offset)));
     if (offset < 0) pullTo(field.stretch(-offset));
     else if (offset > max) pull.set(-rubberBand(offset - max, HEIGHT));
     else pullTo(0);
@@ -156,12 +156,16 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         void letGo();
         return;
       }
-      if (prefersReducedMotion() || Math.abs(info.vy) < 60) return;
+      if (prefersReducedMotion() || Math.abs(info.vy) < 60) return restSharp(node);
       fling.set(node.scrollTop);
       decay(fling, { velocity: -info.vy, min: 0, max: node.scrollHeight - node.clientHeight });
     },
   });
-  useEffect(() => fling.on('change', place), [fling]);
+  useEffect(() => {
+    const stands = () => scroller.current && restSharp(scroller.current);
+    const stops = [fling.on('change', place), fling.on('animationComplete', stands), fling.on('animationCancel', stands)];
+    return () => stops.forEach((stop) => stop());
+  }, [fling]);
 
   // At the top, a finger's pull moves the sheet the page is in, unless that is at its largest and the page refreshes.
   useEffect(() => {

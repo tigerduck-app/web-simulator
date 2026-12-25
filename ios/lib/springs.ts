@@ -65,6 +65,8 @@ export const SPRINGS = {
   swipeButton: swiftSpring(0.55, 0.7),
   /** A page that UIKit scrolls by itself, `setContentOffset(_:animated:)`. In milliseconds, which `JSAnimation` counts in. */
   settle: { type: 'keyframes', duration: 305, ease: [0.37, 0, 0.63, 1] },
+  /** A page whose own `scrollsToTop` answers a tap on the time. */
+  toTop: { ...swiftSpring(0.5, 1.057), kick: 10.4 },
   /** A pulled list springing back after release (UIScrollView's bounce). */
   rubber: { ...swiftSpring(0.589, 1), kick: 8.86 },
 } satisfies Record<string, Spring>;

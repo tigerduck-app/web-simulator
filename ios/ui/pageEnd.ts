@@ -19,11 +19,18 @@ export function endAsInIOS(node: HTMLElement) {
 /** Where a page was put by `restAt`, until it scrolls on. */
 const rests = new WeakMap<HTMLElement, number>();
 
-/** Puts a page at an offset, also between two whole points. */
+/** Puts a page at an offset, also between two whole points, which a slow scroll shows. */
 export function restAt(node: HTMLElement, offset: number) {
   node.scrollTop = offset;
   rests.set(node, node.scrollTop);
-  contentOf(node).style.translate = `0 ${node.scrollTop - offset}px`;
+  const less = node.scrollTop - offset;
+  contentOf(node).style.translate = less && Math.abs(less) < 1 ? `0 ${less}px` : '';
+}
+
+/** Lets a page that no longer scrolls stand on a whole point, where its text is sharp. */
+export function restSharp(node: HTMLElement) {
+  rests.delete(node);
+  endAsInIOS(node);
 }
 
 /** Puts a page `short` of its end, where iOS leaves one whose content has shrunk under it. */
