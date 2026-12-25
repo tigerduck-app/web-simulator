@@ -85,21 +85,20 @@ export const frame = () => new Promise<number>((done) => {
 });
 
 const loading = () => (window.__busy ?? 0) > 0 || !!document.querySelector('.nav-loading:not([data-away] *)');
-/** `later`: also what moves only later, as a label that goes after three seconds. */
-const moving = (later: boolean) => loading() || document.getAnimations().some(({ playState, timeline, effect }) => {
+/** `long`: also what takes a second or more, as the ring of a countdown or a label that goes after three. No way to a page does. */
+const moving = (long: boolean) => loading() || document.getAnimations().some(({ playState, timeline, effect }) => {
   if (playState !== 'running' || timeline !== document.timeline || (effect as KeyframeEffect | null)?.target?.closest('.cover')) return false;
-  const { endTime, progress } = effect!.getComputedTiming();
-  return endTime !== Infinity && (later || progress !== null);
+  return Number(effect!.getComputedTiming().endTime) < (long ? Infinity : 1000);
 });
 
 /** Waits until nothing has moved for two frames. A spinner does not count. */
-export const settled = async (later = true): Promise<void> => {
+export const settled = async (long = true): Promise<void> => {
   const latest = performance.now() + LOAD_MS;
   let end = performance.now() + STILL_MS;
   for (let still = 0; still < 2;) {
     await frame();
     if (loading()) end = Math.min(latest, performance.now() + STILL_MS);
-    still = moving(later) ? 0 : still + 1;
+    still = moving(long) ? 0 : still + 1;
     if (performance.now() > end) {
       console.error(`[steps] still moving after ${STILL_MS} ms`);
       return;
@@ -342,11 +341,11 @@ async function tap([x, y]: Point, element?: Element): Promise<boolean> {
 }
 
 /** Taps an element, and again where it comes to stand if it was still on its way, as on a sheet that the keyboard lifts. */
-async function tapOn(reach: () => Promise<Element>): Promise<void> {
+async function tapOn(reach: () => Promise<Element>, rest: () => Promise<void>): Promise<void> {
   for (let tries = 1; ; tries += 1) {
     const element = await reach();
     if (await tap(middle(element)!, tries < 4 ? element : undefined)) return;
-    await settled();
+    await rest();
   }
 }
 
@@ -449,10 +448,11 @@ function type(field: HTMLInputElement | HTMLTextAreaElement, typed: string) {
 
 async function perform(step: Step, { lang, app = [], late, brisk = false, pauses, signal }: PlayOptions) {
   const paced = late !== undefined;
+  const rest = () => restOf({ brisk, pauses });
   const seek = (target: Target, kinds?: readonly Kind[]) => find(target, lang, middle, kinds, signal);
   const reach = async (target: Target) => middle(await seek(target))!;
-  if ('tab' in step) await tapOn(() => seek(step.tab, ['tab']));
-  else if ('tap' in step) await tapOn(() => seek(step.tap));
+  if ('tab' in step) await tapOn(() => seek(step.tab, ['tab']), rest);
+  else if ('tap' in step) await tapOn(() => seek(step.tap), rest);
   else if ('hold' in step) {
     const finger = touch(...await reach(step.hold));
     await sleep(1000);
@@ -476,7 +476,7 @@ async function perform(step: Step, { lang, app = [], late, brisk = false, pauses
   else if ('type' in step) {
     const element = await find(step.into, lang, middle, undefined, signal);
     await tap(middle(element)!);
-    await settled();
+    await rest();
     const field = isField(element) ? element : document.activeElement;
     if (!isField(field)) throw new Error('there is no field to type into');
     type(field, step.type);
@@ -502,9 +502,12 @@ interface PlayOptions {
   signal?: AbortSignal;
 }
 
+/** Someone who came for a screen waits only until the page stands. */
+const restOf = ({ brisk, pauses }: Pick<PlayOptions, 'brisk' | 'pauses'>) => settled(!brisk && !pauses);
+
 /** Performs steps on the page. */
 export async function play(steps: readonly Step[], options: PlayOptions): Promise<void> {
-  const { instant = false, brisk = false, pauses, signal } = options;
+  const { instant = false, pauses, signal } = options;
   const root = document.documentElement;
   const before = root.dataset.instant;
   if (instant) root.dataset.instant = '';
@@ -524,7 +527,7 @@ export async function play(steps: readonly Step[], options: PlayOptions): Promis
         signal?.throwIfAborted();
         throw new Error(`${JSON.stringify(step)}: ${error instanceof Error ? error.message : error}`);
       }
-      await settled(!brisk);
+      await restOf(options);
     }
   } finally {
     if (instant && before === undefined) delete root.dataset.instant;

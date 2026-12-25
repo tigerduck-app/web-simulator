@@ -137,9 +137,14 @@ export class TigerDuckSimulator extends HTMLElement {
     return lang !== this.#told.lang || screen !== this.#told.screen;
   }
 
-  /** Another screen or language starts the app again. The picture of what comes covers that, where there is one. */
+  /** The picture of what comes covers the way to another screen, where there is one. */
   async #change() {
     const change = ++this.#changes;
+    // Its host may set several attributes in one go.
+    await null;
+    if (change !== this.#changes) return;
+    // Someone who watches sees it go there from where it is.
+    if (this.#state.interval) return this.#catchUp();
     let src: string;
     let pictured: boolean;
     do {
