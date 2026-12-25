@@ -202,9 +202,9 @@ function Browser({ url, title }: { url: string; title?: string }) {
           </Motion>
         ) : loading || refused ? null : (
           <div className="browser-failure">
-            <Icon name={sf('wifi.exclamationmark')} size={48} />
-            <h2 className="title-2 bold lines">{han(t('browser_error_title'))}</h2>
-            <p className="subheadline lines">{t('browser_error_message', host)}</p>
+            <Icon name={sf('exclamationmark.triangle')} size={36} />
+            <h2 className="headline lines">{han(t('browser_error_title'))}</h2>
+            <p className="caption lines">{t('browser_error_message', host)}</p>
             <Pressable className="browser-retry" onClick={reloadOrStop}>{t('action_retry')}</Pressable>
           </div>
         )}
@@ -222,7 +222,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
           <button type="button" aria-label={joined(t('browser_sign_in_failed_short'), t('action_retry'))} />
           <Icon name={sf('exclamationmark.triangle', 'semibold')} size={15} />
           <span>{t('browser_sign_in_failed_short')}</span>
-          <Pressable className="browser-retry accent" tabIndex={-1}>{t('action_retry')}</Pressable>
+          <Pressable className="browser-retry" tabIndex={-1}>{t('action_retry')}</Pressable>
         </div>
       ) : copied ? (
         <div key={copied} className="browser-notice glass subheadline semibold" role="status">

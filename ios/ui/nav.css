@@ -62,7 +62,6 @@
 :root[data-theme='dark'] .page-thumb { background: rgb(255 255 255 / 0.5); }
 @media (prefers-reduced-motion: reduce) { .page-thumb { transition: none; } }
 .page-tools { display: flex; gap: 12px; }
-.page-overlay { position: absolute; z-index: 11; }
 
 .page-tools { align-items: center; }
 .refresh-again { position: absolute; z-index: 1; top: 128px; left: 0; right: 0; text-align: center; color: var(--text-2); opacity: 0; transition: opacity 0.2s ease-out; pointer-events: none; }

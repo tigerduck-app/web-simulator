@@ -31,10 +31,11 @@
 .browser-page mark { color: #000; background: #ffe8a3; }
 .browser-page mark[data-current] { background: #ffb340; }
 
-.browser-failure { position: absolute; inset: 62px 0 34px; padding: 0 16px; display: grid; justify-items: center; align-content: center; text-align: center; }
-.browser-failure .sf { color: var(--label-2); margin-bottom: 15.33px; }
-.browser-failure p { margin-top: 2px; color: var(--label-2); white-space: pre-line; }
-.browser-retry { margin-top: 24px; height: 34.33px; padding: 0 12px; border-radius: 17px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
+/* The app's LoadFailureView. */
+.browser-failure { position: absolute; inset: 62px 0 34px; padding: 0 16px; display: grid; gap: 8px; justify-items: center; align-content: center; text-align: center; }
+.browser-failure > .sf { color: #ff9500; }
+.browser-failure > p { color: var(--text-2); white-space: pre-line; }
+.browser-retry { height: 34.33px; padding: 0 12px; border-radius: 17px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.18); color: var(--accent); }
 
 .browser-top { position: absolute; top: 66px; left: 16px; right: 16px; display: flex; gap: 12px; }
 /* `--shrunk` goes from 0 to 1 as the bars shrink to a capsule around the host, which stays; all else fades towards it. */
@@ -73,7 +74,7 @@
 /* iOS counts this symbol a pixel narrower than its picture. */
 .browser-refused .sf { margin-right: -0.33px; color: var(--red-on-glass); }
 .browser-refused > button:first-of-type { position: absolute; inset: 0; pointer-events: none; }
-.browser-refused .browser-retry { margin: 0; height: 32px; font: inherit; }
+.browser-refused .browser-retry { height: 32px; font: inherit; }
 @keyframes browser-notice { from { opacity: 0; transform: translateY(-48px); } }
 
 .find-bar { position: absolute; bottom: 34px; left: 16px; right: 16px; display: flex; gap: 8px; animation: find-bar 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -113,7 +114,7 @@
 /* The shrunk sheet leaves its symbols between two pixels. */
 .browser-action-icon { translate: 0.13px -0.2px; width: 24px; display: grid; place-content: center; color: var(--accent); }
 .browser-actions .browser-row:disabled { color: var(--label-3); }
-.browser-opens { margin-left: auto; color: var(--label-3); }
+.browser-actions .disclosure { margin-left: auto; }
 .browser-zoom { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 19px; corner-shape: var(--capsule); background: var(--fill-3); }
 .browser-zoom button { width: 40px; height: 32px; display: grid; place-content: center; }
 .browser-zoom .browser-zoom-reset { width: auto; height: auto; min-width: 46.33px; margin-inline: 2.83px; line-height: 20.33px; }

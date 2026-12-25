@@ -137,6 +137,12 @@
     1.07843,
     0
   ],
+  "arrow.up.right.square@regular~22" : [
+    1.15152,
+    1.09091,
+    1.09091,
+    -0
+  ],
   "arrow.up.right.square@semibold" : [
     1.17857,
     1.10714,
@@ -1276,6 +1282,12 @@
     1.11765,
     1.11765,
     0
+  ],
+  "exclamationmark.triangle@regular" : [
+    1.22619,
+    1.11905,
+    1.10714,
+    0.00595
   ],
   "exclamationmark.triangle@semibold" : [
     1.25,
@@ -2590,18 +2602,6 @@
     1.23529,
     1.23529,
     0
-  ],
-  "wifi.exclamationmark@regular" : [
-    1.32143,
-    1.25,
-    1.19048,
-    0.02976
-  ],
-  "wifi.exclamationmark@regular~48" : [
-    1.3125,
-    1.24306,
-    1.1875,
-    0.02778
   ],
   "xmark.circle.fill@regular" : [
     1.17857,
