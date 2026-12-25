@@ -28,6 +28,8 @@ const DEFAULTS = {
   showClassroom: true,
   outlineRequiredCourses: false,
   showAllPeriods: false,
+  /** The demo account never withdrew from a course, so nothing on the table hangs on it. */
+  showWithdrawnCourses: false,
   /** The class table's course names, as a multiple of their usual size. */
   courseNameSize: 1,
   englishCourseNames: true,

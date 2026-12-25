@@ -1,44 +1,34 @@
 {
- "version": "4.2.14",
- "build": "151",
+ "version": "4.2.15",
+ "build": "152",
  "whatsNew": {
   "zh": {
-   "title": "4.2.14 更新內容",
+   "title": "4.2.15 更新內容",
    "items": [
     {
-     "symbol": "arrow.down.circle",
-     "title": "課程檔案",
-     "body": "長按可刪除下載快取"
+     "symbol": "calendar",
+     "title": "課表",
+     "body": "可於設定中開啟「顯示退選課程」"
     },
     {
-     "symbol": "megaphone",
-     "title": "公告",
-     "body": "修正滑動已讀行為"
-    },
-    {
-     "symbol": "paintbrush",
-     "title": "介面",
-     "body": "修正課程面板與深色模式的顯示"
+     "symbol": "square.and.arrow.up",
+     "title": "匯出課表",
+     "body": "修正圖片上的禁止標誌"
     }
    ]
   },
   "en": {
-   "title": "What's new in 4.2.14",
+   "title": "What's new in 4.2.15",
    "items": [
     {
-     "symbol": "arrow.down.circle",
-     "title": "Course files",
-     "body": "Touch and hold to delete a cached file"
+     "symbol": "calendar",
+     "title": "Class table",
+     "body": "Turn on \"Show withdrawn courses\" in Settings"
     },
     {
-     "symbol": "megaphone",
-     "title": "Bulletins",
-     "body": "Fixes swiping to mark as read"
-    },
-    {
-     "symbol": "paintbrush",
-     "title": "Interface",
-     "body": "Fixes the display of course sheets and dark mode"
+     "symbol": "square.and.arrow.up",
+     "title": "Class table export",
+     "body": "Fixes the no-entry signs in the picture"
     }
    ]
   }
