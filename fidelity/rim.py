@@ -12,8 +12,7 @@ CLOSE = ((9, 6), (6, 5), (4, 4), (4, 4))
 ANYWHERE = ((24, 24), (12, 12), (6, 6), (4, 4), (4, 4))
 # What the next step may be beside the last.
 FASTER = (0.5, 1, 1.5, 2)
-# How much higher a drop may have become, to each side. It is round at the ends then. In a shell it is almost as high as
-# that, and would find the shell's edges, so there it is tried only when nothing else is seen well.
+# How much higher a drop may have become, to each side. It is round at the ends then.
 HIGHER = (-6, 6, 12)
 # How far each side is looked for when it was not seen well.
 SEARCH = range(-105, 106, 30)
@@ -78,29 +77,19 @@ def edges(picture, box, reach):
     return wide[:, 0] * (share[at] + part / 60), seen, points, out
 
 
-# What may change in a box: each of its six numbers.
-FREE = np.eye(6)
-
-
-def whole(box):
-    """What may change in one that only grows as a whole."""
-    middle = [(box[0] + box[1]) / 2] * 2 + [(box[2] + box[3]) / 2] * 2
-    return np.array([[*(box[:4] - middle), box[4], 0]]).T / (box[1] - box[0]) * 2
-
-
-def pull(steps, box, rounds, ways=FREE):
+def pull(steps, box, rounds):
     """The box drawn to the edges near it, and the share of the lines that agree with it."""
     light = np.diag([1e-3] * 4 + [0.3, 0.3])
     for reach in rounds:
         off, seen, points, out = edges(steps, box, reach)
-        moves = np.stack([((outline(box + side)[0] - points) * out).sum(0) for side in np.eye(6) / 2], 1) * 2 @ ways
-        change = np.zeros(ways.shape[1])
+        moves = np.stack([((outline(box + side)[0] - points) * out).sum(0) for side in np.eye(6) / 2], 1) * 2
+        change = np.zeros(6)
         for _ in range(12):
             left = off - moves @ change
             loose = max(0.4, 1.5 * np.median(np.abs(left[seen]))) if seen.any() else 1
             weight = (seen / (1 + (left / loose) ** 2) ** 2)[:, None]
-            change = np.linalg.solve(moves.T @ (moves * weight) + ways.T @ light @ ways, (moves * weight).T @ off)
-        box = box + ways @ change
+            change = np.linalg.solve(moves.T @ (moves * weight) + light, (moves * weight).T @ off)
+        box = box + change
         box[1], box[3] = max(box[1], box[0] + 12), max(box[3], box[2] + 12)
         # A corner's size beyond what is drawn would not come back from there.
         box[4:] = np.where(box[4:] < ROUND / 2, drawn(box)[4:], box[4:])
@@ -108,22 +97,20 @@ def pull(steps, box, rounds, ways=FREE):
     return box, (seen & (np.abs(off) < 1)).mean()
 
 
-def best(steps, guesses, reaches, ways=FREE):
-    return max((pull(steps, guess, rounds, ways) for guess in guesses for rounds in reaches), key=lambda one: one[1])
+def best(steps, guesses, reaches):
+    return max((pull(steps, guess, rounds) for guess in guesses for rounds in reaches), key=lambda one: one[1])
 
 
-def steps(picture, behind, known, hidden):
+def steps(picture, behind, known):
     """What tells an edge in it, and how many times fainter than the strongest one may be. Where it is known what lay there
-    before, only what the shape changes counts. What is hidden is not a number, and so is no edge, nor is what lies next
-    to it."""
+    before, only what the shape changes counts."""
     soft, own = gaussian_filter(picture, 0.8), gaussian_filter(np.where(known, picture - behind, 0), 0.8)
     sure = known.astype(np.float32)
-    tell = lambda places, _: np.where(read(hidden, places) > 0, np.nan, np.gradient(np.where((read(sure, places) > 0.99).all(1)[:, None], read(own, places), read(soft, places)), axis=1))
-    # The light of a shell's rim reaches further in than what is hidden, and is fainter than the drop's.
-    return tell, 1.5 if hidden.any() else 2.5
+    tell = lambda places, _: np.gradient(np.where((read(sure, places) > 0.99).all(1)[:, None], read(own, places), read(soft, places)), axis=1)
+    return tell, 2.5
 
 
-def roughly(pictures, times, rests, hidden, ways=FREE):
+def roughly(pictures, times, rests):
     """From the first picture on. What lies behind comes from the pictures in which it rests, here or there, each place
     from the one in which it rests farthest away: glass has a shadow."""
     behind, far = np.full(pictures[0].shape, np.nan, np.float32), np.full(pictures[0].shape, -np.inf)
@@ -148,12 +135,10 @@ def roughly(pictures, times, rests, hidden, ways=FREE):
             for j, faster in ((since, FASTER), (sure[-2], (1,))):
                 goes = (last - found[j][0]) * (times[i] - times[sure[-1]]) / (times[sure[-1]] - times[j])
                 guesses += [last + goes * more for more in faster]
-        line = steps(picture, np.nan_to_num(behind), known, hidden)
-        higher = [np.array([*box[:2], box[2] - more, box[3] + more, (box[3] - box[2]) / 2 + more, ROUND]) for box in [last, *guesses[1 + len(rests):3 + len(rests)]] for more in HIGHER if not falls and ways is FREE]
-        seen = best(line, guesses + higher * (not hidden.any()), reaches, ways)
-        if higher and seen[1] < SURE:
-            seen = max(seen, best(line, higher, reaches), key=lambda one: one[1])
-        for sides in ((0, 1), (2, 3))[:1 + falls] if ways is FREE else ():
+        line = steps(picture, np.nan_to_num(behind), known)
+        higher = [np.array([*box[:2], box[2] - more, box[3] + more, (box[3] - box[2]) / 2 + more, ROUND]) for box in [last, *guesses[1 + len(rests):3 + len(rests)]] for more in HIGHER if not falls]
+        seen = best(line, guesses + higher, reaches)
+        for sides in ((0, 1), (2, 3))[:1 + falls]:
             if seen[1] < SURE:
                 moves = [last + (np.arange(6) == sides[0]) * one + (np.arange(6) == sides[1]) * other for one in SEARCH for other in SEARCH]
                 seen = max(seen, best(line, moves, reaches[:1]), key=lambda one: one[1])
@@ -161,7 +146,7 @@ def roughly(pictures, times, rests, hidden, ways=FREE):
     return found
 
 
-def closely(pictures, found, hidden, ways=FREE):
+def closely(pictures, found):
     """Once more, each place's background now taken from the nearest picture that shows it: it may have moved too."""
     count, order = len(pictures), np.arange(len(pictures))[:, None, None]
     free = np.stack([outside(pictures[0].shape, box, 9) for box, _ in found])
@@ -175,25 +160,26 @@ def closely(pictures, found, hidden, ways=FREE):
         near = [found[j][0] for j in (i - 1, i, i + 1) if 0 <= j < count]
         # An icon on each side can hold both; the middle between its neighbours is past them.
         guesses = near + [(near[0] + near[-1]) / 2] + [box for box, _ in again[-1:]]
-        again.append(best(steps(picture, behind, known[i], hidden), guesses, (CLOSE,), ways))
+        again.append(best(steps(picture, behind, known[i]), guesses, (CLOSE,)))
     return again
 
 
-def rims(pictures, times, rests, swells=False, shell=None):
-    """The box in each picture, or None where it is not found. `rests`: a picture and the box in it, for each place
-    where it rests, the first of which is before the first picture. What `swells` only grows as a whole. The rim of the
-    `shell` that it lies in is no edge of it: its light changes too."""
-    ways = whole(rests[0][1]) if swells else FREE
-    size = pictures[0].shape
-    hidden = np.zeros(size) if shell is None else np.float32(outside(size, shell, -3) & ~outside(size, shell, 3))
-    # A movie repeats a picture at times, with a few pixels that differ. What moves has not stopped for that.
+def fresh(pictures):
+    """Those that are new. A movie repeats a picture at times, with a few pixels that differ: what moves has not stopped for that."""
     new = [0]
     for i, picture in enumerate(pictures):
         if (np.abs(picture - pictures[new[-1]]) > 12).sum() > REPEATS:
             new.append(i)
+    return new
+
+
+def rims(pictures, times, rests):
+    """The box in each picture, or None where it is not found. `rests`: a picture and the box in it, for each place
+    where it rests, the first of which is before the first picture."""
+    new = fresh(pictures)
     own = [pictures[i] for i in new]
-    found = roughly(own, [times[i] for i in new], rests, hidden, ways)
+    found = roughly(own, [times[i] for i in new], rests)
     for _ in range(2):
-        found = closely(own, found, hidden, ways)
+        found = closely(own, found)
     found = [found[np.searchsorted(new, i, "right") - 1] for i in range(len(pictures))]
     return [box if agree > AGREES else None for box, agree in found]

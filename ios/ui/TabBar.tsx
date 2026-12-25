@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useMotionValue } from 'motion/react';
-import { BAR_SWELLS, FIRST_VISIT, LEARNS, rises, TAB_HELD, TAB_SETTLES, TAB_WIDER, tabBetween, tabEnd, tabHeld, tabLetsGo, tabLook, VISIT, VISIT_RIGHT, type Sides } from '../lib/drop';
+import { BAR_SWELLS, FIRST_VISIT, LEARNS, rises, TAB_HELD, TAB_HIGHER, TAB_SETTLES, TAB_WIDER, tabBetween, tabEnd, tabHeld, tabLetsGo, tabLook, VISIT, VISIT_RIGHT, type Sides } from '../lib/drop';
 import { secondButton } from '../lib/gesture';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { Icon, iconSize, type Symbol } from './Icon';
@@ -31,7 +31,7 @@ const LOWER = 0.25;
 /** The glass goes after the finger that drags it by this much. */
 const LAGS_MS = 75;
 const SLOP = 8;
-/** A finger that is down for longer is no tap, and the drop then takes as long to turn to that curve. */
+/** Once a finger lifts, the drop turns to the curve of a tap in as long as it was down, and in so long at most. */
 const TURNS = 0.1;
 const HOLD_MS = 500;
 
@@ -162,7 +162,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
     let higher = 0;
     let swells = 0;
     /** How much of the way is a tap's, the rest being a finger's that stays, and when that was last drawn. */
-    let tapped = first === index ? 0 : 1;
+    let tapped = 0;
     let drawnAt = 0;
     const narrowest = Math.min(...places.map((place) => place.width));
     let widest = places[first].width;
@@ -192,11 +192,9 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       } else {
         now = underFinger(seconds);
         const held = tabHeld(seconds);
-        if (first === index) held.height = TAB_WIDER * rises(seconds);
+        if (first === index) held.height = TAB_HIGHER * rises(seconds);
         if (dragged !== null) held.height -= LOWER * (wide.get() - narrowest);
-        const goal = first === index || dragged !== null || (seconds > TURNS && (lifted === null || lifted > VISIT.up)) ? 0 : 1;
-        const most = Math.max(0, seconds - drawnAt) / TURNS;
-        tapped += Math.min(most, Math.max(-most, goal - tapped));
+        if (first !== index && dragged === null && lifted !== null && lifted <= VISIT.up) tapped = Math.min(1, tapped + (seconds - drawnAt) / Math.max(0.01, Math.min(TURNS, lifted)));
         drawnAt = seconds;
         const mix = (a: number, b: number) => a + (b - a) * tapped;
         const goes = tabBetween(from, target, seconds, tap);

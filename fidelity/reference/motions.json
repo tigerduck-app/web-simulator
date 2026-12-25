@@ -23,9 +23,9 @@
       {"wait": 500}
     ],
     "follow": [
-      {"name": "bar as the drop goes right", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "swells": true, "select": ".tabbar"},
+      {"name": "bar as the drop goes right", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "select": ".tabbar"},
       {"name": "drop to the third tab", "in": "bar as the drop goes right", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [166.66, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"},
-      {"name": "bar as the drop goes left", "step": 3, "still": 2, "way": "width", "strip": [0, 770, 402, 104], "rim": {"2": [21, 791, 360, 62, 31]}, "swells": true, "select": ".tabbar"},
+      {"name": "bar as the drop goes left", "step": 3, "still": 2, "way": "width", "strip": [0, 770, 402, 104], "rim": {"2": [21, 791, 360, 62, 31]}, "select": ".tabbar"},
       {"name": "drop to the first tab", "in": "bar as the drop goes left", "step": 3, "still": 2, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [166.66, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"}
     ]
   },
@@ -42,11 +42,11 @@
       {"wait": 1500}
     ],
     "follow": [
-      {"name": "bar as the drop goes right", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "swells": true, "select": ".tabbar"},
+      {"name": "bar as the drop goes right", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "select": ".tabbar"},
       {"name": "drop to the third tab", "in": "bar as the drop goes right", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [166.66, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"},
-      {"name": "bar as the drop goes left", "step": 3, "still": 2, "way": "width", "strip": [0, 770, 402, 104], "rim": {"2": [21, 791, 360, 62, 31]}, "swells": true, "select": ".tabbar"},
+      {"name": "bar as the drop goes left", "step": 3, "still": 2, "way": "width", "strip": [0, 770, 402, 104], "rim": {"2": [21, 791, 360, 62, 31]}, "select": ".tabbar"},
       {"name": "drop to the first tab", "in": "bar as the drop goes left", "step": 3, "still": 2, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [166.66, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"},
-      {"name": "bar as the drop goes right again", "step": 5, "still": 4, "way": "width", "strip": [0, 770, 402, 104], "rim": {"4": [21, 791, 360, 62, 31]}, "swells": true, "select": ".tabbar"},
+      {"name": "bar as the drop goes right again", "step": 5, "still": 4, "way": "width", "strip": [0, 770, 402, 104], "rim": {"4": [21, 791, 360, 62, 31]}, "select": ".tabbar"},
       {"name": "drop to the third tab again", "in": "bar as the drop goes right again", "step": 5, "still": 4, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"4": [25, 795, 83.42, 54], "2": [166.66, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"}
     ]
   },
@@ -231,7 +231,7 @@
       {"wait": 700}
     ],
     "follow": [
-      {"name": "bar under a finger that drags", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "swells": true, "select": ".tabbar"},
+      {"name": "bar under a finger that drags", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "select": ".tabbar"},
       {"name": "drop under a finger that drags", "in": "bar under a finger that drags", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [293.57, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"}
     ]
   },
@@ -265,7 +265,7 @@
       {"wait": 900}
     ],
     "follow": [
-      {"name": "bar under a finger that stays", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "swells": true, "select": ".tabbar"},
+      {"name": "bar under a finger that stays", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "select": ".tabbar"},
       {"name": "drop under a finger that stays", "in": "bar under a finger that stays", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [230.15, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"}
     ]
   },

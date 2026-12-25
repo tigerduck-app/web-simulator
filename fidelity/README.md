@@ -131,8 +131,7 @@ is compared. `follow` names what to compare in one:
 | `strip` | `[x, y, width, height]` in points, the part of the movie to look at |
 | `way` | `x`, `y`, `size`, `fade` (its opacity) or `shade` (how much black lies over the strip); of an outline `left`, `right`, `top`, `bottom`, `width` or `height`, or a list of them |
 | `rim` | Follows the outline of a drop: `{step: [x, y, width, height]}`, where it rests at the end of each step named |
-| `swells` | The outline only grows as a whole, as the tab bar does |
-| `in` | The name of an outline that this one lies in and swells with |
+| `in` | The name of the tab bar that this drop of glass is in |
 | `pours` | Follows the glass that a button pours out as: the button's box at `still` |
 | `lasts` | Seconds of the movement that count |
 | `held` | How opaque it is under the finger, known from a lossless picture: the movie's greys are up to 1% off, and its curve is stretched to that |

@@ -9,8 +9,7 @@ seconds. The strip is cut out of the frame at `still` and looked for in every ot
   shade  how much darker it is
 With "rests", times and the box in points where an outline stands then, `still` first, the strip is where to look for it:
   left, right, top, bottom, width, height   how many points that has moved or grown (rim.py)
-With "swells" the outline only grows as a whole.
-With "in", the name of another such ask, it lies in that outline and swells with it.
+With "in", the name of another such ask, it is the drop of glass in the tab bar, which is that one (bar.py).
 With "pours", the box in points of a button that stands at `still`, those ways are of the glass it pours out as.
 `grain` is the smallest step that the movie can show. The value is null where the strip or outline is not found.
 """
@@ -21,6 +20,7 @@ import sys
 import numpy as np
 from scipy.ndimage import find_objects, gaussian_filter, label, map_coordinates, maximum_filter
 
+from bar import follow as drops
 from rim import ROUND, rims
 
 SCALE = 3
@@ -119,26 +119,6 @@ def pixels(box, x, y):
     return np.array([left - x - 0.5, left + wide - x - 0.5, top - y - 0.5, top + high - y - 0.5, *corners])
 
 
-def grown(stands, box):
-    """Its middle at rest and now, and how much larger it is."""
-    return [np.array([side[0] + side[1], side[2] + side[3]]) / 2 for side in (stands, box)] + [(box[1] - box[0]) / (stands[1] - stands[0])]
-
-
-def swollen(picture, stands, box):
-    """The picture with what is in a swollen shell back at the size it has at rest."""
-    if box is None:
-        return picture
-    middle, now, more = grown(stands, box)
-    return map_coordinates(picture, np.mgrid[:picture.shape[0], :picture.shape[1]] * more + (now - middle * more)[::-1, None, None], order=1, mode="nearest")
-
-
-def back(inner, stands, box):
-    if box is None:
-        return None
-    middle, now, more = grown(stands, box)
-    return np.concatenate([(inner[:2] - middle[0]) * more + now[0], (inner[2:4] - middle[1]) * more + now[1], inner[4:]])
-
-
 def sharp(image):
     """What a rim changes and a shadow does not."""
     return gaussian_filter(image, 0.5) - gaussian_filter(image, 1.2)
@@ -214,9 +194,23 @@ def main():
         own = lines[ask["name"]]
         return sorted((index for index in own if own[index][1] or wanted(ask, index)), key=lambda index: 0 if own[index][1] else abs(seen[index] - ask["still"]))
 
+    def tabs(bar, drop):
+        """The tab bar's box in each picture, and that of the drop in it."""
+        if bar["name"] not in boxes:
+            x, y = [round(side * SCALE) for side in bar["strip"][:2]]
+            pictures = {index: line.astype(np.float32) for index, (line, _) in lines[drop["name"]].items()}
+            rests = [(next(pictures[index] for index in pictures if seen[index] <= time < after[index]), pixels(box, x, y)) for time, box in drop["rests"]]
+            found = drops([pictures[index] for index in sorted(pictures)], pixels(bar["rests"][0][1], x, y), rests)
+            boxes[bar["name"]] = [dict(zip(sorted(pictures), one)) for one in zip(*found)]
+        return boxes[bar["name"]]
+
     def follow(ask):
         """The outline's box in each picture. Several ways follow the same one, which takes long to find."""
-        same = json.dumps([ask.get(key) for key in ("rests", "strip", "from", "until", "in", "pours", "swells")])
+        inner = next((one for one in asks if ask["name"] in (one["name"], one.get("in")) and "in" in one), None)
+        if inner:
+            bar = next(one for one in asks if one["name"] == inner["in"])
+            return tabs(bar, inner)[ask is not bar]
+        same = json.dumps([ask.get(key) for key in ("rests", "strip", "from", "until", "pours")])
         if same not in boxes:
             x, y = [round(side * SCALE) for side in ask["strip"][:2]]
             pictures = {index: line.astype(np.float32) for index, (line, _) in lines[ask["name"]].items()}
@@ -226,12 +220,8 @@ def main():
                 boxes[same] = {index: evenly(box, found[order(ask)[0]]) for index, box in found.items()}
                 return boxes[same]
             rests = [(next(index for index in pictures if seen[index] <= time < after[index]), pixels(box, x, y)) for time, box in ask["rests"]]
-            shell = follow(next(one for one in asks if one["name"] == ask["in"])) if "in" in ask else {}
-            stands = shell[rests[0][0]] if shell else None
-            for index, box in shell.items():
-                pictures[index] = swollen(pictures[index], stands, box)
-            found = rims([pictures[index] for index in order(ask)], [seen[index] for index in order(ask)], [(pictures[index], box) for index, box in rests], ask.get("swells"), stands)
-            boxes[same] = {index: box if box is None or index not in shell else back(box, stands, shell[index]) for index, box in zip(order(ask), found)}
+            found = rims([pictures[index] for index in order(ask)], [seen[index] for index in order(ask)], [(pictures[index], box) for index, box in rests])
+            boxes[same] = dict(zip(order(ask), found))
         return boxes[same]
 
     for ask in asks:

@@ -29,7 +29,7 @@ const span = ({ steps }, { step }, times) => {
 };
 
 const ruler = join(import.meta.dirname, 'motion.py');
-const measuredBefore = (kept) => ['motion.py', 'rim.py'].every((one) => statSync(join(import.meta.dirname, one)).mtimeMs < statSync(kept).mtimeMs);
+const measuredBefore = (kept) => ['motion.py', 'rim.py', 'bar.py'].every((one) => statSync(join(import.meta.dirname, one)).mtimeMs < statSync(kept).mtimeMs);
 
 /** A motion that was recorded more than once has a movie for each take. */
 const takesOf = (name) => [1, 2, 3, 4, 5].filter((take) => !motions[name].unlike?.includes(take)).map((take) => (take === 1 ? name : `${name}.take${take}`)).filter((take) => existsSync(file(take, 'json')));
@@ -51,8 +51,8 @@ async function measure(name, take) {
   const motion = motions[name];
   const { startedAt, steps } = readJson(file(take, 'json'));
   const times = steps.map(({ from, until }) => [from, until]);
-  const ask = motion.follow.map(({ name: what, strip, rim, in: shell, pours, swells, way, still, ...one }) => ({
-    name: what, strip, in: shell, pours, swells, way, still: times[still][1], ...span(motion, one, times),
+  const ask = motion.follow.map(({ name: what, strip, rim, in: bar, pours, way, still, ...one }) => ({
+    name: what, strip, in: bar, pours, way, still: times[still][1], ...span(motion, one, times),
     // The place it starts from comes first.
     rests: rim && Object.entries(rim).map(([step, box]) => [times[step][1], box]).sort(([a], [b]) => (b === times[still][1]) - (a === times[still][1])),
   })).map((one) => ({ ...one, until: Math.min(one.until, 1e6) }));
@@ -153,6 +153,11 @@ async function watch(browser, { steps, follow }, variant, late) {
 
 const outlined = ({ rim, pours }) => rim || pours;
 
+/** So many points a drop's sides seem to move as its tab's grey turns into glass, where it stands. */
+const TURNS = 1;
+/** From the last moment at which it stands. */
+const begun = (points) => points.slice(Math.max(0, points.findIndex(([, value]) => Math.abs(value - points[0][1]) > TURNS) - 1));
+
 /** A button swells by less than this many points on each side, and its menu's first picture is further off. */
 const LEAVES = 9;
 /** And it does so for longer than this. */
@@ -176,6 +181,7 @@ function moves(one, curve, leaves) {
   const whole = found.flat().filter(([, value]) => value !== null);
   const points = whole.filter(([time]) => time <= whole[1][0] + (one.lasts ?? Infinity));
   const pours = points.findIndex(([time], i) => i && time >= leaves);
+  if (one.in) return [begun(points)];
   // One that goes back into its button does not wait.
   if (!one.pours || pours < 2 || points[pours][0] - points[1][0] < SWELLS) return [points];
   // Its first pictures are too small to read, so that it is first seen on its way.
