@@ -44,6 +44,8 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
       run.natural += natural;
     } else runs.push({ space, letters: letter, natural });
   });
+  // Beside Chinese letters, which are few and wide, the plain spaces come nearest.
+  if (HAN.test(words)) return runs.map(({ space, letters }, i) => <span key={i} style={{ letterSpacing: `${(space / 3).toFixed(3)}px` }}>{letters}</span>);
   let [wanted, stands] = [0, 0];
   return runs.map(({ space, letters, natural }, i) => {
     const count = [...letters].filter((letter) => letter !== SOFT_HYPHEN).length;
