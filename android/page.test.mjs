@@ -632,6 +632,7 @@ check('keeps a mail back that may still be undone, and asks before it drops one'
   await phone.getByRole('dialog').getByRole('button', { name: 'Send' }).click();
   await phone.getByRole('button', { name: 'Undo' }).click();
   await phone.locator('.snackbar').waitFor();
+  await phone.getByRole('dialog', { name: 'Send this mail?' }).waitFor({ state: 'detached' });
   // A swipe back does not take it along unasked.
   await page.mouse.move(...at(6, 700));
   await page.mouse.down();
