@@ -125,6 +125,28 @@ check('leaves the search field where a resting finger has it', async (t) => {
   assert.deepEqual(failed, []);
 });
 
+check('shows the search field by a tap on the time after it was folded without motion', async (t) => {
+  const page = await phone(t, 'settings');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const finger = await realFinger(page);
+  const open = () => page.locator('.search-row[data-open]').count();
+  const drag = async (from, by) => {
+    await finger.down(200, from);
+    for (let i = 1; i <= 10; i += 1) await finger.move(200, from + (by * i) / 10);
+    await page.waitForTimeout(150);
+    await finger.up();
+    await page.waitForTimeout(500);
+  };
+  await drag(400, 90);
+  assert.equal(await open(), 1);
+  await drag(500, -48);
+  assert.equal(await open(), 0);
+  await drag(700, -300);
+  await page.mouse.click(83, 30);
+  await page.waitForTimeout(500);
+  assert.equal(await open(), 1);
+});
+
 check('shows the last of two screens asked for in a row', async (t) => {
   const page = await visit(t, '/embed/test.html?lang=en');
   const wrong = [];

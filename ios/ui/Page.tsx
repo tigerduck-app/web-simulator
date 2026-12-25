@@ -129,7 +129,11 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
   const place = (offset: number) => {
     const node = scroller.current!;
     const max = node.scrollHeight - node.clientHeight;
-    restAt(node, Math.min(max, Math.max(0, offset)));
+    if (offset < max) restAt(node, Math.max(0, offset));
+    else {
+      node.scrollTop = max;
+      restSharp(node);
+    }
     if (offset < 0) pullTo(field.stretch(-offset));
     else if (offset > max) pull.set(-rubberBand(offset - max, HEIGHT));
     else pullTo(0);

@@ -68,14 +68,17 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
       scrolls.set(at);
       if (folds) {
         // The app takes the field away as soon as less than a point is left.
+        const leave = () => stops.forEach((stop) => stop());
         const stops = [
           scrolls.on('change', (now) => {
-            if (end - now >= 1 || !row.current || inUse()) return;
+            if (end - now >= 1) return;
+            leave();
+            if (!row.current || inUse()) return;
             scrolls.stop();
             turn(false);
           }),
-          scrolls.on('animationCancel', () => stops.forEach((stop) => stop())),
-          scrolls.on('animationComplete', () => stops.forEach((stop) => stop())),
+          scrolls.on('animationCancel', leave),
+          scrolls.on('animationComplete', leave),
         ];
       }
       void animateTo(scrolls, end, spring('settle'));
