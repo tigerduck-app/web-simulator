@@ -3,7 +3,7 @@
 照著 App 逐頁重畫時遇到的例外：同一種東西在不同頁面長得不同、名稱不同或行為不同，而看不出原因。
 供 App 統一設計時挑選；統一後，模擬器這邊也能刪掉對應的特例，改用同一個元件。
 
-- 對照 v4.2.14（2026-12-25）。路徑以 `swift/TigerDuck/` 為起點，`F/` 是 `Features/`。
+- 對照 v4.2.15（2026-12-26）。路徑以 `swift/TigerDuck/` 為起點，`F/` 是 `Features/`。
 - 編號沿用第一版清單（v4.2.11），修好的不再列出。沒有檢查 Mac 版、小工具、登入導覽與「新功能」頁。
 
 ## 還在的
@@ -18,10 +18,12 @@
 | 4.8 | 教學評量是分頁卻用系統的 `insetGrouped` 清單，其他分頁都是卡片。瀏覽器選單與空教室列表自己畫列，分隔線較細 | `F/CourseEvaluation/CourseEvaluationView.swift:25` | 選一種 | `browser.css`、`emptyclassrooms.css` |
 | 5.3 | 載入失敗都改用 `LoadFailureView` 了，只有瀏覽器的憑證錯誤仍是系統樣式 | `F/Browser/TigerDuckBrowserView.swift:183` | 一起改 | 無 |
 | 6.8 | 搜尋框的提示在 Moodle 各頁與設定只寫「搜尋」，公告、信箱與資訊系統會寫出要搜什麼 | `F/CourseMoodle/MoodleMembersView.swift:214`、`MoodleDiscussionsView.swift:107`、`MoodleMaterialsView.swift:79` | 寫出要搜什麼 | 無 |
+| 6.10 | 儲存空間裡，英文介面的零寫成「Zero KB」，其他大小都是數字（中文是「0 KB」）；不到 1 KB 時中文介面也出現英文的「821 byte」。這是系統格式器的預設 | `F/Settings/Components/StorageUsage.swift:29`、`MoodleFilesCacheSection.swift:12` | 關掉 `allowsNonnumericFormatting`，單位限用 KB 以上 | `storage.ts` 的 `bytes` |
 | 觸控 | 空教室的日期選單高 34，`contentShape` 只到膠囊本身；同一頁的大樓按鈕在 v4.2.14 用 `TouchArea` 放大了 | `F/EmptyClassroom/Components/PeriodPicker.swift:47` | 改用 `TouchArea()` | 無 |
 
 ## 已修好
 
+- v4.2.15：沒有動到上面的項目。新增的「顯示退選課程」與旁邊的開關一致。
 - v4.2.14：2.8、2.10、3.7、3.8、6.9，加課「有空的節次」的格子（51x13 變成 53x34），空教室大樓按鈕的觸控範圍。舊清單說節次按鈕也太小，實測高 49.7，是寫錯了。
 - v4.2.13：1.1 到 1.7、2.2 到 2.7、2.9、3.1 到 3.3、3.5、3.6、4.1 到 4.7、5.1、5.2、5.4、5.5、6.1 到 6.7、第 7 節全部，以及其餘的觸控範圍。
 
