@@ -45,6 +45,7 @@ patched over it from a screen's style.
 | `List`, `Section`, `Toggle`, `Picker`, `Slider` | `ui/list` |
 | Segmented control | `Segmented` of `ui/controls` |
 | The app's `ButtonDisclosureIndicator`, `PrimaryButton`, `FloatingButton`, `WarningBanner`, `RemoveBadge`, tinted badge, a sheet's close button | `Disclosure`, `PrimaryButton`, `FloatingCircle` and `FloatingCapsule`, `WarningBanner`, `RemoveBadge`, `TintBadge`, `SheetClose` of `ui/controls` |
+| `ProgressView` | `ui/Spinner` |
 | The question before a sign-out | `useSignOut()` of `lib/signOut` |
 | `.swipeActions`, `.onMove` | `ui/SwipeRow`, `lib/reorder` |
 | `TextField`, `.searchable`, the app's search field | `ui/fields` |
