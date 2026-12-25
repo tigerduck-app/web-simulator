@@ -94,7 +94,7 @@ export function ClassTableScreen() {
       />
       <RenameDialog course={isAsked('rename') ? asked!.course : undefined} onClose={answer} />
       <ColorSheet course={isAsked('paint') ? asked!.course : undefined} onClose={answer} />
-      <CourseSheet lesson={lesson} isTheirs={owner !== 'own'} onClose={() => setLesson(undefined)} onRename={owner === 'own' ? () => ask('rename', lesson!.course) : undefined} />
+      <CourseSheet lesson={lesson} isTheirs={owner !== 'own'} onClose={() => setLesson(undefined)} />
       <ClubSheet item={club} onClose={() => setClub(undefined)} />
     </TabPage>
   );

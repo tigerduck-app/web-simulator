@@ -7,6 +7,7 @@ import { icon, Icon, type IconName } from '../../ui/Icon';
 import { Pressable } from '../../ui/Pressable';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
+import { RenameDialog } from '../classtable/RenameDialog';
 import { useTables } from '../classtable/state';
 import { changesOf, nameOf, type Lesson } from '../classtable/table';
 import { countsOf, summaryOf, type Counts } from './moodle';
@@ -14,10 +15,12 @@ import { countsOf, summaryOf, type Counts } from './moodle';
 const COPIED_MS = 1500;
 
 /** A course (CourseDetailSheetPage): when and where it meets, what the school says of it, its homework and what Moodle has. */
-export function CourseSheet({ lesson, isTheirs, onClose, onRename }: { lesson?: Lesson; isTheirs?: boolean; onClose: () => void; onRename?: () => void }) {
+export function CourseSheet({ lesson, isTheirs, onClose }: { lesson?: Lesson; isTheirs?: boolean; onClose: () => void }) {
+  const [isRenaming, setRenaming] = useState(false);
   return (
     <Sheet isOpen={lesson !== undefined} hasHalf onClose={onClose}>
-      {lesson ? <Detail lesson={lesson} isTheirs={isTheirs} onRename={onRename} /> : null}
+      {lesson ? <Detail lesson={lesson} isTheirs={isTheirs} onRename={isTheirs ? undefined : () => setRenaming(true)} /> : null}
+      <RenameDialog course={isRenaming ? lesson?.course : undefined} onClose={() => setRenaming(false)} />
     </Sheet>
   );
 }

@@ -1,5 +1,6 @@
-import { CHANGES, CLUBS, clubColor, comingDay, COURSES, text } from './demo';
-import { ORDER, PERIODS } from './periods';
+import { lessonsOf, roomOf, type Lesson } from '../screens/classtable/table';
+import { CLUBS, clubColor, comingDay, text, type Course } from './demo';
+import { PERIODS } from './periods';
 import type { Locale } from './i18n';
 import { dayOf, MINUTE_MS, midnightOf, minutesOf, weekdayOf } from './time';
 
@@ -13,6 +14,8 @@ export interface Item {
   /** The room, and who teaches: on one line where both fit, else on two. A club has one line of its own. */
   place: string;
   person: string;
+  /** Of a class, for its course. */
+  lesson?: Lesson;
   /** Of a club's activity, for its details. */
   club?: { name: string; location: string };
   isMoved: boolean;
@@ -22,29 +25,23 @@ export interface Item {
 const DAYS = 28;
 
 /** The classes and activities from four weeks before a day to four weeks after it. No two of the demo account's overlap, so none shares its height on the track. */
-export function timeline(now: number, locale: Locale, online: string): Item[] {
+export function timeline(now: number, locale: Locale, online: string, courses: readonly Course[], names: Readonly<Record<string, string>>): Item[] {
   const today = dayOf(now);
+  const lessons = courses.flatMap((course) => lessonsOf(course, online));
   const items: Item[] = [];
   for (let day = today - DAYS; day <= today + DAYS; day += 1) {
     const weekday = weekdayOf(day);
     const midnight = midnightOf(day);
     const at = (time: string) => midnight + minutesOf(time) * MINUTE_MS;
-    for (const course of COURSES) {
-      const runs: string[][] = [];
-      for (const period of course.schedule[weekday] ?? []) {
-        const run = runs.at(-1);
-        if (run && ORDER.indexOf(run.at(-1)!) === ORDER.indexOf(period) - 1) run.push(period);
-        else runs.push([period]);
-      }
-      for (const run of runs) {
-        const changes = CHANGES.filter((change) => change.courseNo === course.courseNo && comingDay(change.weekday, today) === day && change.periods.some((period) => run.includes(period)));
-        const moved = changes.find(({ kind }) => kind === 'room' || kind === 'online');
-        items.push({
-          id: `${course.courseNo}-${day}-${run[0]}`, start: at(PERIODS[run[0]][0]), end: at(PERIODS[run.at(-1)!][1]), color: course.colorHex,
-          title: text(course.name, locale), person: text(course.instructor, locale), isMoved: moved !== undefined, isAssessment: changes.some(({ kind }) => kind === 'assessment'),
-          place: moved ? moved.room ?? online : [...new Set(run.map((period) => course.classroomMap?.[`${weekday}-${period}`] ?? course.classroom))].join(', '),
-        });
-      }
+    for (const lesson of lessons) {
+      const { course, periods, room, moved, isAssessment } = lesson;
+      if (lesson.weekday !== weekday) continue;
+      const isNow = comingDay(weekday, today) === day;
+      items.push({
+        id: `${course.courseNo}-${day}-${periods[0]}`, start: at(PERIODS[periods[0]][0]), end: at(PERIODS[periods.at(-1)!][1]), color: course.colorHex,
+        title: names[course.courseNo] ?? text(course.name, locale), person: text(course.instructor, locale), isMoved: isNow && moved, isAssessment: isNow && isAssessment,
+        place: isNow ? room : roomOf(course, weekday, periods), lesson,
+      });
     }
     for (const club of CLUBS) {
       if (!club.subscribed) continue;

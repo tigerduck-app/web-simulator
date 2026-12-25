@@ -97,7 +97,7 @@ svg { display: block; flex: none; }
 .text > span { position: relative; top: calc(var(--down, 0) * 1px / 3); }
 .text.han > span { top: calc(var(--down-han, 0) * 1px / 3); display: inline-block; transform-origin: 0 100%; transform: scaleY(var(--tall-han, 1)); }
 /* Of several lines with Chinese in them, only the first is as tall as the Chinese font. */
-.paragraph.han { line-height: var(--line); padding-top: calc(var(--line-han) - var(--line)); }
+.paragraph.han { line-height: var(--line); padding: calc((var(--line-han) - var(--line)) / 2) 0; }
 /* The app's type scale. */
 .headline-small { font-size: 26px; --weight: 700; --heavier: -10; --line: 32px; --line-han: calc(112px / 3); --down: -1; --down-han: 4; --heavier-han: 20; --tall-han: 1.01; }
 .title-large { font-size: 24px; --weight: 700; --heavier: -10; --line: 28px; --over: 4; --line-han: calc(106px / 3); --down: -3; --down-han: 4; --heavier-han: 10; }
@@ -119,7 +119,7 @@ svg { display: block; flex: none; }
 .label-small-regular { font-size: 13px; --weight: 400; --apart: 1.5; --line: 16px; --line-han: calc(56px / 3); --down: -1; --down-han: 2; }
 /* The class table's own, a course's name and its room, and the periods beside them. Android takes whole pixels of its odd sizes. */
 .cell-name { font-size: 12px; --weight: 600; --apart: 1.5; --line: 15px; --line-han: calc(46px / 3); --down-han: 2; --heavier-han: 20; }
-.cell-hint { font-size: 10.3333px; --weight: 600; --apart: 1.5; --line: calc(38px / 3); --line-han: calc(38px / 3); --down: -1; --heavier-han: 20; }
+.cell-hint { font-size: 10.3333px; --weight: 600; --apart: 1.5; --line: calc(38px / 3); --line-han: calc(38px / 3); --down: -1; --down-han: -3; --heavier-han: 20; }
 .period-time { font-size: 9px; --weight: 600; --apart: 1.5; --line: 11px; }
 .period-id { font-size: 12px; --weight: 700; --apart: 1.5; --line: calc(44px / 3); --down: -1; }
 /* The status bar's time. */
@@ -164,7 +164,7 @@ svg { display: block; flex: none; }
 .menu-item > svg { color: var(--on-variant); }
 .menu-item .text { flex: 1; }
 .menu-item:is(.risky, .risky > svg), .menu-item.risky > svg { color: var(--error); }
-.menu-item:disabled > * { opacity: 0.38; }
+.menu-item:disabled > * { opacity: 0.38; color: var(--text); }
 .menu-blank { width: 24px; }
 /* What is as wide as its text stands two pixels wider in the app. */
 :is(.menu-item, .text-button) > .text, .wide-button .text { padding-right: calc(2px / 3); }

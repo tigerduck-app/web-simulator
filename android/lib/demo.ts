@@ -1,6 +1,8 @@
-import { anchor, assignments, clubs, courseChanges, courses } from '../demo/demo.json';
-import type { Locale } from './i18n';
-import { DAY_MS, dayOf, HOUR_MS, midnightOf, minutesOf, weekdayOf } from './time';
+import demo from '../demo/demo.json' with { type: 'json' };
+import type { Locale } from './i18n.ts';
+import { DAY_MS, dayOf, HOUR_MS, midnightOf, minutesOf, weekdayOf } from './time.ts';
+
+const { anchor, assignments, clubs, courseChanges, courses } = demo;
 
 /** A field of demo.json that is one string or a pair of them. */
 export type DemoText = string | { zh?: string; en?: string };

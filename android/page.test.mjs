@@ -276,3 +276,64 @@ check('leaves arranging Home with a back, and when another tab is opened', async
   assert.equal(await phone.locator('.assignments').count(), 0);
   assert.ok(page);
 });
+
+check('asks before it deletes a course, and takes it from Home too', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en&screen=classtable');
+  const course = phone.getByRole('button', { name: /Operating Systems, TR-311/ });
+  const { x, y } = await course.evaluate((node) => node.getBoundingClientRect());
+  const hold = async () => {
+    await page.mouse.move(...at(x + 20, y + 20));
+    await page.mouse.down();
+    await pause(550);
+    await page.mouse.up();
+    await phone.getByRole('menuitem', { name: 'Delete' }).click();
+  };
+  await hold();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await pause(300);
+  await course.waitFor();
+  await hold();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await pause(300);
+  assert.equal(await phone.getByRole('button', { name: /Operating Systems/ }).count(), 0);
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await phone.getByRole('button', { name: /Data Structures/ }).first().waitFor();
+  assert.equal(await phone.locator('.card', { hasText: 'Operating Systems' }).count(), 0);
+});
+
+check('opens a course at half height, takes it up before it scrolls, and goes back the same way', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en&screen=course-changed');
+  const top = () => phone.locator('.sheet').evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  const scrolled = () => phone.locator('.sheet-room').evaluate((node) => node.scrollTop);
+  const pull = async (from, to) => {
+    await page.mouse.move(...at(206, from));
+    await page.mouse.down();
+    await page.mouse.move(...at(206, to), { steps: 8 });
+    await pause(120);
+    await page.mouse.move(...at(206, to + 0.5));
+    await page.mouse.up();
+    await pause(450);
+  };
+  const half = await top();
+  assert.ok(half > 400 && half < 500);
+  await pull(700, 600);
+  assert.deepEqual([await top(), await scrolled()], [0, 0]);
+  await pull(700, 500);
+  assert.equal(await top(), 0);
+  assert.ok(await scrolled() > 150);
+  await page.keyboard.press('Escape');
+  await pause(450);
+  assert.equal(await top(), half);
+  await page.keyboard.press('Escape');
+  await pause(450);
+  assert.equal(await phone.locator('.sheet').count(), 0);
+});
+
+check('says on Home that a second back leaves', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en');
+  await ready();
+  await phone.getByRole('button', { name: 'More actions' }).press('Escape');
+  await phone.locator('.toast').waitFor({ timeout: 1500 });
+  await page.waitForTimeout(2100);
+  assert.equal(await phone.locator('.toast').count(), 0);
+});

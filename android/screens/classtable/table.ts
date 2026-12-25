@@ -1,8 +1,10 @@
-import { classmates, penPal, studentId } from '../../demo/demo.json';
+import demo from '../../demo/demo.json' with { type: 'json' };
 import { CHANGES, CLUBS, clubColor, comingDay, COURSES, text, type Course, type DemoText } from '../../lib/demo.ts';
 import type { Locale } from '../../lib/i18n.ts';
 import { ORDER, PERIODS, USUAL } from '../../lib/periods.ts';
 import { minutesOf, midnightOf, MINUTE_MS } from '../../lib/time.ts';
+
+const { classmates, penPal, studentId } = demo;
 
 /** Whose class table shows: the student's own, or one of the people they keep. */
 export type Owner = 'own' | 'classmate' | 'penPal';
@@ -49,6 +51,9 @@ export interface Lesson {
   isAssessment: boolean;
   note?: DemoText;
 }
+/** The room or rooms that a course has for these periods, but for a change. */
+export const roomOf = (course: Course, weekday: number, periods: readonly string[]) => [...new Set(periods.map((period) => course.classroomMap?.[`${weekday}-${period}`] ?? course.classroom ?? ''))].join(', ');
+
 export function lessonsOf(course: Course, online: string): Lesson[] {
   return Object.entries(course.schedule).flatMap(([day, periods]) => {
     const weekday = Number(day);
@@ -63,7 +68,7 @@ export function lessonsOf(course: Course, online: string): Lesson[] {
       const moved = changes.find(({ kind }) => kind === 'room' || kind === 'online');
       return {
         course, weekday, periods: run, moved: moved !== undefined, isAssessment: changes.some(({ kind }) => kind === 'assessment'), note: changes.find(({ kind }) => kind === 'note')?.note,
-        room: moved ? moved.room ?? online : [...new Set(run.map((period) => course.classroomMap?.[`${day}-${period}`] ?? course.classroom ?? ''))].join(', '),
+        room: moved ? moved.room ?? online : roomOf(course, weekday, run),
       };
     });
   });
