@@ -52,21 +52,26 @@ export const VISIT_RIGHT: Tap = {
 /** Under a finger that stays, the drop rises above its height before it rests: the middle of 4 recordings, sides as shares of their way, and points. */
 const HELD_LEAD = [0, 0.013, 0.039, 0.108, 0.221, 0.333, 0.444, 0.553, 0.65, 0.723, 0.787, 0.842, 0.891, 0.928, 0.954, 0.973, 0.987, 0.996, 1.002, 1.006, 1.009, 1.01, 1.01, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1, 1, 1, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
 const HELD_TRAIL = [0, 0.013, 0.034, 0.092, 0.183, 0.272, 0.376, 0.473, 0.585, 0.671, 0.745, 0.807, 0.869, 0.913, 0.94, 0.957, 0.969, 0.978, 0.986, 0.993, 1.001, 1.009, 1.018, 1.028, 1.036, 1.042, 1.047, 1.051, 1.053, 1.055, 1.056, 1.055, 1.054, 1.052, 1.049, 1.047, 1.044, 1.041, 1.038, 1.035, 1.032, 1.028, 1.025, 1.021, 1.018, 1.015, 1.013, 1.011, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1.003, 1.002, 1.002, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1, 1, 1];
-const HELD_HEIGHT = [0, 0.4, 1.1, 2.3, 3.5, 4.4, 4.9, 5.2, 6, 7.2, 9.4, 11.9, 14, 15.2, 15, 14.5, 14, 13.7, 14.1, 14.9, 16.1, 17.8, 19.8, 22, 24, 25.6, 26.9, 28, 29, 30, 30.5, 30.9, 30.9, 30.8, 30.5, 30.1, 29.7, 29.3, 28.7, 28.1, 27.4, 26.6, 25.9, 25.2, 24.5, 23.9, 23.2, 22.6, 22.4, 21.9, 21.5, 21.4, 21.1, 20.9, 20.9, 20.9, 20.9, 20.8, 20.8, 20.8, 20.8, 20.7, 20.7, 20.6, 19.6, 20.1, 20.2];
+const HELD_HEIGHT = [0, 0.4, 1.1, 2.3, 3.5, 4.4, 4.9, 5.2, 6, 7.2, 9.4, 11.9, 14, 15.2, 15, 14.5, 14, 13.7, 14.1, 14.9, 16.1, 17.8, 19.8, 22, 24, 25.6, 26.9, 28, 29, 30, 30.5, 30.9, 30.9, 30.8, 30.5, 30.1, 29.7, 29.3, 28.7, 28.1, 27.4, 26.6, 25.9, 25.2, 24.5, 23.9, 23.2, 22.6, 22.4, 21.8, 21.2, 21, 20.9, 20.8, 20.8, 20.9, 20.9, 20.8, 20.8, 20.8, 20.8, 20.7, 20.7, 20.6, 19.6, 20.1, 20.2];
 /** The bar meanwhile: it swells at once, and rests a little smaller. */
 const HELD_BAR = [0, 0.008, 0.03, 0.141, 0.293, 0.429, 0.561, 0.677, 0.784, 0.872, 0.937, 0.981, 1.005, 1.011, 1.008, 1, 0.989, 0.977, 0.964, 0.954, 0.945, 0.937, 0.936, 0.936, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.937, 0.936, 0.936, 0.936, 0.936, 0.936, 0.936, 0.936, 0.936, 0.937, 0.937, 0.936, 0.936, 0.936, 0.936];
-/** What is left of a held drop's size after it is let go, read from its fifth frame on, and of the bar's. */
-const TAB_LETS_GO = [1, 0.97, 0.87, 0.73, 0.56, 0.42, 0.3, 0.2, 0.135, 0.085, 0.055, 0.027, 0.01, -0.008, -0.02, -0.018, -0.013, -0.008, -0.005, 0];
-const BAR_LETS_GO = [1, 0.97, 0.865, 0.75, 0.595, 0.45, 0.33, 0.2, 0.1, 0.05, 0.03, 0, -0.05, -0.09, -0.098, -0.095, -0.091, -0.082, -0.06, -0.045, -0.034, -0.01, 0];
+/**
+ * What is left of a held drop after it is let go, in the bar's own points: of what it is wider and higher, and, going
+ * back more slowly, of how far its middle is from the tab's; and of the bar's size. From eight recordings.
+ */
+const WIDTH_LEFT = [1, 0.846, 0.717, 0.605, 0.509, 0.372, 0.27, 0.209, 0.17, 0.144, 0.122, 0.1, 0.077, 0.055, 0.035, 0.018, 0.008, 0.005, 0.005, 0.003, 0];
+const HIGH_LEFT = [1, 0.945, 0.815, 0.67, 0.505, 0.395, 0.3, 0.205, 0.135, 0.08, 0.048, 0.022, 0, -0.018, -0.025, -0.02, -0.013, -0.008, -0.005, 0];
+const MIDDLE_LEFT = [1, 0.97, 0.906, 0.811, 0.694, 0.574, 0.49, 0.438, 0.399, 0.367, 0.338, 0.308, 0.277, 0.244, 0.21, 0.175, 0.142, 0.113, 0.086, 0.06, 0.04, 0.02, 0.01, 0.003, 0];
+const BAR_LEFT = [1, 0.97, 0.865, 0.75, 0.595, 0.45, 0.33, 0.2, 0.12, 0.055, 0.028, -0.012, -0.05, -0.09, -0.098, -0.095, -0.091, -0.082, -0.06, -0.045, -0.034, -0.01, 0];
 /** The app builds a tab's page on the first visit, and learns only after that, in seconds, that the finger is gone. */
 export const LEARNS = 0.22;
 /** And how long that takes. */
-export const TAB_SETTLES = 0.4;
+export const TAB_SETTLES = 0.42;
 /** A drop under a finger has come to rest. */
 export const TAB_HELD = 1.1;
-/** What a still drop is wider and higher than its tab, and the bar larger than itself. */
-export const TAB_WIDER = 21.2;
-export const TAB_HIGHER = 20.2;
+/** What a still drop is wider than its tab in the bar and higher on the screen, and the bar larger than itself. */
+export const TAB_WIDER = 17;
+export const TAB_HIGHER = 19.6;
 export const BAR_SWELLS = 0.042;
 
 function at(curve: number[], seconds: number, frame = FRAME): number {
@@ -133,6 +138,6 @@ export const tabLook = (tap: Tap, seconds: number) => ({
 });
 export const tabHeld = (seconds: number) => ({ height: at(HELD_HEIGHT, seconds), bar: at(HELD_BAR, seconds), fill: Math.max(0, 1 - seconds / 0.13) });
 /** `seconds` after it began to settle. */
-export const tabLetsGo = (seconds: number) => ({ drop: at(TAB_LETS_GO, seconds), bar: at(BAR_LETS_GO, seconds) });
+export const tabLetsGo = (seconds: number) => ({ wider: at(WIDTH_LEFT, seconds), higher: at(HIGH_LEFT, seconds), away: at(MIDDLE_LEFT, seconds), bar: at(BAR_LEFT, seconds) });
 /** A drop that rises where it is, before the finger drags it. */
-export const rises = (seconds: number) => 1 - (1 + 21 * seconds) * Math.exp(-21 * seconds);
+export const rises = (seconds: number) => 1 - (1 + 26 * seconds) * Math.exp(-26 * seconds);
