@@ -44,6 +44,8 @@ patched over it from a screen's style.
 | `Button` with its press, a glass button | `ui/Pressable` (`press`), `GlassCircle` |
 | `List`, `Section`, `Toggle`, `Picker`, `Slider` | `ui/list` |
 | Segmented control | `Segmented` of `ui/controls` |
+| The app's `ButtonDisclosureIndicator`, `PrimaryButton`, `FloatingButton`, `WarningBanner`, `RemoveBadge`, tinted badge, a sheet's close button | `Disclosure`, `PrimaryButton`, `FloatingCircle` and `FloatingCapsule`, `WarningBanner`, `RemoveBadge`, `TintBadge`, `SheetClose` of `ui/controls` |
+| The question before a sign-out | `useSignOut()` of `lib/signOut` |
 | `.swipeActions`, `.onMove` | `ui/SwipeRow`, `lib/reorder` |
 | `TextField`, `.searchable`, the app's search field | `ui/fields` |
 | `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
