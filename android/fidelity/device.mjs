@@ -1,8 +1,8 @@
 // The Android emulator the reference shots are taken on, driven over adb. It never touches another one: the serial is fixed.
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 
@@ -36,6 +36,33 @@ export async function isOurs() {
   return name.split('\n')[0].trim() === AVD;
 }
 
+/** Held until this process ends: two at once would clear each other's state of the app. Another one's is waited for. */
+export function lock() {
+  mkdirSync(CACHE, { recursive: true });
+  // The emulator is one for all checkouts of this repository, and so is its lock.
+  const holder = spawn('lockf', ['-k', join(tmpdir(), `${AVD}.lock`), 'sh', '-c', 'echo; cat'], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const waits = setTimeout(() => console.log('waiting for another run on the reference device'), 1000);
+  return new Promise((done) => holder.stdout.once('data', () => {
+    clearTimeout(waits);
+    holder.unref();
+    for (const pipe of [holder.stdin, holder.stdout]) pipe.unref();
+    done();
+  }));
+}
+
+/** Starts the reference device, unless it runs. It does without a window, sound and more than two of the Mac's cores. */
+export async function boot() {
+  if (await isOurs()) return;
+  if (await adb('get-state').catch(() => '')) throw new Error(`port ${PORT} has another emulator`);
+  spawn(join(SDK, 'emulator/emulator'), ['-avd', AVD, '-port', String(PORT), '-cores', '2', '-no-window', '-no-audio', '-no-boot-anim', '-no-snapshot'], { detached: true, stdio: 'ignore' }).unref();
+  for (let tries = 0; await shell('getprop sys.boot_completed').catch(() => '') !== '1'; tries += 1) {
+    if (tries > 180) throw new Error('the emulator does not start');
+    await pause(1000);
+  }
+  await shell('svc wifi disable; svc data disable');
+  await pause(5000);
+}
+
 /** A frozen clock in the app, and Android's demo mode in the status bar: full bars, a full battery, no notifications. */
 export async function freeze() {
   await shell(`am broadcast -a ${APP}.debug.SET_CLOCK -n ${APP}/${APP}.debug.DebugClockReceiver --es at ${NOW}`);
@@ -43,6 +70,8 @@ export async function freeze() {
   await adb('emu', 'gsm', 'signal-profile', '4');
   await shell('settings put global sysui_demo_allowed 1');
   const demo = (command, extras) => shell(`am broadcast -a com.android.systemui.demo -e command ${command} ${extras}`);
+  // Entered anew, or what an earlier run showed stands beside this one's.
+  await demo('exit', '');
   await demo('enter', '');
   await demo('clock', '-e hhmm 0941');
   await demo('battery', '-e level 100 -e plugged false -e powersave false');
@@ -51,8 +80,6 @@ export async function freeze() {
   await demo('network', '-e mobile show -e datatype none -e level 4 -e fully true');
   await demo('notifications', '-e visible false');
 }
-
-export const unfreezeBar = () => shell('am broadcast -a com.android.systemui.demo -e command exit');
 
 /** Starts the app anew in a language and theme. */
 export async function start(variant) {
@@ -148,12 +175,19 @@ const middle = ({ frame: [x, y, w, h] }) => [x + w / 2, y + h / 2];
 export const tapAt = ([x, y]) => shell(`input tap ${px(x)} ${px(y)}`);
 /** A finger that stays is a swipe to where it is. */
 export const holdAt = ([x, y], ms) => shell(`input swipe ${px(x)} ${px(y)} ${px(x)} ${px(y)} ${ms}`);
-const DRAG_MOVES = 12;
-/** In a few moves, the last of which is where the finger lifts: `input swipe` lifts it a little before that, each time elsewhere. */
+const DRAG_MOVES = 6;
+/** The app takes a finger for a drag once it has gone 8 dp. */
+const STARTS = 9;
+/**
+ * Goes just far enough to be a drag, rests, goes on and rests before it lifts. Android gives an app a finger's place as it reckons it
+ * for the frame, so without the rests a drag ends some points off, each time elsewhere.
+ */
 export function dragFrom([x, y], [toX, toY]) {
+  const far = Math.hypot(toX - x, toY - y);
   const event = (name, share) => `input motionevent ${name} ${px(x + (toX - x) * share)} ${px(y + (toY - y) * share)}`;
-  const moves = Array.from({ length: DRAG_MOVES }, (_, i) => event('MOVE', (i + 1) / DRAG_MOVES));
-  return shell([event('DOWN', 0), ...moves, event('UP', 1)].join('; '));
+  const first = Math.min(1, STARTS / far);
+  const moves = Array.from({ length: DRAG_MOVES }, (_, i) => event('MOVE', first + ((1 - first) * (i + 1)) / DRAG_MOVES));
+  return shell([event('DOWN', 0), 'sleep 0.1', event('MOVE', first), 'sleep 0.1', event('MOVE', first), 'sleep 0.1', ...moves, 'sleep 0.15', event('MOVE', 1), 'sleep 0.05', event('UP', 1)].join('; '));
 }
 const tap = async (target) => tapAt(middle(await find(target)));
 
@@ -190,7 +224,7 @@ export async function saveState() {
 }
 
 export async function restoreState() {
-  if (!existsSync(STATE)) throw new Error('no state of the signed-in app: run android/fidelity/setup.sh');
+  if (!existsSync(STATE)) throw new Error('no state of the signed-in app: run android/fidelity/setup.mjs');
   await shell(`am force-stop ${APP}`);
   if (!await shell('ls /data/local/tmp/state.tar').catch(() => '')) await adb('push', STATE, '/data/local/tmp/state.tar');
   await shell('chmod 644 /data/local/tmp/state.tar');

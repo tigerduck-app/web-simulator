@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Makes the reference device and signs the app in to its demo account: setup.mjs <the app's checkout, built with :app:assemblePlayDebug>
 // It uses the system image and tools the Android SDK here already has and downloads nothing. Run it again after each new build of the app.
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
-import { adb, APP, AVD, CACHE, elements, find, freeze, isOurs, pause, PORT, ROOT, saveState, SDK, shell, tap, tapAt } from './device.mjs';
+import { adb, APP, AVD, boot, CACHE, elements, find, freeze, lock, pause, ROOT, saveState, SDK, shell, tap, tapAt } from './device.mjs';
 
 const IMAGE = 'system-images;android-37.1;google_apis_playstore_ps16k;arm64-v8a';
 /** 412 x 915 dp at three pixels each, no cutout, and little room, for it holds one app. */
@@ -14,6 +14,7 @@ const HARDWARE = {
   'hw.sdCard': 'no', 'hw.audioInput': 'no', 'hw.audioOutput': 'no', 'hw.camera.back': 'none', showDeviceFrame: 'no', 'disk.dataPartition.size': '4G', 'vm.heapSize': '512M',
 };
 
+await lock();
 const repo = process.argv[2];
 if (!repo) throw new Error('name the checkout of tigerduck-app-android');
 // The app's Gradle puts what it builds outside the checkout.
@@ -29,17 +30,9 @@ if (!existsSync(avd)) {
   const kept = readFileSync(file, 'utf8').split('\n').filter((line) => line && !(line.split('=')[0] in HARDWARE) && !line.startsWith('sdcard.'));
   writeFileSync(file, `${[...kept, ...Object.entries(HARDWARE).map((pair) => pair.join('='))].join('\n')}\n`);
 }
-if (!await isOurs()) {
-  if (await adb('get-state').catch(() => '')) throw new Error(`port ${PORT} has another emulator`);
-  spawn(join(SDK, 'emulator/emulator'), ['-avd', AVD, '-port', String(PORT), '-no-window', '-no-audio', '-no-boot-anim', '-no-snapshot'], { detached: true, stdio: 'ignore' }).unref();
-}
-for (let tries = 0; await shell('getprop sys.boot_completed').catch(() => '') !== '1'; tries += 1) {
-  if (tries > 180) throw new Error('the emulator does not start');
-  await pause(1000);
-}
+await boot();
 
-// The demo account needs no server, and without one every shot is the same.
-await shell('svc wifi disable; svc data disable');
+// The demo account needs no server, and `boot` leaves it none, for then every shot is the same.
 await shell('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
 await adb('install', '-r', apk);
 await shell(`pm clear ${APP}`);

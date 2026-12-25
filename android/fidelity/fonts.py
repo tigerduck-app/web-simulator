@@ -1,5 +1,5 @@
 # Writes android/ui/advances.json, how wide Roboto's letters are, and takes the Traditional Chinese face out of the emulator's own collection, cut down to the letters the demo account and the app's
-# texts use, for Chrome loads a page's font whole. Only for the comparison: it stays in .cache/android/fonts, where setup.sh put the
+# texts use, for Chrome loads a page's font whole. Only for the comparison: it stays in .cache/android/fonts, where setup.mjs put the
 # collection. Run as: uv run --no-project --with fonttools fonts.py
 import json
 import re
