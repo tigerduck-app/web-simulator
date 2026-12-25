@@ -93,6 +93,8 @@ function Root() {
 
   /** The screen that stands as its steps left it. */
   const stands = useRef<{ screen: string; lang: Locale }>(undefined);
+  /** Whether the phone is kept from its visitor while a screen opens. */
+  const held = useRef(false);
   /** The steps under way. The next ones start once their last finger is off the phone. */
   const opening = useRef<{ stop: () => void; over: Promise<unknown> }>({ stop: () => {}, over: Promise.resolve() });
   const show = async (more: Partial<typeof wanted.current>) => {
@@ -128,9 +130,14 @@ function Root() {
     const stop = new AbortController();
     const { signal } = stop;
     const letIn = holdOff();
+    held.current = true;
+    // Two requests may come so close that nobody has stopped the first one's steps.
+    const before = opening.current;
+    before.stop();
     const what = { screen: run.screen, lang: locale, version, turn: run.turn };
     stands.current = undefined;
     const open = async () => {
+      await before.over;
       const steps = run.steps ?? (await wayTo(run.screen));
       if (!run.pauses || !steps.length) return play(steps, { lang: locale, instant: true, brisk: true, signal });
       await frame();
@@ -146,6 +153,7 @@ function Root() {
           await frame();
           letIn();
           if (signal.aborted) return;
+          held.current = false;
           if (isThere) stands.current = what;
           setArrived(run.count);
           tell('ready', what);
@@ -175,7 +183,7 @@ function Root() {
     const onUse = (event: Event) => {
       // The steps that open a screen press too, and the browser follows some with a click or input of its own.
       // Assistive technology sends these two alone.
-      if (!event.isTrusted || ((event.type === 'click' || event.type === 'input') && !stands.current)) return;
+      if (!event.isTrusted || held.current) return;
       stands.current = undefined;
       if (!isUsed) tell('touched');
       isUsed = true;
