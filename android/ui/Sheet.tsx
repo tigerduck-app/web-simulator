@@ -28,6 +28,8 @@ export function Sheet({ isOpen, onClose, children }: { isOpen: boolean; onClose:
   const down = useRef(Infinity);
   const speed = useRef(0);
   const stop = useRef(() => {});
+  const isUp = useRef(isOpen);
+  isUp.current = isOpen;
   useBack(isOpen, onClose);
 
   const at = (value: number) => {
@@ -64,6 +66,8 @@ export function Sheet({ isOpen, onClose, children }: { isOpen: boolean; onClose:
       },
       onMove: (_, dy) => at(Math.max(0, from + dy)),
       onEnd: ({ y }, isCancelled) => {
+        // Closed by something else meanwhile, it is on its way.
+        if (!isUp.current) return;
         speed.current = y;
         // Thrown down, or let go far enough from where it rests.
         const closes = !isCancelled && (Math.abs(y) >= SPEED ? y > 0 : down.current >= FAR);

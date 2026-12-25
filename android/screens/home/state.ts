@@ -1,4 +1,4 @@
-import { createContext, createElement, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, createElement, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FIRST, type Section } from './sections';
 
 export type Filter = 'incomplete' | 'all' | 'ignored';
@@ -9,6 +9,8 @@ function useHomeState() {
   const [ignoredCourses, setIgnoredCourses] = useState<ReadonlySet<string>>(() => new Set());
   const [switches, setSwitches] = useState({ invertSlider: false, reminders: true, liveUpdates: true });
   const [sections, setSections] = useState<readonly Section[]>(FIRST);
+  /** Every Home that is open adds to the same sections. */
+  const added = useRef(0);
   return useMemo(() => {
     const toggle = (set: typeof setIgnored) => (id: string) => set((last) => {
       const next = new Set(last);
@@ -17,7 +19,7 @@ function useHomeState() {
     });
     return {
       filter, setFilter, ignored, toggleIgnored: toggle(setIgnored), ignoredCourses, toggleIgnoredCourse: toggle(setIgnoredCourses),
-      sections, setSections, switches, turn: (name: keyof typeof switches) => setSwitches((last) => ({ ...last, [name]: !last[name] })),
+      sections, setSections, newId: () => `added-${(added.current += 1)}`, switches, turn: (name: keyof typeof switches) => setSwitches((last) => ({ ...last, [name]: !last[name] })),
     };
   }, [filter, ignored, ignoredCourses, sections, switches]);
 }

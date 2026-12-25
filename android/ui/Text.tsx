@@ -25,14 +25,14 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
   const runs: { space: number; letters: string }[] = [];
   let [before, sum] = [0, 0];
   all.forEach((letter, i) => {
-    if (letter === SOFT_HYPHEN) return void (runs.at(-1)!.letters += letter);
     const wide = widthOf(style, letter);
-    sum += advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
+    // One that only says where a word may break takes no room.
+    sum += letter === SOFT_HYPHEN ? 0 : advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
     const after = i === all.length - 1 ? Math.floor(sum + 0.001) : Math.round(sum);
     const space = after - before + Math.round(wide) - wide;
     before = after;
     const run = runs.at(-1);
-    if (run?.space === space) run.letters += letter;
+    if (run && (run.space === space || letter === SOFT_HYPHEN)) run.letters += letter;
     else runs.push({ space, letters: letter });
   });
   return runs.map(({ space, letters }, i) => <span key={i} style={{ letterSpacing: `${(space / 3).toFixed(3)}px` }}>{letters}</span>);

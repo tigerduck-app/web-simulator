@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useBack } from './back';
+import { follow } from './gesture';
 import { fastOutSlowIn, isInstant, run } from './motion';
 
 /** One place in the app: a tab, or a page opened over it. */
@@ -57,13 +58,19 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
     if (lower) Object.assign(lower.style, { visibility: 'visible', transform: share < 1 ? `translateX(${-(1 - share) * DRIFT * 100}%)` : '' });
   }, []);
 
+  /** Ends whatever moves, and has every page stand where it rests. */
+  const settle = useCallback(() => {
+    stop.current();
+    for (const { style } of nodes.current.values()) Object.assign(style, { visibility: '', transform: '' });
+  }, []);
+
   const push = useCallback((route: Route) => {
     // As Android's `launchSingleTop`: what shows is not opened a second time.
     if (latest.current.at(-1)!.route === route) return;
     const top = { key: keys.current++, route };
     setStack((all) => [...all, top]);
-    if (isTab(route) || isInstant()) return;
-    stop.current();
+    settle();
+    if (isTab(route) || isInstant()) return setMoving(undefined);
     off.current = 1;
     setMoving({ top, isLeaving: false });
   }, []);
@@ -71,13 +78,17 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
     const top = latest.current.at(-1)!;
     if (latest.current.length < 2) return;
     setStack((all) => all.slice(0, -1));
-    if (isTab(top.route) || isInstant()) return setMoving(undefined);
-    stop.current();
+    settle();
+    if (isTab(top.route) || isInstant()) {
+      off.current = 0;
+      return setMoving(undefined);
+    }
     setMoving({ top, isLeaving: true, swiped });
   }, []);
   const pop = useCallback(() => leave(), [leave]);
   const openTab = useCallback((route: Route) => {
-    stop.current();
+    settle();
+    off.current = 0;
     setMoving(undefined);
     if (latest.current.at(-1)!.route === route) return;
     setStack(([first]) => (route === first.route ? [first] : [first, { key: keys.current++, route }]));
@@ -94,9 +105,8 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
     const { swiped } = moving;
     const way = swiped === undefined ? { from, at } : { from: swiped, at: (done: number) => at(fastOutSlowIn(done)) };
     stop.current = run(way.from, to, way.at, { ms: SLIDE_MS * Math.abs(to - way.from), isLinear: swiped !== undefined && moving.isLeaving, onEnd: () => {
-      at(to);
+      settle();
       off.current = 0;
-      if (under) Object.assign(nodes.current.get(under.key)?.style ?? {}, { visibility: '', transform: '' });
       setMoving(undefined);
     } });
     return () => stop.current();
@@ -111,31 +121,28 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
     const way = clientX - left < EDGE ? 1 : right - clientX < EDGE ? -1 : 0;
     const [under, top] = latest.current.slice(-2);
     if (!way || button || !event.isPrimary || !top || isTab(top.route) || moving) return;
-    const over = new AbortController();
     let isBack = false;
     let far = 0;
     let done = 0;
-    const move = (at: PointerEvent) => {
-      if (at.pointerId !== pointerId) return;
-      far = (at.clientX - clientX) * way;
-      if (!isBack) {
-        if (Math.abs(at.clientY - clientY) > SLOP && Math.abs(at.clientY - clientY) > far) return over.abort();
-        if (far <= SLOP) return;
-        isBack = true;
-        room.setPointerCapture(pointerId);
-      }
-      done = Math.max(0, Math.min(1, far / width / FULL_SWIPE));
-      draw(fastOutSlowIn(done), top.key, under.key);
-    };
-    const end = (at: PointerEvent) => {
-      if (at.pointerId !== pointerId) return;
-      over.abort();
-      if (!isBack) return;
-      if (at.type === 'pointerup' && far * (room.offsetWidth / width) >= COMMITS) leave(done);
-      else setMoving({ top, isLeaving: false, swiped: done });
-    };
-    addEventListener('pointermove', move, { signal: over.signal });
-    for (const type of ['pointerup', 'pointercancel'] as const) addEventListener(type, end, { signal: over.signal });
+    const drop = follow(pointerId, nodes.current.get(top.key)!, {
+      onMove: (at) => {
+        far = (at.clientX - clientX) * way;
+        if (!isBack) {
+          if (Math.abs(at.clientY - clientY) > SLOP && Math.abs(at.clientY - clientY) > far) return drop();
+          if (far <= SLOP) return;
+          isBack = true;
+          room.setPointerCapture(pointerId);
+        }
+        done = Math.max(0, Math.min(1, far / width / FULL_SWIPE));
+        draw(fastOutSlowIn(done), top.key, under.key);
+      },
+      onEnd: (_, isCancelled) => {
+        // Taken off by something else meanwhile, the page is on its way.
+        if (!isBack || latest.current.at(-1) !== top) return;
+        if (!isCancelled && far * (room.offsetWidth / width) >= COMMITS) leave(done);
+        else setMoving({ top, isLeaving: false, swiped: done });
+      },
+    });
   };
 
   const top = stack.at(-1)!;

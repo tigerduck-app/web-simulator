@@ -276,3 +276,147 @@ check('leaves arranging Home with a back, and when another tab is opened', async
   assert.equal(await phone.locator('.assignments').count(), 0);
   assert.ok(page);
 });
+
+/** Where the pages stand, off from where a page rests. */
+const placesOf = (phone) => phone.evaluate(() => [...document.querySelectorAll('.nav-page')].map((node) => ({ left: Math.round(node.getBoundingClientRect().left), isInert: node.inert })));
+const errorsOf = (page) => {
+  const errors = [];
+  page.on('pageerror', ({ message }) => errors.push(message));
+  return errors;
+};
+
+check('puts a page back in its place when a tab is tapped while another slides off it', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=home-settings');
+  await ready();
+  // At once, for a slide is over in 300 ms.
+  await phone.evaluate(async () => {
+    document.querySelector('.top-bar button').click();
+    await new Promise((done) => setTimeout(done, 120));
+    document.querySelector('[role=tab]').click();
+  });
+  await pause(500);
+  assert.deepEqual(await placesOf(phone), [{ left: 0, isInert: false }]);
+});
+
+check('puts the page under a swipe back in its place where nothing may move', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=home-settings');
+  await ready();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(...at(6, 500));
+  await page.mouse.down();
+  await page.mouse.move(...at(200, 500), { steps: 6 });
+  await page.mouse.up();
+  await pause(200);
+  assert.deepEqual(await placesOf(phone), [{ left: 0, isInert: false }]);
+});
+
+check('takes one page off when Escape comes during a swipe back', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=more');
+  await ready();
+  await phone.getByRole('button', { name: 'Home', exact: true }).click();
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Settings' }).click();
+  await pause(500);
+  assert.equal(await phone.locator('.nav-page').count(), 4);
+  await page.mouse.move(...at(6, 500));
+  await page.mouse.down();
+  await page.mouse.move(...at(200, 500), { steps: 6 });
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...at(260, 500), { steps: 3 });
+  await page.mouse.up();
+  await pause(500);
+  const places = await placesOf(phone);
+  assert.equal(places.length, 3);
+  assert.deepEqual(places.at(-1), { left: 0, isInert: false });
+});
+
+check('closes a sheet for good when Escape comes while a finger holds it', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=home-club');
+  await ready();
+  await page.mouse.move(...at(206, 600));
+  await page.mouse.down();
+  // Not so far that letting go would close it.
+  await page.mouse.move(...at(206, 622), { steps: 4 });
+  await pause(80);
+  // Both before the next frame: a frame later the sheet has gone too far to be called back.
+  await phone.evaluate(async () => {
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    await new Promise((done) => setTimeout(done));
+    document.querySelector('.sheet').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, isPrimary: true }));
+  });
+  await page.mouse.up();
+  await pause(600);
+  assert.equal(await phone.locator('.sheet').count(), 0);
+});
+
+check('lets go of a section that is dragged when Home is no longer arranged', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=home-edit');
+  const errors = errorsOf(page);
+  await ready();
+  const order = () => phone.evaluate(() => [...document.querySelectorAll('.home > div > section')].map((node) => node.className));
+  await page.mouse.move(...at(206, 367));
+  await page.mouse.down();
+  await page.mouse.move(...at(206, 340), { steps: 4 });
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...at(206, 140), { steps: 6 });
+  await page.mouse.up();
+  await pause(200);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(await order(), ['time-machine', 'assignments']);
+});
+
+check('lets go of a shortcut that is dragged when Home is no longer arranged', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=home-edit-shortcut');
+  const errors = errorsOf(page);
+  await ready();
+  await phone.getByRole('button', { name: 'Add section' }).click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Scores' }).click();
+  await pause(400);
+  const names = () => phone.evaluate(() => [...document.querySelectorAll('.shortcut')].map((node) => node.textContent));
+  const before = await names();
+  assert.equal(before.length, 2);
+  await phone.locator('.page.home').evaluate((node) => (node.scrollTop = node.scrollHeight));
+  const card = await phone.locator('.shortcut-place').first().boundingBox();
+  await page.mouse.move(card.x + 60, card.y + 50);
+  await page.mouse.down();
+  await pause(500);
+  await page.mouse.move(card.x + 80, card.y + 50, { steps: 3 });
+  await page.keyboard.press('Escape');
+  await page.mouse.move(card.x + 260, card.y + 50, { steps: 6 });
+  await page.mouse.up();
+  await pause(200);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(await names(), before);
+});
+
+/** Adds a section of the student's own to the Home that shows. */
+async function addSection(phone, name) {
+  await phone.locator('.nav-page:not([inert])').getByRole('button', { name: 'Add section' }).click();
+  await phone.getByRole('textbox').fill(name);
+  await phone.getByRole('dialog').getByRole('button', { name: 'Add', exact: true }).click();
+  await pause(300);
+}
+
+check('takes a name for a section that begins with a soft hyphen', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=home-edit');
+  const errors = errorsOf(page);
+  await ready();
+  await addSection(phone, '\u00adSoft');
+  assert.deepEqual(errors, []);
+  assert.equal(await phone.locator('.editable').count(), 3);
+});
+
+check('tells a section added on one Home from one added on another', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=home-edit');
+  await ready();
+  await addSection(phone, 'First');
+  // A second Home, opened under More, shows the same sections.
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await phone.getByRole('button', { name: 'Home', exact: true }).click();
+  const shown = phone.locator('.nav-page:not([inert])');
+  await shown.getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Edit Home' }).click();
+  await addSection(phone, 'Second');
+  await shown.getByRole('button', { name: 'Remove Second' }).click();
+  assert.equal(await shown.locator('.editable').count(), 3);
+});
