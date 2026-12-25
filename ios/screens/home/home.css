@@ -42,7 +42,7 @@
 .home-assignment::after { content: ''; position: absolute; inset: -3.4px -16px -4px; }
 .home-filter + .home-row .home-assignment::after { top: -7.4px; }
 .home-row:last-child .home-assignment::after { bottom: 0; }
-.home-assignment { --lift-shadow: 0 0 38px rgb(0 0 0 / calc(0.288 * var(--up, 1))); position: relative; width: 370px; padding: 16px; display: grid; gap: 2px; }
+.home-assignment { --lift-blur: 0 0 38px; --lift-shade: 0.288; position: relative; width: 370px; padding: 16px; display: grid; gap: 2px; }
 /* A Spacer of 4 pt at least, and as much again on each of its sides. */
 .home-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .home-line > :last-child { flex: none; }

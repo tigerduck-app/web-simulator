@@ -953,10 +953,10 @@ check('taps after a long press that the browser took away', async (t) => {
   });
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('.menu'));
-  const tab = page.locator('.tabbar-tab').nth(3);
+  const tab = page.locator('.tabbar-tab[role=tab]').nth(3);
   // The click of the first tap is the one that was lost.
   await page.evaluate(() => {
-    const button = document.querySelectorAll('.tabbar-tab')[3];
+    const button = document.querySelectorAll('.tabbar-tab[role=tab]')[3];
     const { left, top, width, height } = button.getBoundingClientRect();
     window.clicks = 0;
     button.addEventListener('click', () => (window.clicks += 1));
@@ -1118,4 +1118,16 @@ check('keeps the actions of a closed row from the keys', async (t) => {
   const page = await phone(t, 'mail-swipe-actions');
   const shown = await page.evaluate(() => [...document.querySelectorAll('.swipe-row')].map((row) => [...row.querySelectorAll('.swipe-side button')].some((button) => button.checkVisibility({ visibilityProperty: true }))));
   assert.equal(shown.filter(Boolean).length, 1);
+});
+
+check('closes an open mail when its reader signs out', async (t) => {
+  const page = await visit(t, '/ios/?lang=en&screen=mail-message');
+  await page.waitForFunction(() => window.__simulator && !document.querySelector('.cover') && document.querySelectorAll('.nav-page').length > 2);
+  const play = (...steps) => page.evaluate((all) => window.__simulator.play(all, { lang: 'en', instant: true }), steps);
+  await play({ tab: 'feature_more_short' }, { tap: { key: 'feature_settings', kind: 'button' } }, { waitFor: 'settings_section_account' }, { tap: { key: 'action_sign_out', index: 2 } });
+  await page.locator('.alert button', { hasText: 'Sign out' }).click();
+  await page.waitForFunction(() => !document.querySelector('.alert'));
+  await play({ tab: 'feature_school_mail_short' });
+  const shown = await page.evaluate(() => window.__simulator.elements().map(({ label }) => label));
+  assert.ok(shown.includes('Sign in to School Mail'), shown.join(' | '));
 });

@@ -57,7 +57,7 @@ export default function SettingsScreen() {
   const { sheet } = useOverlays();
   const signOut = useSignOut();
   const setLocale = useContext(LocaleSwitch);
-  const storage = useStorage();
+  const storage = useStorage(locale);
   const joined = useJoined();
   const [query, setQuery] = useState('');
   const results = useMemo(() => search(query, t, locale, settings), [query, t, locale, settings]);
@@ -83,7 +83,10 @@ export default function SettingsScreen() {
           onSignOut={() => signOut(t('action_sign_out'), undefined, `${t('settings_sign_out_unsynced_data')}\n${t('settings_sign_out_imported_tables')}`)}
         />
         <AccountRow name={t('settings_account_library_system')} signedIn={settings.librarySignedIn} onSignOut={() => signOut(t('settings_library_sign_out'), () => set('librarySignedIn', false))} onSignIn={() => set('librarySignedIn', true)} />
-        <AccountRow name={t('school_mail_account_title')} signedIn={settings.mailSignedIn} onSignOut={() => signOut(t('settings_mail_sign_out'), () => set('mailSignedIn', false))} onSignIn={() => set('mailSignedIn', true)} />
+        <AccountRow name={t('school_mail_account_title')} signedIn={settings.mailSignedIn} onSignOut={() => signOut(t('settings_mail_sign_out'), () => {
+          set('mailSignedIn', false);
+          (['mailAttachments', 'mailCache', 'mail'] as const).forEach(storage.clear);
+        })} onSignIn={() => set('mailSignedIn', true)} />
       </Section>
 
       <Section header={t('settings_section_appearance')}>

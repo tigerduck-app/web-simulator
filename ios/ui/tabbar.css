@@ -5,7 +5,7 @@
 .tabbar-tint { display: none; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
 :root[data-theme='dark'] .tabbar-tint { display: block; }
 .tabbar-tint > * { position: absolute; left: 4px; top: 4px; height: 54px; border-radius: 27px; corner-shape: var(--capsule); background: rgb(0 0 0 / 0.15); box-shadow: 0 0 0 400px rgb(255 255 255 / 0.136); }
-.tabbar-edge { position: absolute; top: -0.67px; left: 0; right: 0; height: 0; --lift-shadow: none; }
+.tabbar-edge { position: absolute; top: -0.67px; left: 0; right: 0; height: 0; --lift-shade: 0; }
 .tabbar-tab { position: absolute; top: 4px; height: 54px; display: block; text-align: center; }
 .tabbar-icon { position: absolute; top: 4px; left: 0; right: 0; height: 32px; display: grid; place-items: center; }
 .tabbar-label { position: absolute; top: 35px; left: 0; right: 0; font-size: 10px; line-height: 12px; font-weight: 500; }
@@ -25,14 +25,20 @@
 :root[data-theme='dark'] .tabbar-tab.tabbar-tab[aria-selected='true'] { color: color-mix(in srgb, var(--accent) 91%, white); }
 [data-glass-drawn] > .tabbar-pill::before { content: none; }
 [data-glass-drawn]:not(.tabbar-wet) > .tabbar-tint.tabbar-tint, [data-glass-drawn] > .tabbar-tint.tabbar-tint > * { display: none; }
-/* The selected tab adds its colour to three quarters of the light of the glass under it. In the light, the glass dims it by a third of its own shade. */
-.tabbar-grey, .tabbar-dim { display: none; pointer-events: none; }
+/* In the dark, the selected tab adds its colour to a light of 0.206 of the green and 0.409 of the blue of the glass under it, as the app's shots tell.
+   `saturation` weighs green 0.59 and blue 0.11, so green is dimmed before it, and all is made 3.72 times as bright after. That is too bright
+   along the edges of small letters: the label adds its colour to three quarters of the glass's light, which is as near on most pages.
+   In the light, the glass dims the tab by a third of its own shade. */
+.tabbar-blue, .tabbar-grey, .tabbar-dim, .tabbar-bright { display: none; pointer-events: none; }
 :root:not(:has(.alert, .dialog, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) {
   > .tabbar-grey { display: block; mix-blend-mode: saturation; color: grey; }
   > .tabbar-dim { display: block; color: rgb(255 255 255 / 0.65); }
   > .tabbar-tab.tabbar-tab[aria-selected='true'] { mix-blend-mode: multiply; color: rgb(from var(--accent) r calc(g - 3) b); }
 }
 :root[data-theme='dark']:not(:has(.alert, .dialog, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) {
+  > .tabbar-blue { display: block; mix-blend-mode: multiply; color: rgb(0 24 255); }
+  > .tabbar-bright { display: block; mix-blend-mode: color-dodge; color: rgb(186 186 186); }
+  > :is(.tabbar-blue, .tabbar-bright) > .tabbar-label, > .tabbar-dim > .tabbar-icon { visibility: hidden; }
   > .tabbar-dim { color: rgb(0 0 0 / 0.26); }
   > .tabbar-tab.tabbar-tab[aria-selected='true'] { mix-blend-mode: plus-lighter; color: var(--accent); }
 }
