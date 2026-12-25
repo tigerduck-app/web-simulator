@@ -27,6 +27,8 @@ export interface Attachment {
 
 export interface Mail {
   id: number;
+  /** Stays when a move gives it another id: the id of a demo mail, the time of one a visitor wrote. */
+  origin: number;
   folder: Role;
   /** Its place in the folder, the newest highest. */
   uid: number;
@@ -56,7 +58,7 @@ function initial(): Mail[] {
       const folder = isRole(message.folder) ? message.folder : 'inbox';
       counts[folder] = (counts[folder] ?? 0) + 1;
       return {
-        id, folder, date, uid: counts[folder]!,
+        id, origin: id, folder, date, uid: counts[folder]!,
         from: message.from,
         to: (message.to ?? []).map((to) => to.address),
         cc: [],
@@ -90,10 +92,10 @@ export function useMailbox() {
       }),
     remove: (id: number) => setMails((list) => list.filter((mail) => mail.id !== id)),
     /** Files a mail the visitor wrote, which goes no further, in place of the draft it came from. */
-    file: (mail: Omit<Mail, 'id' | 'uid'>, draft?: number) =>
+    file: (mail: Omit<Mail, 'id' | 'origin' | 'uid'>, draft?: number) =>
       setMails((list) => {
         const kept = list.filter((one) => one.id !== draft);
-        return [...kept, { ...mail, id: nextId(list), uid: nextUid(list, mail.folder) }];
+        return [...kept, { ...mail, id: nextId(list), origin: mail.date, uid: nextUid(list, mail.folder) }];
       }),
   };
 }

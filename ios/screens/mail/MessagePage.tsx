@@ -50,7 +50,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
   const keep = useKeepMail();
   useEffect(() => {
     change(opened.id, { seen: true });
-    keep(opened.id);
+    keep(opened.origin);
   }, [opened.id]);
 
   const compose = (context: ComposeContext) => overlays.sheet(<ComposeSheet {...context} />);

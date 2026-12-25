@@ -57,9 +57,9 @@
 /* A held cell of a list lifts with the page's ground. */
 .moodle-body { --menu-tint: var(--accent); }
 /* The app lifts a file's row as a picture, with the card behind it and the page behind the card's corners. */
-.moodle-held { --menu-tint: currentColor; --lift-corner: 8px; --lift-shadow: 0 0 38px rgb(0 0 0 / calc(0.288 * var(--up, 1))); --lift-card: 0px 0px 0px 0px; }
+.moodle-held { --menu-tint: currentColor; --lift-corner: 8px; --lift-blur: 0 0 38px; --lift-shade: 0.288; --lift-card: 0px 0px 0px 0px; }
 .moodle-rows > :first-child .moodle-held { --lift-card: calc(18px * var(--smooth)) calc(18px * var(--smooth)) 0px 0px; }
-.moodle-rows > :last-child .moodle-held { --lift-card: 0px 0px calc(18px * var(--smooth)) calc(18px * var(--smooth)); }
+:is(.moodle-rows, .post) > :last-child .moodle-held { --lift-card: 0px 0px calc(18px * var(--smooth)) calc(18px * var(--smooth)); }
 .moodle-rows > :only-child .moodle-held { --lift-card: calc(18px * var(--smooth)); }
 .menu-lifted:has(> .moodle-held) { overflow: hidden; background: var(--bg); }
 .menu-lifted > .moodle-held { --lift-card: inherit; background: var(--card); border-radius: var(--lift-card); corner-shape: var(--smooth-shape); }

@@ -62,9 +62,9 @@
 .menu-dim-lifts[data-leaving] { z-index: 1; }
 .menu-dim-lifts[data-leaving] ~ .menu { z-index: 2; }
 .menu-dim-leaving { animation: fade-out 0.25s ease-in forwards; }
-/* A held element says in its own style how it is lifted: `--lift-corner`, `--lift-shadow`, `--lift-layer: transform` for one that grows
+/* A held element says in its own style how it is lifted: `--lift-corner`, `--lift-blur` and `--lift-shade` for its shadow, `--lift-layer: transform` for one that grows
    as a picture, its texts not set anew, `--lift-card` for the corners of the card it is a row of, and `--menu-tint` for the symbols of its menu. */
-.menu-lifted { position: absolute; border-radius: calc(var(--lift-corner, 18px) * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: var(--lift-shadow, 0 3px 47px rgb(0 0 0 / calc(0.316 * var(--up, 1)))); will-change: var(--lift-layer, auto); }
+.menu-lifted { position: absolute; border-radius: calc(var(--lift-corner, 18px) * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: var(--lift-blur, 0 3px 47px) rgb(0 0 0 / calc(var(--lift-shade, 0.316) * var(--up, 1))); will-change: var(--lift-layer, auto); }
 /* The app lifts a card as the press left it, a quarter of the page showing through; only one that is ignored it lifts whole. */
 .menu-lifted:has(> .card:not([data-ignored]))::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; background: rgb(from var(--bg) r g b / 0.25); }
 .menu-lifted > * { margin: 0; }
