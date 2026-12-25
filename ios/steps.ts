@@ -2,6 +2,7 @@ import { cubicBezier } from 'motion/react';
 import table from '../demo/strings.json';
 import { demo as data, text as textIn, type DemoText } from './lib/demo';
 import { format, type Locale } from './lib/i18n';
+import { seen } from './lib/seen';
 import { settingOf } from './ui/Lines';
 import { restAt, restSharp } from './ui/pageEnd';
 
@@ -59,22 +60,28 @@ const STILL_MS = 5000;
 /** A page may take this long to come over a slow network: as long as the host gives a screen to open. */
 const LOAD_MS = 20_000;
 const FIND_MS = 2000;
-/** Points a drag moves per frame, about 600 a second. */
+/** Points a drag moves per frame, about 600 a second, and one that nobody sees. */
 const DRAG_STEP = 10;
+const BRISK_STEP = 100;
+/** Long enough at rest for the app to give a drag no speed (lib/gesture.ts). */
+const BRISK_HOLD_MS = 100;
 const SCROLL_STARTS = 10;
 /** The finger of the app's own test: XCTest's pace, read from its recordings, points per second for a drag and for a swipe back, and its rest at the end. */
 const PACE = cubicBezier(0.254, 0.17, 0.759, 0.892);
 const SLOW = 250;
 const BACK = 500;
 const HOLD_MS = 500;
+const GLIDE_FRAMES = 30;
 /** It rests on the screen this long before it sets off (press(forDuration:) in SimulatorReferenceTests.swift). */
 const PRESS_MS = 50;
-/** The app drops a click this soon after a drag (lib/gesture.ts). */
-const AFTER_DRAG_MS = 450;
 /** No finger or mouse has this id. */
 const POINTER = 9041;
 
-const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+/** Ends early with `signal`. */
+const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((done) => {
+  setTimeout(done, ms);
+  signal?.addEventListener('abort', () => done(), { once: true });
+});
 /** A background tab draws no frames, so the timer goes on without one. */
 export const frame = () => new Promise<number>((done) => {
   requestAnimationFrame(done);
@@ -83,7 +90,7 @@ export const frame = () => new Promise<number>((done) => {
 
 const loading = () => !!document.querySelector('.nav-loading:not([data-away] *)');
 const moving = () => (window.__busy ?? 0) > 0 || loading() || document.getAnimations().some((animation) =>
-  animation.playState === 'running' && animation.timeline === document.timeline && animation.effect?.getComputedTiming().endTime !== Infinity);
+  animation.playState === 'running' && !(animation.effect as KeyframeEffect | null)?.target?.closest('.cover') && animation.timeline === document.timeline && animation.effect?.getComputedTiming().endTime !== Infinity);
 
 /** Waits until nothing has moved for two frames. A spinner does not count. */
 export const settled = async (): Promise<void> => {
@@ -322,11 +329,8 @@ function touch(x: number, y: number) {
   };
 }
 
-let lastDrag = -Infinity;
-
 /** Taps a point. If an `element` was there and leaves before the finger lifts, that takes the finger away and answers false. */
 async function tap([x, y]: Point, element?: Element): Promise<boolean> {
-  await sleep(Math.max(0, lastDrag + AFTER_DRAG_MS - performance.now()));
   if (element && !(element.isConnected && open(element, x, y))) return false;
   const finger = touch(x, y);
   await frame();
@@ -366,7 +370,7 @@ function scrollerUnder(element: Element | null, axis: 'x' | 'y'): Element | null
 }
 
 /** `pace`, in points a second: goes as the app's own test, not just fast. `late`: starts this share of a frame after one. */
-async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, late = 0) {
+async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, late = 0, perFrame = DRAG_STEP) {
   const finger = touch(x, y);
   const scroller = scrollerUnder(finger.start, Math.abs(toX - x) > Math.abs(toY - y) ? 'x' : 'y');
   if (scroller) finger.end('pointercancel');
@@ -382,7 +386,7 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, 
   const from = [scroller?.scrollLeft ?? 0, scroller?.scrollTop ?? 0];
   const page = scroller instanceof HTMLElement && scroller.matches(':has(> .page-content)') ? scroller : null;
   const far = Math.hypot(toX - x, toY - y);
-  const moves = pace ? (far / pace) * 60 : Math.max(4, Math.ceil(far / DRAG_STEP));
+  const moves = pace ? (far / pace) * 60 : Math.max(4, Math.ceil(far / perFrame));
   if (pace) await sleep(PRESS_MS);
   for (let i = 1; i < moves + late + 1; i += 1) {
     await frame();
@@ -408,18 +412,24 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, 
     // So short a way is a tap.
     if (far < SCROLL_STARTS) finger.click();
   }
-  lastDrag = performance.now();
 }
 
-/** `app` is what the app's shot shows, whose scroll position the element takes when it is in there. */
-function scrollIntoReach(element: Element, fits: (label: string) => boolean, app: readonly ScreenElement[]) {
+/** `app` is what the app's shot shows, whose scroll position the element takes when it is in there. `glides`: for someone who watches. */
+async function scrollIntoReach(element: Element, fits: (label: string) => boolean, app: readonly ScreenElement[], glides: boolean) {
   let scroller = element.parentElement;
   while (scroller && !scrolls(scroller, 'y')) scroller = scroller.parentElement;
   const { top, bottom } = element.getBoundingClientRect();
   const same = app.find(({ kind, label, frame }) => kind === kindOf(element) && fits(plain(label)) && frame[1] >= SCROLL_TOP && frame[1] + frame[3] <= SCROLL_BOTTOM);
   const least = top < SCROLL_TOP ? top - SCROLL_TOP : Math.max(0, Math.min(bottom - SCROLL_BOTTOM, top - SCROLL_TOP));
   if (!scroller) return;
-  const wanted = scroller.scrollTop + (same ? top - same.frame[1] : least);
+  const from = scroller.scrollTop;
+  const wanted = from + (same ? top - same.frame[1] : least);
+  if (glides) {
+    for (let i = 1; i < GLIDE_FRAMES; i += 1) {
+      await frame();
+      scroller.scrollTop = from + (wanted - from) * PACE(i / GLIDE_FRAMES);
+    }
+  }
   scroller.scrollTop = Math.round(wanted);
   // The app rests at a third of a point, and a browser scrolls by whole ones.
   const content = same && scroller.querySelector<HTMLElement>(':scope > .page-content');
@@ -437,7 +447,7 @@ function type(field: HTMLInputElement | HTMLTextAreaElement, typed: string) {
   if (submits) field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 }
 
-async function perform(step: Step, { lang, app = [], late, signal }: PlayOptions) {
+async function perform(step: Step, { lang, app = [], late, brisk = false, pauses, signal }: PlayOptions) {
   const paced = late !== undefined;
   const seek = (target: Target, kinds?: readonly Kind[]) => find(target, lang, middle, kinds, signal);
   const reach = async (target: Target) => middle(await seek(target))!;
@@ -461,8 +471,8 @@ async function perform(step: Step, { lang, app = [], late, signal }: PlayOptions
     const [x, y] = await reach(step.swipe);
     const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[step.dir];
     await drag([x, y], [x + dx * step.by, y + dy * step.by], 0, paced ? SLOW : 0, late);
-  } else if ('drag' in step) await drag(step.drag, step.to, paced ? HOLD_MS : 300, paced ? SLOW : 0, late);
-  else if ('scrollTo' in step) scrollIntoReach(await find(step.scrollTo, lang, () => true, undefined, signal), fitting(step.scrollTo, lang), app);
+  } else if ('drag' in step) await drag(step.drag, step.to, paced ? HOLD_MS : brisk ? BRISK_HOLD_MS : 300, paced ? SLOW : 0, late, brisk ? BRISK_STEP : DRAG_STEP);
+  else if ('scrollTo' in step) await scrollIntoReach(await find(step.scrollTo, lang, () => true, undefined, signal), fitting(step.scrollTo, lang), app, pauses !== undefined);
   else if ('type' in step) {
     const element = await find(step.into, lang, middle, undefined, signal);
     await tap(middle(element)!);
@@ -484,18 +494,29 @@ interface PlayOptions {
   app?: readonly ScreenElement[];
   /** Drags at the pace of the app's own test, which starts this share of a frame after one. */
   late?: number;
+  /** Nobody sees the drags: they take no longer than the app needs to know them for such. */
+  brisk?: boolean;
+  /** Milliseconds to wait before each step that shows, the last of them before all that follow. */
+  pauses?: readonly number[];
   /** Ends the steps, between two of them or while one looks for its target. */
   signal?: AbortSignal;
 }
 
 /** Performs steps on the page. */
 export async function play(steps: readonly Step[], options: PlayOptions): Promise<void> {
-  const { instant = false, signal } = options;
+  const { instant = false, pauses, signal } = options;
   const root = document.documentElement;
   const before = root.dataset.instant;
   if (instant) root.dataset.instant = '';
   try {
+    let shown = 0;
     for (const step of steps) {
+      signal?.throwIfAborted();
+      if (pauses && !('waitFor' in step)) {
+        await sleep(pauses[Math.min(shown, pauses.length - 1)], signal);
+        shown += 1;
+        await seen();
+      }
       signal?.throwIfAborted();
       try {
         await perform(step, options);

@@ -5,6 +5,10 @@
 .look { position: absolute; inset: 0; }
 .tab-page { position: absolute; inset: 0; }
 .tab-page[data-away] { visibility: hidden; }
+/* Lies over the way to a screen until that stands. The steps reach through it. */
+.cover { position: absolute; z-index: 80; inset: 0; display: grid; place-content: center; background: var(--bg); pointer-events: none; }
+.cover .spinner { animation: refresh 0.8s steps(8) infinite, fade-in 0.2s 0.5s backwards; }
+:root[data-instant] .cover .spinner { animation-duration: 0.8s, 0.2s !important; }
 .status { position: absolute; z-index: 90; inset: 0 0 auto; height: 62px; pointer-events: none; }
 .status-time { position: absolute; top: 21.33px; left: 0; width: 163.58px; text-align: center; font-size: 18px; line-height: 22px; font-weight: 600; }
 .status-icons { position: absolute; top: 24px; left: 276px; }

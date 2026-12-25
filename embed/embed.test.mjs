@@ -535,6 +535,68 @@ check('taps a button that comes back, and nothing in its place meanwhile', async
   assert.deepEqual(clicks, { probe: 1, other: 0 });
 });
 
+/** Notes in every frame, from the first on, what the phone alone shows. */
+const watch = () => {
+  window.seen = [];
+  const look = () => {
+    const shows = (selector) => document.querySelector(selector) !== null;
+    const mail = document.querySelector('.tabbar-tab[aria-selected="true"]')?.textContent.includes('Mail');
+    const now = !shows('#app > *') ? 'nothing' : shows('.cover') ? 'cover' : shows('.sheet') ? 'sheet' : mail ? 'mail' : 'home';
+    if (window.seen.at(-1)?.[0] !== now) window.seen.push([now, performance.now()]);
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+};
+
+check('shows nothing of the way to a screen', async (t) => {
+  const page = await visit(t, '/ios/?lang=en&screen=mail-compose', watch);
+  await page.waitForFunction(() => window.seen.at(-1)?.[0] === 'sheet');
+  await page.waitForTimeout(500);
+  assert.deepEqual(await page.evaluate(() => window.seen.map(([what]) => what).filter((what) => what !== 'nothing')), ['cover', 'sheet']);
+});
+
+check('shows the way to a screen at the pace it was given', async (t) => {
+  const page = await visit(t, '/ios/?lang=en&screen=mail-compose&interval=500,1200', watch);
+  await page.waitForFunction(() => window.seen.at(-1)?.[0] === 'sheet');
+  const seen = await page.evaluate(() => window.seen.filter(([what]) => what !== 'nothing'));
+  assert.deepEqual(seen.map(([what]) => what), ['home', 'mail', 'sheet']);
+  const [home, mail] = [seen[1][1] - seen[0][1], seen[2][1] - seen[1][1]];
+  // Each waits for the one before to come to rest.
+  assert.ok(home > 450 && home < 1500, `home stood ${home} ms`);
+  assert.ok(mail > 1150 && mail < 3500, `mail stood ${mail} ms`);
+});
+
+check('takes an interval that is none for no interval', async (t) => {
+  const page = await visit(t, '/ios/?lang=en&screen=mail-compose&interval=soon', watch);
+  await page.waitForFunction(() => window.seen.at(-1)?.[0] === 'sheet');
+  assert.ok(await page.evaluate(() => window.seen.some(([what]) => what === 'cover')));
+});
+
+check('shows the way inside its host, and takes a touch only at its end', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en&screen=mail-compose&interval=800');
+  const phone = () => page.evaluate(() => {
+    const { shadowRoot, dataset } = document.querySelector('tigerduck-simulator');
+    return { shown: 'ready' in dataset, touch: getComputedStyle(shadowRoot.querySelector('iframe')).pointerEvents, poster: shadowRoot.querySelector('.poster').src.split('/').at(-1), told: window.told.join() };
+  });
+  await page.waitForFunction(() => document.querySelector('tigerduck-simulator')?.hasAttribute('data-ready'));
+  assert.deepEqual(await phone(), { shown: true, touch: 'none', poster: 'home.webp', told: '' });
+  await page.waitForFunction(() => window.told.length);
+  assert.deepEqual(await phone(), { shown: true, touch: 'auto', poster: 'home.webp', told: 'ready' });
+});
+
+check('leaves the way to a screen for another one at once', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en&screen=mail-compose&interval=30000');
+  await page.waitForFunction(() => document.querySelector('tigerduck-simulator')?.hasAttribute('data-ready'));
+  await page.evaluate(() => {
+    const phone = document.querySelector('tigerduck-simulator');
+    phone.setAttribute('screen', 'library');
+    phone.removeAttribute('interval');
+  });
+  await page.waitForFunction(() => window.told.length, undefined, { timeout: 5000 });
+  assert.deepEqual(await told(page), ['ready']);
+  assert.match(await (await simulator(page)).evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Library/);
+});
+
 check('is ready where the browser draws no frames', async (t) => {
   const page = await visit(t, '/embed/test.html', () => {
     // The test's own clock would put its own there.
@@ -567,6 +629,17 @@ check('opens a screen whose page is long in coming', async (t) => {
   await page.goto(`${SERVER}/embed/test.html?lang=en&screen=mail-compose`);
   await page.waitForFunction(() => window.told.includes('ready'), undefined, { timeout: 20_000 });
   assert.equal(await (await simulator(page)).evaluate(() => document.querySelectorAll('.sheet').length), 1);
+});
+
+check('waits for a file that is long in coming, whose page has a button like one under it', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+  t.after(() => page.close());
+  await page.route('**/linked_list.cpp*', (route) => new Promise((done) => setTimeout(done, 1500)).then(() => route.continue()));
+  await page.goto(`${SERVER}/ios/?lang=en&screen=course-code-menu`);
+  await page.locator('.code').waitFor();
+  await page.waitForFunction(() => !document.querySelector('.cover'));
+  await page.waitForTimeout(500);
+  assert.match(await page.locator('[role=menu]').textContent(), /100%/);
 });
 
 check('takes no tap while a screen without a picture opens', async (t) => {

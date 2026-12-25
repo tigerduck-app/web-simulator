@@ -12,7 +12,7 @@
     import './index.ts';
     const asked = new URLSearchParams(location.search);
     const phone = document.createElement('tigerduck-simulator');
-    for (const name of ['platform', 'screen', 'lang', 'theme', 'loading']) if (asked.has(name)) phone.setAttribute(name, asked.get(name));
+    for (const name of ['platform', 'screen', 'interval', 'lang', 'theme', 'loading']) if (asked.has(name)) phone.setAttribute(name, asked.get(name));
     window.told = [];
     for (const name of ['ready', 'touched', 'escape', 'failed']) phone.addEventListener(name, () => told.push(name));
     document.body.prepend(phone);
