@@ -287,13 +287,19 @@ export async function saveState(lang) {
   await adb('pull', `/data/local/tmp/${stateOf(lang)}`, join(CACHE, stateOf(lang)));
 }
 
+/** Leaves the app stopped, and without what it keeps. */
+export async function wipe() {
+  await shell(`am force-stop ${APP}`);
+  await shell(`run-as ${APP} rm -rf files databases shared_prefs no_backup`);
+}
+
 export async function restoreState(lang) {
   const [kept, there] = [join(CACHE, stateOf(lang)), `/data/local/tmp/${stateOf(lang)}`];
   if (!existsSync(kept)) throw new Error('no state of the signed-in app: run android/fidelity/setup.mjs');
-  await shell(`am force-stop ${APP}`);
   if (!await shell(`ls ${there}`).catch(() => '')) await adb('push', kept, there);
   await shell(`chmod 644 ${there}`);
-  await shell(`run-as ${APP} sh -c 'rm -rf files databases shared_prefs no_backup && tar xf ${there}'`);
+  await wipe();
+  await shell(`run-as ${APP} tar xf ${there}`);
 }
 
 export async function picture(path) {
