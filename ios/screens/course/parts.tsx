@@ -83,10 +83,17 @@ export const Title = ({ children, className }: { children: string; className: st
   <h1 className={className}>{HAN.test(children) ? <span className="lines">{marked(children, han)}</span> : <Wrapped>{children}</Wrapped>}</h1>
 );
 
+/** What stays whole up to a mark, whose space after it takes no room at the end of a line. */
+const HANGS = /^(?:[\w\-\u2060]+|\p{Script=Han})[，。：？、！；][\u2005 ]*/u;
+
 /** Where the last of `lines` lines of a text begins, if more would follow it. Before a long name that finds no room on it, iOS ends the line above early. */
 function lastLine(text: Text, lines: number): number | null {
   const range = document.createRange();
+  const parent = text.parentElement!;
+  const edge = parent.getBoundingClientRect().right;
+  const wider = parseFloat(getComputedStyle(parent).fontSize) * 0.06;
   let start = 0;
+  let right = 0;
   let line = 1;
   let top: number | undefined;
   for (let i = 0; i < text.length; i++) {
@@ -96,9 +103,12 @@ function lastLine(text: Text, lines: number): number | null {
     if (!box?.width) continue;
     if (top !== undefined && box.top > top + box.height / 2) {
       if (++line > lines) return /^\w{8}/.test(text.data.slice(i)) ? text.data.lastIndexOf('。', start) + 1 || start : start;
-      start = i;
+      const [hangs] = text.data.slice(i).match(HANGS) ?? [''];
+      range.setEnd(text, i + hangs.trimEnd().length);
+      start = hangs && right + range.getBoundingClientRect().width + wider <= edge ? i + hangs.length : i;
     }
     top = box.top;
+    right = box.right;
   }
   return null;
 }
@@ -113,7 +123,7 @@ function Cut({ text, lines, className, onCut }: { text: string; lines: number; c
   }, []);
   return (
     <span ref={node} className={`lines clamped ${className}`}>
-      {start === undefined ? spaced(text) : start === null ? wrapping(text, 3) : <>{marked(spaced(text).slice(0, start))}<span className="one-line">{marked(spaced(text).slice(start))}</span></>}
+      {start === undefined ? spaced(text) : start === null ? wrapping(text, 3) : <>{marked(spaced(text).slice(0, start).trimEnd())}<span className="one-line">{marked(spaced(text).slice(start))}</span></>}
     </span>
   );
 }

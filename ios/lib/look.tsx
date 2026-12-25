@@ -10,10 +10,13 @@ function show(theme: Theme) {
   root.style.colorScheme = theme === 'dark' ? 'only dark' : 'only light';
 }
 
-/** The theme and the accent chosen in the settings; `theme` is the host's, which "Follow system" follows. */
+/** The app's `cardBodyFont`. */
+export const useCardBody = () => (useSettings().settings.visualPreset === 'iosInspired' ? 'subheadline' : 'body');
+
+/** The theme, the visual style and the accent chosen in the settings; `theme` is the host's, which "Follow system" follows. */
 export function Look({ theme, children }: { theme: Theme; children: ReactNode }) {
   const { settings } = useSettings();
   const shown = settings.theme === 'system' ? theme : settings.theme;
   useEffect(() => show(shown), [shown]);
-  return <div className="look" style={{ ['--accent' as string]: accentColor(settings.accent.stops[0]) }}>{children}</div>;
+  return <div className="look" data-preset={settings.visualPreset} style={{ ['--accent' as string]: accentColor(settings.accent.stops[0]) }}>{children}</div>;
 }

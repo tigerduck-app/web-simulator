@@ -3,7 +3,7 @@ import { isDayOff, TERMS } from '../../lib/academicCalendar';
 import type { ClubOccurrence } from '../../lib/clubs';
 import type { DemoCourse } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
-import { changedRoom, comingDay, isAssessment, meetingsOn, PERIODS, tint, type Meeting, type Term } from '../../lib/schedule';
+import { changedRoom, comingDay, isAssessment, meetingsOn, pastel, PERIODS, tint, type Meeting, type Term } from '../../lib/schedule';
 import { useSettings } from '../../lib/settings';
 import { DAY_MS, hhmm, MINUTE_MS, minutesOf, startOfTaipeiDay, taipei } from '../../lib/time';
 import { text } from '../../lib/demo';
@@ -24,7 +24,7 @@ const PITCH = 55;
 const ROOM_CODE = /^([A-Za-z0-9]{2}-[A-Za-z0-9]{3}(-[A-Za-z0-9])?|[A-Za-z0-9]{2} [A-Za-z0-9] [A-Za-z0-9]{3}|\p{Script=Han}{1,3}[A-Za-z]?\d{2,4}(-\d)?)$/u;
 /** The size of a block's name, in points. */
 const NAME = 12.32;
-const SCALES = [1, 0.975, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7];
+const SCALES = [1, 0.975, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7125, 0.7];
 const FADE_OUT_MS = 100;
 
 const minutes = (ms: number) => (ms - startOfTaipeiDay(ms)) / MINUTE_MS;
@@ -74,11 +74,13 @@ interface TimetableProps {
   clubMenu?: (club: ClubOccurrence) => MenuSection[];
 }
 
-/** The app's TimetableGridView in its block style. The demo account has no two classes at once, so there is no cell for a conflict. */
+/** The app's TimetableGridView, whose visual style "TAT" draws a tile for each period on banded rows. The demo account has no two classes at once, so there is no cell for a conflict. */
 export function Timetable({ courses, clubs, term, now, due, ignored, attended, onCourse, onClub, courseMenu, clubMenu }: TimetableProps) {
   const { t, locale } = useLocale();
   const { settings } = useSettings();
   const size = settings.courseNameSize;
+  const tiles = settings.visualPreset === 'tat';
+  const side = tiles ? 20 : 36;
   const today = taipei(now).weekday;
 
   const { days, rows, meetings } = useMemo(() => {
@@ -100,8 +102,8 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
   const lineOver = (weekday: number, top: number, height: number) =>
     line === null || line < top || line > top + height ? null : <i className="tt-now tt-now-held" style={{ top: line - top - 0.75, left: days.indexOf(weekday) === 0 ? 0 : -10 }} />;
 
-  const wide = (394 - 36) / days.length - 3;
-  const middleOf = (weekday: number) => 43 + (wide + 3) * days.indexOf(weekday) + wide / 2;
+  const wide = (394 - side) / days.length - 3;
+  const middleOf = (weekday: number) => 7 + side + (wide + 3) * days.indexOf(weekday) + wide / 2;
 
   const cells = meetings.map((meeting) => {
     const { course, weekday, periods } = meeting;
@@ -121,12 +123,16 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
     const button = (
       <Pressable
         press="none"
-        className="tt-course"
-        style={{ ['--size' as string]: size, background: `linear-gradient(${tint(meeting.color, 0.3)} 0 0), var(--bg)` }}
+        className={tiles ? 'tt-course tt-pastel' : 'tt-course'}
+        style={{ ['--size' as string]: size, background: tiles ? undefined : `linear-gradient(${tint(meeting.color, 0.3)} 0 0), var(--bg)` }}
         aria-label={t('a11y_timetable_cell', t(WEEKDAYS[weekday - 1]), periods[0], spoken)}
         onClick={() => onCourse(course, meeting)}
       >
-        <BlockName name={meeting.title} assessment={assessment} over={room !== null} lines={periods.length > 1 ? 3 : 2} size={size} middle={middleOf(weekday)} />
+        {tiles ? periods.map((period, index) => (
+          <span key={period} className="tt-tile" style={{ top: index * PITCH, background: pastel(meeting.color) }}>
+            <BlockName name={meeting.title} assessment={assessment} over={(room !== null || mark !== null) && index === periods.length - 1} lines={3} size={size} middle={middleOf(weekday)} />
+          </span>
+        )) : <BlockName name={meeting.title} assessment={assessment} over={room !== null} lines={periods.length > 1 ? 3 : 2} size={size} middle={middleOf(weekday)} />}
         {room ? (
           <span className={moved ? 'tt-room tt-moved' : 'tt-room'} data-marked={mark ? '' : undefined}>
             {moved ? <Icon name={sf('arrow.left.arrow.right', 'bold')} size={8.38 * size} /> : null}
@@ -149,16 +155,17 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
 
   const place = (weekday: number, first: number, span: number) => ({ gridColumn: days.indexOf(weekday) + 2, gridRow: `${first + 2} / span ${span}` });
   return (
-    <div className="tt" style={{ gridTemplateColumns: `36px repeat(${days.length}, minmax(0, 1fr))` }}>
-      <span className="tt-day secondary" style={{ gridArea: '1 / 1' }} aria-label={week === null ? undefined : t('a11y_class_table_week', week)}>{week === null ? null : `W${week}`}</span>
+    <div className={tiles ? 'tt tt-tiles' : 'tt'} style={{ ['--side' as string]: `${side}px`, gridTemplateColumns: `${side}px repeat(${days.length}, minmax(0, 1fr))` }}>
+      {tiles ? rows.map(({ id }, index) => <i key={id} className="tt-band" style={{ gridArea: `${index + 2} / 1 / auto / -1` }} />) : null}
+      <span className="tt-day secondary" data-shrunk={tiles && week !== null && week > 9 ? '' : undefined} style={{ gridArea: '1 / 1' }} aria-label={week === null ? undefined : t('a11y_class_table_week', week)}>{week === null ? null : `W${week}`}</span>
       {days.map((day, index) => (
         <span key={day} className={holidays.has(day) ? 'tt-day secondary tt-holiday' : day === today ? 'tt-day tt-today' : 'tt-day secondary'} style={{ gridArea: `1 / ${index + 2}` }}>{t(WEEKDAYS[day - 1])}</span>
       ))}
       {rows.map((row, index) => (
         <div key={row.id} className="tt-period" data-period={row.id} style={{ gridArea: `${index + 2} / 1` }}>
-          <span className="secondary">{row.start}</span>
+          {tiles ? null : <span className="secondary">{row.start}</span>}
           <b>{row.id}</b>
-          <span className="secondary">{row.end}</span>
+          {tiles ? null : <span className="secondary">{row.end}</span>}
         </div>
       ))}
       {rows.flatMap((row, index) => days.map((day) => {
@@ -178,9 +185,9 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
         const block = (
           <Pressable
             press="none"
-            className="tt-club"
+            className={tiles ? 'tt-club tt-pastel' : 'tt-club'}
             data-ignored={club.ignored ? '' : undefined}
-            style={{ ['--size' as string]: size, ['--club' as string]: club.color, background: `linear-gradient(${tint(club.color, club.ignored ? 0.12 : 0.3)} 0 0), var(--bg)` }}
+            style={{ ['--size' as string]: size, ['--club' as string]: club.color, background: `linear-gradient(${tiles ? pastel(club.color, club.ignored ? 0.4 : 1) : tint(club.color, club.ignored ? 0.12 : 0.3)} 0 0), var(--bg)` }}
             aria-label={[club.clubName, club.ignored && t('a11y_class_table_club_ignored'), club.name, t('a11y_time_range', hhmm(club.start), hhmm(club.end)), club.location].filter(Boolean).join(', ')}
             onClick={() => onClub(club)}
           >
@@ -224,8 +231,9 @@ function FittedName({ name, assessment = false, over, lines, size, middle }: Blo
   useLayoutEffect(() => {
     const node = block.current!;
     for (const scale of SCALES) {
-      // A shrunk size is a whole number of half points, as iOS's.
-      node.style.fontSize = `${scale === 1 ? NAME * size : Math.floor(NAME * size * scale * 2) / 2}px`;
+      // A shrunk size is a whole number of half points, as iOS's, and of quarters near the smallest.
+      const steps = scale < 0.75 ? 4 : 2;
+      node.style.fontSize = `${scale === 1 ? NAME * size : Math.floor(NAME * size * scale * steps) / steps}px`;
       if (node.scrollHeight <= node.clientHeight + 1 && !breaksWord(node)) return;
     }
     const letters = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;

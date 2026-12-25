@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
+import { useCardBody } from '../../lib/look';
 import { hhmm, startOfTaipeiDay, taipei } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { UnreadDot } from '../../ui/controls';
@@ -70,6 +71,7 @@ function DiscussionList({ title, course, discussions, open, footer }: {
 
 function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussion; footer?: boolean; onClick: () => void }) {
   const { t, locale } = useLocale();
+  const body = useCardBody();
   const [first] = discussion.posts;
   const preview = plainText(first.html);
   const replies = discussion.posts.length - 1;
@@ -97,7 +99,7 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
             {listDate(footer ? discussion.modified : first.created, Date.now())}
           </span>
         </span>
-        {preview ? <Clamped className="secondary">{preview}</Clamped> : null}
+        {preview ? <Clamped className={`secondary ${body}`}>{preview}</Clamped> : null}
         {footer ? (
           <span className="discussion-footer caption secondary">
             <Avatar name={first.author} size={18} />

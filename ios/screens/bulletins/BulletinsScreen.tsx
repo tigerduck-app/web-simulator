@@ -1,9 +1,9 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { demo, demoTime, text } from '../../lib/demo';
 import { k, useLocale, type Locale } from '../../lib/i18n';
+import { useCardBody } from '../../lib/look';
 import { monthDay, taipei } from '../../lib/time';
-import { UnreadDot } from '../../ui/controls';
-import { TintBadge } from '../../ui/controls';
+import { TintBadge, UnreadDot } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { SearchField } from '../../ui/fields';
 import { sf } from '../../ui/Icon';
@@ -111,7 +111,7 @@ function Card({ bulletin, isRead }: { bulletin: Bulletin; isRead: boolean }) {
         <span className="bulletin-date caption">{monthDay(bulletin.posted)}</span>
       </span>
       <span className="headline lines" style={{ fontWeight: isRead ? 400 : undefined }}>{setText(bulletin.title)}</span>
-      <span className="bulletin-summary body lines">{setText(bulletin.summary)}</span>
+      <span className={`bulletin-summary ${useCardBody()} lines`}>{setText(bulletin.summary)}</span>
       <span className="bulletin-tags caption-2">{bulletin.tags.map((tag) => <span key={tag}>#{tag}</span>)}</span>
     </>
   );

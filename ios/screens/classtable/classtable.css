@@ -14,7 +14,7 @@
 .tt-day:first-child { padding-left: 0.25px; }
 .tt-today { color: var(--accent); }
 .tt-holiday { opacity: 0.45; }
-.tt-period { padding-left: 18px; display: grid; align-content: center; justify-items: start; font-size: 9px; line-height: 10.67px; }
+.tt-period { padding-left: calc(var(--side) / 2); display: grid; align-content: center; justify-items: start; font-size: 9px; line-height: 10.67px; }
 /* iOS begins a text on a whole pixel, WebKit between two: a width is rounded up, and half of it to the nearest. iOS puts
    a glyph on the nearest quarter of a pixel and WebKit on the one before, which the last bit makes up for.
    100% is already the nearest whole pixel in WebKit, so the half that rounds it up is room in the box. */
@@ -55,7 +55,7 @@
 .tt-club[data-ignored]::before { opacity: 0.4; }
 .tt-club[data-ignored] > span { opacity: 0.45; }
 
-.tt-now { position: absolute; left: 39px; right: 0; height: 1.5px; background: var(--accent); pointer-events: none; }
+.tt-now { position: absolute; left: calc(var(--side) + 3px); right: 0; height: 1.5px; background: var(--accent); pointer-events: none; }
 .tt-now::before { content: ''; position: absolute; left: -3.5px; top: -2.75px; width: 7px; height: 7px; border-radius: 50%; background: inherit; }
 .tt-now-held { display: none; }
 .menu-lifted .tt-now-held { display: block; }
@@ -64,6 +64,20 @@
 .menu-lifted .tt-name { translate: -0.05px 0.17px; will-change: transform; }
 .menu-lifted .tt-club .tt-name:lang(zh) { translate: -0.05px 0.21px; }
 .tt-none { padding: 50.67px 0 32px; }
+
+/* The visual style "TAT". */
+.tt-band { margin: -1.5px -4px; background: rgb(from var(--label) r g b / 0.08); }
+.tt-band:nth-child(even) { background: rgb(from var(--label) r g b / 0.04); }
+.tt-tiles .tt-empty { background: none; }
+.tt-pastel { --text: #1a1a1a; --text-2: rgb(26 26 26 / 0.8); color: var(--text); border-radius: calc(4px * var(--smooth)); }
+.tt-course.tt-pastel { border-radius: 0; }
+.tt-tile { position: absolute; left: 0; right: 0; height: 52px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.menu-lifted .tt-course.tt-pastel { border-radius: calc(8px * var(--smooth)); background: var(--bg); }
+.menu-lifted .tt-pastel .tt-name { margin-inline: 0.25px -0.25px; }
+.menu-lifted .tt-pastel .tt-name:lang(en) { margin-inline: 0.4px -0.4px; }
+.tt-pastel .tt-name { font-weight: 500; }
+.tt-day[data-shrunk] { font-size: 9px; }
+.tt-club.tt-pastel .tt-name-cut:lang(en) { margin-left: 0.1px; }
 
 /* Today's courses, pinned to the top. */
 .today { display: grid; gap: 8px; }
@@ -149,7 +163,7 @@
 .sheet:has(.keeps-focus) { --bar-lights: 0; }
 .searching { justify-content: center; }
 /* A Label in a list: the symbol in the middle of its column, the text where the column ends. */
-.search-failed { gap: 0; padding-left: 23px; color: var(--red); }
+.search-failed { gap: 0; padding-left: 23px; color: var(--tint-red); }
 .search-failed .lines { flex: 1; }
 .search-failed .sf { width: 18px !important; height: 18px !important; margin-right: 19px; }
 
@@ -169,8 +183,7 @@
 .period-cells path { scale: tan(atan2(0.516 * var(--high) - 0.06px, 9px)); fill: none; stroke: #fff; stroke-width: 1.22; stroke-linecap: round; stroke-linejoin: round; }
 .period-cells [data-busy] { fill: rgb(from var(--label-2) r g b / calc(alpha * 0.35)); }
 .period-cells [data-on] { fill: var(--accent); }
-.free-periods { height: 50px; padding: 0 20px; border-radius: 25px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.18); color: var(--accent); flex: none; }
-:root[data-theme='dark'] .free-periods { background: rgb(from var(--accent) r g b / 0.25); }
+.free-periods { height: 50px; padding: 0 20px; border-radius: 25px; flex: none; }
 .spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--fill); border-top-color: var(--label-2); animation: refresh 0.8s linear infinite; }
 
 .level-row { padding-block: 14.5px; }
@@ -180,5 +193,3 @@
 :root:has(.scanner) .status { color: #fff; }
 /* This title is a trace wider than its alert, and iOS sets it closer. */
 :root:has(.scanner) .alert h2:lang(en) { letter-spacing: -0.028px; }
-/* Red on the dark glass takes light from what lies under it, here the tab bar. */
-:root[data-theme='dark']:has(.tt-bar):not(:has(.sheet)) .dialog .alert-button-destructive.alert-button { color: #ff888b; }

@@ -7,7 +7,7 @@ import { SNAPPY, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
 import { hhmm, monthDay, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { ContextMenu } from '../../ui/ContextMenu';
-import { HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
+import { Disclosure, HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
@@ -148,10 +148,10 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
                 options={filters.map((value) => ({ value, label: t(FILTERS[value]) }))}
               />
             </div>
-            {shown.map((item) => (
+            {shown.map((item, i) => (
               <SwipeRow key={item.id} item={item.id} className="home-row" trailing={rowActions(item)}>
                 <ContextMenu sections={() => rowMenu(item)}>
-                  <AssignmentRow item={item} now={now} ignored={isIgnored(item)} onClick={() => {
+                  <AssignmentRow item={item} first={!i} last={i === shown.length - 1} now={now} ignored={isIgnored(item)} onClick={() => {
                     setOpened(opened + 1);
                     nav.push(<AssignmentPage assignment={item} from={t('feature_home')} />);
                   }} />
@@ -179,8 +179,9 @@ function relative(t: ReturnType<typeof useLocale>['t'], ms: number): string {
   return t('assignment_time_minutes_with_suffix', Math.max(1, minutes), suffix);
 }
 
-function AssignmentRow({ item, now, ignored, onClick }: { item: Assignment; now: number; ignored: boolean; onClick: () => void }) {
+function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Assignment; first: boolean; last: boolean; now: number; ignored: boolean; onClick: () => void }) {
   const { t, locale } = useLocale();
+  const { settings } = useSettings();
   const courseName = useCourseName(item);
   const star = ignored ? '*' : '';
   const past = item.due <= now;
@@ -194,21 +195,24 @@ function AssignmentRow({ item, now, ignored, onClick }: { item: Assignment; now:
         ? t('assignment_status_overdue')
         : '';
   const title = <LinesSpan className="home-name" style={{ color: ignored ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>;
+  const opens = settings.visualPreset === 'iosInspired' ? <Disclosure /> : null;
+  const row = { 'data-first': first || undefined, 'data-last': last || undefined, 'data-ignored': ignored ? '' : undefined, onClick };
   // One time stands beside both lines; two go one to each.
   if (past) {
     return (
-      <Pressable press="card" className="home-assignment home-single card" data-ignored={ignored ? '' : undefined} onClick={onClick} aria-label={[item.title, courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
+      <Pressable press="card" className="home-assignment home-single card" {...row} aria-label={[item.title, courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
         <span>
           {title}
           <span className="caption secondary one-line">{courseName}</span>
         </span>
         <span className="caption" style={{ color }}>{absolute}{star}</span>
+        {opens}
       </Pressable>
     );
   }
   const left = relative(t, item.due - now);
   return (
-    <Pressable press="card" className="home-assignment card" data-ignored={ignored ? '' : undefined} onClick={onClick} aria-label={[item.title, courseName, left, absolute, status].filter(Boolean).join(', ')}>
+    <Pressable press="card" className="home-assignment card" {...row} aria-label={[item.title, courseName, left, absolute, status].filter(Boolean).join(', ')}>
       <span className="home-line">
         {title}
         <span className="caption" style={{ color }}>{left}{star}</span>
@@ -217,6 +221,7 @@ function AssignmentRow({ item, now, ignored, onClick }: { item: Assignment; now:
         <span className="one-line">{courseName}</span>
         <span>{absolute}{star}</span>
       </span>
+      {opens}
     </Pressable>
   );
 }

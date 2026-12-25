@@ -45,6 +45,13 @@ export function tint(hex: string, alpha: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
+/** The app's `Color.pastel`. */
+export function pastel(hex: string, alpha = 1): string {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [16, 8, 0].map((shift) => Math.round(((n >> shift) & 255) * 0.35 + 255 * 0.65));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 /** A regular term: the ROC school year and its semester. */
 export interface Term {
   year: number;

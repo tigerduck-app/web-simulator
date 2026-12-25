@@ -107,6 +107,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
   const shift = WIDTH / 2 - xFor(anchors, selected);
   const ticks = marks.filter(({ x }) => x + shift > -10 && x + shift < WIDTH + 10);
   const today = startOfTaipeiDay(selected) === startOfTaipeiDay(now);
+  const flat = settings.visualPreset === 'iosInspired';
   const label = today ? hhmm(selected) : `${dayWeekday(selected, locale)} ${hhmm(selected)}`;
 
   return (
@@ -152,11 +153,11 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
                 const width = Math.max(28, place(item.end) + drift - left);
                 if (left > WIDTH + 50 || left + width < -50) return null;
                 const active = item.start <= selected && selected < item.end;
-                return <i key={nameOf(item)} className="slider-item" style={{ left, width, background: tint(item.color, active ? 0.5 : 0.3) }} />;
+                return <i key={nameOf(item)} className="slider-item" style={{ left, width, background: tint(item.color, flat ? (active ? 0.22 : 0.1) : active ? 0.5 : 0.3) }} />;
               })}
             </div>
             <i className="slider-hand" />
-            <i className="slider-knob" style={shown.dim ? undefined : { background: shown.items[0].color }} />
+            <i className="slider-knob" style={shown.dim || flat ? undefined : { background: shown.items[0].color }} />
           </div>
         </>
       )}
@@ -180,9 +181,8 @@ function TimeCard({ item, now, dim, onOpen }: { item: TimeItem; now: number; dim
       </span>
       <span className="headline one-line">{isClub(item) ? title : <CourseName name={title} assessment={isAssessment(item.changes)} />}</span>
       <span className="slider-card-place caption one-line">
-        {moved ? <b className="changed-room"><Icon name={sf('arrow.left.arrow.right')} size={12} />{moved}</b> : places[0]}
-        {places[0] && places[1] ? ' · ' : ''}
-        {places[1]}
+        {moved ? <b className="changed-room"><Icon name={sf('arrow.left.arrow.right')} size={12} />{moved}</b> : null}
+        <span className="one-line">{moved ? '' : places[0]}{places[0] && places[1] ? ' · ' : ''}{places[1]}</span>
       </span>
     </Pressable>
   );
