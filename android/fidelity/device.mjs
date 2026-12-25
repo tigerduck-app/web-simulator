@@ -1,0 +1,217 @@
+// The Android emulator the reference shots are taken on, driven over adb. It never touches another one: the serial is fixed.
+import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
+
+export const ROOT = join(import.meta.dirname, '../..');
+/** Beside the iOS simulator's, which has the same folders one level up. */
+export const CACHE = join(ROOT, '.cache/android');
+export const VARIANTS = ['zh-light', 'zh-dark', 'en-light', 'en-dark'];
+export const WIDTH = 412;
+export const HEIGHT = 915;
+export const SCALE = 3;
+/** The version of the app the shots show, and the commit they were taken at while it has no tag yet. */
+export const version = () => readFileSync(join(CACHE, 'reference/version'), 'utf8').trim();
+
+export const SDK = process.env.ANDROID_HOME ?? join(homedir(), 'Library/Android/sdk');
+export const AVD = 'web-simulator-android';
+export const PORT = 5584;
+export const SERIAL = `emulator-${PORT}`;
+export const APP = 'org.ntust.app.tigerduck';
+const NOW = '2026-12-15T09:41';
+const LANGUAGES = { zh: 'zh-TW', en: 'en-US' };
+
+const run = promisify(execFile);
+export const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+export const adb = async (...args) => (await run(join(SDK, 'platform-tools/adb'), ['-s', SERIAL, ...args], { maxBuffer: 1 << 26 })).stdout.trim();
+/** The words are joined into one line for the emulator's shell. */
+export const shell = (...words) => adb('shell', words.join(' '));
+
+/** Whether the serial is this tool's own emulator and not one that someone else put on its port. */
+export async function isOurs() {
+  const name = await adb('emu', 'avd', 'name').catch(() => '');
+  return name.split('\n')[0].trim() === AVD;
+}
+
+/** A frozen clock in the app, and Android's demo mode in the status bar: full bars, a full battery, no notifications. */
+export async function freeze() {
+  await shell(`am broadcast -a ${APP}.debug.SET_CLOCK -n ${APP}/${APP}.debug.DebugClockReceiver --es at ${NOW}`);
+  // The emulator's own signal comes and goes, and shows through the demo's.
+  await adb('emu', 'gsm', 'signal-profile', '4');
+  await shell('settings put global sysui_demo_allowed 1');
+  const demo = (command, extras) => shell(`am broadcast -a com.android.systemui.demo -e command ${command} ${extras}`);
+  await demo('enter', '');
+  await demo('clock', '-e hhmm 0941');
+  await demo('battery', '-e level 100 -e plugged false -e powersave false');
+  await demo('network', '-e airplane hide');
+  await demo('network', '-e wifi show -e level 4 -e fully true');
+  await demo('network', '-e mobile show -e datatype none -e level 4 -e fully true');
+  await demo('notifications', '-e visible false');
+}
+
+export const unfreezeBar = () => shell('am broadcast -a com.android.systemui.demo -e command exit');
+
+/** Starts the app anew in a language and theme. */
+export async function start(variant) {
+  const [lang, theme] = variant.split('-');
+  await shell(`am force-stop ${APP}`);
+  await shell(`cmd uimode night ${theme === 'dark' ? 'yes' : 'no'}`);
+  await shell(`cmd locale set-app-locales ${APP} --user 0 --locales ${LANGUAGES[lang]}`);
+  await shell(`am start -W -n ${APP}/.MainActivity`);
+}
+
+const ENTITIES = { quot: '"', apos: "'", lt: '<', gt: '>', amp: '&' };
+const plain = (text) => text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)).replace(/&(\w+);/g, (all, name) => ENTITIES[name] ?? all).replace(/\s+/g, ' ').trim();
+
+/** Android's accessibility tree, as `uiautomator` writes it. */
+async function tree() {
+  for (let tries = 0; tries < 4; tries += 1) {
+    const said = await shell('uiautomator dump /sdcard/tree.xml').catch((error) => error.message);
+    if (!said.includes('dumped to')) {
+      await pause(500);
+      continue;
+    }
+    const xml = await adb('exec-out', 'cat', '/sdcard/tree.xml');
+    const root = { children: [], attributes: {} };
+    const open = [root];
+    for (const [, closes, body, single] of xml.matchAll(/<(\/)?node\b([^>]*?)(\/)?>/g)) {
+      if (closes) open.pop();
+      else {
+        const node = { children: [], attributes: Object.fromEntries([...body.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, plain(value)])) };
+        open.at(-1).children.push(node);
+        if (!single) open.push(node);
+      }
+    }
+    return root;
+  }
+  throw new Error('uiautomator gives no tree');
+}
+
+const textsIn = (node) => {
+  const own = node.attributes['content-desc'] || node.attributes.text;
+  return [own, ...node.children.flatMap(textsIn)].filter(Boolean);
+};
+const KINDS = { EditText: 'field', CheckBox: 'switch', Switch: 'switch', SeekBar: 'slider', ImageView: 'image' };
+
+/**
+ * What the screen shows, in the form of the reference shots' .json: a control carries the texts in it, joined as TalkBack reads
+ * them, and those texts follow it as elements of their own.
+ */
+export async function elements() {
+  const found = [];
+  const walk = (node, control) => {
+    const { attributes: at } = node;
+    const [left, top, right, bottom] = (at.bounds ?? '').match(/-?\d+/g)?.map((side) => side / SCALE) ?? [0, 0, 0, 0];
+    const named = KINDS[at.class?.split('.').at(-1)];
+    const presses = at.clickable === 'true' || at['long-clickable'] === 'true';
+    const own = at['content-desc'] || at.text;
+    const kind = named ?? (presses ? 'button' : own ? 'text' : undefined);
+    const label = kind === 'button' || kind === 'switch' ? textsIn(node).join(', ') : own;
+    if (kind && at.package === APP && right > left && bottom > top) {
+      const round = (value) => Math.round(value * 100) / 100;
+      // Only the items of the bar at the foot of the screen are as tall as that there.
+      const isTab = kind === 'button' && top > HEIGHT - 120 && bottom - top > 56;
+      found.push({
+        kind: isTab ? 'tab' : kind,
+        label: label ?? '',
+        value: at.checkable === 'true' ? String(Number(at.checked === 'true')) : '',
+        frame: [left, top, right - left, bottom - top].map(round),
+        enabled: at.enabled === 'true',
+        selected: at.selected === 'true',
+        ...(control && { in: control }),
+      });
+    }
+    node.children.forEach((child) => walk(child, presses ? label : control));
+  };
+  walk(await tree());
+  return found;
+}
+
+/** The element whose label fits, waited for. */
+export async function find({ label, match = 'equals', kind, index = 0 }, ms = 8000) {
+  const fits = { equals: (text) => text === label, prefix: (text) => text.startsWith(label), contains: (text) => text.includes(label) }[match];
+  const end = Date.now() + ms;
+  for (;;) {
+    const all = await elements();
+    const one = all.filter((element) => fits(element.label) && (!kind || element.kind === kind))[index];
+    if (one) return one;
+    if (Date.now() > end) throw new Error(`no ${kind ?? 'element'} "${label}" on the screen, which has: ${all.map((element) => element.label).filter(Boolean).join(' | ')}`);
+    await pause(200);
+  }
+}
+
+const px = (value) => Math.round(value * SCALE);
+const middle = ({ frame: [x, y, w, h] }) => [x + w / 2, y + h / 2];
+export const tapAt = ([x, y]) => shell(`input tap ${px(x)} ${px(y)}`);
+/** A finger that stays is a swipe to where it is. */
+export const holdAt = ([x, y], ms) => shell(`input swipe ${px(x)} ${px(y)} ${px(x)} ${px(y)} ${ms}`);
+const DRAG_MOVES = 12;
+/** In a few moves, the last of which is where the finger lifts: `input swipe` lifts it a little before that, each time elsewhere. */
+export function dragFrom([x, y], [toX, toY]) {
+  const event = (name, share) => `input motionevent ${name} ${px(x + (toX - x) * share)} ${px(y + (toY - y) * share)}`;
+  const moves = Array.from({ length: DRAG_MOVES }, (_, i) => event('MOVE', (i + 1) / DRAG_MOVES));
+  return shell([event('DOWN', 0), ...moves, event('UP', 1)].join('; '));
+}
+const tap = async (target) => tapAt(middle(await find(target)));
+
+const DIRECTIONS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+
+/** Performs one step of `screens/`, its targets as `plainStep` leaves them, their keys looked up in `strings`. */
+export async function perform(step, strings) {
+  const target = (value) => (value.key ? { ...value, label: strings[value.key] } : value);
+  if ('tab' in step) await tap({ label: strings[step.tab], match: 'contains', kind: 'tab' });
+  else if ('tap' in step) await tap(target(step.tap));
+  else if ('hold' in step) await holdAt(middle(await find(target(step.hold))), 1000);
+  else if ('press' in step) await holdAt(middle(await find(target(step.press))), step.ms);
+  else if ('at' in step) await (step.ms ? holdAt(step.at, step.ms) : tapAt(step.at));
+  else if ('drag' in step) await dragFrom(step.drag, step.to);
+  else if ('swipe' in step) {
+    const [x, y] = middle(await find(target(step.swipe)));
+    const [dx, dy] = DIRECTIONS[step.dir];
+    await dragFrom([x, y], [x + dx * step.by, y + dy * step.by]);
+  } else if ('back' in step) await shell('input keyevent BACK');
+  else if ('waitFor' in step) await find(target(step.waitFor));
+  else if ('wait' in step) await pause(step.wait);
+  else throw new Error(`no such step on Android: ${JSON.stringify(step)}`);
+  await pause(600);
+}
+export { tap };
+
+const STATE = join(CACHE, 'state.tar');
+
+/** Keeps the app's files as they are after its sign-in, and puts them back, so that every screen starts from the same. */
+export async function saveState() {
+  await shell(`am force-stop ${APP}`);
+  await shell(`run-as ${APP} sh -c 'tar cf - files databases shared_prefs no_backup' > /data/local/tmp/state.tar`);
+  await adb('pull', '/data/local/tmp/state.tar', STATE);
+}
+
+export async function restoreState() {
+  if (!existsSync(STATE)) throw new Error('no state of the signed-in app: run android/fidelity/setup.sh');
+  await shell(`am force-stop ${APP}`);
+  if (!await shell('ls /data/local/tmp/state.tar').catch(() => '')) await adb('push', STATE, '/data/local/tmp/state.tar');
+  await shell('chmod 644 /data/local/tmp/state.tar');
+  await shell(`run-as ${APP} sh -c 'rm -rf files databases shared_prefs no_backup && tar xf /data/local/tmp/state.tar'`);
+}
+
+export async function picture(path) {
+  mkdirSync(dirname(path), { recursive: true });
+  const { stdout } = await run(join(SDK, 'platform-tools/adb'), ['-s', SERIAL, 'exec-out', 'screencap', '-p'], { encoding: 'buffer', maxBuffer: 1 << 26 });
+  writeFileSync(path, stdout);
+}
+
+/** Waits until two pictures in a row are the same. */
+export async function still(path) {
+  let last;
+  for (let tries = 0; tries < 12; tries += 1) {
+    await picture(path);
+    const now = createHash('sha256').update(readFileSync(path)).digest('hex');
+    if (now === last) return;
+    last = now;
+    await pause(300);
+  }
+  throw new Error('the app never rests');
+}
