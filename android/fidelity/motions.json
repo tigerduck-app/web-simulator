@@ -1,0 +1,9 @@
+{
+  "push": { "from": "home-menu", "step": { "tap": { "key": "action_settings", "kind": "button" } }, "follow": { "way": "left", "at": 28, "from": 248 }, "select": ".nav-page:last-child" },
+  "pop": { "from": "home-settings", "step": { "tap": "action_back" }, "follow": { "way": "left", "at": 28, "from": 248 }, "select": ".nav-page:last-child" },
+  "sheet": { "from": "home-slider-club", "step": { "tap": { "demo": "clubs.0.activities.0.name", "match": "contains" } }, "follow": { "way": "top", "at": 8, "from": 252 }, "select": ".sheet" },
+  "sheet-close": { "from": "home-club", "step": { "back": true }, "follow": { "way": "top", "at": 8, "from": 252 }, "select": ".sheet" },
+  "dialog": { "from": "home-edit", "step": { "tap": "home_add_section_title" }, "follow": { "way": "shade", "at": [20, 600] }, "select": ".dialog-behind" },
+  "dialog-close": { "from": "home-edit-add", "step": { "tap": { "key": "action_cancel", "kind": "button" } }, "follow": { "way": "shade", "at": [20, 600] }, "select": ".dialog-behind" },
+  "menu": { "variant": "en-dark", "from": "home", "step": { "tap": "home_more_actions" }, "follow": { "way": "shade", "at": [388, 110] }, "select": ".menu" }
+}

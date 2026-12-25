@@ -16,7 +16,7 @@ const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 export async function compareScreen(pixels, job, { diff, error } = {}) {
   const name = `${job.id} ${job.variant}`.padEnd(30);
   const [app, web] = [pathOf(`reference/${version()}`, job), pathOf('shots', job)];
-  for (const [path, what] of [[app, 'reference'], [web, 'shot']]) if (!existsSync(`${path}.png`)) return { pass: false, text: [name, `no ${what}`, error].filter(Boolean).join('  ') };
+  for (const [path, what] of [[app, 'reference'], [web, 'shot']]) if (!existsSync(`${path}.json`)) return { pass: false, text: [name, `no ${what}`, error].filter(Boolean).join('  ') };
   const [picture, result] = [diff && `${pathOf('diff', job)}.png`, `${pathOf('results', job)}.json`];
   for (const path of [picture, result]) if (path) mkdirSync(dirname(path), { recursive: true });
   const pixel = await pixels.ask({ app: `${app}.png`, web: `${web}.png`, ignore: job.ignore, diff: picture });

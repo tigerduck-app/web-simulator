@@ -12,10 +12,6 @@ const screens = readScreens(join(import.meta.dirname, 'screens'));
 await lock();
 await boot();
 
-// The status bar's demo needs a moment before it has all its icons.
-await freeze();
-await pause(3000);
-const TAKES = 6;
 for (const variant of values.variant.split(',')) {
   if (!VARIANTS.includes(variant)) throw new Error(`no variant ${variant}`);
   const lang = variant.slice(0, 2);
@@ -37,16 +33,7 @@ for (const variant of values.variant.split(',')) {
       writeFileSync(`${path}.json`, `[\n${shown.map((element) => JSON.stringify(element)).join(',\n')}\n]\n`);
     };
     try {
-      // Now and then a drag still goes too far. A `waitFor` after it says where it must end.
-      const isDragged = screens[id].steps.some((step) => 'drag' in step);
-      for (let left = isDragged ? TAKES : 1; ; left -= 1) {
-        try {
-          await take();
-          break;
-        } catch (error) {
-          if (left <= 1) throw error;
-        }
-      }
+      await take();
       console.log(`${variant} ${id} ${((Date.now() - began) / 1000).toFixed(1)} s`);
     } catch (error) {
       console.log(`${variant} ${id} FAILED: ${error.message}`);

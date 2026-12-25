@@ -59,8 +59,20 @@ export async function boot() {
     if (tries > 180) throw new Error('the emulator does not start');
     await pause(1000);
   }
-  await shell('svc wifi disable; svc data disable');
+  // Its keyboard would greet the first field with a lesson in writing by hand.
+  await shell('svc wifi disable; svc data disable; settings put secure stylus_handwriting_enabled 0');
   await pause(5000);
+}
+
+/** The status bar's icons, from the left: nothing where a second Wi-Fi sign would be, then full bars of both kinds. */
+async function hasRightBar() {
+  const { stdout } = await run(join(SDK, 'platform-tools/adb'), ['-s', SERIAL, 'exec-out', 'screencap'], { encoding: 'buffer', maxBuffer: 1 << 26 });
+  // Its width, height and two numbers more stand before four bytes for each pixel.
+  const at = (x, y) => stdout.readUInt8(16 + 4 * (Math.round(y * SCALE) * WIDTH * SCALE + Math.round(x * SCALE)));
+  const ground = at(200, 12);
+  const isInk = (x, y) => Math.abs(at(x, y) - ground) > 100;
+  const area = Array.from({ length: 24 }, (_, i) => isInk(286 + i, 16.5));
+  return !area.includes(true) && isInk(320.3, 16.5) && [335.6, 340.3, 345, 350].every((x) => isInk(x, 16));
 }
 
 /** A frozen clock in the app, and Android's demo mode in the status bar: full bars, a full battery, no notifications. */
@@ -69,16 +81,30 @@ export async function freeze() {
   // The emulator's own signal comes and goes, and shows through the demo's.
   await adb('emu', 'gsm', 'signal-profile', '4');
   await shell('settings put global sysui_demo_allowed 1');
-  const demo = (command, extras) => shell(`am broadcast -a com.android.systemui.demo -e command ${command} ${extras}`);
-  // Entered anew, or what an earlier run showed stands beside this one's.
-  await demo('exit', '');
-  await demo('enter', '');
-  await demo('clock', '-e hhmm 0941');
-  await demo('battery', '-e level 100 -e plugged false -e powersave false');
-  await demo('network', '-e airplane hide');
-  await demo('network', '-e wifi show -e level 4 -e fully true');
-  await demo('network', '-e mobile show -e datatype none -e level 4 -e fully true');
-  await demo('notifications', '-e visible false');
+  const demo = (command, extras = '') => shell(`am broadcast -a com.android.systemui.demo -e command ${command} ${extras}`);
+  const show = async () => {
+    await demo('enter');
+    await demo('clock', '-e hhmm 0941');
+    await demo('battery', '-e level 100 -e plugged false -e powersave false');
+    await demo('network', '-e airplane hide');
+    await demo('network', '-e wifi show -e level 4 -e fully true');
+    await demo('network', '-e mobile show -e datatype none -e level 4 -e fully true');
+    await demo('notifications', '-e visible false');
+    await pause(300);
+  };
+  if (await hasRightBar()) return demo('clock', '-e hhmm 0941');
+  // It sometimes shows an icon twice, and the bars only once it has drawn itself for the other look.
+  for (let tries = 0; ; tries += 1) {
+    if (tries > 6) throw new Error("the status bar's icons do not come right");
+    if (tries) await demo('exit');
+    await show();
+    const look = (await shell('cmd uimode night')).includes('yes') ? ['no', 'yes'] : ['yes', 'no'];
+    for (const one of look) {
+      await shell(`cmd uimode night ${one}`);
+      await pause(700);
+    }
+    if (await hasRightBar()) return;
+  }
 }
 
 /** Starts the app anew in a language and theme. */
@@ -191,7 +217,25 @@ export function dragFrom([x, y], [toX, toY]) {
 }
 const tap = async (target) => tapAt(middle(await find(target)));
 
+/** Between these heights scrollTo leaves an element. */
+const [HIGHEST, LOWEST] = [100, 800];
 const DIRECTIONS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+
+const TIME = /^(.* )?(\d\d):(\d\d)$/;
+const POINTS_PER_MINUTE = 0.9;
+/** Has the time machine stand at `wanted`, a time in the class it stands in: a drag ends up to 8 dp off, for the app takes that much of its start for none. */
+async function nudge(at, wanted) {
+  const minutes = (label) => Number(label.match(TIME)[2]) * 60 + Number(label.match(TIME)[3]);
+  for (let tries = 0; tries < 12; tries += 1) {
+    const now = (await elements()).find(({ kind, label }) => kind === 'text' && TIME.test(label) && !label.includes(' - '))?.label;
+    if (now === wanted) return;
+    if (!now) break;
+    const off = (minutes(wanted) - minutes(now)) * POINTS_PER_MINUTE;
+    await dragFrom(at, [at[0] - off - Math.sign(off) * 8, at[1]]);
+    await pause(300);
+  }
+  throw new Error(`the time machine does not come to stand at ${wanted}`);
+}
 
 /** Performs one step of `screens/`, its targets as `plainStep` leaves them, their keys looked up in `strings`. */
 export async function perform(step, strings) {
@@ -206,7 +250,23 @@ export async function perform(step, strings) {
     const [x, y] = middle(await find(target(step.swipe)));
     const [dx, dy] = DIRECTIONS[step.dir];
     await dragFrom([x, y], [x + dx * step.by, y + dy * step.by]);
+  } else if ('scrollTo' in step) {
+    for (let tries = 0; ; tries += 1) {
+      const all = await elements();
+      const { label, match = 'equals', kind } = target(step.scrollTo);
+      const one = all.find((element) => (match === 'equals' ? element.label === label : element.label.includes(label)) && (!kind || element.kind === kind));
+      if (one && one.frame[1] >= HIGHEST && one.frame[1] + one.frame[3] <= LOWEST) break;
+      if (tries > 15) throw new Error(`cannot scroll to ${label}`);
+      const by = one && one.frame[1] < HIGHEST ? 200 : -200;
+      await dragFrom([206, 460], [206, 460 + by]);
+      await pause(300);
+    }
+  } else if ('type' in step) {
+    await tap(target(step.into));
+    await pause(500);
+    await shell(`input text '${step.type.replaceAll(' ', '%s')}'`);
   } else if ('back' in step) await shell('input keyevent BACK');
+  else if (step.nudge) await nudge(step.nudge, target(step.waitFor).label);
   else if ('waitFor' in step) await find(target(step.waitFor));
   else if ('wait' in step) await pause(step.wait);
   else throw new Error(`no such step on Android: ${JSON.stringify(step)}`);

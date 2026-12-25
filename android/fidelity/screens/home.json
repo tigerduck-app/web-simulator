@@ -8,8 +8,10 @@
     "home-context": { "title": "長按作業", "from": "home", "steps": [{ "hold": { "demo": "assignments.1.title", "match": "prefix", "kind": "button" } }] },
     "home-ignored": { "title": "忽略作業後", "from": "home", "steps": [{ "drag": [340, 540], "to": [60, 540] }, { "wait": 800 }] },
     "home-ignored-list": { "title": "已忽略的作業", "from": "home-ignored", "steps": [{ "tap": { "key": "assignment_filter_ignored", "kind": "button" } }] },
-    "home-slider": { "title": "拖時光機", "from": "home", "steps": [{ "drag": [300, 322], "to": [120, 322] }] },
-    "home-slider-moved": { "title": "時光機上換教室的考試", "from": "home", "steps": [{ "drag": [340, 322], "to": [60, 322] }, { "drag": [340, 322], "to": [164, 322] }] },
-    "home-slider-club": { "title": "時光機上的社團活動", "from": "home-slider-moved", "steps": [{ "drag": [300, 322], "to": [132, 322] }] }
+    "home-slider": { "title": "拖時光機", "from": "home", "steps": [{ "drag": [300, 322], "to": [120, 322] }, { "waitFor": { "label": "14:03" }, "nudge": [206, 322] }] },
+    "home-slider-moved": { "title": "時光機上換教室的考試", "from": "home", "steps": [{ "drag": [340, 322], "to": [60, 322] }, { "drag": [340, 322], "to": [164, 322] }, { "waitFor": { "label": { "zh": "12/16 (三) 14:14", "en": "12/16 (W) 14:14" } }, "nudge": [206, 322] }] },
+    "home-slider-club": { "title": "時光機上的社團活動", "from": "home-slider-moved", "steps": [{ "drag": [300, 322], "to": [132, 322] }, { "waitFor": { "label": { "zh": "12/16 (三) 19:57", "en": "12/16 (W) 19:57" } }, "nudge": [206, 322] }] },
+    "home-club": { "title": "社團活動", "from": "home-slider-club", "steps": [{ "tap": { "demo": "clubs.0.activities.0.name", "match": "contains" } }] },
+    "home-settings": { "title": "首頁設定", "from": "home-menu", "steps": [{ "tap": { "key": "action_settings", "kind": "button" } }] }
   }
 }
