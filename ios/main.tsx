@@ -1,3 +1,5 @@
+// Before all that reads the time.
+import { startDay } from './lib/demoDay';
 import './theme.css';
 import { useEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -44,6 +46,7 @@ function Root() {
     opening.current.stop();
     if (lang) speaks.current = lang;
     void opening.current.over.then(() => {
+      startDay();
       if (lang) setLocale(lang);
       setRun((last) => ({ count: last.count + 1, screen: screen ?? last.screen }));
     });

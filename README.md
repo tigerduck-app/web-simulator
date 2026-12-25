@@ -23,7 +23,7 @@ The element takes its size from its width.
 | Attribute | Values |
 |---|---|
 | `platform` | `ios` |
-| `screen` | An id of `fidelity/screens/*.json`, `home` by default. Changing it starts the app again |
+| `screen` | An id of `fidelity/screens/*.json`, `home` by default. Changing it starts the app again. The phone lives on the demo account's day, from 09:41 on, so every id opens on any date |
 | `lang` | `zh` (default) or `en` |
 | `theme` | `light` (default) or `dark` |
 | `loading` | `visible` runs the phone when it scrolls into view, `tap` shows a picture until it is tapped |
