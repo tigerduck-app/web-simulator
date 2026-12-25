@@ -903,6 +903,20 @@ check('gives each platform the phone and the screen of its own', async (t) => {
   }
 });
 
+check('stays the phone it was put on the page as', async (t) => {
+  const page = await visit(t, '/embed/test.html?platform=ios&lang=en');
+  await page.waitForFunction(() => told.includes('ready'));
+  const width = await page.evaluate(async () => {
+    const phone = document.querySelector('tigerduck-simulator');
+    phone.setAttribute('platform', 'android');
+    phone.style.width = '300px';
+    await new Promise((done) => setTimeout(done, 200));
+    const [own, frame] = [phone, phone.shadowRoot.querySelector('.frame')].map((one) => one.getBoundingClientRect());
+    return [own.width, frame.width].map(Math.round);
+  });
+  assert.equal(width[0], width[1]);
+});
+
 check('keeps a platform within its own site', async (t) => {
   const page = await visit(t, '/embed/test.html?loading=tap');
   const poster = await page.evaluate(() => {
