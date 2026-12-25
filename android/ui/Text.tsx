@@ -1,0 +1,53 @@
+import { cloneElement, Fragment, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import advances from './advances.json';
+
+/** The app's type scale (TigerDuckTypography), with the weights it changes in places. The sizes are in theme.css. */
+export type TextStyle = keyof typeof advances.letters;
+
+const HAN = /[⺀-鿿豈-﫿＀-￯]/;
+
+const isElement = (node: ReactNode): node is ReactElement<{ children?: ReactNode }> => isValidElement<{ children?: ReactNode }>(node) && node.props.children !== undefined;
+const wordsIn = (node: ReactNode): string => (typeof node === 'string' ? node : Array.isArray(node) ? node.map(wordsIn).join('') : isElement(node) ? wordsIn(node.props.children) : '');
+
+/** How much closer two letters stand than their widths say, in shares of the letters' size. */
+const KERN = new Map(Object.entries(advances.kern as Record<string, Record<string, string>>).flatMap(([first, rows]) =>
+  Object.entries(rows).flatMap(([units, seconds]) => [...seconds].map((second) => [first + second, Number(units) / 2048] as const))));
+
+/**
+ * Android draws an app's letters on whole pixels: each is a whole number of them wide, and what stands between two adds up before
+ * it is rounded. A browser places them anywhere. So each letter gets the space after it that puts the next one where Android has it.
+ */
+function lettersOf(style: TextStyle, words: string): ReactNode {
+  const all = [...words];
+  const runs: { space: number; letters: string }[] = [];
+  let [before, sum] = [0, 0];
+  all.forEach((letter, i) => {
+    const wide = widthOf(style, letter);
+    sum += advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
+    const after = i === all.length - 1 ? Math.floor(sum) : Math.round(sum);
+    const space = after - before + Math.round(wide) - wide;
+    before = after;
+    const run = runs.at(-1);
+    if (run?.space === space) run.letters += letter;
+    else runs.push({ space, letters: letter });
+  });
+  return runs.map(({ space, letters }, i) => <span key={i} style={{ letterSpacing: `${(space / 3).toFixed(3)}px` }}>{letters}</span>);
+}
+
+/** A letter's own width in pixels of the reference device. A Chinese one, and what the table lacks, is taken for as wide as it is high. */
+const widthOf = (style: TextStyle, letter: string) => (advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
+
+/** 1 for a text an odd number of pixels wide, which Android sets half a pixel to the left of the middle. */
+const oddOf = (style: TextStyle, words: string) => ([...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)), 0) + Math.floor([...words].length * advances.apart[style])) % 2;
+
+/** One text in one of the app's styles. A line that holds Chinese has the height of the Chinese font, as Android gives it. */
+export function Text({ of, className = '', label, hidden, children }: { of: TextStyle; className?: string; label?: string; hidden?: boolean; children: ReactNode }) {
+  const fitted = (node: ReactNode): ReactNode =>
+    typeof node === 'string' ? lettersOf(of, node) : Array.isArray(node) ? node.map((part, i) => <Fragment key={i}>{fitted(part)}</Fragment>) : isElement(node) ? cloneElement(node, undefined, fitted(node.props.children)) : node;
+  const words = wordsIn(children);
+  return (
+    <span className={`text ${of} ${HAN.test(words) ? 'han ' : ''}${className}`} style={{ '--odd': oddOf(of, words) } as CSSProperties} aria-label={label} aria-hidden={hidden || undefined}>
+      <span>{fitted(children)}</span>
+    </span>
+  );
+}

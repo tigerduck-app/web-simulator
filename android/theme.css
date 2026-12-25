@@ -1,0 +1,209 @@
+/* The app's colors (TigerDuckTheme.kt), Material's own where the app leaves them, and the app's type scale. 1 dp is 1 px. */
+:root {
+  --ground: 1;
+  --bg: #fff;
+  --text: #1c1c1e;
+  --text-2: rgb(28 28 30 / 0.6);
+  --time: rgb(28 28 30 / 0.9);
+  --disabled: rgb(28 28 30 / 0.38);
+  --surface: #f2f2f7;
+  --track: rgb(229 229 234 / 0.6);
+  --on-variant: #5b5f68;
+  --outline: #c6c6c8;
+  --line: #e0e0e5;
+  --primary: #007aff;
+  --chosen: rgb(0 122 255 / 0.08);
+  --chip: #e1e2e8;
+  --on-chip: #181a20;
+  --chosen-tab: #5b5f68;
+  /* What a menu and the bottom bar lie on, Material's surfaceContainer, for the app sets none. */
+  --container: #f3edf7;
+  --switch-off: #d1d1d6;
+  --change: #7c2d12;
+  --assessment: #a8473f;
+  --card-under: #fff;
+  --card-muted: 35%;
+  --card-on: 50%;
+  --gesture-bar: #615f63;
+}
+:root[data-theme='dark'] {
+  --ground: -1;
+  --bg: #000;
+  --text: #fff;
+  --text-2: rgb(255 255 255 / 0.6);
+  --time: rgb(255 255 255 / 0.9);
+  --disabled: rgb(255 255 255 / 0.38);
+  --surface: #3a3a3c;
+  --track: rgb(72 72 74 / 0.6);
+  --on-variant: #c7c7cc;
+  --outline: #5a5a5c;
+  --line: #4e4e50;
+  --primary: #0a84ff;
+  /* The accent mixed with white by 70%, as Compose mixes colors, at 22%. */
+  --chosen: rgb(191 218 255 / 0.22);
+  --chip: #3a3a3c;
+  --on-chip: #e5e5ea;
+  --chosen-tab: #aeaeb2;
+  --container: #211f26;
+  --switch-off: #1c1c1e;
+  --change: #fdba74;
+  --assessment: #efaaa2;
+  --card-under: #3a3a3c;
+  --card-muted: 40%;
+  --card-on: 55%;
+  --gesture-bar: #eeedee;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  /* Android's own. A system without Roboto sets its own letters, and each finds its own Chinese ones. */
+  font-family: Roboto, 'Noto Sans CJK TC', system-ui, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  text-size-adjust: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#app { position: relative; width: 412px; height: 915px; overflow: hidden; background: var(--bg); }
+button { font: inherit; color: inherit; background: none; border: 0; text-align: start; cursor: default; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+svg { display: block; flex: none; }
+
+/* `--line` is a style's own line; `--line-han` is that of one with Chinese in it, as tall as the Chinese font. `--down` and `--down-han`
+   put the letters where Android's rounding and the app's own correction (CjkCentering.kt) do. `--apart` is the space between letters
+   in pixels of the reference device, thirds of ours. `fidelity/fonts.py` reads it with the sizes and
+   weights below into ui/advances.json, from which ui/Text places the letters.
+   Android fits a Chinese letter's strokes to whole pixels, which browsers do not: it comes out up to a fiftieth taller, as `--tall-han` says.
+   Dark letters on a light ground also look a little heavier there than in a browser, and light ones on a dark ground a little thinner:
+   `--heavier` and `--heavier-han` make up for it. */
+.text { display: block; line-height: var(--line); font-weight: calc(var(--weight) + var(--heavier, 0) * var(--ground)); }
+.text.han { line-height: var(--line-han); font-weight: calc(var(--weight) + var(--heavier-han, 0) * var(--ground)); }
+.text > span { position: relative; top: calc(var(--down, 0) * 1px / 3); }
+.text.han > span { top: calc(var(--down-han, 0) * 1px / 3); display: inline-block; transform-origin: 0 100%; transform: scaleY(var(--tall-han, 1)); }
+.title-large { font-size: 24px; --weight: 700; --heavier: -10; --line: calc(88px / 3); --line-han: calc(106px / 3); --down: -1; --down-han: 4; --heavier-han: 10; }
+.title-medium { font-size: 18px; --weight: 600; --apart: 0.6; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; --tall-han: 1.02; }
+.title-medium-bold { font-size: 18px; --weight: 700; --apart: 0.6; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; --tall-han: 1.02; }
+.body-medium { font-size: 16px; --weight: 500; --apart: 0.6; --heavier: -5; --line: 20px; --line-han: 24px; --down: -1; --down-han: 3; }
+.body-small { font-size: 14px; --weight: 500; --apart: 1.2; --line: 16px; --line-han: calc(62px / 3); --down-han: 3; }
+.label-large { font-size: 16px; --weight: 600; --apart: 0.25; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
+.label-medium { font-size: 14px; --weight: 600; --apart: 1.5; --line: calc(50px / 3); --line-han: calc(62px / 3); --down-han: 3; --heavier-han: 20; --tall-han: 1.01; }
+.label-small { font-size: 13px; --weight: 600; --apart: 1.5; --line: 16px; --line-han: calc(56px / 3); --down: -1; --down-han: 2; --heavier-han: 20; }
+.label-small-bold { font-size: 13px; --weight: 700; --apart: 1.5; --line: 16px; --line-han: calc(56px / 3); --down: -1; --down-han: 2; --heavier-han: 20; }
+.label-small-regular { font-size: 13px; --weight: 400; --apart: 1.5; --line: 16px; --line-han: calc(56px / 3); --down: -1; --down-han: 2; }
+/* The status bar's time. */
+.clock { font-size: 14px; --weight: 400; --line: 24px; }
+.tab-label { font-size: 11px; --weight: 600; --apart: 1.5; --line: 16px; --line-han: 16px; white-space: nowrap; --down-han: 1; --heavier-han: 20; --tall-han: 1.01; }
+.cut > span, .cut.han > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.two-lines > span, .two-lines.han > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+.press { position: relative; }
+.ripple { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.ripple i { position: absolute; border-radius: 50%; background: currentColor; opacity: 0.1; }
+
+.status { position: absolute; inset: 0 0 auto; height: 24px; pointer-events: none; color: #000; }
+[data-theme='dark'] .status { color: #fff; }
+.status-time { position: absolute; left: 16px; top: 0; }
+.status-icons { position: absolute; left: 310px; top: 0; }
+
+.tabs { position: absolute; inset: auto 0 0; height: 104px; padding-bottom: 24px; display: flex; gap: 8px; background: var(--container); color: var(--on-variant); }
+.tab { flex: 1 1 0; height: 80px; padding-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tab > .text { margin-right: calc(var(--odd) * 1px / 3); }
+.tab-icon { width: 56px; height: 32px; display: grid; place-items: center; border-radius: 16px; }
+.tab[aria-selected='true'] { color: var(--chosen-tab); }
+.tab[aria-selected='true'] .tab-icon { background: var(--chip); color: var(--on-chip); }
+.tab > .ripple { inset: 12px 10px auto; height: 32px; border-radius: 16px; }
+.gesture-bar { position: absolute; left: 152px; bottom: 10px; width: 108px; height: 4px; border-radius: 2px; background: var(--gesture-bar); }
+
+.menu-place { position: relative; }
+.menu-behind { position: fixed; inset: 0; z-index: 8; }
+.menu { position: absolute; z-index: 9; padding: 8px 0; background: var(--container); color: var(--text); box-shadow: 0 2px 5px rgb(0 0 0 / 0.2), 0 0 2px rgb(0 0 0 / 0.1); width: max-content; max-width: 280px; }
+.menu hr { border: 0; height: 1px; background: var(--line); }
+.menu-item { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0 12px; gap: 12px; }
+.menu-item > svg { color: var(--on-variant); }
+.menu-item .text { flex: 1; padding-right: calc(2px / 3); }
+.menu-of-page { right: 0; top: 48px; border-radius: 12px; transform-origin: 100% 0; }
+.menu-of-row { left: 0; top: 100%; border-radius: 4px; transform-origin: 0 0; }
+.switch { position: relative; width: 52px; height: 32px; border-radius: 16px; background: var(--switch-off); }
+.switch::after { content: ''; position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+[aria-checked='true'] > .switch { background: var(--primary); }
+[aria-checked='true'] > .switch::after { left: 24px; top: 4px; width: 24px; height: 24px; }
+
+.page { position: absolute; inset: 24px 0 104px; overflow: hidden auto; scrollbar-width: none; }
+.page-header { display: flex; align-items: center; padding: 16px; }
+.page-title { flex: 1; }
+.icon-button { display: grid; place-items: center; width: 48px; height: 48px; color: var(--on-variant); }
+.icon-button > .ripple { inset: 4px; border-radius: 50%; }
+
+/* Home. */
+.home { display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }
+.home > section { display: flex; flex-direction: column; gap: 8px; }
+.home > section > *, .home > section, .home > header { flex: none; }
+.time-machine-title { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 16px; }
+/* It takes touches as far around as Android asks of a control, 48 points high. */
+.now-chip { height: 48px; margin: -10px 0; display: flex; align-items: center; color: var(--on-chip); animation: appear 0.3s; }
+.now-chip > span:first-child { height: 28px; padding: 0 14px; border-radius: 14px; background: var(--chip); display: flex; align-items: center; }
+.now-chip > .ripple { inset: 10px 0; border-radius: 14px; }
+@keyframes appear { from { opacity: 0; } }
+[data-instant] .now-chip { animation: none; }
+.cards { display: flex; gap: 8px; padding: 0 16px; }
+.card { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--tint) var(--card-on), var(--card-under)); }
+.card.muted { background: color-mix(in srgb, var(--tint) var(--card-muted), var(--card-under)); }
+.card [class*='label-small'] { color: var(--text-2); }
+.card-time { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; margin-bottom: 4px; }
+/* Dashes of 4 by 1.8, 2 apart, from 1.5 under each line's baseline, which lies 16.7 down. */
+.assessment { background: repeating-linear-gradient(90deg, var(--assessment) 0 4px, transparent 4px 6px) 0 18.5px / 100% 1.8px no-repeat; }
+.place { display: block; position: relative; }
+.card .moved { color: var(--change); font-weight: 600; }
+.moved svg { display: inline-block; vertical-align: -3px; margin-right: calc(1px / 3); }
+.measure { position: absolute; visibility: hidden; white-space: nowrap; }
+.time-picked { margin: 4px 16px; color: var(--time); }
+.track { display: block; margin: 0 16px; width: 380px; height: 36px; border-radius: 18px; background: var(--track); touch-action: pan-y; }
+.section-title { padding: 4px 16px; }
+.segments { display: flex; margin: 0 16px; }
+.segment { flex: 1 1 0; height: 48px; padding: 4px 0; margin-left: -1px; }
+.segment:first-child { margin-left: 0; }
+/* Of two, the first has the smaller half of a pixel too few, as Compose rounds it. */
+.segment:first-child:nth-last-child(2) { flex: none; width: calc(571px / 3); }
+.segment-face { display: flex; align-items: center; justify-content: center; height: 40px; border: 1px solid var(--outline); }
+.segment:first-child :is(.segment-face, .ripple) { border-radius: 20px 0 0 20px; }
+.segment:last-child :is(.segment-face, .ripple) { border-radius: 0 20px 20px 0; }
+/* What does not lie on whole pixels in the middle goes half of one to the right. */
+.segment .text { margin-left: calc(var(--odd) * 1px / 3); }
+.segment:first-child:nth-last-child(2) .text { margin-left: calc((1 - var(--odd)) * 1px / 3); }
+.segment > .ripple { inset: 4px 0; }
+.segment-check { display: none; margin-right: 8px; }
+.segment[aria-checked='true'] { z-index: 1; color: var(--primary); }
+.segment[aria-checked='true'] .segment-face { border-color: var(--primary); background: var(--chosen); }
+.segment[aria-checked='true'] .segment-check { display: block; }
+.rows { margin: 0 16px; border-radius: 12px; background: var(--surface); }
+.row-place { position: relative; }
+.row-place + .row-place { margin-top: 1px; }
+.row-place + .row-place::before { content: ''; position: absolute; inset: -1px 16px auto; height: 1px; background: var(--line); }
+.row { display: flex; align-items: center; width: 100%; padding: 8px 16px; border-radius: 0; background: var(--surface); transform: translateX(var(--swiped, 0px)); touch-action: pan-y; }
+.row-clip { position: relative; overflow: hidden; }
+.row-place:first-child > .row-clip { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.row-place:last-child > .row-clip { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+.row-swipe { position: absolute; inset: 0 20px; display: flex; align-items: center; justify-content: flex-end; color: #8e8e93; opacity: var(--share, 0); }
+.row-swipe svg { transform: scale(calc(0.5 + 0.5 * var(--share, 0))); }
+.row-bar { flex: none; width: 4px; height: 40px; margin-right: 12px; }
+.row-words { flex: 1; min-width: 0; }
+.row-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.row-line + .row-line { align-items: baseline; }
+.row-title { flex: 1; min-width: 0; }
+.row-course { flex: 1; min-width: 0; color: var(--text-2); }
+/* It stands on the baseline of the course beside it, wherever that is. */
+.han + .row-date { --down: 2; }
+.row-date { color: var(--text-2); white-space: nowrap; }
+.due { flex: none; white-space: nowrap; }
+.row > .due { margin-left: 8px; }
+.is-ignored .row-title, .due.gray { color: var(--text-2); }
+.due.green { color: #34c759; }
+.due.red { color: #ff3b30; }
+.empty { display: flex; flex-direction: column; align-items: center; padding: 32px; }
+.empty > svg { color: var(--disabled); margin-bottom: 12px; }
+.empty > .body-small { margin-top: 4px; color: var(--text-2); --down-han: 3; }
