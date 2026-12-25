@@ -47,7 +47,7 @@ function MaterialRow({ row, section }: { row: Material; section: string }) {
         ],
       }]}
     >
-      <Pressable className="moodle-button" aria-label={row.title} aria-description={site} onClick={() => open(row.url)}>
+      <Pressable className="moodle-button moodle-held" aria-label={row.title} aria-description={site} onClick={() => open(row.url)}>
         <ListRow icon={sf('link')} color="var(--ios-teal)" title={row.title} subline={site} trailing={<Icon className="secondary" name={sf('arrow.up.right.square', 'semibold')} size={13} />} />
       </Pressable>
     </ContextMenu>

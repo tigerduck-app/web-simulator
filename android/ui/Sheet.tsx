@@ -39,6 +39,10 @@ export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { 
   const rest = useRef(0);
   const speed = useRef(0);
   const stop = useRef(() => {});
+  /** Whether what is in it still scrolls on by itself. */
+  const glides = useRef(false);
+  const isUp = useRef(isOpen);
+  isUp.current = isOpen;
 
   const at = (value: number) => {
     down.current = value;
@@ -86,7 +90,8 @@ export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { 
     if (event.button || !event.isPrimary) return;
     const inner = room.current!;
     // One finger holds what the last one threw.
-    stop.current();
+    if (glides.current) stop.current();
+    glides.current = false;
     let last = 0;
     let isScroll = false;
     track(event, {
@@ -105,8 +110,11 @@ export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { 
         }
       },
       onEnd: ({ y }, isCancelled) => {
+        // Closed by something else meanwhile, it is on its way.
+        if (!isUp.current) return;
         if (down.current <= rest.current && down.current === 0 && inner.scrollHeight > inner.clientHeight && (isScroll || inner.scrollTop > 0)) {
           rest.current = 0;
+          glides.current = !isCancelled;
           if (!isCancelled) stop.current = run(0, 1, glide(inner, -y), { ms: GLIDE_MS * 4, isLinear: true });
           return;
         }

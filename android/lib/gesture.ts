@@ -9,7 +9,7 @@ export interface Drag {
   /** Follows the finger across, without the first points it took to be known for a drag. */
   onMove: (dx: number) => void;
   onStart?: () => void;
-  /** `isCancelled`: the browser took the finger away, which decides nothing. */
+  /** `isCancelled`: the finger was taken away before it lifted, which decides nothing. */
   onEnd: (isCancelled: boolean) => void;
 }
 
@@ -23,6 +23,27 @@ export function useNoBrowserMenu() {
     addEventListener('contextmenu', none);
     return () => removeEventListener('contextmenu', none);
   }, []);
+}
+
+/** Whether an element is on the screen and takes touches: its page may have left, and something may have opened over it. */
+const isThere = (element: Element) => element.isConnected && !element.closest('[inert]');
+
+/**
+ * Follows a pointer that came down on `element`, wherever it goes, until it lifts. It ends sooner, as `isCancelled`, when the browser
+ * takes the pointer or the element takes no more touches, and without a word when the element is gone, for then nobody is left to
+ * hear it. Every gesture goes through here. Returns what ends it unheard.
+ */
+export function follow(pointerId: number, element: Element, { onMove, onEnd }: { onMove: (at: PointerEvent) => void; onEnd: (at: PointerEvent, isCancelled: boolean) => void }): () => void {
+  const over = new AbortController();
+  const hear = (at: PointerEvent) => {
+    if (at.pointerId !== pointerId) return;
+    // A button let go over the site around the phone is told to nobody here.
+    if (isThere(element) && at.type === 'pointermove' && at.buttons) return onMove(at);
+    over.abort();
+    if (element.isConnected) onEnd(at, at.type === 'pointercancel' || !isThere(element));
+  };
+  for (const type of ['pointermove', 'pointerup', 'pointercancel'] as const) addEventListener(type, hear, { signal: over.signal });
+  return () => over.abort();
 }
 
 /**
@@ -46,42 +67,41 @@ export function useFinger({ drag, onHold }: { drag?: Drag; onHold?: (event: Reac
     let x = clientX;
     let isDrag = false;
     spent.current = false;
-    const over = new AbortController();
-    const end = (isCancelled = false) => {
-      if (over.signal.aborted) return;
-      over.abort();
-      clearTimeout(timer);
-      if (isDrag) latest.current.drag?.onEnd(isCancelled);
-    };
+    const drop = follow(pointerId, element, {
+      onMove: (at) => {
+        if (!isDrag) {
+          const far = at.clientX - x;
+          if (Math.max(Math.abs(far), Math.abs(at.clientY - clientY)) <= SLOP) return;
+          clearTimeout(timer);
+          if (!latest.current.drag || Math.abs(far) <= SLOP) return;
+          isDrag = spent.current = true;
+          x += Math.sign(far) * SLOP;
+          element.setPointerCapture(pointerId);
+          latest.current.drag.onStart?.();
+        }
+        latest.current.drag?.onMove(at.clientX - x);
+        x = at.clientX;
+      },
+      onEnd: (_, isCancelled) => {
+        clearTimeout(timer);
+        if (isDrag) latest.current.drag?.onEnd(isCancelled);
+      },
+    });
     const timer = window.setTimeout(() => {
       if (!latest.current.onHold) return;
-      end();
+      drop();
+      if (!isThere(element)) return;
       spent.current = true;
       latest.current.onHold(event);
     }, HOLD_MS);
-    letGo.current = end;
-    const move = (at: PointerEvent) => {
-      if (at.pointerId !== pointerId) return;
-      // A button let go over the site around the phone is told to nobody here.
-      if (!at.buttons) return end();
-      if (!isDrag) {
-        const far = at.clientX - x;
-        if (Math.max(Math.abs(far), Math.abs(at.clientY - clientY)) <= SLOP) return;
-        clearTimeout(timer);
-        if (!latest.current.drag || Math.abs(far) <= SLOP) return;
-        isDrag = spent.current = true;
-        x += Math.sign(far) * SLOP;
-        element.setPointerCapture(pointerId);
-        latest.current.drag.onStart?.();
-      }
-      latest.current.drag?.onMove(at.clientX - x);
-      x = at.clientX;
-    };
-    const { signal } = over;
-    addEventListener('pointermove', move, { signal });
-    for (const type of ['pointerup', 'pointercancel'] as const) addEventListener(type, (at) => at.pointerId === pointerId && end(type === 'pointercancel'), { signal });
     // Out of the phone, a mouse's button may be let go unseen, and nothing would tell the timer.
-    document.documentElement.addEventListener('pointerleave', () => clearTimeout(timer), { signal });
+    const out = () => clearTimeout(timer);
+    document.documentElement.addEventListener('pointerleave', out, { once: true });
+    letGo.current = () => {
+      drop();
+      out();
+      document.documentElement.removeEventListener('pointerleave', out);
+    };
   };
   const onContextMenu = (event: MouseEvent<HTMLElement>) => {
     if (isSecondButton(event)) latest.current.onHold?.(event);
@@ -104,30 +124,23 @@ export function track(event: Pick<ReactPointerEvent<HTMLElement>, 'pointerId' | 
   let isOn = isHeld;
   let last = { x: fromX, y: fromY, time: event.timeStamp };
   let speed = { x: 0, y: 0 };
-  const over = new AbortController();
-  const move = (at: PointerEvent) => {
-    if (at.pointerId !== pointerId) return;
-    if (!at.buttons) return end(at);
-    if (!isOn) {
-      const [dx, dy] = [at.clientX - fromX, at.clientY - fromY];
-      const far = Math.hypot(dx, dy);
-      if (far <= SLOP) return;
-      isOn = true;
-      [fromX, fromY] = [fromX + (dx / far) * SLOP, fromY + (dy / far) * SLOP];
-      onStart?.();
-    }
-    if (element.isConnected && !element.hasPointerCapture(pointerId)) element.setPointerCapture(pointerId);
-    const passed = Math.max(1, at.timeStamp - last.time) / 1000;
-    speed = { x: (at.clientX - last.x) / passed, y: (at.clientY - last.y) / passed };
-    last = { x: at.clientX, y: at.clientY, time: at.timeStamp };
-    onMove(at.clientX - fromX, at.clientY - fromY);
-  };
-  const end = (at: PointerEvent) => {
-    if (at.pointerId !== pointerId) return;
-    over.abort();
+  follow(pointerId, element, {
+    onMove: (at) => {
+      if (!isOn) {
+        const [dx, dy] = [at.clientX - fromX, at.clientY - fromY];
+        const far = Math.hypot(dx, dy);
+        if (far <= SLOP) return;
+        isOn = true;
+        [fromX, fromY] = [fromX + (dx / far) * SLOP, fromY + (dy / far) * SLOP];
+        onStart?.();
+      }
+      if (!element.hasPointerCapture(pointerId)) element.setPointerCapture(pointerId);
+      const passed = Math.max(1, at.timeStamp - last.time) / 1000;
+      speed = { x: (at.clientX - last.x) / passed, y: (at.clientY - last.y) / passed };
+      last = { x: at.clientX, y: at.clientY, time: at.timeStamp };
+      onMove(at.clientX - fromX, at.clientY - fromY);
+    },
     // A finger that has rested lets go of nothing that flies on.
-    if (isOn) onEnd(at.timeStamp - last.time > RESTS_MS ? { x: 0, y: 0 } : speed, at.type === 'pointercancel');
-  };
-  addEventListener('pointermove', move, { signal: over.signal });
-  for (const type of ['pointerup', 'pointercancel'] as const) addEventListener(type, end, { signal: over.signal });
+    onEnd: (at, isCancelled) => isOn && onEnd(isCancelled || at.timeStamp - last.time > RESTS_MS ? { x: 0, y: 0 } : speed, isCancelled),
+  });
 }

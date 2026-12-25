@@ -190,7 +190,7 @@ export function FileRow({ title, item, created = null, indent, page }: { title?:
         ],
       }, ...(files.has(item) ? [{ items: [{ label: t('moodle_downloaded_file_delete'), icon: sf('trash'), destructive: true, onSelect: () => files.remove(item) }] }] : [])]}
     >
-      <Pressable className="moodle-button" aria-label={title ?? item.file.name} aria-description={subline} onClick={() => files.open(item)}>
+      <Pressable className="moodle-button moodle-held" aria-label={title ?? item.file.name} aria-description={subline} onClick={() => files.open(item)}>
         <ListRow
           icon={symbol.name}
           color={symbol.color}
