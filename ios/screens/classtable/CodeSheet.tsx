@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../lib/i18n';
+import { whileSeen } from '../../lib/seen';
 import { Icon, sf } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -20,14 +21,14 @@ export function CodeSheet({ onScan }: { onScan: () => void }) {
   const sheet = useSheet();
   const [until, setUntil] = useState(() => Date.now() + LIVES_MS);
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
+  useEffect(() => whileSeen(() => {
     const timer = setInterval(() => {
       const at = Date.now();
       setNow(at);
       setUntil((end) => (at >= end ? at + LIVES_MS : end));
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }), []);
   const left = Math.max(0, Math.ceil((until - now) / 1000));
 
   return (

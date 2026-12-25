@@ -13,8 +13,8 @@ import { frame, install, play, type Step } from './steps';
 const asked = new URLSearchParams(location.search);
 const root = document.documentElement;
 
-const tell = (event: SimulatorMessage['event'], ping?: number) => {
-  if (parent !== window) parent.postMessage({ type: MARK, event, ping } satisfies SimulatorMessage, '*');
+const tell = (event: SimulatorMessage['event'], more?: Pick<SimulatorMessage, 'ping' | 'screen'>) => {
+  if (parent !== window) parent.postMessage({ type: MARK, event, ...more } satisfies SimulatorMessage, '*');
 };
 
 interface ScreenFile {
@@ -66,7 +66,7 @@ function Root() {
         .then(frame)
         .then(() => {
           if (stop.signal.aborted) return;
-          tell('ready');
+          tell('ready', { screen: run.screen });
           void fetchRest();
         }),
     };
@@ -85,22 +85,23 @@ function Root() {
       const url = new URL(location.href);
       for (const [key, value] of Object.entries({ theme, lang, screen })) if (typeof value === 'string') url.searchParams.set(key, value);
       history.replaceState(null, '', url);
-      if (ping !== undefined) tell('pong', ping);
+      if (ping !== undefined) tell('pong', { ping });
     };
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !event.defaultPrevented && tell('escape');
-    const onTouch = (event: PointerEvent) => {
+    const uses = ['pointerdown', 'wheel', 'keydown'] as const;
+    const onUse = (event: Event) => {
       // The steps that open a screen press too.
       if (!event.isTrusted) return;
-      removeEventListener('pointerdown', onTouch, { capture: true });
+      uses.forEach((name) => removeEventListener(name, onUse, { capture: true }));
       tell('touched');
     };
     addEventListener('message', onMessage);
     addEventListener('keydown', onKey);
-    addEventListener('pointerdown', onTouch, { capture: true });
+    uses.forEach((name) => addEventListener(name, onUse, { capture: true, passive: true }));
     return () => {
       removeEventListener('message', onMessage);
       removeEventListener('keydown', onKey);
-      removeEventListener('pointerdown', onTouch, { capture: true });
+      uses.forEach((name) => removeEventListener(name, onUse, { capture: true }));
     };
   }, []);
 

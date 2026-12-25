@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { whileSeen } from './seen.ts';
 
 /** The app shows every time in Taipei, which keeps UTC+8 all year. */
 const TAIPEI_OFFSET_MS = 8 * 3600_000;
@@ -96,16 +97,19 @@ export function minutesOf(text: string): number {
 /** The current time, ticking on whole minutes. */
 export function useNow(): number {
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
+  useEffect(() => whileSeen(() => {
     let timer = 0;
     const schedule = () => {
-      timer = window.setTimeout(() => {
-        setNow(Date.now());
-        schedule();
-      }, MINUTE_MS - (Date.now() % MINUTE_MS) + 50);
+      timer = window.setTimeout(tick, MINUTE_MS - (Date.now() % MINUTE_MS) + 50);
     };
+    const tick = () => {
+      setNow(Date.now());
+      schedule();
+    };
+    // Minutes went by while nobody saw it.
+    setNow((last) => (Math.floor(last / MINUTE_MS) === Math.floor(Date.now() / MINUTE_MS) ? last : Date.now()));
     schedule();
     return () => window.clearTimeout(timer);
-  }, []);
+  }), []);
   return now;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { demo } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
+import { whileSeen } from '../../lib/seen';
 import { useSettings } from '../../lib/settings';
 import { useSignOut } from '../../lib/signOut';
 import { prefersReducedMotion } from '../../lib/springs';
@@ -62,13 +63,13 @@ function Countdown() {
   const { t } = useLocale();
   const row = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState(CYCLE);
-  useEffect(() => {
+  useEffect(() => whileSeen(() => {
     const timer = setInterval(() => {
       // Nothing is drawn while another tab or page covers the pass.
       if (row.current!.checkVisibility({ visibilityProperty: true })) setLeft((now) => (now > 1 ? now - 1 : CYCLE));
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }), []);
   return (
     <div ref={row} className="pass-countdown caption">
       <svg viewBox="0 0 18 18" aria-hidden="true">

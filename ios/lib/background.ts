@@ -1,3 +1,5 @@
+import { seen } from './seen';
+
 /** What nobody has asked for yet, the nearest first. */
 const parts: (() => Promise<unknown>)[] = [];
 const pictures: string[] = [];
@@ -26,10 +28,12 @@ export function newOnesFirst(): () => void {
 /** So many pictures are fetched at a time. */
 const AT_ONCE = 8;
 
-/** Waits until nothing on the screen moves and the browser has nothing to do. */
+/** Waits until nothing on the phone moves, the browser has nothing to do and the phone is seen. */
 async function quiet(): Promise<void> {
+  await seen();
   while (window.__busy) await wait(100);
   await ('requestIdleCallback' in window ? new Promise((done) => requestIdleCallback(done)) : wait(50));
+  await seen();
 }
 
 let fetching = false;

@@ -56,6 +56,8 @@ const HEIGHT = 874;
 const SCROLL_TOP = 120;
 const SCROLL_BOTTOM = 760;
 const STILL_MS = 5000;
+/** A page may take this long to come over a slow network: as long as the host gives a screen to open. */
+const LOAD_MS = 20_000;
 const FIND_MS = 2000;
 /** Points a drag moves per frame, about 600 a second. */
 const DRAG_STEP = 10;
@@ -79,14 +81,17 @@ export const frame = () => new Promise<number>((done) => {
   setTimeout(() => done(performance.now()), 100);
 });
 
-const moving = () => (window.__busy ?? 0) > 0 || !!document.querySelector('.nav-loading:not([data-away] *)') || document.getAnimations().some((animation) =>
+const loading = () => !!document.querySelector('.nav-loading:not([data-away] *)');
+const moving = () => (window.__busy ?? 0) > 0 || loading() || document.getAnimations().some((animation) =>
   animation.playState === 'running' && animation.timeline === document.timeline && animation.effect?.getComputedTiming().endTime !== Infinity);
 
 /** Waits until nothing has moved for two frames. A spinner does not count. */
 export const settled = async (): Promise<void> => {
-  const end = performance.now() + STILL_MS;
+  const latest = performance.now() + LOAD_MS;
+  let end = performance.now() + STILL_MS;
   for (let still = 0; still < 2;) {
     await frame();
+    if (loading()) end = Math.min(latest, performance.now() + STILL_MS);
     still = moving() ? 0 : still + 1;
     if (performance.now() > end) {
       console.error(`[steps] still moving after ${STILL_MS} ms`);
@@ -319,12 +324,26 @@ function touch(x: number, y: number) {
 
 let lastDrag = -Infinity;
 
-async function tap([x, y]: Point) {
+/** Taps a point. If an `element` was there and leaves before the finger lifts, that takes the finger away and answers false. */
+async function tap([x, y]: Point, element?: Element): Promise<boolean> {
   await sleep(Math.max(0, lastDrag + AFTER_DRAG_MS - performance.now()));
+  if (element && !(element.isConnected && open(element, x, y))) return false;
   const finger = touch(x, y);
   await frame();
-  finger.end();
-  finger.click();
+  // One that the press itself took away has had its tap.
+  const stays = !element?.isConnected || open(element, x, y);
+  finger.end(stays ? 'pointerup' : 'pointercancel');
+  if (stays) finger.click();
+  return stays;
+}
+
+/** Taps an element, and again where it comes to stand if it was still on its way, as on a sheet that the keyboard lifts. */
+async function tapOn(reach: () => Promise<Element>): Promise<void> {
+  for (let tries = 1; ; tries += 1) {
+    const element = await reach();
+    if (await tap(middle(element)!, tries < 4 ? element : undefined)) return;
+    await settled();
+  }
 }
 
 const scrolls = (element: Element, axis: 'x' | 'y') => {
@@ -353,10 +372,11 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, 
   if (scroller) finger.end('pointercancel');
   // A page that takes the touch itself, to pull its sheet or its search, keeps the browser from scrolling.
   const tell = (type: string, clientX: number, clientY: number) => {
-    if (!scroller || !finger.start || typeof Touch === 'undefined') return true;
-    const now = [new Touch({ identifier: POINTER, target: finger.start, clientX, clientY })];
+    if (!scroller || !finger.start) return true;
+    const now = [{ identifier: POINTER, target: finger.start, clientX, clientY }];
     const down = type === 'touchend' ? [] : now;
-    return finger.start.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: down, targetTouches: down, changedTouches: now }));
+    // Safari on a Mac makes no touches of its own.
+    return finger.start.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: down, targetTouches: down, changedTouches: now }));
   };
   tell('touchstart', x, y);
   const from = [scroller?.scrollLeft ?? 0, scroller?.scrollTop ?? 0];
@@ -419,9 +439,10 @@ function type(field: HTMLInputElement | HTMLTextAreaElement, typed: string) {
 
 async function perform(step: Step, { lang, app = [], late, signal }: PlayOptions) {
   const paced = late !== undefined;
-  const reach = async (target: Target, kinds?: readonly Kind[]) => middle(await find(target, lang, middle, kinds, signal))!;
-  if ('tab' in step) await tap(await reach(step.tab, ['tab']));
-  else if ('tap' in step) await tap(await reach(step.tap));
+  const seek = (target: Target, kinds?: readonly Kind[]) => find(target, lang, middle, kinds, signal);
+  const reach = async (target: Target) => middle(await seek(target))!;
+  if ('tab' in step) await tapOn(() => seek(step.tab, ['tab']));
+  else if ('tap' in step) await tapOn(() => seek(step.tap));
   else if ('hold' in step) {
     const finger = touch(...await reach(step.hold));
     await sleep(1000);
