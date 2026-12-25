@@ -30,6 +30,7 @@ const AT_ONCE = 8;
 
 /** Waits until nothing on the phone moves, the browser has nothing to do and the phone is seen. */
 async function quiet(): Promise<void> {
+  await seen();
   while (window.__busy) await wait(100);
   await ('requestIdleCallback' in window ? new Promise((done) => requestIdleCallback(done)) : wait(50));
   await seen();

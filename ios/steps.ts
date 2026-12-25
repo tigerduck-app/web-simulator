@@ -56,6 +56,8 @@ const HEIGHT = 874;
 const SCROLL_TOP = 120;
 const SCROLL_BOTTOM = 760;
 const STILL_MS = 5000;
+/** A page may take this long to come over a slow network: as long as the host gives a screen to open. */
+const LOAD_MS = 20_000;
 const FIND_MS = 2000;
 /** Points a drag moves per frame, about 600 a second. */
 const DRAG_STEP = 10;
@@ -79,14 +81,17 @@ export const frame = () => new Promise<number>((done) => {
   setTimeout(() => done(performance.now()), 100);
 });
 
-const moving = () => (window.__busy ?? 0) > 0 || !!document.querySelector('.nav-loading:not([data-away] *)') || document.getAnimations().some((animation) =>
+const loading = () => !!document.querySelector('.nav-loading:not([data-away] *)');
+const moving = () => (window.__busy ?? 0) > 0 || loading() || document.getAnimations().some((animation) =>
   animation.playState === 'running' && animation.timeline === document.timeline && animation.effect?.getComputedTiming().endTime !== Infinity);
 
 /** Waits until nothing has moved for two frames. A spinner does not count. */
 export const settled = async (): Promise<void> => {
-  const end = performance.now() + STILL_MS;
+  const latest = performance.now() + LOAD_MS;
+  let end = performance.now() + STILL_MS;
   for (let still = 0; still < 2;) {
     await frame();
+    if (loading()) end = Math.min(latest, performance.now() + STILL_MS);
     still = moving() ? 0 : still + 1;
     if (performance.now() > end) {
       console.error(`[steps] still moving after ${STILL_MS} ms`);

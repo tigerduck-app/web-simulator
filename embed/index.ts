@@ -164,6 +164,7 @@ export class TigerDuckSimulator extends HTMLElement {
       return;
     }
     this.toggleAttribute('data-ready', true);
+    this.#iframe.style.pointerEvents = '';
     this.#pinging = window.setInterval(() => {
       if (document.hidden || !this.#seen) return;
       this.#wait(PONG_MS);
@@ -178,6 +179,8 @@ export class TigerDuckSimulator extends HTMLElement {
   #open(lang: string, screen: string) {
     this.#told = { lang, screen };
     this.#opening = this.#owesReady = true;
+    // Without a picture over it, a visitor's tap would come between those that open the screen.
+    this.#iframe!.style.pointerEvents = 'none';
     this.#wait(READY_MS);
   }
 
@@ -211,6 +214,7 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#iframe?.remove();
     this.#iframe = null;
     this.#changes += 1;
+    this.#opening = this.#owesReady = false;
     this.removeAttribute('data-running');
     this.removeAttribute('data-ready');
   }
@@ -249,7 +253,7 @@ export class TigerDuckSimulator extends HTMLElement {
 
   #onMessage = (event: MessageEvent) => {
     if (event.source !== this.#iframe?.contentWindow || event.origin !== ORIGIN || !isMessage<SimulatorMessage>(event.data)) return;
-    const { event: name } = event.data;
+    const { event: name, screen } = event.data;
     // One that was still on its way says nothing of the screen that opens now.
     if (name === 'pong') {
       if (!this.#opening) clearTimeout(this.#waiting);
@@ -257,6 +261,8 @@ export class TigerDuckSimulator extends HTMLElement {
     }
     if (name === 'ready') {
       this.#opening = false;
+      // One that started anew by itself may have missed what it was told last.
+      if (screen !== undefined) this.#told.screen = screen;
       this.#send({ type: MARK, theme: this.#state.theme });
       // Asked for something else while it came up, it starts again.
       this.#catchUp();

@@ -19,6 +19,8 @@ export interface SimulatorMessage {
   type: typeof MARK;
   /** `ready`: drawn and answering. `touched`: first used. `escape`: Escape that closed nothing inside. `pong`: answers a ping. */
   event: 'ready' | 'touched' | 'escape' | 'pong';
+  /** What is ready. */
+  screen?: string;
   ping?: number;
 }
 
