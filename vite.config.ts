@@ -12,7 +12,7 @@ const licences = (): Plugin => ({
   apply: 'build',
   generateBundle() {
     // A style's own imports are not among the modules.
-    const folders = new Set(['ios/glass/', 'android/icons/', 'node_modules/@fontsource-variable/inter/']);
+    const folders = new Set(['ios/glass/', 'android/icons/', 'node_modules/@fontsource-variable/roboto/', 'node_modules/@fontsource-variable/inter/']);
     for (const id of this.getModuleIds()) for (const [folder] of [...id.matchAll(/node_modules\/(?:@[^/]+\/)?[^/]+\//g)].slice(-1)) folders.add(folder);
     const texts = [...folders].sort().filter((folder) => existsSync(at(folder))).map((folder) => {
       const file = readdirSync(at(folder)).find((name) => /^licen[cs]e/i.test(name));

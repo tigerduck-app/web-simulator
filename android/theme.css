@@ -59,7 +59,7 @@ html, body { height: 100%; overflow: hidden; }
 body {
   background: var(--bg);
   color: var(--text);
-  /* Android's own. A system without Roboto sets its own letters, and each finds its own Chinese ones. */
+  /* Android's own, which lib/roboto.ts fetches where the system lacks it. The Chinese letters are each system's own. */
   font-family: Roboto, 'Noto Sans CJK TC', system-ui, sans-serif;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
