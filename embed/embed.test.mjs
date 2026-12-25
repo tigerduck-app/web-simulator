@@ -86,18 +86,20 @@ check('counts a tap that comes right after one that drifted', async (t) => {
   const page = await phone(t, 'mail');
   const filter = page.locator('.header-circle[aria-pressed]');
   const { x, y, width, height } = await filter.boundingBox();
-  const pressed = () => filter.getAttribute('aria-pressed');
-  const before = await pressed();
+  const button = await filter.elementHandle();
+  const becomes = (pressed) => page.waitForFunction(([button, pressed]) => button.getAttribute('aria-pressed') === pressed, [button, pressed], { timeout: 5000 });
+  const before = await filter.getAttribute('aria-pressed');
   const finger = await realFinger(page);
   await finger.down(x + width / 2 - 6, y + height / 2);
   for (const by of [-2, 2, 6]) await finger.move(x + width / 2 + by, y + height / 2);
   await finger.up();
-  await page.waitForTimeout(120);
-  assert.notEqual(await pressed(), before);
+  await becomes(before === 'true' ? 'false' : 'true');
   await finger.down(x + width / 2, y + height / 2);
   await finger.up();
-  await page.waitForTimeout(120);
-  assert.equal(await pressed(), before);
+  await becomes(before);
+  // One that is clicked twice would change once more.
+  await page.waitForTimeout(500);
+  assert.equal(await filter.getAttribute('aria-pressed'), before);
 });
 
 check('leaves the search field where a resting finger has it', async (t) => {
@@ -370,8 +372,8 @@ check('gives the focus back to the button whose menu opened a sheet', async (t) 
   await page.evaluate(() => document.activeElement.blur());
   await page.locator('.sheet .bar-item').first().click();
   await page.waitForFunction(() => !document.querySelector('.sheet'));
-  await page.waitForTimeout(100);
-  assert.ok(await more.evaluate((button) => button === document.activeElement));
+  const button = await more.elementHandle();
+  await page.waitForFunction((button) => button === document.activeElement, button, { timeout: 5000 });
 });
 
 check('keeps Escape in an alert that has nothing to cancel', async (t) => {

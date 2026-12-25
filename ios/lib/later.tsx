@@ -7,18 +7,20 @@ import { newOnesFirst, partLater, wait } from './background';
 import { useLocale } from './i18n';
 import { busy } from './springs';
 
-/** A new start that did not help is not tried again for so long. */
-const STARTS_ANEW_MS = 600_000;
+/** So soon after a new start another one would not help either. */
+const STARTS_AGAIN_MS = 60_000;
 
 /**
  * Whether only a new start brings a part that did not come so many times. A new deployment takes the files of the last one
- * away: its page names other scripts than this one runs. And some browsers never ask again for code that failed once.
+ * away: its page names other scripts than this one runs. And some browsers never ask again for code that failed once, which
+ * one new start mends.
  */
 async function needsNewStart(tries: number): Promise<boolean> {
   const hasStartedAnew = performance.getEntriesByType('navigation').some((entry) => (entry as PerformanceNavigationTiming).type === 'reload');
-  if (hasStartedAnew && performance.now() < STARTS_ANEW_MS) return false;
+  if (hasStartedAnew && performance.now() < STARTS_AGAIN_MS) return false;
   const page = await fetch(location.href, { cache: 'no-store' }).then((answer) => (answer.ok ? answer.text() : '')).catch(() => '');
-  return page !== '' && (tries > 4 || [...document.scripts].some(({ src }) => src.startsWith(`${location.origin}/`) && !page.includes(new URL(src).pathname.split('/').at(-1)!)));
+  const isOutdated = [...document.scripts].some(({ src }) => src.startsWith(`${location.origin}/`) && !page.includes(new URL(src).pathname.split('/').at(-1)!));
+  return page !== '' && (isOutdated || (tries > 4 && !hasStartedAnew));
 }
 
 /** Whether the visitor has an element before them: a page that is away or under a sheet is not. */
