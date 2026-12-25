@@ -12,9 +12,9 @@ const SLOP = 8;
  */
 export function Pressable({ children, className = '', onPointerDown, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { children: ReactNode }) {
   const layer = useRef<HTMLSpanElement>(null);
-  const press = ({ clientX, clientY, button, pointerId }: PointerEvent<HTMLButtonElement>) => {
+  const press = ({ clientX, clientY, button, ctrlKey, pointerId }: PointerEvent<HTMLButtonElement>) => {
     const room = layer.current;
-    if (!room || isInstant() || button) return;
+    if (!room || isInstant() || button || ctrlKey) return;
     const box = room.getBoundingClientRect();
     const drop = document.createElement('i');
     const size = Math.hypot(box.width, box.height) * 2;
@@ -23,7 +23,8 @@ export function Pressable({ children, className = '', onPointerDown, ...props }:
     drop.animate([{ transform: 'scale(0.1)' }, { transform: 'scale(1)' }], { duration: GROW_MS, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
     const over = new AbortController();
     const lift = (event: globalThis.PointerEvent) => {
-      if (event.pointerId !== pointerId || (event.type === 'pointermove' && Math.hypot(event.clientX - clientX, event.clientY - clientY) <= SLOP)) return;
+      // A button let go over the site around the phone is told to nobody here.
+      if (event.pointerId !== pointerId || (event.type === 'pointermove' && event.buttons && Math.hypot(event.clientX - clientX, event.clientY - clientY) <= SLOP)) return;
       over.abort();
       drop.animate({ opacity: 0 }, { duration: FADE_MS, delay: FADE_MS / 2, fill: 'forwards' }).finished.then(() => drop.remove(), () => {});
     };

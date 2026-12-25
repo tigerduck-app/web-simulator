@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useNoBrowserMenu } from './lib/gesture';
 import { LocaleContext, translator, type Locale } from './lib/i18n';
 import { HomeScreen } from './screens/home/HomeScreen';
 import { HomeState } from './screens/home/state';
@@ -9,6 +10,7 @@ import { StatusBar } from './ui/StatusBar';
 export function App({ locale }: { locale: Locale }) {
   const value = useMemo(() => ({ locale, t: translator(locale) }), [locale]);
   const { t } = value;
+  useNoBrowserMenu();
   return (
     <LocaleContext.Provider value={value}>
       <HomeState>

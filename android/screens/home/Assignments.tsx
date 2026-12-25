@@ -115,7 +115,7 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
     <div className="row-place">
       <div ref={row} className="row-clip">
         <span className="row-swipe" aria-hidden="true"><Icon name={isIgnored ? icon('Visibility') : icon('VisibilityOff')} size={26} /></span>
-        <Pressable className={`row ${isIgnored ? 'is-ignored' : ''}`} onContextMenu={(event) => event.preventDefault()} {...handlers}>
+        <Pressable className={`row ${isIgnored ? 'is-ignored' : ''}`} {...handlers}>
           <i className="row-bar" style={{ background: course.colorHex }} />
           <span className="row-words">
             <span className="row-line">
