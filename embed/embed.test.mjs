@@ -466,8 +466,9 @@ check('tells of its first screen although its host changed its mind while it was
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   t.after(() => page.close());
   // It comes up only after its host went away.
-  await page.route('**/ios/main.tsx', (route) => new Promise((done) => setTimeout(done, 1000)).then(() => route.continue()));
-  await page.goto(`${SERVER}/embed/test.html?lang=en`);
+  await page.route('**/ios/main.tsx*', (route) => new Promise((done) => setTimeout(done, 1000)).then(() => route.continue()));
+  // Its load waits for that of the simulator, which is ready a moment later.
+  await page.goto(`${SERVER}/embed/test.html?lang=en`, { waitUntil: 'domcontentloaded' });
   await simulator(page);
   await page.evaluate(() => {
     window.said = 0;
