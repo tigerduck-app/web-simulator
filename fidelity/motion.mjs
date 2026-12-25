@@ -32,7 +32,7 @@ const ruler = join(import.meta.dirname, 'motion.py');
 const measuredBefore = (kept) => ['motion.py', 'rim.py', 'bar.py'].every((one) => statSync(join(import.meta.dirname, one)).mtimeMs < statSync(kept).mtimeMs);
 
 /** A motion that was recorded more than once has a movie for each take. */
-const takesOf = (name) => [1, 2, 3, 4, 5].filter((take) => !motions[name].unlike?.includes(take)).map((take) => (take === 1 ? name : `${name}.take${take}`)).filter((take) => existsSync(file(take, 'json')));
+const takesOf = (name) => [1, 2, 3, 4, 5, 6].filter((take) => !motions[name].unlike?.includes(take)).map((take) => (take === 1 ? name : `${name}.take${take}`)).filter((take) => existsSync(file(take, 'json')));
 
 const read = new Map();
 /** The recordings of the same action, which has the same name in every motion that shows it. */
