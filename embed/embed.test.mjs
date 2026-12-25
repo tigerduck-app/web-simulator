@@ -249,6 +249,22 @@ check('starts anew for a page that a new deployment took away, but only under th
   assert.equal(starts, 2, 'the new start is the newest already');
 });
 
+check('opens a screen whose sheet moves under the finger', async (t) => {
+  const page = await phone(t, 'add-course');
+  const { clicks, pages } = await page.evaluate(async () => {
+    const [sheet] = document.querySelectorAll('.sheet');
+    let clicks = 0;
+    addEventListener('click', ({ target }) => (clicks += target.closest('.sheet .bar-item') ? 1 : 0), true);
+    addEventListener('pointerdown', () => {
+      sheet.style.translate = '0 200px';
+      setTimeout(() => (sheet.style.translate = ''), 100);
+    }, { once: true });
+    await window.__simulator.play([{ tap: 'course_search_filters' }], { lang: 'en', instant: true });
+    return { clicks, pages: sheet.querySelectorAll('.nav-page').length };
+  });
+  assert.deepEqual({ clicks, pages }, { clicks: 1, pages: 2 });
+});
+
 check('opens a menu soon after a short tap', async (t) => {
   const page = await phone(t, 'home');
   await page.evaluate(() => {
