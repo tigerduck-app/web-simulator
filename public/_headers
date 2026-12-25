@@ -9,10 +9,20 @@
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+/android/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Origin-Agent-Cluster: ?1
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 # A host may draw a picture into a canvas of its own.
 /ios/posters/*
   Access-Control-Allow-Origin: *
 /ios/version.json
+  Access-Control-Allow-Origin: *
+/android/posters/*
+  Access-Control-Allow-Origin: *
+/android/version.json
   Access-Control-Allow-Origin: *
 
 /assets/*
