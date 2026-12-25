@@ -183,6 +183,19 @@ check('waits for a page that does not come, and then shows it', async (t) => {
   assert.equal(await page.locator('.nav-loading').count(), 0);
 });
 
+check('starts anew only once for a page that never comes', async (t) => {
+  // The test's own clock hides how a page was started.
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+  t.after(() => page.close());
+  await page.route('**/LibraryScreen.tsx*', (route) => route.abort());
+  let starts = 0;
+  page.on('domcontentloaded', () => (starts += 1));
+  await page.goto(`${SERVER}/ios/?lang=en&screen=library`);
+  await page.waitForTimeout(8000);
+  assert.equal(starts, 2);
+  assert.equal(await page.getByRole('status', { name: 'Loading' }).count(), 1);
+});
+
 check('opens a menu soon after a short tap', async (t) => {
   const page = await phone(t, 'home');
   await page.evaluate(() => {

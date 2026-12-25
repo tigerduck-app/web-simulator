@@ -11,12 +11,15 @@ let coming: Promise<unknown> = Promise.resolve();
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
+/** A new start that did not bring a part is not tried again at once, or the phone would start for ever. */
+const hasJustStartedAnew = () => performance.now() < 60_000 && performance.getEntriesByType('navigation').some((entry) => (entry as PerformanceNavigationTiming).type === 'reload');
+
 /** Loads a part that a page waits for, however long it takes. What a new deployment took away comes only with a new start. */
 async function insist<T>(bring: () => Promise<T>): Promise<T> {
   for (let tries = 1; ; tries += 1) {
     const [part] = await Promise.all([unstyled ? undefined : bring().catch(() => undefined), coming.catch(() => {})]);
     if (part && !unstyled) return part;
-    if ((unstyled || tries > 1) && (await fetch(location.href, { cache: 'no-store' }).then(({ ok }) => ok, () => false))) location.reload();
+    if ((unstyled || tries > 1) && !hasJustStartedAnew() && (await fetch(location.href, { cache: 'no-store' }).then(({ ok }) => ok, () => false))) location.reload();
     await wait(1000);
   }
 }
