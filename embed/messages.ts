@@ -23,6 +23,7 @@ export interface SimulatorMessage {
   event: 'playing' | 'ready' | 'touched' | 'escape' | 'pong';
   /** What is ready, or on its way. */
   screen?: string;
+  lang?: Lang;
   ping?: number;
 }
 

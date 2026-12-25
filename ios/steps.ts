@@ -57,7 +57,7 @@ const HEIGHT = 874;
 const SCROLL_TOP = 120;
 const SCROLL_BOTTOM = 760;
 const STILL_MS = 5000;
-/** A page may take this long to come over a slow network: as long as the host gives a screen to open. */
+/** A page or a file may take this long to come over a slow network: as long as the host gives a screen to open. */
 const LOAD_MS = 20_000;
 const FIND_MS = 2000;
 /** Points a drag moves per frame, about 600 a second, and one that nobody sees. */
@@ -77,29 +77,29 @@ const PRESS_MS = 50;
 /** No finger or mouse has this id. */
 const POINTER = 9041;
 
-/** Ends early with `signal`. */
-const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((done) => {
-  setTimeout(done, ms);
-  signal?.addEventListener('abort', () => done(), { once: true });
-});
+const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 /** A background tab draws no frames, so the timer goes on without one. */
 export const frame = () => new Promise<number>((done) => {
   requestAnimationFrame(done);
   setTimeout(() => done(performance.now()), 100);
 });
 
-const loading = () => !!document.querySelector('.nav-loading:not([data-away] *)');
-const moving = () => (window.__busy ?? 0) > 0 || loading() || document.getAnimations().some((animation) =>
-  animation.playState === 'running' && !(animation.effect as KeyframeEffect | null)?.target?.closest('.cover') && animation.timeline === document.timeline && animation.effect?.getComputedTiming().endTime !== Infinity);
+const loading = () => (window.__busy ?? 0) > 0 || !!document.querySelector('.nav-loading:not([data-away] *)');
+/** `later`: also what moves only later, as a label that goes after three seconds. */
+const moving = (later: boolean) => loading() || document.getAnimations().some(({ playState, timeline, effect }) => {
+  if (playState !== 'running' || timeline !== document.timeline || (effect as KeyframeEffect | null)?.target?.closest('.cover')) return false;
+  const { endTime, progress } = effect!.getComputedTiming();
+  return endTime !== Infinity && (later || progress !== null);
+});
 
 /** Waits until nothing has moved for two frames. A spinner does not count. */
-export const settled = async (): Promise<void> => {
+export const settled = async (later = true): Promise<void> => {
   const latest = performance.now() + LOAD_MS;
   let end = performance.now() + STILL_MS;
   for (let still = 0; still < 2;) {
     await frame();
     if (loading()) end = Math.min(latest, performance.now() + STILL_MS);
-    still = moving() ? 0 : still + 1;
+    still = moving(later) ? 0 : still + 1;
     if (performance.now() > end) {
       console.error(`[steps] still moving after ${STILL_MS} ms`);
       return;
@@ -504,18 +504,18 @@ interface PlayOptions {
 
 /** Performs steps on the page. */
 export async function play(steps: readonly Step[], options: PlayOptions): Promise<void> {
-  const { instant = false, pauses, signal } = options;
+  const { instant = false, brisk = false, pauses, signal } = options;
   const root = document.documentElement;
   const before = root.dataset.instant;
   if (instant) root.dataset.instant = '';
   try {
+    const isOver = new Promise<void>((done) => signal?.addEventListener('abort', () => done(), { once: true }));
     let shown = 0;
     for (const step of steps) {
       signal?.throwIfAborted();
       if (pauses && !('waitFor' in step)) {
-        await sleep(pauses[Math.min(shown, pauses.length - 1)], signal);
+        await Promise.race([sleep(pauses[Math.min(shown, pauses.length - 1)]).then(seen), isOver]);
         shown += 1;
-        await seen();
       }
       signal?.throwIfAborted();
       try {
@@ -524,7 +524,7 @@ export async function play(steps: readonly Step[], options: PlayOptions): Promis
         signal?.throwIfAborted();
         throw new Error(`${JSON.stringify(step)}: ${error instanceof Error ? error.message : error}`);
       }
-      await settled();
+      await settled(!brisk);
     }
   } finally {
     if (instant && before === undefined) delete root.dataset.instant;

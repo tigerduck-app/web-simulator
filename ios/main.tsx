@@ -14,9 +14,23 @@ import { frame, install, play, type Step } from './steps';
 const asked = new URLSearchParams(location.search);
 const root = document.documentElement;
 
-const tell = (event: SimulatorMessage['event'], more?: Pick<SimulatorMessage, 'ping' | 'screen'>) => {
+const tell = (event: SimulatorMessage['event'], more?: Pick<SimulatorMessage, 'ping' | 'screen' | 'lang'>) => {
   if (parent !== window) parent.postMessage({ type: MARK, event, ...more } satisfies SimulatorMessage, '*');
 };
+
+const TOUCHES = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'click', 'wheel', 'keydown', 'keyup'] as const;
+/** Keeps a visitor's fingers and keys from coming between the steps that open a screen, until it is called off. */
+function holdOff(): () => void {
+  const over = new AbortController();
+  const stop = (event: Event) => {
+    // Tab still leads out of the phone.
+    if (!event.isTrusted || (event instanceof KeyboardEvent && event.key === 'Tab')) return;
+    event.stopImmediatePropagation();
+    if (event.cancelable) event.preventDefault();
+  };
+  for (const type of TOUCHES) addEventListener(type, stop, { capture: true, passive: false, signal: over.signal });
+  return () => over.abort();
+}
 
 interface ScreenFile {
   screens: Record<string, { from?: string | string[]; steps: Step[] }>;
@@ -71,15 +85,18 @@ function Root() {
 
   useEffect(() => {
     const stop = new AbortController();
+    const letIn = holdOff();
+    const what = { screen: run.screen, lang: locale };
     opening.current = {
       stop: () => stop.abort(),
-      over: open(run.screen, run.pauses, locale, stop.signal, () => tell('playing', { screen: run.screen }))
+      over: open(run.screen, run.pauses, locale, stop.signal, () => tell('playing', what))
         .catch((error) => stop.signal.aborted || console.error(error))
         .then(frame)
         .then(() => {
+          letIn();
           if (stop.signal.aborted) return;
           setArrived(run.count);
-          tell('ready', { screen: run.screen });
+          tell('ready', what);
           void fetchRest();
         }),
     };

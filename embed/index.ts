@@ -260,7 +260,7 @@ export class TigerDuckSimulator extends HTMLElement {
 
   #onMessage = (event: MessageEvent) => {
     if (event.source !== this.#iframe?.contentWindow || event.origin !== ORIGIN || !isMessage<SimulatorMessage>(event.data)) return;
-    const { event: name, screen } = event.data;
+    const { event: name, screen, lang } = event.data;
     // One that was still on its way says nothing of the screen that opens now.
     if (name === 'pong') {
       if (!this.#opening) clearTimeout(this.#waiting);
@@ -270,7 +270,7 @@ export class TigerDuckSimulator extends HTMLElement {
       this.#opening = false;
       this.#playing = name === 'playing';
       // One that started anew by itself may have missed what it was told last.
-      if (screen !== undefined) this.#told.screen = screen;
+      if (screen !== undefined && lang !== undefined) this.#told = { screen, lang };
       this.#send({ type: MARK, theme: this.#state.theme });
       // Asked for something else while it came up, it starts again.
       this.#catchUp();
