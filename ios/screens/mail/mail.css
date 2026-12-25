@@ -55,8 +55,6 @@
 [aria-expanded='true'] > .message-chevron { rotate: 180deg; }
 .message { --bg: light-dark(#fff, #000); }
 .message-from:has(.tint-badge) ~ * { position: relative; top: 0.36px; }
-/* The one dark menu that opens over a white letter: its glass is as light as this red shows. */
-:root[data-theme='dark'] .look:has(.message-html[data-light-page]) .menu:has(.menu-control) { --red-on-glass: #ff8c8e; }
 .message-head h1:lang(zh) { word-spacing: -0.12px; }
 /* Their glyphs stand closer in a title than in a line of text. */
 .message-head h1 .words > .lens-opens:first-child { margin-left: -0.443em; }

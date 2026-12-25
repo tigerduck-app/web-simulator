@@ -67,6 +67,7 @@ export function useLift({ opens, source, anchor, wider, higher, leaving, done }:
       const { glass: shell, rows: text, cut, seen, blur } = menuAt(now, height, away);
       const rests = now === 1;
       glass.current!.style.transform = rests ? '' : shell;
+      glass.current!.toggleAttribute('data-lifting', !rests);
       // An opacity on the glass itself would leave its blur nothing to blur.
       glass.current!.style.setProperty('--seen', rests ? '' : `${seen.glass}`);
       Object.assign(rows.current!.style, {
