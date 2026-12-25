@@ -884,6 +884,25 @@ check('says which release of the app it follows', async (t) => {
   assert.equal(await page.evaluate(() => document.querySelector('tigerduck-simulator').version), version);
 });
 
+check('gives each platform the phone and the screen of its own', async (t) => {
+  for (const [platform, width, height] of [['ios', 402, 874], ['android', 412, 915]]) {
+    const page = await visit(t, `/embed/test.html?platform=${platform}&lang=en`);
+    const inside = await simulator(page);
+    await page.waitForFunction(() => told.includes('ready'));
+    assert.deepEqual(await inside.evaluate(() => [innerWidth, innerHeight]), [width, height]);
+    const { fits, url } = await page.evaluate(() => {
+      const phone = document.querySelector('tigerduck-simulator');
+      const [own, frame] = [phone, phone.shadowRoot.querySelector('.frame')].map((one) => one.getBoundingClientRect());
+      return { fits: Math.abs(own.width - frame.width) < 1 && Math.abs(own.height - frame.height) < 1, url: phone.shadowRoot.querySelector('.frame').src };
+    });
+    assert.ok(fits);
+    assert.match(decodeURIComponent(url), platform === 'android' ? /frame-android\.svg|0 0 440 937/ : /frame\.svg|0 0 434 900/);
+    // A tap at the screen's foot, which a frame too small would cut off.
+    await inside.getByRole('tab', { name: 'More' }).click();
+    await inside.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent.includes('More'));
+  }
+});
+
 check('keeps a platform within its own site', async (t) => {
   const page = await visit(t, '/embed/test.html?loading=tap');
   const poster = await page.evaluate(() => {

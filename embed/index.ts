@@ -1,15 +1,35 @@
 import frameUrl from './frame.svg?url';
+import androidFrameUrl from './frame-android.svg?url';
 import spinnerUrl from './spinner.svg?url&no-inline';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage } from './messages';
 
 /** The deployment this file came from, where the simulators are too. */
 const ORIGIN = new URL(import.meta.url).origin;
-const FRAME = { width: 434, height: 900, x: 16, y: 13 };
-const SCREEN = { width: 402, height: 874, radius: 57 };
+/** Each platform's phone: its frame with the screen's place in it, and its screen. */
+const PHONES = {
+  ios: { url: frameUrl, frame: { width: 434, height: 900, x: 16, y: 13 }, screen: { width: 402, height: 874, radius: 57 } },
+  android: { url: androidFrameUrl, frame: { width: 440, height: 937, x: 13, y: 11 }, screen: { width: 412, height: 915, radius: 30 } },
+};
 const READY_MS = 20_000;
 const PING_MS = 10_000;
 const PONG_MS = 8_000;
 const FADE_MS = 250;
+const styleOf = ({ frame, screen }: (typeof PHONES)['ios']) => `
+  :host { display: block; position: relative; aspect-ratio: ${frame.width} / ${frame.height}; }
+  :host([hidden]) { display: none; }
+  div { position: absolute; inset: 0 auto auto 0; width: ${frame.width}px; height: ${frame.height}px; transform-origin: 0 0; }
+  img, iframe, button { position: absolute; border: 0; margin: 0; padding: 0; }
+  iframe, .poster, button { left: ${frame.x}px; top: ${frame.y}px; width: ${screen.width}px; height: ${screen.height}px; border-radius: ${screen.radius}px; }
+  iframe { opacity: 0; transition: opacity ${FADE_MS}ms; color-scheme: normal; pointer-events: none; }
+  :host([data-ready]) iframe { opacity: 1; pointer-events: auto; }
+  .wait { left: ${frame.x + screen.width / 2 - 28}px; top: ${frame.y + screen.height / 2 - 28}px; width: 56px; height: 56px; visibility: hidden; pointer-events: none; }
+  :host([data-running]:not([data-ready])) .wait { visibility: visible; animation: turn .8s steps(8) infinite, show .2s .4s backwards; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes show { from { opacity: 0; } }
+  .frame { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  button { background: none; cursor: pointer; }
+  :host([data-running]) button { display: none; }
+  button:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }`;
 /** A picture that takes longer keeps no screen waiting. */
 const PICTURE_MS = 1000;
 
@@ -28,6 +48,8 @@ export class TigerDuckSimulator extends HTMLElement {
   static observedAttributes = ['lang', 'theme', 'screen', 'interval'];
   #root = this.attachShadow({ mode: 'open' });
   #stage = document.createElement('div');
+  #style = document.createElement('style');
+  #frame = document.createElement('img');
   #poster = document.createElement('img');
   #button = document.createElement('button');
   #iframe: HTMLIFrameElement | null = null;
@@ -68,24 +90,8 @@ export class TigerDuckSimulator extends HTMLElement {
 
   constructor() {
     super();
-    const style = document.createElement('style');
-    style.textContent = `
-      :host { display: block; position: relative; aspect-ratio: ${FRAME.width} / ${FRAME.height}; }
-      :host([hidden]) { display: none; }
-      div { position: absolute; inset: 0 auto auto 0; width: ${FRAME.width}px; height: ${FRAME.height}px; transform-origin: 0 0; }
-      img, iframe, button { position: absolute; border: 0; margin: 0; padding: 0; }
-      iframe, .poster, button { left: ${FRAME.x}px; top: ${FRAME.y}px; width: ${SCREEN.width}px; height: ${SCREEN.height}px; border-radius: ${SCREEN.radius}px; }
-      iframe { opacity: 0; transition: opacity ${FADE_MS}ms; color-scheme: normal; pointer-events: none; }
-      :host([data-ready]) iframe { opacity: 1; pointer-events: auto; }
-      .wait { left: ${FRAME.x + SCREEN.width / 2 - 28}px; top: ${FRAME.y + SCREEN.height / 2 - 28}px; width: 56px; height: 56px; visibility: hidden; pointer-events: none; }
-      :host([data-running]:not([data-ready])) .wait { visibility: visible; animation: turn .8s steps(8) infinite, show .2s .4s backwards; }
-      @keyframes turn { to { transform: rotate(360deg); } }
-      @keyframes show { from { opacity: 0; } }
-      .frame { inset: 0; width: 100%; height: 100%; pointer-events: none; }
-      button { background: none; cursor: pointer; }
-      :host([data-running]) button { display: none; }
-      button:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }`;
-    const [frame, wait] = [['frame', frameUrl], ['wait', spinnerUrl]].map(([name, url]) => Object.assign(document.createElement('img'), { className: name, alt: '', src: new URL(url, ORIGIN).href }));
+    const wait = Object.assign(document.createElement('img'), { className: 'wait', alt: '', src: new URL(spinnerUrl, ORIGIN).href });
+    Object.assign(this.#frame, { className: 'frame', alt: '' });
     this.#poster.className = 'poster';
     this.#poster.alt = '';
     this.#poster.decoding = 'async';
@@ -94,8 +100,8 @@ export class TigerDuckSimulator extends HTMLElement {
       this.#retried = false;
       this.start(true);
     };
-    this.#stage.append(this.#poster, this.#button, wait, frame);
-    this.#root.append(style, this.#stage);
+    this.#stage.append(this.#poster, this.#button, wait, this.#frame);
+    this.#root.append(this.#style, this.#stage);
   }
 
   /** The release of the app that the phone follows, as `4.2.14`. Known once it is ready. */
@@ -112,7 +118,14 @@ export class TigerDuckSimulator extends HTMLElement {
     };
   }
 
+  /** The phone of the platform it was put on the page with. */
+  get #phone() {
+    return this.getAttribute('platform') === 'android' ? PHONES.android : PHONES.ios;
+  }
+
   connectedCallback() {
+    this.#style.textContent = styleOf(this.#phone);
+    this.#frame.src = new URL(this.#phone.url, ORIGIN).href;
     this.#resize.observe(this);
     this.#fit();
     this.#show();
@@ -240,7 +253,7 @@ export class TigerDuckSimulator extends HTMLElement {
   }
 
   #fit() {
-    this.#stage.style.transform = `scale(${this.clientWidth / FRAME.width})`;
+    this.#stage.style.transform = `scale(${this.clientWidth / this.#phone.frame.width})`;
   }
 
   #show() {
