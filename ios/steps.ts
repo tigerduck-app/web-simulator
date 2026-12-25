@@ -166,10 +166,10 @@ function visible(element: Element): DOMRect | null {
   return right - left >= 1 && bottom - top >= 1 ? new DOMRect(left, top, right - left, bottom - top) : null;
 }
 
-/** Whether nothing covers an element there. One that takes no pointers lets its parents or the rest of its page be hit. */
+/** Whether nothing covers an element there: the status bar, which takes the touches on it, hides nothing. One that takes no pointers lets its parents or the rest of its page be hit. */
 function open(element: Element, x: number, y: number): boolean {
-  const hit = document.elementFromPoint(x, y);
-  if (hit === null) return false;
+  const hit = document.elementsFromPoint(x, y).find((one) => !one.matches('.page-time'));
+  if (!hit) return false;
   return element.contains(hit) || hit.contains(element) || (getComputedStyle(element).pointerEvents === 'none' && element.closest('.page')?.contains(hit) === true);
 }
 

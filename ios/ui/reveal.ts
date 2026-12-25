@@ -85,6 +85,17 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pull]);
 
+  // A finger that scrolls takes the keyboard away: `scrollDismissesKeyboard(.immediately)`.
+  useEffect(() => {
+    const node = scroller.current!;
+    const leave = () => {
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && row.current?.contains(focused)) focused.blur();
+    };
+    node.addEventListener('touchmove', leave, { passive: true });
+    return () => node.removeEventListener('touchmove', leave);
+  }, [scroller]);
+
   return {
     row,
     free,
@@ -105,6 +116,17 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
       if (open.current) return;
       turn(true);
       void animateTo(pull, 0, spring('settle'));
+    },
+    /** UIKit's `scrollsToTop`, which a tap on the time asks for. The app shows the field with it. */
+    toTop: () => {
+      const node = scroller.current!;
+      if (row.current && !open.current) {
+        turn(true);
+        node.scrollTop += height();
+        pull.set(0);
+      }
+      scrolls.set(node.scrollTop);
+      void animateTo(scrolls, 0, spring('settle'));
     },
     /** How far the page is scrolled past its first row. */
     past: (offset: number) => (open.current ? Math.max(0, offset - height()) : offset),

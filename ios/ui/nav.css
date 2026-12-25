@@ -26,6 +26,8 @@
 .page-bar { position: absolute; z-index: 10; top: 62px; left: 0; right: 0; height: 54px; padding: 4px 16px 0; display: flex; align-items: flex-start; gap: 12px; pointer-events: none; }
 .sheet:not(.sheet-full) .page-bar { top: 0; height: 70px; padding-top: 16px; }
 .page-bar > * { pointer-events: auto; }
+/* The status bar takes the touches on it. */
+.page-time { position: absolute; z-index: 10; inset: 0 0 auto; height: 54px; }
 .page-bar-space { flex: 1; pointer-events: none; }
 /* It shrinks until it fits, to a fraction of a point. */
 .page-heading { width: 180px; padding-top: 4.7px; text-overflow: clip; }
