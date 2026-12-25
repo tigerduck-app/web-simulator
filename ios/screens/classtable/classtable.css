@@ -167,22 +167,17 @@
 .search-failed .lines { flex: 1; }
 .search-failed .sf { width: 18px !important; height: 18px !important; margin-right: 19px; }
 
-/* The periods to search in. */
+/* The periods to search in. Their sheet has one height, so iOS shows no grabber. */
+.sheet:has(.periods) > .sheet-grabber { display: none; }
 .sheet .periods .page-scroll { overflow: hidden; }
 .sheet .periods .page-content { height: 100%; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.period-grid { container-type: size; position: relative; width: 100%; flex: 1; min-height: 0; margin-bottom: 0.45px; display: grid; grid-template: 24px / 28px repeat(6, 1fr); grid-auto-rows: minmax(0, 38px); touch-action: none; }
+.period-grid { width: 100%; flex: 1; min-height: 0; margin-bottom: 0.45px; display: grid; grid-template: 24px / 28px repeat(6, 1fr); grid-auto-rows: minmax(0, 38px); touch-action: none; }
 .period-grid > span { display: grid; place-content: center; }
-.period-grid button { position: relative; margin: 2px; }
+.period-grid button { position: relative; margin: 2px; display: grid; place-content: center; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--empty-cell); }
 .period-grid button::after { content: ''; position: absolute; inset: -2px; }
-/* The cells are drawn, for WebKit begins and ends a box on whole pixels. In low cells the corners meet. The check mark is 0.4 of its cell wide, gaps included. */
-.period-cells { --wide: calc((100cqw - 28px) / 6); --high: min(38px, (100cqh - 23.91px) / 14); --net: 1; --dx: 0px; --dy: 0px; position: absolute; inset: 0; width: 100%; height: 100%; translate: var(--dx) var(--dy); scale: calc(1 / var(--net)); transform-origin: 0 0; will-change: transform; overflow: visible; pointer-events: none; }
-/* WebKit scales a half-high sheet as a picture. Here this layer makes up for that, and begins on a whole pixel. */
-@container (height < 360px) { .period-cells { --net: 0.960199; --dx: -0.0311px; --dy: 0.0989px; } }
-.period-cells g { transform: scale(var(--net)) translate(calc(28px - var(--dx) + (var(--column) + 0.5) * var(--wide)), calc(24.035px - var(--dy) + (var(--row) + 0.5) * var(--high))); fill: var(--empty-cell); }
-.period-cells rect { x: calc(2px - var(--wide) / 2); y: calc(2px - var(--high) / 2); width: calc(var(--wide) - 4px); height: calc(var(--high) - 4px); rx: min(8px, var(--high) / 2 - 1.8px); ry: min(8px, var(--high) / 2 - 2px); }
-.period-cells path { scale: tan(atan2(0.516 * var(--high) - 0.06px, 9px)); fill: none; stroke: #fff; stroke-width: 1.22; stroke-linecap: round; stroke-linejoin: round; }
-.period-cells [data-busy] { fill: rgb(from var(--label-2) r g b / calc(alpha * 0.35)); }
-.period-cells [data-on] { fill: var(--accent); }
+.period-grid [data-busy] { background: rgb(from var(--label-2) r g b / calc(alpha * 0.35)); }
+.period-grid [aria-pressed='true'] { background: var(--accent); }
+.period-grid svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.57; stroke-linecap: round; stroke-linejoin: round; }
 .free-periods { height: 50px; padding: 0 20px; border-radius: 25px; flex: none; }
 
 .level-row { padding-block: 14.5px; }

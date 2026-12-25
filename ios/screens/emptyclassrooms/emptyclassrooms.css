@@ -82,17 +82,6 @@
 .room-lane[data-opens] { margin-top: 6px; border-radius: 4px 4px 0 0; corner-shape: var(--capsule); }
 .room-lane[data-closes] { margin-bottom: 6px; border-radius: 0 0 4px 4px; corner-shape: var(--capsule); }
 .room-lane[data-opens][data-closes] { border-radius: 4px; corner-shape: var(--capsule); }
-/* Below its full height the sheet is glass, on which iOS draws these more vivid. */
-.page:has(> .page-scroll .room-day) { container-type: size; }
-@container (max-height: 780px) {
-  [data-preset='iosInspired'] .room-day { --text-2: light-dark(rgb(0 0 0 / 0.41), rgb(255 255 255 / 0.302)); }
-  [data-preset='iosInspired'] .room-day .card { --text-2: light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.365)); }
-  :root[data-theme='dark'] .room-lane[data-use] { --lift: 23; }
-  :root[data-theme='dark'] .room-hour[data-on] .room-lane[data-use] { --lift: 36; }
-  :root[data-theme='dark'] .room-lane[data-use='free'] { background: rgb(from var(--green) calc(r + var(--lift)) calc(g + var(--lift)) calc(b + var(--lift))); }
-  :root[data-theme='dark'] .room-lane[data-use='booked'] { background: rgb(from var(--orange) calc(r + var(--lift)) calc(g + var(--lift)) calc(b + var(--lift))); }
-  :root[data-theme='light'] .room-hour[data-on] .room-lane[data-use='free'] { background: #2abe54; }
-}
 .room-booked { color: var(--orange); }
 .room-class { min-width: 0; margin-right: 12px; display: flex; align-items: baseline; gap: 8px; }
 .room-class-name { min-width: 0; overflow: hidden; white-space: nowrap; }

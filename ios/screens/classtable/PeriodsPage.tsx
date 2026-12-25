@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DemoCourse } from '../../lib/demo';
 import { useClaimPointers } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
@@ -84,18 +84,6 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
           to(event.clientX, event.clientY);
         }}
       >
-        <svg className="period-cells" aria-hidden="true">
-          {PERIODS.map(({ id }, row) => DAYS.map((_, column) => {
-            const slot = slotOf(column + 1, id);
-            const on = picked.has(slot);
-            return (
-              <g key={slot} data-busy={busy.has(slot) ? '' : undefined} data-on={on ? '' : undefined} style={{ '--row': row, '--column': column } as CSSProperties}>
-                <rect />
-                {on ? <path d="M-2.89 .44 -.79 3.04 2.76 -2.61" /> : null}
-              </g>
-            );
-          }))}
-        </svg>
         <span aria-hidden="true" />
         {DAYS.map(([short], index) => <span key={index} aria-hidden="true">{t(short)}</span>)}
         {PERIODS.map(({ id }) => [
@@ -109,7 +97,9 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
                 aria-label={`${t(caption)} ${id}`} aria-pressed={on} aria-description={busy.has(slot) ? t('a11y_course_search_period_busy') : undefined}
                 // A finger's touch has already changed it.
                 onClick={(event) => event.detail === 0 && toggle(slot, !on)}
-              />
+              >
+                {on ? <svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-6.1 .63 -1.67 6.1 5.82 -5.81" /></svg> : null}
+              </button>
             );
           }),
         ])}
