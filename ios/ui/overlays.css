@@ -138,6 +138,9 @@
 :root[data-theme='dark'] .dialog { --alert-fill: rgb(255 255 255 / 0.14); }
 .dialog .alert-button-destructive.alert-button { color: #f02c31; }
 :root[data-theme='dark'] .dialog .alert-button-destructive { color: #ff7679; }
+/* On dark glass red takes light from what is under it, here the timetable's tab bar and the library pass. */
+:root[data-theme='dark']:has(.tab-page:not([data-away]) .tt-bar):not(:has(.sheet)) .dialog .alert-button-destructive.alert-button { color: #ff888b; }
+:root[data-theme='dark']:has(.tab-page:not([data-away]) .pass) .alert .alert-button-destructive { color: #ff8588; }
 .dialog .alert-message { --pitch: 20px; --cut: -1px; margin: 6.67px 0 -1px; }
 .dialog .alert-buttons { margin-top: 20.33px; }
 .dialog h2 + .alert-buttons { margin-top: 18.33px; }

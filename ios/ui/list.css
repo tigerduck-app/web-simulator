@@ -15,7 +15,7 @@
 .list-footer .lines { --pitch: 16px; --cut: -0.17px; }
 .list-card { margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
 /* A single row is no higher than its two corners, which iOS then rounds like a capsule's. */
-.list-card:has(> .list-row:only-child > :is(.list-texts, .list-picker, .text-field)) { border-radius: 26.17px; corner-shape: var(--capsule); }
+.list-card:has(> .list-row:only-child > :is(.list-texts, .list-picker, .text-field), > .search-failed) { border-radius: 26.17px; corner-shape: var(--capsule); }
 /* A segmented control's row is a trace lower, and its corners keep their width. */
 .list-card:has(> .list-row:only-child .segmented) { border-radius: 27.8px / 50%; corner-shape: round; }
 

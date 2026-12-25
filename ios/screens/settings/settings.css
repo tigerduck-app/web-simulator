@@ -1,9 +1,14 @@
 .settings-page > .list { padding-bottom: 19.8px; }
+.search-row + .settings-page > .list:lang(zh) { padding-bottom: 20.15px; }
 /* What stands around a search's rows. */
 .settings-page .nothing-found { margin-top: 49.33px; }
 .settings-page .nothing-found:lang(en) { margin-top: 50px; }
 /* The licences are many rows of two lines, so that a 32nd of a point too much in each would show. */
 .settings-page .list-subtitle { --cut: -0.85px; }
+/* There the field is a row of the system's list, which rounds its lower corners once more. */
+.search-row:has(+ .settings-page) .search-field { clip-path: inset(-20px 0 0 round 26px); }
+/* They come 8 pt under the search field, without the room of a section with a header. */
+.settings-results { margin-top: -27px; }
 .settings-second { color: rgb(from var(--label) r g b / 0.5); }
 .settings-out { flex: none; color: rgb(from var(--accent) r g b / 0.5); }
 .settings-badged { display: flex; align-items: center; gap: 6px; }
@@ -162,3 +167,4 @@
 /* The search field of the settings */
 /* Of the halves of a point that add up between the sections, iOS leaves out every other one here. */
 .list-section:has(.settings-segments) ~ .list-section:nth-child(odd) { position: relative; top: -0.17px; }
+.settings-page .list-picker:lang(en) { translate: 0 0.15px; }

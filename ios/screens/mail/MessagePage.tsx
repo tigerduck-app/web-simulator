@@ -295,7 +295,7 @@ function LinkSheet({ url, issues, onOpen }: { url: string; issues: string[]; onO
       <List className="link-sheet">
         <Section>
           <Row title={<span className="message-select">{t('school_mail_link_host', url)}</span>} tint={issues.length ? 'destructive' : undefined} />
-          {issues.map((issue) => <Row key={issue} icon={sf('exclamationmark.triangle.fill', 'regular', 'large')} iconColor="var(--ios-red)" title={issue} tint="destructive" />)}
+          {issues.map((issue) => <Row key={issue} className="message-issue" icon={sf('exclamationmark.triangle.fill', 'regular', 'large')} iconColor="var(--tint-red)" title={issue} />)}
         </Section>
         <Section>
           <Row

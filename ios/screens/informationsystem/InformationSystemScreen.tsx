@@ -54,7 +54,7 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
         <div className="services-filter">
           <SideScroll>
             {[['', k('information_system_all_services')], ...Object.entries(CATEGORIES)].map(([id, title]) => (
-              <Pressable key={id} className="chip subheadline" aria-pressed={id === category} onClick={() => setCategory(id === category ? '' : id)}>{t(title)}</Pressable>
+              <Pressable key={id} className="chip subheadline touch-area" aria-pressed={id === category} onClick={() => setCategory(id === category ? '' : id)}>{t(title)}</Pressable>
             ))}
           </SideScroll>
         </div>

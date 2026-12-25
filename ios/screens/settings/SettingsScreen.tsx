@@ -144,7 +144,7 @@ export default function SettingsScreen() {
       back={t('feature_more')}
       search={<SearchField value={query} prompt={t('action_search')} onChange={setQuery} />}
     >
-      {query.trim() ? <Results results={results} query={query} onOpen={open} /> : <div ref={sections}>{all()}</div>}
+      {query.trim() ? <div className="settings-results"><Results results={results} query={query} onOpen={open} /></div> : <div ref={sections}>{all()}</div>}
     </SettingsPage>
   );
 }

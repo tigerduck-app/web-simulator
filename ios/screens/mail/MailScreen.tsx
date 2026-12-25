@@ -147,7 +147,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
     >
         <div ref={chips} className="mail-chips" data-scrolls-x>
           {FOLDERS.map(({ id, title }) => (
-            <Pressable key={id} className="chip subheadline" aria-pressed={folder === id} onClick={() => { setFolder(id); setQuery(text.trim()); }}>{t(title)}</Pressable>
+            <Pressable key={id} className="chip subheadline touch-area" aria-pressed={folder === id} onClick={() => { setFolder(id); setQuery(text.trim()); }}>{t(title)}</Pressable>
           ))}
         </div>
         {shown.map((mail) => (
