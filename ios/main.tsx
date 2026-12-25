@@ -1,5 +1,6 @@
 // Before all that reads the time.
 import { startDay } from './lib/demoDay';
+import { version } from '../demo/about.json';
 import './theme.css';
 import { useEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -14,7 +15,7 @@ import { frame, install, play, type Step } from './steps';
 const asked = new URLSearchParams(location.search);
 const root = document.documentElement;
 
-const tell = (event: SimulatorMessage['event'], more?: Pick<SimulatorMessage, 'ping' | 'screen' | 'lang'>) => {
+const tell = (event: SimulatorMessage['event'], more?: Omit<SimulatorMessage, 'type' | 'event'>) => {
   if (parent !== window) parent.postMessage({ type: MARK, event, ...more } satisfies SimulatorMessage, '*');
 };
 
@@ -121,7 +122,7 @@ function Root() {
     const stop = new AbortController();
     const { signal } = stop;
     const letIn = holdOff();
-    const what = { screen: run.screen, lang: locale };
+    const what = { screen: run.screen, lang: locale, version };
     stands.current = undefined;
     const open = async () => {
       const steps = run.steps ?? (await wayTo(run.screen));

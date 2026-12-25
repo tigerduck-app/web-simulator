@@ -12,6 +12,8 @@
 # A host may draw a picture into a canvas of its own.
 /ios/posters/*
   Access-Control-Allow-Origin: *
+/ios/version.json
+  Access-Control-Allow-Origin: *
 
 /assets/*
   Access-Control-Allow-Origin: *

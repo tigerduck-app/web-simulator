@@ -45,6 +45,7 @@ export class TigerDuckSimulator extends HTMLElement {
   /** What the simulator was last told to show. */
   #told = { lang: '', screen: '' };
   #seen = false;
+  #version = '';
   /** Whether it still starts by itself, once for each time it is put on a page. */
   #auto: 'waits' | 'soon' | 'over' = 'over';
   #near = new IntersectionObserver((entries) => {
@@ -93,6 +94,11 @@ export class TigerDuckSimulator extends HTMLElement {
     };
     this.#stage.append(this.#poster, this.#button, wait, frame);
     this.#root.append(style, this.#stage);
+  }
+
+  /** The release of the app that the phone follows, as `4.2.14`. Known once it is ready. */
+  get version() {
+    return this.#version;
   }
 
   get #state() {
@@ -265,7 +271,8 @@ export class TigerDuckSimulator extends HTMLElement {
 
   #onMessage = (event: MessageEvent) => {
     if (event.source !== this.#iframe?.contentWindow || event.origin !== ORIGIN || !isMessage<SimulatorMessage>(event.data)) return;
-    const { event: name, screen, lang } = event.data;
+    const { event: name, screen, lang, version } = event.data;
+    if (version) this.#version = version;
     // One that was still on its way says nothing of the screen that opens now.
     if (name === 'pong') {
       if (!this.#opening) clearTimeout(this.#waiting);

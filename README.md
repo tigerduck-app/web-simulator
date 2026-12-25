@@ -32,7 +32,8 @@ The element takes its size from its width.
 
 The phone alone is at `https://simulator.tigerduck.app/ios/?screen=mail-compose&lang=zh&theme=dark`, with `interval` too.
 
-It fires `ready`, `touched`, `escape` and `failed`, and has `start()` and `stop()`. The phone runs in a page of
+It fires `ready`, `touched`, `escape` and `failed`, and has `start()`, `stop()` and, once it is ready, `version`: the release
+of the app that it follows, as `4.2.14`. `https://simulator.tigerduck.app/ios/version.json` says the same without a phone. The phone runs in a page of
 its own, so it neither slows the page around it nor is restyled by it; if it cannot start, the picture stays.
 
 The first screen takes some 270 KB. Once it stands, the phone fetches its other pages in the background, one after another

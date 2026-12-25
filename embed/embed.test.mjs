@@ -856,6 +856,14 @@ check('starts nothing once it is off the page', async (t) => {
   assert.equal(started, 0);
 });
 
+check('says which release of the app it follows', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  const { version } = await (await page.request.get(`${SERVER}/ios/version.json`)).json();
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  assert.equal(await page.evaluate(() => document.querySelector('tigerduck-simulator').version), version);
+});
+
 check('keeps a platform within its own site', async (t) => {
   const page = await visit(t, '/embed/test.html?loading=tap');
   const poster = await page.evaluate(() => {

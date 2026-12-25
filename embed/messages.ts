@@ -24,6 +24,8 @@ export interface SimulatorMessage {
   /** What is ready, or on its way. */
   screen?: string;
   lang?: Lang;
+  /** The release of the app it follows, as `4.2.14`. */
+  version?: string;
   ping?: number;
 }
 
