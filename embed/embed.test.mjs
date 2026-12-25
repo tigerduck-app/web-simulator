@@ -371,6 +371,55 @@ check('shows a screen again that its host left and came back to at once', async 
   assert.deepEqual(await told(page), ['ready']);
 });
 
+check('rests while its host shows something else', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en&screen=library');
+  const frame = await simulator(page);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  const changes = () => frame.evaluate(() => new Promise((done) => {
+    let count = 0;
+    const watch = new MutationObserver((list) => (count += list.length));
+    watch.observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
+    setTimeout(() => done(count), 2300);
+  }));
+  assert.ok(await changes(), 'the pass counts down while it is seen');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  // What had begun to move comes to rest.
+  await page.waitForTimeout(1000);
+  assert.equal(await changes(), 0);
+  // Another language and screen wait too.
+  await page.evaluate(() => {
+    const phone = document.querySelector('tigerduck-simulator');
+    phone.setAttribute('lang', 'zh');
+    phone.setAttribute('screen', 'mail');
+  });
+  assert.equal(await changes(), 0);
+  assert.deepEqual(await told(page), ['ready']);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForFunction(() => window.told.length === 2 && document.querySelector('tigerduck-simulator[data-ready]'));
+  assert.match(await frame.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /信箱/);
+});
+
+check('fetches nothing more while its host shows something else', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  let asked = 0;
+  // So slow a network that much is left to fetch once it is ready.
+  await page.route('**/ios/**', async (route) => {
+    asked += 1;
+    if (await page.evaluate(() => window.told.length)) await new Promise((done) => setTimeout(done, 250));
+    await route.continue().catch(() => {});
+  });
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  // What was on its way still comes.
+  await page.waitForTimeout(2000);
+  const before = asked;
+  await page.waitForTimeout(1200);
+  assert.equal(asked, before);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(1200);
+  assert.ok(asked > before, 'it goes on once it is seen');
+});
+
 check('is ready where the browser draws no frames', async (t) => {
   const page = await visit(t, '/embed/test.html', () => {
     // The test's own clock would put its own there.

@@ -40,7 +40,9 @@ export class TigerDuckSimulator extends HTMLElement {
   #auto: 'waits' | 'soon' | 'over' = 'over';
   #sight = new IntersectionObserver((entries) => {
     this.#seen = entries.at(-1)!.isIntersecting;
-    if (!this.#seen || this.#auto !== 'waits') return;
+    if (!this.#seen) return;
+    this.#catchUp();
+    if (this.#auto !== 'waits') return;
     this.#auto = 'soon';
     // After the host's own first paint and work.
     const start = () => this.#auto === 'soon' && this.start();
@@ -121,12 +123,13 @@ export class TigerDuckSimulator extends HTMLElement {
     setTimeout(() => change === this.#changes && this.#catchUp(), pictured ? FADE_MS : 0);
   }
 
-  /** Tells the simulator what the host asks for by now, or shows it if that is what it has open. */
+  /** Tells the simulator what the host asks for by now, once that can be seen, or shows it if that is what it has open. */
   #catchUp() {
     if (this.#opening || !this.#iframe) return;
     const { lang, theme, screen } = this.#state;
     clearInterval(this.#pinging);
     if (lang !== this.#told.lang || screen !== this.#told.screen) {
+      if (!this.#seen) return;
       this.#send({ type: MARK, lang, theme, screen });
       this.#told = { lang, screen };
       this.#opening = true;
@@ -136,7 +139,7 @@ export class TigerDuckSimulator extends HTMLElement {
     clearTimeout(this.#waiting);
     this.toggleAttribute('data-ready', true);
     this.#pinging = window.setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || !this.#seen) return;
       this.#wait(PONG_MS);
       this.#send({ type: MARK, ping: Date.now() });
     }, PING_MS);
@@ -222,7 +225,7 @@ export class TigerDuckSimulator extends HTMLElement {
       this.#send({ type: MARK, theme: this.#state.theme });
       this.#catchUp();
       // Asked for something else while it came up, it starts again, and is ready once that shows.
-      if (this.#opening) return;
+      if (!this.hasAttribute('data-ready')) return;
     }
     this.dispatchEvent(new Event(name));
   };
