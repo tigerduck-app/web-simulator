@@ -117,7 +117,8 @@ svg { display: block; flex: none; }
 .label-small { font-size: 13px; --weight: 600; --apart: 1.5; --line: 16px; --line-han: calc(56px / 3); --down: -1; --down-han: 2; --heavier-han: 20; }
 .label-small-bold { font-size: 13px; --weight: 700; --apart: 1.5; --line: 16px; --line-han: calc(56px / 3); --down: -1; --down-han: 2; --heavier-han: 20; }
 .label-small-regular { font-size: 13px; --weight: 400; --apart: 1.5; --line: 16px; --line-han: calc(56px / 3); --down: -1; --down-han: 2; }
-/* The class table's own, a course's name and its room, and the periods beside them. Android takes whole pixels of its odd sizes. */
+/* The class table's own, a course's name and its room, and the periods beside them. The letters
+   of its odd sizes stand as those of the next smaller whole one do; ui/Text knows by how much they are larger. */
 .cell-name { font-size: 12px; --weight: 600; --apart: 1.5; --line: 15px; --line-han: calc(46px / 3); --down-han: 2; --heavier-han: 20; }
 .cell-hint { font-size: 10.3333px; --weight: 600; --apart: 1.5; --line: calc(38px / 3); --line-han: calc(38px / 3); --down: -1; --down-han: -3; --heavier-han: 20; }
 .period-time { font-size: 9px; --weight: 600; --apart: 1.5; --line: 11px; }
@@ -386,11 +387,12 @@ svg { display: block; flex: none; }
 [data-theme='dark'] .free { background: rgb(72 72 74 / 0.3); }
 .block { position: absolute; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--tint) 50%, transparent); touch-action: pan-y; }
 [data-theme='dark'] .block { background: var(--dark); }
-/* A little wider than the app's, for a browser counts the space after a line's last letter too. */
-.block-name { position: absolute; inset: 2px 1px; text-align: center; }
-.cell-name { margin-left: calc(2px / 3); }
-.cell-name.han > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--most); overflow: hidden; }
-.cell-name .assessment { background-position-y: calc(38px / 3); background-size: 100% calc(5px / 3); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.block-name { position: absolute; left: 2px; margin-top: 2px; }
+.cell-name { font-size: 12.3px; }
+.block-line { display: block; width: max-content; white-space: nowrap; }
+.block-line:has(.han) + .block-line { margin-top: calc(-1px / 3); }
+.block-probe { display: block; font-size: 12px; line-height: 15px; letter-spacing: 0.5px; font-weight: 600; }
+.cell-name .assessment { background-position-y: calc(40px / 3); background-size: 100% 2px; }
 .block-hint { position: absolute; left: 3px; right: 3px; bottom: 2px; display: flex; align-items: center; color: color-mix(in srgb, var(--text) 70%, transparent); }
 .block-hint > .text { min-width: 0; margin-left: calc(-1px / 3); }
 .block-hint.moved, .block-note { color: var(--change); }
@@ -400,7 +402,7 @@ svg { display: block; flex: none; }
 .block-mark.struck::after { content: ''; position: absolute; left: -0.45px; top: 5.34px; width: 12.9px; height: 1.32px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
 .club-block { background: linear-gradient(var(--tint), var(--tint)) 0 0 / 3px 100% no-repeat, color-mix(in srgb, var(--tint) 50%, var(--bg)); }
 [data-theme='dark'] .club-block { background: linear-gradient(var(--tint), var(--tint)) 0 0 / 3px 100% no-repeat, var(--dark); }
-.club-block > .block-name { inset: 0 1px 0 4px; }
+.club-block > .block-name { left: 5px; margin-top: 0; }
 .club-block > .block-hint { left: 6px; }
 .now-line { position: absolute; left: 36.5px; width: 371.5px; height: 7px; pointer-events: none; background: linear-gradient(var(--primary), var(--primary)) 0 calc(8px / 3) / 100% calc(5px / 3) no-repeat; }
 .now-line::before { content: ''; position: absolute; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }

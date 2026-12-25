@@ -162,7 +162,8 @@ export async function elements() {
     const presses = at.clickable === 'true' || at['long-clickable'] === 'true';
     const own = at['content-desc'] || at.text;
     const kind = named ?? (presses ? 'button' : own ? 'text' : undefined);
-    const label = kind === 'button' || kind === 'switch' ? textsIn(node).join(', ') : own;
+    // One that is described by the very text in it says it once.
+    const label = kind === 'button' || kind === 'switch' ? [...new Set(textsIn(node))].join(', ') : own;
     // What a sheet leaves of the page takes a tap for a close, and Android lists it as large as the screen, sheet and all.
     const isUnderSheet = label === 'Close' || label === '關閉' ? left === 0 && top === 0 : false;
     if (kind && !isUnderSheet && at.package === APP && right > left && bottom > top) {

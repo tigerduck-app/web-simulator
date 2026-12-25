@@ -37,7 +37,7 @@ export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOp
     if (!isThere || !menu || !from.current) return;
     if (isOpen) {
       // Compose rounds a text's width up to a whole pixel.
-      menu.style.width = `${Math.ceil(parseFloat(getComputedStyle(menu).width) * 3 - 0.05) / 3}px`;
+      menu.style.width = `${Math.ceil(parseFloat(getComputedStyle(menu).width) * 3 - 0.05) / 3 + 0.02}px`;
       const phone = document.getElementById('app')!.getBoundingClientRect();
       const { left, top, right, bottom } = from.current.getBoundingClientRect();
       const place = placeMenu({ left: left - phone.left, top: top - phone.top, right: right - phone.left, bottom: bottom - phone.top }, { width: parseFloat(menu.style.width), height: menu.offsetHeight }, phone);

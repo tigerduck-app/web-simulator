@@ -16,6 +16,9 @@ const wordsIn = (node: ReactNode): string => (typeof node === 'string' ? node : 
 const KERN = new Map(Object.entries(advances.kern as Record<string, Record<string, string>>).flatMap(([first, rows]) =>
   Object.entries(rows).flatMap(([units, seconds]) => [...seconds].map((second) => [first + second, Number(units) / 2048] as const))));
 
+/** How much larger than their places the letters of an odd size are drawn: Android rounds only where the next one goes. */
+const LARGER: Partial<Record<TextStyle, number>> = { 'cell-name': 12.3 / 12 };
+
 /**
  * Android draws an app's letters on whole pixels: each is a whole number of them wide, and what stands between two adds up before
  * it is rounded. A browser places them anywhere. So each letter gets the space after it that puts the next one where Android has it.
@@ -29,7 +32,7 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
     const wide = widthOf(style, letter);
     sum += advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
     const after = i === all.length - 1 ? Math.floor(sum + 0.001) : Math.round(sum);
-    const space = after - before + Math.round(wide) - wide;
+    const space = after - before + Math.round(wide) - wide * (LARGER[style] ?? 1);
     before = after;
     const run = runs.at(-1);
     if (run?.space === space) run.letters += letter;
@@ -39,7 +42,7 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
 }
 
 /** A letter's own width in pixels of the reference device. A Chinese one, and what the table lacks, is taken for as wide as it is high. */
-const widthOf = (style: TextStyle, letter: string) => (letter === SOFT_HYPHEN ? 0 : advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
+const widthOf = (style: TextStyle, letter: string) => (letter === SOFT_HYPHEN ? 0 : letter === '…' ? advances.high[style] * 72.4 : advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
 
 /** How wide words are on one line, in our points. */
 export const spanOf = (style: TextStyle, words: string) => [...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)) + advances.apart[style], 0) / 3;

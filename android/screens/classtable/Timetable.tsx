@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { penPal } from '../../demo/demo.json';
 import { assignmentsOf, darkOf, text, type Course } from '../../lib/demo';
 import { useFinger } from '../../lib/gesture';
@@ -103,7 +103,7 @@ function Block({ lesson, name, day, isEditable, style, onOpen, onAct }: { lesson
   return (
     <>
       <Pressable ref={box} className="block" aria-label={label} style={{ ...style, '--tint': course.colorHex, '--dark': darkOf(course.colorHex) } as CSSProperties} {...handlers} onClick={() => spent.current || onOpen()}>
-        <BlockName name={name} most={periods.length > 1 ? 3 : 2} height={(style.height as number) - 4 - (hint ? HINT : 0)} isAssessment={isAssessment} />
+        <BlockName name={name} most={periods.length > 1 ? 3 : 2} width={(style.width as number) - 4} height={(style.height as number) - 4 - (hint ? HINT : 0)} isAssessment={isAssessment} />
         {hint ? <span className={`block-hint ${moved ? 'moved' : ''}`} style={{ right: isMarked ? 18 : 3 }}>{moved ? <Icon name={icon('SwapHoriz')} size={12.546} /> : null}<Text of="cell-hint" className="cut">{hint}</Text></span> : null}
         {note ? <Icon name={icon('automirrored/filled/Chat')} size={9} className="block-note" /> : null}
         {isMarked ? <span className={`block-mark ${isIgnored ? 'struck' : ''}`}><Icon name={icon('Book')} size={12} /></span> : null}
@@ -126,55 +126,75 @@ function ClubBlock({ activity, style, onOpen }: { activity: Activity; style: CSS
   const [club, name, location] = [activity.club, activity.name, activity.location].map((one) => text(one, locale));
   return (
     <Pressable className="block club-block" aria-label={[club, name, `${activity.start} - ${activity.end}`, location].filter(Boolean).join(', ')} style={{ ...style, '--tint': activity.color, '--dark': darkOf(activity.color) } as CSSProperties} onClick={onOpen}>
-      <BlockName name={club} most={3} height={(style.height as number) - HINT} />
+      <BlockName name={club} most={3} width={(style.width as number) - 7} height={(style.height as number) - HINT} />
       <span className="block-hint"><Text of="cell-hint" className="cut">{location}</Text></span>
     </Pressable>
   );
 }
 
-/** A name in the middle of what its block has for it. In English one that takes too many lines keeps its two ends. */
-function BlockName({ name, most, height, isAssessment }: { name: string; most: number; height: number; isAssessment?: boolean }) {
+/** A name in the middle of what its block has for it, its lines where Android breaks and puts them. In English one that takes too many keeps its two ends. */
+function BlockName({ name, most, width, height, isAssessment }: { name: string; most: number; width: number; height: number; isAssessment?: boolean }) {
   const { locale } = useLocale();
   const box = useRef<HTMLSpanElement>(null);
-  const [shown, setShown] = useState(name);
-  const [last, setLast] = useState(name);
-  if (last !== name) {
-    setLast(name);
-    setShown(name);
+  const [lines, setLines] = useState<string[]>();
+  const key = `${name}|${width}`;
+  const [last, setLast] = useState(key);
+  if (last !== key) {
+    setLast(key);
+    setLines(undefined);
   }
   useLayoutEffect(() => {
-    const line = box.current!.firstElementChild as HTMLElement;
-    const high = parseFloat(getComputedStyle(line).height);
-    const fits = most * parseFloat(getComputedStyle(line).lineHeight);
-    if (locale === 'en' && high > fits + 1) setShown(shortened(name, Math.max(5, lettersIn(box as RefObject<HTMLElement>, most))));
-    line.style.marginTop = `${snap((height - Math.min(high, fits)) / 2)}px`;
-  });
+    if (lines) return;
+    // The browser knows where Chinese and English break; the words' own widths say where a line is full.
+    const probe = box.current!.firstElementChild as HTMLElement;
+    let shown = name;
+    for (;;) {
+      probe.textContent = shown;
+      const found = linesOf(probe);
+      const next = locale === 'en' && found.length > most ? shortened(name, Math.max(5, lettersIn(found, most, width))) : shown;
+      if (next === shown) return setLines((found.length > most ? [...found.slice(0, most - 1), `${found[most - 1].slice(0, -1)}…`] : found).map((line) => line.trimEnd()));
+      shown = next;
+    }
+  }, [lines, name, locale]);
+  const high = 15 * (lines?.length ?? 1) + (HAN.test(name) ? 1 / 3 : 0);
   return (
-    <span ref={box} className="block-name" style={{ '--most': most } as CSSProperties}>
-      <Text of="cell-name">{isAssessment ? <span className="assessment">{shown}</span> : shown}</Text>
+    <span ref={box} className="block-name" style={{ width: width + 2, top: snap((height - high) / 2) }}>
+      {lines
+        ? lines.map((line, i) => <span key={i} className="block-line" style={{ marginLeft: startOf(line, width * 3) / 3 }}><Text of="cell-name">{isAssessment ? <span className="assessment">{line}</span> : line}</Text></span>)
+        : <span className="cell-name block-probe" />}
     </span>
   );
 }
 
-/** How many letters a text would show if it ended in an ellipsis on line `most`, as Android counts them. */
-function lettersIn(box: RefObject<HTMLElement>, most: number): number {
-  const nodes = document.createTreeWalker(box.current!, NodeFilter.SHOW_TEXT);
+const HAN = /[\u2e80-\u9fff]/;
+/** How many pixels in a line begins that Android sets in the middle of `room`. A Chinese letter takes some 37 of them. */
+const startOf = (line: string, room: number) =>
+  ([...line].every((letter) => HAN.test(letter)) ? Math.round((room - 37.2 * line.length) / 2) : Math.floor((room - (Math.floor(spanOf('cell-name', line) * 3 + 0.01) & ~1)) / 2) + 1);
+
+/** The lines that a text breaks into. */
+function linesOf(element: HTMLElement): string[] {
+  const node = element.firstChild as globalThis.Text;
   const range = document.createRange();
-  const words = box.current!.textContent!;
-  let [count, line, top] = [0, 0, -Infinity];
-  while (nodes.nextNode() && line < most) {
-    const node = nodes.currentNode as globalThis.Text;
-    for (let i = 0; i < node.length && line < most; i += 1) {
-      range.setStart(node, i);
-      range.setEnd(node, i + 1);
-      const at = range.getBoundingClientRect();
-      if (at.width && at.top > top + at.height / 2) [line, top] = [line + 1, at.top];
-      if (line < most) count += 1;
+  const lines: string[] = [];
+  let top = -Infinity;
+  for (let i = 0; i < node.length; i += 1) {
+    range.setStart(node, i);
+    range.setEnd(node, i + 1);
+    const at = range.getBoundingClientRect();
+    if (at.width && at.top > top + at.height / 2) {
+      lines.push('');
+      top = at.top;
     }
+    lines[lines.length - 1] += node.data[i];
   }
-  const room = (box.current!.parentElement as HTMLElement).clientWidth - 4 - spanOf('cell-name', '…');
-  const last = words.slice(count);
+  return lines;
+}
+
+/** How many letters a text would show if it ended in an ellipsis on line `most`, as Android counts them. */
+function lettersIn(lines: readonly string[], most: number, width: number): number {
+  const before = lines.slice(0, most - 1).join('').length;
+  const last = lines.slice(most - 1).join('');
   let shown = 0;
-  while (shown < last.length && spanOf('cell-name', last.slice(0, shown + 1)) <= room) shown += 1;
-  return count + shown;
+  while (shown < last.length && spanOf('cell-name', last.slice(0, shown + 1)) <= width - spanOf('cell-name', '…')) shown += 1;
+  return before + last.slice(0, shown).trimEnd().length;
 }
