@@ -36,7 +36,6 @@ export function CopyValue({ label, value, toast, hint, holds, children }: { labe
   return (
     <Pressable
       press={holds ? 'none' : 'fade'}
-      alone
       className={holds ? 'detail-copy detail-copy-holds' : 'detail-copy'}
       aria-label={`${label}, ${value}`}
       aria-description={hint}

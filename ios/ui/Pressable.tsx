@@ -46,8 +46,6 @@ export type Press = 'fade' | 'glass' | 'row' | 'card' | 'none';
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** How it answers a finger: SwiftUI's plain fade, interactive glass, a list row's grey, or not at all. */
   press?: Press;
-  /** Takes no touch beside it, as the app's `CopyButton`. */
-  alone?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }
 
@@ -55,7 +53,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
  * A button that follows a finger as iOS does: it answers at once or, in a page that scrolls, a little later, lets go when the finger leaves by
  * more than `REACH` or starts a scroll, and answers again when the finger comes back.
  */
-export function Pressable({ press = 'fade', alone, className, onPointerDown, ref, ...props }: Props) {
+export function Pressable({ press = 'fade', className, onPointerDown, ref, ...props }: Props) {
   const [pressed, setPressed] = useState(false);
   const flash = useRef<() => void>(undefined);
   const letGo = useRef<() => void>(undefined);
@@ -141,7 +139,7 @@ export function Pressable({ press = 'fade', alone, className, onPointerDown, ref
   useImperativeHandle(ref, () => own.current!, []);
   const latest = useLatest(follow);
   // The buttons of a menu, of a bar and of a list's rows are UIKit's and keep to their own place.
-  const nearby = !alone && press !== 'none' && press !== 'row' && !props['aria-haspopup'];
+  const nearby = press !== 'none' && press !== 'row' && !props['aria-haspopup'];
   useEffect(() => {
     const button = own.current;
     if (nearby && button) return takesNearby(button, (event) => latest.current(button, event));

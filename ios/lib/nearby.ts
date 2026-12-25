@@ -1,8 +1,8 @@
 /** SwiftUI gives a touch that meets no control to the nearest button within this distance: measured from the app. */
 const AROUND = 20;
-/** From what a card or a row holds it reaches less far. */
+/** On a card, and from what a card or a row holds, it reaches less far. */
 const AROUND_ON_CARD = 14.4;
-const HELD = ':is(.list-row, .card) *';
+const HELD = '.card, :is(.list-row, .card) *';
 /** What a list lays out as one keeps its touches. */
 const CELL = '.list-row, .list-header, .swipe-row';
 /** What has the touch itself, and the bars, whose buttons take nothing around them. */

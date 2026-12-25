@@ -39,7 +39,7 @@ export default function FilePreview({ name, body }: { name: string; body: string
       trailing={kind === 'pdf' ? undefined : share}
       overlay={kind === 'pdf' ? <>
         <Pressable press="glass" className="preview-pages glass" aria-label={say('頁面標籤', 'Page Label')} onClick={system}>
-          <Icon name={sf('sidebar.squares.left', 'regular')} size={17} />1/1
+          <Icon name={sf('sidebar.squares.left', 'regular')} size={17} />{say('1/1', '1 of 1')}
         </Pressable>
         <div className="preview-tools">
           <BarButtons

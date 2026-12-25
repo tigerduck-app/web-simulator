@@ -1,5 +1,8 @@
 .evaluation-header { display: flex; justify-content: space-between; align-items: center; }
+/* What takes its touches ends with the section's header, over the card below. */
+.evaluation-header { position: relative; z-index: 1; }
 .evaluation-header button { color: var(--accent); }
+.evaluation-header .touch-area::after { top: -10.4px; bottom: -11px; }
 .evaluation-header button:disabled { color: var(--label-3); }
 .evaluation-name { padding-right: 8px; }
 .evaluation-about { color: var(--text-2); }

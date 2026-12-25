@@ -141,7 +141,6 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
           <div className="message-source">
             <Pressable
               className="caption semibold touch-area"
-              alone
               onClick={() => overlays.toast(t('school_mail_source_copied'))}
             >
               {t('school_mail_copy_all')}

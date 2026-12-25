@@ -196,6 +196,7 @@
 .preview-more { position: absolute; left: calc(100% + 7.33px); top: 2px; width: 17.33px; height: 17.33px; display: grid; place-content: center; border-radius: 50%; color: var(--label-2); background: var(--fill-2); }
 /* The number of the page goes after a while. */
 .preview-pages { animation: preview-pages-go 0.3s 3s forwards; position: absolute; z-index: 11; top: 132px; left: 20px; width: 84.67px; height: 40.33px; display: flex; align-items: center; padding-left: 17.85px; gap: 4.82px; color: #000; }
+.preview-pages:lang(en) { width: 104.33px; }
 @keyframes preview-pages-go { to { opacity: 0; visibility: hidden; } }
 .preview-pages.glass::before { background: rgb(133 133 133); }
 .preview-tools { position: absolute; z-index: 11; left: 28px; right: 28px; bottom: 28px; display: flex; justify-content: space-between; }
