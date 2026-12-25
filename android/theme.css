@@ -178,6 +178,8 @@ svg { display: block; flex: none; }
 .menu-item[data-current] { color: var(--primary); }
 .menu-radio { flex: none; width: 20px; height: 20px; margin: 0 2px; border: 2px solid var(--on-variant); border-radius: 50%; }
 [aria-checked='true'] > .menu-radio { border-color: var(--primary); background: radial-gradient(circle, var(--primary) 5px, transparent 5.4px); }
+.menu-box { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin: 0 3px; border: 2px solid var(--on-variant); border-radius: 2px; color: transparent; }
+[aria-checked='true'] > .menu-box { border-color: var(--primary); background: var(--primary); color: #fff; }
 .menu-zoom > .text-button { min-width: 72px; }
 .menu-zoom { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
 .menu-blank { width: 24px; }
@@ -512,6 +514,7 @@ svg { display: block; flex: none; }
 /* An account and its password. */
 .sign-in { display: flex; flex-direction: column; gap: 12px; margin: 0 16px; padding: 16px; border-radius: 12px; background: var(--surface); }
 .sign-in > * { flex: none; }
+.sign-in-title, .warning > .text { color: var(--on-card); }
 .sign-in-title { align-self: center; margin-left: calc(-2px / 3); }
 .sign-in-note { padding-top: calc(1px / 3); color: var(--text-2); }
 /* Android's own field in the pill: its letters are the system's, and it is as large as they are. */

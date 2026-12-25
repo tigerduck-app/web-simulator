@@ -16,6 +16,8 @@ export interface MenuItem {
   isChosen?: boolean;
   /** Makes it one to choose from, with a ring before it that is filled when it is chosen. */
   radio?: boolean;
+  /** Makes it a box to tick. */
+  isTicked?: boolean;
   /** Marks the one that shows by its color alone. */
   isCurrent?: boolean;
   /** For what cannot be undone. */
@@ -66,8 +68,8 @@ export function Menu({ isOpen, from, sections, head, onClose, className = '' }: 
     <Pressable
       key={item.label}
       className={`menu-item ${item.isRisky ? 'risky' : ''}`}
-      role={(item.isChosen ?? item.radio) !== undefined ? 'radio' : item.checked === undefined ? 'menuitem' : 'switch'}
-      aria-checked={item.isChosen ?? item.radio ?? item.checked}
+      role={(item.isChosen ?? item.radio) !== undefined ? 'radio' : item.isTicked !== undefined ? 'checkbox' : item.checked === undefined ? 'menuitem' : 'switch'}
+      aria-checked={item.isChosen ?? item.radio ?? item.isTicked ?? item.checked}
       data-current={item.isCurrent ? '' : undefined}
       disabled={item.isOff}
       onClick={() => {
@@ -76,6 +78,7 @@ export function Menu({ isOpen, from, sections, head, onClose, className = '' }: 
       }}
     >
       {item.radio === undefined ? null : <i className="menu-radio" />}
+      {item.isTicked === undefined ? null : <i className="menu-box"><Icon name={icon('Check')} size={16} /></i>}
       {item.icon ? <Icon name={item.icon} /> : item.isChosen === undefined ? null : item.isChosen ? <Icon name={icon('Check')} /> : <i className="menu-blank" />}
       <Text of="label-large">{item.label}</Text>
       {item.checked === undefined ? null : <i className="switch" aria-hidden="true" />}

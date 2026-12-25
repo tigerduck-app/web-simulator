@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { text } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useNav } from '../../lib/nav';
+import { useTheme } from '../../lib/theme';
 import { Dialog } from '../../ui/Dialog';
 import { icon, Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
@@ -27,6 +28,9 @@ export function MessagePage() {
   const [hasMenu, setMenu] = useState(false);
   const [zoom, setZoom] = useState(100);
   const [isPlain, setPlain] = useState(!mail.html);
+  const isDark = useTheme() === 'dark';
+  // One that brings colors of its own is read on white paper, unless the student wants it dark.
+  const [onPaper, setOnPaper] = useState(() => /style="[^"]*color:/.test(text(mail.html, locale)));
   const [isMoving, setMoving] = useState(false);
   const [isLosing, setLosing] = useState(false);
   const [hasImages, setImages] = useState(!mail.remoteImages);
@@ -63,6 +67,7 @@ export function MessagePage() {
               { label: t('school_mail_view_plain'), radio: isPlain, onSelect: () => setPlain(true) },
               // The mail as it came is not drawn yet.
               { label: t('school_mail_view_source'), radio: false, onSelect: () => {} },
+              ...(isDark && !isPlain ? [{ label: t('school_mail_view_light_mode'), isTicked: onPaper, onSelect: () => setOnPaper(!onPaper) }] : []),
             ],
             [
               { label: mail.seen ? t('school_mail_mark_unread') : t('school_mail_mark_read'), onSelect: () => change(mail.id, { seen: !mail.seen }) },
@@ -88,7 +93,7 @@ export function MessagePage() {
           <Warning key={warning} words={warning === 'sender' ? `${t('school_mail_warning_external')}\n${mail.from.address}` : t('school_mail_warning_password')} />
         ))}
         {hasImages || isPlain ? null : <Warning words={t('school_mail_remote_images_blocked')} action={t('school_mail_load_images')} onAction={() => setImages(true)} />}
-        {isPlain ? <Plain words={plainOf(mail, locale)} style={style} onLink={setLink} /> : <Formatted html={text(mail.html, locale)} zoom={zoom} onLink={setLink} />}
+        {isPlain ? <Plain words={plainOf(mail, locale)} style={style} onLink={setLink} /> : <Formatted html={text(mail.html, locale)} zoom={zoom} onPaper={isDark && onPaper} onLink={setLink} />}
         {mail.attachments.length ? (
           <section className="attachments">
             <Text of="title-medium" className="section-title">{t('school_mail_attachments')}</Text>
@@ -131,19 +136,23 @@ const Plain = ({ words, style, onLink }: { words: string; style: CSSProperties; 
 );
 
 const FONT = "Roboto, 'Noto Sans CJK TC', system-ui, sans-serif";
+const EDGES = 'inset 0 12px 12px -12px rgb(0 0 0 / 0.5), inset 0 -12px 12px -12px rgb(0 0 0 / 0.5)';
 /** What the app gives a mail's own page (MailHtmlDocument). */
 const PAGE = `
 :host { display: block; font: 400 16px/normal ${FONT}; color: var(--text); background: var(--surface); }
-div.page { padding: 16px; box-shadow: inset 0 12px 12px -12px rgb(0 0 0 / 0.5), inset 0 -12px 12px -12px rgb(0 0 0 / 0.5); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+div.page { padding: 16px; box-shadow: ${EDGES}; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 :host-context([data-theme='dark']) div.page { padding: 0 16px; box-shadow: none; }
 [data-url] { color: #0000ee; text-decoration: underline; cursor: pointer; }
-:host-context([data-theme='dark']) [data-url] { color: #9e9eff; }
+:host-context([data-theme='dark']) [data-url] { color: #c5c7ff; }
+:host(.paper) { color: #000; background: #fff; }
+:host(.paper) div.page { padding: 16px !important; box-shadow: ${EDGES} !important; }
+:host(.paper) [data-url] { color: #0000ee !important; }
 img { max-width: 100%; height: auto; } table { max-width: 100%; }
 div.page > :first-child, div.page > :first-child > :first-child { margin-top: 0; }
 `;
 
 /** A mail with a form of its own, in a room where the phone's styles do not reach it nor its styles the phone. The demo's have no script and no address in them. */
-function Formatted({ html, zoom, onLink }: { html: string; zoom: number; onLink: (link: Link) => void }) {
+function Formatted({ html, zoom, onPaper, onLink }: { html: string; zoom: number; onPaper: boolean; onLink: (link: Link) => void }) {
   const room = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const root = room.current!.shadowRoot ?? room.current!.attachShadow({ mode: 'open' });
@@ -159,7 +168,7 @@ function Formatted({ html, zoom, onLink }: { html: string; zoom: number; onLink:
     for (const type of ['click', 'keydown'] as const) element.addEventListener(type, open);
     return () => ['click', 'keydown'].forEach((type) => element.removeEventListener(type, open));
   }, [onLink]);
-  return <div ref={room} className="message-html" />;
+  return <div ref={room} className={`message-html ${onPaper ? 'paper' : ''}`} />;
 }
 
 /** Says where a link leads before it is opened, and when it claims to lead elsewhere (LinkDialog). The browser is not drawn yet. */
