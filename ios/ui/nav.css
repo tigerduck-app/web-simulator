@@ -27,8 +27,8 @@
 .sheet:not(.sheet-full) .page-bar { top: 0; height: 70px; padding-top: 16px; }
 .page-bar > * { pointer-events: auto; }
 /* The status bar takes the touches on it, and so does the page's bar where it is empty: UIKit scrolls to the top for either, and in a sheet does nothing. */
-.page-time { position: absolute; z-index: 9; inset: 0 0 auto; height: 54px; touch-action: none; }
-.sheet .page-time { height: 0; }
+.page-time { position: absolute; z-index: 9; inset: 0 0 auto; height: 54px; touch-action: pan-y; }
+.sheet .page-time { height: 0; touch-action: none; }
 .page-edge:not([data-bar='soft']) ~ .page-time { height: 116px; }
 .sheet:not(.sheet-full) .page-edge:not([data-bar='soft']) ~ .page-time { height: 70px; }
 .page-bar-space { flex: 1; pointer-events: none; }

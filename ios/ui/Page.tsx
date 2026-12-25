@@ -262,6 +262,27 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     };
   }, [sheet]);
 
+  /** The wheel takes hold of a page that moves by itself, as a finger does, but of none that springs back from beyond its end. */
+  const roll = () => {
+    if (!fling.isAnimating() || pull.get()) return;
+    fling.stop();
+    field.wait();
+  };
+  const top = useRef<HTMLDivElement>(null);
+  const rolls = useLatest(roll);
+  // The bar lies over the page, not in it: a wheel there still scrolls the page, and the host's once this one is at its end.
+  useEffect(() => {
+    const node = top.current!;
+    const wheel = (event: WheelEvent) => {
+      const before = scroller.current!.scrollTop;
+      rolls.current();
+      scroller.current!.scrollTop += event.deltaY;
+      if (scroller.current!.scrollTop !== before) event.preventDefault();
+    };
+    node.addEventListener('wheel', wheel, { passive: false });
+    return () => node.removeEventListener('wheel', wheel);
+  }, [rolls]);
+
   const back = !leading && nav.depth > 0 && !hidesBack;
   return (
     <div className={['page', search && 'searched', className].filter(Boolean).join(' ')} data-rows-swipe-right={rowsSwipeRight ? '' : undefined}>
@@ -285,12 +306,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
           else if (scrollRef) scrollRef.current = node;
         }}
         className="page-scroll"
-        onWheel={() => {
-          // It takes hold of a page that moves by itself, as a finger does, but of none that springs back from beyond its end.
-          if (!fling.isAnimating() || pull.get()) return;
-          fling.stop();
-          field.wait();
-        }}
+        onWheel={roll}
         onScroll={(event) => {
           // The bar blurs only while something is under it: a page at its top costs nothing.
           const past = field.past(event.currentTarget.scrollTop);
@@ -312,7 +328,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       {(bar === 'material' ? [0] : [1, 2, 3, 4, 5]).map((step) => <Motion key={step} className="page-edge" data-bar={bar} data-step={step || undefined} data-glass-skip={step && step < (bar === 'edge' ? 4 : 5) ? '' : undefined} live={{ opacity: bar === 'edge' && step === 4 ? wide : edge }} />)}
       <ScrollIndicator scroller={scroller} pull={pull} />
       {search ? <div className="page-search">{search}</div> : null}
-      <div className="page-time" aria-hidden="true" onClick={sheet ? undefined : field.toTop} />
+      <div ref={top} className="page-time" aria-hidden="true" onClick={sheet ? undefined : field.toTop} />
       {overlay}
     </div>
   );

@@ -136,6 +136,10 @@ check('goes to the top by a tap on the empty part of the bar, and never to a row
   await page.mouse.click(201, 84);
   await page.waitForTimeout(700);
   assert.deepEqual(await seen(), [pages, scrolled]);
+  await page.mouse.move(201, 100);
+  await page.mouse.wheel(0, -300);
+  await page.waitForTimeout(300);
+  assert.deepEqual(await seen(), [pages, scrolled - 300]);
   await page.mouse.click(201, 100);
   await page.waitForTimeout(1200);
   assert.deepEqual(await seen(), [pages, 0]);
