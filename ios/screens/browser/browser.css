@@ -75,6 +75,8 @@
 .browser-refused .sf { margin-right: -0.33px; color: var(--red-on-glass); }
 .browser-refused > button:first-of-type { position: absolute; inset: 0; pointer-events: none; }
 .browser-refused .browser-retry { height: 32px; font: inherit; }
+/* On dark glass iOS darkens what is under a tinted button. */
+:root[data-theme='dark'] .browser-refused .browser-retry { background: linear-gradient(rgb(from var(--accent) r g b / 0.2) 0 0), rgb(0 0 0 / 0.307); }
 @keyframes browser-notice { from { opacity: 0; transform: translateY(-48px); } }
 
 .find-bar { position: absolute; bottom: 34px; left: 16px; right: 16px; display: flex; gap: 8px; animation: find-bar 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }

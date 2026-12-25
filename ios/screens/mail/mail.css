@@ -57,7 +57,7 @@
 .message-from:has(.tint-badge) ~ * { position: relative; top: 0.36px; }
 /* The one dark menu that opens over a white letter: its glass is as light as this red shows. */
 :root[data-theme='dark'] .look:has(.message-html[data-light-page]) .menu:has(.menu-control) { --red-on-glass: #ff8c8e; }
-.message-head h1 .han { letter-spacing: -0.02px; }
+.message-head h1:lang(zh) { word-spacing: -0.12px; }
 /* Their glyphs stand closer in a title than in a line of text. */
 .message-head h1 .words > .lens-opens:first-child { margin-left: -0.443em; }
 .message-head h1 .lens-closes { margin-right: -0.36em; }
@@ -100,10 +100,9 @@
 .message-file { display: flex; align-items: center; gap: 8px; padding: 16.33px 16px 15.67px; color: var(--text-2); }
 /* iOS counts the width of these symbols down to a pixel. */
 .message-file > .sf { margin-right: -0.33px; }
-.message-file > :last-child { margin-left: -0.33px; }
 .message-file-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .message-file-name > :first-child { color: var(--text); }
-.message-file button { color: var(--accent); }
+.message-file button { min-width: 44px; display: grid; justify-content: center; color: var(--accent); }
 
 /* Writing */
 /* In English iOS takes Chinese from its font for simplified Chinese. */
