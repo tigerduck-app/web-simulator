@@ -233,7 +233,7 @@ async function theirs(one, bar) {
 async function swells(motion, one) {
   const pressed = (steps, step) => JSON.stringify([steps[step].ms, one.pours]);
   const same = Object.values(motions).flatMap(({ steps, follow = [] }) => follow.filter((other) => other.pours && other.way === one.way && pressed(steps, other.step) === pressed(motion.steps, one.step) && JSON.stringify(other.pours) === JSON.stringify(one.pours)));
-  return (await Promise.all(same.map(theirs))).flat().filter((movements) => movements.length > 1).map(([swell]) => swell);
+  return (await Promise.all(same.map((other) => theirs(other)))).flat().filter((movements) => movements.length > 1).map(([swell]) => swell);
 }
 
 const percent = (share) => `${(share * 100).toFixed(2)}%`;
