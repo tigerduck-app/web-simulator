@@ -231,6 +231,8 @@ svg { display: block; flex: none; }
 .field[data-filled] input { height: calc(100% + 8px); margin-top: -8px; padding-top: 8px; }
 .field label { position: absolute; left: var(--inset); top: 24px; color: var(--on-variant); pointer-events: none; transform-origin: 0 0; transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
 .field:is(:focus-within, [data-filled]) label { transform: translateY(-25px) scale(0.78); }
+.field:has(.body-large.han):is(:focus-within, [data-filled]) label { transform: translateY(-26px) scale(0.78); }
+.field:has(.body-large.han) input { padding-bottom: 2px; }
 .field:focus-within label { color: var(--primary); }
 .field fieldset { position: absolute; inset: 0; padding: 0 calc(var(--inset) - 4px); border: 1px solid var(--outline); border-radius: 34px; pointer-events: none; }
 .field:focus-within fieldset { border: 2px solid var(--primary); }
@@ -350,7 +352,7 @@ svg { display: block; flex: none; }
 
 /* A club's activity. */
 .club { display: flex; flex-direction: column; padding: 4px 16px 32px; }
-.club > .headline-small { --down-han: 5; }
+:is(.club, .course-title) > .headline-small { --down-han: 5; }
 .club-activity { margin-top: 12px; color: var(--on-variant); }
 .club-color { background: var(--color); height: 6px; margin: 12px 0 20px; border-radius: 3px; }
 [data-theme='dark'] .club-color { background: var(--dark); }
@@ -380,6 +382,7 @@ svg { display: block; flex: none; }
 /* What a menu opens from: the button as it is drawn, without the room around it that a finger has. */
 .table-bar .menu-anchor { inset: 8px 0; }
 .table-owner .menu-anchor { inset: 11px 0; }
+.table-owner:has(.han) .menu-anchor { inset: calc(29px / 3) 0; }
 .menu-anchor { position: absolute; pointer-events: none; }
 .tab > .menu-anchor { left: 26px; top: 8px; width: 24px; height: 32px; }
 /* What the letters' places lose to a browser's rounding, for this text ends where the sign begins. */
@@ -453,7 +456,7 @@ svg { display: block; flex: none; }
 .course-fact { display: flex; width: 100%; min-height: 20px; }
 .course-fact > :first-child { flex: 1; color: var(--on-variant); }
 /* What ends at the edge, or follows another text, stands a pixel farther in the app. */
-.course-fact > :last-child:not(.ripple), .course-fact > svg + .text { margin-right: calc(-1px / 3); }
+.course-fact > :last-child:not(.ripple), .course-fact > svg + .text:not(.han) { margin-right: calc(-1px / 3); }
 .course-changes .text + .text { margin-left: calc(1px / 3); }
 .course-fact.press > .text:not(.han) { margin-top: calc(var(--high) / 2 - 10px); }
 .course-fact > svg { margin: calc(var(--high) / 2 - 8px) calc(20px / 3) 0 0; color: var(--on-variant); }

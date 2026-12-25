@@ -30,7 +30,8 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
   const runs: { space: number; letters: string; natural: number }[] = [];
   let [before, sum] = [0, 0];
   all.forEach((letter, i) => {
-    const wide = widthOf(style, letter);
+    // The dots of a menu's sign come from another font in Android where no Chinese is around them, and are narrower.
+    const wide = widthOf(style, letter) * (letter === '⋯' && !HAN.test(words) ? 0.75 : 1);
     // One that only says where a word may break takes no room.
     sum += letter === SOFT_HYPHEN ? 0 : advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
     const after = i === all.length - 1 ? Math.floor(sum + 0.001) : Math.round(sum);
@@ -56,8 +57,8 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
 
 const GRID = 64;
 
-/** A letter's own width in pixels of the reference device. A Chinese one, and what the table lacks, is taken for as wide as it is high. The dots of a menu's sign are narrower in Android's font than in others. */
-const widthOf = (style: TextStyle, letter: string) => (letter === SOFT_HYPHEN ? 0 : letter === '…' ? advances.high[style] * 72.4 : letter === '⋯' ? advances.high[style] * 75 : advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
+/** A letter's own width in pixels of the reference device. A Chinese one, and what the table lacks, is taken for as wide as it is high. */
+const widthOf = (style: TextStyle, letter: string) => (letter === SOFT_HYPHEN ? 0 : letter === '…' ? advances.high[style] * 72.4 : advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
 
 /** How wide words are on one line, in our points. */
 export const spanOf = (style: TextStyle, words: string) => [...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)) + advances.apart[style], 0) / 3;
