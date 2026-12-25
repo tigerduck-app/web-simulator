@@ -57,7 +57,7 @@ export default function SettingsScreen() {
   const { sheet } = useOverlays();
   const signOut = useSignOut();
   const setLocale = useContext(LocaleSwitch);
-  const storage = useStorage();
+  const storage = useStorage(locale);
   const joined = useJoined();
   const [query, setQuery] = useState('');
   const results = useMemo(() => search(query, t, locale, settings), [query, t, locale, settings]);

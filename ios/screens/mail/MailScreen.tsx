@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { k, useLocale, type Translate } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
@@ -16,7 +16,6 @@ import { Pressable } from '../../ui/Pressable';
 import { SwipeRow, type SwipeAction } from '../../ui/SwipeRow';
 import { UnreadFilter } from '../../ui/UnreadFilter';
 import { usePageSettings } from '../settings/pageSettings';
-import { useStorage } from '../settings/storage';
 import { ActionsSheet, MoveSheet } from './ActionsSheet';
 import { ComposeSheet, type ComposeContext } from './ComposeSheet';
 import { HoldBar, useSendHold } from './sendHold';
@@ -49,8 +48,6 @@ function MailList({ embedded }: { embedded?: boolean }) {
   const [focused, setFocused] = useState(false);
   const chips = useRef<HTMLDivElement>(null);
   useMouseScroll(chips, 'x');
-  const { keepMail } = useStorage();
-  useEffect(keepMail, []);
   // iOS rounds each one's width up to a pixel, and the next begins there.
   useLayoutEffect(() => {
     const row = chips.current!;

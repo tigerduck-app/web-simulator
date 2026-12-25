@@ -31,6 +31,7 @@
     "mail-message-larger": { "title": "放大內文", "from": "mail-message-menu", "steps": [{ "tap": "text_size_larger" }, { "tap": "text_size_larger" }] },
     "mail-message-move": { "title": "從郵件移動", "from": "mail-message-menu", "steps": [{ "tap": "school_mail_move_to" }] },
     "mail-message-delete": { "title": "從郵件刪除", "from": "mail-message-menu", "steps": [{ "tap": "school_mail_delete" }] },
+    "mail-message-back": { "title": "從郵件返回", "from": "mail-message", "steps": [{ "back": true }, { "wait": 1200 }] },
     "mail-attachment": { "title": "有附件的郵件", "from": "mail", "steps": [{ "tap": { "demo": "mail.messages.1.subject", "match": "contains" } }, { "waitFor": "school_mail_attachment_share" }] },
     "mail-attachment-open": { "title": "開啟附件", "from": "mail-attachment", "steps": [{ "tap": "school_mail_open" }, { "wait": 5000 }] },
     "mail-warning": { "title": "釣魚信警告", "from": "mail", "steps": [{ "tap": { "demo": "mail.messages.3.subject", "match": "contains" } }, { "waitFor": { "label": "https://mail.ntust.edu.tw" } }, { "wait": 1500 }] },

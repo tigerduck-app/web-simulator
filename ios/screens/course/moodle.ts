@@ -1,5 +1,6 @@
 import { assignments, type Assignment } from '../../lib/assignments';
 import { demo, demoTime, text, type DemoText, type MoodleCourse, type MoodleFile, type MoodleGrade, type MoodleMember, type MoodlePost } from '../../lib/demo';
+import { fileSize } from '../../lib/fileSize';
 import { k, type Locale, type Translate } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
 import { taipei } from '../../lib/time';
@@ -81,13 +82,6 @@ const extensionOf = (name: string) => name.slice(name.lastIndexOf('.') + 1);
 /** The app's MoodleFileKind of the kinds the demo account has. */
 export const kindOf = (name: string): FileKind => BY_EXTENSION[extensionOf(name).toLowerCase()] ?? 'other';
 export const symbolOf = (kind: FileKind) => ({ name: KINDS[kind][0], color: KINDS[kind][1] });
-
-/** `ByteCountFormatter` with `countStyle: .file`. */
-export function fileSize(bytes: number, locale: Locale): string {
-  if (bytes < 1000) return locale === 'zh' ? `${bytes} byte` : `${bytes} bytes`;
-  if (bytes < 1_000_000) return `${Math.round(bytes / 1000)} KB`;
-  return `${+(bytes / 1_000_000).toFixed(1)} MB`;
-}
 
 export function fileSubline(file: { name: string; size?: number; modified?: string }, created: number | null, now: number, locale: Locale): string {
   const modified = demoTime(file.modified) ?? created;

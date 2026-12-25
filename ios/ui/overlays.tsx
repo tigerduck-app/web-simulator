@@ -643,7 +643,7 @@ function pictured({ width, height }: DOMRect): [number, number] {
 const SUNK = 1 / 3;
 
 /** What a held element says in its style of how it is lifted, as in SwiftUI its content shape and tint do. */
-const HELD_STYLES = ['--lift-corner', '--lift-shadow', '--lift-layer', '--menu-tint'];
+const HELD_STYLES = ['--lift-corner', '--lift-shadow', '--lift-layer', '--lift-card', '--menu-tint'];
 const heldStyle = (element: Element): CSSProperties => {
   const style = getComputedStyle(element);
   return Object.fromEntries(HELD_STYLES.map((name) => [name, style.getPropertyValue(name)]).filter(([, value]) => value));

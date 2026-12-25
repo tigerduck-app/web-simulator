@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { text } from '../../lib/demo';
+import { fileSize } from '../../lib/fileSize';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
@@ -202,15 +203,6 @@ export function ComposeSheet(context: ComposeContext) {
 function pick(input: HTMLInputElement, accept: string) {
   input.accept = accept;
   input.click();
-}
-
-const UNITS = ['KB', 'MB', 'GB'];
-/** Apple's ByteCountFormatter for files. */
-export function fileSize(bytes: number, locale: Locale): string {
-  if (bytes < 1000) return `${bytes} byte${locale === 'en' && bytes !== 1 ? 's' : ''}`;
-  let [size, unit] = [bytes / 1000, 0];
-  while (size >= 999.5 && unit < 2) [size, unit] = [size / 1000, unit + 1];
-  return `${unit === 0 ? Math.round(size) : Number(size.toFixed(unit === 1 ? 1 : 2))} ${UNITS[unit]}`;
 }
 
 /**
