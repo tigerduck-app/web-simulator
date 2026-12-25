@@ -555,3 +555,94 @@ check('stops the clocks of a Home that another tab covers', async (t) => {
   await pause(500);
   assert.equal(await running(), seen);
 });
+
+check('leads every tab somewhere, and signs out of the library and in again', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en');
+  await ready();
+  for (const [tab, title] of [['Class table', 'Class table'], ['Mail', 'School Mail'], ['Library', 'Library'], ['More', 'More'], ['Home', 'Good']]) {
+    await phone.getByRole('tab', { name: tab }).click();
+    assert.ok((await phone.locator('.nav-page:not([inert]) .page-title').innerText()).startsWith(title) || tab === 'Home');
+  }
+  await phone.getByRole('tab', { name: 'Library' }).click();
+  await phone.getByRole('img', { name: 'Library pass QR code' }).waitFor();
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Sign out of library' }).click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
+  await phone.getByText('Sign in to library').waitFor();
+  const signIn = phone.getByRole('button', { name: 'Sign in' });
+  assert.ok(await signIn.isDisabled());
+  await phone.getByLabel('Library password').first().fill('any');
+  await signIn.click();
+  await phone.getByRole('img', { name: 'Library pass QR code' }).waitFor();
+});
+
+check('swipes a mail read and away, and shows the unread alone', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=mail');
+  await ready();
+  const cards = () => phone.locator('.mail-card').evaluateAll((all) => all.map((card) => card.className.includes('unread')));
+  const drag = async (row, from, to) => {
+    const { y, height } = await phone.locator('.mail-card').nth(row).evaluate((node) => node.getBoundingClientRect().toJSON());
+    await page.mouse.move(...at(from, y + height / 2));
+    await page.mouse.down();
+    await page.mouse.move(...at(to, y + height / 2), { steps: 8 });
+    await page.mouse.up();
+    await pause(400);
+  };
+  assert.deepEqual(await cards(), [false, true, true, false, false, true]);
+  await drag(1, 80, 300);
+  assert.deepEqual(await cards(), [false, false, true, false, false, true]);
+  await drag(1, 300, 80);
+  assert.deepEqual(await cards(), [false, true, false, false, true]);
+  await phone.getByRole('switch', { name: 'Show unread only' }).click();
+  assert.deepEqual(await cards(), [true, true]);
+  await phone.getByRole('radio', { name: 'Trash' }).click();
+  await phone.getByRole('switch', { name: 'Show unread only' }).click();
+  assert.equal((await cards()).length, 1);
+  // What lies in the trash asks first.
+  await drag(0, 300, 80);
+  await phone.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await pause(300);
+  assert.equal((await cards()).length, 0);
+});
+
+check('says where a link in a mail leads', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=mail-phishing');
+  await ready();
+  await phone.locator('.message-html [data-url]').click();
+  const words = await phone.getByRole('dialog').innerText();
+  assert.match(words, /ntust-mail-verify\.com/);
+  assert.match(words, /mail\.ntust\.edu\.tw/);
+});
+
+check('keeps a mail back that may still be undone, and asks before it drops one', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=mail-compose');
+  await ready();
+  const asked = [];
+  page.on('request', (request) => asked.push(request.url()));
+  const send = phone.getByRole('button', { name: 'Send' });
+  const got = async () => {
+    await phone.getByRole('dialog').getByRole('button').first().click();
+    await pause(300);
+  };
+  await send.click();
+  await got();
+  await phone.getByRole('textbox', { name: 'To' }).fill('someone@example.com');
+  await phone.getByRole('textbox', { name: 'Subject' }).fill('Hello');
+  await send.click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Send' }).click();
+  await phone.getByRole('button', { name: 'Undo' }).click();
+  await phone.locator('.snackbar').waitFor();
+  // A swipe back does not take it along unasked.
+  await page.mouse.move(...at(6, 700));
+  await page.mouse.down();
+  await page.mouse.move(...at(200, 700), { steps: 6 });
+  await page.mouse.up();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Keep editing' }).click();
+  await pause(300);
+  await send.click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Send' }).click();
+  await page.waitForTimeout(5600);
+  await phone.getByRole('radio', { name: 'Sent' }).click();
+  assert.equal(await phone.locator('.mail-card', { hasText: 'Hello' }).count(), 1);
+  assert.deepEqual(asked, []);
+});

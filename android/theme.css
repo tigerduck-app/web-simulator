@@ -575,7 +575,7 @@ svg { display: block; flex: none; }
 
 .field.square { --inset: 16px; }
 .field.square :is(input, textarea) { letter-spacing: 0.477px; }
-:is(.field.square, .sign-in > .field):is(:focus-within, [data-filled]) label { transform: translateY(calc(-76px / 3)) scale(0.78); }
+:is(.field.square, .sign-in > .field:not(.plain)):is(:focus-within, [data-filled]) label { transform: translateY(calc(-76px / 3)) scale(0.78); }
 .field.square fieldset { border-radius: 16px; padding: 0 12px; }
 .compose { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
 .compose > * { flex: none; }
