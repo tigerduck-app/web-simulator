@@ -179,25 +179,26 @@ check('takes one tap for a menu that goes, and keeps the keys in one that is ope
   assert.equal(await phone.evaluate(() => document.activeElement.getAttribute('aria-label')), 'More actions');
 });
 
+/** Keeps the timers of a phone in `running`. */
+const countTimers = () => {
+  const { setTimeout, clearTimeout } = window;
+  window.running = new Set();
+  window.setTimeout = (run, ms, ...rest) => {
+    const id = setTimeout(() => {
+      running.delete(id);
+      run(...rest);
+    }, ms);
+    running.add(id);
+    return id;
+  };
+  window.clearTimeout = (id) => {
+    running.delete(id);
+    clearTimeout(id);
+  };
+};
+
 check('runs no clock while nobody sees the phone', async (t) => {
-  const { page, phone } = await host(t, 'lang=en', {
-    prepare: () => {
-      const { setTimeout, clearTimeout } = window;
-      window.running = new Set();
-      window.setTimeout = (run, ms, ...rest) => {
-        const id = setTimeout(() => {
-          running.delete(id);
-          run(...rest);
-        }, ms);
-        running.add(id);
-        return id;
-      };
-      window.clearTimeout = (id) => {
-        running.delete(id);
-        clearTimeout(id);
-      };
-    },
-  });
+  const { page, phone } = await host(t, 'lang=en', { prepare: countTimers });
   await pause(1500);
   assert.ok(await phone.evaluate(() => running.size) > 0);
   await page.evaluate(() => {
@@ -480,4 +481,77 @@ check('tells a section added on one Home from one added on another', async (t) =
   await addSection(phone, 'Second');
   await shown.getByRole('button', { name: 'Remove Second' }).click();
   assert.equal(await shown.locator('.editable').count(), 3);
+});
+
+check('lets a finger drag a shortcut that it holds down the page', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=home-edit-shortcut');
+  await ready();
+  for (const name of ['Empty classroom', 'Scores']) {
+    await phone.getByRole('button', { name: 'Add section' }).click();
+    await phone.getByRole('dialog').getByRole('button', { name }).click();
+    await pause(400);
+  }
+  await phone.locator('.page.home').evaluate((node) => (node.scrollTop = node.scrollHeight - node.clientHeight - 60));
+  const names = () => phone.evaluate(() => [...document.querySelectorAll('.shortcut')].map((node) => node.textContent));
+  assert.deepEqual(await names(), ['Announcements', 'Empty classroom', 'Scores']);
+  const card = await phone.locator('.shortcut-place').first().boundingBox();
+  // Fingers of the browser's own, which it may take for a scroll.
+  const chrome = await page.context().newCDPSession(page);
+  const touch = (type, y) => chrome.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: card.x + 60, y }] });
+  await touch('touchStart', card.y + 50);
+  await pause(500);
+  for (let far = 10; far <= 110; far += 10) await touch('touchMove', card.y + 50 + far);
+  await touch('touchEnd');
+  await pause(200);
+  assert.deepEqual(await names(), ['Empty classroom', 'Scores', 'Announcements']);
+});
+
+check('ends a swipe back whose button was let go outside the phone', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=home-settings');
+  await ready();
+  await page.mouse.move(...at(6, 500));
+  await page.mouse.down();
+  await page.mouse.move(...at(14, 500));
+  await page.evaluate(() => document.querySelector('iframe').style.pointerEvents = 'none');
+  await page.mouse.up();
+  await page.evaluate(() => document.querySelector('iframe').style.pointerEvents = '');
+  await page.mouse.move(...at(200, 500), { steps: 5 });
+  await pause(500);
+  assert.deepEqual((await placesOf(phone)).at(-1), { left: 0, isInert: false });
+});
+
+check('lets a menu that was opened again go at its own pace', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en');
+  await ready();
+  const lasted = await phone.evaluate(async () => {
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const escape = () => dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    const more = document.querySelector('[aria-label="More actions"]');
+    more.click();
+    await wait(400);
+    escape();
+    await wait(30);
+    more.click();
+    await wait(30);
+    escape();
+    const began = performance.now();
+    while (document.querySelector('[role=menu]')) await wait(5);
+    return performance.now() - began;
+  });
+  assert.ok(lasted > 150, `gone after ${lasted} ms`);
+});
+
+check('stops the clocks of a Home that another tab covers', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en', { prepare: countTimers });
+  await ready();
+  await pause(1500);
+  const running = () => phone.evaluate(() => window.running.size);
+  const seen = await running();
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await pause(1500);
+  // The status bar's goes on.
+  assert.equal(await running(), 1);
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await pause(500);
+  assert.equal(await running(), seen);
 });

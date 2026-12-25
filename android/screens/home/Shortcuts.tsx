@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { FEATURES, type Feature } from '../../lib/features';
 import { track, useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
@@ -70,6 +70,13 @@ function Card({ feature, isEditing, lifted, index, count, onRemove, onDrag, onDr
   const card = useRef<HTMLDivElement>(null);
   /** Where it lies in the grid now, for the finger goes on while the cards change places under it. */
   const at = useRef(index);
+  /** A browser takes a finger that goes up or down for a scroll, unless what it is on was there from its start to say otherwise. */
+  const isHeld = useRef(false);
+  useEffect(() => {
+    const keep = (event: TouchEvent) => isHeld.current && event.cancelable && event.preventDefault();
+    card.current?.addEventListener('touchmove', keep, { passive: false });
+    return () => card.current?.removeEventListener('touchmove', keep);
+  }, [isEditing]);
   const { handlers } = useFinger({
     onHold: (event) => {
       if (!('pointerId' in event)) return;
@@ -77,6 +84,7 @@ function Card({ feature, isEditing, lifted, index, count, onRemove, onDrag, onDr
       const pitch = { x: offsetWidth + GAP, y: offsetHeight + GAP };
       let [takenX, takenY] = [0, 0];
       at.current = index;
+      isHeld.current = true;
       onDrag(0, 0);
       const { pointerId, clientX, clientY, timeStamp } = event;
       track({ pointerId, clientX, clientY, timeStamp, currentTarget: card.current! }, {
@@ -92,7 +100,10 @@ function Card({ feature, isEditing, lifted, index, count, onRemove, onDrag, onDr
           }
           onDrag(dx - takenX, dy - takenY);
         },
-        onEnd: onDrop,
+        onEnd: () => {
+          isHeld.current = false;
+          onDrop();
+        },
       });
     },
   });

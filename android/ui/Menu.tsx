@@ -52,7 +52,11 @@ export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOp
     const way = (frames: Keyframe[], timing: typeof FADE) => menu.animate(isOpen ? frames : frames.reverse(), { ...timing, fill: 'both' });
     way([{ transform: 'scale(0.8)' }, { transform: 'scale(1)' }], SCALE);
     const fade = way([{ opacity: 0 }, { opacity: 1 }], FADE);
-    if (!isOpen) fade.finished.then(() => setThere(false), () => {});
+    if (isOpen) return;
+    let isOver = false;
+    fade.finished.then(() => isOver || setThere(false), () => {});
+    // Opened again before it was gone, it stays.
+    return () => void (isOver = true);
   }, [isOpen, isThere]);
 
   if (!isThere) return null;

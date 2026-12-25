@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import type { Locale } from './i18n.ts';
-import { whileSeen } from './seen.ts';
+import { ShownContext, whileSeen } from './seen.ts';
 
 /** The app shows every time in Taipei, which keeps UTC+8 all year. */
 const TAIPEI_MS = 8 * 3600_000;
@@ -37,10 +37,11 @@ const WEEKDAYS = { zh: '一二三四五六日', en: 'MTWTFSS' };
 /** The app's `M/d (EEEEE)`. */
 export const dayLabel = (ms: number, locale: Locale) => `${monthDay(ms)} (${WEEKDAYS[locale][weekdayOf(dayOf(ms)) - 1]})`;
 
-/** The time now, told again every `step` for as long as the phone is seen, and at once when it is again. */
+/** The time now, told again every `step` for as long as the page that asks is seen, and at once when it is again. */
 export function useNow(step: number): number {
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => whileSeen(() => {
+  const isShown = useContext(ShownContext);
+  useEffect(() => (isShown ? whileSeen(() => {
     let timer = 0;
     const tick = () => {
       setNow(Date.now());
@@ -48,6 +49,6 @@ export function useNow(step: number): number {
     };
     tick();
     return () => window.clearTimeout(timer);
-  }), [step]);
+  }) : undefined), [step, isShown]);
   return now;
 }

@@ -33,7 +33,11 @@ export function Dialog({ isOpen, title, message, confirm, dismiss, onDismiss, ch
     const way = (frames: Keyframe[]) => (isOpen ? frames : frames.reverse());
     const card = dialog.animate(way([away, { opacity: 1, transform: 'none' }]), { duration, easing, fill: 'both' });
     dialog.parentElement!.animate(way([{ backgroundColor: 'rgb(0 0 0 / 0)' }, { backgroundColor: `rgb(0 0 0 / ${DIM})` }]), { duration: duration * DIM, fill: 'both' });
-    if (!isOpen) card.finished.then(() => setThere(false), () => {});
+    if (isOpen) return;
+    let isOver = false;
+    card.finished.then(() => isOver || setThere(false), () => {});
+    // Opened again before it was gone, it stays.
+    return () => void (isOver = true);
   }, [isOpen, isThere]);
   if (!isThere) return null;
   return (
