@@ -2,10 +2,12 @@ import { Suspense, createContext, useCallback, useContext, useImperativeHandle, 
 import { flushSync } from 'react-dom';
 import { useMotionValue, useTransform } from 'motion/react';
 import { UIKIT_SLOP, usePan, type PanHandlers } from '../lib/gesture';
+import { useLocale } from '../lib/i18n';
 import { animateTo, busy, prefersReducedMotion, spring } from '../lib/springs';
 import { useSheet } from './overlays';
 import { Motion } from './Motion';
 import { useNavBars } from './navBars';
+import { Spinner } from './Spinner';
 import './nav.css';
 
 export interface Nav {
@@ -37,13 +39,14 @@ const within = (p: number) => Math.min(1, Math.max(0, p));
 /** In its first moments a page that is swiped back is behind the finger. */
 const CATCHES_UP_MS = 52;
 
-/** Nothing to see: a page's code comes in a moment. */
+/** A page's code comes in a moment; only one that takes longer shows it. */
 function Loading() {
+  const { t } = useLocale();
   useLayoutEffect(() => {
     busy(1);
     return () => busy(-1);
   }, []);
-  return null;
+  return <div className="nav-loading" role="status" aria-label={t('refreshing_message')}><Spinner /></div>;
 }
 
 export interface Stack {

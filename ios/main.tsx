@@ -61,8 +61,11 @@ function Root() {
       over: open(run.screen, locale, stop.signal)
         .catch((error) => stop.signal.aborted || console.error(error))
         .then(frame)
-        .then(() => stop.signal.aborted || tell('ready'))
-        .then(() => void fetchRest()),
+        .then(() => {
+          if (stop.signal.aborted) return;
+          tell('ready');
+          void fetchRest();
+        }),
     };
     // A language chosen in the simulator's own settings starts it at Home, as iOS does.
   }, [run]);

@@ -11,6 +11,7 @@ import { Segmented } from '../../ui/controls';
 import { BackButton, BarButton } from '../../ui/bar';
 import { busySlots, PeriodsPage } from './PeriodsPage';
 import { NothingFound } from '../../ui/NothingFound';
+import { Spinner } from '../../ui/Spinner';
 import { useOwnCourses } from './tables';
 import './classtable.css';
 
@@ -92,7 +93,7 @@ export function AddCourseSheet() {
           <List>
             <Section>
               {state === 'searching' ? (
-                <div className="list-row searching"><i className="spinner" />{t('add_course_searching')}</div>
+                <div className="list-row searching"><Spinner />{t('add_course_searching')}</div>
               ) : (
                 <div className="list-row search-failed caption"><Icon name={sf('xmark.circle')} size={12} /><LinesSpan>{t('add_course_search_failed', t('common_auto_sign_in_failed'))}</LinesSpan></div>
               )}

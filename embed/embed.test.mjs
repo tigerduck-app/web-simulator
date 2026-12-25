@@ -169,6 +169,44 @@ check('fetches every page by itself, and then opens each at once', async (t) => 
   await page.getByText('GPA').first().waitFor({ timeout: 3000 });
 });
 
+check('waits for a page that does not come, and then shows it', async (t) => {
+  const page = await visit(t, '/embed/test.html?loading=tap');
+  let isDown = true;
+  await page.route('**/MailScreen.tsx*', (route) => (isDown ? route.abort() : route.continue()));
+  await page.goto(`${SERVER}/ios/?lang=en`);
+  await page.getByRole('tab', { name: 'Mail' }).click();
+  await page.getByRole('status', { name: 'Loading' }).waitFor({ timeout: 3000 });
+  await page.waitForTimeout(800);
+  assert.equal(await page.getByRole('tab').count(), 5);
+  isDown = false;
+  await page.getByRole('heading', { name: 'School Mail' }).waitFor({ timeout: 6000 });
+  assert.equal(await page.locator('.nav-loading').count(), 0);
+});
+
+check('changes the cards of the time machine without moving one', async (t) => {
+  const page = await phone(t, 'home');
+  await page.evaluate(() => {
+    window.changes = { fades: 0, moves: 0 };
+    const { animate } = Element.prototype;
+    Element.prototype.animate = function (frames, options) {
+      if (this.matches('.slider-card')) window.changes[frames.some(({ transform }) => transform) ? 'moves' : 'fades'] += 1;
+      return animate.call(this, frames, options);
+    };
+  });
+  const { x, y, height } = await page.locator('.slider-track').boundingBox();
+  await page.mouse.move(x + 280, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + height / 2, { steps: 30 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  await page.locator('.slider-now').click();
+  await page.waitForTimeout(900);
+  const { fades, moves } = await page.evaluate(() => window.changes);
+  assert.ok(fades > 2, `${fades} cards faded`);
+  assert.equal(moves, 0);
+  assert.equal(await page.locator('.slider-card').count(), 2);
+});
+
 check('shows the last of two screens asked for in a row', async (t) => {
   const page = await visit(t, '/embed/test.html?lang=en');
   const wrong = [];

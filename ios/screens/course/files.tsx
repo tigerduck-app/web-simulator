@@ -9,7 +9,7 @@ const ArchiveBrowser = later(() => import('./ArchiveBrowser').then((module) => m
 const FilePreview = later(() => import('./FilePreview').then((module) => module.default));
 
 const BODIES = import.meta.glob('../../../demo/files/*', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
-picturesLater(Object.values(BODIES));
+picturesLater(Object.entries(BODIES).flatMap(([path, url]) => (/\.(svg|png)$/.test(path) ? url : [])));
 /** Where a file of demo/files is. */
 export const bodyUrl = (body: string) => BODIES[`../../../demo/files/${body}`];
 

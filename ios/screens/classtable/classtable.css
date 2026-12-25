@@ -184,7 +184,6 @@
 .period-cells [data-busy] { fill: rgb(from var(--label-2) r g b / calc(alpha * 0.35)); }
 .period-cells [data-on] { fill: var(--accent); }
 .free-periods { height: 50px; padding: 0 20px; border-radius: 25px; flex: none; }
-.spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--fill); border-top-color: var(--label-2); animation: refresh 0.8s linear infinite; }
 
 .level-row { padding-block: 14.5px; }
 .level-row .segmented { top: 0.52px; flex: none; width: 171px; }

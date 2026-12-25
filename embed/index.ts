@@ -1,4 +1,5 @@
 import frameUrl from './frame.svg?url';
+import spinnerUrl from './spinner.svg?url&no-inline';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage } from './messages';
 
 /** The deployment this file came from, where the simulators are too. */
@@ -55,14 +56,15 @@ export class TigerDuckSimulator extends HTMLElement {
       iframe, .poster, button { left: ${FRAME.x}px; top: ${FRAME.y}px; width: ${SCREEN.width}px; height: ${SCREEN.height}px; border-radius: ${SCREEN.radius}px; }
       iframe { opacity: 0; transition: opacity .25s; color-scheme: normal; }
       :host([data-ready]) iframe { opacity: 1; }
+      .wait { left: ${FRAME.x + SCREEN.width / 2 - 28}px; top: ${FRAME.y + SCREEN.height / 2 - 28}px; width: 56px; height: 56px; visibility: hidden; pointer-events: none; }
+      :host([data-running]:not([data-ready])) .wait { visibility: visible; animation: turn .8s steps(8) infinite, show .2s .4s backwards; }
+      @keyframes turn { to { transform: rotate(360deg); } }
+      @keyframes show { from { opacity: 0; } }
       .frame { inset: 0; width: 100%; height: 100%; pointer-events: none; }
       button { background: none; cursor: pointer; }
       :host([data-running]) button { display: none; }
       button:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }`;
-    const frame = document.createElement('img');
-    frame.className = 'frame';
-    frame.alt = '';
-    frame.src = new URL(frameUrl, ORIGIN).href;
+    const [frame, wait] = [['frame', frameUrl], ['wait', spinnerUrl]].map(([name, url]) => Object.assign(document.createElement('img'), { className: name, alt: '', src: new URL(url, ORIGIN).href }));
     this.#poster.className = 'poster';
     this.#poster.alt = '';
     this.#poster.decoding = 'async';
@@ -71,7 +73,7 @@ export class TigerDuckSimulator extends HTMLElement {
       this.#retried = false;
       this.start(true);
     };
-    this.#stage.append(this.#poster, this.#button, frame);
+    this.#stage.append(this.#poster, this.#button, wait, frame);
     this.#root.append(style, this.#stage);
   }
 
