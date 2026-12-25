@@ -24,7 +24,7 @@ export function SignInCard({ title, note, labels, account: first, password: kept
     <form className="sign-in" onSubmit={submit}>
       <Text of="title-medium-bold" className="sign-in-title">{title}</Text>
       <Paragraph of="body-small" className="sign-in-note">{note}</Paragraph>
-      <TextField isPlain label={labels.account} value={account} onChange={(value) => setAccount(value.replace(/\s/g, ''))}>{account ? clear(() => setAccount('')) : null}</TextField>
+      <TextField look="plain" label={labels.account} value={account} onChange={(value) => setAccount(value.replace(/\s/g, ''))}>{account ? clear(() => setAccount('')) : null}</TextField>
       <TextField label={labels.password} value={password} isSecret={!isShown} onChange={setPassword}>
         {password ? clear(() => setPassword('')) : null}
         <Pressable className="icon-button" disabled={!password} aria-label={isShown ? t('password_hide') : t('password_show')} onClick={() => setShown(!isShown)}><Icon name={isShown ? icon('Visibility') : icon('VisibilityOff')} /></Pressable>

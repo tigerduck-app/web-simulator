@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { useBack } from './back';
+import { goBack, useBack } from './back';
 import { follow } from './gesture';
 import { ShownContext } from './seen';
 import { fastOutSlowIn, isInstant, run } from './motion';
 
 /** One place in the app: a tab, or a page opened over it. */
-export type Route = 'home' | 'classTable' | 'mail' | 'library' | 'more' | 'settings/home';
+export type Route = 'home' | 'classTable' | 'mail' | 'library' | 'more' | 'mail/message' | 'mail/compose' | 'settings/home';
 const TAB_ROUTES: readonly Route[] = ['home', 'classTable', 'mail', 'library', 'more'];
 /** Tabs swap at once, for they lie in no order. Every other page slides, coming and going (NavTransitions.kt). */
 const isTab = (route: Route) => TAB_ROUTES.includes(route);
@@ -113,7 +113,7 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
     return () => stop.current();
   }, [moving]);
 
-  useBack(stack.length > 1, pop);
+  const isNext = useBack(stack.length > 1, pop);
 
   /** The swipe back from either edge, which drags a page that slides. */
   const swipe = (event: ReactPointerEvent<HTMLElement>) => {
@@ -134,12 +134,15 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
           isBack = true;
           room.setPointerCapture(pointerId);
         }
+        // What asks before it goes stays where it is until it has its answer.
+        if (!isNext()) return;
         done = Math.max(0, Math.min(1, far / width / FULL_SWIPE));
         draw(fastOutSlowIn(done), top.key, under.key);
       },
       onEnd: (_, isCancelled) => {
         // Taken off by something else meanwhile, the page is on its way.
         if (!isBack || latest.current.at(-1) !== top) return;
+        if (!isNext()) return void (!isCancelled && far * (room.offsetWidth / width) >= COMMITS && goBack());
         if (!isCancelled && far * (room.offsetWidth / width) >= COMMITS) leave(done);
         else setMoving({ top, isLeaving: false, swiped: done });
       },

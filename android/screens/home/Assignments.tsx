@@ -2,11 +2,11 @@ import { useMemo, useRef, useState } from 'react';
 import { assignmentsOf, courseOf, text, type Assignment } from '../../lib/demo';
 import { useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
-import { run, SPRINGS } from '../../lib/motion';
 import { clock, DAY_MS, dayOf, HOUR_MS, MINUTE_MS, monthDay, useNow } from '../../lib/time';
 import { icon, Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
 import { Pressable } from '../../ui/Pressable';
+import { useSwipe } from '../../ui/swipe';
 import { Text } from '../../ui/Text';
 import { useHome, type Filter } from './state';
 
@@ -58,9 +58,6 @@ function Empty({ filter }: { filter: Filter }) {
   );
 }
 
-const SWIPE_FROM = 100;
-const FOLLOWS = 0.6;
-
 function Row({ assignment, now }: { assignment: Assignment; now: number }) {
   const { t, locale } = useLocale();
   const { ignored, toggleIgnored, ignoredCourses, toggleIgnoredCourse } = useHome();
@@ -70,28 +67,9 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
   const course = courseOf(courseNo)!;
 
   const place = useRef<HTMLDivElement>(null);
-  const row = useRef<HTMLDivElement>(null);
-  const offset = useRef(0);
-  const stop = useRef(() => {});
-  const move = (to: number) => {
-    offset.current = to;
-    const share = Math.min(1, -to / SWIPE_FROM);
-    row.current?.style.setProperty('--swiped', `${Math.round(to * 3) / 3}px`);
-    row.current?.style.setProperty('--share', String(share));
-  };
   const [hasMenu, setMenu] = useState(false);
-  const { handlers } = useFinger({
-    onHold: () => setMenu(true),
-    drag: submitted || isCourseIgnored ? undefined : {
-      onStart: () => stop.current(),
-      onMove: (dx) => move(Math.min(0, offset.current + dx * FOLLOWS)),
-      onEnd: (isCancelled) => {
-        if (isCancelled || offset.current > -SWIPE_FROM) stop.current = run(offset.current, 0, move, { spring: SPRINGS.plain });
-        // It flies 2000 points off in the app, too: the screen's edge takes it within the first of them.
-        else stop.current = run(offset.current, -2000, move, { ms: 200, onEnd: () => { toggleIgnored(id); move(0); } });
-      },
-    },
-  });
+  const { row, drag } = useSwipe({ onLeft: () => toggleIgnored(id) });
+  const { handlers } = useFinger({ onHold: () => setMenu(true), drag: submitted || isCourseIgnored ? undefined : drag });
 
   const left = due - now;
   const later = t('assignment_time_suffix_later');
