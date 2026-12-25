@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { picturesLater } from '../../lib/background';
 import { later } from '../../lib/later';
+import { busy } from '../../lib/springs';
 import { useOverlays } from '../../ui/overlays';
 import { Downloads, fileKey, kindOf, type FileRef } from './moodle';
 
@@ -30,7 +31,11 @@ export function useShowFile(): (file: Pick<MoodleFile, 'name' | 'body' | 'entrie
   return (file) => {
     if (reading.current) return;
     reading.current = true;
-    void read(file).then((page) => sheet(page, { full: true })).finally(() => (reading.current = false));
+    busy(1);
+    void read(file).then((page) => sheet(page, { full: true })).finally(() => {
+      reading.current = false;
+      busy(-1);
+    });
   };
 }
 
