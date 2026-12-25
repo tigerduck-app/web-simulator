@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import menu from '../icons/menu.json';
 import sizes from '../icons/sizes.json';
 import { useLocale } from '../lib/i18n';
-import { picturesLater } from '../lib/later';
+import { picturesLater } from '../lib/background';
 
 type Weight = 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy';
 /** `layers` is SwiftUI's hierarchical rendering: the symbol's lesser layers are paler. */

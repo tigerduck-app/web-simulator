@@ -1,28 +1,39 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type Ref } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentType, type Ref } from 'react';
+import { SheetClose } from '../ui/controls';
+import { useSheet } from '../ui/overlays';
 import { Spinner } from '../ui/Spinner';
+import { newOnesFirst, partLater, wait } from './background';
 import { useLocale } from './i18n';
 import { busy } from './springs';
 
-/** What nobody has asked for yet, the nearest first. */
-const parts: (() => Promise<unknown>)[] = [];
-const pictures: string[] = [];
+/**
+ * Whether only a new start brings a part that did not come so many times. A new deployment takes the files of the last one
+ * away: its page names other scripts than this one runs. And some browsers never ask again for code that failed once.
+ */
+async function needsNewStart(tries: number): Promise<boolean> {
+  const page = await fetch(location.href, { cache: 'no-store' }).then((answer) => (answer.ok ? answer.text() : '')).catch(() => '');
+  if (!page) return false;
+  if ([...document.scripts].some(({ src }) => src.startsWith(`${location.origin}/`) && !page.includes(new URL(src).pathname.split('/').at(-1)!))) return performance.now() > 10_000;
+  return tries > 4 && performance.getEntriesByType('navigation').every((entry) => (entry as PerformanceNavigationTiming).type !== 'reload');
+}
 
-const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-
-/** A new deployment takes the files of the last one away. Its page names other scripts than this one runs. */
-async function isOutdated(): Promise<boolean> {
-  const page = await fetch(location.href, { cache: 'no-store' }).then((answer) => (answer.ok ? answer.text() : ''), () => '');
-  return page !== '' && [...document.scripts].some(({ src }) => src.startsWith(`${location.origin}/`) && !page.includes(new URL(src).pathname.split('/').at(-1)!));
+/** Whether the visitor has an element before them: a page that is away or under a sheet is not. */
+function isSeen(element: Element | null): boolean {
+  if (!element || document.hidden) return false;
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
 }
 
 /** What stands in for a page whose code is on its way. */
 function Loading({ ref }: { ref: Ref<HTMLDivElement> }) {
   const { t } = useLocale();
-  useLayoutEffect(() => {
-    busy(1);
-    return () => busy(-1);
-  }, []);
-  return <div ref={ref} className="nav-loading" role="status"><Spinner /><span className="visually-hidden">{t('refreshing_message')}</span></div>;
+  return (
+    <div ref={ref} className="nav-loading" role="status">
+      <Spinner />
+      <span className="visually-hidden">{t('refreshing_message')}</span>
+      {useSheet() ? <SheetClose /> : null}
+    </div>
+  );
 }
 
 /**
@@ -32,27 +43,29 @@ function Loading({ ref }: { ref: Ref<HTMLDivElement> }) {
 export function later<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
   let ready: ComponentType<P> | undefined;
   const bring = async () => (ready ??= await load());
-  parts.push(bring);
+  partLater(bring);
   return function Later(props: P) {
     const [Part, setPart] = useState(() => ready);
     const wheel = useRef<HTMLDivElement>(null);
-    useEffect(() => {
+    useLayoutEffect(() => {
       if (Part) return;
       let waits = true;
       const insist = async () => {
-        const before = new Set(parts);
-        for (let pause = 1000; waits; pause = Math.min(pause * 2, 5000)) {
+        for (let tries = 1; waits; tries += 1) {
+          const nextFirst = newOnesFirst();
+          if (tries === 1) busy(1);
           const part = await bring().catch(() => undefined);
+          if (tries === 1) busy(-1);
           if (part) {
             // What the open page leads to comes before the rest.
-            const isNew = (one: (typeof parts)[number]) => !before.has(one);
-            parts.splice(0, parts.length, ...parts.filter(isNew), ...parts.filter((one) => !isNew(one)));
+            nextFirst();
             if (waits) setPart(() => part);
             return;
           }
-          // Only a new start brings it then, which forgets what the visitor did: not while they are on another page.
-          if ((await isOutdated()) && wheel.current?.checkVisibility({ visibilityProperty: true })) location.reload();
-          await wait(pause);
+          // It forgets what the visitor did, so it is only for one who waits for this.
+          if (isSeen(wheel.current) && (await needsNewStart(tries)) && isSeen(wheel.current)) location.reload();
+          do await wait(Math.min(tries * 1000, 5000));
+          while (waits && !isSeen(wheel.current));
         }
       };
       void insist();
@@ -62,39 +75,4 @@ export function later<P extends object>(load: () => Promise<ComponentType<P>>): 
     }, [Part]);
     return Part ? <Part {...props} /> : <Loading ref={wheel} />;
   };
-}
-
-/** Has the background fetch pictures too. */
-export function picturesLater(urls: readonly string[]): void {
-  pictures.push(...urls);
-}
-
-/** So many pictures are fetched at a time. */
-const AT_ONCE = 8;
-
-/** Waits until nothing on the screen moves and the browser has nothing to do. */
-async function quiet(): Promise<void> {
-  while (window.__busy) await wait(100);
-  await ('requestIdleCallback' in window ? new Promise((done) => requestIdleCallback(done)) : wait(50));
-}
-
-let fetching = false;
-
-/** Fetches all that is left, a part and some pictures at a time, unless the visitor saves data. What does not come waits for the network. */
-export async function fetchRest(): Promise<void> {
-  if (fetching || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  fetching = true;
-  const missing: { parts: typeof parts; pictures: typeof pictures } = { parts: [], pictures: [] };
-  while (parts.length || pictures.length) {
-    await quiet();
-    const part = parts.shift();
-    await Promise.all([
-      part?.().catch(() => missing.parts.push(part)),
-      ...pictures.splice(0, AT_ONCE).map((src) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: () => done(missing.pictures.push(src)), fetchPriority: 'low', src }))),
-    ]);
-  }
-  parts.push(...missing.parts);
-  pictures.push(...missing.pictures);
-  fetching = false;
-  if (parts.length || pictures.length) addEventListener('online', () => void fetchRest(), { once: true });
 }

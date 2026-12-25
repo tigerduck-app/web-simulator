@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { MoodleFile } from '../../lib/demo';
-import { picturesLater, later } from '../../lib/later';
+import { picturesLater } from '../../lib/background';
+import { later } from '../../lib/later';
 import { useOverlays } from '../../ui/overlays';
 import { Downloads, fileKey, kindOf, type FileRef } from './moodle';
 

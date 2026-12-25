@@ -183,6 +183,17 @@ check('waits for a page that does not come, and then shows it', async (t) => {
   assert.equal(await page.locator('.nav-loading').count(), 0);
 });
 
+check('closes a sheet whose page does not come', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+  t.after(() => page.close());
+  await page.route('**/Scanner.tsx*', (route) => route.abort());
+  await page.goto(`${SERVER}/ios/?lang=en&screen=class-table-scan`);
+  await page.locator('.sheet-full .nav-loading').waitFor({ timeout: 8000 });
+  await page.waitForTimeout(600);
+  await page.locator('.sheet-full').getByRole('button', { name: 'Close' }).click();
+  await page.locator('.sheet-full').waitFor({ state: 'detached', timeout: 3000 });
+});
+
 check('starts anew for a page that a new deployment took away, but only under the eyes of who waits for it', async (t) => {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   t.after(() => page.close());

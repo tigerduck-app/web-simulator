@@ -71,7 +71,7 @@ patched over it from a screen's style.
 - Every control is a `Pressable` or a real `button`, `input` or `a` with the app's accessibility label.
 - Motion uses `lib/springs.ts` with the app's own durations and only `transform` and `opacity`. It answers a
   finger that takes hold halfway, and does nothing under `data-instant` or reduced motion.
-- A page or sheet that loads on its own is `later(() => import(...))` of `lib/later`, its pictures `picturesLater(urls)`: the
+- A page or sheet that loads on its own is `later(() => import(...))` of `lib/later`, its pictures `picturesLater(urls)` of `lib/background`: the
   background fetches them once the first screen stands, and they then draw at once. Never React's `lazy`.
 - State that outlives a page is a `phoneState` store with its provider in `App.tsx`. Nothing is written to
   storage, nothing is sent anywhere, and no link leaves the page: what the app would send stops here.

@@ -5,7 +5,7 @@ import { isMessage, MARK, type HostMessage, type SimulatorMessage, type Theme } 
 import { App } from './App';
 import { guard } from './lib/guard';
 import type { Locale } from './lib/i18n';
-import { fetchRest } from './lib/later';
+import { fetchRest } from './lib/background';
 import { frame, install, play, type Step } from './steps';
 
 const asked = new URLSearchParams(location.search);
