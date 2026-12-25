@@ -19,6 +19,12 @@ export function useKeepMail() {
   return (id: number) => set((all) => (all.mails.includes(id) ? all : { ...all, mails: [...all.mails, id] }));
 }
 
+/** The mailbox keeps its lists as it loads them: one who signs in again has them back. */
+export function useKeepLists() {
+  const [, set] = store.useValue();
+  return () => set((all) => ({ ...all, sizes: { ...all.sizes, mailCache: DEMO_BYTES.mailCache } }));
+}
+
 export function useStorage(locale: Locale) {
   const [{ sizes: others, mails }, set] = store.useValue();
   const sizes = { ...others, mail: mails.reduce((sum, id) => sum + (MAIL_BYTES[locale][id] ?? SHORT_BYTES), 0) };

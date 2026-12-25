@@ -95,7 +95,7 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
   }, [drop, entries.length, fade, progress]);
 
   const popTo = useCallback((depth: number) => {
-    if (busy.current || entries.length < 2) return;
+    if (busy.current || entries.length < depth + 2) return;
     busy.current = 'leaves';
     flushSync(() => setEntries((list) => [...list.slice(0, depth + 1), list[list.length - 1]]));
     fade('pop');
