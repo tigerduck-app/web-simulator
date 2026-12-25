@@ -292,6 +292,7 @@ function touch(x: number, y: number) {
   const send = (type: string) => (captured ?? (start.isConnected ? start : under())).dispatchEvent(new PointerEvent(type, {
     ...init(), pointerId: POINTER, pointerType: 'touch', isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerdown' || type === 'pointermove' ? 1 : 0,
   }));
+  let last = start;
   send('pointerdown');
   return {
     start,
@@ -300,6 +301,7 @@ function touch(x: number, y: number) {
       send('pointermove');
     },
     end(type: 'pointerup' | 'pointercancel' = 'pointerup') {
+      last = under();
       send(type);
       Object.assign(Element.prototype, { setPointerCapture, releasePointerCapture, hasPointerCapture });
     },
@@ -307,7 +309,10 @@ function touch(x: number, y: number) {
       if (!start.isConnected) return;
       const field = start.closest('input, textarea');
       if (field instanceof HTMLElement) field.focus({ preventScroll: true });
-      start.dispatchEvent(new MouseEvent('click', { ...init(), detail: 1 }));
+      // A browser clicks what holds both where the finger came down and where it lifted.
+      let target = start;
+      while (!target.contains(last) && target.parentElement) target = target.parentElement;
+      target.dispatchEvent(new MouseEvent('click', { ...init(), detail: 1 }));
     },
   };
 }
