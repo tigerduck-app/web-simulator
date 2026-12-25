@@ -312,7 +312,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       {(bar === 'material' ? [0] : [1, 2, 3, 4, 5]).map((step) => <Motion key={step} className="page-edge" data-bar={bar} data-step={step || undefined} data-glass-skip={step && step < (bar === 'edge' ? 4 : 5) ? '' : undefined} live={{ opacity: bar === 'edge' && step === 4 ? wide : edge }} />)}
       <ScrollIndicator scroller={scroller} pull={pull} />
       {search ? <div className="page-search">{search}</div> : null}
-      {sheet ? null : <div className="page-time" aria-hidden="true" onClick={field.toTop} />}
+      <div className="page-time" aria-hidden="true" onClick={sheet ? undefined : field.toTop} />
       {overlay}
     </div>
   );

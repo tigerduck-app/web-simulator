@@ -127,6 +127,36 @@ check('leaves the search field where a resting finger has it', async (t) => {
   assert.deepEqual(failed, []);
 });
 
+check('goes to the top by a tap on the empty part of the bar, and never to a row under it', async (t) => {
+  const page = await phone(t, 'settings-end');
+  const seen = () => page.evaluate(() => [document.querySelectorAll('.nav-page').length, Math.round(document.querySelector('.nav-page-top .page-scroll, .nav-page:last-child .page-scroll').scrollTop)]);
+  const [pages, scrolled] = await seen();
+  assert.ok(scrolled > 500);
+  // The words of an inline title keep their touches.
+  await page.mouse.click(201, 84);
+  await page.waitForTimeout(700);
+  assert.deepEqual(await seen(), [pages, scrolled]);
+  await page.mouse.click(201, 100);
+  await page.waitForTimeout(1200);
+  assert.deepEqual(await seen(), [pages, 0]);
+  assert.equal(await page.locator('.search-row[data-open]').count(), 1);
+});
+
+check('opens nothing by a tap on the bar of a sheet, which still moves with a finger there', async (t) => {
+  const page = await phone(t, 'course-members');
+  const pages = () => page.locator('.sheet .nav-page').count();
+  const before = await pages();
+  await page.evaluate(() => ([...document.querySelectorAll('.sheet .page-scroll')].at(-1).scrollTop = 200));
+  await page.mouse.click(110, 100);
+  await page.waitForTimeout(700);
+  assert.equal(await pages(), before);
+  const finger = await realFinger(page);
+  await finger.down(110, 100);
+  for (let i = 1; i <= 10; i += 1) await finger.move(110, 100 + i * 12);
+  assert.ok((await page.locator('.sheet').last().boundingBox()).y > 120);
+  await finger.up();
+});
+
 check('shows the search field by a tap on the time after it was folded without motion', async (t) => {
   const page = await phone(t, 'settings');
   await page.emulateMedia({ reducedMotion: 'reduce' });
