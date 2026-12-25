@@ -64,7 +64,8 @@ export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { 
   /** Where it can rest, but for closed. */
   const half = () => {
     const { offsetHeight: height, offsetParent } = sheet.current!;
-    const over = height - (offsetParent as HTMLElement).offsetHeight / 2;
+    // On a whole pixel, as Compose rounds it.
+    const over = height - Math.floor((offsetParent as HTMLElement).offsetHeight * 1.5) / 3;
     return hasHalf && over > 0 ? over : 0;
   };
   const settle = (to: number) => {

@@ -129,6 +129,9 @@ svg { display: block; flex: none; }
 /* The status bar's time. */
 .clock { font-size: 14px; --weight: 400; --line: 24px; }
 .tab-label { font-size: 11px; --weight: 600; --apart: 1.5; --line: 16px; --line-han: 16px; white-space: nowrap; --down-han: 1; --heavier-han: 20; --tall-han: 1.01; }
+/* Light large letters come out heavier in a browser, and these lighter. */
+[data-theme='dark'] .headline-small { --heavier: 5; }
+[data-theme='dark'] .title-medium { --heavier: -10; }
 .cut > span, .cut.han > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .two-lines > span, .two-lines.han > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
@@ -369,7 +372,7 @@ svg { display: block; flex: none; }
 /* The class table. */
 /* The sign in the English text is of a taller font. */
 .class-table .empty > .paragraph { width: 100%; }
-.class-table .empty > .paragraph:not(.han) .text { --down: 3; }
+.class-table .empty > .paragraph:not(.han) .text { --down: 6; }
 .table-bar { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 16px; color: var(--primary); }
 .table-bar > button { display: flex; align-items: center; height: 48px; padding-left: 8px; }
 .table-bar > button > .ripple { inset: 8px 0; border-radius: 8px; }
@@ -379,6 +382,8 @@ svg { display: block; flex: none; }
 .table-owner .menu-anchor { inset: 11px 0; }
 .menu-anchor { position: absolute; pointer-events: none; }
 .tab > .menu-anchor { left: 26px; top: 8px; width: 24px; height: 32px; }
+/* What the letters' places lose to a browser's rounding, for this text ends where the sign begins. */
+.table-owner > .text { margin-right: 0.05px; }
 .timetable { padding-bottom: 32px; }
 .weekdays { position: relative; height: calc(50px / 3); color: var(--on-variant); }
 .weekdays:has(.han) { height: calc(62px / 3); }
@@ -388,7 +393,7 @@ svg { display: block; flex: none; }
 .timetable-rows { position: relative; }
 .period { position: absolute; left: 4px; width: 36px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .period-time { color: var(--text-2); }
-.free { position: absolute; border-radius: 4px; background: rgb(229 229 234 / 0.3); }
+.free { position: absolute; border-radius: 4px; background: #f7f7f9; }
 [data-theme='dark'] .free { background: rgb(72 72 74 / 0.3); }
 .block { position: absolute; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--tint) 50%, transparent); touch-action: pan-y; }
 [data-theme='dark'] .block { background: var(--dark); }
@@ -397,7 +402,7 @@ svg { display: block; flex: none; }
 .block-line { display: block; width: max-content; white-space: nowrap; }
 .block-line:has(.han) + .block-line { margin-top: calc(-1px / 3); }
 .block-probe { display: block; font-size: 12px; line-height: 15px; letter-spacing: 0.5px; font-weight: 600; }
-.cell-name .assessment { background-position-y: calc(40px / 3); background-size: 100% 2px; }
+.cell-name .assessment { padding-bottom: 3px; background-position-y: calc(40px / 3); background-size: 100% calc(5px / 3); }
 .block-hint { position: absolute; left: 3px; right: 3px; bottom: 2px; display: flex; align-items: center; color: color-mix(in srgb, var(--text) 70%, transparent); }
 .block-hint > .text { min-width: 0; margin-left: calc(-1px / 3); }
 .block-hint.moved, .block-note { color: var(--change); }
@@ -417,7 +422,7 @@ svg { display: block; flex: none; }
 .rename-first { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rename-first > .text { color: var(--text-2); }
 .rename-first > .text-button { flex: none; padding: 0 8px; }
-.text-button:disabled { color: var(--disabled); }
+.text-button:disabled { color: color-mix(in srgb, var(--on-variant) 38%, transparent); }
 
 .color-sheet { background: var(--surface); }
 .colors { display: flex; flex-direction: column; padding: 0 20px 24px; }
@@ -451,7 +456,7 @@ svg { display: block; flex: none; }
 .course-fact > :last-child:not(.ripple), .course-fact > svg + .text { margin-right: calc(-1px / 3); }
 .course-changes .text + .text { margin-left: calc(1px / 3); }
 .course-fact.press > .text:not(.han) { margin-top: calc(var(--high) / 2 - 10px); }
-.course-fact > svg { margin: calc(var(--high) / 2 - 8px) 6px 0 0; color: var(--on-variant); }
+.course-fact > svg { margin: calc(var(--high) / 2 - 8px) calc(20px / 3) 0 0; color: var(--on-variant); }
 .course-facts { --high: 20px; }
 .course-facts:has(.han) { --high: calc(70px / 3); }
 .course-fact.press { --room: calc(24px - var(--high) / 2); height: 48px; margin: calc(-1 * var(--room)) 0; padding: var(--room) 0; }
