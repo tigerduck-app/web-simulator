@@ -625,6 +625,26 @@ check('starts again for one who has touched the phone', async (t) => {
   assert.equal(await (await simulator(page)).locator('[role=menu]').count(), 1);
 });
 
+check('says ready although the list of screens does not come', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.route('**/fidelity/screens/mail.json*', (route) => route.abort());
+  await page.evaluate(() => {
+    window.told = [];
+    document.querySelector('tigerduck-simulator').setAttribute('screen', 'library');
+  });
+  await page.waitForFunction(() => window.told.includes('ready'), undefined, { timeout: 6000 });
+});
+
+check('takes what is written without a key for a touch', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en&screen=mail-compose');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  assert.ok(!(await told(page)).includes('touched'));
+  await (await simulator(page)).getByRole('textbox', { name: 'To' }).focus();
+  await page.keyboard.insertText('a');
+  await page.waitForFunction(() => window.told.includes('touched'), undefined, { timeout: 5000 });
+});
+
 check('shows only the steps that are left on the way to a screen', async (t) => {
   const page = await visit(t, '/embed/test.html?lang=en&screen=library&interval=300', watch);
   await page.waitForFunction(() => window.told.includes('ready'));

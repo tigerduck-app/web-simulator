@@ -67,6 +67,8 @@ interface Run {
   count: number;
   /** Another one is another start of the app. */
   app: number;
+  /** The request it answers. */
+  turn: number;
   screen: string;
   /** Those left to take, once they are known. */
   steps?: Step[];
@@ -80,11 +82,11 @@ function Root() {
   // index.html shows the asked theme before the first paint.
   const [theme, setTheme] = useState<Theme>(root.dataset.theme === 'dark' ? 'dark' : 'light');
   /** What the host asked for last. */
-  const wanted = useRef({ lang: locale, screen: asked.get('screen') ?? 'home', interval: asked.get('interval') ?? '' });
+  const wanted = useRef({ lang: locale, screen: asked.get('screen') ?? 'home', interval: asked.get('interval') ?? '', turn: Number(asked.get('turn')) });
   const [run, setRun] = useState((): Run => {
     const { screen, interval } = wanted.current;
     const pauses = pausesOf(interval);
-    return { count: 0, app: 0, screen, pauses, isCovered: !pauses && screen !== 'home' };
+    return { count: 0, app: 0, turn: wanted.current.turn, screen, pauses, isCovered: !pauses && screen !== 'home' };
   });
   /** The last run whose screen stands. */
   const [arrived, setArrived] = useState(-1);
@@ -98,18 +100,22 @@ function Root() {
     opening.current.stop();
     await opening.current.over;
     const at = stands.current;
-    const [way, done] = await Promise.all([wayTo(mine.screen), at && wayTo(at.screen)]);
+    // A list that cannot be read leaves the new start to say so.
+    const [way, done] = await Promise.all([wayTo(mine.screen), at && wayTo(at.screen)]).catch((): undefined[] => []);
     if (wanted.current !== mine) return;
     // What lies behind the screen that stands is opened from there. All else starts the app again, for nothing leads back.
-    const goesOn = done !== undefined && stands.current === at && at?.lang === mine.lang && done.every((step, i) => step === way[i]);
-    const steps = goesOn ? way.slice(done.length) : way;
+    const left = way && done?.every((step, i) => step === way[i]) && stands.current === at && at?.lang === mine.lang ? way.slice(done.length) : undefined;
+    const goesOn = left !== undefined;
+    const steps = left ?? way;
     const pauses = pausesOf(mine.interval);
     if (!goesOn) {
       startDay();
       setLocale(mine.lang);
     }
+    // One who asks again before this is drawn starts from what is on its way.
+    stands.current = undefined;
     setRun(({ count, app }) => ({
-      count: count + 1, app: goesOn ? app : app + 1, screen: mine.screen, steps, pauses, isCovered: !pauses && steps.filter((step) => !('waitFor' in step)).length > (goesOn ? 1 : 0),
+      count: count + 1, app: goesOn ? app : app + 1, turn: mine.turn, screen: mine.screen, steps, pauses, isCovered: !pauses && (!steps || steps.filter((step) => !('waitFor' in step)).length > (goesOn ? 1 : 0)),
     }));
   };
 
@@ -122,7 +128,7 @@ function Root() {
     const stop = new AbortController();
     const { signal } = stop;
     const letIn = holdOff();
-    const what = { screen: run.screen, lang: locale, version };
+    const what = { screen: run.screen, lang: locale, version, turn: run.turn };
     stands.current = undefined;
     const open = async () => {
       const steps = run.steps ?? (await wayTo(run.screen));
@@ -152,23 +158,24 @@ function Root() {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== parent || !isMessage<HostMessage>(event.data)) return;
-      const { theme, screen, interval, ping } = event.data;
+      const { theme, screen, interval, turn, ping } = event.data;
       const lang = (event.data.lang === 'zh' || event.data.lang === 'en') && event.data.lang !== wanted.current.lang ? event.data.lang : undefined;
       // iOS starts an app again for a new language; the host then still wants the screen it asked for.
-      if (lang || typeof screen === 'string') void show({ ...(lang && { lang }), ...(typeof screen === 'string' && { screen }), ...(typeof interval === 'string' && { interval }) });
+      if (lang || typeof screen === 'string') void show({ ...(lang && { lang }), ...(typeof screen === 'string' && { screen }), ...(typeof interval === 'string' && { interval }), ...(typeof turn === 'number' && { turn }) });
       if (theme === 'light' || theme === 'dark') setTheme(theme);
       // A new start then shows what the host asked for last.
       const url = new URL(location.href);
-      for (const [key, value] of Object.entries({ theme, lang, screen, interval })) if (typeof value === 'string') url.searchParams.set(key, value);
+      for (const [key, value] of Object.entries({ theme, lang, screen, interval, turn })) if (value !== undefined) url.searchParams.set(key, String(value));
       history.replaceState(null, '', url);
       if (ping !== undefined) tell('pong', { ping });
     };
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !event.defaultPrevented && tell('escape');
-    const uses = ['pointerdown', 'wheel', 'keydown'] as const;
+    const uses = ['pointerdown', 'wheel', 'keydown', 'click', 'input'] as const;
     let isUsed = false;
     const onUse = (event: Event) => {
-      // The steps that open a screen press too.
-      if (!event.isTrusted) return;
+      // The steps that open a screen press too, and the browser follows some with a click or input of its own.
+      // Assistive technology sends these two alone.
+      if (!event.isTrusted || ((event.type === 'click' || event.type === 'input') && !stands.current)) return;
       stands.current = undefined;
       if (!isUsed) tell('touched');
       isUsed = true;

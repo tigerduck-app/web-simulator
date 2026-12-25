@@ -13,6 +13,8 @@ export interface HostMessage {
   screen?: string;
   /** Milliseconds before each step on the way to that screen, as `800` or `800,400,1200`, to show the way. Empty shows only the screen. */
   interval?: string;
+  /** Counts the screens asked for. What opens one says it back, so that a late answer is not taken for it. */
+  turn?: number;
   ping?: number;
 }
 
@@ -26,6 +28,7 @@ export interface SimulatorMessage {
   lang?: Lang;
   /** The release of the app it follows, as `4.2.14`. */
   version?: string;
+  turn?: number;
   ping?: number;
 }
 

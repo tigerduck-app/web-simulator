@@ -7,7 +7,6 @@
 .settings-page .list-subtitle { --cut: -0.85px; }
 /* There the list leaves no room of its own under the field's row. */
 .search-row:has(> .search-field):has(+ .settings-page) { padding: 11.67px 16px 8px; }
-.search-row:lang(en):has(> .search-field):has(+ .settings-page) { padding-top: 11.33px; }
 /* They come right under the search field's row, without the room of a section with a header. */
 .settings-results { margin-top: -35px; }
 .settings-second { color: rgb(from var(--label) r g b / 0.5); }
