@@ -69,7 +69,7 @@
 .tt-band { margin: -1.5px -4px; background: rgb(from var(--label) r g b / 0.08); }
 .tt-band:nth-child(even) { background: rgb(from var(--label) r g b / 0.04); }
 .tt-tiles .tt-empty { background: none; }
-.tt-pastel { --text: #1a1a1a; --text-2: rgb(26 26 26 / 0.8); color: var(--text); border-radius: calc(4px * var(--smooth)); }
+.tt-pastel { --text: #1a1a1a; --text-2: rgb(26 26 26 / 0.8); --change-ink: #7c2d12; --assessment: #a8473f; color: var(--text); border-radius: calc(4px * var(--smooth)); }
 .tt-course.tt-pastel { border-radius: 0; }
 .tt-tile { position: absolute; left: 0; right: 0; height: 52px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
 .menu-lifted .tt-course.tt-pastel { border-radius: calc(8px * var(--smooth)); background: var(--bg); }

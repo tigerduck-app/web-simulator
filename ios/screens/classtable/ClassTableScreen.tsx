@@ -133,7 +133,7 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
     : [
         {
           items: [
-            { label: t('add_course_title'), icon: sf('plus'), onSelect: () => sheet(<NavStack root={<AddCourseSheet />} expands={false} />, { detents: ['medium', 'large'], grabber: true }) },
+            { label: t('add_course_title'), icon: sf('plus'), onSelect: () => sheet(<NavStack root={<AddCourseSheet />} expands={false} />, { detents: ['medium', 'large'] }) },
             { label: t('class_table_subscribe_clubs'), icon: sf('person.2'), disabled: !isCurrent, onSelect: () => sheet(<NavStack root={<SubscribeSheet />} />) },
           ],
         },

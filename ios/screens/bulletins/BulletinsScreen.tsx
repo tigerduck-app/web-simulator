@@ -55,6 +55,7 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
     <Page
       title={t('feature_announcements')}
       hidesBack={embedded}
+      rowsSwipeRight
       onRefresh={refreshed}
       hiddenSearch={<SearchField prompt={t('bulletin_search_prompt')} value={query} onChange={setQuery} />}
       trailing={

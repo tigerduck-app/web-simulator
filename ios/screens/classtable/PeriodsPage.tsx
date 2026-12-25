@@ -1,9 +1,10 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { DemoCourse } from '../../lib/demo';
 import { useClaimPointers } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/schedule';
 import { useNav } from '../../ui/NavStack';
+import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { BackButton, BarButton } from '../../ui/bar';
@@ -23,6 +24,12 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
   const { t } = useLocale();
   const { pop } = useNav();
   const claim = useClaimPointers();
+  // The grid needs the whole sheet.
+  const resize = useSheet()?.resize;
+  useEffect(() => {
+    resize?.(['large']);
+    return () => resize?.(['medium', 'large']);
+  }, [resize]);
   const [picked, setPicked] = useState(start);
   const now = useRef(picked);
   const grid = useRef<HTMLDivElement>(null);

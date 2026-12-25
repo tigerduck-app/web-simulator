@@ -117,7 +117,7 @@ function Unfinished({ course }: { course: DemoCourse }) {
   if (!list.length) return null;
   return (
     <>
-      <i className="moodle-line moodle-line-strong course-inset" />
+      <i className="moodle-line course-inset" />
       <h2 className="headline course-inset">{t('course_detail_incomplete_assignments')}</h2>
       {list.map((item) => (
         <Pressable key={item.id} className="card course-assignment course-inset" aria-label={[item.title, t('course_detail_due_prefix', monthDayTime(item.due))].join(locale === 'zh' ? '、' : ', ')} onClick={() => nav.push(<AssignmentPage assignment={item} />)}>
@@ -126,7 +126,7 @@ function Unfinished({ course }: { course: DemoCourse }) {
             <Wrapped>{item.title}</Wrapped>
             <span className="caption" style={{ color: item.due <= Date.now() ? 'var(--red-text)' : 'var(--text-2)' }}>{t('course_detail_due_prefix', monthDayTime(item.due))}</span>
           </span>
-          <Icon className="secondary" name={sf('chevron.right')} size={12} />
+          <Disclosure />
         </Pressable>
       ))}
     </>
@@ -149,7 +149,7 @@ function MoodleSection({ course, push }: { course: DemoCourse; push: (page: Reac
   };
   return (
     <div className="course-stack course-moodle">
-      <i className="moodle-line moodle-line-strong course-inset" />
+      <i className="moodle-line course-inset" />
       <h2 className="headline course-inset">{t('calendar_source_moodle')}</h2>
       <div className="course-inset">
         <Rows>

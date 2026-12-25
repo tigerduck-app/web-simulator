@@ -47,6 +47,7 @@ export function useFiles() {
   return {
     has: (item: FileRef) => downloads.has(fileKey(item)),
     download,
+    remove: (item: FileRef) => setDownloads((all) => new Set([...all].filter((key) => key !== fileKey(item)))),
     open: (item: FileRef) => {
       download(item);
       show(item.file);

@@ -47,7 +47,6 @@
 .discussions-list .search-row:has(> .search-field) { padding: 7px 16px; }
 .discussions-list .search-row:lang(en):has(> .search-field) { padding-bottom: 6.67px; }
 .moodle-line { display: block; height: 0.33px; background: var(--separator); }
-.moodle-line-strong { background: linear-gradient(var(--separator), var(--separator)), var(--text-2); }
 .moodle-rows { overflow: hidden; }
 .moodle-body > .nothing-found { margin: 10.23px -16px 0; }
 .moodle-body > .nothing-found:lang(en) { margin-top: 10.9px; }

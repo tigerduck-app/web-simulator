@@ -33,6 +33,8 @@ interface PageProps {
   scrollRef?: Ref<HTMLDivElement>;
   /** Hears how far the page is scrolled as iOS counts it: below zero while it is pulled past its top. */
   onOffset?: (offset: number) => void;
+  /** Its rows swipe to the right, so only a swipe from the edge goes back (the app's `rowsSwipeRight`). */
+  rowsSwipeRight?: boolean;
   className?: string;
   children: ReactNode;
 }
@@ -85,7 +87,7 @@ function InlineTitle({ children }: { children: string }) {
 export const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
 /** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
-export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, scrollRef, onOffset, className, children }: PageProps) {
+export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, scrollRef, onOffset, rowsSwipeRight, className, children }: PageProps) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
@@ -262,7 +264,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
 
   const back = !leading && nav.depth > 0 && !hidesBack;
   return (
-    <div className={['page', search && 'searched', className].filter(Boolean).join(' ')}>
+    <div className={['page', search && 'searched', className].filter(Boolean).join(' ')} data-rows-swipe-right={rowsSwipeRight ? '' : undefined}>
       <div className="page-bar">
         {leading}
         {back ? <BackButton label={t('action_back')} onClick={nav.pop} /> : null}
