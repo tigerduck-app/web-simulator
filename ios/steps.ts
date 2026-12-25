@@ -196,7 +196,7 @@ function valueOf(element: Element, kind: Kind): string {
 /** Where an element is. A card that takes the touches of its whole row is as large as that, as in the app, and so are the glyphs that are touched beside them and a filter. */
 function areaOf(element: Element): DOMRect {
   const box = element.getBoundingClientRect();
-  if (!element.matches('.press-card, .sheet-close, .chip.touch-area, .home-add')) return box;
+  if (!element.matches('.press-card, .sheet-close, .chip.touch-area, .home-add, .password-field > button')) return box;
   const { position, top, right, bottom, left } = getComputedStyle(element, '::after');
   if (position !== 'absolute') return box;
   const [up, east, down, west] = [top, right, bottom, left].map((side) => -parseFloat(side));
