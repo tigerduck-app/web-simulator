@@ -181,7 +181,7 @@ svg { display: block; flex: none; }
 [aria-checked='true'] > .switch::after { left: 24px; top: 4px; width: 24px; height: 24px; }
 
 .page { position: absolute; inset: 0; overflow: hidden auto; scrollbar-width: none; }
-.page-header { display: flex; align-items: center; padding: 16px; }
+.page-header { display: flex; align-items: center; min-height: 80px; padding: 16px; }
 .page-title { flex: 1; }
 .icon-button { display: grid; place-items: center; width: 48px; height: 48px; color: var(--on-variant); }
 .icon-button > .ripple { inset: 4px; border-radius: 50%; }
@@ -208,7 +208,7 @@ svg { display: block; flex: none; }
 .settings-row + .settings-row { margin-top: 1px; }
 .settings-row + .settings-row::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--line); }
 .settings-label { flex: 1; }
-.settings-chevron { color: var(--disabled); }
+.settings-chevron { color: color-mix(in srgb, var(--on-variant) 38%, transparent); }
 
 .dialog-behind { background: rgb(0 0 0 / 0.6); }
 .dialog { position: absolute; left: 46px; width: 320px; padding: 28px 24px; border-radius: 28px; background: var(--high); display: flex; flex-direction: column; gap: 20px; }
@@ -230,7 +230,7 @@ svg { display: block; flex: none; }
 .field input { width: 100%; height: 100%; padding: 0 var(--inset) calc(2px / 3); border: 0; outline: none; background: none; color: inherit; font: 500 18px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
 .field[data-filled] input { height: calc(100% + 8px); margin-top: -8px; padding-top: 8px; }
 .field label { position: absolute; left: var(--inset); top: 24px; color: var(--on-variant); pointer-events: none; transform-origin: 0 0; transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
-.field:is(:focus-within, [data-filled]) label { transform: translateY(-25px) scale(0.78); }
+.field:is(:focus-within, [data-filled]) label { transform: translateY(-25px) scale(0.785); }
 .field:has(.body-large.han):is(:focus-within, [data-filled]) label { transform: translateY(-26px) scale(0.78); }
 .field:has(.body-large.han) input { padding-bottom: 2px; }
 .field:focus-within label { color: var(--primary); }
@@ -487,3 +487,26 @@ svg { display: block; flex: none; }
 .course-summary > button > svg { color: var(--text-2); }
 
 .toast { position: absolute; z-index: 3; left: 50%; bottom: 48px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; height: 44px; max-width: 380px; padding: 0 16px; border-radius: 22px; background: #eeedf6; box-shadow: 0 2px 5px rgb(0 0 0 / 0.25); color: #30323b; white-space: nowrap; pointer-events: none; animation: appear 0.2s; }
+
+/* The library. */
+.library > :not(header) { margin-top: 16px; }
+.pass { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 0 16px; padding: 20px 16px; border-radius: 20px; background: var(--surface); color: var(--text); }
+.pass-title { display: flex; align-items: center; gap: 8px; }
+.pass-title > :nth-child(2) { opacity: 0.3; }
+.pass-title > :last-child { color: var(--text-2); }
+.pass-code { width: 332px; height: 332px; border-radius: 12px; fill: #000; }
+.pass-left { display: flex; align-items: center; gap: 8px; color: var(--text-2); }
+.pass-left > svg { overflow: visible; }
+.pass-ring { stroke: color-mix(in srgb, var(--text) 15%, transparent); }
+.pass-ring.left { stroke: var(--primary); }
+
+/* An account and its password. */
+.sign-in { display: flex; flex-direction: column; gap: 12px; margin: 0 16px; padding: 16px; border-radius: 12px; background: var(--surface); }
+.sign-in > * { flex: none; }
+.sign-in-title { align-self: center; margin-left: calc(-2px / 3); }
+.sign-in-note { padding-top: calc(1px / 3); color: var(--text-2); }
+/* Android's own field in the pill: its letters are the system's, and it is as large as they are. */
+.field.plain { margin-top: calc(-23px / 3); }
+.field.plain input { position: absolute; left: var(--inset); top: calc(80px / 3); width: calc(100% - var(--inset) - 52px); height: 19px; margin: 0; padding: 0; font: 400 16px/19px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0; }
+.field-tools { position: absolute; right: 0; top: 8px; display: flex; align-items: center; height: 56px; }
+.wide-button:disabled > span:first-child { background: color-mix(in srgb, var(--text) 10%, transparent); color: color-mix(in srgb, var(--on-variant) 38%, transparent); }

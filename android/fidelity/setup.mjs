@@ -100,4 +100,17 @@ async function signIn(t, tag) {
   await tap({ label: t.onboarding_start_button, kind: 'button' });
   await find({ label: t.home_time_slider_title });
   await pause(3000);
+  await letPictures(t);
+}
+
+/** The library's pass is black in a picture until the switch that the debug build has for that is on, at the foot of Settings. */
+async function letPictures(t) {
+  await tap({ label: t.feature_more_short, kind: 'tab' });
+  await tap({ label: t.feature_settings, kind: 'button' });
+  await pause(1500);
+  const label = 'Disable screen-capture protection';
+  for (let tries = 0; tries < 12 && !(await elements()).some((one) => one.label.includes(label)); tries += 1) await shell('input swipe 600 2000 600 500 200');
+  await pause(500);
+  await tap({ label, match: 'contains' });
+  await pause(1500);
 }

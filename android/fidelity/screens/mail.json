@@ -1,0 +1,21 @@
+{
+  "title": "信箱",
+  "order": 6,
+  "screens": {
+    "mail-login": { "title": "登入信箱", "steps": [{ "tab": "feature_school_mail_short" }] },
+    "mail": { "title": "信箱", "from": "mail-login", "steps": [{ "tap": { "key": "action_sign_in", "kind": "button" } }, { "waitFor": { "demo": "mail.messages.0.subject", "match": "contains" } }] },
+    "mail-menu": { "title": "更多操作", "from": "mail", "steps": [{ "tap": "action_more_actions" }] },
+    "mail-unread": { "title": "只看未讀", "from": "mail", "steps": [{ "tap": "school_mail_unread_only" }] },
+    "mail-drafts": { "title": "草稿匣", "from": "mail", "steps": [{ "tap": { "key": "school_mail_folder_drafts", "kind": "button" } }] },
+    "mail-context": { "title": "長按信件", "from": "mail", "steps": [{ "hold": { "demo": "mail.messages.1.subject", "match": "contains", "kind": "button" } }] },
+    "mail-move": { "title": "移到其他信件匣", "from": "mail-context", "steps": [{ "tap": { "key": "school_mail_move_to", "kind": "button" } }] },
+    "mail-deleted": { "title": "滑掉一封信", "from": "mail", "steps": [{ "drag": [340, 330], "to": [60, 330] }, { "wait": 1200 }] },
+    "mail-message": { "title": "信件", "from": "mail", "steps": [{ "tap": { "demo": "mail.messages.1.subject", "match": "contains", "kind": "button" } }] },
+    "mail-message-menu": { "title": "信件的操作", "from": "mail-message", "steps": [{ "tap": "school_mail_message_actions" }] },
+    "mail-html": { "title": "有版面的信件", "from": "mail", "steps": [{ "tap": { "demo": "mail.messages.0.subject", "match": "contains", "kind": "button" } }, { "wait": 1500 }] },
+    "mail-phishing": { "title": "可疑的信件", "from": "mail", "steps": [{ "tap": { "demo": "mail.messages.3.subject", "match": "contains", "kind": "button" } }, { "wait": 1500 }] },
+    "mail-reply": { "title": "回覆", "from": "mail-message", "steps": [{ "tap": "school_mail_reply" }] },
+    "mail-compose": { "title": "新郵件", "from": "mail", "steps": [{ "tap": "school_mail_compose" }] },
+    "mail-draft": { "title": "編輯草稿", "from": "mail-drafts", "steps": [{ "tap": { "demo": "mail.messages.4.subject", "match": "contains", "kind": "button" } }] }
+  }
+}

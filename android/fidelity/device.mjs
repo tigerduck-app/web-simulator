@@ -166,7 +166,9 @@ export async function elements() {
     const label = kind === 'button' || kind === 'switch' ? [...new Set(textsIn(node))].join(', ') : own;
     // What a sheet leaves of the page takes a tap for a close, and Android lists it as large as the screen, sheet and all.
     const isUnderSheet = label === 'Close' || label === '關閉' ? left === 0 && top === 0 : false;
-    if (kind && !isUnderSheet && at.package === APP && right > left && bottom > top) {
+    // A chip is a button with a switch in it that has no name of its own.
+    const isPart = named === 'switch' && !label && control !== undefined;
+    if (kind && !isUnderSheet && !isPart && at.package === APP && right > left && bottom > top) {
       const round = (value) => Math.round(value * 100) / 100;
       // Only the items of the bar at the foot of the screen are as tall as that there.
       const isTab = kind === 'button' && top > HEIGHT - 120 && bottom - top > 56;

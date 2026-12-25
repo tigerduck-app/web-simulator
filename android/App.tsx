@@ -6,9 +6,11 @@ import { LocaleContext, translator, useLocale, type Locale } from './lib/i18n';
 import { NavHost, useNav, type Route } from './lib/nav';
 import { HomeScreen } from './screens/home/HomeScreen';
 import { HomeState } from './screens/home/state';
+import { SessionState } from './lib/session';
 import { ClassTableScreen } from './screens/classtable/ClassTableScreen';
 import { TablesState, useTables } from './screens/classtable/state';
 import { switcherItems } from './screens/classtable/switcher';
+import { LibraryScreen } from './screens/library/LibraryScreen';
 import { MoreScreen } from './screens/more/MoreScreen';
 import { HomeSettings } from './screens/settings/HomeSettings';
 import { BottomBar } from './ui/BottomBar';
@@ -18,7 +20,7 @@ import { Menu } from './ui/Menu';
 import { SystemBars } from './ui/SystemBars';
 import { toast, Toast } from './ui/toast';
 
-const PAGES: Record<Route, () => React.ReactNode> = { home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, more: () => <MoreScreen />, 'settings/home': () => <HomeSettings /> };
+const PAGES: Record<Route, () => React.ReactNode> = { home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, mail: () => null, library: () => <LibraryScreen />, more: () => <MoreScreen />, 'settings/home': () => <HomeSettings /> };
 
 export function App({ locale }: { locale: Locale }) {
   const value = useMemo(() => ({ locale, t: translator(locale) }), [locale]);
@@ -26,13 +28,13 @@ export function App({ locale }: { locale: Locale }) {
   useBackKey();
   return (
     <LocaleContext.Provider value={value}>
-      <TablesState><HomeState>
+      <SessionState><TablesState><HomeState>
         <LayerHost>
           <NavHost page={(route) => PAGES[route]()}>{(pages) => <>{pages}<Tabs /></>}</NavHost>
         </LayerHost>
         <Toast />
         <SystemBars />
-      </HomeState></TablesState>
+      </HomeState></TablesState></SessionState>
     </LocaleContext.Provider>
   );
 }
@@ -56,8 +58,7 @@ function Tabs() {
     <>
       <BottomBar
         selected={route}
-        // Mail and the library are not drawn yet.
-        onSelect={(id) => (id === 'home' || id === 'classTable' || id === 'more') && openTab(id)}
+        onSelect={(id) => openTab(id as Route)}
         held={{ id: 'classTable', ref: table, onHold: () => setMenu(true) }}
         tabs={[...TABS.map((id) => ({ id, label: t(FEATURES[id].short), icon: FEATURES[id].icon })), { id: 'more', label: t('feature_more_short'), icon: icon('MoreHoriz') }]}
       />
