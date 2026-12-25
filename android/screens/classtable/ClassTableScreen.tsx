@@ -6,6 +6,7 @@ import { Dialog } from '../../ui/Dialog';
 import { icon, Icon } from '../../ui/Icon';
 import { Menu, type MenuItem } from '../../ui/Menu';
 import { TabPage } from '../../ui/Page';
+import { Paragraph } from '../../ui/Paragraph';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
 import { CourseSheet } from '../course/CourseSheet';
@@ -84,7 +85,7 @@ export function ClassTableScreen() {
         <div className="empty">
           <Icon name={icon('automirrored/filled/MenuBook')} size={48} />
           <Text of="title-medium">{t('home_time_slider_no_courses')}</Text>
-          <Text of="body-small">{t('class_table_empty_message')}</Text>
+          <Paragraph of="body-small">{t('class_table_empty_message')}</Paragraph>
         </div>
       )}
 

@@ -4,6 +4,8 @@ import advances from './advances.json';
 /** The app's type scale (TigerDuckTypography), with the weights it changes in places. The sizes are in theme.css. */
 export type TextStyle = keyof typeof advances.letters;
 
+/** Whether a text holds Chinese, and so has the height of its font. */
+export const hasHan = (words: string) => HAN.test(words);
 const HAN = /[⺀-鿿豈-﫿＀-￯]/;
 
 /** Where a long English word may break. Android knows by itself; a browser may not have the words. */

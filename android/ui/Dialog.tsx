@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useBack } from '../lib/back';
 import { isInstant } from '../lib/motion';
 import { Layer } from './layers';
+import { Paragraph } from './Paragraph';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 
@@ -40,7 +41,7 @@ export function Dialog({ isOpen, title, message, confirm, dismiss, onDismiss, ch
       <div ref={box} className="dialog" role="dialog" aria-modal="true" aria-label={shown.current.title}>
         <div className="dialog-body">
           <Text of="headline-small" className="dialog-title">{shown.current.title}</Text>
-          {shown.current.message ? <Text of="body-medium" className="dialog-message paragraph">{shown.current.message}</Text> : null}
+          {shown.current.message ? <Paragraph of="body-medium" className="dialog-message">{shown.current.message}</Paragraph> : null}
           {shown.current.children}
         </div>
         {confirm || dismiss ? <div className="dialog-buttons">

@@ -4,6 +4,7 @@ import { k, useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/periods';
 import { clock, dayLabel, dayOf, midnightOf, MINUTE_MS, monthDay, useNow } from '../../lib/time';
 import { icon, Icon, type IconName } from '../../ui/Icon';
+import { Paragraph } from '../../ui/Paragraph';
 import { Pressable } from '../../ui/Pressable';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
@@ -144,7 +145,7 @@ function Summary({ words }: { words: string }) {
     <div className="course-summary">
       <Text of="title-small">{t('course_detail_summary_label')}</Text>
       <Pressable aria-expanded={isWhole} onClick={() => setWhole(!isWhole)}>
-        <Text of="body-medium" className={`paragraph ${isWhole ? '' : 'four-lines'}`}>{words}</Text>
+        <Paragraph of="body-medium" most={isWhole ? undefined : 4}>{words}</Paragraph>
         <Icon name={isWhole ? icon('ExpandLess') : icon('ExpandMore')} size={20} />
       </Pressable>
     </div>

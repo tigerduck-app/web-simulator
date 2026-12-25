@@ -6,9 +6,10 @@ import { useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/periods';
 import { dayOf, MINUTE_MS, minutesOf, useNow, weekdayOf } from '../../lib/time';
 import { icon, Icon } from '../../ui/Icon';
+import { lettersIn, linesOf } from '../../ui/lines';
 import { Menu, type MenuItem } from '../../ui/Menu';
 import { Pressable } from '../../ui/Pressable';
-import { spanOf, Text } from '../../ui/Text';
+import { hasHan, spanOf, Text } from '../../ui/Text';
 import { useHome } from '../home/state';
 import { useTables } from './state';
 import { isShortRoom, lessonsOf, nameOf, nowRow, rowOf, rowsOf, shortened, weekdaysOf, type Activity, type Lesson } from './table';
@@ -151,12 +152,12 @@ function BlockName({ name, most, width, height, isAssessment }: { name: string; 
     for (;;) {
       probe.textContent = shown;
       const found = linesOf(probe);
-      const next = locale === 'en' && found.length > most ? shortened(name, Math.max(5, lettersIn(found, most, width))) : shown;
+      const next = locale === 'en' && found.length > most ? shortened(name, Math.max(5, lettersIn('cell-name', found, most, width))) : shown;
       if (next === shown) return setLines((found.length > most ? [...found.slice(0, most - 1), `${found[most - 1].slice(0, -1)}…`] : found).map((line) => line.trimEnd()));
       shown = next;
     }
   }, [lines, name, locale]);
-  const high = 15 * (lines?.length ?? 1) + (HAN.test(name) ? 1 / 3 : 0);
+  const high = 15 * (lines?.length ?? 1) + (hasHan(name) ? 1 / 3 : 0);
   return (
     <span ref={box} className="block-name" style={{ width: width + 2, top: snap((height - high) / 2) }}>
       {lines
@@ -166,35 +167,6 @@ function BlockName({ name, most, width, height, isAssessment }: { name: string; 
   );
 }
 
-const HAN = /[\u2e80-\u9fff]/;
 /** How many pixels in a line begins that Android sets in the middle of `room`. A Chinese letter takes some 37 of them. */
 const startOf = (line: string, room: number) =>
-  ([...line].every((letter) => HAN.test(letter)) ? Math.round((room - 37.2 * line.length) / 2) : Math.floor((room - (Math.floor(spanOf('cell-name', line) * 3 + 0.01) & ~1)) / 2) + 1);
-
-/** The lines that a text breaks into. */
-function linesOf(element: HTMLElement): string[] {
-  const node = element.firstChild as globalThis.Text;
-  const range = document.createRange();
-  const lines: string[] = [];
-  let top = -Infinity;
-  for (let i = 0; i < node.length; i += 1) {
-    range.setStart(node, i);
-    range.setEnd(node, i + 1);
-    const at = range.getBoundingClientRect();
-    if (at.width && at.top > top + at.height / 2) {
-      lines.push('');
-      top = at.top;
-    }
-    lines[lines.length - 1] += node.data[i];
-  }
-  return lines;
-}
-
-/** How many letters a text would show if it ended in an ellipsis on line `most`, as Android counts them. */
-function lettersIn(lines: readonly string[], most: number, width: number): number {
-  const before = lines.slice(0, most - 1).join('').length;
-  const last = lines.slice(most - 1).join('');
-  let shown = 0;
-  while (shown < last.length && spanOf('cell-name', last.slice(0, shown + 1)) <= width - spanOf('cell-name', '…')) shown += 1;
-  return before + last.slice(0, shown).trimEnd().length;
-}
+  ([...line].every((letter) => hasHan(letter)) ? Math.round((room - 37.2 * line.length) / 2) : Math.floor((room - (Math.floor(spanOf('cell-name', line) * 3 + 0.01) & ~1)) / 2) + 1);

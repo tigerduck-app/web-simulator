@@ -34,6 +34,9 @@ the left or right edge: there Android takes it for its gesture to go back.
 The app takes up to 8 dp of a drag's start for none, more or less each time. So a `waitFor` after a drag of the time machine says when it
 must stand, and `"nudge": [x, y]` beside it has the driver of the app set it right from there. The simulator always takes the same.
 
+The demo account's classmate and pen pal carry the names of the language it was signed in with, English here, also where the app is then set
+to Chinese. The Chinese shots that show those names cannot match, and those of their class tables are not taken.
+
 ## Motions
 
 `motions.json` lists them: `from`, a screen; `step`, what moves it; `follow`, what `motion.py` reads in the movie; `select`, the element that
