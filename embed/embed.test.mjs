@@ -183,6 +183,26 @@ check('waits for a page that does not come, and then shows it', async (t) => {
   assert.equal(await page.locator('.nav-loading').count(), 0);
 });
 
+check('opens a menu soon after a short tap', async (t) => {
+  const page = await phone(t, 'home');
+  await page.evaluate(() => {
+    const look = () => {
+      if (window.lifted && document.querySelector('[role=menu]')) window.opened ??= performance.now() - window.lifted;
+      requestAnimationFrame(look);
+    };
+    addEventListener('pointerup', () => (window.lifted ??= performance.now()), true);
+    look();
+  });
+  const { x, y, width, height } = await page.locator('.nav-page [aria-haspopup=menu]').first().boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(50);
+  await page.mouse.up();
+  await page.waitForFunction(() => window.opened);
+  const opened = await page.evaluate(() => window.opened);
+  assert.ok(opened < 110, `the menu came after ${Math.round(opened)} ms`);
+});
+
 check('changes the cards of the time machine without moving one', async (t) => {
   const page = await phone(t, 'home');
   await page.evaluate(() => {

@@ -271,11 +271,11 @@ try {
       }
       const alike = apps.filter((other) => other.length === app.length);
       if (alike.length < apps.length) console.log(`      ${name}, ${what}: ${apps.length - alike.length} of ${apps.length} recordings move another number of times and are left out`);
-      // How long a button swells before its menu leaves it is chance in the app.
+      // How long a button swells before its menu leaves it is chance in the app. Here it leaves sooner on purpose, never later.
       if (app.length > 1 && one === motion.follow.find(({ pours, step }) => pours && step === one.step)) {
         const [ours, theirs] = [tries, alike].map((all) => all.map(([swells, pours]) => pours[0][0] - swells[1][0]));
         const [least, most] = [Math.min(...theirs), Math.max(...theirs)];
-        const pass = ours.some((wait) => wait >= least - FRAME && wait <= most + FRAME);
+        const pass = ours.every((wait) => wait <= most + FRAME);
         if (!pass) process.exitCode = 1;
         console.log(`${pass ? 'pass' : 'FAIL'}  ${name}, ${what}: pours out ${ours[0].toFixed(3)} s after the button began to swell, the app after ${least.toFixed(3)} to ${most.toFixed(3)} s`);
       }

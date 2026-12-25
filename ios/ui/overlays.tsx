@@ -24,9 +24,8 @@ const inAlert = (message: string) => (/\p{Script=Han}/u.test(message)
       return line.slice(0, line.length - last.length) + [...last].join('\u2060');
     }).join('\n')
   : setText(message));
-/** A menu pours out of its button this long after the finger came down on it, and so long at least after it lifted. */
-const POURS_MS = 210;
-const LIFTED_MS = 105;
+/** A menu pours out of its button this long after the finger lifted, once the glass has sprung back. The app takes 105 ms or more, which feels stuck under a mouse. */
+const LIFTED_MS = 40;
 /** The page takes touches again this long after a menu began to close, while its glass still goes back. */
 const SHUT_MS = 320;
 /** The glass that goes back into each control. */
@@ -195,7 +194,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
           if (glass) setLayers((list) => list.filter((layer) => !(layer.free && layer.kind === 'menu' && layer.source === source)));
           add({ kind: 'menu', source, anchor: atRest(source), sections, from, grew, glass });
         };
-        const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? Math.max(lastPress.at + POURS_MS, lastPress.over + LIFTED_MS) - performance.now() : 0;
+        const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? lastPress.over + LIFTED_MS - performance.now() : 0;
         if (wait <= 0) return open();
         if (opening.current) return;
         opening.current = true;

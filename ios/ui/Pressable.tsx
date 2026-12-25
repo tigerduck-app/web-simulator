@@ -19,8 +19,8 @@ const CLICKS_MS = 30;
 /** How much larger a finger makes a piece of glass, in points. */
 const SWELLS = 16;
 
-/** When a finger last came down and lifted, and on what: a menu waits for its button's glass to swell. */
-export const lastPress = { on: null as Element | null, at: -Infinity, over: -Infinity };
+/** What a finger last came down on, and when it lifted: a menu waits for its button's glass to spring back. */
+export const lastPress = { on: null as Element | null, over: -Infinity };
 
 /** Clicks a button once, also where the browser does, which leaves out a finger that has moved. */
 function clickOnce(button: HTMLElement) {
@@ -65,7 +65,6 @@ export function Pressable({ press = 'fade', className, onPointerDown, ref, ...pr
     const glass = press === 'glass' ? button : button.closest<HTMLElement>('.bar-glass');
     glass?.style.setProperty('--swell', `${1 + SWELLS / Math.max(glass.offsetWidth, glass.offsetHeight)}`);
     lastPress.on = button;
-    lastPress.at = performance.now();
     lastPress.over = -Infinity;
     const opens = props['aria-haspopup'] !== 'menu' ? undefined : setTimeout(() => {
       end();

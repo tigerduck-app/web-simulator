@@ -114,7 +114,8 @@ A line that passes only by one of these says so:
   outside, and ends with one of them.
 
 A menu that pours out of its button is compared in two parts, the button's swell and the pour, and the wait between them
-must be within a frame of the app's. The glass is not read while it is smaller than the button, whose picture still
+must not be longer than the app's. It is shorter on purpose: a menu leaves its button 40 ms after the finger lifted, the app's
+105 ms or more, which feels stuck under a mouse. The glass is not read while it is smaller than the button, whose picture still
 fades over it. The swell is compared with every recording of such a button under a press of the same length. As long as
 a press lasts, so large the glass grows and so high its menu stands, up to some 150 ms: the menus are opened by one of
 200 ms, which is always the same. When a menu closes, its button grows out of the glass, and the two are measured as one.
