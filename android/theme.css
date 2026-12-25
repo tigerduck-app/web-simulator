@@ -110,15 +110,15 @@ svg { display: block; flex: none; }
 .title-large-semibold { font-size: 24px; --weight: 600; --heavier: -10; --line: 28px; --over: 4; --line-han: calc(106px / 3); --down: -3; --down-han: 4; --heavier-han: 30; }
 .title-medium { font-size: 18px; --weight: 600; --apart: 0.6; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; --tall-han: 1.02; }
 .title-medium-bold { font-size: 18px; --weight: 700; --apart: 0.6; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; --tall-han: 1.02; }
-.title-small { font-size: 16px; --weight: 600; --apart: 0.25; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
-.title-small-regular { font-size: 16px; --weight: 400; --apart: 0.25; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
+.title-small { font-size: 16px; --weight: 600; --apart: 0.3; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
+.title-small-regular { font-size: 16px; --weight: 400; --apart: 0.3; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 .body-large { font-size: 18px; --weight: 500; --apart: 1.5; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; }
 .body-large-semibold { font-size: 18px; --weight: 600; --apart: 1.5; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; }
 .body-medium { font-size: 16px; --weight: 500; --apart: 0.6; --heavier: -5; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 /* Android's own words in a toast. */
 .body-toast { font-size: 14px; --weight: 400; --line: 20px; --line-han: 20px; }
 .body-small { font-size: 14px; --weight: 500; --apart: 1.2; --line: 16px; --line-han: calc(62px / 3); --down-han: 3; }
-.label-large { font-size: 16px; --weight: 600; --apart: 0.25; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
+.label-large { font-size: 16px; --weight: 600; --apart: 0.3; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 .label-medium { font-size: 14px; --weight: 600; --apart: 1.5; --line: calc(50px / 3); --line-han: calc(62px / 3); --down-han: 3; --heavier-han: 20; --tall-han: 1.01; }
 .label-medium-regular { font-size: 14px; --weight: 400; --apart: 1.5; --line: calc(50px / 3); --line-han: calc(62px / 3); --down-han: 3; --heavier-han: 20; --tall-han: 1.01; }
 .label-medium-bold { font-size: 14px; --weight: 700; --apart: 1.5; --line: calc(50px / 3); --line-han: calc(62px / 3); --down-han: 3; --heavier-han: 20; --tall-han: 1.01; }
@@ -178,6 +178,7 @@ svg { display: block; flex: none; }
 .menu-item[data-current] { color: var(--primary); }
 .menu-radio { flex: none; width: 20px; height: 20px; margin: 0 2px; border: 2px solid var(--on-variant); border-radius: 50%; }
 [aria-checked='true'] > .menu-radio { border-color: var(--primary); background: radial-gradient(circle, var(--primary) 5px, transparent 5.4px); }
+.menu-zoom > .text-button { min-width: 72px; }
 .menu-zoom { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
 .menu-blank { width: 24px; }
 /* What is as wide as its text stands two pixels wider in the app. */
@@ -206,7 +207,7 @@ svg { display: block; flex: none; }
 .pushed { position: absolute; inset: 0; }
 .pushed > .page { inset: 56px 0 0; }
 .top-bar { display: flex; align-items: center; height: 56px; padding: 0 4px; background: var(--surface); }
-.top-bar .icon-button { color: var(--text); }
+.top-bar > .icon-button:first-child { color: var(--text); }
 .top-bar .page-title { margin-left: 4px; }
 
 .settings { padding: 12px 0 32px; }
@@ -524,10 +525,10 @@ svg { display: block; flex: none; }
 .lines > span { white-space: pre-line; }
 .mail { padding-bottom: 88px; }
 .mail > .sign-in { margin-top: 8px; }
-.sign-in > .forgot { align-self: center; padding: 0; }
+.sign-in > .forgot { align-self: center; margin-left: 1px; padding: 0; }
 .chips { display: flex; gap: 8px; height: 56px; margin-top: 0; padding: 0 16px; overflow: auto hidden; scrollbar-width: none; touch-action: pan-x; }
 .chip { flex: none; height: 48px; margin: 4px 0; padding: 8px 0; color: var(--on-variant); }
-.chip > span:first-child { display: grid; place-items: center; height: 32px; padding: 0 16px; border: 1px solid var(--outline); border-radius: 8px; }
+.chip > span:first-child { display: grid; place-items: center; height: 32px; padding: 0 calc(46px / 3); border: 1px solid var(--line); border-radius: 8px; }
 .chip > .ripple { inset: 8px 0; border-radius: 8px; }
 .chip[aria-checked='true'] { color: var(--on-chip); }
 .chip[aria-checked='true'] > span:first-child { border-color: transparent; background: var(--chip); background-clip: border-box; background-origin: border-box; }
@@ -548,21 +549,23 @@ svg { display: block; flex: none; }
 .mail-marks > [role='img'] { color: var(--outline); }
 .mail-marks > [role='img'] > .flag { color: #ff9500; }
 .no-mail { margin-top: 120px; }
-.compose-button { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: #fff; box-shadow: 0 3px 6px rgb(0 0 0 / 0.3); }
+.compose-button { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: #fff; box-shadow: 0 5px 8px rgb(0 0 0 / 0.2), 0 1px 4px rgb(0 0 0 / 0.14); }
 .dialog-choice { width: 100%; }
 .risky-words { color: var(--error); }
 
-.message { padding-bottom: 32px; }
+.message { display: flex; flex-direction: column; padding-bottom: 32px; }
+.message > * { flex: none; }
 .message-faint { color: var(--outline); }
 .message-head { display: flex; flex-direction: column; gap: 6px; padding: 8px 16px; }
 .message-from { display: flex; align-items: center; }
+.message-from .body-small { line-height: calc(50px / 3); }
 .message-from > div { flex: 1; min-width: 0; }
 .message-to { display: flex; align-items: baseline; gap: 8px; }
 .message-to > :last-child { flex: 1; }
-.warning { display: flex; align-items: center; gap: 8px; margin: 4px 16px 8px; padding: 12px 16px; border-radius: 12px; background: var(--surface); }
+.warning { display: flex; align-items: center; gap: 8px; margin: 4px 16px; padding: 12px 16px; border-radius: 12px; background: var(--surface); }
 .warning > svg { color: #ff9500; }
 .warning > .text { flex: 1; }
-.message-text { padding: 16px; font-size: calc(16px * var(--zoom)); line-height: calc(20px * var(--zoom)); font-weight: 495; letter-spacing: 0.2px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.message-text { position: relative; top: calc(-1px / 3); padding: 16px 14px 16px 16px; font-size: calc(16px * var(--zoom)); line-height: calc(20px * var(--zoom)); font-weight: 495; letter-spacing: 0.23px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .message-text > button { display: inline; color: var(--primary); text-decoration: underline; text-align: start; font: inherit; letter-spacing: inherit; user-select: text; -webkit-user-select: text; }
 .message-html { margin: 8px 0; }
 .attachments { padding-top: 16px; }
@@ -571,18 +574,27 @@ svg { display: block; flex: none; }
 .attachment > span { flex: 1; min-width: 0; }
 
 .field.square { --inset: 16px; }
+.field.square :is(input, textarea) { letter-spacing: 0.477px; }
+:is(.field.square, .sign-in > .field):is(:focus-within, [data-filled]) label { transform: translateY(calc(-76px / 3)) scale(0.78); }
 .field.square fieldset { border-radius: 16px; padding: 0 12px; }
 .compose { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
 .compose > * { flex: none; }
 .compose-copies { align-self: flex-start; }
-.field.area { height: auto; }
-.field textarea { display: block; width: 100%; min-height: 272px; padding: 16px; border: 0; outline: none; resize: none; overflow: hidden; background: none; color: inherit; font: 500 18px/24px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
+.field.area { height: auto; padding-top: 0; }
+.field textarea { display: block; width: 100%; min-height: 280px; padding: 24px 16px 16px; border: 0; outline: none; resize: none; overflow: hidden; background: none; color: inherit; font: 500 18px/24px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
 .recipients { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; height: auto; min-height: 64px; padding: 8px 16px 0; }
+.recipients:has(.bubble) { padding-top: calc(49px / 3); }
 .recipients input, .field.recipients[data-filled] input { flex: 1; width: auto; min-width: 120px; height: 48px; margin: 0; padding: 0; }
-.bubble { display: flex; align-items: center; max-width: 100%; min-height: 48px; padding-bottom: 8px; }
-.bubble-words { flex: 1; min-height: 32px; padding: 6px 0 6px 12px; border-radius: 16px 0 0 16px; }
-.bubble > button { align-self: stretch; background: color-mix(in srgb, var(--primary) 25%, transparent); }
-.bubble-remove { display: grid; place-items: center; width: 48px; border-radius: 0 16px 16px 0; }
-.bubble.wrong > button { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error); }
+.bubble { display: flex; align-items: center; max-width: 100%; min-height: 48px; }
+.bubble-words { flex: 1; padding: 6px 0 14px 12px; }
+.bubble > button { position: relative; align-self: stretch; }
+.bubble > button::before { content: ''; position: absolute; z-index: -1; inset: 0 0 8px; background: color-mix(in srgb, var(--primary) 25%, transparent); border-radius: 16px 0 0 16px; }
+.bubble { position: relative; z-index: 0; }
+.bubble-words > .han { line-height: 20px; padding: calc(5px / 3) 0; }
+.unbroken { white-space: nowrap; }
+.bubble-remove { display: grid; place-items: center; width: 48px; padding-bottom: 8px; }
+.bubble > .bubble-remove::before { border-radius: 0 16px 16px 0; }
+.bubble.wrong > button { color: var(--error); }
+.bubble.wrong > button::before { background: color-mix(in srgb, var(--error) 15%, transparent); }
 .snackbar { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; min-height: 48px; padding: 0 8px 0 16px; border-radius: 4px; background: var(--text); color: var(--bg); box-shadow: 0 3px 6px rgb(0 0 0 / 0.3); }
 .snackbar > .text { flex: 1; padding: 14px 0; }

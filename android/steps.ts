@@ -83,17 +83,18 @@ function kindOf(element: Element): Kind | null {
   const role = element.getAttribute('role');
   if (role && ROLES[role]) return ROLES[role];
   if (element.tagName === 'BUTTON') return 'button';
-  if (element.tagName === 'INPUT') return 'field';
+  if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') return 'field';
   return element.classList.contains('text') ? 'text' : null;
 }
 
 /** A control is named by its label, or else by the texts in it, each on its own, as TalkBack reads them. */
 function labelOf(element: Element): string {
   // Android reads what is in a field, and its name only while it is empty.
-  const own = (element as HTMLInputElement).value && element.tagName === 'INPUT' ? (element as HTMLInputElement).value : element.getAttribute('aria-label');
+  const { value, type } = element as HTMLInputElement;
+  const own = kindOf(element) === 'field' && value ? (type === 'password' ? '•'.repeat(value.length) : value) : element.getAttribute('aria-label');
   if (own !== null) return plain(own);
   if (kindOf(element) === 'text') return plain(element.textContent);
-  return [...element.querySelectorAll('.text')].filter((part) => !part.closest('[aria-hidden="true"]')).map(labelOf).filter(Boolean).join(', ');
+  return [...element.querySelectorAll('.text, [role=img]')].filter((part) => !part.closest('[aria-hidden="true"]')).map(labelOf).filter(Boolean).join(', ');
 }
 
 function* accessible(root: Element): Generator<{ element: Element; kind: Kind }> {

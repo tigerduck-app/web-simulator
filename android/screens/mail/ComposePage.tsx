@@ -125,7 +125,7 @@ function Recipients({ label, value, onChange }: { label: string; value: readonly
     <div className="field square recipients" data-filled={typed || value.length ? '' : undefined} onClick={(event) => event.target === event.currentTarget && input.current!.focus()}>
       {value.map((one) => (
         <span key={one} className={`bubble ${isAddress(one) ? '' : 'wrong'}`}>
-          <button type="button" className="bubble-words" onClick={() => { finish(); onChange(value.filter((other) => other !== one)); setTyped(one); input.current!.focus(); }}><Text of="body-medium" className="lines">{one}</Text></button>
+          <button type="button" className="bubble-words" onClick={() => { finish(); onChange(value.filter((other) => other !== one)); setTyped(one); input.current!.focus(); }}><Text of="body-medium" className="lines">{[one.slice(0, one.lastIndexOf(' ') + 1), <span key="address" className="unbroken">{one.slice(one.lastIndexOf(' ') + 1)}</span>]}</Text></button>
           <button type="button" className="bubble-remove" aria-label={`${t('action_remove')} ${one}`} onClick={() => onChange(value.filter((other) => other !== one))}><Icon name={icon('Close')} size={16} /></button>
         </span>
       ))}

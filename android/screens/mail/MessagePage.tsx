@@ -130,9 +130,10 @@ const Plain = ({ words, style, onLink }: { words: string; style: CSSProperties; 
   </div>
 );
 
+const FONT = "Roboto, 'Noto Sans CJK TC', system-ui, sans-serif";
 /** What the app gives a mail's own page (MailHtmlDocument). */
 const PAGE = `
-:host { display: block; font: 400 16px/normal Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; color: var(--text); background: var(--surface); }
+:host { display: block; font: 400 16px/normal ${FONT}; color: var(--text); background: var(--surface); }
 div.page { padding: 16px; box-shadow: inset 0 12px 12px -12px rgb(0 0 0 / 0.5), inset 0 -12px 12px -12px rgb(0 0 0 / 0.5); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 :host-context([data-theme='dark']) div.page { padding: 0 16px; box-shadow: none; }
 [data-url] { color: #0000ee; text-decoration: underline; cursor: pointer; }
@@ -146,7 +147,7 @@ function Formatted({ html, zoom, onLink }: { html: string; zoom: number; onLink:
   const room = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const root = room.current!.shadowRoot ?? room.current!.attachShadow({ mode: 'open' });
-    root.innerHTML = `<style>${PAGE}</style><div class="page" style="zoom: ${zoom / 100}">${html}</div>`;
+    root.innerHTML = `<style>${PAGE}</style><div class="page" style="zoom: ${zoom / 100}">${html.replaceAll('font-family: sans-serif', `font-family: ${FONT}`)}</div>`;
   }, [html, zoom]);
   useEffect(() => {
     const open = (event: Event) => {

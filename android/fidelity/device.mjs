@@ -160,7 +160,7 @@ export async function elements() {
     const [left, top, right, bottom] = (at.bounds ?? '').match(/-?\d+/g)?.map((side) => side / SCALE) ?? [0, 0, 0, 0];
     const named = KINDS[at.class?.split('.').at(-1)];
     const presses = at.clickable === 'true' || at['long-clickable'] === 'true';
-    const own = at['content-desc'] || at.text;
+    const own = at.password === 'true' ? '•'.repeat(at.text.length) : at['content-desc'] || at.text;
     const kind = named ?? (presses ? 'button' : own ? 'text' : undefined);
     // One that is described by the very text in it says it once.
     const label = kind === 'button' || kind === 'switch' ? [...new Set(textsIn(node))].join(', ') : own;
