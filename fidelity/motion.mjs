@@ -156,7 +156,12 @@ const outlined = ({ rim, pours }) => rim || pours;
 /** So many points a drop's sides seem to move as its tab's grey turns into glass, where it stands. */
 const TURNS = 1;
 /** From the last moment at which it stands. */
-const begun = (points) => points.slice(Math.max(0, points.findIndex(([, value]) => Math.abs(value - points[0][1]) > TURNS) - 1));
+const begun = (points) => points.slice(Math.max(0, points.findIndex(([, value]) => value !== null && Math.abs(value - points[0][1]) > TURNS) - 1));
+/** The share of an outline's pictures, for as long as it `lasts`, that the ruler could not read. */
+function lostOf({ lasts = Infinity }, curve) {
+  const counted = curve.filter(([time]) => time <= begun(curve)[0][0] + lasts);
+  return counted.filter(([, value]) => value === null).length / counted.length;
+}
 
 /** A button swells by less than this many points on each side, and its menu's first picture is further off. */
 const LEAVES = 9;
@@ -168,20 +173,35 @@ const leavesAt = (sides) => Math.min(...sides.map((curve) => {
   const points = curve.filter(([, value]) => value !== null);
   return points.find(([, value], i) => i && Math.abs(value - points[i - 1][1]) > LEAVES)?.[0] ?? Infinity;
 }));
+/** A tab bar that a finger holds stands for longer than this many seconds. */
+const STANDS = 0.3;
+/** When it begins to let go of the drop in it. */
+function letsGoAt(bar) {
+  const found = movements(bar, PIXEL);
+  return found.find(([[from]], i) => i && from - found[i - 1].at(-1)[0] > STANDS)?.[0][0] ?? Infinity;
+}
+/** The tab bar that something is, or is in. */
+const barOf = ({ follow }, one) => follow.find(({ name }) => name === (one.in ?? follow.find((other) => other.in === one.name)?.in));
+
 /** The names of those two sides of an outline. */
 const across = (name) => ['left', 'right'].map((way) => name.replace(/\w+$/, way));
 
 /**
  * Of an outline, what the movie cannot show is no movement, and what it does after one touch is one, with its stops, for
- * as long as it `lasts`. Only a menu that pours out of its button does so after a wait of its own: a second one.
+ * as long as it `lasts`. Only a menu that pours out of its button does so after a wait of its own, and a tab bar lets go
+ * when its finger does: a second one.
  */
-function moves(one, curve, leaves) {
+function moves(one, curve, leaves, letsGo) {
   const found = movements(curve, outlined(one) ? PIXEL : 0);
   if (!outlined(one) || !found.length) return found.slice(0, one.first ? 1 : undefined);
   const whole = found.flat().filter(([, value]) => value !== null);
   const points = whole.filter(([time]) => time <= whole[1][0] + (one.lasts ?? Infinity));
   const pours = points.findIndex(([time], i) => i && time >= leaves);
-  if (one.in) return [begun(points)];
+  if (letsGo) {
+    const held = begun(points).findLastIndex(([time]) => time <= letsGo) + 1;
+    const [down, up] = [begun(points).slice(0, held), begun(points).slice(held)];
+    return up.length > 1 ? [down, [[letsGo, down.at(-1)[1]], ...up]] : [down];
+  }
   // One that goes back into its button does not wait.
   if (!one.pours || pours < 2 || points[pours][0] - points[1][0] < SWELLS) return [points];
   // Its first pictures are too small to read, so that it is first seen on its way.
@@ -198,13 +218,15 @@ function simulated(motion, i, { rows, times }) {
     const value = { size: (raw) => raw / still, fade: (raw) => raw, shade: (raw) => raw }[one.way] ?? ((raw) => raw - still);
     return own.filter(([time]) => time >= from && time <= until).map(([time, raw]) => [time, value(raw)]);
   };
-  return moves(one, curve(i), one.pours && leavesAt(across(one.name).map((name) => curve(motion.follow.findIndex((other) => other.name === name)))));
+  const bar = barOf(motion, one);
+  return moves(one, curve(i), one.pours && leavesAt(across(one.name).map((name) => curve(motion.follow.findIndex((other) => other.name === name)))), bar && letsGoAt(curve(motion.follow.indexOf(bar))));
 }
 
 /** The movements of a followed thing in each recording of the app. */
-async function theirs(one) {
+async function theirs(one, bar) {
+  const bars = bar && (await recordings(bar.name));
   const sides = one.pours ? await Promise.all(across(one.name).map(recordings)) : [];
-  return (await recordings(one.name)).map(({ curve }, take) => moves(one, curve.filter(([, value]) => !outlined(one) || value !== null), leavesAt(sides.map((side) => side[take].curve))));
+  return (await recordings(one.name)).map(({ curve }, take) => moves(one, curve.filter(([, value]) => !outlined(one) || value !== null), leavesAt(sides.map((side) => side[take].curve)), bars && letsGoAt(bars[take].curve)));
 }
 
 /** A button swells alike whatever menu it opens: all recordings of it under the same finger. */
@@ -228,13 +250,13 @@ try {
       // What scrolls stands on whole pixels, and shows no smaller step.
       const steps = takes.every(({ curve }) => curve.every(([, value]) => value === null || Math.abs(value / PIXEL - Math.round(value / PIXEL)) < 0.01));
       const grain = Math.max(takes[0].grain, steps && ['x', 'y'].includes(one.way) ? PIXEL : 0);
-      const lost = takes.map(({ curve }) => (outlined(one) ? curve.filter(([, value]) => value === null).length / curve.length : 0));
+      const lost = takes.map(({ curve }) => (outlined(one) ? lostOf(one, curve) : 0));
       if (Math.max(...lost) > LOST) {
         process.exitCode = 1;
         console.log(`FAIL  ${name}, ${what}: the ruler lost it in ${lost.map(percent).join(', ')} of the movie's pictures`);
         continue;
       }
-      const apps = await theirs(one);
+      const apps = await theirs(one, barOf(motion, one));
       const [app] = apps;
       const tries = seen.map((run) => simulated(motion, i, run));
       if (tries.some((web) => web.length !== app.length)) {

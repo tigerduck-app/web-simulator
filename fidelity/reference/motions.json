@@ -227,12 +227,23 @@
   "tab-drag": {
     "steps": [
       {"wait": 500},
-      {"drag": [63, 822], "to": [338, 822]},
+      {"drag": [63, 822], "to": [271, 822]},
       {"wait": 700}
     ],
     "follow": [
       {"name": "bar under a finger that drags", "step": 1, "still": 0, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "select": ".tabbar"},
-      {"name": "drop under a finger that drags", "in": "bar under a finger that drags", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [293.57, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"}
+      {"name": "drop under a finger that drags", "in": "bar under a finger that drags", "step": 1, "still": 0, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [230.15, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"}
+    ]
+  },
+  "tab-drag-far": {
+    "steps": [
+      {"wait": 500},
+      {"drag": [63, 822], "to": [338, 822]},
+      {"wait": 700}
+    ],
+    "follow": [
+      {"name": "bar under a finger that drags to the end", "step": 1, "still": 0, "lasts": 1.7, "way": "width", "strip": [0, 770, 402, 104], "rim": {"0": [21, 791, 360, 62, 31]}, "select": ".tabbar"},
+      {"name": "drop under a finger that drags to the end", "in": "bar under a finger that drags to the end", "step": 1, "still": 0, "lasts": 1.7, "way": ["left", "right", "height"], "strip": [0, 770, 402, 104], "rim": {"0": [25, 795, 83.42, 54], "2": [293.57, 795, 83.42, 54]}, "select": ".tabbar-wet > .tabbar-drop, .tabbar:not(.tabbar-wet) > .tabbar-pill"}
     ]
   },
   "scroll-bounce": {
