@@ -197,7 +197,7 @@ function AddSection() {
           <Row>
             <TextField value={name} onChange={setName} placeholder={t('home_section_name')} aria-label={t('home_section_name')} />
             {/* iOS names the symbol. */}
-            <Pressable className="home-add" aria-label={locale === 'zh' ? '加號' : 'Add'} disabled={!name} onClick={then(() => add('custom', name))}><Icon name={sf('plus.circle.fill')} size={17} /></Pressable>
+            <Pressable className="home-add touch-area" aria-label={locale === 'zh' ? '加號' : 'Add'} disabled={!name} onClick={then(() => add('custom', name))}><Icon name={sf('plus.circle.fill')} size={17} /></Pressable>
           </Row>
         </Section>
         <Section header={t('home_section_add_quick_features')}>

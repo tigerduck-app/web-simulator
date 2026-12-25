@@ -140,7 +140,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
         {view === 'source' ? (
           <div className="message-source">
             <Pressable
-              className="caption semibold"
+              className="caption semibold touch-area"
               alone
               onClick={() => overlays.toast(t('school_mail_source_copied'))}
             >
@@ -276,9 +276,9 @@ function Attachments({ mail }: { mail: Mail }) {
               <span className="one-line">{name}</span>
               {file.size === undefined ? null : <span className="caption secondary">{fileSize(file.size, locale)}</span>}
             </span>
-            <Pressable aria-label={t('school_mail_open')} disabled={!file.body} onClick={() => show({ name, body: file.body })}><StackedIcon name={sf('eye')} size={17} /></Pressable>
+            <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body} onClick={() => show({ name, body: file.body })}><StackedIcon name={sf('eye')} size={17} /></Pressable>
             {/* iOS's own share sheet, which this phone does not have. */}
-            <Pressable aria-label={t('school_mail_attachment_share')} onClick={() => {}}><StackedIcon name={sf('square.and.arrow.up')} size={17} /></Pressable>
+            <Pressable className="touch-area" aria-label={t('school_mail_attachment_share')} onClick={() => {}}><StackedIcon name={sf('square.and.arrow.up')} size={17} /></Pressable>
           </div>
         );
       })}

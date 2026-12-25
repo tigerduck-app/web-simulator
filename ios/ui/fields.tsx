@@ -45,7 +45,7 @@ export function PasswordField(props: FieldProps) {
   return (
     <span className="password-field">
       <TextField {...props} type={visible ? 'text' : 'password'} />
-      <Pressable aria-label={t(visible ? k('password_hide') : k('password_show'))} onMouseDown={keepFocus} onClick={() => setVisible((now) => !now)}>
+      <Pressable className="touch-area" aria-label={t(visible ? k('password_hide') : k('password_show'))} onMouseDown={keepFocus} onClick={() => setVisible((now) => !now)}>
         <Icon name={visible ? sf('eye') : sf('eye.slash')} size={17} />
       </Pressable>
     </span>

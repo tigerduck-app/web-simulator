@@ -71,7 +71,7 @@ export function SubscribeSheet() {
                   <div key={club.id} className="people-row" {...row(String(club.id))} {...handle(String(club.id))}>
                     <SwipeRow inList trailing={[{ label: t('class_table_club_unsubscribe_action'), icon: sf('minus.circle.fill'), color: 'var(--ios-red)', onSelect: () => set(club.id, false) }]}>
                       <div className="list-row club-own">
-                        <Pressable aria-label={t('a11y_class_table_club_color', nameOf(club))} onClick={() => recolor(club.id, nameOf(club))}><i style={{ background: color(club.id) }} /></Pressable>
+                        <Pressable className="touch-area" aria-label={t('a11y_class_table_club_color', nameOf(club))} onClick={() => recolor(club.id, nameOf(club))}><i style={{ background: color(club.id) }} /></Pressable>
                         {label(club)}
                         <Icon className="secondary" name={sf('line.3.horizontal')} size={17} />
                       </div>

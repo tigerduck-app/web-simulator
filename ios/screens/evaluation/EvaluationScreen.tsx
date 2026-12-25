@@ -46,7 +46,7 @@ export default function EvaluationScreen({ embedded }: { embedded?: boolean }) {
               {t('course_evaluation_section_general')}
               {pending.length ? (
                 <Pressable
-                  className="subheadline semibold"
+                  className="subheadline semibold touch-area"
                   disabled={sending.length > 0}
                   onClick={() => alert({
                     title: t('course_evaluation_fill_all'),

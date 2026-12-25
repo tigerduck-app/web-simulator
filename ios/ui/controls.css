@@ -52,8 +52,9 @@
 .on-disc .sf { position: relative; }
 .remove-badge { color: var(--ios-red); }
 .sheet-close { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-content: center; flex: none; color: var(--text-2); background: rgb(from var(--text) r g b / 0.12); }
-:is(.sheet-close, .chip, .small-button)::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
-.sheet-close::after { inset: -7px; }
+/* The app's `TouchArea`: at least 44 pt each way, whatever is drawn. */
+.touch-area { position: relative; }
+:is(.touch-area, .sheet-close, .chip, .small-button)::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
 .disclosure { flex: none; color: var(--label-3); }
 .tint-badge { flex: none; padding: 2px 6px; border-radius: 999px; corner-shape: var(--capsule); color: var(--tint); background: rgb(from var(--tint) r g b / 0.12); }
 .tint-badge[data-large] { padding: 3px 8px; }
