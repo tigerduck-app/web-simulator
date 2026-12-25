@@ -228,10 +228,11 @@ export async function play(steps: readonly Step[], { lang, instant = false, paus
   const before = root.dataset.instant;
   if (instant) root.dataset.instant = '';
   try {
+    const isOver = new Promise<void>((done) => signal?.addEventListener('abort', () => done(), { once: true }));
     let shown = 0;
     for (const step of steps) {
       signal?.throwIfAborted();
-      if (pauses && !('waitFor' in step)) await sleep(pauses[Math.min(shown++, pauses.length - 1)]);
+      if (pauses && !('waitFor' in step)) await Promise.race([sleep(pauses[Math.min(shown++, pauses.length - 1)]), isOver]);
       signal?.throwIfAborted();
       try {
         await perform(step, lang, signal);
