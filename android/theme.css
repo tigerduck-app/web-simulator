@@ -237,13 +237,13 @@ svg { display: block; flex: none; }
 
 /* Its text begins where its round end does, and a little. */
 .field { --inset: 32px; position: relative; flex: 1; height: 64px; padding-top: 8px; }
-.field:has(.body-large.han) { --inset: calc(100px / 3); height: calc(200px / 3); }
+.field.han { --inset: calc(100px / 3); height: calc(200px / 3); }
 .field input { width: 100%; height: 100%; padding: 0 var(--inset) calc(2px / 3); border: 0; outline: none; background: none; color: inherit; font: 500 18px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
 .field[data-filled] input { height: calc(100% + 8px); margin-top: -8px; padding-top: 8px; }
 .field label { position: absolute; left: var(--inset); top: 24px; color: var(--on-variant); pointer-events: none; transform-origin: 0 0; transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
 .field:is(:focus-within, [data-filled]) label { transform: translateY(-25px) scale(0.78); }
-.field:has(.body-large.han):is(:focus-within, [data-filled]) label { transform: translateY(-26px) scale(0.78); }
-.field:has(.body-large.han) input { padding-bottom: 2px; }
+.field.han:is(:focus-within, [data-filled]) label { transform: translateY(-26px) scale(0.78); }
+.field.han input { padding-bottom: 2px; }
 .field:focus-within label { color: var(--primary); }
 .field fieldset { position: absolute; inset: 0; padding: 0 calc(var(--inset) - 4px); border: 1px solid var(--outline); border-radius: 34px; pointer-events: none; }
 .field:focus-within fieldset { border: 2px solid var(--primary); }
@@ -516,22 +516,26 @@ svg { display: block; flex: none; }
 .sign-in > * { flex: none; }
 .sign-in-title, .warning > .text { color: var(--on-card); }
 .sign-in-title { align-self: center; margin-left: calc(-2px / 3); }
+.sign-in-note:not(:has(.paragraph-line + .paragraph-line)) { align-self: center; }
 .sign-in-note { padding-top: calc(1px / 3); color: var(--text-2); }
 /* Android's own field in the pill: its letters are the system's, and it is as large as they are. */
 .field.plain { margin-top: calc(-23px / 3); }
 .field.plain[data-filled] label { transform: translateY(-25px) scale(0.785); }
 .field.plain input { position: absolute; left: var(--inset); top: calc(80px / 3); width: calc(100% - var(--inset) - 52px); height: 19px; margin: 0; padding: 0; font: 400 16px/19px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0; }
-.field-tools { position: absolute; right: 0; top: 8px; display: flex; align-items: center; height: 56px; }
+.field-tools { position: absolute; right: 0; top: 8px; bottom: 0; display: flex; align-items: center; }
 .wide-button:disabled > span:first-child { background: color-mix(in srgb, var(--text) 10%, transparent); color: color-mix(in srgb, var(--on-variant) 38%, transparent); }
 
 /* The mail. */
 .lines > span { white-space: pre-line; }
+/* Only the first and the last line are as high as the Chinese font. */
+.lines.han { line-height: var(--line); padding: calc((var(--line-han) - var(--line)) / 2) 0; }
 .mail { padding-bottom: 88px; }
 .mail > .sign-in { margin-top: 8px; }
 .sign-in > .forgot { align-self: center; margin-left: 1px; padding: 0; }
 .chips { display: flex; gap: 8px; height: 56px; margin-top: 0; padding: 0 16px; overflow: auto hidden; scrollbar-width: none; touch-action: pan-x; }
 .chip { flex: none; height: 48px; margin: 4px 0; padding: 8px 0; color: var(--on-variant); }
 .chip > span:first-child { display: grid; place-items: center; height: 32px; padding: 0 calc(46px / 3); border: 1px solid var(--line); border-radius: 8px; }
+.chip .han { margin-right: calc(var(--odd) * -1px / 3); }
 .chip > .ripple { inset: 8px 0; border-radius: 8px; }
 .chip[aria-checked='true'] { color: var(--on-chip); }
 .chip[aria-checked='true'] > span:first-child { border-color: transparent; background: var(--chip); background-clip: border-box; background-origin: border-box; }
@@ -569,6 +573,8 @@ svg { display: block; flex: none; }
 .warning > svg { color: #ff9500; }
 .warning > .text { flex: 1; }
 .message-text { position: relative; top: calc(-1px / 3); padding: 16px 14px 16px 16px; font-size: calc(16px * var(--zoom)); line-height: calc(20px * var(--zoom)); font-weight: 495; letter-spacing: 0.23px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+/* A first line that holds Chinese is higher, and all of it above the words. */
+.message-text.tall { padding-top: calc(56px / 3); }
 .message-text > button { display: inline; color: var(--primary); text-decoration: underline; text-align: start; font: inherit; letter-spacing: inherit; user-select: text; -webkit-user-select: text; }
 .message-html { margin: 8px 0; }
 .attachments { padding-top: 16px; }
@@ -579,14 +585,21 @@ svg { display: block; flex: none; }
 .field.square { --inset: 16px; }
 .field.square :is(input, textarea) { letter-spacing: 0.477px; }
 :is(.field.square, .sign-in > .field:not(.plain)):is(:focus-within, [data-filled]) label { transform: translateY(calc(-76px / 3)) scale(0.78); }
+.field.square:is(:focus-within, [data-filled]) label:has(.han) { transform: translateY(calc(-79px / 3)) scale(0.78); }
+.sign-in > .field:is(:focus-within, [data-filled]) label:has(.han) { transform: translateY(calc(-80px / 3)) scale(0.78); }
+.field.plain:has(label .han) input { top: 24px; height: calc(70px / 3); padding-top: 3px; }
+.field.plain.han:not(:focus-within, [data-filled]) label { top: calc(70px / 3); }
+.field.plain.han > .field-tools { bottom: calc(2px / 3); }
 .field.square fieldset { border-radius: 16px; padding: 0 12px; }
 .compose { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
 .compose > * { flex: none; }
 .compose-copies { align-self: flex-start; }
 .field.area { height: auto; padding-top: 0; }
 .field textarea { display: block; width: 100%; min-height: 280px; padding: 24px 16px 16px; border: 0; outline: none; resize: none; overflow: hidden; background: none; color: inherit; font: 500 18px/24px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
+.field textarea.tall { padding-top: calc(80px / 3); }
 .recipients { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; height: auto; min-height: 64px; padding: 8px 16px 0; }
 .recipients:has(.bubble) { padding-top: calc(49px / 3); }
+.recipients:has(.bubble):has(label .han) { padding-top: calc(55px / 3); }
 .recipients input, .field.recipients[data-filled] input { flex: 1; width: auto; min-width: 120px; height: 48px; margin: 0; padding: 0; }
 .bubble { display: flex; align-items: center; max-width: 100%; min-height: 48px; }
 .bubble-words { flex: 1; padding: 6px 0 14px 12px; }
@@ -595,7 +608,6 @@ svg { display: block; flex: none; }
 .bubble-words > .text { position: relative; }
 .bubble-words > .text::before { content: ''; position: absolute; z-index: -1; inset: -6px -48px -6px -12px; background: color-mix(in srgb, var(--primary) 25%, transparent); border-radius: 16px; }
 .bubble { position: relative; z-index: 0; }
-.bubble-words > .han { line-height: 20px; padding: calc(5px / 3) 0; }
 .unbroken { white-space: nowrap; }
 .bubble-remove { display: grid; place-items: center; width: 48px; padding-bottom: 8px; }
 .bubble.wrong > button { color: var(--error); }

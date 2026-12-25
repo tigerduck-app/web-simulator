@@ -120,8 +120,9 @@ const isOpen = (element: Element, [x, y]: Point) => {
 export function elements(): ScreenElement[] {
   const round = (value: number) => Math.round(value * 100) / 100;
   return [...accessible(document.body)].flatMap(({ element, kind }) => {
-    if (!isOpen(element, middleOf(element))) return [];
     const { x, y, width, height } = element.getBoundingClientRect();
+    // The middle of what is on the screen: a row may run past its edge.
+    if (!isOpen(element, [(Math.max(0, x) + Math.min(innerWidth, x + width)) / 2, y + height / 2])) return [];
     return [{
       kind, label: labelOf(element), value: element.getAttribute('aria-valuetext') ?? (kind === 'switch' ? String(Number(element.getAttribute('aria-checked') === 'true')) : ''),
       frame: [round(x), round(y), round(width), round(height)], enabled: !element.matches(':disabled'),
