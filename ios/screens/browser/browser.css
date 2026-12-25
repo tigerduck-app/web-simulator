@@ -1,0 +1,140 @@
+/* A finger on the page or the bars must not move the sheet: the browser covers the screen. */
+.browser { position: absolute; inset: 0; overflow: hidden; background: var(--browser-page); }
+:root { --browser-page: #fff; }
+/* A sheet dims the page as the phone's own appearance does, whatever the browser's is. */
+.layer:has(> .sheet > .browser[data-phone='light']) ~ .layer .sheet-dim { background: rgb(0 0 0 / 0.2); }
+.layer:has(> .sheet > .browser[data-phone='dark']) ~ .layer .sheet-dim { background: rgb(0 0 0 / 0.48); }
+:root[data-theme='dark'] { --browser-page: #000; }
+/* Glass under a sheet is flat. */
+:root[data-theme='dark'] .browser[data-light-page] .glass { --glass-look: flat; }
+.layer[data-under-sheet] .browser .glass::before { background: light-dark(rgb(0 0 0 / 0.0625), rgb(255 255 255 / 0.08)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root .layer[data-under-sheet] .browser .glass::after { box-shadow: 0 0 0 0.34px light-dark(rgb(0 0 0 / 0.2), transparent); }
+/* A web view that has painted nothing is white at night too, and the bars are grey over it. */
+.browser[data-light-page] { background: #fff; }
+:root[data-theme='dark'] .browser[data-light-page] .glass::before { opacity: 1; background: #b8b8b8; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme='dark'] .browser[data-light-page] .glass::after {
+  box-shadow: inset 0 0.34px rgb(255 255 255 / 0.15), inset 0 0.67px rgb(255 255 255 / 0.13), inset 0 1px rgb(255 255 255 / 0.15), inset 0 1.34px rgb(255 255 255 / 0.1),
+    inset 0 -0.34px rgb(255 255 255 / 0.15), inset 0 -0.67px rgb(255 255 255 / 0.13), inset 0 -1px rgb(255 255 255 / 0.15), inset 0 -1.34px rgb(255 255 255 / 0.1),
+    -0.34px 0 rgb(0 0 0 / 0.5), 0.34px 0 rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.02);
+}
+:root[data-theme='dark'] .browser[data-light-page] .browser-refused .sf { color: #ffb6b9; }
+:root[data-theme='dark'] .browser[data-light-page] .browser-tool:disabled { color: rgb(255 255 255 / 0.73); }
+:root[data-theme='dark'] :has(.browser[data-light-page]) > .status { color: #000; }
+/* Only what the page shows moves: its ground reaches the screen's edges. */
+.browser-ground, .browser-pulled { position: absolute; inset: 0; }
+.browser-ground { touch-action: none; }
+.browser-page { position: absolute; left: 0; right: 0; top: 122px; padding: 24px; transition: opacity 0.2s; }
+.browser-page[data-loading] { opacity: 0; }
+.browser[data-bar='bottom'] .browser-page { top: 62px; }
+.browser-page p { line-height: 22px; color: #808080; }
+.browser-page h1 { margin-top: 22px; line-height: 42px; }
+.browser-page mark { color: #000; background: #ffe8a3; }
+.browser-page mark[data-current] { background: #ffb340; }
+
+/* The app's LoadFailureView. */
+.browser-failure { position: absolute; inset: 62px 0 34px; padding: 0 16px; display: grid; gap: 8px; justify-items: center; align-content: center; text-align: center; }
+.browser-failure > .sf { color: #ff9500; }
+.browser-failure > p { color: var(--text-2); white-space: pre-line; }
+.browser-retry { height: 34.33px; padding: 0 12px; border-radius: 17px; }
+
+.browser-top { position: absolute; top: 66px; left: 16px; right: 16px; display: flex; gap: 12px; }
+/* `--shrunk` goes from 0 to 1 as the bars shrink to a capsule around the host, which stays; all else fades towards it. */
+.browser-circle { --y: -24px; width: 44px; height: 44px; flex: none; display: grid; place-content: center; translate: calc(56px * var(--shrunk, 0)) calc(var(--y) * var(--shrunk, 0)); opacity: calc(1 - var(--shrunk, 0)); }
+.browser-circle:last-child { translate: calc(-56px * var(--shrunk, 0)) calc(var(--y) * var(--shrunk, 0)); }
+.browser-bottom .browser-circle { --y: 24px; }
+.browser-tinted { color: var(--accent); }
+.browser-address-place { position: relative; flex: 1; min-width: 0; display: flex; justify-content: center; align-items: flex-start; }
+/* It takes less and less of the room its text leaves. */
+.browser-address-shape { position: relative; flex: calc(1 - var(--shrunk, 0)) 1 auto; min-width: 0; }
+.browser-address { width: 100%; height: calc(44px - 20px * var(--shrunk, 0)); padding: 0 calc(11px * var(--shrunk, 0)); display: grid; justify-items: center; align-content: center; }
+.browser-clip { position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; overflow: hidden; }
+.browser-host { max-width: 100%; font-size: calc(15px - 3px * var(--shrunk, 0)); line-height: 18px; font-weight: 600; }
+.browser-host[data-raised] { translate: 0 calc(-6px * (1 - var(--shrunk, 0))); }
+.browser-title { position: absolute; bottom: 6.33px; left: 14px; right: 14px; text-align: center; font-size: 11px; line-height: 13.33px; color: var(--label-2); pointer-events: none; opacity: calc(1 - var(--shrunk, 0)); }
+/* The browser tints what it opens, the menu over the address too. */
+.browser { --menu-tint: var(--accent); }
+.browser-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent); opacity: 0; transform-origin: 0 0; transition: opacity 0.3s ease-out; }
+.browser-progress[data-shown] { opacity: 1; transition: none; animation: browser-load 0.35s ease-out; }
+@keyframes browser-load { from { transform: scaleX(0.1); } }
+
+.browser-tools { position: absolute !important; bottom: 34px; left: 16px; right: 16px; height: 56px; display: flex; align-items: center; translate: 0 calc(120px * var(--shrunk, 0)); opacity: calc(1 - var(--shrunk, 0)); }
+.browser-tool { flex: 1; height: 44px; display: grid; place-content: center; color: var(--accent); }
+/* On its glass. */
+.browser-tool:disabled, .browser-address-tools .browser-tool:disabled, .find-steps button:disabled { color: light-dark(rgb(0 0 0 / 0.305), rgb(255 255 255 / 0.23)); }
+.browser-bottom { position: absolute; bottom: 34px; left: 16px; right: 16px; display: flex; gap: 12px; align-items: flex-end; translate: 0 calc(18px * var(--shrunk, 0)); }
+.browser-address-tools { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; translate: 0 calc(10px * var(--shrunk, 0)); opacity: calc(1 - var(--shrunk, 0)); }
+.browser-address-tools .browser-tool { flex: none; width: calc(40px * (1 - var(--shrunk, 0))); overflow: hidden; pointer-events: auto; color: var(--label); }
+.browser-bottom .browser-address { padding: 0 calc(40px - 29px * var(--shrunk, 0)); }
+
+.browser-notice { position: absolute !important; top: 122px; left: 50%; translate: round(-50%, 0.3333px) 0; height: 48px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px; white-space: nowrap; animation: browser-notice 0.35s ease-out; }
+.browser[data-bar='bottom'] .browser-notice { top: 66px; }
+.browser-notice .sf { color: var(--green); }
+/* On dark glass it takes light from what is under it. */
+:root[data-theme='dark'] .browser-notice[data-glass-drawn] .sf { mix-blend-mode: plus-lighter; color: rgb(from var(--green) calc(r - 9) calc(g - 9) calc(b - 9)); }
+/* iOS counts this symbol a pixel narrower than its picture. */
+.browser-refused .sf { margin-right: -0.33px; color: var(--red-on-glass); }
+.browser-refused > button:first-of-type { position: absolute; inset: 0; pointer-events: none; }
+.browser-refused .browser-retry { height: 32px; font: inherit; }
+/* On dark glass iOS darkens what is under a tinted button. */
+:root[data-theme='dark'] .browser-refused .browser-retry { background: linear-gradient(rgb(from var(--accent) r g b / 0.2) 0 0), rgb(0 0 0 / 0.307); }
+@keyframes browser-notice { from { opacity: 0; transform: translateY(-48px); } }
+
+.find-bar { position: absolute; bottom: 34px; left: 16px; right: 16px; display: flex; gap: 8px; animation: find-bar 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.find-bar[data-leaving] { animation: find-bar-out 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+/* The glass fades by its parts, or it had nothing to blur meanwhile. */
+.find-bar .glass > *, [data-returns].glass > *, [data-returns] .glass > * { animation: fade-in 0.35s; }
+.find-bar[data-leaving] .glass > * { animation: fade-out 0.35s forwards; }
+[data-returns] { animation: glass-in 0.35s; }
+@keyframes find-bar { from { --seen: 0; transform: translateY(48px); } }
+@keyframes find-bar-out { to { --seen: 0; transform: translateY(48px); } }
+.find-close { width: 48px; height: 48px; flex: none; display: grid; place-content: center; }
+.find-field { flex: 1; min-width: 0; height: 48px; padding: 0 14px 0 4px; display: flex; align-items: center; gap: 4px; }
+.find-mode { flex: none; height: 40px; padding: 0 6px 0 8px; display: flex; align-items: center; gap: 2px; color: rgb(from var(--accent) r g b / 0.5); }
+.find-count { flex: none; color: light-dark(#959595, #6d6d6d); }
+.find-steps { flex: none; height: 48px; display: flex; align-items: center; }
+.find-steps button { width: 44px; height: 48px; display: grid; place-content: center; color: var(--accent); }
+.find-steps i { width: 0.33px; height: 24px; background: var(--separator); }
+
+/* ---------- Its sheets ---------- */
+/* With a background of their own they are not glass: no rim, and a wide shadow. */
+.layer:has(> .sheet .browser-sheet) > .sheet-shadow { box-shadow: 0 0 127px rgb(0 34 0 / 0.18); }
+:root[data-theme='dark'] .sheet:has(.browser-sheet) { --sheet-bg: #1c1c1e; --bg: #1c1c1e; --grouped: #2c2c2e; }
+.browser-sheet { padding: 24px 16px 16px; display: grid; gap: 16px; background: var(--bg); }
+.browser-url { justify-self: center; padding: 0 4px; color: var(--label-2); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.browser-card { border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
+.browser-row { position: relative; width: 100%; min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.browser-row + .browser-row { margin-top: 0.33px; }
+.browser-row + .browser-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; height: 0.33px; background: var(--separator); }
+.browser-row .segmented { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+:root[data-theme='dark'] .browser-row .segmented { --segment: #717178; }
+.browser-row .segmented button { padding: 0 9px; }
+.browser-row .segmented button:lang(en) { padding: 0 9.75px; }
+.browser-actions .browser-row { justify-content: flex-start; }
+/* WebKit draws the texts of a shrunk sheet a pixel high. */
+.browser-action-icon + span { position: relative; top: 0.25px; }
+.browser-actions .browser-row + .browser-row::before { left: 52px; }
+/* The shrunk sheet leaves its symbols between two pixels. */
+.browser-action-icon { translate: 0.13px -0.2px; width: 24px; display: grid; place-content: center; color: var(--accent); }
+.browser-actions .browser-row:disabled { color: var(--label-3); }
+.browser-actions .disclosure { margin-left: auto; }
+.browser-zoom { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 19px; corner-shape: var(--capsule); background: var(--fill-3); }
+.browser-zoom button { width: 40px; height: 32px; display: grid; place-content: center; }
+.browser-zoom .browser-zoom-reset { width: auto; height: auto; min-width: 46.33px; margin-inline: 2.83px; line-height: 20.33px; }
+.browser-zoom button:disabled { color: var(--label-3); }
+.browser-more-row { display: flex; gap: 12px; }
+.browser-more-row button { flex: 1; height: 52px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); display: grid; place-content: center; color: var(--accent); }
+.browser-more-row button:disabled { color: var(--label-3); }
+.sheet .nav-page:has(.browser-empty) { background: light-dark(#fff, #1c1c1e); }
+.browser-empty { position: absolute; inset: 36.33px 0 0; display: grid; justify-items: center; align-content: center; gap: 15px; text-align: center; padding: 0 16px; }
+.browser-empty .sf { color: var(--label-2); }
+
+/* While the page behind shows its new size, the sheet is gone but for its zoom buttons. */
+.layer[data-peeking] .sheet-dim, .layer[data-peeking] .sheet, .layer[data-peeking] .sheet * { transition: background-color 0.25s, color 0.25s; }
+.layer[data-peeking] .sheet-dim { visibility: hidden; }
+.layer[data-peeking] .sheet { background: transparent; box-shadow: none; }
+.layer[data-peeking] .sheet::before, .layer[data-peeking] .sheet::after { visibility: hidden; }
+.layer[data-peeking] .sheet * { visibility: hidden; }
+.layer[data-peeking] .browser-zoom, .layer[data-peeking] .browser-zoom * { visibility: visible; }
+.layer[data-peeking] .browser-zoom { background: var(--grouped); }
+.browser-row > .list-switch { flex: none; width: calc(100% + 2px); min-height: 28px; padding: 0; }
+:root:not([data-theme='dark']) .browser-by-night, [data-theme='dark'] .browser-by-day { display: none; }

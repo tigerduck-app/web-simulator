@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模擬器進度</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f6,#111);--card:light-dark(#fff,#1c1c1e);--line:light-dark(#d8d8de,#333);--dim:light-dark(#666,#9a9aa0);--ok:#2b9a4b;--bad:#d0402b;--none:#8e8e93}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 -apple-system,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}h2{font-size:14px;margin:22px 0 8px}.dim{color:var(--dim)}
+main{display:grid;grid-template-columns:440px minmax(0,1fr);gap:24px;padding:20px}
+.live{position:sticky;top:76px;align-self:start}.live iframe{display:block;width:402px;height:874px;border:0;border-radius:52px;box-shadow:0 0 0 10px #1b1b1d;margin:10px -30px -78px 10px;transform:scale(.9);transform-origin:0 0}
+select,button{font:inherit;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+td,th{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--dim)}
+tr[data-id]{cursor:pointer}tr[data-id]:hover{background:color-mix(in srgb,currentColor 6%,transparent)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.none{color:var(--none)}
+.bar{height:8px;width:220px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+dialog{border:0;border-radius:16px;padding:18px;background:var(--card);color:inherit;max-width:96vw;max-height:96vh}dialog::backdrop{background:#0009}
+.pair{display:flex;gap:14px}.pair figure{margin:0}.pair img{display:block;height:min(78vh,874px);aspect-ratio:402/874;background:var(--line);border-radius:10px}figcaption{color:var(--dim);margin-bottom:4px}
+.over{position:relative}.over img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut,50%))}
+@media(max-width:1000px){main{grid-template-columns:1fr}.live{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <h1>TigerDuck 模擬器</h1><span id="version" class="dim"></span>
+  <div class="bar"><i id="bar"></i></div><span id="count"></span>
+  <span id="now" class="dim"></span>
+  <span style="flex:1"></span>
+  <select id="variant" aria-label="語言與外觀"><option value="zh-light">中文 淺色</option><option value="zh-dark">中文 深色</option><option value="en-light">英文 淺色</option><option value="en-dark">英文 深色</option></select>
+</header>
+<main>
+  <div class="live"><iframe id="live" title="模擬器"></iframe></div>
+  <div id="list"></div>
+</main>
+<dialog id="detail"></dialog>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const variant = $('variant');
+variant.value = localStorage.variant ?? 'zh-light';
+const show = (id = 'home') => { const [lang, theme] = variant.value.split('-'); $('live').src = `/ios/?lang=${lang}&theme=${theme}&screen=${id}`; };
+const pct = (n) => `${(n * 100).toFixed(1)}%`;
+const passes = (r) => r && !r.error && r.whole <= 0.004 && r.worst.share <= 0.03 && !(r.controls?.length);
+let data, last = '';
+function cell(value, ok) { return `<td class="${value == null ? 'none' : ok ? 'ok' : 'bad'}">${value ?? '-'}</td>`; }
+function draw() {
+  const v = variant.value;
+  const all = data.features.flatMap((f) => f.screens);
+  const done = all.filter((s) => passes(s.variants[v].result)).length;
+  $('version').textContent = data.version ? `對照 iOS ${data.version}` : '';
+  $('bar').style.width = all.length ? `${(done / all.length) * 100}%` : 0;
+  $('count').textContent = `達標 ${done} / ${all.length}`;
+  $('now').textContent = data.now ? `進行中：${data.now.text}` : '';
+  $('list').innerHTML = data.features.map((f) => `<h2>${f.title}</h2><table><tr><th>畫面</th><th>整頁差異</th><th>最差區塊</th><th>按鈕範圍不符</th><th>基準圖</th></tr>${f.screens.map((s) => {
+    const { reference, result: r } = s.variants[v];
+    return `<tr data-id="${s.id}"><td>${s.title} <span class="dim">${s.id}</span></td>${cell(r && pct(r.whole), r?.whole <= 0.004)}${cell(r && pct(r.worst.share), r?.worst.share <= 0.03)}${cell(r?.controls ? r.controls.length : null, !r?.controls?.length)}<td class="${reference ? 'ok' : 'none'}">${reference ? '已拍' : '未拍'}</td></tr>`;
+  }).join('')}</table>`).join('');
+}
+async function load() {
+  try { const text = await (await fetch('/__board/state')).text(); if (text !== last) { last = text; data = JSON.parse(text); draw(); } } catch {}
+  setTimeout(load, 2000);
+}
+$('list').onclick = (event) => {
+  const id = event.target.closest('tr[data-id]')?.dataset.id;
+  if (!id) return;
+  show(id);
+  const v = variant.value, s = data.features.flatMap((f) => f.screens).find((x) => x.id === id).variants[v];
+  const app = `/__board/reference/${data.version}/${v}/${id}.png?${s.reference}`, web = `/__board/shots/${v}/${id}.png?${s.shot}`;
+  $('detail').innerHTML = `<div class="pair"><figure><figcaption>App</figcaption><img src="${app}" alt=""></figure><figure><figcaption>網頁版</figcaption><img src="${web}" alt=""></figure><figure><figcaption>左 App，右網頁版（移動滑鼠）</figcaption><div class="over"><img src="${app}" alt=""><img src="${web}" alt=""></div></figure></div>`;
+  const over = $('detail').querySelector('.over');
+  over.onpointermove = (e) => over.style.setProperty('--cut', `${(e.offsetX / over.offsetWidth) * 100}%`);
+  $('detail').showModal();
+};
+$('detail').onclick = (event) => { if (event.target === $('detail')) $('detail').close(); };
+variant.onchange = () => { localStorage.variant = variant.value; show(); draw(); };
+show(); load();
+</script>
+</body>
+</html>

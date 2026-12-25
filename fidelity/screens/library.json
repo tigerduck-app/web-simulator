@@ -1,0 +1,10 @@
+{
+  "title": "圖書館",
+  "order": 5,
+  "screens": {
+    "library": { "title": "入館證", "ignore": [[100, 522, 202, 28]], "steps": [{ "tab": "feature_library_short" }, { "waitFor": "library_qr_content_description" }] },
+    "library-menu": { "title": "更多操作", "ignore": [[100, 522, 202, 28]], "from": "library", "steps": [{ "press": "action_more_actions", "ms": 20 }] },
+    "library-sign-out": { "title": "登出圖書館", "ignore": [[100, 522, 202, 28]], "from": "library-menu", "steps": [{ "tap": "settings_library_sign_out" }] },
+    "library-sign-in": { "title": "登入圖書館", "last": true, "from": "library-sign-out", "steps": [{ "tap": "action_sign_out" }] }
+  }
+}

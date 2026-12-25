@@ -1,0 +1,26 @@
+/* Each section of Home starts 16 pt under the one before it. */
+.home-section > .section-header { padding-top: 28px; }
+.home-section:last-child { padding-bottom: 32px; }
+
+.home-outlines { position: relative; display: grid; gap: 16px; padding: 16px 0 32px; }
+.home-outline { position: relative; touch-action: pan-y; }
+.home-outline[data-lifted], .home-widget[data-lifted] { opacity: 0.35; }
+.home-handle { width: fit-content; margin: 4px auto 0; padding: 4px 12px; display: flex; align-items: center; gap: 4px; border-radius: 11px; corner-shape: var(--capsule); background: #e5e5ea; color: var(--text-2); }
+.home-handle > span:lang(zh) { position: relative; top: -0.33px; left: -0.17px; }
+:root[data-theme='dark'] .home-handle { background: #2c2c2e; }
+.home-shapes { display: grid; gap: 8px; padding: 8px 16px 0; }
+.home-shapes .card { padding: 16px; display: grid; gap: 8px; }
+.home-shapes i { height: 10px; border-radius: 18px; corner-shape: var(--capsule); background: var(--empty-cell); }
+.home-shapes .card i:first-child { margin-right: 96px; }
+.home-shapes .home-track { height: 36px; }
+.home-shapes .home-picker { height: 32px; }
+
+.home-remove { position: absolute; top: 0; right: 16px; }
+.more-grid.home-widgets { padding-top: 8px; }
+.home-widget { position: relative; }
+.home-widget .home-remove { top: -6px; left: -6px; right: auto; }
+
+/* What goes with the finger. */
+.home-lifted { position: absolute; z-index: 30; left: 0; top: 0; width: 280px; padding: 16px; display: flex; align-items: center; gap: 8px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); box-shadow: 0 4px 20px rgb(0 0 0 / 0.18); pointer-events: none; }
+.home-lifted .sf { color: var(--accent); }
+.home-add.home-add { flex: none; color: var(--accent); }

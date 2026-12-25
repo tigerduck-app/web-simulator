@@ -1,0 +1,51 @@
+# TigerDuck simulator
+
+A phone in a web page that looks and behaves like the TigerDuck app, with a demo account inside. It is
+drawn with the browser's own means: no app runs in it, nothing is sent anywhere, and nothing is stored.
+
+| Folder | What |
+|---|---|
+| `ios/` | The iOS app |
+| `android/` | The Android app, not yet drawn |
+| `demo/` | The app's demo account and texts, copied from its newest release |
+| `embed/` | The element other sites place in their pages |
+| `fidelity/` | The tools that hold every screen to the app |
+
+## In a page
+
+```html
+<script type="module" src="https://simulator.tigerduck.app/embed.js"></script>
+<tigerduck-simulator platform="ios" screen="home" lang="zh" theme="light" loading="visible"></tigerduck-simulator>
+```
+
+The element takes its size from its width.
+
+| Attribute | Values |
+|---|---|
+| `platform` | `ios` |
+| `screen` | An id of `fidelity/screens/*.json`, `home` by default. Changing it starts the app again. The phone lives on the demo account's day, from 09:41 on, so every id opens on any date |
+| `lang` | `zh` (default) or `en` |
+| `theme` | `light` (default) or `dark` |
+| `loading` | `visible` runs the phone when it scrolls into view, `tap` shows a picture until it is tapped |
+| `label` | The name assistive technology reads |
+
+It fires `ready`, `touched`, `escape` and `failed`, and has `start()` and `stop()`. The phone runs in a page of
+its own, so it neither slows the page around it nor is restyled by it; if it cannot start, the picture stays.
+
+The first screen takes some 270 KB. Once it stands, the phone fetches its other pages in the background, one after another
+and their pictures a few at a time, while nothing moves: 1.1 MB in all, and nothing for a visitor who saves data.
+
+The pictures are in `public/ios/posters/`. After a shot of it in all four variants,
+`uv run --quiet fidelity/posters.py <screen>` makes the one of another screen.
+
+## Working on it
+
+```sh
+npm install
+npm run dev     # http://localhost:5190/, the board of every screen
+npm test
+npm run build   # dist/
+```
+
+`AGENTS.md` says how a screen is built, `fidelity/README.md` how it is compared with the app. On Apple's
+devices the text is set in the system's own fonts; elsewhere in Inter, with the device's own Chinese font.

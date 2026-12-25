@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <!-- A host for trying the embed element: npm run dev, then /embed/test.html?loading=tap&theme=dark&restyle -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Embed</title>
+  <style>
+    body { margin: 0; min-height: 300vh; }
+    tigerduck-simulator { width: min(340px, 80vw); margin: 40px auto; }
+  </style>
+  <script type="module">
+    import './index.ts';
+    const asked = new URLSearchParams(location.search);
+    const phone = document.createElement('tigerduck-simulator');
+    for (const name of ['platform', 'screen', 'lang', 'theme', 'loading']) if (asked.has(name)) phone.setAttribute(name, asked.get(name));
+    window.told = [];
+    for (const name of ['ready', 'touched', 'escape', 'failed']) phone.addEventListener(name, () => told.push(name));
+    document.body.prepend(phone);
+    // What a tool that restyles pages does to every document it reaches.
+    if (asked.has('restyle')) document.head.insertAdjacentHTML('beforeend', '<style>* { background-color: #181a1b !important; color: #e8e6e3 !important; border-color: #736b5e !important; }</style>');
+  </script>
+  <body></body>
+</html>

@@ -1,0 +1,51 @@
+.evaluation-header { display: flex; justify-content: space-between; align-items: center; }
+/* What takes its touches ends with the section's header, over the card below. */
+.evaluation-header { position: relative; z-index: 1; }
+.evaluation-header button { color: var(--accent); }
+.evaluation-header .touch-area::after { top: -10.4px; bottom: -11px; }
+.evaluation-header button:disabled { color: var(--label-3); }
+.evaluation-name { padding-right: 8px; }
+.evaluation-about { color: var(--text-2); }
+/* In Chinese iOS leaves a little room between a figure and the dot. */
+:lang(zh) .evaluation-about > span { margin-right: 2.29px; }
+.evaluation-done { color: var(--green); }
+.evaluation-form .page-scroll { padding-bottom: 129.67px; }
+.evaluation-form .page-scroll:lang(en) { padding-bottom: 129.87px; }
+/* iOS rounds a row's place to the nearest pixel, WebKit down. */
+.evaluation-form .list-section:first-child { margin-top: 0.19px; }
+.evaluation-form .list-section:first-child:lang(en) { margin-top: 0.15px; }
+.evaluation-form .list-section[data-header]:not(:first-child) { margin-top: 17.67px; }
+.evaluation-actions { position: absolute; z-index: 11; bottom: 91px; left: 16px; right: 16px; display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; pointer-events: none; }
+.evaluation-actions > * { pointer-events: auto; }
+.evaluation-best { width: 34.67px; height: 34.67px; border-radius: 50%; display: grid; place-content: center; color: var(--accent); }
+.evaluation-send { min-width: 58px; height: 34.33px; padding: 0 11px; font-weight: 600; text-align: center; }
+.evaluation-send:lang(en) { min-width: 65px; }
+.evaluation-text { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.evaluation-text textarea { width: 100%; min-height: 66px; max-height: 176px; resize: none; line-height: 22px; margin-bottom: -1.67px; display: block; }
+/* UIActivityIndicatorView: eight spokes that light up in turn. */
+.evaluation-sending { flex: none; width: 20px; height: 20px; border-radius: 50%; animation: evaluation-sending 0.8s steps(8) infinite;
+  background: conic-gradient(rgb(from var(--label-2) r g b / 0.2), var(--label-2));
+  mask: repeating-conic-gradient(from -9deg, #000 0 18deg, transparent 18deg 45deg) intersect, radial-gradient(transparent 4.5px, #000 5px); }
+@keyframes evaluation-sending { to { rotate: 360deg; } }
+/* 34.33 pt of answer in 52.33; below the question 4 pt from it, and 15 pt to the row's edges. */
+.evaluation-choice { padding-block: 9px; }
+.evaluation-choice > button { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; pointer-events: none; }
+.evaluation-question { flex: 1 0 auto; max-width: 330px; display: grid; }
+.evaluation-slash { margin-inline: 0.125em; }
+.evaluation-stop { margin-right: 0.04em; }
+.evaluation-choice .list-picked { height: 34.33px; margin-right: -12px; padding: 0 12px; pointer-events: auto; transition: opacity 0.25s ease-out; }
+/* Beside its question the answer, and with it the menu, ends where the button does. */
+.evaluation-choice:not([data-below]) .list-picked { margin-right: 0; padding-right: 0; }
+.evaluation-choice > [data-pressed] .list-picked { opacity: 0.4; transition-duration: 0.05s; }
+/* The rows below make up for their 64ths themselves. */
+.evaluation-form .list-header:lang(zh, en) { padding-top: 10px; }
+/* iOS makes the row half a pixel lower than its content; what a question of one line leaves free stands above the answer. */
+.evaluation-choice[data-below] { min-height: 89.58px; margin-bottom: -0.42px; padding-block: 15px 15.25px; align-items: stretch; }
+.evaluation-choice[data-below]:lang(en) { min-height: 89.52px; }
+.evaluation-choice[data-below]:lang(zh) { min-height: 89.43px; margin-bottom: -0.37px; }
+/* The line stands where it did before the row was so high. */
+.evaluation-choice[data-below]::after { bottom: 0.25px; }
+.evaluation-choice[data-below]:first-child::after { bottom: 0.58px; }
+.evaluation-choice[data-below] > button { row-gap: 4px; align-content: space-between; }
+.evaluation-choice[data-below] .list-picked:lang(en) { position: relative; left: -0.33px; }
+:root:not([data-theme='dark']) .evaluation-by-night, [data-theme='dark'] .evaluation-by-day { display: none; }

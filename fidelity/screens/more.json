@@ -1,0 +1,7 @@
+{
+  "title": "更多",
+  "order": 6,
+  "screens": {
+    "more": { "title": "更多", "steps": [{ "tab": "feature_more_short" }] }
+  }
+}

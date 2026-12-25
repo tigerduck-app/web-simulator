@@ -1,0 +1,138 @@
+/* The list. A row of iOS's lists is 52.33 pt high at least, with what it holds in its middle. */
+.mail-chips { display: flex; gap: 8px; padding: 9px 16px 9.33px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mail-chips::-webkit-scrollbar { display: none; }
+/* The whole row takes the touch, not only its card. */
+.mail-cell { display: block; width: 100%; padding: 4px 16px; }
+.mail-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; padding: 16px; }
+.mail-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mail-sender { min-width: 0; }
+[data-seen] .mail-sender { font-weight: 400; }
+.mail-marks { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; color: var(--text-2); }
+.mail-flag { color: var(--ios-orange); }
+.mail-subject { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+[data-seen] > .mail-subject { color: var(--text-2); }
+
+.mail-bottom { position: absolute; z-index: 11; left: 0; right: 0; bottom: 83px; display: flex; align-items: center; pointer-events: none; }
+.mail-bottom > * { pointer-events: auto; }
+.mail-compose { margin: 0 16px 8px auto; flex: none; }
+.mail-compose { transition: opacity 0.3s, scale 0.45s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.mail-compose[data-away] { opacity: 0; scale: 0; }
+
+/* What waits to be sent */
+.hold-bar { flex: 1; min-width: 0; padding: 0 16px 8px; opacity: 0; translate: 0 100%; visibility: hidden; transition: opacity 0.35s, translate 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), visibility 0s 0.35s; }
+.hold-bar[data-shown] { opacity: 1; translate: 0; visibility: visible; transition-delay: 0s; }
+.hold-card { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 4px 4px 4px 12px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.hold-ring { position: relative; width: 30px; height: 30px; display: grid; place-content: center; color: var(--accent); flex: none; }
+.hold-ring svg { position: absolute; inset: 0; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.hold-ring circle:first-child { stroke: var(--text-2); opacity: 0.3; }
+.hold-text { flex: 1; min-width: 0; }
+.hold-undo { flex: none; min-height: 44px; padding: 0 12px; color: var(--accent); }
+
+/* A row's actions */
+.mail-actions.mail-actions .page-scroll { padding-top: 0; }
+.mail-actions-head { display: flex; align-items: flex-start; gap: 12px; padding: 10px 36px 18px; }
+.mail-actions-head > span { flex: 1; min-width: 0; margin-right: 14px; display: grid; gap: 2px; }
+.mail-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: clip; }
+.mail-tile { display: grid; justify-items: center; gap: 4px; padding: 12px 4px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); }
+.mail-tile .sf { color: var(--accent); }
+/* Wider than its frame, WebKit rounds it the other way. */
+/* On dark glass iOS draws the edges of red text heavier: a shadow without an offset does the same. */
+@container (max-height: 780px) { :root[data-theme='dark'] :is(.mail-delete, .mail-link) .list-destructive { text-shadow: 0 0 0.1px rgb(from currentColor r g b / 0.4); } }
+
+/* A mail */
+.message-body { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 32px; }
+.message-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.message-head .lines { overflow-wrap: anywhere; }
+.message-from { display: flex; align-items: baseline; gap: 8px; }
+.message-from .headline { color: var(--accent); }
+.message-date { margin-left: auto; flex: none; }
+.message-select, .message-plain, .message-source pre { user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+.message-row { display: flex; align-items: baseline; gap: 4px; width: 100%; }
+.message-row-more { padding: 14px 0; }
+.message-people { flex: 1; white-space: pre-wrap; }
+.message-people [data-own] { color: var(--accent); }
+.message-chevron { transition: rotate 0.35s cubic-bezier(0.2, 1.1, 0.4, 1); }
+[aria-expanded='true'] > .message-chevron { rotate: 180deg; }
+.message { --bg: light-dark(#fff, #000); }
+.message-from:has(.tint-badge) ~ * { position: relative; top: 0.36px; }
+.message-head h1:lang(zh) { word-spacing: -0.12px; }
+/* Their glyphs stand closer in a title than in a line of text. */
+.message-head h1 .words > .lens-opens:first-child { margin-left: -0.443em; }
+.message-head h1 .lens-closes { margin-right: -0.36em; }
+.message-line { height: 0.33px; background: linear-gradient(var(--separator) 0 0) var(--text-2); }
+:root[data-theme='dark'] .message-line[data-light-page] { display: none; }
+.message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
+/* A link takes touches a little past its end. */
+.message-link { color: var(--accent); cursor: pointer; }
+/* The kerning of a w and its full stop, which no browser does across the end of an element. */
+.message-link[data-dot] { margin-right: -0.078em; }
+.message-link:lang(zh) { padding-right: 4.24px; margin-right: -4.24px; }
+
+.message-source { display: grid; gap: 8px; justify-items: start; }
+.message-source > button { color: var(--accent); }
+.message-source > div { position: relative; top: -0.67px; width: 100%; }
+.message-source pre { margin: 0; min-height: 16px; font: 12px / 16px ui-monospace, 'SF Mono', Menlo, monospace; white-space: pre-wrap; outline: 0; }
+
+/* The page the app makes around a mail's own HTML, with a browser's own look of each tag. */
+.message-html { margin: 0 -16px; overflow: hidden; color-scheme: light; background: #fff; color: #000; padding: 0 16px; line-height: 1.2953; overflow-wrap: anywhere;
+  text-autospace: no-autospace; user-select: text; -webkit-user-select: text; --mail-link: #0000ee; }
+:root[data-theme='dark'] .message-html[data-light-page] { padding-block: 16px; }
+:root[data-theme='dark'] .message-html:not([data-light-page]) { color-scheme: dark; background: #000; color: #fff; --mail-link: #9e9eff; }
+.message-html :is(p, ul, ol, pre) { margin: 1em 0; }
+.message-html :is(ul, ol) { padding-left: 40px; list-style: disc; }
+.message-html ol { list-style: decimal; }
+/* A font of the mail's own has its own lines, unlike iOS's. The mail has no language there, by which WebKit would choose a Chinese font. */
+.message-html [style*='sans-serif'] { font-family: Helvetica, Arial, sans-serif !important; line-height: normal; }
+.message-html h2 { font-size: 1.5em; font-weight: 700; margin: 0.83em 0; }
+.message-html h4 { font-weight: 700; margin: 1.33em 0; }
+.message-html table { max-width: 100%; border-spacing: 2px; }
+.message-html :is(td, th) { padding: 1px; }
+.message-html [data-url] { color: var(--mail-link); text-decoration: underline; cursor: pointer; }
+.message-html .unloaded { display: inline-block; max-width: 100%; overflow: hidden; padding: 1.67px 2.67px 2.33px 1.67px; box-shadow: inset 0 0 0 0.33px #c1c1c1; }
+/* Another text size leaves that box as it was, and a larger name no longer fits into it. */
+.message-html .unloaded { zoom: calc(1 / var(--zoom)); }
+.message-html [data-larger] .unloaded { color: transparent; }
+.message-html > div :first-child:not(.message-html > div :not(:first-child) *) { margin-top: 0 !important; }
+
+.message-files { display: grid; gap: 8px; }
+.message-file { display: flex; align-items: center; gap: 8px; padding: 16.33px 16px 15.67px; color: var(--text-2); }
+/* iOS counts the width of these symbols down to a pixel. */
+.message-file > .sf { margin-right: -0.33px; }
+.message-file-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.message-file-name > :first-child { color: var(--text); }
+.message-file button { min-width: 44px; display: grid; justify-content: center; color: var(--accent); }
+
+/* Writing */
+/* In English iOS takes Chinese from its font for simplified Chinese. */
+.text-editor:lang(en) { -webkit-locale: 'zh-Hans'; }
+.text-editor.text-editor[data-full] { padding-right: 1px; }
+/* Once the keyboard has been up, the app's text stands a little higher. */
+[data-typed] .text-editor.text-editor { padding-block: 7.33px 8.67px; }
+/* A text longer than the editor's least height scrolls in it by a little. */
+.text-editor.text-editor[data-long] { padding: 7.33px 5px 9.67px; }
+.text-editor.text-editor[data-long]:lang(en) { padding-bottom: 8.67px; }
+.text-editor { display: block; width: 100%; padding: 7.77px 5px 8.23px; resize: none; overflow: hidden; line-height: 22px; }
+.compose .list { padding-bottom: 17.33px; }
+.compose-people { align-items: baseline; gap: 4px; }
+.compose-people:has(.compose-token) { padding-bottom: 15.57px; }
+.compose-flow:has(.compose-token) { position: relative; top: 0.56px; }
+.compose-label { color: rgb(from var(--label) r g b / 0.5); flex: none; }
+.compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: flex-start; }
+.compose-token { display: flex; align-items: center; border-radius: 12px; corner-shape: var(--capsule); background: rgb(from var(--accent) r g b / 0.25); max-width: 100%; overflow-wrap: anywhere; }
+.compose-token > :first-child { padding: 4px 4px 4px 8px; }
+.compose-token .lines { display: block; width: fit-content; }
+.compose-token > :last-child { padding: 4px 8px 4px 0; }
+.compose-token[data-wrong] { color: var(--tint-red); background: rgb(from var(--ios-red) r g b / 0.15); box-shadow: inset 0 0 0 1px rgb(from var(--ios-red) r g b / 0.6); }
+.compose-typing { flex: none; width: 120px; }
+/* As wide as what is typed, so that a long address takes a line of its own. */
+@supports (field-sizing: content) { .compose-typing { field-sizing: content; width: auto; min-width: 120px; max-width: 100%; } }
+@supports not (field-sizing: content) { .compose-typed { flex: 1 0 120px; } }
+.compose-found { display: grid; gap: 0; padding-block: 8px; }
+.compose-found button { display: grid; gap: 2px; padding: 8px 0; text-align: left; }
+/* The row inside is the only child of what swipes, so it draws the line of a row that is not the last. */
+.compose-file .list-row::after { content: ''; position: absolute; left: var(--line); right: 20px; bottom: 0; height: 1px; background: var(--row-line); }
+.compose-size { flex: none;  color: var(--text-2); }
+.compose-error, .compose-error .list-icon { color: var(--tint-red); }
+/* The word of Send has less room around it. */
+.compose .bar-strong { padding: 0 6px; }
+.message-issue .list-texts { color: var(--tint-red); }

@@ -1,0 +1,288 @@
+/* Only browsers without Apple's system font take this one in. */
+@import '@fontsource-variable/inter/wght.css';
+
+/* The app's colours (UI/Theme) and iOS's own, and iOS's text styles at the default size. 1 pt is 1 px. */
+:root {
+  --rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif;
+  /* iOS's corners bend sooner and slower than a circle's: write `border-radius: calc(18px * var(--smooth))`
+     with `corner-shape: var(--smooth-shape)`, and `corner-shape: var(--capsule)` for a side that is all round.
+     A browser without corner-shape draws the plain circle. */
+  --smooth: 1;
+  --smooth-shape: superellipse(1.742);
+  --capsule: superellipse(1.045);
+  --bg: #f2f2f7;
+  --card: #fff;
+  --grouped: #fff;
+  --text: #000;
+  --text-2: rgb(0 0 0 / 0.6);
+  --label: #000;
+  --label-2: rgb(60 60 67 / 0.6);
+  --label-3: rgb(60 60 67 / 0.3);
+  --separator: rgb(60 60 67 / 0.29);
+  /* Between the rows of a list. */
+  --row-line: rgb(0 0 0 / 0.09);
+  --fill: rgb(120 120 128 / 0.2);
+  --fill-2: rgb(120 120 128 / 0.16);
+  --fill-3: rgb(118 118 128 / 0.12);
+  --fill-4: rgb(116 116 128 / 0.08);
+  --gray: #8e8e93;
+  --empty-cell: rgb(0 0 0 / 0.05);
+  --accent: #007aff;
+  --picked: var(--accent);
+  --red: #ff3b30;
+  --red-on-glass: #f53034;
+  --off-on-glass: rgb(0 0 0 / 0.32);
+  --ios-red: #ff383c;
+  --ios-orange: #ff8d28;
+  --ios-yellow: #fc0;
+  --ios-teal: #00c3d0;
+  --ios-blue: #08f;
+  --ios-purple: #cb30e0;
+  --quaternary: rgb(0 0 0 / 0.18);
+  --orange: #ff8d28;
+  --green: #34c759;
+  --indigo: #6155f5;
+  --blue: #007aff;
+  --red-text: #d70015;
+  --change-ink: #7c2d12;
+  --assessment: #a8473f;
+  --tint-green: #196f3d;
+  --tint-blue: #216794;
+  --tint-yellow: #785f00;
+  --tint-coral: #af3427;
+  --tint-red: #af3427;
+  --tint-grey: #576565;
+  --tint-sky: #1f618d;
+  --tint-teal: #0c6d67;
+  --tint-cyan: #1b6984;
+  --tint-orange: #9c4900;
+  --tint-purple: #824b99;
+  --card-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  /* `light`, `dark`, or `flat` for glass that ios/glass leaves to the style. */
+  --glass-look: light;
+  --glass: rgb(255 255 255 / 0.45);
+  --tint-spread: 0.67px;
+  /* The rim lights up what lies under the glass: over a colour it is not white. */
+  --glass-shadow: inset 0 0.34px rgb(255 255 255 / 0.41), inset 0 0.67px rgb(255 255 255 / 0.25), inset 0 1px rgb(255 255 255 / 0.28), inset 0 -0.34px #fff, inset 0 -0.67px rgb(255 255 255 / 0.53), inset 0 -1px rgb(255 255 255 / 0.32), inset 0 2px 7px rgb(10 10 40 / 0.03);
+  --glass-line: 0 0 0 0.34px rgb(0 0 20 / 0.05), 0 0 0 0.67px rgb(0 0 20 / 0.06), -0.34px 0 rgb(0 0 20 / 0.16), 0.34px 0 rgb(0 0 20 / 0.16),
+    -0.67px 0 rgb(0 0 20 / 0.115), 0.67px 0 rgb(0 0 20 / 0.115), 0 3px 10px rgb(0 0 20 / 0.02);
+}
+:root[data-theme='dark'] {
+  --bg: #000;
+  --card: #1f1f1f;
+  --grouped: #1c1c1e;
+  --text: #fff;
+  --text-2: rgb(255 255 255 / 0.6);
+  --label: #fff;
+  --label-2: rgb(235 235 245 / 0.6);
+  --label-3: rgb(235 235 245 / 0.3);
+  --separator: rgb(84 84 88 / 0.6);
+  --row-line: rgb(84 84 88 / 0.5);
+  --fill: rgb(120 120 128 / 0.36);
+  --fill-2: rgb(120 120 128 / 0.32);
+  --fill-3: rgb(118 118 128 / 0.24);
+  --fill-4: rgb(118 118 128 / 0.18);
+  --empty-cell: rgb(255 255 255 / 0.1);
+  --red: #ff453a;
+  --red-on-glass: #ff5c5f;
+  --off-on-glass: rgb(255 255 255 / 0.24);
+  --ios-red: #ff4245;
+  --ios-orange: #ff9230;
+  --ios-yellow: #ffd600;
+  --ios-teal: #00d2e0;
+  --ios-blue: #0091ff;
+  --ios-purple: #db34f2;
+  --quaternary: rgb(255 255 255 / 0.18);
+  --orange: #ff9230;
+  --green: #30d158;
+  --indigo: #6d7cff;
+  --blue: #0a84ff;
+  --red-text: #ff7a72;
+  --change-ink: #fdba74;
+  --assessment: #efaaa2;
+  --tint-green: #2ecc71;
+  --tint-blue: #3498db;
+  --tint-yellow: #f7dc6f;
+  --tint-coral: #ff6b6b;
+  --tint-red: #ff7a72;
+  --tint-grey: #95a5a6;
+  --tint-sky: #85c1e9;
+  --tint-teal: #4ecdc4;
+  --tint-cyan: #45b7d1;
+  --tint-orange: #e67e22;
+  --tint-purple: #bb8fce;
+  --glass-look: dark;
+  --glass: rgb(255 255 255 / 0.122);
+  --tint-spread: 0px;
+  /* A black line at its sides, which only shows on what is not black. */
+  --glass-line: -0.34px 0 rgb(0 0 0 / 0.72), 0.34px 0 rgb(0 0 0 / 0.72), -0.67px 0 rgb(0 0 0 / 0.42), 0.67px 0 rgb(0 0 0 / 0.42);
+  /* In the dark only the top and the bottom edge shine. */
+  --glass-shadow: inset 0 0.34px rgb(255 255 255 / 0.085), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.07), inset 0 4px 4px -3px rgb(255 255 255 / 0.075),
+    inset 0 -0.34px rgb(255 255 255 / 0.085), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.07), inset 0 -4px 4px -3px rgb(255 255 255 / 0.075);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  /* A page filter is how tools that darken or invert pages work. */
+  filter: none !important;
+  forced-color-adjust: none;
+}
+body,
+button,
+input,
+textarea {
+  font: 17px / 20.33px -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif;
+  color: var(--text);
+}
+body {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-touch-callout: none;
+  user-select: none;
+  /* As Core Text: a little space between Chinese and Latin. */
+  text-autospace: normal;
+  -webkit-user-select: none;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  list-style: none;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+  touch-action: manipulation;
+  cursor: inherit;
+}
+input,
+textarea {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  outline: 0;
+  appearance: none;
+  user-select: text;
+  -webkit-user-select: text;
+  caret-color: var(--accent);
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+
+.large-title { font-size: 34px; line-height: 40.67px; --pitch: 41px; --cut: -0.16px; }
+.title-1 { font-size: 28px; line-height: 33.67px; --pitch: 34px; --cut: -0.16px; }
+.title-2 { font-size: 22px; line-height: 26.33px; --pitch: 28px; --cut: -0.84px; }
+.title-3 { font-size: 20px; line-height: 24px; --pitch: 25px; --cut: -0.5px; }
+.headline { font-size: 17px; line-height: 20.33px; --pitch: 22px; --cut: -0.84px; font-weight: 600; }
+.body { font-size: 17px; line-height: 20.33px; --pitch: 22px; }
+.callout { font-size: 16px; line-height: 19.33px; --pitch: 21px; --cut: -0.84px; }
+.subheadline { font-size: 15px; line-height: 18px; --pitch: 20px; --cut: -1.0px; }
+.footnote { font-size: 13px; line-height: 15.67px; --pitch: 18px; --cut: -1.17px; }
+.caption { font-size: 12px; line-height: 14.33px; --pitch: 16px; --cut: -0.83px; }
+.caption-2 { font-size: 11px; line-height: 13.33px; --pitch: 13.33px; --cut: 0.0px; }
+/* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. */
+.lines { line-height: var(--pitch, 22px); margin-block: var(--cut, -0.83px); }
+.medium { font-weight: 500; }
+.semibold { font-weight: 600; }
+.bold { font-weight: 700; }
+/* From 20 pt up iOS has PingFang UI Display, and a page only its Text, whose characters are the same at this size and weight. */
+:is(.large-title, .title-1, .title-2, .title-3) .han { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 0.9662em; font-weight: 416; letter-spacing: 0; line-height: 0; }
+:is(.large-title, .title-1, .title-2, .title-3) .han-comma { font-size: 0.986em; line-height: 0; }
+:is(.large-title, .title-1, .title-2, .title-3).semibold .han { font-weight: 620; }
+:is(.large-title, .title-1, .title-2, .title-3).bold .han { font-weight: 717; }
+.rounded { font-family: var(--rounded); }
+.secondary { color: var(--text-2); }
+.accent { color: var(--accent); }
+.digits { font-variant-numeric: tabular-nums; }
+.one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* WebKit rounds each side of a box to a pixel. From half a pixel to a twentieth more, where whatever is centred comes to lie, the two sides go
+   different ways and the picture is squeezed by a pixel; so all symbols stand a seventh of a pixel further up and left. They are moved by
+   `left` and `top`, for a transform is not rounded at all. */
+.sf { position: relative; left: -0.05px; top: -0.05px; display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
+
+/* ios/glass draws iOS's glass on a canvas of its own. Before it does, and in a browser without WebGL2, there is this one,
+   in two layers around the content so that its blur never takes the content in:
+   what lies under it is mostly blurred with a faint sharp rest, and the rim is drawn over all. */
+.glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+  corner-shape: var(--capsule);
+}
+.glass::before,
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+.glass::before {
+  z-index: -1;
+  opacity: calc(0.96 * var(--seen, 1));
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.glass::after {
+  opacity: var(--seen, 1);
+  box-shadow: var(--glass-shadow), var(--glass-line);
+}
+/* In the dark, what is bright lights the glass only up to here: the first filter cuts off the rest. WebKit makes one
+   filter of two that touch, which cuts nothing, so the blur stands between them. */
+:root[data-theme='dark'] .glass::before {
+  -webkit-backdrop-filter: brightness(2.4) blur(14px) brightness(0.417);
+  backdrop-filter: brightness(2.4) blur(14px) brightness(0.417);
+}
+
+/* SwiftUI's `.glassProminent` and glass with a `.tint`: glass filled with `--fill`, which is the accent. */
+/* How much of the page glass shows as it is, while it pours. */
+@property --glass-clear { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* A round one that flows into it: its centre and radius in points, and how far the two flow together. */
+@property --bud-x { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --bud-y { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --bud { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --meld { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* A tail: where its tip is across, and how high above the glass, or below as less than 0. */
+@property --tail-x { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --tail { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --glass-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
+.glass-tinted { --fill: var(--accent); --glass-tint: var(--fill); color: #fff; }
+.glass-tinted:disabled { --fill: light-dark(rgb(0 0 0 / 0.21), rgb(255 255 255 / 0.055)); color: light-dark(rgb(0 0 0 / 0.41), var(--label-3)); }
+.glass-tinted::before { opacity: var(--seen, 1); background: linear-gradient(var(--fill) 0 0), var(--glass); }
+.glass-tinted::after { box-shadow: inset 0 0.67px 0.34px rgb(255 255 255 / 0.25), inset 0 -0.67px 0.34px rgb(255 255 255 / 0.25), 0 0 0 0.34px rgb(0 0 0 / 0.1); }
+
+:not([data-glass-drawn]) > .glass-view { display: none; }
+.glass-view { position: absolute; z-index: -2; max-width: none; pointer-events: none; opacity: var(--seen, 1); }
+.glass[data-glass-drawn]::before,
+.glass[data-glass-drawn]::after { content: none; }
+
+@supports (corner-shape: superellipse(1.7)) {
+  :root { --smooth: 1.528; }
+}

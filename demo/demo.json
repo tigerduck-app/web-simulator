@@ -1,0 +1,2900 @@
+{
+ "anchor": "2026-10-15",
+ "studentId": "B11308964",
+ "mail": {
+  "studentId": "B11308964",
+  "displayName": {
+   "zh": "示範同學",
+   "en": "Demo Student"
+  },
+  "messages": [
+   {
+    "from": {
+     "name": "教務處",
+     "address": "academic@mail.ntust.edu.tw"
+    },
+    "subject": {
+     "zh": "115 學年度第 1 學期期中考試時間公告",
+     "en": "Midterm exam schedule, fall 2026"
+    },
+    "date": "2026-10-12T09:00:00+08:00",
+    "seen": false,
+    "html": {
+     "zh": "<div style=\"font-family: sans-serif\"><img alt=\"NTUST\"><h2 style=\"color: #1a4f8b\">期中考試時間</h2><p>各位同學好：</p><p>本學期期中考試週將至，<b>各科考試時間</b>請留意各課程公告。</p><table style=\"border-collapse: collapse\"><tbody><tr><td style=\"border: 1px solid #ccc; padding: 4px\">期中考試週</td><td style=\"border: 1px solid #ccc; padding: 4px\">詳見學校行事曆</td></tr></tbody></table><p>教務處 敬啟</p></div>",
+     "en": "<div style=\"font-family: sans-serif\"><img alt=\"NTUST\"><h2 style=\"color: #1a4f8b\">Midterm exams</h2><p>Dear students,</p><p>Midterm week is coming up. Please check each course's announcements for <b>its exam time</b>.</p><table style=\"border-collapse: collapse\"><tbody><tr><td style=\"border: 1px solid #ccc; padding: 4px\">Midterm week</td><td style=\"border: 1px solid #ccc; padding: 4px\">See the academic calendar</td></tr></tbody></table><p>Office of Academic Affairs</p></div>"
+    },
+    "remoteImages": true
+   },
+   {
+    "from": {
+     "name": "圖書館",
+     "address": "library@mail.ntust.edu.tw"
+    },
+    "subject": {
+     "zh": "圖書館國慶日開放時間異動",
+     "en": "Library hours over the National Day holiday"
+    },
+    "date": "2026-10-13T14:30:00+08:00",
+    "seen": true,
+    "plain": {
+     "zh": "各位讀者好：\n\n國慶日連假期間開放時間異動，詳見附件或 https://www.lib.ntust.edu.tw。如有疑問請來信 library@mail.ntust.edu.tw。\n\n圖書館",
+     "en": "Hello,\n\nOpening hours change over the National Day holiday. See the attached schedule or https://www.lib.ntust.edu.tw. For questions, write to library@mail.ntust.edu.tw.\n\nLibrary"
+    },
+    "attachments": [
+     {
+      "name": {
+       "zh": "開放時間.pdf",
+       "en": "opening-hours.pdf"
+      },
+      "type": "application/pdf",
+      "size": 686,
+      "body": "opening-hours.svg"
+     }
+    ]
+   },
+   {
+    "from": {
+     "name": "Coursera",
+     "address": "no-reply@t.mail.coursera.org"
+    },
+    "subject": {
+     "zh": "你的課程本週開始",
+     "en": "Your course starts this week"
+    },
+    "date": "2026-10-13T20:10:00+08:00",
+    "seen": false,
+    "plain": {
+     "zh": "你好，\n\n你報名的課程將於本週開始，祝學習愉快！",
+     "en": "Hi,\n\nThe course you enrolled in starts this week. Happy learning!"
+    }
+   },
+   {
+    "from": {
+     "name": "NTUST Mail Admin",
+     "address": "admin@ntust-mail-verify.com"
+    },
+    "subject": {
+     "zh": "【重要】信箱容量已滿，請立即驗證帳號",
+     "en": "[Important] Mailbox full — verify your account now"
+    },
+    "date": "2026-10-14T08:05:00+08:00",
+    "seen": false,
+    "html": {
+     "zh": "<p>您的信箱容量已滿，24 小時內未完成驗證將停用帳號。</p><p>請點選 <a role=\"link\" tabindex=\"0\" data-url=\"https://ntust-mail-verify.com/login\">https://mail.ntust.edu.tw</a> 重新登入並輸入密碼。</p>",
+     "en": "<p>Your mailbox is full. Accounts not verified within 24 hours will be suspended.</p><p>Click <a role=\"link\" tabindex=\"0\" data-url=\"https://ntust-mail-verify.com/login\">https://mail.ntust.edu.tw</a> to sign in again and enter your password.</p>"
+    }
+   },
+   {
+    "folder": "drafts",
+    "from": {
+     "name": "示範同學",
+     "address": "b11308964@mail.ntust.edu.tw"
+    },
+    "to": [
+     {
+      "name": "資訊工程系辦公室",
+      "address": "cs-office@mail.ntust.edu.tw"
+     }
+    ],
+    "subject": {
+     "zh": "詢問轉系申請截止日期",
+     "en": "Question about the transfer application deadline"
+    },
+    "date": "2026-10-14T21:40:00+08:00",
+    "seen": true,
+    "plain": {
+     "zh": "您好，\n\n想請問轉系申請的截止日期是什麼時候呢？謝謝。",
+     "en": "Hello,\n\nCould you tell me the deadline for the department-transfer application? Thank you."
+    }
+   },
+   {
+    "folder": "sent",
+    "from": {
+     "name": "示範同學",
+     "address": "b11308964@mail.ntust.edu.tw"
+    },
+    "to": [
+     {
+      "name": "教務處",
+      "address": "academic@mail.ntust.edu.tw"
+     }
+    ],
+    "subject": {
+     "zh": "Re: 115 學年度第 1 學期期中考試時間公告",
+     "en": "Re: Midterm exam schedule, fall 2026"
+    },
+    "date": "2026-10-12T10:15:00+08:00",
+    "seen": true,
+    "plain": {
+     "zh": "收到，謝謝提醒！",
+     "en": "Got it, thanks for the reminder!"
+    }
+   }
+  ]
+ },
+ "libraryQr": {
+  "content": "https://youtu.be/dQw4w9WgXcQ?si=CQQ7LP-6WHftwFCZ",
+  "fakeLoggedIn": true,
+  "modules": [
+   "111111100000111011011101101111111",
+   "100000100011111111000010001000001",
+   "101110101110110011101110001011101",
+   "101110101011101010001110001011101",
+   "101110101000000100100001001011101",
+   "100000101101010111001010101000001",
+   "111111101010101010101010101111111",
+   "000000001010001100000100000000000",
+   "101111100101111111101010001111100",
+   "000011000011100000010101001101110",
+   "111010100001100110101010111010110",
+   "010011010101101100011100010011100",
+   "100011101111000100100110011001000",
+   "001011011011101111001101010110111",
+   "001011100000101000110000111010010",
+   "100111010111111010011101011110100",
+   "011001100100101010011010010111001",
+   "001100001110100111011101011101101",
+   "100100100001100111001000001110100",
+   "011010010001011001100110011111110",
+   "011111110000100110001110100111011",
+   "111001001001000100100111010101101",
+   "100001110110110111001110101010010",
+   "101001001010101100000111010010000",
+   "100110100001011101001000111111100",
+   "000000001110101010101001100010111",
+   "111111100110110100100001101010100",
+   "100000101011101100001101100011110",
+   "101110101111010000100100111111001",
+   "101110101011000110001001010010101",
+   "101110101110111001010011001101000",
+   "100000100001011010011110110010100",
+   "111111101100101010010010100100010"
+  ]
+ },
+ "courses": [
+  {
+   "courseNo": "AB1234567",
+   "name": {
+    "zh": "還我茶覺",
+    "en": "Give me 茶覺"
+   },
+   "instructor": {
+    "zh": "台科大",
+    "en": "NTUST"
+   },
+   "credits": 1,
+   "classroom": "T3 Cafeteria",
+   "colorHex": "#BA68C8",
+   "schedule": {
+    "2": [
+     "8",
+     "9"
+    ]
+   }
+  },
+  {
+   "courseNo": "CS3005301",
+   "name": {
+    "zh": "資料結構",
+    "en": "Data Structures"
+   },
+   "instructor": {
+    "zh": "王小明",
+    "en": "Wang Hsiao-Ming"
+   },
+   "credits": 3,
+   "classroom": "TR-513",
+   "colorHex": "#E57373",
+   "schedule": {
+    "1": [
+     "2",
+     "3",
+     "4"
+    ],
+    "3": [
+     "6",
+     "7"
+    ]
+   },
+   "classroomMap": {
+    "3-6": "TR-215",
+    "3-7": "TR-215"
+   }
+  },
+  {
+   "courseNo": "CS3204301",
+   "name": {
+    "zh": "作業系統",
+    "en": "Operating Systems"
+   },
+   "instructor": {
+    "zh": "李美華",
+    "en": "Li Mei-Hua"
+   },
+   "credits": 3,
+   "classroom": "TR-311",
+   "colorHex": "#64B5F6",
+   "schedule": {
+    "2": [
+     "3",
+     "4"
+    ],
+    "4": [
+     "3",
+     "4"
+    ]
+   }
+  },
+  {
+   "courseNo": "GE1001301",
+   "name": {
+    "zh": "藝術與生活",
+    "en": "Art and Life"
+   },
+   "instructor": {
+    "zh": "陳大文",
+    "en": "Chen Ta-Wen"
+   },
+   "credits": 2,
+   "classroom": "IB-101",
+   "colorHex": "#81C784",
+   "schedule": {
+    "5": [
+     "6",
+     "7"
+    ]
+   }
+  },
+  {
+   "courseNo": "EE2004301",
+   "name": {
+    "zh": "線性代數",
+    "en": "Linear Algebra"
+   },
+   "instructor": {
+    "zh": "張志豪",
+    "en": "Chang Chih-Hao"
+   },
+   "credits": 3,
+   "classroom": "EE-201",
+   "colorHex": "#FFB74D",
+   "schedule": {
+    "2": [
+     "6",
+     "7"
+    ],
+    "4": [
+     "8"
+    ]
+   }
+  }
+ ],
+ "classmates": [
+  {
+   "studentId": "B11308965",
+   "nickname": {
+    "zh": "小鴨",
+    "en": "Duckling"
+   },
+   "courses": [
+    {
+     "courseNo": "CS3005301",
+     "name": {
+      "zh": "資料結構",
+      "en": "Data Structures"
+     },
+     "instructor": {
+      "zh": "王小明",
+      "en": "Wang Hsiao-Ming"
+     },
+     "credits": 3,
+     "classroom": "TR-513",
+     "schedule": {
+      "1": [
+       "2",
+       "3",
+       "4"
+      ],
+      "3": [
+       "6",
+       "7"
+      ]
+     },
+     "classroomMap": {
+      "3-6": "TR-215",
+      "3-7": "TR-215"
+     }
+    },
+    {
+     "courseNo": "MA2012301",
+     "name": {
+      "zh": "機率",
+      "en": "Probability"
+     },
+     "instructor": {
+      "zh": "陳美玲",
+      "en": "Chen Mei-Ling"
+     },
+     "credits": 3,
+     "classroom": "TR-411",
+     "schedule": {
+      "2": [
+       "3",
+       "4"
+      ],
+      "4": [
+       "3",
+       "4"
+      ]
+     }
+    },
+    {
+     "courseNo": "CS3011301",
+     "name": {
+      "zh": "計算機網路",
+      "en": "Computer Networks"
+     },
+     "instructor": {
+      "zh": "林志豪",
+      "en": "Lin Chih-Hao"
+     },
+     "credits": 3,
+     "classroom": "RB-105",
+     "schedule": {
+      "3": [
+       "3",
+       "4"
+      ],
+      "5": [
+       "8"
+      ]
+     }
+    },
+    {
+     "courseNo": "PE1018301",
+     "name": {
+      "zh": "羽球",
+      "en": "Badminton"
+     },
+     "instructor": {
+      "zh": "張育成",
+      "en": "Chang Yu-Cheng"
+     },
+     "credits": 0,
+     "classroom": "Gym",
+     "schedule": {
+      "5": [
+       "3",
+       "4"
+      ]
+     }
+    },
+    {
+     "courseNo": "EE2004301",
+     "name": {
+      "zh": "線性代數",
+      "en": "Linear Algebra"
+     },
+     "instructor": {
+      "zh": "張志豪",
+      "en": "Chang Chih-Hao"
+     },
+     "credits": 3,
+     "classroom": "EE-201",
+     "schedule": {
+      "2": [
+       "6",
+       "7"
+      ],
+      "4": [
+       "8"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "penPal": {
+  "studentId": "B11308966",
+  "name": {
+   "zh": "林小虎",
+   "en": "Lin Hsiao-Hu"
+  },
+  "courses": [
+   {
+    "courseNo": "CS3005301",
+    "name": {
+     "zh": "資料結構",
+     "en": "Data Structures"
+    },
+    "instructor": {
+     "zh": "王小明",
+     "en": "Wang Hsiao-Ming"
+    },
+    "credits": 3,
+    "classroom": "TR-513",
+    "colorHex": "#4DB6AC",
+    "schedule": {
+     "1": [
+      "2",
+      "3",
+      "4"
+     ],
+     "3": [
+      "6",
+      "7"
+     ]
+    },
+    "classroomMap": {
+     "3-6": "TR-215",
+     "3-7": "TR-215"
+    }
+   },
+   {
+    "courseNo": "CS3011301",
+    "name": {
+     "zh": "計算機網路",
+     "en": "Computer Networks"
+    },
+    "instructor": {
+     "zh": "林志豪",
+     "en": "Lin Chih-Hao"
+    },
+    "credits": 3,
+    "classroom": "RB-105",
+    "colorHex": "#F06292",
+    "schedule": {
+     "3": [
+      "3",
+      "4"
+     ],
+     "5": [
+      "8"
+     ]
+    }
+   },
+   {
+    "courseNo": "PE1018301",
+    "name": {
+     "zh": "羽球",
+     "en": "Badminton"
+    },
+    "instructor": {
+     "zh": "張育成",
+     "en": "Chang Yu-Cheng"
+    },
+    "credits": 0,
+    "classroom": "Gym",
+    "colorHex": "#9575CD",
+    "schedule": {
+     "5": [
+      "3",
+      "4"
+     ]
+    }
+   }
+  ],
+  "clubs": [
+   {
+    "id": 990002,
+    "colorHex": "#4DD0E1"
+   }
+  ],
+  "assignments": [
+   {
+    "id": 910001,
+    "courseNo": "CS3005301",
+    "title": {
+     "zh": "作業三：平衡二元樹",
+     "en": "Homework 3: Balanced Binary Trees"
+    },
+    "due": "2026-10-15T23:59",
+    "description": {
+     "zh": "實作 AVL 樹的插入與刪除，並附上測試結果。\n以 PDF 繳交報告。",
+     "en": "Implement insertion and deletion for an AVL tree and include your test results.\nSubmit the report as a PDF."
+    }
+   },
+   {
+    "id": 910002,
+    "courseNo": "CS3011301",
+    "title": {
+     "zh": "實驗一：封包擷取",
+     "en": "Lab 1: Packet Capture"
+    },
+    "due": "2026-10-22T18:00",
+    "description": {
+     "zh": "用 Wireshark 擷取一次 HTTP 連線，說明三向交握的每個封包。",
+     "en": "Capture one HTTP connection with Wireshark and explain each packet of the three-way handshake."
+    }
+   }
+  ]
+ },
+ "assignments": [
+  {
+   "id": "900001",
+   "courseNo": "CS3005301",
+   "courseName": "Data Structures",
+   "title": "Homework 3: Balanced Binary Trees",
+   "due": "2026-10-15T23:59",
+   "completed": false
+  },
+  {
+   "id": "900002",
+   "courseNo": "CS3204301",
+   "courseName": "Operating Systems",
+   "title": "Lab 2: Process Scheduling",
+   "due": "2026-10-20T18:00",
+   "completed": false
+  },
+  {
+   "id": "900003",
+   "courseNo": "EE2004301",
+   "courseName": "Linear Algebra",
+   "title": "Exercises 4.1 – 4.3",
+   "due": "2026-10-10T23:59",
+   "completed": true
+  },
+  {
+   "id": "900004",
+   "courseNo": "CS3005301",
+   "courseName": "Data Structures",
+   "title": "Homework 1: Arrays and Lists",
+   "due": "2026-09-24T23:59",
+   "completed": true
+  },
+  {
+   "id": "900005",
+   "courseNo": "CS3005301",
+   "courseName": "Data Structures",
+   "title": "Homework 2: Stacks and Queues",
+   "due": "2026-10-01T23:59",
+   "completed": true
+  }
+ ],
+ "bulletins": [
+  {
+   "title": "圖書館換證系統維護通知",
+   "org": "圖書館",
+   "summary": "近日凌晨 02:00–06:00 進行系統維護，期間虛擬證無法使用。",
+   "tags": [
+    "圖書館"
+   ],
+   "postedAt": "2026-10-14T14:30:00Z"
+  },
+  {
+   "title": "校園徵才博覽會報名開始",
+   "org": "學務處",
+   "summary": "本年度校園徵才博覽會即日起開放報名。",
+   "tags": [
+    "活動",
+    "就業"
+   ],
+   "postedAt": "2026-10-12T11:00:00Z"
+  }
+ ],
+ "calendar": [
+  {
+   "title": "開學日",
+   "date": "2026-09-14",
+   "source": "semester"
+  },
+  {
+   "title": "中秋節",
+   "date": "2026-10-21",
+   "source": "holiday"
+  },
+  {
+   "title": "期中考週",
+   "date": "2026-10-19",
+   "source": "exam"
+  }
+ ],
+ "courseChanges": [
+  {
+   "id": 1,
+   "courseNo": "CS3005301",
+   "kind": "assessment",
+   "weekday": 3,
+   "periods": [
+    "6",
+    "7"
+   ],
+   "note": {
+    "zh": "期中考",
+    "en": "Midterm exam"
+   }
+  },
+  {
+   "id": 2,
+   "courseNo": "CS3005301",
+   "kind": "room",
+   "weekday": 3,
+   "periods": [
+    "6",
+    "7"
+   ],
+   "room": "TR-313"
+  },
+  {
+   "id": 3,
+   "courseNo": "CS3204301",
+   "kind": "online",
+   "weekday": 4,
+   "periods": [
+    "3",
+    "4"
+   ]
+  },
+  {
+   "id": 4,
+   "courseNo": "EE2004301",
+   "kind": "note",
+   "weekday": 4,
+   "periods": [
+    "8"
+   ],
+   "note": {
+    "zh": "補課",
+    "en": "Make-up class"
+   }
+  }
+ ],
+ "scores": {
+  "student": {
+   "zh": "示範同學",
+   "en": "Demo Student"
+  },
+  "terms": [
+   {
+    "termsAgo": 4,
+    "semester": {
+     "classRank": 8,
+     "deptRank": 15,
+     "gpa": 3.85
+    },
+    "cumulative": {
+     "classRank": 8,
+     "deptRank": 15,
+     "gpa": 3.85
+    },
+    "courses": [
+     {
+      "code": "MA1001301",
+      "name": {
+       "zh": "微積分（一）",
+       "en": "Calculus (I)"
+      },
+      "credits": 3,
+      "grade": "A-"
+     },
+     {
+      "code": "PH1003301",
+      "name": {
+       "zh": "普通物理（一）",
+       "en": "General Physics (I)"
+      },
+      "credits": 3,
+      "grade": "B+"
+     },
+     {
+      "code": "CS1001301",
+      "name": {
+       "zh": "計算機概論",
+       "en": "Introduction to Computer Science"
+      },
+      "credits": 3,
+      "grade": "A+"
+     },
+     {
+      "code": "CS1002301",
+      "name": {
+       "zh": "程式設計（一）",
+       "en": "Programming (I)"
+      },
+      "credits": 3,
+      "grade": "A"
+     },
+     {
+      "code": "FL1001301",
+      "name": {
+       "zh": "英文（一）",
+       "en": "English (I)"
+      },
+      "credits": 2,
+      "grade": "A"
+     },
+     {
+      "code": "PE1001301",
+      "name": {
+       "zh": "體育（一）",
+       "en": "Physical Education (I)"
+      },
+      "credits": 0,
+      "grade": "通過",
+      "status": "passed"
+     }
+    ]
+   },
+   {
+    "termsAgo": 3,
+    "semester": {
+     "classRank": 14,
+     "deptRank": 27,
+     "gpa": 3.59
+    },
+    "cumulative": {
+     "classRank": 10,
+     "deptRank": 19,
+     "gpa": 3.71
+    },
+    "courses": [
+     {
+      "code": "MA1002301",
+      "name": {
+       "zh": "微積分（二）",
+       "en": "Calculus (II)"
+      },
+      "credits": 3,
+      "grade": "B+"
+     },
+     {
+      "code": "CS1003301",
+      "name": {
+       "zh": "程式設計（二）",
+       "en": "Programming (II)"
+      },
+      "credits": 3,
+      "grade": "A"
+     },
+     {
+      "code": "CS1004301",
+      "name": {
+       "zh": "離散數學",
+       "en": "Discrete Mathematics"
+      },
+      "credits": 3,
+      "grade": "A-"
+     },
+     {
+      "code": "EE1001301",
+      "name": {
+       "zh": "數位邏輯",
+       "en": "Digital Logic"
+      },
+      "credits": 3,
+      "grade": "B"
+     },
+     {
+      "code": "FL1002301",
+      "name": {
+       "zh": "英文（二）",
+       "en": "English (II)"
+      },
+      "credits": 2,
+      "grade": "A-"
+     },
+     {
+      "code": "GE1101301",
+      "name": {
+       "zh": "台灣歷史與文化",
+       "en": "Taiwanese History and Culture"
+      },
+      "credits": 2,
+      "grade": "A"
+     },
+     {
+      "code": "PE1002301",
+      "name": {
+       "zh": "體育（二）",
+       "en": "Physical Education (II)"
+      },
+      "credits": 0,
+      "grade": "通過",
+      "status": "passed"
+     }
+    ]
+   },
+   {
+    "termsAgo": 2,
+    "semester": {
+     "classRank": 6,
+     "deptRank": 11,
+     "gpa": 3.89
+    },
+    "cumulative": {
+     "classRank": 7,
+     "deptRank": 13,
+     "gpa": 3.77
+    },
+    "courses": [
+     {
+      "code": "CS2001301",
+      "name": {
+       "zh": "計算機組織",
+       "en": "Computer Organization"
+      },
+      "credits": 3,
+      "grade": "B+"
+     },
+     {
+      "code": "CS2002301",
+      "name": {
+       "zh": "物件導向程式設計",
+       "en": "Object-Oriented Programming"
+      },
+      "credits": 3,
+      "grade": "A+"
+     },
+     {
+      "code": "MA2003301",
+      "name": {
+       "zh": "機率與統計",
+       "en": "Probability and Statistics"
+      },
+      "credits": 3,
+      "grade": "A-"
+     },
+     {
+      "code": "CS2006301",
+      "name": {
+       "zh": "資料庫系統",
+       "en": "Database Systems"
+      },
+      "credits": 3,
+      "grade": "A"
+     },
+     {
+      "code": "GE1205301",
+      "name": {
+       "zh": "音樂欣賞",
+       "en": "Music Appreciation"
+      },
+      "credits": 2,
+      "grade": "A+"
+     }
+    ]
+   },
+   {
+    "termsAgo": 1,
+    "semester": {
+     "classRank": 12,
+     "deptRank": 22,
+     "gpa": 3.57
+    },
+    "cumulative": {
+     "classRank": 9,
+     "deptRank": 16,
+     "gpa": 3.72
+    },
+    "courses": [
+     {
+      "code": "CS2003301",
+      "name": {
+       "zh": "演算法",
+       "en": "Algorithms"
+      },
+      "credits": 3,
+      "grade": "A-"
+     },
+     {
+      "code": "CS2004301",
+      "name": {
+       "zh": "軟體工程",
+       "en": "Software Engineering"
+      },
+      "credits": 3,
+      "grade": "B+"
+     },
+     {
+      "code": "CS2005301",
+      "name": {
+       "zh": "系統程式",
+       "en": "System Programming"
+      },
+      "credits": 3,
+      "grade": "A"
+     },
+     {
+      "code": "MA2004301",
+      "name": {
+       "zh": "工程數學",
+       "en": "Engineering Mathematics"
+      },
+      "credits": 3,
+      "grade": "B"
+     },
+     {
+      "code": "FL2001301",
+      "name": {
+       "zh": "英文簡報",
+       "en": "English Presentations"
+      },
+      "credits": 2,
+      "grade": "A"
+     },
+     {
+      "code": "SL1001301",
+      "name": {
+       "zh": "服務學習",
+       "en": "Service Learning"
+      },
+      "credits": 0,
+      "grade": "通過",
+      "status": "passed"
+     }
+    ]
+   }
+  ]
+ },
+ "clubs": [
+  {
+   "id": 990001,
+   "name": {
+    "zh": "開源技術開發研究社",
+    "en": "Open Source Technology Development Research Club"
+   },
+   "attribute": "學藝性",
+   "subscribed": true,
+   "activities": [
+    {
+     "id": 991001,
+     "name": {
+      "zh": "期初社員大會",
+      "en": "Start-of-term general meeting"
+     },
+     "weekday": 3,
+     "start": "19:00",
+     "end": "21:00",
+     "location": "TR-214",
+     "type": "社課或會議"
+    }
+   ]
+  },
+  {
+   "id": 990002,
+   "name": {
+    "zh": "資訊安全研究社",
+    "en": "Cyber Security Research Club"
+   },
+   "attribute": "學藝性",
+   "subscribed": true,
+   "activities": [
+    {
+     "id": 991002,
+     "name": {
+      "zh": "Kali Linux 101 — 從 pwd 到 root",
+      "en": "Kali Linux 101 — from pwd to root"
+     },
+     "weekday": 1,
+     "start": "19:00",
+     "end": "21:00",
+     "location": "TR-211",
+     "type": "社課或會議"
+    }
+   ]
+  }
+ ],
+ "moodle": {
+  "ownMemberId": 9001,
+  "notifications": {
+   "methods": [
+    {
+     "id": "popup",
+     "name": {
+      "zh": "網頁彈出式通知",
+      "en": "Web"
+     }
+    },
+    {
+     "id": "email",
+     "name": "Email"
+    }
+   ],
+   "components": [
+    {
+     "name": {
+      "zh": "作業",
+      "en": "Assignment"
+     },
+     "preferences": [
+      {
+       "key": "mod_assign_assign_notification",
+       "name": {
+        "zh": "作業的通知",
+        "en": "Assignment notifications"
+       },
+       "enabled": [
+        "popup",
+        "email"
+       ]
+      },
+      {
+       "key": "mod_assign_assign_due_soon",
+       "name": {
+        "zh": "即將到期的作業通知",
+        "en": "Assignment due soon notification"
+       },
+       "enabled": [
+        "popup",
+        "email"
+       ]
+      },
+      {
+       "key": "mod_assign_assign_overdue",
+       "name": {
+        "zh": "作業逾期通知",
+        "en": "Assignment overdue notification"
+       },
+       "enabled": [
+        "popup"
+       ]
+      },
+      {
+       "key": "mod_assign_assign_due_digest",
+       "name": {
+        "zh": "7 天內到期的作業通知",
+        "en": "Assignments due in 7 days notification"
+       },
+       "enabled": [
+        "popup"
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "zh": "討論區",
+      "en": "Forum"
+     },
+     "preferences": [
+      {
+       "key": "mod_forum_posts",
+       "name": {
+        "zh": "訂閱的討論區貼文",
+        "en": "Subscribed forum posts"
+       },
+       "enabled": [
+        "popup",
+        "email"
+       ]
+      },
+      {
+       "key": "mod_forum_digests",
+       "name": {
+        "zh": "訂閱的討論區摘要",
+        "en": "Subscribed forum digests"
+       },
+       "enabled": []
+      }
+     ]
+    },
+    {
+     "name": {
+      "zh": "測驗卷",
+      "en": "Quiz"
+     },
+     "preferences": [
+      {
+       "key": "mod_quiz_quiz_open_soon",
+       "name": {
+        "zh": "測驗即將開始",
+        "en": "Quiz opens soon"
+       },
+       "enabled": [
+        "popup"
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "zh": "系統",
+      "en": "System"
+     },
+     "preferences": [
+      {
+       "key": "moodle_gradenotifications",
+       "name": {
+        "zh": "成績通知",
+        "en": "Grade notifications"
+       },
+       "enabled": [
+        "popup",
+        "email"
+       ]
+      },
+      {
+       "key": "moodle_coursecontentupdated",
+       "name": {
+        "zh": "課程內容變更紀錄",
+        "en": "Course content changes"
+       },
+       "enabled": [
+        "popup"
+       ]
+      },
+      {
+       "key": "moodle_newlogin",
+       "name": {
+        "zh": "新的登入通知",
+        "en": "New login notifications"
+       },
+       "enabled": [
+        "email"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "courses": [
+   {
+    "courseNo": "CS3005301",
+    "moodleId": 90501,
+    "assignments": [
+     {
+      "id": 900001,
+      "cmid": 950001,
+      "intro": {
+       "zh": "<p>實作一個 <strong>AVL 樹</strong>，支援插入、刪除與查詢，並與未平衡的二元搜尋樹比較效能。</p><ul><li>請附上測試程式與執行結果</li><li>報告以 PDF 繳交</li></ul>",
+       "en": "<p>Implement an <strong>AVL tree</strong> with insert, delete and search, and compare its performance with an unbalanced binary search tree.</p><ul><li>Include your tests and their output</li><li>Submit the report as a PDF</li></ul>"
+      },
+      "attachments": [
+       {
+        "name": "hw3.pdf",
+        "size": 1687,
+        "mime": "application/pdf",
+        "body": "hw3.svg"
+       }
+      ],
+      "submission": {
+       "status": "draft",
+       "time": "2026-10-11T21:40",
+       "text": {
+        "zh": "<p>草稿：目前完成插入與旋轉，刪除還在寫。</p>",
+        "en": "<p>Draft: insertion and rotations done, deletion still in progress.</p>"
+       }
+      }
+     },
+     {
+      "id": 900004,
+      "cmid": 950004,
+      "intro": {
+       "zh": "<p>以陣列與鏈結串列各實作一個動態清單，比較插入與刪除的時間。</p>",
+       "en": "<p>Implement a dynamic list with an array and with a linked list, and compare their insertion and deletion times.</p>"
+      },
+      "submission": {
+       "status": "submitted",
+       "time": "2026-09-23T20:15",
+       "text": {
+        "zh": "<p>兩種實作都已完成，陣列版的插入在串列前段較慢。</p>",
+        "en": "<p>Both versions are done; the array version inserts more slowly near the front.</p>"
+       },
+       "grade": {
+        "grade": "92.00 / 100.00",
+        "gradedAt": "2026-09-28T10:30",
+        "feedback": {
+         "zh": "<p>寫得很好，記得處理空串列的情況。</p>",
+         "en": "<p>Well done. Remember to handle the empty list.</p>"
+        }
+       }
+      }
+     },
+     {
+      "id": 900005,
+      "cmid": 950005,
+      "intro": {
+       "zh": "<p>用堆疊檢查括號是否成對，並用兩個堆疊實作佇列。</p>",
+       "en": "<p>Check that brackets match with a stack, and build a queue from two stacks.</p>"
+      },
+      "submission": {
+       "status": "submitted",
+       "time": "2026-09-30T22:05",
+       "text": {
+        "zh": "<p>兩題都已完成。</p>",
+        "en": "<p>Both parts are done.</p>"
+       },
+       "grade": {
+        "grade": "85.00 / 100.00",
+        "gradedAt": "2026-10-05T14:00"
+       }
+      }
+     }
+    ],
+    "fullname": {
+     "zh": "1151 CS3005301 資料結構",
+     "en": "1151 CS3005301 Data Structures"
+    },
+    "summary": {
+     "zh": "<p>本課程介紹常用的資料結構與其分析方法，著重於實作與效能比較。</p><ul><li>陣列、串列、堆疊與佇列</li><li>樹、平衡樹與堆積</li><li>圖與最短路徑</li></ul><p>教科書：<em>Data Structures and Algorithms in C++</em>，作業與講義皆在 Moodle 公告。</p>",
+     "en": "<p>An introduction to the common data structures and how to analyse them, with an emphasis on implementation and measuring performance.</p><ul><li>Arrays, lists, stacks and queues</li><li>Trees, balanced trees and heaps</li><li>Graphs and shortest paths</li></ul><p>Textbook: <em>Data Structures and Algorithms in C++</em>. Homework and slides are posted on Moodle.</p>"
+    },
+    "announcements": [
+     {
+      "id": 95001,
+      "created": "2026-09-14T09:00",
+      "pinned": true,
+      "unread": false,
+      "author": {
+       "zh": "王小明",
+       "en": "Wang Hsiao-Ming"
+      },
+      "authorId": 9101,
+      "title": {
+       "zh": "課程大綱與評分方式",
+       "en": "Syllabus and grading"
+      },
+      "message": {
+       "zh": "<p>各位同學好，課程大綱已上傳，請參考附件。</p><h4>評分方式</h4><ul><li>作業 40%</li><li>期中考 25%</li><li>期末考 25%</li><li>小考 10%</li></ul><p>如有問題歡迎來信或於 office hour 詢問。</p>",
+       "en": "<p>Hello everyone, the syllabus is attached.</p><h4>Grading</h4><ul><li>Homework 40%</li><li>Midterm 25%</li><li>Final 25%</li><li>Quizzes 10%</li></ul><p>Email me or come to office hours with any questions.</p>"
+      },
+      "attachments": [
+       {
+        "name": "syllabus.pdf",
+        "size": 1028,
+        "mime": "application/pdf",
+        "body": "syllabus.svg"
+       }
+      ]
+     },
+     {
+      "id": 95002,
+      "created": "2026-09-28T20:00",
+      "pinned": false,
+      "unread": true,
+      "author": {
+       "zh": "王小明",
+       "en": "Wang Hsiao-Ming"
+      },
+      "authorId": 9101,
+      "title": {
+       "zh": "作業三：平衡二元樹",
+       "en": "Homework 3: balanced binary trees"
+      },
+      "message": {
+       "zh": "<p>作業三已公布，請於作業頁面所列期限前繳交。請實作 AVL 樹的插入與刪除，並附上測試結果。</p><p>遲交每日扣 10%。</p>",
+       "en": "<p>Homework 3 is out; hand it in by the deadline on its assignment page. Implement insertion and deletion for an AVL tree and include your test results.</p><p>Late work loses 10% a day.</p>"
+      },
+      "attachments": [
+       {
+        "name": "hw3.pdf",
+        "size": 1687,
+        "mime": "application/pdf",
+        "body": "hw3.svg"
+       },
+       {
+        "name": "hw3-starter.zip",
+        "size": 298,
+        "mime": "application/zip",
+        "entries": [
+         {
+          "name": "avl.cpp",
+          "size": 391,
+          "modified": "2026-09-14T08:00",
+          "body": "avl.cpp"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 95003,
+      "created": "2026-10-01T12:15",
+      "pinned": false,
+      "unread": false,
+      "author": {
+       "zh": "林助教",
+       "en": "TA Lin"
+      },
+      "authorId": 9102,
+      "title": {
+       "zh": "助教時間異動",
+       "en": "TA office hours moved"
+      },
+      "message": {
+       "zh": "<p>本週起助教時間改為每週三 15:30–17:00，地點 TR-411。</p>",
+       "en": "<p>From this week, TA office hours are Wednesdays 15:30–17:00 in TR-411.</p>"
+      }
+     },
+     {
+      "id": 95004,
+      "created": "2026-10-12T10:30",
+      "pinned": false,
+      "unread": true,
+      "author": {
+       "zh": "王小明",
+       "en": "Wang Hsiao-Ming"
+      },
+      "authorId": 9101,
+      "title": {
+       "zh": "期中考範圍與教室",
+       "en": "Midterm scope and room"
+      },
+      "message": {
+       "zh": "<p>期中考將於<strong>期中考週</strong>上課時間舉行，地點 TR-313。</p><ol><li>範圍：第 1–7 章</li><li>可攜帶一張 A4 手寫筆記</li></ol><p>考古題請見<a role=\"link\" tabindex=\"0\" data-url=\"https://moodle2.ntust.edu.tw/course/view.php?id=90501\">課程頁面</a>。</p>",
+       "en": "<p>The midterm is in class time <strong>during midterm week</strong>, room TR-313.</p><ol><li>Scope: chapters 1–7</li><li>One handwritten A4 sheet allowed</li></ol><p>Past papers are on the <a role=\"link\" tabindex=\"0\" data-url=\"https://moodle2.ntust.edu.tw/course/view.php?id=90501\">course page</a>.</p>"
+      }
+     }
+    ],
+    "forums": [
+     {
+      "id": 95011,
+      "name": {
+       "zh": "課程討論區",
+       "en": "Course discussion"
+      },
+      "intro": {
+       "zh": "作業與課程內容的問題請在這裡發問。",
+       "en": "Ask about homework and course content here."
+      },
+      "discussions": [
+       {
+        "id": 96001,
+        "pinned": true,
+        "title": {
+         "zh": "討論區使用規則",
+         "en": "How to use this forum"
+        },
+        "posts": [
+         {
+          "id": 960010,
+          "created": "2026-09-15T10:00",
+          "author": {
+           "zh": "王小明",
+           "en": "Wang Hsiao-Ming"
+          },
+          "authorId": 9101,
+          "message": {
+           "zh": "<p>發問前請先搜尋是否有人問過，並在標題寫明作業編號。</p>",
+           "en": "<p>Search before you ask, and put the homework number in the title.</p>"
+          }
+         }
+        ]
+       },
+       {
+        "id": 96002,
+        "title": {
+         "zh": "作業三：刪除節點後要如何重新平衡？",
+         "en": "Homework 3: how do we rebalance after a deletion?"
+        },
+        "posts": [
+         {
+          "id": 960020,
+          "created": "2026-10-05T21:10",
+          "author": {
+           "zh": "陳怡君",
+           "en": "Chen Yi-Chun"
+          },
+          "authorId": 9003,
+          "message": {
+           "zh": "<p>刪除有兩個子節點的節點時，要用前驅還是後繼取代？兩種寫法的旋轉次數會不同嗎？</p>",
+           "en": "<p>When deleting a node with two children, should we replace it with its predecessor or its successor? Does the number of rotations differ?</p>"
+          }
+         },
+         {
+          "id": 960021,
+          "parent": 960020,
+          "created": "2026-10-05T22:30",
+          "author": {
+           "zh": "林助教",
+           "en": "TA Lin"
+          },
+          "authorId": 9102,
+          "message": {
+           "zh": "<p>兩種都可以，請在報告中說明你的選擇。旋轉次數最多都是 O(log n)。</p>",
+           "en": "<p>Either is fine; explain your choice in the report. Both need at most O(log n) rotations.</p>"
+          },
+          "attachments": [
+           {
+            "name": "avl-delete.pdf",
+            "size": 2320,
+            "mime": "application/pdf",
+            "body": "avl-delete.svg"
+           }
+          ]
+         },
+         {
+          "id": 960022,
+          "parent": 960021,
+          "created": "2026-10-06T08:45",
+          "author": {
+           "zh": "張家豪",
+           "en": "Chang Chia-Hao"
+          },
+          "authorId": 9004,
+          "unread": true,
+          "message": {
+           "zh": "<p>請問測試資料需要包含重複的鍵值嗎？</p>",
+           "en": "<p>Do the test cases need to include duplicate keys?</p>"
+          }
+         },
+         {
+          "id": 960023,
+          "parent": 960022,
+          "created": "2026-10-06T09:20",
+          "author": {
+           "zh": "林助教",
+           "en": "TA Lin"
+          },
+          "authorId": 9102,
+          "unread": true,
+          "message": {
+           "zh": "<p>不需要，可以假設鍵值都不重複。</p>",
+           "en": "<p>No, you may assume every key is distinct.</p>"
+          }
+         },
+         {
+          "id": 960024,
+          "parent": 960023,
+          "created": "2026-10-06T12:05",
+          "author": {
+           "zh": "張家豪",
+           "en": "Chang Chia-Hao"
+          },
+          "authorId": 9004,
+          "unread": true,
+          "message": {
+           "zh": "<p>了解，謝謝助教！</p>",
+           "en": "<p>Got it, thanks!</p>"
+          }
+         },
+         {
+          "id": 960025,
+          "parent": 960020,
+          "created": "2026-10-06T13:40",
+          "author": {
+           "zh": "黃郁婷",
+           "en": "Huang Yu-Ting"
+          },
+          "authorId": 9005,
+          "deleted": true,
+          "message": {
+           "zh": "<p>此貼文已被刪除。</p>",
+           "en": "<p>This post has been removed.</p>"
+          }
+         }
+        ]
+       },
+       {
+        "id": 96003,
+        "title": {
+         "zh": "期中考可以帶計算機嗎？",
+         "en": "Can we bring a calculator to the midterm?"
+        },
+        "posts": [
+         {
+          "id": 960030,
+          "created": "2026-10-13T19:00",
+          "author": {
+           "zh": "示範同學",
+           "en": "Demo Student"
+          },
+          "authorId": 9001,
+          "message": {
+           "zh": "<p>想確認期中考是否可以使用計算機。</p>",
+           "en": "<p>Is a calculator allowed in the midterm?</p>"
+          }
+         },
+         {
+          "id": 960031,
+          "parent": 960030,
+          "created": "2026-10-14T09:15",
+          "author": {
+           "zh": "王小明",
+           "en": "Wang Hsiao-Ming"
+          },
+          "authorId": 9101,
+          "message": {
+           "zh": "<p>不需要，考題不會用到計算機。</p>",
+           "en": "<p>You won't need one; no question calls for it.</p>"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "materials": [
+     {
+      "id": 1,
+      "name": {
+       "zh": "",
+       "en": ""
+      },
+      "items": [
+       {
+        "id": 905101,
+        "type": "file",
+        "name": {
+         "zh": "課程大綱",
+         "en": "Syllabus"
+        },
+        "file": {
+         "name": "syllabus.pdf",
+         "size": 1028,
+         "mime": "application/pdf",
+         "modified": "2026-09-01T09:00",
+         "body": "syllabus.svg"
+        }
+       },
+       {
+        "id": 905102,
+        "type": "link",
+        "name": {
+         "zh": "課程錄影（YouTube 播放清單）",
+         "en": "Lecture recordings (YouTube playlist)"
+        },
+        "url": "https://www.youtube.com/playlist?list=PLdemo-data-structures"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "name": {
+       "zh": "第 1 週：陣列與串列",
+       "en": "Week 1: arrays and lists"
+      },
+      "summary": {
+       "zh": "<p>本週閱讀課本第 1 章，下週上課前有隨堂小考。</p>",
+       "en": "<p>Read chapter 1 this week; a short quiz opens before next week's class.</p>"
+      },
+      "items": [
+       {
+        "id": 905198,
+        "type": "label",
+        "name": {
+         "zh": "作業 1 提醒",
+         "en": "Homework 1 note"
+        },
+        "html": {
+         "zh": "<p>作業 1 的繳交期限延到 <strong>9/25 23:59</strong>。請以學號加作業編號命名檔案，例如 <code>B11308964_HW1.zip</code>，檔名不符的作業不予評分。</p>",
+         "en": "<p>Homework 1 is now due <strong>9/25 23:59</strong>. Name your file with your student ID and the homework number, such as <code>B11308964_HW1.zip</code>; files named otherwise are not graded.</p>"
+        }
+       },
+       {
+        "id": 905103,
+        "type": "file",
+        "name": {
+         "zh": "第 1 週投影片",
+         "en": "Week 1 slides"
+        },
+        "file": {
+         "name": "week1-arrays-lists.pptx",
+         "size": 4782,
+         "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+         "modified": "2026-09-14T08:00",
+         "body": "week1-arrays-lists.svg"
+        }
+       },
+       {
+        "id": 905104,
+        "type": "folder",
+        "name": {
+         "zh": "範例程式",
+         "en": "Example code"
+        },
+        "files": [
+         {
+          "name": "linked_list.cpp",
+          "size": 571,
+          "mime": "text/x-c++src",
+          "modified": "2026-09-14T08:05",
+          "body": "linked_list.cpp"
+         },
+         {
+          "name": "array_stack.cpp",
+          "size": 651,
+          "mime": "text/x-c++src",
+          "modified": "2026-09-14T08:05",
+          "body": "array_stack.cpp"
+         },
+         {
+          "name": "examples.zip",
+          "size": 284,
+          "mime": "application/zip",
+          "modified": "2026-09-14T08:06",
+          "entries": [
+           {
+            "name": "dynamic_array.cpp",
+            "size": 228,
+            "modified": "2026-09-14T08:00",
+            "body": "dynamic_array.cpp"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 3,
+      "name": {
+       "zh": "第 5 週：平衡二元樹",
+       "en": "Week 5: balanced binary trees"
+      },
+      "items": [
+       {
+        "id": 905199,
+        "type": "label",
+        "name": "",
+        "html": "<p></p>",
+        "file": {
+         "name": "schedule.png",
+         "size": 889,
+         "mime": "image/png",
+         "modified": "2026-10-12T08:00",
+         "body": "schedule.png"
+        },
+        "remoteImages": true
+       },
+       {
+        "id": 905105,
+        "type": "file",
+        "name": {
+         "zh": "AVL 樹講義",
+         "en": "AVL tree notes"
+        },
+        "file": {
+         "name": "avl-trees.pdf",
+         "size": 1847,
+         "mime": "application/pdf",
+         "modified": "2026-10-12T08:00",
+         "body": "avl-trees.svg"
+        }
+       },
+       {
+        "id": 905106,
+        "type": "file",
+        "name": {
+         "zh": "作業三評分標準",
+         "en": "Homework 3 rubric"
+        },
+        "file": {
+         "name": "hw3-rubric.xlsx",
+         "size": 1585,
+         "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+         "modified": "2026-09-28T20:00",
+         "body": "hw3-rubric.svg"
+        }
+       },
+       {
+        "id": 905107,
+        "type": "link",
+        "name": {
+         "zh": "AVL 樹視覺化",
+         "en": "AVL tree visualisation"
+        },
+        "url": "https://www.cs.usfca.edu/~galles/visualization/AVLtree.html"
+       }
+      ]
+     }
+    ],
+    "grades": [
+     {
+      "name": {
+       "zh": "Homework 1: Arrays and Lists",
+       "en": "Homework 1: Arrays and Lists"
+      },
+      "module": "assign",
+      "cmid": 950004,
+      "grade": "92.00",
+      "max": 100,
+      "feedback": {
+       "zh": "<p>寫得很好，記得處理空串列的情況。</p>",
+       "en": "<p>Well done. Remember to handle the empty list.</p>"
+      }
+     },
+     {
+      "name": {
+       "zh": "Homework 2: Stacks and Queues",
+       "en": "Homework 2: Stacks and Queues"
+      },
+      "module": "assign",
+      "cmid": 950005,
+      "grade": "85.00",
+      "max": 100
+     },
+     {
+      "name": {
+       "zh": "Homework 3: Balanced Binary Trees",
+       "en": "Homework 3: Balanced Binary Trees"
+      },
+      "module": "assign",
+      "cmid": 950001,
+      "max": 100
+     },
+     {
+      "name": {
+       "zh": "小考一",
+       "en": "Quiz 1"
+      },
+      "module": "quiz",
+      "grade": "8.00",
+      "max": 10
+     },
+     {
+      "name": {
+       "zh": "實驗報告",
+       "en": "Lab report"
+      },
+      "type": "manual",
+      "grade": "A",
+      "max": 100
+     },
+     {
+      "type": "course",
+      "grade": "88.50",
+      "max": 100
+     }
+    ],
+    "members": [
+     {
+      "id": 9101,
+      "name": {
+       "zh": "王小明",
+       "en": "Wang Hsiao-Ming"
+      },
+      "role": "editingteacher",
+      "email": "wang.hm@mail.ntust.example",
+      "description": {
+       "zh": "研究興趣為演算法與資料庫系統。",
+       "en": "Research interests: algorithms and database systems."
+      },
+      "interests": [
+       "Algorithms",
+       "Databases"
+      ]
+     },
+     {
+      "id": 9102,
+      "name": {
+       "zh": "M11415001 @ 林助教",
+       "en": "M11415001 @ TA Lin"
+      },
+      "role": "teacher",
+      "idNumber": "M11415001",
+      "email": "m11415001@mail.ntust.example"
+     },
+     {
+      "id": 9001,
+      "name": {
+       "zh": "B11308964 @ 示範同學",
+       "en": "B11308964 @ Demo Student"
+      },
+      "role": "student",
+      "idNumber": "B11308964",
+      "email": "b11308964@mail.ntust.example"
+     },
+     {
+      "id": 9003,
+      "name": {
+       "zh": "B11308901 @ 陳怡君",
+       "en": "B11308901 @ Chen Yi-Chun"
+      },
+      "role": "student",
+      "idNumber": "B11308901",
+      "email": "b11308901@mail.ntust.example"
+     },
+     {
+      "id": 9004,
+      "name": {
+       "zh": "B11308977 @ 張家豪",
+       "en": "B11308977 @ Chang Chia-Hao"
+      },
+      "role": "student",
+      "idNumber": "B11308977",
+      "email": "b11308977@mail.ntust.example"
+     },
+     {
+      "id": 9005,
+      "name": {
+       "zh": "B11202033 @ 黃郁婷",
+       "en": "B11202033 @ Huang Yu-Ting"
+      },
+      "role": "student",
+      "idNumber": "B11202033",
+      "email": "b11202033@mail.ntust.example"
+     },
+     {
+      "id": 9006,
+      "name": {
+       "zh": "B11309015 @ 李承恩",
+       "en": "B11309015 @ Lee Cheng-En"
+      },
+      "role": "auditor_student",
+      "idNumber": "B11309015"
+     },
+     {
+      "id": 9019,
+      "name": {
+       "zh": "B11315003 @ 派大星",
+       "en": "B11315003 @ Pai Ta-Hsing"
+      },
+      "role": "student",
+      "idNumber": "B11315003",
+      "email": "b11315003@mail.ntust.example"
+     },
+     {
+      "id": 9007,
+      "name": {
+       "zh": "B11315012 @ 林冠宇",
+       "en": "B11315012 @ Lin Kuan-Yu"
+      },
+      "role": "student",
+      "idNumber": "B11315012",
+      "email": "b11315012@mail.ntust.example"
+     },
+     {
+      "id": 9008,
+      "name": {
+       "zh": "B11315025 @ 吳佳穎",
+       "en": "B11315025 @ Wu Chia-Ying"
+      },
+      "role": "student",
+      "idNumber": "B11315025",
+      "email": "b11315025@mail.ntust.example"
+     },
+     {
+      "id": 9009,
+      "name": {
+       "zh": "B11315033 @ 蔡承翰",
+       "en": "B11315033 @ Tsai Cheng-Han"
+      },
+      "role": "student",
+      "idNumber": "B11315033",
+      "email": "b11315033@mail.ntust.example"
+     },
+     {
+      "id": 9010,
+      "name": {
+       "zh": "B11315040 @ 劉品妤",
+       "en": "B11315040 @ Liu Pin-Yu"
+      },
+      "role": "student",
+      "idNumber": "B11315040",
+      "email": "b11315040@mail.ntust.example"
+     },
+     {
+      "id": 9011,
+      "name": {
+       "zh": "B11315048 @ 鄭宇翔",
+       "en": "B11315048 @ Cheng Yu-Hsiang"
+      },
+      "role": "student",
+      "idNumber": "B11315048",
+      "email": "b11315048@mail.ntust.example"
+     },
+     {
+      "id": 9012,
+      "name": {
+       "zh": "B11308956 @ 許書瑋",
+       "en": "B11308956 @ Hsu Shu-Wei"
+      },
+      "role": "student",
+      "idNumber": "B11308956",
+      "email": "b11308956@mail.ntust.example"
+     },
+     {
+      "id": 9013,
+      "name": {
+       "zh": "B11315071 @ 楊子涵",
+       "en": "B11315071 @ Yang Tzu-Han"
+      },
+      "role": "student",
+      "idNumber": "B11315071",
+      "email": "b11315071@mail.ntust.example"
+     },
+     {
+      "id": 9014,
+      "name": {
+       "zh": "B11309083 @ 謝昀廷",
+       "en": "B11309083 @ Hsieh Yun-Ting"
+      },
+      "role": "student",
+      "idNumber": "B11309083",
+      "email": "b11309083@mail.ntust.example"
+     },
+     {
+      "id": 9015,
+      "name": {
+       "zh": "B11308990 @ 郭芷晴",
+       "en": "B11308990 @ Kuo Chih-Ching"
+      },
+      "role": "student",
+      "idNumber": "B11308990",
+      "email": "b11308990@mail.ntust.example"
+     },
+     {
+      "id": 9016,
+      "name": {
+       "zh": "B11315007 @ 周柏宏",
+       "en": "B11315007 @ Chou Po-Hung"
+      },
+      "role": "student",
+      "idNumber": "B11315007",
+      "email": "b11315007@mail.ntust.example"
+     },
+     {
+      "id": 9017,
+      "name": {
+       "zh": "B11315021 @ 洪詩涵",
+       "en": "B11315021 @ Hung Shih-Han"
+      },
+      "role": "student",
+      "idNumber": "B11315021",
+      "email": "b11315021@mail.ntust.example"
+     },
+     {
+      "id": 9018,
+      "name": {
+       "zh": "B11202041 @ 曾冠霖",
+       "en": "B11202041 @ Tseng Kuan-Lin"
+      },
+      "role": "student",
+      "idNumber": "B11202041",
+      "email": "b11202041@mail.ntust.example"
+     }
+    ]
+   },
+   {
+    "courseNo": "CS3204301",
+    "moodleId": 90502,
+    "assignments": [
+     {
+      "id": 900002,
+      "cmid": 950002,
+      "teamSubmission": true,
+      "intro": {
+       "zh": "<p>以小組為單位，在 xv6 中實作 <em>多層回饋佇列</em> 排程器，並量測不同工作負載下的回應時間。</p><p>每組繳交一份報告與程式碼壓縮檔。</p>",
+       "en": "<p>In your lab group, implement a <em>multi-level feedback queue</em> scheduler in xv6 and measure response times under different workloads.</p><p>One report and one source archive per group.</p>"
+      },
+      "attachments": [
+       {
+        "name": "lab2-handout.pdf",
+        "size": 1054,
+        "mime": "application/pdf",
+        "body": "lab2-handout.svg"
+       },
+       {
+        "name": "xv6-lab2.zip",
+        "size": 343,
+        "mime": "application/zip",
+        "entries": [
+         {
+          "name": "mlfq.c",
+          "size": 348,
+          "modified": "2026-09-14T08:00",
+          "body": "mlfq.c"
+         }
+        ]
+       }
+      ],
+      "submission": {
+       "status": "new",
+       "group": {
+        "id": 31,
+        "name": {
+         "zh": "第 3 組",
+         "en": "Group 3"
+        }
+       }
+      }
+     }
+    ],
+    "fullname": {
+     "zh": "1151 CS3204301 作業系統",
+     "en": "1151 CS3204301 Operating Systems"
+    },
+    "summary": {
+     "zh": "CS3204301",
+     "en": "CS3204301"
+    },
+    "announcements": [
+     {
+      "id": 95101,
+      "created": "2026-09-16T08:30",
+      "pinned": false,
+      "unread": false,
+      "author": {
+       "zh": "李美華",
+       "en": "Li Mei-Hua"
+      },
+      "authorId": 9201,
+      "title": {
+       "zh": "實驗環境設定",
+       "en": "Setting up the lab environment"
+      },
+      "message": {
+       "zh": "<p>請在第一次實驗前安裝 Ubuntu 24.04 虛擬機，步驟請見附件。</p>",
+       "en": "<p>Please install an Ubuntu 24.04 virtual machine before the first lab. The steps are attached.</p>"
+      },
+      "attachments": [
+       {
+        "name": "lab-setup.pdf",
+        "size": 774,
+        "mime": "application/pdf",
+        "body": "lab-setup.svg"
+       }
+      ]
+     },
+     {
+      "id": 95102,
+      "created": "2026-10-08T17:45",
+      "pinned": true,
+      "unread": true,
+      "author": {
+       "zh": "李美華",
+       "en": "Li Mei-Hua"
+      },
+      "authorId": 9201,
+      "title": {
+       "zh": "實驗二延長繳交",
+       "en": "Lab 2 deadline extended"
+      },
+      "message": {
+       "zh": "<p>實驗二繳交期限<strong>延長五天</strong>，新期限請見作業頁面。</p>",
+       "en": "<p>The Lab 2 deadline is <strong>extended by five days</strong>; the new one is on its assignment page.</p>"
+      }
+     }
+    ],
+    "grades": [
+     {
+      "name": {
+       "zh": "實驗一：系統呼叫",
+       "en": "Lab 1: system calls"
+      },
+      "module": "assign",
+      "grade": "96.00",
+      "max": 100,
+      "feedback": {
+       "zh": "<p>很棒的報告！</p>",
+       "en": "<p>Great write-up!</p>"
+      }
+     },
+     {
+      "type": "course",
+      "grade": "96.00",
+      "max": 100
+     }
+    ],
+    "members": [
+     {
+      "id": 9201,
+      "name": {
+       "zh": "李美華",
+       "en": "Li Mei-Hua"
+      },
+      "role": "editingteacher",
+      "email": "li.mh@mail.ntust.example"
+     },
+     {
+      "id": 9001,
+      "name": {
+       "zh": "B11308964 @ 示範同學",
+       "en": "B11308964 @ Demo Student"
+      },
+      "role": "student",
+      "idNumber": "B11308964"
+     },
+     {
+      "id": 9003,
+      "name": {
+       "zh": "B11308901 @ 陳怡君",
+       "en": "B11308901 @ Chen Yi-Chun"
+      },
+      "role": "student",
+      "idNumber": "B11308901"
+     },
+     {
+      "id": 9004,
+      "name": {
+       "zh": "B11308977 @ 張家豪",
+       "en": "B11308977 @ Chang Chia-Hao"
+      },
+      "role": "student",
+      "idNumber": "B11308977"
+     },
+     {
+      "id": 9007,
+      "name": {
+       "zh": "B11315012 @ 林冠宇",
+       "en": "B11315012 @ Lin Kuan-Yu"
+      },
+      "role": "student",
+      "idNumber": "B11315012"
+     },
+     {
+      "id": 9008,
+      "name": {
+       "zh": "B11315025 @ 吳佳穎",
+       "en": "B11315025 @ Wu Chia-Ying"
+      },
+      "role": "student",
+      "idNumber": "B11315025"
+     },
+     {
+      "id": 9010,
+      "name": {
+       "zh": "B11315040 @ 劉品妤",
+       "en": "B11315040 @ Liu Pin-Yu"
+      },
+      "role": "student",
+      "idNumber": "B11315040"
+     },
+     {
+      "id": 9012,
+      "name": {
+       "zh": "B11308956 @ 許書瑋",
+       "en": "B11308956 @ Hsu Shu-Wei"
+      },
+      "role": "student",
+      "idNumber": "B11308956"
+     },
+     {
+      "id": 9014,
+      "name": {
+       "zh": "B11309083 @ 謝昀廷",
+       "en": "B11309083 @ Hsieh Yun-Ting"
+      },
+      "role": "student",
+      "idNumber": "B11309083"
+     },
+     {
+      "id": 9016,
+      "name": {
+       "zh": "B11315007 @ 周柏宏",
+       "en": "B11315007 @ Chou Po-Hung"
+      },
+      "role": "student",
+      "idNumber": "B11315007"
+     }
+    ]
+   },
+   {
+    "courseNo": "EE2004301",
+    "moodleId": 90503,
+    "assignments": [
+     {
+      "id": 900003,
+      "cmid": 950003,
+      "intro": {
+       "zh": "<p>完成課本 4.1 至 4.3 節的習題，手寫或打字皆可，掃描成一份 PDF 上傳。</p>",
+       "en": "<p>Complete the exercises in sections 4.1 to 4.3 of the textbook. Handwritten or typed, scanned into one PDF.</p>"
+      },
+      "submission": {
+       "status": "submitted",
+       "time": "2026-10-09T22:15",
+       "files": [
+        {
+         "name": "exercises-4.pdf",
+         "size": 958,
+         "mime": "application/pdf",
+         "body": "exercises-4.svg"
+        }
+       ],
+       "comments": [
+        {
+         "author": {
+          "zh": "T10101 @ 李老師",
+          "en": "T10101 @ Lee"
+         },
+         "time": "2026-10-11T10:20",
+         "content": {
+          "zh": "<p>4.2 第 7 題的特徵值算錯了，請再檢查一次。</p>",
+          "en": "<p>The eigenvalues in 4.2 exercise 7 are off, please check again.</p>"
+         }
+        },
+        {
+         "author": {
+          "zh": "B11300001 @ 示範學生",
+          "en": "B11300001 @ Demo Student"
+         },
+         "time": "2026-10-11T14:05",
+         "content": {
+          "zh": "<p>已重新計算，第二頁為更正版。</p>",
+          "en": "<p>Recomputed; page 2 is the corrected version.</p>"
+         }
+        }
+       ],
+       "grade": {
+        "grade": "92.00 / 100.00",
+        "gradedAt": "2026-10-12T10:00",
+        "feedback": {
+         "zh": "<p>第 7 題更正後正確，整體很完整。</p>",
+         "en": "<p>Exercise 7 is right after the correction; thorough work overall.</p>"
+        }
+       }
+      }
+     }
+    ],
+    "fullname": {
+     "zh": "1151 EE2004301 線性代數",
+     "en": "1151 EE2004301 Linear Algebra"
+    },
+    "summary": {
+     "zh": "<p>矩陣、向量空間、特徵值與其在工程上的應用。</p>",
+     "en": "<p>Matrices, vector spaces, eigenvalues and their uses in engineering.</p>"
+    },
+    "announcements": [
+     {
+      "id": 95201,
+      "created": "2026-09-15T13:00",
+      "pinned": false,
+      "unread": false,
+      "author": {
+       "zh": "張志豪",
+       "en": "Chang Chih-Hao"
+      },
+      "authorId": 9301,
+      "title": {
+       "zh": "第一週講義",
+       "en": "Week 1 slides"
+      },
+      "message": {
+       "zh": "<p>第一週講義已上傳至課程頁面。</p>",
+       "en": "<p>The week 1 slides are on the course page.</p>"
+      }
+     }
+    ],
+    "members": [
+     {
+      "id": 9301,
+      "name": {
+       "zh": "張志豪",
+       "en": "Chang Chih-Hao"
+      },
+      "role": "editingteacher",
+      "email": "chang.ch@mail.ntust.example"
+     },
+     {
+      "id": 9001,
+      "name": {
+       "zh": "B11308964 @ 示範同學",
+       "en": "B11308964 @ Demo Student"
+      },
+      "role": "student",
+      "idNumber": "B11308964"
+     },
+     {
+      "id": 9005,
+      "name": {
+       "zh": "B11202033 @ 黃郁婷",
+       "en": "B11202033 @ Huang Yu-Ting"
+      },
+      "role": "student",
+      "idNumber": "B11202033"
+     },
+     {
+      "id": 9009,
+      "name": {
+       "zh": "B11315033 @ 蔡承翰",
+       "en": "B11315033 @ Tsai Cheng-Han"
+      },
+      "role": "student",
+      "idNumber": "B11315033"
+     },
+     {
+      "id": 9011,
+      "name": {
+       "zh": "B11315048 @ 鄭宇翔",
+       "en": "B11315048 @ Cheng Yu-Hsiang"
+      },
+      "role": "student",
+      "idNumber": "B11315048"
+     },
+     {
+      "id": 9013,
+      "name": {
+       "zh": "B11315071 @ 楊子涵",
+       "en": "B11315071 @ Yang Tzu-Han"
+      },
+      "role": "student",
+      "idNumber": "B11315071"
+     },
+     {
+      "id": 9015,
+      "name": {
+       "zh": "B11308990 @ 郭芷晴",
+       "en": "B11308990 @ Kuo Chih-Ching"
+      },
+      "role": "student",
+      "idNumber": "B11308990"
+     },
+     {
+      "id": 9017,
+      "name": {
+       "zh": "B11315021 @ 洪詩涵",
+       "en": "B11315021 @ Hung Shih-Han"
+      },
+      "role": "student",
+      "idNumber": "B11315021"
+     },
+     {
+      "id": 9018,
+      "name": {
+       "zh": "B11202041 @ 曾冠霖",
+       "en": "B11202041 @ Tseng Kuan-Lin"
+      },
+      "role": "student",
+      "idNumber": "B11202041"
+     }
+    ]
+   }
+  ]
+ },
+ "emptyClassroom": {
+  "buildings": {
+   "TR": "研揚大樓",
+   "IB": "國際大樓",
+   "EE": "電資館",
+   "T4": "第四教學大樓",
+   "E1": "工程一館"
+  },
+  "classes": [
+   {
+    "name": {
+     "zh": "資料結構",
+     "en": "Data Structures"
+    },
+    "teacher": {
+     "zh": "王小明",
+     "en": "Wang Hsiao-Ming"
+    }
+   },
+   {
+    "name": {
+     "zh": "作業系統",
+     "en": "Operating Systems"
+    },
+    "teacher": {
+     "zh": "李美華",
+     "en": "Li Mei-Hua"
+    }
+   },
+   {
+    "name": {
+     "zh": "藝術與生活",
+     "en": "Art and Life"
+    },
+    "teacher": {
+     "zh": "陳大文",
+     "en": "Chen Ta-Wen"
+    }
+   },
+   {
+    "name": {
+     "zh": "線性代數",
+     "en": "Linear Algebra"
+    },
+    "teacher": {
+     "zh": "張志豪",
+     "en": "Chang Chih-Hao"
+    }
+   },
+   {
+    "name": {
+     "zh": "微積分（一）",
+     "en": "Calculus (I)"
+    },
+    "teacher": {
+     "zh": "林志明",
+     "en": "Lin Chih-Ming"
+    }
+   },
+   {
+    "name": {
+     "zh": "普通物理",
+     "en": "General Physics"
+    },
+    "teacher": {
+     "zh": "黃雅婷",
+     "en": "Huang Ya-Ting"
+    }
+   },
+   {
+    "name": {
+     "zh": "英文（一）",
+     "en": "English (I)"
+    },
+    "teacher": {
+     "zh": "郭淑芬",
+     "en": "Kuo Shu-Fen"
+    }
+   },
+   {
+    "name": {
+     "zh": "計算機網路",
+     "en": "Computer Networks"
+    },
+    "teacher": {
+     "zh": "吳建宏",
+     "en": "Wu Chien-Hung"
+    }
+   },
+   {
+    "name": {
+     "zh": "機率與統計",
+     "en": "Probability and Statistics"
+    },
+    "teacher": {
+     "zh": "蔡文欣",
+     "en": "Tsai Wen-Hsin"
+    }
+   }
+  ],
+  "rooms": {
+   "TR-209": {
+    "*": "55..b.66......"
+   },
+   "TR-212": {
+    "*": "..77..88..b..."
+   },
+   "TR-213": {
+    "*": "....b........."
+   },
+   "TR-215": {
+    "3": "99...11.......",
+    "*": "99....99......"
+   },
+   "TR-311": {
+    "2": "..22..55......",
+    "4": "..22..........",
+    "*": "..8888........"
+   },
+   "TR-312": {
+    "*": "6666..77..b..."
+   },
+   "TR-313": {
+    "*": "......bbb....."
+   },
+   "TR-411": {
+    "*": "..b...99......"
+   },
+   "TR-513": {
+    "1": ".111....55....",
+    "*": ".............."
+   },
+   "TR-514": {
+    "*": "88..55..bb...."
+   },
+   "TR-611": {
+    "*": "77..7777..99.."
+   },
+   "IB-101": {
+    "5": "55...33.......",
+    "*": "55....b......."
+   },
+   "IB-201": {
+    "*": "..66..66..b..."
+   },
+   "IB-305": {
+    "*": "99..99..99...."
+   },
+   "IB-508": {
+    "*": ".............."
+   },
+   "EE-201": {
+    "2": "88...44.......",
+    "4": "88.....4......",
+    "*": "88..88........"
+   },
+   "EE-B03": {
+    "*": "....b...b....."
+   },
+   "EE-406": {
+    "*": "6666....66...."
+   },
+   "T4-301": {
+    "*": "77..77........"
+   },
+   "T4-302": {
+    "*": "55555555......"
+   },
+   "T4-402": {
+    "*": "....99..99...."
+   },
+   "E1-306": {
+    "*": "5555.6666999.."
+   },
+   "E1-211": {
+    "*": "7777.8888bbb.."
+   }
+  }
+ },
+ "informationSystem": [
+  {
+   "category": "service-1",
+   "name": {
+    "zh": "選課系統",
+    "en": "Course Selection"
+   },
+   "url": "https://courseselection.ntust.edu.tw/"
+  },
+  {
+   "category": "service-1",
+   "name": {
+    "zh": "課程查詢",
+    "en": "Course Search"
+   },
+   "url": "https://querycourse.ntust.edu.tw/querycourse/"
+  },
+  {
+   "category": "service-2",
+   "name": {
+    "zh": "學生資訊系統",
+    "en": "Student Information System"
+   },
+   "url": "https://stuinfosys.ntust.edu.tw/"
+  },
+  {
+   "category": "service-2",
+   "name": {
+    "zh": "歷年成績查詢",
+    "en": "Grade History"
+   },
+   "url": "https://stuinfosys.ntust.edu.tw/StuScoreQueryServ/"
+  },
+  {
+   "category": "service-3",
+   "name": {
+    "zh": "教室借用查詢",
+    "en": "Classroom Booking"
+   },
+   "url": "https://cour01.ntust.edu.tw/classroom_user/classroom_usecondition.aspx"
+  },
+  {
+   "category": "service-3",
+   "name": {
+    "zh": "學校信箱",
+    "en": "School Mail"
+   },
+   "url": "https://mail.ntust.edu.tw/"
+  },
+  {
+   "category": "service-4",
+   "name": {
+    "zh": "獎助學金",
+    "en": "Scholarships"
+   },
+   "url": "https://www.ntust.edu.tw/"
+  },
+  {
+   "category": "service-5",
+   "name": {
+    "zh": "學術研究倫理課程報名",
+    "en": "Research Ethics Course Registration"
+   },
+   "url": "https://ae.cge.ntust.edu.tw/"
+  },
+  {
+   "category": "service-6",
+   "name": {
+    "zh": "圖書館",
+    "en": "Library"
+   },
+   "url": "https://www.lib.ntust.edu.tw/"
+  }
+ ],
+ "courseEvaluations": {
+  "courses": [
+   {
+    "courseNo": "CS2008302",
+    "name": {
+     "zh": "計算機組織與結構",
+     "en": "Computer Organization and Architecture"
+    },
+    "teacher": {
+     "zh": "林建宏",
+     "en": "Lin Chien-Hung"
+    }
+   },
+   {
+    "courseNo": "CS3014301",
+    "name": {
+     "zh": "Python 程式設計與資料分析",
+     "en": "Python Programming and Data Analysis"
+    },
+    "teacher": {
+     "zh": "張雅婷",
+     "en": "Chang Ya-Ting"
+    }
+   },
+   {
+    "courseNo": "GE3601301",
+    "name": {
+     "zh": "科技與社會",
+     "en": "Technology and Society"
+    },
+    "teacher": {
+     "zh": "陳思妤",
+     "en": "Chen Szu-Yu"
+    },
+    "done": true
+   }
+  ],
+  "questions": [
+   {
+    "section": {
+     "zh": "一、學生自我評估",
+     "en": "Part I: Background"
+    },
+    "title": {
+     "zh": "1. 這門課我的出缺席狀況是：",
+     "en": "1. How many times have I missed class?"
+    },
+    "options": [
+     {
+      "zh": "從不缺課",
+      "en": "Never"
+     },
+     {
+      "zh": "缺課1-2次",
+      "en": "1-2 times"
+     },
+     {
+      "zh": "缺課3-4次",
+      "en": "3-4 times"
+     },
+     {
+      "zh": "缺課5-9次",
+      "en": "5-9 times"
+     },
+     {
+      "zh": "缺課10次 (含) 以上",
+      "en": "10 times or above"
+     }
+    ]
+   },
+   {
+    "section": {
+     "zh": "一、學生自我評估",
+     "en": "Part I: Background"
+    },
+    "title": {
+     "zh": "2. 我每週平均花多少時間進行本課程的課外學習 (預習或複習或其他相關學習活動)？",
+     "en": "2. How many hours per week (on average) did I spend on this course outside the classroom?(Preview, review or other related learning activities.)"
+    },
+    "options": [
+     {
+      "zh": "0小時",
+      "en": "0"
+     },
+     {
+      "zh": "1小時以內 (包含1小時)",
+      "en": "One Hour or Less"
+     },
+     {
+      "zh": "超過1- 2小時以下",
+      "en": "More Than One Hour to Two Hours"
+     },
+     {
+      "zh": "超過2 – 3小時以下",
+      "en": "More Than Two Hours to Three Hours"
+     },
+     {
+      "zh": "超過3 - 4小時以下",
+      "en": "More Than Three Hours to Four Hours"
+     },
+     {
+      "zh": "超過4小時",
+      "en": "More Than Four Hours"
+     }
+    ]
+   },
+   {
+    "section": {
+     "zh": "一、學生自我評估",
+     "en": "Part I: Background"
+    },
+    "title": {
+     "zh": "3. 本課程的學習活動對我很有幫助。",
+     "en": "3. The assignments and learning activities of this course were helpful."
+    },
+    "options": [
+     {
+      "zh": "非常同意",
+      "en": "Strongly agree"
+     },
+     {
+      "zh": "同意",
+      "en": "Agree"
+     },
+     {
+      "zh": "普通",
+      "en": "Neutral"
+     },
+     {
+      "zh": "不同意",
+      "en": "Disagree"
+     },
+     {
+      "zh": "非常不同意",
+      "en": "Strongly Disagree"
+     }
+    ]
+   },
+   {
+    "section": {
+     "zh": "二、課程與教學",
+     "en": "Part II: Curriculum and Instruction"
+    },
+    "title": {
+     "zh": "1. 教師態度認真，在教學過程中顯示其熱忱。",
+     "en": "1. The instructor was devoted to teaching."
+    },
+    "options": [
+     {
+      "zh": "優",
+      "en": "5(Agree)"
+     },
+     {
+      "zh": "良",
+      "en": "4"
+     },
+     {
+      "zh": "尚可",
+      "en": "3"
+     },
+     {
+      "zh": "不佳",
+      "en": "2"
+     },
+     {
+      "zh": "差",
+      "en": "1(Disagree)"
+     }
+    ]
+   },
+   {
+    "section": {
+     "zh": "二、課程與教學",
+     "en": "Part II: Curriculum and Instruction"
+    },
+    "title": {
+     "zh": "2. 本課程內容充實，組織完善。",
+     "en": "2. The course was rich and well-organized."
+    },
+    "options": [
+     {
+      "zh": "優",
+      "en": "5(Agree)"
+     },
+     {
+      "zh": "良",
+      "en": "4"
+     },
+     {
+      "zh": "尚可",
+      "en": "3"
+     },
+     {
+      "zh": "不佳",
+      "en": "2"
+     },
+     {
+      "zh": "差",
+      "en": "1(Disagree)"
+     }
+    ]
+   },
+   {
+    "section": {
+     "zh": "二、課程與教學",
+     "en": "Part II: Curriculum and Instruction"
+    },
+    "title": {
+     "zh": "3. 教師的教學方式與表達良好，有助於學生理解。",
+     "en": "3. The instructor utilized good instructional skills to make the course content understandable."
+    },
+    "options": [
+     {
+      "zh": "優",
+      "en": "5(Agree)"
+     },
+     {
+      "zh": "良",
+      "en": "4"
+     },
+     {
+      "zh": "尚可",
+      "en": "3"
+     },
+     {
+      "zh": "不佳",
+      "en": "2"
+     },
+     {
+      "zh": "差",
+      "en": "1(Disagree)"
+     }
+    ]
+   },
+   {
+    "section": {
+     "zh": "二、課程與教學",
+     "en": "Part II: Curriculum and Instruction"
+    },
+    "title": {
+     "zh": "4. 考試的秩序 (無作弊情形)。",
+     "en": "4. Exams are well-proctored to prevent cheating"
+    },
+    "options": [
+     {
+      "zh": "優",
+      "en": "5(Agree)"
+     },
+     {
+      "zh": "良",
+      "en": "4"
+     },
+     {
+      "zh": "尚可",
+      "en": "3"
+     },
+     {
+      "zh": "不佳",
+      "en": "2"
+     },
+     {
+      "zh": "差",
+      "en": "1(Disagree)"
+     }
+    ]
+   },
+   {
+    "section": {
+     "zh": "三、建議",
+     "en": "Part III: Recommendations and Feedback"
+    },
+    "title": {
+     "zh": "1. 根據這門課程的學習經驗，您會不會推薦這位老師給其他同學?",
+     "en": "1. Will you recommend the instructor to others?"
+    },
+    "options": [
+     {
+      "zh": "會",
+      "en": "Yes"
+     },
+     {
+      "zh": "不會",
+      "en": "No"
+     },
+     {
+      "zh": "沒意見",
+      "en": "Neutral."
+     }
+    ]
+   },
+   {
+    "section": {
+     "zh": "三、建議",
+     "en": "Part III: Recommendations and Feedback"
+    },
+    "title": {
+     "zh": "2. 請寫下您對於修習這門課程的整體想法或具建設性的建議。(例如在課程中學習到最多/最深刻的部份、本課程需要改善之處、或者其他正向的意見。)",
+     "en": "2. Please share your learning experience of this course or provide your comments and constructive suggestions to the instructor."
+    }
+   }
+  ]
+ }
+}

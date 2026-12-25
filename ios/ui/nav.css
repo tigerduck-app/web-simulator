@@ -1,0 +1,74 @@
+.nav { position: absolute; inset: 0; overflow: hidden; }
+.nav-page { position: absolute; inset: 0; background: var(--bg); }
+.nav-page:focus-visible { outline: none; }
+.nav-page-top { box-shadow: 0 0 26px rgb(0 0 0 / 0.037); }
+/* The page that slides has the screen's corners. In a sheet nobody has measured them. */
+.nav[data-moving] > .nav-page-top { border-radius: calc(62px * var(--smooth)) 0 0 calc(62px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.nav[data-moving] > .nav-page-top :is(.page, .page-scroll, .page-edge) { border-radius: inherit; corner-shape: inherit; }
+.sheet .nav[data-moving] > .nav-page-top { border-radius: 0; }
+/* A copy of its bar shows while the top page moves. */
+.nav-page-below .page-bar { visibility: hidden; }
+.nav-bars { position: absolute; inset: 0; pointer-events: none; }
+.nav-bars > .page { background: none; }
+.nav-page[data-away] { visibility: hidden; }
+.nav-dim { position: absolute; inset: 0; z-index: 20; background: #000; pointer-events: none; }
+.nav-page:not(:only-child)[inert] { pointer-events: none; }
+
+.page { position: absolute; inset: 0; }
+.page-scroll {
+  position: absolute; inset: 0; overflow: hidden auto; padding: 116px 0 83px; scrollbar-width: none; touch-action: pan-y;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: none;
+}
+.page-scroll::-webkit-scrollbar { display: none; }
+/* Holds a list's margin, which the end of the page is measured with. */
+.page-content { display: flow-root; }
+.sheet:not(.sheet-full) .page-scroll { padding-top: 70px; padding-bottom: 34px; }
+.page-bar { position: absolute; z-index: 10; top: 62px; left: 0; right: 0; height: 54px; padding: 4px 16px 0; display: flex; align-items: flex-start; gap: 12px; pointer-events: none; }
+.sheet:not(.sheet-full) .page-bar { top: 0; height: 70px; padding-top: 16px; }
+.page-bar > * { pointer-events: auto; }
+/* The status bar takes the touches on it. */
+.page-time { position: absolute; z-index: 10; inset: 0 0 auto; height: 54px; }
+.page-bar-space { flex: 1; pointer-events: none; }
+/* It shrinks until it fits, to a fraction of a point. */
+.page-heading { width: 180px; padding-top: 4.7px; text-overflow: clip; }
+.page-heading-small { padding-top: 7.83px; }
+.page-title { position: absolute; top: 4.33px; line-height: 36px; font-weight: 600; pointer-events: none; }
+.sheet:not(.sheet-full) .page-title { top: 20.33px; }
+:is(.page-title, .list-header):lang(en) { letter-spacing: -0.018px; }
+/* Between the bar and what scrolls under it. */
+.page-edge { position: absolute; z-index: 9; top: 0; left: 0; right: 0; --high: 116px; height: calc(var(--high) * var(--part, 1)); pointer-events: none; opacity: 0; }
+.sheet:not(.sheet-full) .page-edge { --high: 70px; }
+[data-bar='material'] { background: rgb(241 241 242 / 0.7); }
+/* The blur grows towards the top, and a wide one lies over it, so that colours spread into the whole bar. */
+[data-bar='edge'][data-step='1'] { --edge-blur: 2px; }
+[data-bar='edge'][data-step='2'] { --part: 0.84; --fades: 10px; --edge-blur: 2.2px; }
+[data-bar='edge'][data-step='3'] { --part: 0.62; --fades: 10px; --edge-blur: 4px; }
+/* It reaches past the bar for what it blurs. */
+[data-bar='edge'][data-step='4'] { height: calc(var(--high) + 60px); -webkit-clip-path: inset(0 0 60px); clip-path: inset(0 0 60px); --edge-blur: 25px; }
+[data-bar='edge'][data-step='5'] { background: rgb(255 255 255 / 0.51); border-bottom: 0.33px solid rgb(0 0 0 / 0.1); }
+:root[data-theme='dark'] [data-bar='material'] { background: rgb(45 45 45 / 0.72); }
+:root[data-theme='dark'] [data-bar='edge'][data-step='5'] { background: rgb(15 15 15 / 0.53); border-color: rgb(255 255 255 / 0.1); }
+.page-edge:is([data-bar='soft'], [data-step='2'], [data-step='3']) { -webkit-mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); }
+.page-edge[data-bar='soft'][data-step='1'] { height: 60px; --fades: 6px; --edge-blur: 0.5px; }
+.page-edge[data-bar='soft'][data-step='2'] { height: 48.5px; --fades: 6px; --edge-blur: 0.9px; }
+.page-edge[data-bar='soft'][data-step='3'] { height: 39.5px; --fades: 4.8px; --edge-blur: 2.4px; }
+.page-edge[data-bar='soft'][data-step='4'] { height: 35px; --fades: 13px; --edge-blur: 4.8px; }
+/* Over them lies a haze, a little darker than a light page and lighter than a dark one. */
+.page-edge[data-bar='soft'][data-step='5'] { height: 55px; --fades: 0px; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(light-dark(rgb(231 231 235 / 0.32), rgb(4 4 4 / 0.6)) 41px, light-dark(rgb(231 231 235 / 0.22), rgb(4 4 4 / 0.25)) 45px, transparent); }
+.sheet:not(.sheet-full) [data-bar='soft'] { display: none; }
+[data-scrolled] > [data-bar]:not([data-step='5']) { -webkit-backdrop-filter: blur(var(--edge-blur, 30px)); backdrop-filter: blur(var(--edge-blur, 30px)); }
+.page-thumb { position: absolute; z-index: 8; top: 0; right: 3px; width: 3px; border-radius: 1.5px; background: rgb(0 0 0 / 0.35); opacity: 0; transform-origin: top; transition: opacity 0.3s ease-out; pointer-events: none; }
+.page-thumb[data-shown] { opacity: 1; transition-duration: 0s; }
+:root[data-theme='dark'] .page-thumb { background: rgb(255 255 255 / 0.5); }
+@media (prefers-reduced-motion: reduce) { .page-thumb { transition: none; } }
+.page-tools { display: flex; gap: 12px; }
+
+.page-tools { align-items: center; }
+.refresh-again { position: absolute; z-index: 1; top: 128px; left: 0; right: 0; text-align: center; color: var(--text-2); opacity: 0; transition: opacity 0.2s ease-out; pointer-events: none; }
+.refresh-again[data-shown] { opacity: 1; }
+.refresh-ring { position: relative; width: 28px; height: 28px; margin-right: -4px; }
+.refresh-ring svg { position: absolute; inset: 0; fill: none; stroke: var(--gray); stroke-width: 2; stroke-linecap: round; }
+.refresh-ring .refresh-turning { stroke: var(--green); opacity: 0; scale: 0.5; transition: opacity 0.35s ease-out, scale 0.15s ease-in-out; }
+.refresh-turning[data-shown] { opacity: 1; scale: 1; animation: refresh 0.6s linear infinite; }
+.nav-loading { position: absolute; inset: 0; display: grid; place-content: center; animation: fade-in 0.2s 0.3s backwards; }
+@keyframes refresh { to { rotate: 360deg; } }

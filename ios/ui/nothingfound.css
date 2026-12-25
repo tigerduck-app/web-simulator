@@ -1,0 +1,20 @@
+/* As high as in a list. Where it has the whole page, its page says how much that is. */
+.nothing-found { height: 151.17px; padding: 0 61px; display: grid; justify-items: center; align-content: center; text-align: center; color: var(--label-2); }
+.nothing-found:lang(en) { height: 150.33px; }
+.nothing-found .sf { margin-bottom: 15.33px; }
+.nothing-found .lines { width: 100%; }
+.nothing-found .title-2 { color: var(--label); }
+.nothing-found .title-2:lang(zh) { translate: 0.2px -0.33px; }
+/* Without a Latin letter or a mark of its size, the line stands higher. */
+.nothing-found .prompt:lang(zh) { translate: 0.28px 0; }
+/* So large and bold, iOS's corner brackets stand closer still. */
+.nothing-found .bracket-opens { margin-left: -0.35em; }
+.nothing-found .bracket-closes { margin-right: -0.35em; }
+.nothing-found .subheadline { margin-top: 2px; }
+/* In a sheet that searches the app centers it over iOS's keyboard, which is lower in Chinese. */
+.sheet .searched .nothing-found { height: 354.5px; }
+.sheet .searched .nothing-found:lang(en) { height: 360.17px; }
+/* Without the keyboard it has the room down to the home indicator. */
+.sheet .searched:not(:has(input:focus)) .nothing-found { height: 100cqh; }
+/* Such a sheet has the plain background, not a list's. */
+.sheet .nav-page:has(.searched .nothing-found) { --bg: light-dark(#fff, #1c1c1e); }

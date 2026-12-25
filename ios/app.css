@@ -1,0 +1,18 @@
+#app { position: relative; width: 402px; height: 874px; overflow: hidden; background: var(--bg); }
+/* In Chromium its glass would else take in what the host shows past the round corners of the phone. */
+@supports not (font: -apple-system-body) { #app { clip-path: inset(0); } }
+/* Only carries the accent and the visual style. */
+.look { position: absolute; inset: 0; }
+.tab-page { position: absolute; inset: 0; }
+.tab-page[data-away] { visibility: hidden; }
+.status { position: absolute; z-index: 90; inset: 0 0 auto; height: 62px; pointer-events: none; }
+.status-time { position: absolute; top: 21.33px; left: 0; width: 163.58px; text-align: center; font-size: 18px; line-height: 22px; font-weight: 600; }
+.status-icons { position: absolute; top: 24px; left: 276px; }
+
+.card { border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--card); box-shadow: var(--card-shadow); }
+:root[data-theme='dark'] .card { box-shadow: none; }
+/* The visual style "Apple": flat cards with a hairline. A toast and the bar of a held mail stay as they are. */
+[data-preset='iosInspired'] { --chip: rgb(from var(--text) r g b / 0.08); --edge: inset 0 0 0 0.5px rgb(from var(--text) r g b / 0.08); }
+[data-preset='iosInspired'] .card:not(.toast, .hold-card, .home-assignment, .today-card) { background: var(--grouped); box-shadow: var(--edge); }
+[data-preset='iosInspired'] .today-card.card { box-shadow: var(--edge); }
+:root[data-theme='dark'] [data-preset='iosInspired'] .sheet { --grouped: #2c2c2e; }

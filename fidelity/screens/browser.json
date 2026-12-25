@@ -1,0 +1,17 @@
+{
+  "title": "瀏覽器",
+  "order": 13,
+  "screens": {
+    "browser": { "title": "瀏覽器", "from": "information-system", "steps": [{ "tap": { "demo": "informationSystem.0.name", "kind": "button" } }, { "waitFor": "browser_reload" }, { "wait": 500 }] },
+    "browser-address": { "title": "目前網址", "from": "browser", "steps": [{ "tap": { "label": { "zh": "目前網址", "en": "Current address" }, "match": "prefix", "kind": "button" } }] },
+    "browser-address-menu": { "title": "長按網址", "from": "browser", "steps": [{ "hold": { "label": { "zh": "目前網址", "en": "Current address" }, "match": "prefix", "kind": "button" } }] },
+    "browser-copied": { "title": "已複製網址", "from": "browser-address-menu", "steps": [{ "tap": "browser_copy" }] },
+    "browser-certificate": { "title": "憑證", "from": "browser-address-menu", "steps": [{ "tap": "browser_certificate" }] },
+    "browser-more": { "title": "更多選項", "from": "browser", "steps": [{ "tap": "browser_more" }] },
+    "browser-zoomed": { "title": "放大頁面", "from": "browser-more", "steps": [{ "tap": "browser_zoom_in" }, { "wait": 2500 }] },
+    "browser-dark": { "title": "暗色外觀", "from": "browser-more", "steps": [{ "tap": "browser_appearance_dark" }] },
+    "browser-downloads": { "title": "下載的檔案", "from": "browser-more", "steps": [{ "tap": "browser_downloads" }] },
+    "browser-find-results": { "title": "在頁面中尋找", "from": "browser", "steps": [{ "tap": "browser_find" }, { "type": "a\n", "into": { "key": "browser_find_field", "kind": "field" } }, { "wait": 1000 }] },
+    "browser-refused": { "title": "自動登入失敗", "from": "course-home-assignment", "steps": [{ "tap": "assignment_detail_submit_on_moodle" }, { "waitFor": "browser_sign_in_failed_short" }, { "wait": 3000 }] }
+  }
+}

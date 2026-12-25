@@ -1,0 +1,590 @@
+// What a visitor's fingers and keys and their host can do between two pictures. Needs `npm run dev` and Chrome; without the server it is left out.
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright-core';
+
+const SERVER = 'http://localhost:5190';
+const isUp = await fetch(`${SERVER}/embed/test.html`).then((answer) => answer.ok, () => false);
+const check = (name, run) => test(name, { skip: isUp ? false : 'npm run dev is not running', timeout: 60_000 }, run);
+
+let browser;
+before(async () => {
+  if (isUp) browser = await chromium.launch({ channel: 'chrome' });
+});
+after(() => browser?.close());
+
+/** A page of its own, closed after the test. `prepare` runs in it, and in its frames, before anything else. */
+async function visit(t, path, prepare) {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 }, hasTouch: true });
+  t.after(() => page.close());
+  if (prepare) await page.addInitScript(prepare);
+  // The day of the demo account's pictures.
+  await page.clock.setSystemTime('2026-12-15T09:41:00+08:00');
+  await page.goto(`${SERVER}${path}`);
+  return page;
+}
+
+/** The simulator alone, on a screen of `fidelity/screens/`. */
+async function phone(t, screen) {
+  const page = await visit(t, `/ios/?lang=en&screen=${screen}`);
+  await page.waitForFunction(() => window.__simulator);
+  await page.evaluate(async () => {
+    // The steps that open the screen go on for as long as they are quick.
+    let still = 0;
+    for (let last = ''; still < 8; still += 1) {
+      await new Promise((done) => setTimeout(done, 150));
+      const now = document.querySelector('#app').innerHTML;
+      if (now !== last || document.documentElement.dataset.instant !== undefined) still = 0;
+      last = now;
+    }
+  });
+  await page.evaluate(() => {
+    /** A finger's or a mouse's event at a point; it goes to what is under the first of them. */
+    const on = new Map();
+    window.point = (type, id, x, y, more = {}) => {
+      if (type === 'pointerdown') on.set(id, document.elementFromPoint(x, y));
+      const target = on.get(id)?.isConnected ? on.get(id) : document.body;
+      target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: id, pointerType: 'touch', button: type === 'pointermove' ? -1 : 0, buttons: /up|cancel/.test(type) ? 0 : 1, clientX: x, clientY: y, ...more }));
+    };
+    window.fingers = (type, target, all) => {
+      const touches = all.map(([identifier, clientX, clientY]) => new Touch({ identifier, target, clientX, clientY }));
+      target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches, targetTouches: touches, changedTouches: touches }));
+    };
+    window.frames2 = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  return page;
+}
+
+const simulator = async (page) => {
+  const frame = await page.waitForSelector('tigerduck-simulator iframe').then((iframe) => iframe.contentFrame());
+  return frame;
+};
+const told = (page) => page.evaluate(() => window.told);
+
+check('shows the screen that its host asked for while it was starting', async (t) => {
+  // As soon as it starts: a moment later it may be ready with the first screen.
+  const page = await visit(t, '/embed/test.html?lang=en', () => new MutationObserver((_, watch) => {
+    const phone = document.querySelector('tigerduck-simulator[data-running]');
+    if (!phone) return;
+    watch.disconnect();
+    phone.setAttribute('screen', 'mail-message');
+  }).observe(document, { subtree: true, childList: true, attributes: true }));
+  const frame = await simulator(page);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  assert.equal(await frame.locator('.nav-page-top').count(), 1);
+  assert.deepEqual(await told(page), ['ready']);
+});
+
+/** A finger of the browser's own, which scrolls and clicks as a visitor's does. */
+async function realFinger(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  return { down: (x, y) => send('touchStart', [{ x, y }]), move: (x, y) => send('touchMove', [{ x, y }]), up: () => send('touchEnd', []) };
+}
+
+check('counts a tap that comes right after one that drifted', async (t) => {
+  const page = await phone(t, 'mail');
+  const filter = page.locator('.header-circle[aria-pressed]');
+  const { x, y, width, height } = await filter.boundingBox();
+  const button = await filter.elementHandle();
+  const becomes = (pressed) => page.waitForFunction(([button, pressed]) => button.getAttribute('aria-pressed') === pressed, [button, pressed], { timeout: 5000 });
+  const before = await filter.getAttribute('aria-pressed');
+  const finger = await realFinger(page);
+  await finger.down(x + width / 2 - 6, y + height / 2);
+  for (const by of [-2, 2, 6]) await finger.move(x + width / 2 + by, y + height / 2);
+  await finger.up();
+  await becomes(before === 'true' ? 'false' : 'true');
+  await finger.down(x + width / 2, y + height / 2);
+  await finger.up();
+  await becomes(before);
+  // One that is clicked twice would change once more.
+  await page.waitForTimeout(500);
+  assert.equal(await filter.getAttribute('aria-pressed'), before);
+});
+
+check('leaves the search field where a resting finger has it', async (t) => {
+  const page = await phone(t, 'announcements');
+  const failed = [];
+  page.on('pageerror', ({ message }) => failed.push(message));
+  const finger = await realFinger(page);
+  const at = () => page.evaluate(() => document.querySelector('.page-scroll:has(.search-row)').scrollTop);
+  const open = () => page.locator('.search-row[data-open]').count();
+  await finger.down(200, 400);
+  for (let by = 4; by <= 80; by += 4) await finger.move(200, 400 + by);
+  await finger.up();
+  await page.waitForTimeout(600);
+  assert.equal(await open(), 1);
+  await finger.down(200, 500);
+  for (let by = 4; by <= 40; by += 4) await finger.move(200, 500 - by);
+  await page.waitForTimeout(400);
+  const held = await at();
+  assert.ok(held > 5 && held < 50, `the finger has it at ${held}`);
+  await finger.up();
+  await page.waitForTimeout(100);
+  // Gone while it still folds.
+  await page.evaluate(() => document.querySelector('.bar-back')?.click());
+  await page.waitForTimeout(700);
+  assert.deepEqual(failed, []);
+});
+
+check('shows the search field by a tap on the time after it was folded without motion', async (t) => {
+  const page = await phone(t, 'settings');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const finger = await realFinger(page);
+  const open = () => page.locator('.search-row[data-open]').count();
+  const drag = async (from, by) => {
+    await finger.down(200, from);
+    for (let i = 1; i <= 10; i += 1) await finger.move(200, from + (by * i) / 10);
+    await page.waitForTimeout(150);
+    await finger.up();
+    await page.waitForTimeout(500);
+  };
+  await drag(400, 90);
+  assert.equal(await open(), 1);
+  await drag(500, -48);
+  assert.equal(await open(), 0);
+  await drag(700, -300);
+  await page.mouse.click(83, 30);
+  await page.waitForTimeout(500);
+  assert.equal(await open(), 1);
+});
+
+check('fetches every page by itself, and then opens each at once', async (t) => {
+  const page = await visit(t, '/ios/?lang=en');
+  // The last of all, behind three pages of the settings.
+  await page.waitForEvent('requestfinished', { predicate: (request) => request.url().includes('/LicensePages'), timeout: 15_000 });
+  await page.waitForTimeout(300);
+  await page.context().setOffline(true);
+  /** Pages on the screen that show nothing two frames after a tap. */
+  const empty = () => page.evaluate(async () => {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const pages = [...document.querySelectorAll('.tab-page:not([data-away]) .nav-page')];
+    return pages.length ? pages.filter((one) => !one.querySelector('.page-scroll')).length : 'no page';
+  });
+  const tabs = page.getByRole('tab');
+  for (const at of [1, 2, 3, 4]) {
+    await tabs.nth(at).click();
+    assert.equal(await empty(), 0, `tab ${at}`);
+  }
+  await page.getByRole('button', { name: 'Scores' }).click();
+  assert.equal(await empty(), 0);
+  await page.getByText('GPA').first().waitFor({ timeout: 3000 });
+});
+
+check('waits for a page that does not come, and then shows it', async (t) => {
+  const page = await visit(t, '/embed/test.html?loading=tap');
+  let isDown = true;
+  await page.route('**/MailScreen.tsx*', (route) => (isDown ? route.abort() : route.continue()));
+  await page.goto(`${SERVER}/ios/?lang=en`);
+  await page.getByRole('tab', { name: 'Mail' }).click();
+  await page.getByRole('status').getByText('Loading').waitFor({ state: 'attached', timeout: 3000 });
+  await page.waitForTimeout(800);
+  assert.equal(await page.getByRole('tab').count(), 5);
+  isDown = false;
+  await page.getByRole('heading', { name: 'School Mail' }).waitFor({ timeout: 6000 });
+  assert.equal(await page.locator('.nav-loading').count(), 0);
+});
+
+check('goes back from a page that does not come', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+  t.after(() => page.close());
+  await page.route('**/SettingsScreen.tsx*', (route) => route.abort());
+  await page.goto(`${SERVER}/ios/?lang=en`);
+  await page.getByRole('tab', { name: 'More' }).click();
+  await page.getByRole('button', { name: /^Settings/ }).first().click();
+  await page.locator('.nav-loading').waitFor({ timeout: 3000 });
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.locator('.nav-loading').waitFor({ state: 'detached', timeout: 3000 });
+});
+
+check('closes a sheet whose page does not come', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+  t.after(() => page.close());
+  await page.route('**/Scanner.tsx*', (route) => route.abort());
+  await page.goto(`${SERVER}/ios/?lang=en&screen=class-table-scan`);
+  await page.locator('.sheet-full .nav-loading').waitFor({ timeout: 8000 });
+  await page.waitForTimeout(600);
+  await page.locator('.sheet-full').getByRole('button', { name: 'Close' }).click();
+  await page.locator('.sheet-full').waitFor({ state: 'detached', timeout: 3000 });
+});
+
+check('opens a course on any day, and after another screen again in the morning', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 }, hasTouch: true });
+  t.after(() => page.close());
+  await page.clock.setFixedTime('2027-03-06T23:30:00+08:00');
+  await page.goto(`${SERVER}/ios/?lang=en&screen=course`);
+  await page.locator('.sheet').getByText('Time', { exact: true }).waitFor({ timeout: 8000 });
+  assert.match(await page.locator('.status-time').first().textContent(), /^0?9:41$/);
+  await page.clock.setFixedTime('2027-03-07T04:30:00+08:00');
+  await page.evaluate(() => window.dispatchEvent(new MessageEvent('message', { source: window, data: { type: 'tigerduck-simulator', screen: 'empty-classrooms-room' } })));
+  await page.locator('.sheet').getByText('TR-').first().waitFor({ timeout: 8000 });
+});
+
+check('starts anew for a page that a new deployment took away, but only under the eyes of who waits for it', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
+  t.after(() => page.close());
+  let isDeployed = false;
+  await page.route('**/MailScreen.tsx*', (route) => route.abort());
+  await page.route(/\/ios\/\?/, async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, body: isDeployed ? (await answer.text()).replaceAll('/@vite/client', '/@vite/env') : await answer.text() });
+  });
+  let starts = 0;
+  page.on('domcontentloaded', () => (starts += 1));
+  await page.goto(`${SERVER}/ios/?lang=en`);
+  const tab = (name) => page.getByRole('tab', { name }).click();
+  await tab('Mail');
+  await page.waitForTimeout(2500);
+  assert.equal(starts, 1, 'it only asks again while nothing new is there');
+  await tab('Home');
+  isDeployed = true;
+  await page.waitForTimeout(5000);
+  assert.equal(starts, 1, 'it leaves a visitor on another page alone');
+  await tab('Mail');
+  await page.waitForEvent('domcontentloaded', { timeout: 12_000 });
+  await page.waitForTimeout(500);
+  await tab('Mail');
+  await page.waitForTimeout(3000);
+  assert.equal(starts, 2, 'the new start is the newest already');
+});
+
+check('opens a menu soon after a short tap', async (t) => {
+  const page = await phone(t, 'home');
+  await page.evaluate(() => {
+    const look = () => {
+      if (window.lifted && document.querySelector('[role=menu]')) window.opened ??= performance.now() - window.lifted;
+      requestAnimationFrame(look);
+    };
+    addEventListener('pointerup', () => (window.lifted ??= performance.now()), true);
+    look();
+  });
+  const { x, y, width, height } = await page.locator('.nav-page [aria-haspopup=menu]').first().boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(50);
+  await page.mouse.up();
+  await page.waitForFunction(() => window.opened);
+  const opened = await page.evaluate(() => window.opened);
+  assert.ok(opened < 110, `the menu came after ${Math.round(opened)} ms`);
+});
+
+check('changes the cards of the time machine without moving one', async (t) => {
+  const page = await phone(t, 'home');
+  await page.evaluate(() => {
+    window.changes = { fades: 0, moves: 0 };
+    const { animate } = Element.prototype;
+    Element.prototype.animate = function (frames, options) {
+      if (this.matches('.slider-card')) window.changes[frames.some(({ transform }) => transform) ? 'moves' : 'fades'] += 1;
+      return animate.call(this, frames, options);
+    };
+  });
+  const { x, y, height } = await page.locator('.slider-track').boundingBox();
+  await page.mouse.move(x + 280, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + height / 2, { steps: 30 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  await page.locator('.slider-now').click();
+  await page.waitForTimeout(900);
+  const { fades, moves } = await page.evaluate(() => window.changes);
+  assert.ok(fades > 2, `${fades} cards faded`);
+  assert.equal(moves, 0);
+  assert.equal(await page.locator('.slider-card').count(), 2);
+});
+
+check('shows the last of two screens asked for in a row', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  const wrong = [];
+  page.on('console', (message) => message.type() === 'error' && !/404/.test(message.text()) && wrong.push(message.text()));
+  const frame = await simulator(page);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.evaluate(async () => {
+    window.told.length = 0;
+    const one = document.querySelector('tigerduck-simulator');
+    one.setAttribute('screen', 'mail-reply');
+    await new Promise((done) => setTimeout(done, 100));
+    one.setAttribute('screen', 'library');
+  });
+  await page.waitForFunction(() => window.told.includes('ready'), undefined, { timeout: 15_000 });
+  await page.waitForTimeout(2500);
+  assert.equal(await frame.evaluate(() => document.querySelectorAll('.sheet').length), 0);
+  assert.match(await frame.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Library/);
+  assert.deepEqual(await told(page), ['ready']);
+  assert.deepEqual(wrong, []);
+});
+
+check('is ready where the browser draws no frames', async (t) => {
+  const page = await visit(t, '/embed/test.html', () => {
+    // The test's own clock would put its own there.
+    if (location.pathname.startsWith('/ios/')) Object.defineProperty(window, 'requestAnimationFrame', { get: () => () => 0, set: () => {} });
+  });
+  await page.waitForFunction(() => window.told.includes('ready'), undefined, { timeout: 15_000 });
+});
+
+check('gives up on a simulator only while its host shows', async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route('**/ios/?*', (route) => route.fulfill({ contentType: 'text/html', body: '' }));
+  await page.clock.install();
+  await page.addInitScript(() => Object.defineProperty(document, 'hidden', { get: () => window.away ?? true }));
+  await page.goto(`${SERVER}/embed/test.html`);
+  await page.waitForTimeout(200);
+  await page.clock.runFor(3000);
+  await simulator(page);
+  await page.clock.runFor(120_000);
+  assert.deepEqual(await told(page), []);
+  await page.evaluate(() => (window.away = false));
+  await page.clock.runFor(120_000);
+  assert.deepEqual(await told(page), ['failed']);
+});
+
+check('starts nothing once it is off the page', async (t) => {
+  const page = await visit(t, '/embed/test.html?loading=tap');
+  const started = await page.evaluate(async () => {
+    window.requestIdleCallback = (run) => setTimeout(run, 500);
+    const one = document.createElement('tigerduck-simulator');
+    document.body.prepend(one);
+    await new Promise((done) => setTimeout(done, 200));
+    one.remove();
+    await new Promise((done) => setTimeout(done, 800));
+    return one.shadowRoot.querySelectorAll('iframe').length;
+  });
+  assert.equal(started, 0);
+});
+
+check('keeps a platform within its own site', async (t) => {
+  const page = await visit(t, '/embed/test.html?loading=tap');
+  const poster = await page.evaluate(() => {
+    const one = document.createElement('tigerduck-simulator');
+    one.setAttribute('platform', '/example.com');
+    document.body.prepend(one);
+    return one.shadowRoot.querySelector('.poster').src;
+  });
+  assert.equal(new URL(poster).origin, SERVER);
+});
+
+check('goes back a page with Escape, also after a tap', async (t) => {
+  const page = await phone(t, 'mail-message');
+  assert.equal(await page.locator('.nav-page-top').count(), 1);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.nav-page-top'));
+});
+
+check('gives the focus back to the button whose menu opened a sheet', async (t) => {
+  const page = await phone(t, 'class-table');
+  const more = page.locator('.tab-page:not([data-away]) .page-tools button[aria-haspopup]').last();
+  await more.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.menu .menu-row');
+  await page.getByRole('menuitem', { name: /Subscribe/ }).focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.sheet');
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => document.activeElement.blur());
+  await page.locator('.sheet .bar-item').first().click();
+  await page.waitForFunction(() => !document.querySelector('.sheet'));
+  const button = await more.elementHandle();
+  await page.waitForFunction((button) => button === document.activeElement, button, { timeout: 5000 });
+});
+
+check('keeps Escape in an alert that has nothing to cancel', async (t) => {
+  const page = await phone(t, 'mail-compose-no-recipient');
+  await page.evaluate(() => addEventListener('keydown', (event) => (window.kept = event.defaultPrevented)));
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => window.kept), true);
+  assert.equal(await page.locator('.alert').count(), 1);
+});
+
+check('opens no menu over a page that has gone', async (t) => {
+  const page = await phone(t, 'mail-message');
+  await page.evaluate(async () => {
+    const button = [...document.querySelectorAll('.nav-page-top [aria-haspopup="menu"]')].at(-1);
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const [x, y] = [left + width / 2, top + height / 2];
+    window.point('pointerdown', 7, x, y);
+    window.point('pointerup', 7, x, y);
+    button.click();
+    document.querySelector('.nav-page-top .bar-back').click();
+    await new Promise((done) => setTimeout(done, 700));
+  });
+  assert.equal(await page.locator('.menu').count(), 0);
+});
+
+check('taps after a long press that the browser took away', async (t) => {
+  const page = await phone(t, 'home');
+  await page.evaluate(async () => {
+    const button = document.querySelector('.page-tools [aria-haspopup="menu"], .page [aria-haspopup="menu"]');
+    const { left, top, width, height } = button.getBoundingClientRect();
+    window.point('pointerdown', 7, left + width / 2, top + height / 2);
+    await new Promise((done) => setTimeout(done, 900));
+    window.point('pointercancel', 7, left + width / 2, top + height / 2);
+  });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.menu'));
+  const tab = page.locator('.tabbar-tab').nth(3);
+  // The click of the first tap is the one that was lost.
+  await page.evaluate(() => {
+    const button = document.querySelectorAll('.tabbar-tab')[3];
+    const { left, top, width, height } = button.getBoundingClientRect();
+    window.clicks = 0;
+    button.addEventListener('click', () => (window.clicks += 1));
+    window.point('pointerdown', 8, left + width / 2, top + height / 2);
+    window.point('pointerup', 8, left + width / 2, top + height / 2);
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  });
+  assert.equal(await page.evaluate(() => window.clicks), 1);
+  assert.ok(await tab.isVisible());
+});
+
+check('taps with one finger while another holds a menu open', async (t) => {
+  const page = await phone(t, 'home');
+  const chosen = await page.evaluate(async () => {
+    const button = document.querySelector('.page [aria-haspopup="menu"]');
+    const { left, top, width, height } = button.getBoundingClientRect();
+    window.point('pointerdown', 7, left + width / 2, top + height / 2);
+    await new Promise((done) => setTimeout(done, 1200));
+    const row = document.querySelector('.menu .menu-row');
+    const box = row.getBoundingClientRect();
+    let chosen = 0;
+    row.addEventListener('click', () => (chosen += 1));
+    window.point('pointerdown', 8, box.left + 60, box.top + 20);
+    window.point('pointerup', 8, box.left + 60, box.top + 20);
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    return chosen;
+  });
+  assert.equal(chosen, 1);
+});
+
+check('keeps the last of two languages', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  const frame = await simulator(page);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.evaluate(async () => {
+    const one = document.querySelector('tigerduck-simulator');
+    one.setAttribute('screen', 'mail-reply');
+    await new Promise((done) => setTimeout(done, 100));
+    one.setAttribute('lang', 'zh');
+    one.setAttribute('lang', 'en');
+  });
+  await page.waitForTimeout(4000);
+  assert.equal(await frame.evaluate(() => document.documentElement.lang), 'en');
+});
+
+check('chooses nothing in a menu when the browser takes the finger away', async (t) => {
+  const page = await phone(t, 'course-announcements-hold');
+  await page.evaluate(async () => {
+    const { left, top, width, height } = document.querySelector('.menu .menu-row').getBoundingClientRect();
+    window.point('pointermove', 7, left + width / 2, top + height / 2);
+    window.point('pointercancel', 7, left + width / 2, top + height / 2);
+    await new Promise((done) => setTimeout(done, 800));
+  });
+  assert.equal(await page.locator('.menu').count(), 1);
+});
+
+check('keeps a sheet open when the browser takes the finger away', async (t) => {
+  const page = await phone(t, 'clubs');
+  await page.evaluate(async () => {
+    window.point('pointerdown', 7, 201, 90, { pointerType: 'mouse' });
+    for (let y = 90; y <= 700; y += 30) {
+      window.point('pointermove', 7, 201, y, { pointerType: 'mouse' });
+      await window.frames2();
+    }
+    window.point('pointercancel', 7, 201, 700);
+    await new Promise((done) => setTimeout(done, 1200));
+  });
+  assert.equal(await page.locator('.sheet').count(), 1);
+  assert.ok(await page.evaluate(() => document.querySelector('.sheet').getBoundingClientRect().top < 120));
+});
+
+check('lets a second finger change nothing about a sheet that the first one pulls', async (t) => {
+  const page = await phone(t, 'clubs');
+  const [pulled, still, after] = await page.evaluate(async () => {
+    const sheet = document.querySelector('.sheet');
+    const rest = sheet.getBoundingClientRect().top;
+    const row = sheet.querySelector('.page-scroll .list-row');
+    window.fingers('touchstart', row, [[1, 200, 300]]);
+    for (let y = 300; y <= 420; y += 10) window.fingers('touchmove', row, [[1, 200, y]]);
+    window.fingers('touchstart', row, [[1, 200, 420], [2, 250, 500]]);
+    const pulled = sheet.getBoundingClientRect().top - rest;
+    // It rests before it lifts, and throws nothing.
+    await new Promise((done) => setTimeout(done, 150));
+    window.fingers('touchend', row, [[1, 200, 420]]);
+    await new Promise((done) => setTimeout(done, 300));
+    const still = sheet.getBoundingClientRect().top - rest;
+    window.fingers('touchend', row, []);
+    await new Promise((done) => setTimeout(done, 1500));
+    return [pulled, still, sheet.getBoundingClientRect().top - rest];
+  });
+  assert.ok(Math.abs(still - pulled) < 1, `the second finger's end moved it from ${pulled} to ${still}`);
+  assert.ok(pulled > 100, `the sheet had come ${pulled} points`);
+  assert.ok(Math.abs(after) < 1, `the sheet stayed ${after} points off`);
+});
+
+check('lets one finger only hold a sheet', async (t) => {
+  const page = await phone(t, 'clubs');
+  const [one, two] = await page.evaluate(async () => {
+    const top = () => document.querySelector('.sheet').getBoundingClientRect().top;
+    // On the page's content a finger's drag is the browser's to give, a mouse's is not.
+    const mouse = { pointerType: 'mouse' };
+    window.point('pointerdown', 7, 201, 80, mouse);
+    for (let y = 80; y <= 180; y += 10) window.point('pointermove', 7, 201, y, mouse);
+    await window.frames2();
+    const one = top();
+    window.point('pointerdown', 8, 201, 20);
+    for (let y = 20; y <= 500; y += 20) window.point('pointermove', 8, 201, y);
+    await window.frames2();
+    return [one, top()];
+  });
+  assert.ok(one > 120, `the sheet had come to ${one}`);
+  assert.ok(Math.abs(two - one) < 1, `the second finger took it from ${one} to ${two}`);
+});
+
+check('goes back with one finger only', async (t) => {
+  const page = await phone(t, 'mail-message');
+  const [one, two] = await page.evaluate(async () => {
+    const left = () => document.querySelector('.nav-page-top').getBoundingClientRect().left;
+    window.point('pointerdown', 7, 4, 500);
+    for (let x = 4; x <= 104; x += 10) window.point('pointermove', 7, x, 500);
+    await new Promise((done) => setTimeout(done, 300));
+    window.point('pointermove', 7, 105, 500);
+    await window.frames2();
+    const one = left();
+    window.point('pointerdown', 8, 150, 90);
+    for (let x = 150; x <= 340; x += 10) window.point('pointermove', 8, x, 90);
+    await new Promise((done) => setTimeout(done, 300));
+    window.point('pointermove', 8, 350, 90);
+    await window.frames2();
+    const two = left();
+    window.point('pointercancel', 8, 350, 90);
+    window.point('pointercancel', 7, 105, 500);
+    return [one, two];
+  });
+  assert.ok(one > 60, `the page had come ${one} points`);
+  assert.ok(Math.abs(two - one) < 2, `the second finger took it from ${one} to ${two}`);
+});
+
+check('settles a page whose mouse was let go over the site around the phone', async (t) => {
+  const page = await phone(t, 'mail-message');
+  const [pulled, after] = await page.evaluate(async () => {
+    const left = () => document.querySelector('.nav-page-top').getBoundingClientRect().left;
+    const mouse = { pointerType: 'mouse' };
+    window.point('pointerdown', 1, 4, 500, mouse);
+    for (let x = 4; x <= 104; x += 10) window.point('pointermove', 1, x, 500, mouse);
+    await new Promise((done) => setTimeout(done, 300));
+    window.point('pointermove', 1, 105, 500, mouse);
+    await window.frames2();
+    const pulled = left();
+    window.point('pointermove', 1, 300, 500, { ...mouse, buttons: 0 });
+    await new Promise((done) => setTimeout(done, 1200));
+    return [pulled, left()];
+  });
+  assert.ok(pulled > 60, `the page had come ${pulled} points`);
+  assert.equal(after, 0);
+});
+
+check('keeps the actions of a closed row from the keys', async (t) => {
+  const page = await phone(t, 'mail-swipe-actions');
+  const shown = await page.evaluate(() => [...document.querySelectorAll('.swipe-row')].map((row) => [...row.querySelectorAll('.swipe-side button')].some((button) => button.checkVisibility({ visibilityProperty: true }))));
+  assert.equal(shown.filter(Boolean).length, 1);
+});

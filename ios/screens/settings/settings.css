@@ -1,0 +1,171 @@
+.settings-page > .list { padding-bottom: 19.8px; }
+.search-row + .settings-page > .list:lang(zh) { padding-bottom: 20.15px; }
+/* What stands around a search's rows. */
+.settings-page .nothing-found { margin-top: 49.33px; }
+.settings-page .nothing-found:lang(en) { margin-top: 50px; }
+/* The licences are many rows of two lines, so that a 32nd of a point too much in each would show. */
+.settings-page .list-subtitle { --cut: -0.85px; }
+/* There the field is a row of the system's list, which rounds its lower corners once more. */
+.search-row:has(+ .settings-page) .search-field { clip-path: inset(-20px 0 0 round 26px); }
+/* They come 8 pt under the search field, without the room of a section with a header. */
+.settings-results { margin-top: -27px; }
+.settings-second { color: rgb(from var(--label) r g b / 0.5); }
+.settings-out { flex: none; color: rgb(from var(--accent) r g b / 0.5); }
+.settings-badged { display: flex; align-items: center; gap: 6px; }
+.settings-badged b { padding: 1.67px 6px 2px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--accent); color: #fff; font-weight: 600; }
+.settings-status { display: flex; align-items: center; gap: 6px; flex: none; color: var(--label-2); }
+.settings-allowed { color: rgb(from var(--accent) r g b / 0.5); }
+.settings-stack { display: grid; gap: 4px; min-width: 0; }
+.settings-warning { color: var(--ios-orange); }
+.settings-slash { margin: 0 2.17px; }
+.settings-error { color: var(--red); }
+/* A value that does not fit beside its name stands under it. */
+.settings-device-row { flex-wrap: wrap; align-items: baseline; align-content: center; row-gap: 4px; }
+.settings-device-row .list-texts { flex: 1 0 auto; }
+.settings-device { flex: none; color: var(--label-2); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.settings-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+/* The card of a single row is a capsule, here too. */
+.list-card:has(> .list-row:only-child > .settings-mono) { border-radius: 26.17px; corner-shape: var(--capsule); }
+.settings-license { line-height: var(--pitch); margin-block: var(--cut); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.settings-license > * { min-height: var(--pitch); margin-block: 0; white-space: pre-wrap; }
+.settings-markdown { white-space: pre-wrap; overflow-wrap: anywhere; }
+.settings-pair { flex: 1; display: flex; justify-content: space-between; }
+.settings-pair button:disabled { color: var(--label-3); }
+.settings-segments { flex: 1; margin-bottom: -0.83px; }
+
+/* The part a search leads to lights up twice, under the row's own content. */
+.settings-glow { position: absolute; z-index: -1; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; }
+.settings-glow-tile { z-index: 1; inset: -4px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); }
+[data-mark] { position: relative; }
+
+.settings-account { --line: 38px; }
+.settings-account > i { width: 10px; height: 10px; flex: none; border-radius: 50%; }
+.settings-bordered { height: 29.33px; padding: 0 10px; border-radius: 15px; corner-shape: var(--capsule); white-space: nowrap; }
+.settings-prominent { background: var(--accent); color: #fff; }
+
+.settings-accents { display: grid; gap: 8px; }
+.settings-accents > span:last-child { display: flex; gap: 12px; }
+.settings-accents button { position: relative; width: 28px; height: 28px; display: grid; place-content: center; border-radius: 50%; }
+.settings-wheel-button { background: conic-gradient(from 90deg, #ff3b30, #ff9500, #fc0, #34c759, #5ac8fa, #007aff, #af52de, #ff2d55, #ff3b30); }
+.settings-wheel-button::before { content: ''; position: absolute; inset: 2.52px; border-radius: 50%; background: #fff; }
+.settings-wheel-button i:not(.sf) { position: absolute; inset: 4.48px; border-radius: 50%; }
+.settings-wheel-button .sf { position: relative; }
+
+.settings-storage { --line: 62px; gap: 12px; }
+.settings-tile { width: 30px; height: 30px; flex: none; display: grid; place-content: center; border-radius: calc(7px * var(--smooth)); corner-shape: var(--smooth-shape); color: #fff; }
+.settings-trash { width: 44px; height: 44px; margin: -6.17px 0 -7.83px; flex: none; display: grid; place-content: center end; color: var(--accent); }
+.settings-trash:disabled { color: var(--label-3); }
+.settings-total { flex: 1; display: grid; gap: 12px; margin: 4px 0; }
+.settings-total-texts { display: flex; justify-content: space-between; align-items: baseline; }
+.settings-bar { display: flex; height: 10px; border-radius: 5px; corner-shape: var(--capsule); overflow: hidden; background: var(--fill-3); }
+
+.settings-phones { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0 8.36px; }
+.settings-phones button { display: grid; justify-items: center; gap: 12px; }
+.settings-phone { position: relative; width: 92px; height: 168px; padding: 30px 9px 0; display: grid; gap: 6px; align-content: start; border-radius: calc(20px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.settings-phone::after { content: ''; position: absolute; inset: 0; border: 2px solid rgb(from var(--label) r g b / 0.09); border-radius: inherit; corner-shape: inherit; }
+.settings-phone[data-on]::after { border-color: var(--accent); }
+.settings-phone b { position: absolute; left: 7px; right: 7px; height: 14px; border-radius: 7px; corner-shape: var(--capsule); background: var(--accent); }
+.settings-phone[data-place='top'] b { top: 6px; }
+.settings-phone[data-place='bottom'] b { bottom: 6px; }
+.settings-phone i { height: 6px; border-radius: 3px; background: var(--fill); }
+
+.settings-icons { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 4px; margin: 12px 0; }
+.settings-icons button { display: grid; justify-items: center; gap: 8px; }
+.settings-icons .one-line { max-width: 100%; }
+.settings-icon { position: relative; width: 90px; height: 90px; padding: 7px; border-radius: calc(24px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.settings-icon[data-on]::before { content: ''; position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: inherit; corner-shape: inherit; }
+.settings-icon img { width: 76px; height: 76px; display: block; }
+:root[data-theme='light'] .only-dark, :root[data-theme='dark'] .only-light { display: none; }
+.settings-icon .sf { position: absolute; inset: auto -4.2px -4.17px auto; color: var(--accent); }
+.settings-icon[data-on]::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(closest-side, #fff 55%, var(--grouped) 56%); }
+.settings-icon .sf { z-index: 1; }
+
+.settings-size { flex: 1; display: grid; gap: 12px; margin: 4px 0; justify-items: center; }
+.settings-size-slider { width: 100%; display: flex; align-items: center; height: 28.67px; gap: 8px; color: rgb(from var(--label) r g b / 0.5); }
+.settings-size-slider .slide { flex: 1; margin: 0.67px 0.33px 0; }
+.settings-reset[data-disabled] .list-texts { opacity: 0.25; }
+.settings-size-preview { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 8px 4px; }
+.settings-size-preview > span:not(:last-child), .settings-size-preview > span:last-child > span { height: 52px; padding: 2px; display: grid; place-content: center; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); text-align: center; overflow: hidden; }
+.settings-size-preview > span:last-child { display: grid; gap: 3px; }
+
+.settings-rule { gap: 4px; }
+.settings-rule-texts > span { flex: none; }
+.settings-rule-texts { flex: 1; min-width: 0; padding-right: 12px; display: flex; align-items: center; gap: 4px; color: var(--label-2); }
+.settings-rule-texts code { min-width: 0; overflow: hidden; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--label); }
+.settings-rule-picker { height: 34.33px; padding-left: 12px; }
+.settings-rule-pickers { flex: 1; display: flex; justify-content: space-between; }
+.settings-time { position: relative; }
+.settings-time-button { height: 36.33px; padding: 0 12px; border-radius: 18.17px; corner-shape: var(--capsule); background: var(--fill-3); }
+.settings-time-button[aria-expanded='true'] { color: var(--accent); }
+.settings-time-row { z-index: 1; min-height: 66.67px; overflow: visible; }
+.settings-time-row:has(.settings-wheels) { z-index: 2; }
+.settings-time-row:lang(en) { min-height: 66px; }
+.settings-time-button:lang(en) { height: 36px; }
+.list-row:has(> .settings-rule-pickers) { min-height: 64.5px; }
+.list-card:has(.settings-wheels) { overflow: visible; }
+.settings-wheels { position: absolute; z-index: 5; right: 0; top: 36px; width: 200px; height: 216px; padding: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); display: grid; grid-template-columns: 1fr 1fr; }
+.settings-wheel-mark { position: absolute; left: 12px; right: 12px; top: 92px; height: 32px; border-radius: 16px; corner-shape: var(--capsule); background: var(--fill-3); }
+.settings-wheel { position: relative; padding: 92px 0; overflow: hidden auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; mask-image: linear-gradient(transparent, #000 40%, #000 60%, transparent); }
+.settings-wheel span { display: grid; place-content: center; height: 32px; scroll-snap-align: center; font-size: 22px; color: var(--label-2); }
+.settings-wheel span[data-chosen] { color: var(--label); }
+
+/* The accent editor */
+.accent-preview { display: grid; gap: 12px; padding: 19px 20px; }
+.accent-sample { height: 96px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.accent-preview > div { height: 44px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; }
+.accent-circle { width: 44px; height: 44px; display: grid; place-content: center; border-radius: 50%; color: #fff; }
+.accent-capsule { width: 64px; height: 44px; display: grid; place-content: center; border-radius: 22px; corner-shape: var(--capsule); background: var(--quaternary); color: var(--accent); }
+/* A symbol with a part that hangs over, as the pencil does, is centred with it. */
+.accent-circle .sf { top: 1.5px; }
+.accent-preview div > .sf { left: -0.33px; top: 0.33px; }
+.accent-preview .switch { margin-right: -2px; }
+.accent-thumb { transform: translateX(22px); }
+.accent-choices { flex: 1; display: flex; justify-content: space-around; margin: 4px 0; }
+.accent-choice { position: relative; width: 64px; height: 64px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.accent-directions .accent-choice { width: 32px; height: 32px; display: grid; place-content: center; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); color: #fff; }
+/* The chosen one is larger by its ring, which stands clear of the fill. */
+.accent-choice[aria-pressed='true'] { width: 72px; height: 72px; margin: -4px; padding: 4px; border-radius: calc(22px * var(--smooth)); corner-shape: var(--smooth-shape); background-origin: content-box !important; background-clip: content-box !important; }
+.accent-choice[aria-pressed='true']::before { content: ''; position: absolute; inset: 0; border: 2.5px solid var(--text); border-radius: calc(22px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.accent-directions .accent-choice[aria-pressed='true'] { width: 40px; height: 40px; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.accent-directions .accent-choice[aria-pressed='true']::before { border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.accent-stop { min-height: 58px; gap: 12px; --line: 60px; }
+.accent-stop[data-gradient] { --line: 98px; }
+.accent-stop:last-child::after { content: ''; position: absolute; left: var(--line); right: 20px; bottom: 0; height: 1px; background: rgb(from var(--label) r g b / 0.09); }
+.accent-plus { width: 28px; height: 28px; margin: -4px 6px -4px -2px; color: var(--green); }
+
+/* The tab editor */
+.tab-editor { position: relative; display: grid; justify-items: center; padding-top: 16px; }
+.settings-hint { color: var(--text-2); }
+.tab-strip { position: relative; width: 370px; margin-top: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; touch-action: none; overflow: clip; }
+.tab-preview { position: relative; width: 56px; flex: none; display: grid; justify-items: center; gap: 4px; color: var(--accent); }
+.tab-preview .caption-2 { white-space: nowrap; }
+.tab-preview[data-lifted] { opacity: 0; }
+.tab-preview-more { color: var(--text-2); opacity: 0.5; }
+.tab-copy { position: absolute; left: 0; top: 0; scale: 1.1; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.3)); pointer-events: none; }
+.tab-remove { --touch: 32px; position: absolute; top: -8px; right: -8px; }
+.tab-title { justify-self: start; margin: 24px 16px 0; }
+.tab-grid { width: 370px; margin: 12.1px 0 0.6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; align-items: center; }
+.tab-grid button { padding: 16px; display: flex; align-items: center; gap: 8px; }
+.tab-grid .one-line { flex: 1; margin-right: 7px; }
+.tab-grid .sf { color: var(--accent); }
+.tab-icon { width: 24px; display: grid; place-content: center; }
+.tab-reset { margin: 24px 0 16px; color: var(--accent); }
+
+/* What is new */
+.news { --sheet-bg: var(--card); background: var(--grouped); }
+.sheet .news .page-scroll { padding: 52px 24px 100px; }
+.news-title { padding-top: 32px; text-align: center; }
+.news-items { display: grid; gap: 24px; padding-top: 32px; }
+.news-items > div { display: flex; align-items: center; gap: 16px; animation: news-in 0.45s backwards cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes news-in { from { opacity: 0; transform: translateY(12px); } }
+[data-instant] .news-items > div { animation: none; }
+@media (prefers-reduced-motion: reduce) { .news-items > div { animation: none; } }
+.news-icon { width: 44px; flex: none; display: grid; place-content: center; color: var(--accent); }
+.news-icon .sf { translate: 0.07px -0.1px; }
+.news-texts { display: grid; gap: 2px; }
+.news-go { position: absolute; z-index: 11; left: 24px; right: 24px; bottom: 58px; height: 58.33px; border-radius: 30px; corner-shape: var(--capsule); background: var(--accent); color: #fff; text-align: center; }
+
+/* The search field of the settings */
+/* Of the halves of a point that add up between the sections, iOS leaves out every other one here. */
+.list-section:has(.settings-segments) ~ .list-section:nth-child(odd) { position: relative; top: -0.17px; }
+.settings-page .list-picker:lang(en) { translate: 0 0.15px; }

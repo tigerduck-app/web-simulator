@@ -1,0 +1,1 @@
+.spinner { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--label-2); stroke-width: 2.4; stroke-linecap: round; animation: refresh 0.8s steps(8) infinite; }

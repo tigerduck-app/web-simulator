@@ -1,0 +1,93 @@
+# Agent notes
+
+A phone in a web page that looks and behaves like the TigerDuck app. `GLOSSARY.md` has the words,
+`docs/adr/` the decisions, `fidelity/README.md` the tools and the rule a screen must pass.
+
+- `ios/` draws the iOS app; `android/` will draw the Android app on its own. They share `demo/`, `embed/`
+  and `fidelity/`, never UI.
+- `docs/app-inconsistencies.md` lists where the app treats one thing in two ways. Add what you find while you draw a screen.
+- `demo/` holds the app's demo account and texts, copied by `npm run sync-demo` from `.cache/app`, the app
+  at its newest release tag. Never edit `demo.json` or `strings.json` by hand.
+- `npm run dev` opens the board at http://localhost:5190/. One server serves everyone: do not start another.
+
+## Building a screen
+
+The app's Swift source and its reference shots decide everything; what iOS usually looks like does not.
+
+1. Read the screen's Swift under `.cache/app/swift/TigerDuck/Features/`, and what it uses in `UI/`.
+2. List the screen and each state a finger can reach (menus, sheets, alerts, swipe actions, filled
+   fields, the end of a long page) in `fidelity/screens/<feature>.json`.
+3. Take the reference shots, read them and their `.json`, which gives each element's frame.
+4. Build it in `ios/screens/<feature>/`. Reuse `ios/ui/` and `ios/lib/` before writing anything. A
+   control several features need goes to `ios/ui/`.
+5. `node fidelity/shoot.mjs --simulators 1 --variant zh-light,zh-dark,en-light,en-dark --diff <screens>`,
+   read the pictures in `.cache/diff/`, correct, repeat.
+   `uv run --quiet fidelity/align.py zh-light <screen>` says how many points each text and icon is off.
+6. Work each control by hand in the page: the press, the area that takes a touch, what it opens, the way
+   back, a scroll that starts on it, a second tap, both languages and themes.
+7. Record what is new in how it moves and compare it: `fidelity/README.md`, `motions.json`.
+
+A screen is done when it passes in all four variants. Never widen a tolerance or add an `ignore` to pass:
+`ignore` is for what changes by itself.
+
+## Shared parts
+
+What iOS draws is built once. A screen takes these and styles only its own content; what one lacks is added to it, not
+patched over it from a screen's style.
+
+| SwiftUI / UIKit | Here |
+|---|---|
+| `NavigationStack`, back button and swipe | `ui/NavStack`, `useNav()` |
+| A page with its toolbar, pull to refresh, a sheet's search field, the app's `SearchReveal` | `ui/Page` (`leading`, `trailing`, `onRefresh`, `search`, `hiddenSearch`), `ui/bar` |
+| `.sheet`, `.alert`, `.confirmationDialog`, `Menu`, the app's toast | `useOverlays()` of `ui/overlays` |
+| `.contextMenu` | `ui/ContextMenu`; the held element sets `--lift-corner`, `--lift-shadow`, `--lift-layer`, `--menu-tint` |
+| `Button` with its press, a glass button | `ui/Pressable` (`press`), `GlassCircle` |
+| `List`, `Section`, `Toggle`, `Picker`, `Slider` | `ui/list` |
+| Segmented control | `Segmented` of `ui/controls` |
+| The app's `ButtonDisclosureIndicator`, `PrimaryButton`, `FloatingButton`, `WarningBanner`, `RemoveBadge`, tinted badge, a sheet's close button | `Disclosure`, `PrimaryButton`, `FloatingCircle` and `FloatingCapsule`, `WarningBanner`, `RemoveBadge`, `TintBadge`, `SheetClose` of `ui/controls` |
+| `ProgressView` | `ui/Spinner` |
+| The question before a sign-out | `useSignOut()` of `lib/signOut` |
+| `.swipeActions`, `.onMove` | `ui/SwipeRow`, `lib/reorder` |
+| `TextField`, `.searchable`, the app's search field | `ui/fields` |
+| `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
+| Glass | the class `glass`: `glass/` draws it from what the page shows behind (ADR 0003), `theme.css` where WebGL2 is missing; `data-glass-pill` marks the choice in it; on a sheet of its own ground, `--bar-lights` for the bar's symbols ; `glass-tinted` for `.glassProminent` and `.tint`, filled with `--fill` |
+| `.spring`, `.smooth`, `.snappy` | `animateTo(value, to, spring('name'))` of `lib/springs`, drawn by `ui/Motion` |
+| A drag, a long press | `usePan`, `useHold`, `useTakePointers` of `lib/gesture` |
+| Rows that come, go and close up | `lib/listMotion`, `lib/fold` |
+
+## Rules of the iOS code
+
+- One point is one CSS pixel on a 402 x 874 page. Take sizes from the reference frames, spacing and
+  colours from the Swift, and write them as they are (`20.33px` lines are iOS's).
+- Text uses the classes of `ios/theme.css` (`.headline`, `.caption` ...). SwiftUI's `.bold()` on `.caption`,
+  `.subheadline`, `.footnote` and `.body` is `font-weight: 600`.
+- Colours are the variables of `theme.css`, never a value for one theme only.
+- Icons are `sf('name', 'weight')`, or `sf('name', 'weight', 'large')` in menus and toolbars, at the
+  font's point size; then `npm run icons`. SwiftUI centres a symbol that is wider than its frame: use
+  `place-content: center`, not `place-items`.
+- Every text is a key of the app: `t('key')`, or `k('key')` where a key is only named; then
+  `npm run sync-demo`. Never write a text of your own.
+- A text of several lines goes into `Lines`; after a shot of it, `npm run lines` asks iOS where it breaks.
+- Every control is a `Pressable` or a real `button`, `input` or `a` with the app's accessibility label.
+- Motion uses `lib/springs.ts` with the app's own durations and only `transform` and `opacity`. It answers a
+  finger that takes hold halfway, and does nothing under `data-instant` or reduced motion.
+- A page or sheet that loads on its own is `later(() => import(...))` of `lib/later`, its pictures `picturesLater(urls)` of `lib/background`: the
+  background fetches them once the first screen stands, and they then draw at once. Never React's `lazy`.
+- State that outlives a page is a `phoneState` store with its provider in `App.tsx`. Nothing is written to
+  storage, nothing is sent anywhere, and no link leaves the page: what the app would send stops here.
+- The page rests when nobody touches it: no running animation, timer or observer that draws while still,
+  apart from what the app itself shows moving.
+- SF Pro and PingFang are the system's; no font file goes into the repo.
+- No emoji, no commented-out code; a comment gives a reason the code cannot show.
+
+## Isolation
+
+Other people and sessions use this computer. Never touch `../TigerDuck`, its worktrees, `../wiki` or
+`../tigerduck-web`. Boot, change or delete only Xcode simulators whose name starts with "web-simulator", at
+most four at a time for each tool, one for each variant. Never stop another session's processes or take its build lock.
+
+## Checks
+
+`npm run typecheck`, `npm test` (with `npm run dev` up, for `embed/embed.test.mjs` tries fingers, keys and hosts in Chrome),
+`npm run build`, and the board. Commits are signed (`git commit -S`),
+in English, `feat(Scope): short description` with bullets, and `git add` names each path.

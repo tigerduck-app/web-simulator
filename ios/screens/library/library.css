@@ -1,0 +1,11 @@
+.pass { margin: 12px 16px 0; }
+.pass-head { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 12px 0; }
+.pass-bar { color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); font-weight: 400; }
+.pass-user { color: var(--text-2); }
+.pass-code { display: block; width: calc(100% - 32px); margin: 0 16px 16px; aspect-ratio: 1; }
+.pass-countdown { display: flex; justify-content: center; align-items: center; gap: 8px; padding-bottom: 12px; color: var(--text-2); }
+.pass-countdown svg { width: 18px; height: 18px; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.pass-countdown circle:first-child { stroke: var(--text-2); opacity: 0.3; }
+.pass-countdown [data-moves] { transition: stroke-dashoffset 1s linear; }
+/* Between two pixels WebKit rounds the other way. */
+:has(+ .library-prompt) { translate: -0.33px 0.33px; }
