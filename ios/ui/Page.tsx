@@ -284,8 +284,8 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         }}
         className="page-scroll"
         onWheel={() => {
-          // It takes hold of a page that moves by itself, as a finger does.
-          if (!fling.isAnimating()) return;
+          // It takes hold of a page that moves by itself, as a finger does, but of none that springs back from beyond its end.
+          if (!fling.isAnimating() || pull.get()) return;
           fling.stop();
           field.wait();
         }}
