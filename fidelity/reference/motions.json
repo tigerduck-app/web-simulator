@@ -289,6 +289,17 @@
       {"name": "long page that goes to its top", "step": 6, "still": 7, "way": "y", "strip": [40, 420, 300, 280], "select": ".page-content"}
     ]
   },
+  "slider-drag": {
+    "steps": [
+      {"wait": 800},
+      {"drag": [300, 311], "to": [120, 311]},
+      {"wait": 900},
+      {"drag": [300, 311], "to": [120, 311]},
+      {"wait": 900},
+      {"tap": {"key": "home_time_slider_now", "kind": "button"}},
+      {"wait": 1200}
+    ]
+  },
   "scroll-bounce": {
     "steps": [
       {"tab": "feature_more_short"},

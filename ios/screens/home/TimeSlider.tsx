@@ -102,7 +102,9 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
   const cards = useRef({ drawnFor, items: shown.items });
   if (cards.current.drawnFor !== drawnFor) cards.current = { drawnFor, items: shown.items };
   const row = useRef<HTMLDivElement>(null);
-  useListMotion(row, cards.current.items.map(nameOf).join(), 'data-card', CALM);
+  // A card never moves: with another number of them or in another place it is a new one, which fades in over the old, as in the app.
+  const keys = cards.current.items.map((item, order) => [shown.dim, shown.items.length, order, nameOf(item)].join());
+  useListMotion(row, keys.join(), 'data-card', CALM);
   const place = (time: number) => WIDTH / 2 + xFor(anchors, time) - xFor(anchors, selected);
   const shift = WIDTH / 2 - xFor(anchors, selected);
   const ticks = marks.filter(({ x }) => x + shift > -10 && x + shift < WIDTH + 10);
@@ -121,7 +123,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
       ) : (
         <>
           <div ref={row} className="slider-cards">
-            {cards.current.items.map((item, order) => <TimeCard key={nameOf(item)} item={item} now={now} dim={shown.dim} onOpen={() => onOpen(shown.items[order])} />)}
+            {cards.current.items.map((item, order) => <TimeCard key={keys[order]} id={keys[order]} item={item} now={now} dim={shown.dim} onOpen={() => onOpen(shown.items[order])} />)}
           </div>
           <div className="slider-time caption semibold" aria-hidden="true">{label}</div>
           <div
@@ -165,7 +167,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
   );
 }
 
-function TimeCard({ item, now, dim, onOpen }: { item: TimeItem; now: number; dim: boolean; onOpen: () => void }) {
+function TimeCard({ id, item, now, dim, onOpen }: { id: string; item: TimeItem; now: number; dim: boolean; onOpen: () => void }) {
   const { t, locale } = useLocale();
   const otherDay = startOfTaipeiDay(item.start) !== startOfTaipeiDay(now);
   const date = otherDay ? dayWeekday(item.start, locale) : '';
@@ -174,7 +176,7 @@ function TimeCard({ item, now, dim, onOpen }: { item: TimeItem; now: number; dim
   const title = isClub(item) ? item.name || item.clubName : item.title;
   const spoken = [t('a11y_time_range', hhmm(item.start), hhmm(item.end)), date, title, places.filter(Boolean).join(' · ')].filter(Boolean).join(locale === 'zh' ? '、' : ', ');
   return (
-    <Pressable press="card" data-card={nameOf(item)} className="slider-card" aria-label={spoken} data-dim={dim ? '' : undefined} style={{ ['--course' as string]: item.color }} onClick={onOpen}>
+    <Pressable press="card" data-card={id} className="slider-card" aria-label={spoken} data-dim={dim ? '' : undefined} style={{ ['--course' as string]: item.color }} onClick={onOpen}>
       <span className="slider-card-top caption">
         <b>{hhmm(item.start)}–{hhmm(item.end)}</b>
         {otherDay ? <small>{monthDay(item.start)} {date.split(' ')[1]}</small> : null}
