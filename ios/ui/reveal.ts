@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { MotionValue } from 'motion/react';
+import { UIKIT_SLOP } from '../lib/gesture';
 import { useLatest } from '../lib/latest';
 import { animateTo, rubberBand, spring, unband } from '../lib/springs';
 import { restAt } from './pageEnd';
@@ -88,12 +89,22 @@ export function useReveal(scroller: RefObject<HTMLDivElement | null>, pull: Moti
   // A finger that scrolls takes the keyboard away: `scrollDismissesKeyboard(.immediately)`.
   useEffect(() => {
     const node = scroller.current!;
-    const leave = () => {
-      const focused = document.activeElement;
-      if (focused instanceof HTMLElement && row.current?.contains(focused)) focused.blur();
+    let from: Touch;
+    const take = (e: TouchEvent) => {
+      from = e.touches[0];
     };
+    // One that goes sideways moves the caret.
+    const leave = ({ touches: [{ clientX, clientY }] }: TouchEvent) => {
+      const focused = document.activeElement;
+      const down = Math.abs(clientY - from.clientY);
+      if (down > UIKIT_SLOP && down > Math.abs(clientX - from.clientX) && focused instanceof HTMLElement && row.current?.contains(focused)) focused.blur();
+    };
+    node.addEventListener('touchstart', take, { passive: true });
     node.addEventListener('touchmove', leave, { passive: true });
-    return () => node.removeEventListener('touchmove', leave);
+    return () => {
+      node.removeEventListener('touchstart', take);
+      node.removeEventListener('touchmove', leave);
+    };
   }, [scroller]);
 
   return {
