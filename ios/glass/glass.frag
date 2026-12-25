@@ -37,9 +37,8 @@ out vec4 color;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 // How much further than its radius a corner of iOS begins to turn.
 const float EXPANSION = 1.516390;
-// How much softer the glass is under a pill, and how near to its edge the last of it lies that is looked up: nothing from beyond it gets in.
-const float PILL_BLUR = 1.0;
-const float PILL_REACH = 3.0;
+// How far apart lie the nine places of the glass that a pill blurs into one.
+const float PILL_BLUR = 1.5;
 // The way out of a tail's sides, how round its tip is, and how far it flows together with the panel.
 const vec2 TAIL_SIDE = vec2(0.7437, 0.6685);
 const float TAIL_TIP = 3.11;
@@ -156,10 +155,10 @@ vec3 tone(vec3 c) {
   return apply(uFace, mix(vec3(scale * luma), scale * c, 1.0 + 0.3 * (1.0 - scale)));
 }
 
-vec3 face(vec2 p, float distance, vec2 normal, float more) {
+vec3 face(vec2 p, float distance, vec2 normal) {
   float depth = -distance;
   float inner = bend(depth, uRecipe[innerAmount], uRecipe[innerHeight]);
-  vec3 c = page(p + inner * normal, length(vec2(blurAt(inner + distance), more)));
+  vec3 c = page(p + inner * normal, blurAt(inner + distance));
   vec3 fill = page(p, uRecipe[fillBlur]);
   float light = uRecipe[fillLighten];
   float dark = uRecipe[fillDarken];
@@ -168,7 +167,7 @@ vec3 face(vec2 p, float distance, vec2 normal, float more) {
   float edge = unit(distance + 1.0);
   if (edge > 0.0) {
     float outer = bend(depth, uRecipe[outerAmount], uRecipe[outerHeight]);
-    c = mix(c, page(p + outer * normal, length(vec2(blurAt(outer + distance), more))), uRecipe[outerOpacity] * edge);
+    c = mix(c, page(p + outer * normal, blurAt(outer + distance)), uRecipe[outerOpacity] * edge);
   }
   c = tone(c);
   if (uRecipe[bleedOpacity] > 0.0) {
@@ -180,6 +179,23 @@ vec3 face(vec2 p, float distance, vec2 normal, float more) {
     c = mix(c, beyond, amount * amount * uRecipe[bleedOpacity] * unit(1.0 - distance));
   }
   return c;
+}
+
+// How much of a place the pill covers.
+float pillAt(vec2 p) {
+  return uPill.z > 0.0 ? unit(0.5 - corner(abs(p - uPill.xy), uPill.zw, min(uPill.z, uPill.w)).x / uPixel) : 0.0;
+}
+
+// The pill blurs the glass itself, its lens and colours included, and nothing from beyond its own edge gets in.
+vec3 underPill(vec2 p, float distance, vec2 normal) {
+  vec4 sum = vec4(0.0);
+  for (int i = 0; i < 9; i += 1) {
+    vec2 way = vec2(i % 3 - 1, i / 3 - 1);
+    vec2 off = way * PILL_BLUR;
+    float share = pillAt(p + off) * exp2(-dot(way, way));
+    if (share > 0.0) sum += share * vec4(unit3(face(p + off, distance + dot(off, normal), normal)), 1.0);
+  }
+  return unit3(apply(uPillFace, sum.rgb / sum.a));
 }
 
 // ---- Light and shadow ----
@@ -232,12 +248,9 @@ void main() {
     result.a = uRecipe[shadowAlpha] * uRecipe[shadowOpacity] * falloff(d / uRecipe[shadowRadius]);
   }
   if (covered > 0.0) {
-    vec3 c = face(p, distance, normal, 0.0);
-    vec2 q = p - uPill.xy;
-    vec3 edge = uPill.z > 0.0 ? corner(abs(q), uPill.zw, min(uPill.z, uPill.w)) : vec3(1.0);
-    float pill = unit(0.5 - edge.x / uPixel);
-    vec2 inside = p - max(0.0, edge.x + PILL_REACH) * edge.yz * sign(q);
-    if (pill > 0.0) c = mix(c, unit3(apply(uPillFace, unit3(face(inside, distance, normal, PILL_BLUR)))), pill);
+    vec3 c = face(p, distance, normal);
+    float pill = pillAt(p);
+    if (pill > 0.0) c = mix(c, underPill(p, distance, normal), pill);
     if (uClear > 0.0) c = mix(c, page(p, 0.0), uClear);
     c = mix(c, uTint.rgb, uTint.a);
     result = mix(result, vec4(c, 1.0), covered);
