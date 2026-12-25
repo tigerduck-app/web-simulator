@@ -51,6 +51,8 @@ export interface SheetOptions {
   grabber?: boolean;
   /** A flick closes it from its full height too: the app's `flickClosesSheet`. */
   flicks?: boolean;
+  /** Has a ground of its own, the app's `presentationBackground`: UIKit then draws it neither a rim nor a shadow. */
+  solid?: boolean;
   onDismiss?: () => void;
 }
 
@@ -301,7 +303,7 @@ const LOW_SHRINK = (402 - 2 * LOW_FLOAT) / 402;
 const isLow = (detent: Detent): detent is number => typeof detent === 'number' && detent < LOW;
 const topOf = (detent: Detent, stacked: boolean) => isLow(detent) ? HEIGHT - LOW_FLOAT - detent * LOW_SHRINK : (detent === 'large' ? LARGE_TOP + (stacked ? STACKED_LOWER : 0) : HEIGHT - FLOAT - (heightOf(detent) - (stacked && detent === 'medium' ? STACKED_LESS : 0)) * SHRINK);
 
-function Sheet({ content, toasts, covered, detents: first = ['large'], full, flicks, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode; toasts: ReactNode; covered: boolean }) {
+function Sheet({ content, toasts, covered, detents: first = ['large'], full, flicks, solid = flicks, grabber, onDismiss, gone, inert }: SheetOptions & LayerProps & { content: ReactNode; toasts: ReactNode; covered: boolean }) {
   const [detents, resize] = useState(first);
   const layer = useRef<HTMLDivElement>(null);
   const [below, setBelow] = useState<Element | null>(null);
@@ -449,7 +451,7 @@ function Sheet({ content, toasts, covered, detents: first = ['large'], full, fli
       {below && !full ? createPortal(<Motion className="sheet-over-dim" live={{ opacity: dim }} />, below) : null}
       {full ? null : <Motion className={below ? 'sheet-dim sheet-dim-clear' : 'sheet-dim'} live={{ opacity: dim }} ref={outside} onClick={(event) => kept.current || event.timeStamp - opened.current < PRESENTING_MS || settle(GONE)} />}
       {/* Only a floating one throws a shadow. */}
-      {full || beenLarge ? null : <Motion className={low ? 'sheet-shadow sheet-low' : 'sheet-shadow'} live={{ y, scale, height, borderRadius: radius, opacity: floating }} />}
+      {full || beenLarge || solid ? null : <Motion className={low ? 'sheet-shadow sheet-low' : 'sheet-shadow'} live={{ y, scale, height, borderRadius: radius, opacity: floating }} />}
       <Motion
         ref={panel}
         className={full ? 'sheet sheet-full' : low ? 'sheet sheet-low' : 'sheet'}

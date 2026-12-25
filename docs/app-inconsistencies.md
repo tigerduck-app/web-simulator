@@ -13,7 +13,6 @@
 | 2.1 | 登入按鈕都改用 `PrimaryButton` 了，只有設定的登入面板仍是表單的一列。若表單裡刻意如此，可以不改 | `F/Settings/Components/LoginSheet.swift:104` | 確認是否刻意 | 無 |
 | 2.11 | 長按選單有兩種做法：首頁作業、課表與課程檔案用 App 自己的 `appContextMenu`，討論串、成績、下載項目與瀏覽器網址列仍用系統的 `.contextMenu`。`AppContextMenu.swift` 的註解寫明一律用前者，因為後者開過一次後會把變動的列推進別的選單 | `F/CourseMoodle/MoodleDiscussionsView.swift:56`、`MoodleGradesView.swift:108`、`F/Browser/BrowserDownloadsView.swift:104`、`BrowserBar.swift:153` | 改用 `appContextMenu` | 無 |
 | 3.4 | 瀏覽器的登入失敗與憑證錯誤仍用系統 `.red`，其他錯誤是 `Tint.red` | `F/Browser/TigerDuckBrowserView.swift:140`、`F/Browser/BrowserSheets.swift:128,141` | 改用 `Tint.red` | 無 |
-| 3.8 | 「Apple」風格的次要文字用系統的 `.secondary`，在空教室詳情的半高面板上會依玻璃變淡，拉到全高又變深；其他風格是固定的 `textSecondary` | `F/EmptyClassroom/Components/RoomDaySheet.swift:51,66`、`UI/Theme/VisualStylePolicy.swift:97` | 面板上改用固定的次要色 | `emptyclassrooms.css` 的 `.room-day` |
 | 3.9 | 分隔線有三種深淺：課程各頁在 v4.2.14 改成系統的 `Divider()`，公告內文、行事曆與郵件內文仍疊一層次要灰，公告標籤上方那條是次要灰的 0.4 | `F/Bulletins/Components/BulletinDetailView.swift:30,91`、`F/Calendar/CalendarTabView.swift:50`、`F/SchoolMail/MailMessageView.swift:132` | 都改成 `Divider()` | 各頁的 `hr` |
 | 3.10 | 半高面板的底有兩種：課程、社團、空教室與加課在 v4.2.14 固定用 `backgroundPrimary`；信件動作、移動信件、連結確認與首頁的新增區塊沒有設，半高時是玻璃，拉到全高才變實色 | `F/SchoolMail/MailRowActionsSheet.swift`、`F/SchoolMail/Components/MailLinkConfirmation.swift`、`F/Home/HomeView.swift` | 加上 `.presentationBackground(Color.backgroundPrimary)` | `overlays.css` 的 `.glass-sheet` |
 | 4.8 | 教學評量是分頁卻用系統的 `insetGrouped` 清單，其他分頁都是卡片。瀏覽器選單與空教室列表自己畫列，分隔線較細 | `F/CourseEvaluation/CourseEvaluationView.swift:25` | 選一種 | `browser.css`、`emptyclassrooms.css` |
@@ -23,7 +22,7 @@
 
 ## 已修好
 
-- v4.2.14：2.8、2.10、3.7、6.9，加課「有空的節次」的格子（51x13 變成 53x34），空教室大樓按鈕的觸控範圍。舊清單說節次按鈕也太小，實測高 49.7，是寫錯了。
+- v4.2.14：2.8、2.10、3.7、3.8、6.9，加課「有空的節次」的格子（51x13 變成 53x34），空教室大樓按鈕的觸控範圍。舊清單說節次按鈕也太小，實測高 49.7，是寫錯了。
 - v4.2.13：1.1 到 1.7、2.2 到 2.7、2.9、3.1 到 3.3、3.5、3.6、4.1 到 4.7、5.1、5.2、5.4、5.5、6.1 到 6.7、第 7 節全部，以及其餘的觸控範圍。
 
 ## 這些不用改

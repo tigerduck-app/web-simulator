@@ -116,7 +116,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
     const place = placeOf(room.room);
     sheet(
       <RoomSheet room={room} place={place ? `${nameOf(place.building)} ${floorLabel(place.level)}` : room.room} day={weekdayText(day, locale)} period={period} ended={over} current={current} />,
-      { detents: ['medium', 'large'] }
+      { detents: ['medium', 'large'], solid: true }
     );
   };
   const row = (room: Room) => <RoomRow key={room.room} room={room} period={period} ended={over} onOpen={() => openRoom(room)} />;
