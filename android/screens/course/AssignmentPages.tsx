@@ -1,5 +1,6 @@
 import { assignmentsOf, demoTime, text, type Assignment } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
+import { useMoodleSite, useTextLink } from '../../lib/link';
 import { useNav, usePlace } from '../../lib/nav';
 import { clock, monthDay, MINUTE_MS, useNow } from '../../lib/time';
 import { icon, Icon } from '../../ui/Icon';
@@ -15,12 +16,12 @@ import { Files, MoodlePage, useCourse } from './parts';
 export function AssignmentsPage() {
   const { t } = useLocale();
   const { push } = useNav();
-  const { courseNo } = useCourse();
+  const { courseNo, course } = useCourse();
   const now = useNow(MINUTE_MS);
   const all = assignmentsOf(now).filter((one) => one.courseNo === courseNo);
   const rows = [...all.filter(({ due }) => due > now).sort((a, b) => a.due - b.due), ...all.filter(({ due }) => due <= now).sort((a, b) => b.due - a.due)];
   return (
-    <MoodlePage title={t('course_detail_assignments_label')}>
+    <MoodlePage title={t('course_detail_assignments_label')} path={`/mod/assign/index.php?id=${course.moodleId}`}>
       <div className="moodle-list"><div className="moodle-card">
         {rows.map(({ id, title, due, submitted }) => (
           <Pressable key={id} className="assignment-row" onClick={() => push('assignment', id)}>
@@ -49,18 +50,21 @@ export function AssignmentPage() {
   const at = submission?.time === undefined ? undefined : demoTime(submission.time, now);
   const [files, written, comments, grade] = [submission?.files ?? [], text(submission?.text, locale), submission?.comments ?? [], submission?.grade];
   const words = text(intro, locale);
+  const openSite = useMoodleSite();
+  const openLink = useTextLink();
+  const path = `/mod/assign/view.php?id=${id}`;
   const early = isSubmitted && at !== undefined ? listed.due - at : undefined;
   return (
     <PushedPage
       title="" className="moodle"
-      actions={<Pressable className="icon-button" aria-label={t('action_open_in_moodle')}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable>}
-      foot={<div className="page-foot"><Pressable className="wide-button filled"><span><Icon name={icon('automirrored/filled/OpenInNew')} size={18} /><Text of="label-large">{t('assignment_detail_submit_on_moodle')}</Text></span></Pressable></div>}
+      actions={<Pressable className="icon-button" aria-label={t('action_open_in_moodle')} onClick={() => openSite(path)}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable>}
+      foot={<div className="page-foot"><Pressable className="wide-button filled" onClick={() => openSite(path)}><span><Icon name={icon('automirrored/filled/OpenInNew')} size={18} /><Text of="label-large">{t('assignment_detail_submit_on_moodle')}</Text></span></Pressable></div>}
     >
       <article className="article assignment-page">
         <header><Text of="body-medium" className="faint lines">{courseName(listed.courseNo, locale)}</Text><Text of="headline-small-semibold" className="lines">{listed.title}</Text></header>
         <Summary assignment={listed} now={now} group={text(submission?.group?.name, locale)} isSubmitted={isSubmitted} />
-        {words ? <section className="article-part"><Text of="title-small">{t('assignment_detail_description')}</Text><Rich html={words} onLink={() => {}} /></section> : null}
-        {attachments.length ? <section className="article-part"><Text of="title-small">{t('school_mail_attachments')}</Text><Files files={attachments} owner={`m${id}`} /></section> : null}
+        {words ? <section className="article-part"><Text of="title-small">{t('assignment_detail_description')}</Text><Rich html={words} onLink={openLink} /></section> : null}
+        {attachments.length ? <section className="article-part"><Text of="title-small">{t('school_mail_attachments')}</Text><Files files={attachments} path={path} owner={`m${id}`} /></section> : null}
         <hr />
         <section className="article-part submission">
           <div className="submission-head">
@@ -73,8 +77,8 @@ export function AssignmentPage() {
           {files.length || written || isSubmitted ? (
             <div className="moodle-card">
               <TimeRow label={isSubmitted ? t('assignment_detail_submitted_at') : t('assignment_detail_draft')} time={at === undefined ? '' : saidTime(at, locale)} />
-              {files.length ? <Files files={files} owner={`s${id}`} /> : null}
-              {written ? <div className="submission-text"><Rich html={written} onLink={() => {}} /></div> : null}
+              {files.length ? <Files files={files} path={path} owner={`s${id}`} /> : null}
+              {written ? <div className="submission-text"><Rich html={written} onLink={openLink} /></div> : null}
             </div>
           ) : null}
           {comments.length ? (
@@ -82,7 +86,7 @@ export function AssignmentPage() {
               <Text of="title-small" className="faint">{t('assignment_detail_comments')}</Text>
               <div className="moodle-card">
                 {comments.map(({ author, time, content }, i) => (
-                  <div key={i} className="comment"><Text of="label-medium" className="faint">{`${personName(text(author, locale))} · ${saidTime(demoTime(time, now), locale)}`}</Text><Rich html={text(content, locale)} isCompact onLink={() => {}} /></div>
+                  <div key={i} className="comment"><Text of="label-medium" className="faint">{`${personName(text(author, locale))} · ${saidTime(demoTime(time, now), locale)}`}</Text><Rich html={text(content, locale)} isCompact onLink={openLink} /></div>
                 ))}
               </div>
             </div>
@@ -119,6 +123,7 @@ function Summary({ assignment: { due }, now, group, isSubmitted }: { assignment:
 
 function GradeCard({ grade, at, feedback }: { grade?: string; at?: number | ''; feedback: string }) {
   const { t, locale } = useLocale();
+  const openLink = useTextLink();
   const { value, max } = scoreOf(grade ?? '');
   return (
     <section className="article-part">
@@ -126,7 +131,7 @@ function GradeCard({ grade, at, feedback }: { grade?: string; at?: number | ''; 
       <div className="moodle-card grade-card">
         {grade ? <div className="score" aria-label={max ? `${value}, ${t('course_moodle_grade_out_of', max)}` : value}><Text of="display-small">{value}</Text>{max ? <Text of="title-medium" className="faint">{`/ ${max}`}</Text> : null}</div> : null}
         {at ? <TimeRow label={t('assignment_detail_graded_at')} time={saidTime(at, locale)} /> : null}
-        {feedback ? <div className="grade-words"><Text of="label-medium" className="faint">{t('assignment_detail_feedback')}</Text><Rich html={feedback} onLink={() => {}} /></div> : null}
+        {feedback ? <div className="grade-words"><Text of="label-medium" className="faint">{t('assignment_detail_feedback')}</Text><Rich html={feedback} onLink={openLink} /></div> : null}
       </div>
     </section>
   );

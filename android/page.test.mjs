@@ -1,53 +1,8 @@
 // What a visitor's pointer and keys and their host can do to the Android phone between two pictures. Needs `npm run dev` and Chrome; without the
 // server it is left out.
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
-import { chromium } from 'playwright-core';
 
-const SERVER = 'http://localhost:5190';
-const isUp = await fetch(`${SERVER}/android/`).then((answer) => answer.ok, () => false);
-const check = (name, run) => test(name, { skip: isUp ? false : 'npm run dev is not running', timeout: 60_000 }, run);
-const LEFT = 100;
-const TOP = 50;
-const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-
-let browser;
-before(async () => {
-  if (isUp) browser = await chromium.launch({ channel: 'chrome' });
-});
-after(() => browser?.close());
-
-/** The phone in a frame on a page larger than it, as a host has it. `at` gives the page's place for one on the phone. */
-async function host(t, query, { prepare, before } = {}) {
-  const page = await browser.newPage({ viewport: { width: 700, height: 1100 } });
-  t.after(() => page.close());
-  if (prepare) await page.addInitScript(prepare);
-  await before?.(page);
-  await page.goto(`${SERVER}/embed/test.html?loading=tap`);
-  await page.evaluate(({ query, left, top }) => {
-    window.heard = [];
-    addEventListener('message', ({ data }) => heard.push({ ...data, at: performance.now() }));
-    document.body.replaceChildren();
-    // A page that scrolls would move the phone away from where the mouse goes.
-    document.body.style.minHeight = 0;
-    const frame = Object.assign(document.createElement('iframe'), { src: `/android/?${query}` });
-    Object.assign(frame.style, { position: 'absolute', left: `${left}px`, top: `${top}px`, border: 0, width: '412px', height: '915px' });
-    document.body.append(frame);
-  }, { query, left: LEFT, top: TOP });
-  await page.waitForFunction(() => heard.some(({ event }) => event === 'ready' || event === 'playing'));
-  const phone = page.frames().find((frame) => frame.url().includes('/android/'));
-  const tell = (message) => page.evaluate((message) => {
-    heard.length = 0;
-    window.told = performance.now();
-    document.querySelector('iframe').contentWindow.postMessage({ type: 'tigerduck-simulator', ...message }, '*');
-  }, message);
-  return {
-    page, phone, tell,
-    at: (x, y) => [LEFT + x, TOP + y],
-    menus: () => phone.locator('[role=menu]').count(),
-    ready: () => page.waitForFunction(() => heard.findLast(({ event }) => event === 'ready')).then((found) => found.jsonValue()),
-  };
-}
+import { browser, check, host, LEFT, SERVER, pause, topOf, drag, errorsOf } from './phone.mjs';
 
 check('leaves out what its host sends that it does not know', async (t) => {
   const { page, phone, tell, ready } = await host(t, 'lang=en');
@@ -444,11 +399,6 @@ check('says on Home that a second back leaves', async (t) => {
 
 /** Where the pages stand, off from where a page rests. */
 const placesOf = (phone) => phone.evaluate(() => [...document.querySelectorAll('.nav-page')].map((node) => ({ left: Math.round(node.getBoundingClientRect().left), isInert: node.inert })));
-const errorsOf = (page) => {
-  const errors = [];
-  page.on('pageerror', ({ message }) => errors.push(message));
-  return errors;
-};
 
 check('puts a page back in its place when a tab is tapped while another slides off it', async (t) => {
   const { phone, ready } = await host(t, 'lang=en&screen=home-settings');
@@ -478,9 +428,9 @@ check('puts the page under a swipe back in its place where nothing may move', as
 check('takes one page off when Escape comes during a swipe back', async (t) => {
   const { page, phone, at, ready } = await host(t, 'lang=en&screen=more');
   await ready();
-  await phone.getByRole('button', { name: 'Home', exact: true }).click();
-  await phone.getByRole('button', { name: 'More actions' }).click();
-  await phone.getByRole('menuitem', { name: 'Settings' }).click();
+  await topOf(phone).getByRole('button', { name: 'Settings' }).click();
+  await pause(450);
+  await topOf(phone).getByRole('button', { name: 'Class table', exact: true }).click();
   await pause(500);
   assert.equal(await phone.locator('.nav-page').count(), 4);
   await page.mouse.move(...at(6, 500));
@@ -862,7 +812,11 @@ check('keeps a mail back that may still be undone, and asks before it drops one'
   const { page, phone, at, ready } = await host(t, 'lang=en&screen=mail-compose');
   await ready();
   const asked = [];
-  page.on('request', (request) => asked.push(request.url()));
+  // The rest of the simulator's own code may still be on its way (lib/later).
+  page.on('request', (request) => {
+    const isOwnCode = request.method() === 'GET' && request.url().startsWith(SERVER) && ['script', 'stylesheet'].includes(request.resourceType());
+    if (!isOwnCode) asked.push(request.url());
+  });
   const send = phone.getByRole('button', { name: 'Send' });
   const got = async () => {
     await phone.getByRole('dialog').getByRole('button').first().click();
@@ -893,13 +847,6 @@ check('keeps a mail back that may still be undone, and asks before it drops one'
 });
 
 /** The page that shows, of those in the stack. */
-const topOf = (phone) => phone.locator('.nav-page:not([inert])');
-const drag = async ({ page, at }, [x, y], [toX, toY]) => {
-  await page.mouse.move(...at(x, y));
-  await page.mouse.down();
-  await page.mouse.move(...at(toX, toY), { steps: 8 });
-  await page.mouse.up();
-};
 
 check("leaves a course's sheet where it was under the pages that open from it", async (t) => {
   const { page, phone, ready, at } = await host(t, 'lang=en&screen=course-end');

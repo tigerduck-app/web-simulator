@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { copy } from '../../lib/copy';
 import { assignmentsOf, darkOf, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
+import { palAssignmentsOf } from './pal';
+import { useMoodleSite, useTextLink } from '../../lib/link';
 import { PERIODS } from '../../lib/periods';
 import { clock, dayLabel, dayOf, midnightOf, MINUTE_MS, monthDay, useNow } from '../../lib/time';
 import { icon, Icon, type IconName } from '../../ui/Icon';
@@ -20,21 +23,22 @@ import { useMoodle } from './state';
 const COPIED_MS = 1500;
 
 /** A course (CourseDetailSheetPage): when and where it meets, what the school says of it, its homework and what Moodle has. */
-export function CourseSheet({ lesson, isTheirs, onClose }: { lesson?: Lesson; isTheirs?: boolean; onClose: () => void }) {
+export function CourseSheet({ lesson, isTheirs, isPal, onClose }: { lesson?: Lesson; isTheirs?: boolean; /** Whose it is shares their assignments too. */ isPal?: boolean; onClose: () => void }) {
   const [isRenaming, setRenaming] = useState(false);
   return (
     <Sheet isOpen={lesson !== undefined} hasHalf onClose={onClose}>
-      {lesson ? <Detail lesson={lesson} isTheirs={isTheirs} onRename={isTheirs ? undefined : () => setRenaming(true)} /> : null}
+      {lesson ? <Detail lesson={lesson} isTheirs={isTheirs} isPal={isPal} onRename={isTheirs ? undefined : () => setRenaming(true)} /> : null}
       <RenameDialog course={isRenaming ? lesson?.course : undefined} onClose={() => setRenaming(false)} />
     </Sheet>
   );
 }
 
-function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boolean; onRename?: () => void }) {
+function Detail({ lesson, isTheirs, isPal, onRename }: { lesson: Lesson; isTheirs?: boolean; isPal?: boolean; onRename?: () => void }) {
   const { t, locale } = useLocale();
   const { names } = useTables();
   const { read } = useMoodle();
   const open = useOpen();
+  const openSite = useMoodleSite();
   const now = useNow(MINUTE_MS);
   const { course, periods, room, moved } = lesson;
   const all = changesOf(course.courseNo, dayOf(now));
@@ -44,7 +48,8 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
       .map((one) => [word || one.room, text(one.note, locale)].filter(Boolean).join(' · '));
     return { day: dayLabel(midnightOf(day), locale), what: [...what('room'), ...what('assessment', t('course_change_assessment')), ...what('online', t('course_change_online')), ...what('note')].join(' · ') };
   }).filter(({ what }) => what);
-  const due = isTheirs ? [] : assignmentsOf(now).filter((one) => one.courseNo === course.courseNo && !one.submitted).sort((a, b) => a.due - b.due);
+  const theirs = isPal ? palAssignmentsOf(now).filter((one) => one.courseNo === course.courseNo).map(({ id, title, due }) => ({ id: String(id), title: text(title, locale), due })).sort((a, b) => a.due - b.due) : [];
+  const due = isTheirs ? theirs : assignmentsOf(now).filter((one) => one.courseNo === course.courseNo && !one.submitted).sort((a, b) => a.due - b.due);
   const counts = isTheirs ? undefined : countsOf(course.courseNo, read);
   const summary = isTheirs ? '' : summaryOf(course.courseNo, locale);
   return (
@@ -53,12 +58,12 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
         <div className="course-title">
           <Text of="headline-small">{nameOf(course, isTheirs ? {} : names, locale)}</Text>
           {onRename ? <Pressable className="icon-button" aria-label={t('class_table_rename_title')} onClick={onRename}><Icon name={icon('Edit')} /></Pressable> : null}
-          {counts ? <Pressable className="icon-button" aria-label={t('a11y_course_detail_open_moodle')}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable> : null}
+          {counts ? <Pressable className="icon-button" aria-label={t('a11y_course_detail_open_moodle')} onClick={() => openSite(`/course/view.php?id=${moodleOf(course.courseNo)!.moodleId}`)}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable> : null}
         </div>
         <i className="club-color" style={{ '--color': course.colorHex, '--dark': darkOf(course.colorHex) } as React.CSSProperties} />
       </div>
       <div className="club-cards">
-        <Pressable className="club-card"><Text of="label-medium">{t('course_detail_classroom_label')}</Text><Text of="title-medium" className={moved ? 'changed' : ''}>{room || '—'}</Text></Pressable>
+        <Pressable className="club-card" onClick={() => copy(room)}><Text of="label-medium">{t('course_detail_classroom_label')}</Text><Text of="title-medium" className={moved ? 'changed' : ''}>{room || '—'}</Text></Pressable>
         <div className="club-card"><Text of="label-medium">{t('course_detail_time_label')}</Text><Text of="title-medium">{`${PERIODS[periods[0]][0]} - ${PERIODS[periods.at(-1)!][1]}`}</Text></div>
       </div>
       <div className="course-facts">
@@ -76,7 +81,7 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
         <Part title={t('course_detail_incomplete_assignments')}>
           <div className="course-rows">
             {due.map((one) => (
-              <Pressable key={one.id} className="course-row" onClick={() => open('assignment', one.id)}>
+              <Pressable key={one.id} className="course-row" onClick={() => open(isTheirs ? 'course/pal-assignment' : 'assignment', one.id)}>
                 <Icon name={icon('outlined/Description')} />
                 <span><Text of="body-large" className="two-lines">{one.title}</Text><Text of="body-medium" className="course-due">{t('course_detail_due_prefix', `${monthDay(one.due)} ${clock(one.due)}`)}</Text></span>
                 <Icon name={icon('ChevronRight')} className="settings-chevron" />
@@ -105,14 +110,14 @@ function CopyFact({ label, value }: { label: string; value: string }) {
   const [isCopied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  const copy = () => {
-    navigator.clipboard?.writeText(value).catch(() => {});
+  const press = () => {
+    copy(value);
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
   };
   return (
-    <Pressable className={`course-fact ${isCopied ? 'copied' : ''}`} onClick={copy}>
+    <Pressable className={`course-fact ${isCopied ? 'copied' : ''}`} onClick={press}>
       <Text of="body-medium">{label}</Text>
       <Icon name={isCopied ? icon('Check') : icon('ContentCopy')} size={16} />
       <Text of="body-medium">{value}</Text>
@@ -150,13 +155,14 @@ function MoodleRows({ counts, courseNo }: { counts: Counts; courseNo: string }) 
 }
 
 function Summary({ words, html }: { words: string; html: string }) {
+  const openLink = useTextLink();
   const { t } = useLocale();
   const [isWhole, setWhole] = useState(false);
   return (
     <div className="course-summary">
       <Text of="title-small">{t('course_detail_summary_label')}</Text>
       {isWhole ? (
-        <><Rich html={html} isCompact onLink={() => {}} /><Pressable className="icon-button" aria-label={t('course_detail_summary_label')} aria-expanded onClick={() => setWhole(false)}><Icon name={icon('ExpandLess')} /></Pressable></>
+        <><Rich html={html} isCompact onLink={openLink} /><Pressable className="icon-button" aria-label={t('course_detail_summary_label')} aria-expanded onClick={() => setWhole(false)}><Icon name={icon('ExpandLess')} /></Pressable></>
       ) : (
         <Pressable aria-expanded={false} onClick={() => setWhole(true)}><Paragraph of="body-medium" most={4}>{words}</Paragraph><Icon name={icon('ExpandMore')} size={20} /></Pressable>
       )}

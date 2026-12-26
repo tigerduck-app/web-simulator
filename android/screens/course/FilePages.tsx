@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLocale } from '../../lib/i18n';
+import { useMoodleSite, useTextLink } from '../../lib/link';
 import { useNav } from '../../lib/nav';
 import { icon, Icon } from '../../ui/Icon';
 import { Paragraph } from '../../ui/Paragraph';
@@ -17,7 +18,7 @@ export function FilesPage() {
   const [query, setQuery] = useState('');
   const sections = sectionsOf(course, locale, query);
   return (
-    <MoodlePage title={t('course_detail_files_label')}>
+    <MoodlePage title={t('course_detail_files_label')} path={`/course/view.php?id=${course.moodleId}`}>
       <SearchList query={query} onQuery={setQuery} hasNone={!sections.length} className="sections">
         {sections.map(({ id, name, rows }) => (
           <section key={id}>
@@ -32,7 +33,9 @@ export function FilesPage() {
 
 function Row({ row, place }: { row: MaterialRow; place: string }) {
   const { t } = useLocale();
-  if (row.kind === 'file') return <FileRow file={row.file} title={row.name} owner={`m${row.id}`} isInFolder={row.inFolder} />;
+  const openLink = useTextLink();
+  const openSite = useMoodleSite();
+  if (row.kind === 'file') return <FileRow file={row.file} path={`/mod/${row.inFolder ? 'folder' : 'resource'}/view.php?id=${row.id}`} title={row.name} owner={`m${row.id}`} isInFolder={row.inFolder} />;
   if (row.kind === 'text') return <TextRow row={row} place={place} />;
   if (row.kind === 'folder') return (
     <div className="moodle-row folder">
@@ -41,11 +44,10 @@ function Row({ row, place }: { row: MaterialRow; place: string }) {
       <span className="moodle-end"><Text of="body-small" className="faint">{String(row.files)}</Text></span>
     </div>
   );
-  const none = () => {};
   return (
-    <Held className="moodle-row" label={row.name} state={siteOf(row.url)} items={[
-      { label: t('school_mail_attachment_share'), icon: icon('outlined/Share'), onSelect: none },
-      { label: t('action_open_in_moodle'), icon: icon('automirrored/filled/OpenInNew'), onSelect: none },
+    <Held className="moodle-row" label={row.name} state={siteOf(row.url)} onClick={() => openLink({ href: row.url })} items={[
+      { label: t('school_mail_attachment_share'), icon: icon('outlined/Share'), onSelect: () => {} },
+      { label: t('action_open_in_moodle'), icon: icon('automirrored/filled/OpenInNew'), onSelect: () => openSite(`/mod/url/view.php?id=${row.id}`) },
     ]}>
       <span className="moodle-mark" style={{ color: '#30b0c7' }}><Icon name={icon('outlined/Link')} /></span>
       <span className="moodle-words"><Text of="body-large" className="two-lines">{row.name}</Text><Text of="body-small" className="cut">{siteOf(row.url)}</Text></span>
@@ -69,13 +71,14 @@ function TextRow({ row: { words, image }, place }: { row: MaterialRow & { kind: 
 export function TextPage() {
   const { locale } = useLocale();
   const { course, ids: [sectionId, id] } = useCourse();
+  const openLink = useTextLink();
   const section = sectionsOf(course, locale).find((one) => one.id === sectionId)!;
   const row = section.rows.find((one): one is MaterialRow & { kind: 'text' } => one.kind === 'text' && one.id === (id || SUMMARY))!;
   return (
-    <ArticlePage>
+    <ArticlePage path={`/course/view.php?id=${course.moodleId}#section-${sectionId}`}>
       {section.name ? <Text of="headline-small-semibold" className="lines">{section.name}</Text> : null}
       <hr />
-      <Rich html={row.html} image={row.image?.body ? <img src={pictures[row.image.body]} alt="" /> : undefined} onLink={() => {}} />
+      <Rich html={row.html} image={row.image?.body ? <img src={pictures[row.image.body]} alt="" /> : undefined} onLink={openLink} />
     </ArticlePage>
   );
 }

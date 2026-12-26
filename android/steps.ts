@@ -241,6 +241,8 @@ async function perform(step: Step, { lang, app = [], signal }: PlayOptions) {
     await drag([x, y], [x + dx * step.by, y + dy * step.by]);
   } else if ('scrollTo' in step) await scrollTo(step.scrollTo, lang, app);
   else if ('type' in step) type(await find(step.into, lang, signal) as HTMLInputElement, step.type);
+  // Where something is typed the first one only takes the keyboard away, which is not here.
+  else if ('back' in step && document.activeElement?.matches('input, textarea')) return;
   else if ('back' in step) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   else if ('waitFor' in step) await reach(step.waitFor);
   else if ('wait' in step) await sleep(step.wait);

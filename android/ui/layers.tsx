@@ -44,7 +44,8 @@ export function Layer({ leaves = false, isUnder = false, node, children, classNa
     if (leaves || isUnder) return;
     const opener = document.activeElement;
     enter(id);
-    box.current?.focus({ preventScroll: true });
+    // A field in it may have the cursor already.
+    if (!box.current?.contains(document.activeElement)) box.current?.focus({ preventScroll: true });
     return () => {
       leave(id);
       // Once the page is free again: what is inert takes no focus.

@@ -5,12 +5,9 @@ import { ShownContext } from './seen';
 import { fastOutSlowIn, isInstant, run } from './motion';
 
 /** One place in the app: a tab, or a page opened over it. */
-export type Route = 'home' | 'classTable' | 'mail' | 'library' | 'more' | 'calendar' | 'announcements' | 'mail/message' | 'mail/compose' | 'settings/home' | 'settings/bulletins' | 'bulletin'
-  | 'course/announcements' | 'course/announcement' | 'course/files' | 'course/text' | 'course/assignments' | 'course/grades' | 'course/members' | 'course/member' | 'course/forum' | 'course/thread' | 'assignment';
-const TAB_ROUTES: readonly Route[] = ['home', 'classTable', 'mail', 'library', 'more', 'calendar', 'announcements'];
-/** Tabs swap at once, for they lie in no order. Every other page slides, coming and going (NavTransitions.kt). */
-const isTab = (route: Route) => TAB_ROUTES.includes(route);
-
+export type Route = 'home' | 'classTable' | 'mail' | 'library' | 'more' | 'calendar' | 'announcements' | 'mail/message' | 'mail/compose' | 'bulletin'
+  | 'course/announcements' | 'course/announcement' | 'course/files' | 'course/text' | 'course/assignments' | 'course/grades' | 'course/members' | 'course/member' | 'course/forum' | 'course/thread' | 'course/pal-assignment' | 'assignment'
+  | 'score' | 'evaluation' | 'informationSystem' | 'emptyClassroom' | 'settings' | `settings/${string}`;
 const SLIDE_MS = 300;
 /** The page underneath goes this share of the way. */
 const DRIFT = 1 / 4;
@@ -35,6 +32,8 @@ interface Nav {
   pop: () => void;
   /** Goes to a tab, and does `first` on the way, once the page that shows lets go of itself. */
   openTab: (route: Route, first?: () => void) => void;
+  /** Goes to one of the app's features: to its tab while the bar has it, else to a page of its own over this one. */
+  openFeature: (route: Route) => void;
   asker: { current?: (move: () => void) => void };
   /** Has what stands over a page, as its sheet, go with it. */
   over: (key: number, node: HTMLElement | null) => void;
@@ -48,11 +47,12 @@ export function useNav(): Nav {
 
 interface Place {
   key: number;
+  route: Route;
   of?: string;
   /** No page lies over it. */
   isTop: boolean;
 }
-const PlaceContext = createContext<Place>({ key: 0, isTop: true });
+const PlaceContext = createContext<Place>({ key: 0, route: 'home', isTop: true });
 /** The place in the stack of the page that something is on. */
 export const usePlace = () => useContext(PlaceContext);
 
@@ -70,8 +70,12 @@ export function useAskBeforeLeaving(ask: (move: () => void) => void) {
   }, []);
 }
 
-/** The app's one stack of pages: Home at its foot, and a tab in place of all that was over it. `children` gives the bars around what `pages` draws. */
-export function NavHost({ page, children }: { page: (route: Route) => ReactNode; children: (pages: ReactNode) => ReactNode }) {
+/** The app's one stack of pages: Home at its foot, and one of the bar's `tabs` in place of all that was over the first of them. `children` gives the bars around what `pages` draws. */
+export function NavHost({ tabs, page, children }: { tabs: readonly Route[]; page: (route: Route) => ReactNode; children: (pages: ReactNode) => ReactNode }) {
+  const bar = useRef(tabs);
+  bar.current = tabs;
+  /** Tabs swap at once, for they lie in no order. Every other page slides, coming and going (NavTransitions.kt). */
+  const isTab = (route: Route) => bar.current.includes(route);
   const keys = useRef(1);
   const [stack, setStack] = useState<readonly Entry[]>([{ key: 0, route: 'home' }]);
   /** A page on its way in or out, over the one under it. `swiped` says how much of its time a finger has taken it through. */
@@ -131,11 +135,16 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
       off.current = 0;
       setMoving(undefined);
       if (latest.current.at(-1)!.route === route) return;
-      setStack(([home]) => (route === home.route ? [home] : [home, { key: keys.current++, route }]));
+      // The first tab stays under the others. One that was put there since the app started may not be there yet.
+      setStack((all) => {
+        const under = all.slice(0, all.findLastIndex((one) => one.route === bar.current[0]) + 1 || all.length);
+        return under.at(-1)!.route === route ? under : [...under, { key: keys.current++, route }];
+      });
     };
     if (asker.current) asker.current(go);
     else go();
   }, []);
+  const openFeature = useCallback((route: Route) => (isTab(route) ? openTab(route) : push(route)), []);
 
   // A page sets off from where it is, also one that turns around halfway.
   useLayoutEffect(() => {
@@ -193,17 +202,17 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
 
   const over = useCallback((key: number, node: HTMLElement | null) => void (node ? overs.current.set(key, node) : overs.current.delete(key)), []);
   const top = stack.at(-1)!;
-  const nav = useMemo(() => ({ route: top.route, push, pop, openTab, asker, over }), [top.route]);
+  const nav = useMemo(() => ({ route: top.route, push, pop, openTab, openFeature, asker, over }), [top.route]);
   const drawn = moving?.isLeaving ? [...stack, moving.top] : stack;
   return (
     <Context.Provider value={nav}>
       {children(
-        <div className="pages" onPointerDown={swipe}>
+        <div className="pages" data-whole={top.route === 'settings/tabs' ? '' : undefined} onPointerDown={swipe}>
           {drawn.map((entry) => {
             const isUnder = entry !== top;
             const shows = !isUnder || moving !== undefined && entry.key === (moving.isLeaving ? moving.top.key : stack.at(-2)?.key);
             return (
-              <Page key={entry.key} place={{ key: entry.key, of: entry.of, isTop: !isUnder }} isAway={!shows} isInert={isUnder} node={(node) => void (node ? nodes.current.set(entry.key, node) : nodes.current.delete(entry.key))}>
+              <Page key={entry.key} place={{ key: entry.key, route: entry.route, of: entry.of, isTop: !isUnder }} isAway={!shows} isInert={isUnder} node={(node) => void (node ? nodes.current.set(entry.key, node) : nodes.current.delete(entry.key))}>
                 {page(entry.route)}
               </Page>
             );

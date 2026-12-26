@@ -1,0 +1,17 @@
+/* The information system. */
+.information > .page { display: flex; flex-direction: column; overflow: hidden; }
+.information > .page > * { flex: none; }
+.information .top-bar > .page-title { margin-left: 12px; }
+.information .search { height: auto; padding: 4px 16px; }
+.information .search > label { padding-left: 12px; }
+.information > .page > .services { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: none; padding: 8px 16px; }
+.services section { display: flex; flex-direction: column; gap: 4px; }
+.services section + section { margin-top: 4px; }
+.services-name { padding: 12px 0 2px; color: var(--outline); }
+.service { display: flex; align-items: center; width: 100%; padding: 12px; border-radius: 12px; background: var(--card-variant); color: var(--text); }
+.service > .text { flex: 1; }
+.service > svg { margin-left: 8px; color: var(--outline); }
+.information .chip > span:first-child { padding: 0 calc(47px / 3) 0 15px; }
+.information .search input { padding: 0 48px calc(2px / 3) 52px; }
+.information .search:lang(zh) input:placeholder-shown { padding-bottom: 0; padding-top: calc(5px / 3); }
+.information .search input::placeholder { color: var(--on-variant); opacity: 1; }

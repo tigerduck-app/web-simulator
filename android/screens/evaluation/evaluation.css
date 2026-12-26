@@ -1,0 +1,21 @@
+/* The course evaluations. */
+.evaluation { padding-bottom: 32px; }
+.evaluation-head { display: flex; align-items: center; padding: 16px 8px 0 16px; min-height: 64px; }
+.evaluation-head > .label-large { flex: 1; color: var(--outline); }
+.evaluated { display: flex; align-items: center; width: calc(100% - 32px); margin: 2px 16px; padding: 12px; border-radius: 12px; background: var(--card-variant); color: var(--text); }
+.evaluated + .evaluated { margin-top: 4px; }
+.evaluated > span:first-child { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.evaluated .body-medium { color: var(--on-variant); }
+.evaluated > .done { color: #34c759; }
+.evaluation-foot { position: absolute; inset: auto 0 0; display: flex; gap: 12px; height: 66px; padding: 8px 16px; background: color-mix(in srgb, var(--primary) 8.24%, var(--surface)); }
+.evaluation-foot > .wide-button { flex: 1; height: 50px; padding: 0; }
+.evaluation-foot > .wide-button > span:first-child { height: 50px; border-radius: 25px; }
+.evaluation-foot > .wide-button > .ripple { inset: 0; border-radius: 25px; }
+.tonal-button { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 25px; background: var(--chip); color: var(--on-chip); }
+.evaluation-form > .page { bottom: 66px; }
+.questions { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px; }
+.questions > * { flex: none; }
+.question-section { margin-top: 8px; color: var(--outline); }
+.question { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--card-variant); color: var(--on-variant); }
+.question-text { flex: none; }
+.question-text textarea { min-height: 104px; padding: 16px; color: var(--text); }

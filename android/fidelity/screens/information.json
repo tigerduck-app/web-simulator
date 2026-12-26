@@ -1,0 +1,9 @@
+{
+  "title": "資訊系統",
+  "order": 12,
+  "screens": {
+    "information": { "title": "資訊系統", "from": "more", "steps": [{ "tap": { "key": "feature_information_system", "kind": "button" } }, { "wait": 1200 }] },
+    "information-category": { "title": "一個類別", "from": "information", "steps": [{ "at": [150, 175] }, { "wait": 800 }] },
+    "information-search": { "title": "搜尋", "from": "information", "steps": [{ "type": "moodle", "into": "information_system_search_prompt" }, { "back": true }, { "wait": 800 }] }
+  }
+}

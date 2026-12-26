@@ -35,11 +35,19 @@ export interface Activity {
   start: string;
   end: string;
 }
-export function activitiesOf(owner: Owner): Activity[] {
+/** The clubs that the student follows, in their order, and the colors of theirs that they have changed. */
+export interface Followed {
+  ids: readonly number[];
+  colors: Readonly<Record<number, string>>;
+}
+export const FIRST_CLUBS: Followed = { ids: CLUBS.filter(({ subscribed }) => subscribed).map(({ id }) => id), colors: {} };
+export const colorOfClub = (id: number, { colors }: Followed) => colors[id] ?? clubColor(id);
+
+export function activitiesOf(owner: Owner, followed: Followed): Activity[] {
   if (owner === 'classmate') return [];
   const shared = owner === 'penPal' ? new Map(penPal.clubs.map(({ id, colorHex }) => [id, colorHex])) : undefined;
-  return CLUBS.filter(({ id, subscribed }) => (shared ? shared.has(id) : subscribed))
-    .flatMap((club) => club.activities.map((one) => ({ id: one.id, club: club.name, name: one.name, location: one.location, color: shared?.get(club.id) ?? clubColor(club.id), weekday: one.weekday, start: one.start, end: one.end })));
+  return CLUBS.filter(({ id }) => (shared ? shared.has(id) : followed.ids.includes(id)))
+    .flatMap((club) => club.activities.map((one) => ({ id: one.id, club: club.name, name: one.name, location: one.location, color: shared?.get(club.id) ?? colorOfClub(club.id, followed), weekday: one.weekday, start: one.start, end: one.end })));
 }
 
 /** A course's lesson: what follows without a break on one day. */
@@ -79,10 +87,10 @@ export function lessonsOf(course: Course, online: string): Lesson[] {
 /** Only a room's short code fits a cell (CourseRoomHint). */
 export const isShortRoom = (room: string) => /^([A-Za-z0-9]{2}-[A-Za-z0-9]{3}(-[A-Za-z0-9])?|[A-Za-z0-9]{2} [A-Za-z0-9] [A-Za-z0-9]{3}|\p{Script=Han}{1,3}[A-Za-z]?[0-9]{2,4}(-[0-9])?)$/u.test(room);
 
-/** The rows: the usual ones, and any that a course or a club takes. */
-export function rowsOf(courses: readonly Course[], activities: readonly Activity[]): string[] {
+/** The rows: the usual ones, and any that a course or a club takes, or all that there are. */
+export function rowsOf(courses: readonly Course[], activities: readonly Activity[], hasAll = false): string[] {
   const taken = new Set([...USUAL, ...courses.flatMap(({ schedule }) => Object.values(schedule).flat())]);
-  return ORDER.filter((period) => taken.has(period) || activities.some(({ start, end }) => start < PERIODS[period][1] && PERIODS[period][0] < end));
+  return ORDER.filter((period) => hasAll || taken.has(period) || activities.some(({ start, end }) => start < PERIODS[period][1] && PERIODS[period][0] < end));
 }
 export function weekdaysOf(courses: readonly Course[], activities: readonly Activity[]): number[] {
   const taken = new Set([...courses.flatMap(({ schedule }) => Object.keys(schedule).map(Number)), ...activities.map(({ weekday }) => weekday)]);

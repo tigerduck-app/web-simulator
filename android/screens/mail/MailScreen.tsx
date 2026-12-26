@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { text } from '../../lib/demo';
 import { useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
+import { useLink } from '../../lib/link';
 import { useNav } from '../../lib/nav';
 import { useSession } from '../../lib/session';
 import { clock, dayOf, MINUTE_MS, monthDay, useNow } from '../../lib/time';
@@ -30,13 +31,14 @@ export function MailScreen() {
 function SignIn() {
   const { t } = useLocale();
   const { setMail } = useSession();
+  const openLink = useLink();
   return (
     <TabPage title={t('feature_school_mail')} className="mail">
       <SignInCard
         title={t('school_mail_sign_in_prompt_title')} note={t('school_mail_sign_in_note')} labels={{ account: t('sign_in_student_id'), password: t('sign_in_password') }}
         account={OWN_NAME} password={KEPT} button={t('action_sign_in')} onSignIn={() => setMail(true)}
       >
-        <Pressable className="text-button forgot"><Text of="label-medium">{t('school_mail_forgot_password')}</Text></Pressable>
+        <Pressable className="text-button forgot" onClick={() => openLink('https://mail.ntust.edu.tw')}><Text of="label-medium">{t('school_mail_forgot_password')}</Text></Pressable>
       </SignInCard>
     </TabPage>
   );
@@ -74,8 +76,7 @@ function Mailbox() {
             isOpen={menu === 'more'} from={more} onClose={close}
             sections={[
               [{ label: t('school_mail_settings_notifications'), checked: notifies, onSelect: () => setNotifies(!notifies) }],
-              // Its settings are not drawn yet.
-              [{ label: t('action_settings'), icon: icon('Settings'), onSelect: () => {} }],
+              [{ label: t('action_settings'), icon: icon('Settings'), onSelect: () => push('settings/mail') }],
             ]}
           />
         </>}

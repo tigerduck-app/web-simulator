@@ -27,7 +27,7 @@ const GLIDE_MS = 325;
  * first. A finger on it takes it up in full before it scrolls what is in it, and back down only from the top of that. A pull down, a tap
  * outside or a back closes it, from the full height by way of the half.
  */
-export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { isOpen: boolean; onClose: () => void; hasHalf?: boolean; className?: string; children: ReactNode }) {
+export function Sheet({ isOpen, onClose, onBack, hasHalf, isWhole, className = '', children }: { isOpen: boolean; onClose: () => void; /** What a back does first, on a page of the sheet that lies over another. */ onBack?: () => void; hasHalf?: boolean; /** It takes the whole screen, as it does for a keyboard. */ isWhole?: boolean; className?: string; children: ReactNode }) {
   const { t, locale } = useLocale();
   const { over } = useNav();
   const { key, isTop } = usePlace();
@@ -77,7 +77,10 @@ export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { 
     rest.current = to;
     goTo(to);
   };
-  const back = () => (rest.current < half() ? settle(half()) : onClose());
+  useLayoutEffect(() => {
+    if (isWhole && isOpen && isThere) settle(0);
+  }, [isWhole]);
+  const back = () => (onBack ? onBack() : rest.current < half() ? settle(half()) : onClose());
   useBack(isOpen && isTop, back);
 
   useLayoutEffect(() => {

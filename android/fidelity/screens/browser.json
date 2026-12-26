@@ -1,0 +1,10 @@
+{
+  "title": "App 內的瀏覽器",
+  "order": 16,
+  "screens": {
+    "browser": { "title": "一個網頁", "from": "information", "steps": [{ "tap": { "demo": "informationSystem.0.name", "kind": "button" } }, { "wait": 6000 }] },
+    "browser-menu": { "title": "瀏覽器的選單", "from": "browser", "steps": [{ "tap": "browser_more" }, { "wait": 1000 }] },
+    "browser-address": { "title": "目前網址", "from": "browser", "steps": [{ "tap": { "label": "courseselection.ntust.edu.tw", "match": "contains", "kind": "button" } }, { "wait": 1000 }] },
+    "browser-downloads": { "title": "下載的檔案", "from": "browser-menu", "steps": [{ "tap": "browser_downloads" }, { "wait": 1000 }] }
+  }
+}

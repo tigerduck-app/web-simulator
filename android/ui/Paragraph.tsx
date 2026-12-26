@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { lettersIn, linesOf } from './lines';
+import { filled, lettersIn, linesOf } from './lines';
 import { hasHan, Text, type TextStyle } from './Text';
 
 /** Keeps a hyphen and the number after it on one line, where Android breaks none and a browser may. */
@@ -13,7 +13,7 @@ export function Paragraph({ of, className = '', most = Infinity, onCut, children
   const lines = set?.key === key ? set.lines : undefined;
   useLayoutEffect(() => {
     if (lines) return;
-    const found = linesOf(probe.current!).map((line) => line.replaceAll(JOINER, ''));
+    const found = filled(of, linesOf(probe.current!).map((line) => line.replaceAll(JOINER, '')), probe.current!.offsetWidth);
     onCut?.(found.length > most);
     const shown = found.length > most ? `${words.slice(0, lettersIn(of, found, most, probe.current!.offsetWidth)).trimEnd()}…` : '';
     setSet({ key, lines: shown ? [...found.slice(0, most - 1), shown.slice(found.slice(0, most - 1).join('').length)] : found });

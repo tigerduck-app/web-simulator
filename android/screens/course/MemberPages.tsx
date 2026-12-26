@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLocale } from '../../lib/i18n';
+import { useMoodleSite } from '../../lib/link';
 import { useNav } from '../../lib/nav';
 import { icon, Icon } from '../../ui/Icon';
 import { Pressable } from '../../ui/Pressable';
@@ -21,7 +22,7 @@ export function MembersPage() {
   const [query, setQuery] = useState('');
   const sections = membersOf(course, locale, { query, isPinned, departmentOf: (key) => t(DEPARTMENT_NAMES[key][1]) });
   return (
-    <MoodlePage title={t('course_detail_members_label')} items={[{ label: t('course_members_pin_myself'), checked: isPinned, onSelect: () => setPinned(!isPinned) }]}>
+    <MoodlePage title={t('course_detail_members_label')} path={`/user/index.php?id=${course.moodleId}`} items={[{ label: t('course_members_pin_myself'), checked: isPinned, onSelect: () => setPinned(!isPinned) }]}>
       <SearchList query={query} onQuery={setQuery} hasNone={!sections.length} className="members">
         {sections.map(({ role, people }) => (
           <section key={role}>
@@ -61,6 +62,7 @@ export function MemberPage() {
   const rows: [string, string][] = [];
   if (studentId) rows.push([t('sign_in_student_id'), studentId]);
   if (department) rows.push([t('course_member_department'), t(DEPARTMENT_NAMES[department][0])]);
+  const openSite = useMoodleSite();
   // With no mailbox signed in, the app leaves it to another one.
   const write = () => {
     if (!mail) return;
@@ -70,8 +72,8 @@ export function MemberPage() {
   return (
     <PushedPage
       title="" className="moodle"
-      actions={<Pressable className="icon-button" aria-label={t('action_open_in_moodle')}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable>}
-      floating={id === OWN_ID ? <Pressable className="fab round" aria-label={t('course_member_edit_on_moodle')}><Icon name={icon('Edit')} /></Pressable> : null}
+      actions={<Pressable className="icon-button" aria-label={t('action_open_in_moodle')} onClick={() => openSite(`/user/view.php?id=${id}&course=${course.moodleId}`)}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable>}
+      floating={id === OWN_ID ? <Pressable className="fab round" aria-label={t('course_member_edit_on_moodle')} onClick={() => openSite('/user/edit.php')}><Icon name={icon('Edit')} /></Pressable> : null}
     >
       <div className={`profile ${id === OWN_ID ? 'own' : ''}`}>
         <Avatar name={name} size={88} />
