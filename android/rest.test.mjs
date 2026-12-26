@@ -502,3 +502,49 @@ check('has every switch of the settings say how it stands after a tap', async (t
   }
   assert.deepEqual(wrong, []);
 });
+
+check('deletes what the app keeps, by kind and only once it was asked about, wherever it is told', async (t) => {
+  const { page, phone, wrong } = await start(t, 'settings-storage');
+  const top = topOf(phone);
+  const total = () => top.locator('.size-row').first().innerText();
+  const before = await total();
+  const all = top.locator('.size-row .text-button:enabled');
+  const count = await all.count();
+  assert.ok(count > 0);
+  for (let i = 0; i < count; i++) {
+    await all.first().click();
+    const dialog = phone.getByRole('dialog');
+    if (await dialog.count()) {
+      const left = await all.count();
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+      await pause(300);
+      assert.equal(await all.count(), left);
+      await all.first().click();
+      await dialog.locator('.wide-button').first().dblclick();
+      await pause(300);
+    }
+    assert.ok(await all.count() < count - i);
+    if (!await all.count()) break;
+  }
+  assert.notEqual(await total(), before);
+  await page.keyboard.press('Escape');
+  assert.deepEqual(wrong, []);
+});
+
+check('has the quiet hours of the mail take their days, and nothing be set while it tells of none', async (t) => {
+  const { phone, wrong } = await start(t, 'mail-menu');
+  const top = topOf(phone);
+  await phone.getByRole('menuitem', { name: 'Settings' }).click();
+  await pause(450);
+  await top.getByRole('button', { name: /[Nn]otification/ }).first().click();
+  await pause(450);
+  const quiet = top.getByRole('switch', { name: 'Quiet hours' });
+  await quiet.click();
+  const day = top.locator('.quiet-days [role=checkbox]').first();
+  assert.ok(await isOn(day));
+  await day.click();
+  assert.ok(!await isOn(day));
+  await top.getByRole('switch').first().click();
+  assert.ok(await quiet.isDisabled() && await day.isDisabled());
+  assert.deepEqual(wrong, []);
+});
