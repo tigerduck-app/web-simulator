@@ -355,7 +355,7 @@ svg { display: block; flex: none; }
 /* A field without a label has no room for one over it. */
 .field.bare { height: 56px; padding-top: 0; }
 .field.bare:lang(zh):has(input:placeholder-shown) { height: calc(176px / 3); }
-.field.bare:lang(zh) input:placeholder-shown { padding-top: calc(5px / 3); }
+.field.bare:lang(zh) input:placeholder-shown { padding-top: 4px; }
 .field.wrong fieldset { border-color: var(--error); }
 .field[data-off] fieldset { border-color: color-mix(in srgb, var(--text) 12%, transparent); }
 .field-why { position: absolute; inset: 0; width: 100%; }

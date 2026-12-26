@@ -42,6 +42,7 @@
 .name-sample { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 12px; }
 .name-sample > div { display: grid; place-items: center; height: calc(52px * max(1, var(--size))); padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--tint) 50%, transparent); text-align: center; }
 [data-theme='dark'] .name-sample > div { background: color-mix(in srgb, var(--tint) 55%, var(--surface)); }
+.name-sample .text:lang(zh) { position: relative; top: calc(2px / 3); left: calc(1px / 3); }
 .name-sample > div:last-child { grid-column: 2; }
 .name-sample .text { color: var(--text); --line: calc(15px * var(--size)); --weight: 600; font-size: calc(12.3px * var(--size)); letter-spacing: 0.37px; }
 .name-size { padding: 12px 16px; }
