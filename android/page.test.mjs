@@ -812,7 +812,11 @@ check('keeps a mail back that may still be undone, and asks before it drops one'
   const { page, phone, at, ready } = await host(t, 'lang=en&screen=mail-compose');
   await ready();
   const asked = [];
-  page.on('request', (request) => asked.push(request.url()));
+  // The rest of the simulator's own code may still be on its way (lib/later).
+  page.on('request', (request) => {
+    const isOwnCode = request.method() === 'GET' && request.url().startsWith(SERVER) && ['script', 'stylesheet'].includes(request.resourceType());
+    if (!isOwnCode) asked.push(request.url());
+  });
   const send = phone.getByRole('button', { name: 'Send' });
   const got = async () => {
     await phone.getByRole('dialog').getByRole('button').first().click();
