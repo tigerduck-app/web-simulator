@@ -53,18 +53,19 @@ export function fullDate(ms: number): string {
 }
 export const written = ({ name, address }: Address) => (name ? `${name} <${address}>` : address);
 
+/** Each address once, however it is written. */
+export const distinct = (all: readonly Address[]) => all.filter(({ address }, i) => all.findIndex((one) => one.address.toLowerCase() === address.toLowerCase()) === i);
+
 type Say = Record<'quote', (date: string, sender: string) => string> & Record<'forwarded', string> & Record<'from' | 'date' | 'subject' | 'to', (value: string) => string>;
 /** What the editor begins with (ComposePrefill): the answer over the quoted mail, or the mail to pass on. */
-export function prefilled(kind: 'new' | 'reply' | 'replyAll' | 'forward' | 'draft', mail: Message | undefined, locale: Locale, say: Say): { to: string[]; subject: string; body: string } {
-  if (!mail || kind === 'new') return { to: [], subject: '', body: '' };
+export function prefilled(kind: 'new' | 'reply' | 'replyAll' | 'forward' | 'draft', mail: Message | undefined, locale: Locale, say: Say): { to: string[]; cc: string[]; subject: string; body: string } {
+  if (!mail || kind === 'new') return { to: [], cc: [], subject: '', body: '' };
   const [words, subject, sender, date] = [plainOf(mail, locale), text(mail.subject, locale), written(mail.from), fullDate(mail.date)];
-  if (kind === 'draft') return { to: mail.to.map(written), subject, body: words };
+  if (kind === 'draft') return { to: mail.to.map(written), cc: (mail.cc ?? []).map(written), subject, body: words };
   if (kind === 'forward') {
     const head = [say.forwarded, say.from(sender), say.date(date), say.subject(subject), say.to(mail.to.map(written).join(', '))].join('\n');
-    return { to: [], subject: /^fwd?:/i.test(subject) ? subject : `Fwd: ${subject}`, body: `\n\n${head}\n\n${words}` };
+    return { to: [], cc: [], subject: /^fwd?:/i.test(subject) ? subject : `Fwd: ${subject}`, body: `\n\n${head}\n\n${words}` };
   }
-  const others = kind === 'replyAll' ? mail.to.filter(({ address }) => address !== OWN.address) : [];
-  // One's own mail is answered to whom it went.
-  const to = mail.from.address === OWN.address ? mail.to : [mail.from, ...others];
-  return { to: to.map(written), subject: /^re:/i.test(subject) ? subject : `Re: ${subject}`, body: `\n\n${say.quote(date, sender)}\n${words.split('\n').map((line) => (line ? `> ${line}` : '>')).join('\n')}` };
+  const others = kind === 'replyAll' ? distinct([OWN, mail.from, ...mail.to, ...mail.cc ?? []]).filter((one) => one !== OWN && one !== mail.from) : [];
+  return { to: [written(mail.from)], cc: others.map(written), subject: /^re:/i.test(subject) ? subject : `Re: ${subject}`, body: `\n\n${say.quote(date, sender)}\n${words.split('\n').map((line) => `> ${line}`).join('\n')}` };
 }

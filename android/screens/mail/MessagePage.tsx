@@ -10,6 +10,7 @@ import { PushedPage } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { hasHan, Text } from '../../ui/Text';
 import { fullDate, linked, placeOf, plainOf, sizeOf, warningsOf, written, type Link } from './body';
+import { cleaned } from './clean';
 import { isExternal, useMail, type Draft, type Message } from './mailbox';
 import { MoveDialog } from './MoveDialog';
 
@@ -87,13 +88,13 @@ export function MessagePage() {
             {isExternal(mail.from) ? <span className="mail-external"><Text of="label-small">{t('school_mail_external_badge')}</Text></span> : null}
           </div>
           <Text of="label-small" className="message-faint">{fullDate(mail.date)}</Text>
-          {mail.to.length ? <div className="message-to message-faint"><Text of="label-medium">{t('school_mail_to')}</Text><Text of="label-medium">{mail.to.map(written).join(', ')}</Text></div> : null}
+          {([['school_mail_to', mail.to], ['school_mail_cc', mail.cc ?? []]] as const).map(([label, all]) => (all.length ? <div key={label} className="message-to message-faint"><Text of="label-medium">{t(label)}</Text><Text of="label-medium">{all.map(written).join(', ')}</Text></div> : null))}
         </header>
         {warningsOf(mail, locale).map((warning) => (
           <Warning key={warning} words={warning === 'sender' ? `${t('school_mail_warning_external')}\n${mail.from.address}` : t('school_mail_warning_password')} />
         ))}
         {hasImages || isPlain ? null : <Warning words={t('school_mail_remote_images_blocked')} action={t('school_mail_load_images')} onAction={() => setImages(true)} />}
-        {isPlain ? <Plain words={plainOf(mail, locale)} style={style} onLink={setLink} /> : <Formatted html={text(mail.html, locale)} zoom={zoom} onPaper={isDark && onPaper} onLink={setLink} />}
+        {isPlain ? <Plain words={plainOf(mail, locale)} style={style} onLink={setLink} /> : <Formatted html={text(mail.html, locale)} zoom={zoom} withImages={hasImages} onPaper={isDark && onPaper} onLink={setLink} />}
         {mail.attachments.length ? (
           <section className="attachments">
             <Text of="title-medium" className="section-title">{t('school_mail_attachments')}</Text>
@@ -151,13 +152,14 @@ img { max-width: 100%; height: auto; } table { max-width: 100%; }
 div.page > :first-child, div.page > :first-child > :first-child { margin-top: 0; }
 `;
 
-/** A mail with a form of its own, in a room where the phone's styles do not reach it nor its styles the phone. The demo's have no script and no address in them. */
-function Formatted({ html, zoom, onPaper, onLink }: { html: string; zoom: number; onPaper: boolean; onLink: (link: Link) => void }) {
+/** A mail with a form of its own, as far as it is let in, in a room where the phone's styles do not reach it nor its styles the phone. */
+function Formatted({ html, zoom, withImages, onPaper, onLink }: { html: string; zoom: number; withImages: boolean; onPaper: boolean; onLink: (link: Link) => void }) {
   const room = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const root = room.current!.shadowRoot ?? room.current!.attachShadow({ mode: 'open' });
-    root.innerHTML = `<style>${PAGE}</style><div class="page" style="zoom: ${zoom / 100}">${html.replaceAll('font-family: sans-serif', `font-family: ${FONT}`)}</div>`;
-  }, [html, zoom]);
+    root.innerHTML = `<style>${PAGE}</style><div class="page" style="zoom: ${zoom / 100}"></div>`;
+    root.lastElementChild!.append(cleaned(html.replaceAll('font-family: sans-serif', `font-family: ${FONT}`), withImages));
+  }, [html, zoom, withImages]);
   useEffect(() => {
     const open = (event: Event) => {
       const link = (event.composedPath()[0] as Element).closest<HTMLElement>('[data-url]');

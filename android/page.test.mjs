@@ -18,10 +18,11 @@ before(async () => {
 after(() => browser?.close());
 
 /** The phone in a frame on a page larger than it, as a host has it. `at` gives the page's place for one on the phone. */
-async function host(t, query, { prepare } = {}) {
+async function host(t, query, { prepare, before } = {}) {
   const page = await browser.newPage({ viewport: { width: 700, height: 1100 } });
   t.after(() => page.close());
   if (prepare) await page.addInitScript(prepare);
+  await before?.(page);
   await page.goto(`${SERVER}/embed/test.html?loading=tap`);
   await page.evaluate(({ query, left, top }) => {
     window.heard = [];
@@ -663,7 +664,7 @@ check('leads every tab somewhere, and signs out of the library and in again', as
   await ready();
   for (const [tab, title] of [['Class table', 'Class table'], ['Mail', 'School Mail'], ['Library', 'Library'], ['More', 'More'], ['Home', 'Good']]) {
     await phone.getByRole('tab', { name: tab }).click();
-    assert.ok((await phone.locator('.nav-page:not([inert]) .page-title').innerText()).startsWith(title) || tab === 'Home');
+    assert.ok((await phone.locator('.nav-page:not([inert]) .page-title').innerText()).startsWith(title), `${tab} shows ${title}`);
   }
   await phone.getByRole('tab', { name: 'Library' }).click();
   await phone.getByRole('img', { name: 'Library pass QR code' }).waitFor();
@@ -705,6 +706,147 @@ check('swipes a mail read and away, and shows the unread alone', async (t) => {
   await phone.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await pause(300);
   assert.equal((await cards()).length, 0);
+});
+
+check('does nothing more to a mail whose list has been left', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=mail');
+  await ready();
+  const isUnread = () => phone.locator('.mail-card').nth(1).evaluate((card) => card.className.includes('unread'));
+  const swipe = async (to) => {
+    const { y, height } = await phone.locator('.mail-card').nth(1).evaluate((node) => node.getBoundingClientRect().toJSON());
+    await page.mouse.move(...at(80, y + height / 2));
+    await page.mouse.down();
+    await page.mouse.move(...at(to, y + height / 2), { steps: 8 });
+    await page.mouse.up();
+  };
+  const x = () => phone.locator('.mail-card').nth(1).evaluate((node) => Math.round(node.getBoundingClientRect().left));
+  const rests = await x();
+  await phone.evaluate(() => {
+    addEventListener('pointerup', () => setTimeout(() => document.querySelectorAll('[role=tab]')[4].click(), 40), { once: true });
+  });
+  await swipe(300);
+  await phone.locator('.mail-card').first().waitFor({ state: 'detached' });
+  await pause(400);
+  await phone.getByRole('tab', { name: 'Mail' }).click();
+  assert.equal(await isUnread(), true);
+  await swipe(300);
+  await pause(400);
+  assert.deepEqual([await isUnread(), await x()], [false, rests]);
+});
+
+/** Has the demo's formatted mail hold something else in place of its picture. */
+const withMail = (html) => (page) => page.route(/demo\/demo\.json/, async (route) => {
+  const answer = await route.fetch();
+  const words = await answer.text();
+  const escaped = JSON.stringify(html).slice(1, -1);
+  const found = words.replaceAll('<img alt=\\"NTUST\\">', () => escaped);
+  assert.notEqual(found, words);
+  await route.fulfill({ response: answer, body: found });
+});
+
+check('runs nothing that a mail brings, and asks for its pictures only when told to', async (t) => {
+  const ran = "parent.postMessage('ran', '*'); window.ran = true";
+  const evil = [
+    '<img alt="NTUST" src="https://pictures.test/one.png">', `<img alt="" src="nowhere" onerror="${ran}">`, `<svg onload="${ran}"><image href="https://pictures.test/svg.png"/></svg>`, `<script>${ran}</script>`,
+    `<iframe srcdoc="<script>${ran.replaceAll("'", '&quot;')}</script>"></iframe>`, '<iframe src="https://pictures.test/frame"></iframe>', `<details open ontoggle="${ran}">x</details>`,
+    `<b style="background: url(https://pictures.test/two.png); animation: x">y</b>`, '<style>@import "https://pictures.test/three.css"; .page { background: url(https://pictures.test/four.png) }</style>',
+    '<link rel="stylesheet" href="https://pictures.test/five.css">', '<video poster="https://pictures.test/six.png" src="https://pictures.test/seven.mp4"></video>', '<img alt="" srcset="https://pictures.test/eight.png 1x">',
+    '<table background="https://pictures.test/nine.png"><tr><td>z</td></tr></table>', `<a class="evil" href="javascript:${ran}" onclick="${ran}">link</a>`, '<form action="https://pictures.test/ten"><input autofocus onfocus="window.ran = true"></form>',
+    '<object data="https://pictures.test/eleven"></object>', '<math><mtext><img src="nowhere" onerror="window.ran = true"></mtext></math>',
+  ].join('');
+  const asked = [];
+  const { page, phone, ready } = await host(t, 'lang=en&screen=mail-html', {
+    before: async (page) => {
+      await page.route(/pictures\.test/, (route) => {
+        asked.push(route.request().url());
+        return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>' });
+      });
+      await withMail(evil)(page);
+    },
+  });
+  await ready();
+  await phone.locator('.message-html a.evil, .message-html :text("link")').first().click();
+  await pause(500);
+  assert.deepEqual(asked, []);
+  assert.equal(await phone.evaluate(() => window.ran), undefined);
+  assert.equal(await phone.locator('.message-html :is(script, iframe, svg, form, input, link, video, object, math, [onerror], [onclick], [href])').count(), 0);
+  await phone.getByRole('button', { name: 'Load images' }).click();
+  await pause(500);
+  assert.deepEqual(asked, ['https://pictures.test/one.png']);
+  assert.equal(await phone.evaluate(() => window.ran), undefined);
+  assert.equal(await phone.getByRole('button', { name: 'Load images' }).count(), 0);
+  assert.ok(page);
+});
+
+/** The recipients in a field, a bubble each. */
+const bubblesOf = (phone, nth) => phone.locator('.recipients').nth(nth).locator('.bubble-words').evaluateAll((all) => all.map((bubble) => bubble.textContent));
+
+check('keeps Cc a Cc in a draft, and no Bcc, as the app does', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=mail-compose');
+  await ready();
+  await phone.getByRole('button', { name: 'Add Cc/Bcc' }).click();
+  for (const name of ['To', 'Cc', 'Bcc']) await phone.getByRole('textbox', { name, exact: true }).fill(`${name.toLowerCase()}@example.com`);
+  await phone.getByRole('textbox', { name: 'Subject' }).fill('Three');
+  const save = async () => {
+    await page.keyboard.press('Escape');
+    await phone.getByRole('dialog').getByRole('button', { name: 'Save draft' }).click();
+  };
+  await save();
+  await phone.getByRole('radio', { name: 'Drafts' }).click();
+  await phone.locator('.mail-card', { hasText: 'Three' }).click();
+  await phone.locator('.recipients').first().waitFor();
+  assert.deepEqual([await bubblesOf(phone, 0), await bubblesOf(phone, 1), await bubblesOf(phone, 2)], [['to@example.com'], ['cc@example.com'], []]);
+  // As it was found it goes without a question; and one that could not be sent is not saved.
+  await page.keyboard.press('Escape');
+  await phone.locator('.recipients').first().waitFor({ state: 'detached' });
+  await phone.locator('.mail-card', { hasText: 'Three' }).click();
+  await phone.getByRole('textbox', { name: 'Bcc', exact: true }).fill('nobody');
+  await save();
+  await phone.getByRole('dialog').getByText('nobody').waitFor({ timeout: 2000 });
+  assert.equal(await phone.locator('.recipients').count(), 3);
+});
+
+check('asks for an address that is still being typed, and has two that read the same', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=mail-compose');
+  await ready();
+  const to = phone.getByRole('textbox', { name: 'To', exact: true });
+  await to.pressSequentially('someone@example.com');
+  await page.keyboard.press('Escape');
+  await phone.getByRole('dialog').getByRole('button', { name: 'Keep editing' }).click({ timeout: 2000 });
+  await phone.getByRole('dialog').waitFor({ state: 'detached' });
+  await phone.getByRole('button', { name: 'Remove someone@example.com' }).click();
+  await to.fill('a@b.com, a@b.com, c@d.com,');
+  assert.deepEqual(await bubblesOf(phone, 0), ['a@b.com', 'a@b.com', 'c@d.com']);
+  await phone.getByRole('button', { name: 'Remove a@b.com' }).first().click();
+  assert.deepEqual(await bubblesOf(phone, 0), ['a@b.com', 'c@d.com']);
+  // One taken back into the text keeps its place.
+  await phone.locator('.bubble-words').first().click();
+  assert.equal(await to.inputValue(), 'a@b.com');
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await bubblesOf(phone, 0), ['a@b.com', 'c@d.com']);
+});
+
+check('asks before a tab takes away a mail that is being written', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=mail-compose');
+  await ready();
+  await phone.getByRole('textbox', { name: 'To', exact: true }).fill('someone@example.com');
+  await phone.getByRole('textbox', { name: 'Subject' }).fill('Hello');
+  await phone.getByRole('tab', { name: 'Library' }).click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Keep editing' }).click({ timeout: 2000 });
+  await phone.getByRole('dialog').waitFor({ state: 'detached' });
+  await phone.getByRole('button', { name: 'Send' }).click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Send' }).click();
+  await phone.getByRole('dialog').waitFor({ state: 'detached' });
+  // On its way it is not left at all.
+  await phone.getByRole('tab', { name: 'Library' }).click();
+  await phone.getByRole('button', { name: 'Undo' }).click();
+  await phone.getByRole('tab', { name: 'Library' }).click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Save draft' }).click();
+  await phone.getByRole('img', { name: 'Library pass QR code' }).waitFor({ timeout: 2000 });
+  await phone.getByRole('tab', { name: 'Mail' }).click();
+  await phone.getByRole('radio', { name: 'Drafts' }).click();
+  assert.equal(await phone.locator('.mail-card', { hasText: 'Hello' }).count(), 1);
+  assert.ok(page);
 });
 
 check('says where a link in a mail leads', async (t) => {

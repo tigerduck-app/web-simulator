@@ -30,13 +30,29 @@ interface Nav {
   route: Route;
   push: (route: Route) => void;
   pop: () => void;
-  openTab: (route: Route) => void;
+  /** Goes to a tab, and does `first` on the way, once the page that shows lets go of itself. */
+  openTab: (route: Route, first?: () => void) => void;
+  asker: { current?: (move: () => void) => void };
 }
 const Context = createContext<Nav | null>(null);
 export function useNav(): Nav {
   const nav = useContext(Context);
   if (!nav) throw new Error('useNav needs a NavHost above it');
   return nav;
+}
+
+/** Asks the page before the bar's tabs take its place (LeaveGuard). It makes the `move` that `ask` is given at once, later or never. */
+export function useAskBeforeLeaving(ask: (move: () => void) => void) {
+  const { asker } = useNav();
+  const latest = useRef(ask);
+  latest.current = ask;
+  useLayoutEffect(() => {
+    const own = (move: () => void) => latest.current(move);
+    asker.current = own;
+    return () => {
+      if (asker.current === own) asker.current = undefined;
+    };
+  }, []);
 }
 
 /** The app's one stack of pages: Home at its foot, and a tab in place of all that was over it. `children` gives the bars around what `pages` draws. */
@@ -87,12 +103,18 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
     setMoving({ top, isLeaving: true, swiped });
   }, []);
   const pop = useCallback(() => leave(), [leave]);
-  const openTab = useCallback((route: Route) => {
-    settle();
-    off.current = 0;
-    setMoving(undefined);
-    if (latest.current.at(-1)!.route === route) return;
-    setStack(([first]) => (route === first.route ? [first] : [first, { key: keys.current++, route }]));
+  const asker = useRef<(move: () => void) => void>(undefined);
+  const openTab = useCallback((route: Route, first?: () => void) => {
+    const go = () => {
+      first?.();
+      settle();
+      off.current = 0;
+      setMoving(undefined);
+      if (latest.current.at(-1)!.route === route) return;
+      setStack(([home]) => (route === home.route ? [home] : [home, { key: keys.current++, route }]));
+    };
+    if (asker.current) asker.current(go);
+    else go();
   }, []);
 
   // A page sets off from where it is, also one that turns around halfway.
@@ -150,7 +172,7 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
   };
 
   const top = stack.at(-1)!;
-  const nav = useMemo(() => ({ route: top.route, push, pop, openTab }), [top.route]);
+  const nav = useMemo(() => ({ route: top.route, push, pop, openTab, asker }), [top.route]);
   const drawn = moving?.isLeaving ? [...stack, moving.top] : stack;
   return (
     <Context.Provider value={nav}>

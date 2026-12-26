@@ -19,6 +19,7 @@ export interface Message {
   folder: Folder;
   from: Address;
   to: readonly Address[];
+  cc?: readonly Address[];
   subject: DemoText;
   date: number;
   seen: boolean;

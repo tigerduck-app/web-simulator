@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Drag } from '../lib/gesture';
 import { run, SPRINGS } from '../lib/motion';
 
@@ -14,6 +14,8 @@ export function useSwipe({ onLeft, onRight }: { onLeft?: () => void; onRight?: (
   const row = useRef<HTMLDivElement>(null);
   const offset = useRef(0);
   const stop = useRef(() => {});
+  // A row that is gone before it has flown off does nothing, as in the app.
+  useEffect(() => () => stop.current(), []);
   const move = (to: number) => {
     offset.current = to;
     row.current?.style.setProperty('--swiped', `${Math.round(to * 3) / 3}px`);

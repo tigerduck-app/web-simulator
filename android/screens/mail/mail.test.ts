@@ -31,18 +31,26 @@ test('only a sender from outside is warned of, and more so when they ask for the
   assert.deepEqual(warningsOf(by('教務處'), 'zh'), []);
 });
 
-test('an answer quotes the mail under it, and one to an own mail goes where that went', () => {
+test('an answer quotes the mail under it and goes to who sent it, with everyone else in Cc', () => {
   const reply = prefilled('reply', by('圖書館'), 'en', say);
   assert.deepEqual(reply.to, ['圖書館 <library@mail.ntust.edu.tw>']);
-  assert.ok(reply.subject.startsWith('Re: ') && reply.body.startsWith('\n\n2026/12/13 14:30 圖書館 <library@mail.ntust.edu.tw>:\n> Hello,\n>\n> '));
+  assert.ok(reply.subject.startsWith('Re: ') && reply.body.startsWith('\n\n2026/12/13 14:30 圖書館 <library@mail.ntust.edu.tw>:\n> Hello,\n> \n> '));
   const own = mails.find(({ folder }) => folder === 'sent')!;
   assert.equal(own.from.address, OWN.address);
-  assert.deepEqual(prefilled('reply', own, 'en', say).to, ['教務處 <academic@mail.ntust.edu.tw>']);
+  // The app answers an own mail to oneself, too.
+  assert.deepEqual(prefilled('reply', own, 'en', say).to, [`${OWN.name} <${OWN.address}>`]);
+  const many = { ...by('Coursera'), to: [OWN, { name: 'A', address: 'a@b.tw' }], cc: [{ name: '', address: 'A@b.tw' }, { name: '', address: 'c@d.tw' }] };
+  const all = prefilled('replyAll', many, 'en', say);
+  assert.deepEqual([all.to, all.cc], [['Coursera <no-reply@t.mail.coursera.org>'], ['A <a@b.tw>', 'c@d.tw']]);
+  assert.deepEqual(prefilled('reply', many, 'en', say).cc, []);
+  assert.deepEqual(prefilled('draft', many, 'en', say).cc, ['A@b.tw', 'c@d.tw']);
   assert.equal(prefilled('reply', own, 'en', say).subject.indexOf('Re: Re:'), -1);
   assert.deepEqual(prefilled('forward', own, 'en', say).to, []);
 });
 
 test('a mail with a form reads as plain text, and sizes as Android writes them', () => {
-  assert.ok(!/[<>]/.test(plainOf(by('教務處'), 'en')));
+  assert.equal(plainOf(by('教務處'), 'en'), [
+    'Midterm exams', 'Dear students,', "Midterm week is coming up. Please check each course's announcements for its exam time.", 'Midterm week See the academic calendar', 'Office of Academic Affairs',
+  ].join('\n'));
   assert.deepEqual([686, 1687, 25_300, 3_400_000].map(sizeOf), ['686 B', '1.69 kB', '25.3 kB', '3.4 MB']);
 });

@@ -70,7 +70,7 @@ function Tabs() {
         isOpen={hasMenu} from={table} onClose={() => setMenu(false)}
         sections={switcherItems({
           first: owner === 'own' ? { label: t('class_table_share'), icon: icon('QrCode'), onSelect: () => {} } : { label: t('action_scan'), icon: icon('QrCodeScanner'), onSelect: () => {} },
-          owner, locale, onShow: (one) => { show(one); openTab('classTable'); },
+          owner, locale, onShow: (one) => openTab('classTable', () => show(one)),
         })}
       />
     </>
