@@ -1,0 +1,13 @@
+{
+  "title": "編輯首頁",
+  "order": 2,
+  "screens": {
+    "home-edit": { "title": "編輯首頁", "from": "home-menu", "steps": [{ "tap": { "key": "home_edit", "kind": "button" } }] },
+    "home-edit-add": { "title": "新增區塊", "from": "home-edit", "steps": [{ "tap": "home_add_section_title" }] },
+    "home-edit-shortcut": { "title": "加了快速功能", "from": "home-edit-add", "steps": [{ "tap": { "key": "feature_announcements", "kind": "button" } }] },
+    "home-shortcut": { "title": "有快速功能的首頁", "from": "home-edit-shortcut", "steps": [{ "tap": { "key": "action_done", "kind": "button" } }] },
+    "home-edit-removed": { "title": "移除了作業", "from": "home-edit", "steps": [{ "tap": { "label": { "zh": "移除 作業", "en": "Remove Assignments" } } }] },
+    "home-edit-moved": { "title": "作業排到前面", "from": "home-edit", "steps": [{ "drag": [206, 367], "to": [206, 200] }] },
+    "home-edit-own": { "title": "加了自訂區塊", "from": "home-edit-add", "steps": [{ "type": "Exam week", "into": { "key": "home_section_name", "match": "contains" } }, { "tap": { "key": "action_add", "kind": "button" } }] }
+  }
+}

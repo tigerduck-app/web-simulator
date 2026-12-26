@@ -1,5 +1,5 @@
 # Writes android/ui/advances.json, how wide Roboto's letters are, and takes the Traditional Chinese face out of the emulator's own collection, cut down to the letters the demo account and the app's
-# texts use, for Chrome loads a page's font whole. Only for the comparison: it stays in .cache/android/fonts, where setup.sh put the
+# texts use, for Chrome loads a page's font whole. Only for the comparison: it stays in .cache/android/fonts, where setup.mjs put the
 # collection. Run as: uv run --no-project --with fonttools fonts.py
 import json
 import re
@@ -43,6 +43,8 @@ def kerning(font):
     letters = {}
     for code in range(32, 127):
         letters.setdefault(font.getBestCmap()[code], chr(code))
+    # Android sets each word by itself, so a space moves nothing.
+    letters = {name: letter for name, letter in letters.items() if letter != " "}
     table, pairs = font["GPOS"].table, {}
     lookups = sorted({index for record in table.FeatureList.FeatureRecord if record.FeatureTag == "kern" for index in record.Feature.LookupListIndex})
     for part in (part for index in lookups for part in table.LookupList.Lookup[index].SubTable):
@@ -56,9 +58,8 @@ def kerning(font):
             for second in letters.keys() & found.keys():
                 pairs.setdefault((letters[first], letters[second]), getattr(found[second], "XAdvance", 0))
     closer = {}
-    # What moves a letter by less than half a pixel stays out.
     for (first, second), units in sorted(pairs.items()):
-        if abs(units) >= 20:
+        if units:
             closer.setdefault(first, {}).setdefault(units, []).append(second)
     return {first: {units: "".join(seconds) for units, seconds in rows.items()} for first, rows in closer.items()}
 

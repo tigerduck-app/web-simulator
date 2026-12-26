@@ -7,6 +7,7 @@ import { timeline, type Item } from '../../lib/timeline';
 import { icon, Icon } from '../../ui/Icon';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
+import { ClubSheet } from './ClubSheet';
 import { drawTrack } from './track';
 import { useHome } from './state';
 
@@ -23,6 +24,7 @@ export function TimeMachine() {
   const items = useMemo(() => timeline(now, locale, t('course_change_online')), [today, locale]);
   const anchors = useMemo(() => anchorsOf(items), [items]);
   const [picked, setPicked] = useState<number>();
+  const [opened, setOpened] = useState<Item>();
   const time = picked ?? now;
   const shown = shownAt(items, time);
 
@@ -77,19 +79,20 @@ export function TimeMachine() {
         <Text of="title-medium">{t('home_time_slider_title')}</Text>
         {picked === undefined ? null : <Pressable className="now-chip" onClick={() => setPicked(undefined)}><span><Text of="label-medium">{t('home_time_slider_now')}</Text></span></Pressable>}
       </div>
-      <div ref={cards}><div className="cards">{shown.map((one) => <Card key={one.item.id} {...one} today={today} />)}</div></div>
+      <div ref={cards}><div className="cards">{shown.map((one) => <Card key={one.item.id} {...one} today={today} onOpen={() => one.item.club && setOpened(one.item)} />)}</div></div>
       <Text of="label-small-bold" className="time-picked">{label}</Text>
       <canvas ref={track} className="track" role="slider" aria-label={`${t('home_time_slider_title')}. ${t('a11y_time_slider_swipe_hint')}`} aria-valuetext={label} onClick={onClick} {...handlers} />
+      <ClubSheet item={opened} onClose={() => setOpened(undefined)} />
     </section>
   );
 }
 
-function Card({ item, muted, today }: Shown<Item> & { today: number }) {
+function Card({ item, muted, today, onOpen }: Shown<Item> & { today: number; onOpen: () => void }) {
   const { t, locale } = useLocale();
   const hours = `${clock(item.start)} - ${clock(item.end)}`;
   const strength = muted ? 'muted' : '';
   return (
-    <Pressable className={`card ${strength}`} style={{ '--tint': item.color } as React.CSSProperties}>
+    <Pressable className={`card ${strength}`} onClick={onOpen} style={{ '--tint': item.color } as React.CSSProperties}>
       <span className="card-time">
         <Text of="label-small-bold">{hours}</Text>
         {dayOf(item.start) === today ? null : <Text of="label-small">{dayLabel(item.start, locale)}</Text>}
@@ -101,8 +104,8 @@ function Card({ item, muted, today }: Shown<Item> & { today: number }) {
 }
 
 /** An English name keeps its two ends, 30 letters in all (courseNameForDisplay). */
-function shorten({ title, isClub }: Item, locale: string) {
-  if (isClub || locale !== 'en' || title.length <= 30) return title;
+function shorten({ title, club }: Item, locale: string) {
+  if (club || locale !== 'en' || title.length <= 30) return title;
   return `${title.slice(0, 15)}…${title.slice(-14)}`;
 }
 
@@ -117,7 +120,7 @@ function Place({ item }: { item: Item }) {
     return () => watch.disconnect();
   }, [item]);
   const room = item.isMoved ? [<Icon key="moved" name={icon('SwapHoriz')} size={13} />, `\u00a0${item.place}`] : item.place;
-  if (item.isClub) return <span ref={place} className="place"><Text of="label-small" className="cut">{item.place}</Text><i /></span>;
+  if (item.club) return <span ref={place} className="place"><Text of="label-small" className="cut">{item.place}</Text><i /></span>;
   return (
     <span ref={place} className="place">
       {isStacked

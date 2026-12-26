@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage, type Theme } from '../embed/messages';
 import { App } from './App';
 import type { Locale } from './lib/i18n';
+import { roboto } from './lib/roboto';
 import { frame, install, play, type Step } from './steps';
 
 const asked = new URLSearchParams(location.search);
@@ -145,4 +146,4 @@ function Root() {
 }
 
 install();
-createRoot(document.getElementById('app')!).render(<Root />);
+void roboto().then(() => createRoot(document.getElementById('app')!).render(<Root />));

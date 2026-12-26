@@ -1,0 +1,422 @@
+// What a visitor's pointer and keys and their host can do to the Android phone between two pictures. Needs `npm run dev` and Chrome; without the
+// server it is left out.
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright-core';
+
+const SERVER = 'http://localhost:5190';
+const isUp = await fetch(`${SERVER}/android/`).then((answer) => answer.ok, () => false);
+const check = (name, run) => test(name, { skip: isUp ? false : 'npm run dev is not running', timeout: 60_000 }, run);
+const LEFT = 100;
+const TOP = 50;
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+let browser;
+before(async () => {
+  if (isUp) browser = await chromium.launch({ channel: 'chrome' });
+});
+after(() => browser?.close());
+
+/** The phone in a frame on a page larger than it, as a host has it. `at` gives the page's place for one on the phone. */
+async function host(t, query, { prepare } = {}) {
+  const page = await browser.newPage({ viewport: { width: 700, height: 1100 } });
+  t.after(() => page.close());
+  if (prepare) await page.addInitScript(prepare);
+  await page.goto(`${SERVER}/embed/test.html?loading=tap`);
+  await page.evaluate(({ query, left, top }) => {
+    window.heard = [];
+    addEventListener('message', ({ data }) => heard.push({ ...data, at: performance.now() }));
+    document.body.replaceChildren();
+    // A page that scrolls would move the phone away from where the mouse goes.
+    document.body.style.minHeight = 0;
+    const frame = Object.assign(document.createElement('iframe'), { src: `/android/?${query}` });
+    Object.assign(frame.style, { position: 'absolute', left: `${left}px`, top: `${top}px`, border: 0, width: '412px', height: '915px' });
+    document.body.append(frame);
+  }, { query, left: LEFT, top: TOP });
+  await page.waitForFunction(() => heard.some(({ event }) => event === 'ready' || event === 'playing'));
+  const phone = page.frames().find((frame) => frame.url().includes('/android/'));
+  const tell = (message) => page.evaluate((message) => {
+    heard.length = 0;
+    window.told = performance.now();
+    document.querySelector('iframe').contentWindow.postMessage({ type: 'tigerduck-simulator', ...message }, '*');
+  }, message);
+  return {
+    page, phone, tell,
+    at: (x, y) => [LEFT + x, TOP + y],
+    menus: () => phone.locator('[role=menu]').count(),
+    ready: () => page.waitForFunction(() => heard.findLast(({ event }) => event === 'ready')).then((found) => found.jsonValue()),
+  };
+}
+
+check('leaves out what its host sends that it does not know', async (t) => {
+  const { page, phone, tell, ready } = await host(t, 'lang=en');
+  const wrong = [];
+  page.on('pageerror', (error) => wrong.push(error.message));
+  await tell({ screen: 'home-all', lang: 'fr', theme: 'blue', interval: 800, turn: 'x' });
+  const { lang, screen } = await ready();
+  assert.deepEqual([lang, screen], ['en', 'home-all']);
+  assert.equal(await phone.getByRole('radio', { name: 'All' }).getAttribute('aria-checked'), 'true');
+  assert.deepEqual(wrong, []);
+});
+
+check('leaves the way to a screen for another one at once', async (t) => {
+  const { page, tell, ready } = await host(t, 'lang=en&screen=home-menu&interval=15000');
+  await tell({ screen: 'home', interval: '' });
+  const { at, screen } = await ready();
+  assert.equal(screen, 'home');
+  assert.ok(at - await page.evaluate(() => told) < 2000);
+});
+
+check("takes a mouse's second button for a long press, and shows no menu of the browser", async (t) => {
+  const { page, phone, at, menus } = await host(t, 'lang=en');
+  await phone.evaluate(() => {
+    window.kept = [];
+    addEventListener('contextmenu', (event) => setTimeout(() => kept.push(event.defaultPrevented)));
+  });
+  await page.mouse.click(...at(200, 490), { button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Ignore', exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await phone.waitForFunction(() => !document.querySelector('[role=menu]'));
+  await page.mouse.click(...at(200, 700), { button: 'right' });
+  await pause(100);
+  assert.deepEqual(await phone.evaluate(() => kept), [true, true]);
+  assert.equal(await menus(), 0);
+});
+
+check('lets go of a button that was let go outside what it was pressed on', async (t) => {
+  const { page, phone, at, menus } = await host(t, 'lang=en');
+  const time = () => phone.locator('.time-picked').innerText();
+  // Down from the time machine's track, and later over it with no button.
+  await page.mouse.move(...at(300, 322));
+  await page.mouse.down();
+  await page.mouse.move(...at(300, 375), { steps: 3 });
+  await page.mouse.up();
+  await page.mouse.move(...at(300, 322), { steps: 3 });
+  await page.mouse.move(...at(120, 322), { steps: 5 });
+  assert.equal(await time(), '09:41');
+  // Off a row before it is a long press, and then over the edge of the phone.
+  for (const place of [at(200, 700), [LEFT + 200, 20]]) {
+    await page.mouse.move(...at(200, 490));
+    await page.mouse.down();
+    await page.mouse.move(...place);
+    await page.mouse.up();
+    await pause(600);
+    assert.equal(await menus(), 0);
+  }
+  // One that stays is one.
+  await page.mouse.move(...at(200, 490));
+  await page.mouse.down();
+  await pause(600);
+  await page.mouse.up();
+  assert.equal(await menus(), 1);
+});
+
+check('fetches Roboto only where the system has none', async (t) => {
+  const fonts = [];
+  const listen = (page) => page.on('request', (request) => request.resourceType() === 'font' && fonts.push(request.url()));
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  listen(page);
+  // A system that has it measures its letters wider or narrower than what stands behind it.
+  const pretend = (has) => {
+    const { measureText } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.measureText = function (text) {
+      return /Roboto/.test(this.font) ? { width: has ? 1 : measureText.call(Object.assign(this, { font: this.font.replace(/"?Roboto"?, ?/, '') }), text).width } : measureText.call(this, text);
+    };
+  };
+  await page.addInitScript(`(${pretend})(true)`);
+  await page.goto(`${SERVER}/android/?lang=en`);
+  await page.getByText('Good morning').waitFor();
+  assert.equal(fonts.length, 0);
+  const other = await browser.newPage();
+  t.after(() => other.close());
+  listen(other);
+  await other.addInitScript(`(${pretend})(false)`);
+  await other.goto(`${SERVER}/android/?lang=en`);
+  await other.getByText('Good morning').waitFor();
+  assert.equal(fonts.length, 1);
+  assert.ok(await other.evaluate(() => [...document.fonts].some(({ family, status }) => /Roboto/.test(family) && status === 'loaded')));
+});
+
+check('puts a row back when the browser takes the finger away', async (t) => {
+  const { phone } = await host(t, 'lang=en');
+  await phone.evaluate(async () => {
+    const row = document.querySelector('.row');
+    const { y } = row.getBoundingClientRect();
+    const send = (type, x) => row.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, isPrimary: true, pointerType: 'touch', button: type === 'pointermove' ? -1 : 0, buttons: 1, clientX: x, clientY: y + 20 }));
+    row.setPointerCapture = () => {};
+    send('pointerdown', 380);
+    for (let x = 360; x >= 60; x -= 20) send('pointermove', x);
+    send('pointercancel', 60);
+  });
+  await pause(700);
+  assert.equal(await phone.locator('.row').count(), 2);
+  assert.equal(await phone.evaluate(() => getComputedStyle(document.querySelector('.row')).transform), 'matrix(1, 0, 0, 1, 0, 0)');
+});
+
+check('takes one tap for a menu that goes, and keeps the keys in one that is open', async (t) => {
+  const { page, phone, menus } = await host(t, 'lang=en');
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('switch', { name: 'Invert slider direction' }).waitFor();
+  for (let presses = 0; presses < 8; presses += 1) {
+    await page.keyboard.press('Tab');
+    assert.ok(await phone.evaluate(() => document.activeElement === document.body || document.activeElement.closest('.layer') !== null));
+  }
+  await phone.evaluate(async () => {
+    const { x, y } = document.querySelector('[role=switch]').getBoundingClientRect();
+    // As a finger does, twice before the menu has gone: only what lies under it is clicked.
+    for (let taps = 0; taps < 2; taps += 1) {
+      document.elementFromPoint(x + 20, y + 20).click();
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  await phone.waitForFunction(() => !document.querySelector('[role=menu]'));
+  assert.equal(await menus(), 0);
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  assert.equal(await phone.getByRole('switch', { name: 'Invert slider direction' }).getAttribute('aria-checked'), 'true');
+  await page.keyboard.press('Escape');
+  await phone.waitForFunction(() => !document.querySelector('[role=menu]'));
+  assert.equal(await phone.evaluate(() => document.activeElement.getAttribute('aria-label')), 'More actions');
+});
+
+check('runs no clock while nobody sees the phone', async (t) => {
+  const { page, phone } = await host(t, 'lang=en', {
+    prepare: () => {
+      const { setTimeout, clearTimeout } = window;
+      window.running = new Set();
+      window.setTimeout = (run, ms, ...rest) => {
+        const id = setTimeout(() => {
+          running.delete(id);
+          run(...rest);
+        }, ms);
+        running.add(id);
+        return id;
+      };
+      window.clearTimeout = (id) => {
+        running.delete(id);
+        clearTimeout(id);
+      };
+    },
+  });
+  await pause(1500);
+  assert.ok(await phone.evaluate(() => running.size) > 0);
+  await page.evaluate(() => {
+    document.body.style.minHeight = '300vh';
+    scrollTo(0, 2000);
+  });
+  await pause(500);
+  assert.equal(await phone.evaluate(() => running.size), 0);
+  await page.evaluate(() => scrollTo(0, 0));
+  await pause(500);
+  assert.ok(await phone.evaluate(() => running.size) > 0);
+});
+
+check('opens a page over Home and goes back by its arrow, Escape and a swipe from the edge', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en&screen=home-settings');
+  const title = () => phone.evaluate(() => [...document.querySelectorAll('.nav-page:not([inert]) .page-title')].at(-1).textContent);
+  const open = async () => {
+    await phone.getByRole('button', { name: 'More actions' }).click();
+    await phone.getByRole('menuitem', { name: 'Settings' }).click();
+    await pause(500);
+    assert.equal(await title(), 'Home');
+  };
+  assert.equal(await title(), 'Home');
+  await phone.getByRole('button', { name: 'Back' }).click();
+  await pause(500);
+  assert.equal(await title(), 'Good morning');
+  await open();
+  await phone.locator('body').press('Escape');
+  await pause(500);
+  assert.equal(await title(), 'Good morning');
+  await open();
+  // As on the reference device: 15 dp in, the page stays, 25 dp in it goes, and under a finger 200 dp in it stands at 272.
+  const swipe = async (far) => {
+    await page.mouse.move(...at(6, 500));
+    await page.mouse.down();
+    await page.mouse.move(...at(6 + far, 500), { steps: 6 });
+    await pause(150);
+  };
+  const left = () => phone.evaluate(() => [...document.querySelectorAll('.nav-page')].at(-1).getBoundingClientRect().left);
+  await swipe(200);
+  assert.ok(Math.abs(await left() - 272.3) < 1);
+  await page.mouse.move(...at(6, 500), { steps: 6 });
+  await page.mouse.up();
+  await pause(500);
+  assert.equal(await title(), 'Home');
+  for (const [far, after] of [[15, 'Home'], [25, 'Good morning']]) {
+    await swipe(far);
+    await page.mouse.up();
+    await pause(500);
+    assert.equal(await title(), after);
+  }
+  assert.equal(await phone.locator('.nav-page').count(), 1);
+});
+
+check('changes the tab at once, and comes back to Home as it was left', async (t) => {
+  const { page, phone } = await host(t, 'lang=en');
+  await phone.getByRole('radio', { name: 'All' }).click();
+  await phone.getByRole('tab', { name: 'More' }).click();
+  assert.equal(await phone.getByRole('tab', { name: 'More' }).getAttribute('aria-selected'), 'true');
+  await phone.getByText('Academics').or(phone.getByText('Academic')).first().waitFor();
+  await page.keyboard.press('Escape');
+  await phone.getByRole('radio', { name: 'All' }).waitFor();
+  assert.equal(await phone.getByRole('radio', { name: 'All' }).getAttribute('aria-checked'), 'true');
+});
+
+check('leaves arranging Home with a back, and when another tab is opened', async (t) => {
+  const { page, phone } = await host(t, 'lang=en&screen=home-edit');
+  await phone.locator('body').press('Escape');
+  await phone.locator('.time-machine').waitFor();
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Edit Home' }).click();
+  await phone.getByRole('button', { name: 'Remove Assignments' }).click();
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await phone.locator('.time-machine').waitFor();
+  assert.equal(await phone.locator('.assignments').count(), 0);
+  assert.ok(page);
+});
+
+/** Where the pages stand, off from where a page rests. */
+const placesOf = (phone) => phone.evaluate(() => [...document.querySelectorAll('.nav-page')].map((node) => ({ left: Math.round(node.getBoundingClientRect().left), isInert: node.inert })));
+const errorsOf = (page) => {
+  const errors = [];
+  page.on('pageerror', ({ message }) => errors.push(message));
+  return errors;
+};
+
+check('puts a page back in its place when a tab is tapped while another slides off it', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=home-settings');
+  await ready();
+  // At once, for a slide is over in 300 ms.
+  await phone.evaluate(async () => {
+    document.querySelector('.top-bar button').click();
+    await new Promise((done) => setTimeout(done, 120));
+    document.querySelector('[role=tab]').click();
+  });
+  await pause(500);
+  assert.deepEqual(await placesOf(phone), [{ left: 0, isInert: false }]);
+});
+
+check('puts the page under a swipe back in its place where nothing may move', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=home-settings');
+  await ready();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(...at(6, 500));
+  await page.mouse.down();
+  await page.mouse.move(...at(200, 500), { steps: 6 });
+  await page.mouse.up();
+  await pause(200);
+  assert.deepEqual(await placesOf(phone), [{ left: 0, isInert: false }]);
+});
+
+check('takes one page off when Escape comes during a swipe back', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=more');
+  await ready();
+  await phone.getByRole('button', { name: 'Home', exact: true }).click();
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Settings' }).click();
+  await pause(500);
+  assert.equal(await phone.locator('.nav-page').count(), 4);
+  await page.mouse.move(...at(6, 500));
+  await page.mouse.down();
+  await page.mouse.move(...at(200, 500), { steps: 6 });
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...at(260, 500), { steps: 3 });
+  await page.mouse.up();
+  await pause(500);
+  const places = await placesOf(phone);
+  assert.equal(places.length, 3);
+  assert.deepEqual(places.at(-1), { left: 0, isInert: false });
+});
+
+check('closes a sheet for good when Escape comes while a finger holds it', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=home-club');
+  await ready();
+  await page.mouse.move(...at(206, 600));
+  await page.mouse.down();
+  // Not so far that letting go would close it.
+  await page.mouse.move(...at(206, 622), { steps: 4 });
+  await pause(80);
+  // Both before the next frame: a frame later the sheet has gone too far to be called back.
+  await phone.evaluate(async () => {
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    await new Promise((done) => setTimeout(done));
+    document.querySelector('.sheet').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, isPrimary: true }));
+  });
+  await page.mouse.up();
+  await pause(600);
+  assert.equal(await phone.locator('.sheet').count(), 0);
+});
+
+check('lets go of a section that is dragged when Home is no longer arranged', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=home-edit');
+  const errors = errorsOf(page);
+  await ready();
+  const order = () => phone.evaluate(() => [...document.querySelectorAll('.home > div > section')].map((node) => node.className));
+  await page.mouse.move(...at(206, 367));
+  await page.mouse.down();
+  await page.mouse.move(...at(206, 340), { steps: 4 });
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...at(206, 140), { steps: 6 });
+  await page.mouse.up();
+  await pause(200);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(await order(), ['time-machine', 'assignments']);
+});
+
+check('lets go of a shortcut that is dragged when Home is no longer arranged', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=home-edit-shortcut');
+  const errors = errorsOf(page);
+  await ready();
+  await phone.getByRole('button', { name: 'Add section' }).click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Scores' }).click();
+  await pause(400);
+  const names = () => phone.evaluate(() => [...document.querySelectorAll('.shortcut')].map((node) => node.textContent));
+  const before = await names();
+  assert.equal(before.length, 2);
+  await phone.locator('.page.home').evaluate((node) => (node.scrollTop = node.scrollHeight));
+  const card = await phone.locator('.shortcut-place').first().boundingBox();
+  await page.mouse.move(card.x + 60, card.y + 50);
+  await page.mouse.down();
+  await pause(500);
+  await page.mouse.move(card.x + 80, card.y + 50, { steps: 3 });
+  await page.keyboard.press('Escape');
+  await page.mouse.move(card.x + 260, card.y + 50, { steps: 6 });
+  await page.mouse.up();
+  await pause(200);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(await names(), before);
+});
+
+/** Adds a section of the student's own to the Home that shows. */
+async function addSection(phone, name) {
+  await phone.locator('.nav-page:not([inert])').getByRole('button', { name: 'Add section' }).click();
+  await phone.getByRole('textbox').fill(name);
+  await phone.getByRole('dialog').getByRole('button', { name: 'Add', exact: true }).click();
+  await pause(300);
+}
+
+check('takes a name for a section that begins with a soft hyphen', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=home-edit');
+  const errors = errorsOf(page);
+  await ready();
+  await addSection(phone, '\u00adSoft');
+  assert.deepEqual(errors, []);
+  assert.equal(await phone.locator('.editable').count(), 3);
+});
+
+check('tells a section added on one Home from one added on another', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=home-edit');
+  await ready();
+  await addSection(phone, 'First');
+  // A second Home, opened under More, shows the same sections.
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await phone.getByRole('button', { name: 'Home', exact: true }).click();
+  const shown = phone.locator('.nav-page:not([inert])');
+  await shown.getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Edit Home' }).click();
+  await addSection(phone, 'Second');
+  await shown.getByRole('button', { name: 'Remove Second' }).click();
+  assert.equal(await shown.locator('.editable').count(), 3);
+});

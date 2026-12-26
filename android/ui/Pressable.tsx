@@ -1,4 +1,4 @@
-import { useRef, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from 'react';
+import { useRef, type ButtonHTMLAttributes, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { isInstant } from '../lib/motion';
 
 const FADE_MS = 150;
@@ -10,7 +10,7 @@ const SLOP = 8;
  * A button with Android's ripple: a circle grows from the finger in the text's own color, faint, and fades once it lifts or goes
  * away. The element clips it, so its corners are the ripple's.
  */
-export function Pressable({ children, className = '', onPointerDown, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { children: ReactNode }) {
+export function Pressable({ children, className = '', onPointerDown, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { children: ReactNode; ref?: Ref<HTMLButtonElement> }) {
   const layer = useRef<HTMLSpanElement>(null);
   const press = ({ clientX, clientY, button, ctrlKey, pointerId }: PointerEvent<HTMLButtonElement>) => {
     const room = layer.current;

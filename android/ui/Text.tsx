@@ -6,6 +6,9 @@ export type TextStyle = keyof typeof advances.letters;
 
 const HAN = /[⺀-鿿豈-﫿＀-￯]/;
 
+/** Where a long English word may break. Android knows by itself; a browser may not have the words. */
+export const SOFT_HYPHEN = '\u00ad';
+
 const isElement = (node: ReactNode): node is ReactElement<{ children?: ReactNode }> => isValidElement<{ children?: ReactNode }>(node) && node.props.children !== undefined;
 const wordsIn = (node: ReactNode): string => (typeof node === 'string' ? node : Array.isArray(node) ? node.map(wordsIn).join('') : isElement(node) ? wordsIn(node.props.children) : '');
 
@@ -23,22 +26,23 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
   let [before, sum] = [0, 0];
   all.forEach((letter, i) => {
     const wide = widthOf(style, letter);
-    sum += advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
-    const after = i === all.length - 1 ? Math.floor(sum) : Math.round(sum);
+    // One that only says where a word may break takes no room.
+    sum += letter === SOFT_HYPHEN ? 0 : advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
+    const after = i === all.length - 1 ? Math.floor(sum + 0.001) : Math.round(sum);
     const space = after - before + Math.round(wide) - wide;
     before = after;
     const run = runs.at(-1);
-    if (run?.space === space) run.letters += letter;
+    if (run && (run.space === space || letter === SOFT_HYPHEN)) run.letters += letter;
     else runs.push({ space, letters: letter });
   });
   return runs.map(({ space, letters }, i) => <span key={i} style={{ letterSpacing: `${(space / 3).toFixed(3)}px` }}>{letters}</span>);
 }
 
 /** A letter's own width in pixels of the reference device. A Chinese one, and what the table lacks, is taken for as wide as it is high. */
-const widthOf = (style: TextStyle, letter: string) => (advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
+const widthOf = (style: TextStyle, letter: string) => (letter === SOFT_HYPHEN ? 0 : advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
 
 /** 1 for a text an odd number of pixels wide, which Android sets half a pixel to the left of the middle. */
-const oddOf = (style: TextStyle, words: string) => ([...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)), 0) + Math.floor([...words].length * advances.apart[style])) % 2;
+const oddOf = (style: TextStyle, words: string) => ([...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)), 0) + Math.floor([...words].length * advances.apart[style] + 0.001)) % 2;
 
 /** One text in one of the app's styles. A line that holds Chinese has the height of the Chinese font, as Android gives it. */
 export function Text({ of, className = '', label, hidden, children }: { of: TextStyle; className?: string; label?: string; hidden?: boolean; children: ReactNode }) {

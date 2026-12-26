@@ -69,6 +69,7 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
   const isIgnored = isCourseIgnored || (!submitted && ignored.has(id));
   const course = courseOf(courseNo)!;
 
+  const place = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const offset = useRef(0);
   const stop = useRef(() => {});
@@ -84,8 +85,8 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
     drag: submitted || isCourseIgnored ? undefined : {
       onStart: () => stop.current(),
       onMove: (dx) => move(Math.min(0, offset.current + dx * FOLLOWS)),
-      onEnd: () => {
-        if (offset.current > -SWIPE_FROM) stop.current = run(offset.current, 0, move, { spring: SPRINGS.plain });
+      onEnd: (isCancelled) => {
+        if (isCancelled || offset.current > -SWIPE_FROM) stop.current = run(offset.current, 0, move, { spring: SPRINGS.plain });
         // It flies 2000 points off in the app, too: the screen's edge takes it within the first of them.
         else stop.current = run(offset.current, -2000, move, { ms: 200, onEnd: () => { toggleIgnored(id); move(0); } });
       },
@@ -112,7 +113,7 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
     ? { label: t('assignment_ignore_course_undo'), icon: icon('Visibility'), onSelect: () => toggleIgnoredCourse(courseNo) }
     : { label: t('assignment_ignore_course'), icon: icon('VisibilityOff'), onSelect: () => toggleIgnoredCourse(courseNo) };
   return (
-    <div className="row-place">
+    <div ref={place} className="row-place">
       <div ref={row} className="row-clip">
         <span className="row-swipe" aria-hidden="true"><Icon name={isIgnored ? icon('Visibility') : icon('VisibilityOff')} size={26} /></span>
         <Pressable className={`row ${isIgnored ? 'is-ignored' : ''}`} {...handlers}>
@@ -130,7 +131,7 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
           {relative ? null : <Text of="label-small-regular" className={`due ${tone}`} label={spoken}>{date + mark}</Text>}
         </Pressable>
       </div>
-      <Menu isOpen={hasMenu} className="menu-of-row" onClose={() => setMenu(false)} sections={[own, [whole]].filter((items) => items.length)} />
+      <Menu isOpen={hasMenu} from={place} className="menu-of-row" onClose={() => setMenu(false)} sections={[own, [whole]].filter((items) => items.length)} />
     </div>
   );
 }

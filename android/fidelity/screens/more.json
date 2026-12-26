@@ -1,0 +1,8 @@
+{
+  "title": "更多",
+  "order": 3,
+  "screens": {
+    "more": { "title": "更多", "steps": [{ "tab": "feature_more_short" }] },
+    "more-end": { "title": "更多的末尾", "from": "more", "steps": [{ "scrollTo": "feature_announcements" }, { "drag": [206, 600], "to": [206, 300] }] }
+  }
+}
