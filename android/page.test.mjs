@@ -968,8 +968,10 @@ check('fetches a file, stops when asked to, and deletes it, whichever page it is
   await phone.getByRole('menuitem', { name: 'Share or save' }).waitFor();
   await phone.getByRole('menuitem').nth(2).click();
   await row.locator('.moodle-end').waitFor();
-  await row.click();
-  await pause(700);
+  await pause(300);
+  await row.click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Share or save' }).click();
+  await row.locator('.moodle-end').waitFor({ state: 'detached' });
   // One of the same name on another page is another file.
   await phone.getByRole('tab', { name: 'Home' }).click();
   await topOf(phone).locator('.assignments .row').first().click();

@@ -73,15 +73,15 @@ export function FileRow({ file, title, owner, posted, isInFolder }: { file: Mood
   const key = `${owner}/${file.name}`;
   const state = files[key];
   const [mark, color] = MARKS[kindOf(file.name)];
-  const inert = () => {};
   const line = fileLine(file, posted, now);
   return (
     <Held
       className={`moodle-row ${isInFolder ? 'in-folder' : ''}`} label={title ?? file.name} state={line}
       onClick={() => (state === 'coming' ? stop(key) : state ? undefined : fetch(key))}
       items={[
-        { label: t('school_mail_attachment_share'), icon: icon('outlined/Share'), onSelect: inert },
-        { label: t('action_open_in_moodle'), icon: icon('automirrored/filled/OpenInNew'), onSelect: inert },
+        // The app shares the file itself, so it fetches it first.
+        { label: t('school_mail_attachment_share'), icon: icon('outlined/Share'), onSelect: () => state || fetch(key) },
+        { label: t('action_open_in_moodle'), icon: icon('automirrored/filled/OpenInNew'), onSelect: () => {} },
         ...(state === 'here' ? [{ label: t('moodle_downloaded_file_delete'), icon: icon('outlined/Delete'), isRisky: true, onSelect: () => stop(key) }] : []),
       ]}
     >
