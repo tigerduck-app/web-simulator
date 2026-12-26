@@ -20,8 +20,9 @@ function useTablesState() {
       rename: (courseNo: string, name?: string) => setNames(({ [courseNo]: _, ...others }) => (name ? { ...others, [courseNo]: name } : others)),
       paint: (courseNo: string, color: string) => setColors((all) => ({ ...all, [courseNo]: color })),
       remove: (courseNo: string) => setDeleted((all) => new Set(all).add(courseNo)),
-      /** Has the class table as the school gave it, without what the student did to it. */
+      /** Has the shown term as the school gave it, without what the student did to it. Only this one has courses to do something to. */
       reset: () => {
+        if (term !== TERMS[0]) return;
         setNames({});
         setColors({});
         setDeleted(new Set());

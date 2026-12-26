@@ -289,6 +289,12 @@ check('asks before it deletes a course, and takes it from Home too', async (t) =
     await page.mouse.up();
     await phone.getByRole('menuitem', { name: 'Delete' }).click();
   };
+  // It is on Home before, so that it has something to be gone from.
+  const card = phone.locator('.card', { hasText: 'Operating Systems' });
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await card.waitFor();
+  await phone.getByRole('tab', { name: 'Class table' }).click();
+  await course.waitFor();
   await hold();
   await phone.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
   await pause(300);
@@ -299,7 +305,95 @@ check('asks before it deletes a course, and takes it from Home too', async (t) =
   assert.equal(await phone.getByRole('button', { name: /Operating Systems/ }).count(), 0);
   await phone.getByRole('tab', { name: 'Home' }).click();
   await phone.getByRole('button', { name: /Data Structures/ }).first().waitFor();
-  assert.equal(await phone.locator('.card', { hasText: 'Operating Systems' }).count(), 0);
+  assert.equal(await card.count(), 0);
+});
+
+/** Has the class table on another term, or that of somebody else. */
+const pickTerm = async (phone, from, to) => {
+  await phone.getByRole('button', { name: from, exact: true }).click();
+  await phone.getByRole('menuitem', { name: to, exact: true }).click();
+};
+const showTable = async (phone, nth) => {
+  await phone.locator('.table-owner').click();
+  await phone.locator('[role=menu] [role=radio]').nth(nth).click();
+};
+const blockOf = (phone, name) => phone.locator(`.block[aria-label*="${name}"]`);
+const deleteCourse = async (phone, name) => {
+  await blockOf(phone, name).first().click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Delete' }).click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await phone.getByRole('dialog').waitFor({ state: 'detached' });
+};
+
+check('deletes a course once, however often its question is answered', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en&screen=classtable-delete');
+  const wrong = errorsOf(page);
+  const { x, y } = await phone.getByRole('dialog').getByRole('button', { name: 'Delete' }).evaluate((node) => node.getBoundingClientRect());
+  await page.mouse.click(...at(x + 40, y + 20), { clickCount: 1 });
+  await page.mouse.click(...at(x + 40, y + 20), { clickCount: 1 });
+  await page.keyboard.press('Enter');
+  // As a screen reader's press, which asks nothing of where it goes.
+  await phone.evaluate(() => document.querySelector('.dialog .risky')?.click());
+  await phone.getByRole('dialog').waitFor({ state: 'detached' });
+  assert.deepEqual(wrong, []);
+});
+
+check('resets the term that shows, and leaves what was done to another', async (t) => {
+  const { phone } = await host(t, 'lang=en&screen=classtable');
+  const course = blockOf(phone, 'Operating');
+  const reset = async () => {
+    await phone.getByRole('button', { name: 'More actions' }).click();
+    await phone.getByRole('menuitem', { name: 'Reset class table' }).click();
+    await phone.getByRole('dialog').getByRole('button', { name: 'Reset' }).click();
+    await phone.getByRole('dialog').waitFor({ state: 'detached' });
+  };
+  await course.first().waitFor();
+  await deleteCourse(phone, 'Operating');
+  await pickTerm(phone, '115-1', '114-2');
+  await reset();
+  await pickTerm(phone, '114-2', '115-1');
+  await phone.locator('.timetable').waitFor();
+  assert.equal(await course.count(), 0);
+  await reset();
+  await course.first().waitFor();
+});
+
+check("keeps the student's own term while they look at somebody else's", async (t) => {
+  const { phone } = await host(t, 'lang=en&screen=classtable');
+  await pickTerm(phone, '115-1', '114-2');
+  await showTable(phone, 1);
+  await pickTerm(phone, '115-1', '115-1');
+  await showTable(phone, 0);
+  await phone.getByRole('button', { name: '114-2', exact: true }).waitFor({ timeout: 2000 });
+});
+
+check('opens a course of another week without the changes of this one', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en');
+  const card = phone.locator('.time-machine .card', { hasText: 'Data Structures' });
+  const isThen = async () => (await card.count()) === 1 && /12\/23/.test(await phone.locator('.time-picked').innerText());
+  for (let i = 0; i < 40 && !(await isThen()); i += 1) {
+    await page.mouse.move(...at(300, 322));
+    await page.mouse.down();
+    await page.mouse.move(...at(120, 322), { steps: 4 });
+    await page.mouse.up();
+  }
+  assert.ok(await isThen());
+  await card.click();
+  const room = phone.locator('.sheet .club-card').first();
+  assert.match(await room.innerText(), /TR-215/);
+  assert.equal(await room.locator('.changed').count(), 0);
+  assert.deepEqual(await phone.locator('.course-changes > div').evaluateAll((all) => all.map((row) => row.textContent)), ['12/16 (W)TR-313 · Assessment · Midterm exam']);
+});
+
+check('keeps the clubs on a table whose last course is deleted', async (t) => {
+  const { phone } = await host(t, 'lang=en&screen=classtable');
+  const clubs = await phone.locator('.club-block').count();
+  assert.ok(clubs > 0);
+  for (const name of new Set(await phone.locator('.block:not(.club-block)').evaluateAll((all) => all.map((node) => node.getAttribute('aria-label').split(/: |,/)[1])))) await deleteCourse(phone, name);
+  assert.equal(await phone.locator('.block:not(.club-block)').count(), 0);
+  assert.equal(await phone.locator('.club-block').count(), clubs);
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  assert.ok(await phone.getByRole('menuitem', { name: 'Export screenshot' }).isEnabled());
 });
 
 check('opens a course at half height, takes it up before it scrolls, and goes back the same way', async (t) => {
@@ -335,8 +429,16 @@ check('says on Home that a second back leaves', async (t) => {
   await ready();
   await phone.getByRole('button', { name: 'More actions' }).press('Escape');
   await phone.locator('.toast').waitFor({ timeout: 1500 });
+  const hears = () => page.evaluate(() => heard.filter(({ event }) => event === 'escape').length);
+  assert.equal(await hears(), 0);
   await page.waitForTimeout(2100);
   assert.equal(await phone.locator('.toast').count(), 0);
+  // One that comes late is a first one again, and the host hears of the second alone.
+  await page.keyboard.press('Escape');
+  await phone.locator('.toast').waitFor({ timeout: 1500 });
+  assert.equal(await hears(), 0);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => heard.some(({ event }) => event === 'escape'), undefined, { timeout: 1500 });
 });
 
 /** Where the pages stand, off from where a page rests. */

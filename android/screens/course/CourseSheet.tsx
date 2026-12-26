@@ -31,11 +31,13 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
   const { names } = useTables();
   const now = useNow(MINUTE_MS);
   const { course, periods, room, moved } = lesson;
-  // The rows leave out the change that the cards above already tell.
-  const changes = changesOf(course.courseNo, dayOf(now)).filter(({ kind, weekday }) => !(kind === 'room' && weekday === lesson.weekday)).map((change) => {
-    const what = change.kind === 'assessment' ? t('course_change_assessment') : change.kind === 'online' ? t('course_change_online') : change.kind === 'room' ? change.room : '';
-    return { id: `${change.kind}-${change.day}`, day: dayLabel(midnightOf(change.day), locale), what: [what, text(change.note, locale)].filter(Boolean).join(' · ') };
-  });
+  const all = changesOf(course.courseNo, dayOf(now));
+  // A line a day (CourseChangeSummary): its rooms, but for the one that the cards above already tell, then its assessments, online classes and notes.
+  const changes = [...new Set(all.map(({ day }) => day))].map((day) => {
+    const what = (kind: string, word = '') => all.filter((one) => one.day === day && one.kind === kind && !(kind === 'room' && moved && one.weekday === lesson.weekday))
+      .map((one) => [word || one.room, text(one.note, locale)].filter(Boolean).join(' · '));
+    return { day: dayLabel(midnightOf(day), locale), what: [...what('room'), ...what('assessment', t('course_change_assessment')), ...what('online', t('course_change_online')), ...what('note')].join(' · ') };
+  }).filter(({ what }) => what);
   const due = isTheirs ? [] : assignmentsOf(now).filter((one) => one.courseNo === course.courseNo && !one.submitted).sort((a, b) => a.due - b.due);
   const counts = isTheirs ? undefined : countsOf(course.courseNo);
   const summary = isTheirs ? '' : summaryOf(course.courseNo, locale);
@@ -56,12 +58,12 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
       <div className="course-facts">
         <CopyFact label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} />
         <CopyFact label={t('course_detail_code_label')} value={course.courseNo} />
-        <Fact label={t('course_detail_credits_label')}>{String(course.credits)}</Fact>
+        <Fact label={t('course_detail_credits_label')}>{String(course.credits ?? 0)}</Fact>
         <Fact label={t('course_detail_enrollment_label')}>0 / 0</Fact>
       </div>
       {changes.length ? (
         <Part title={t('course_detail_changes')}>
-          <div className="course-changes">{changes.map(({ id, day, what }) => <div key={id}><Text of="body-medium">{day}</Text><Text of="body-medium" className="cut">{what}</Text></div>)}</div>
+          <div className="course-changes">{changes.map(({ day, what }) => <div key={day}><Text of="body-medium">{day}</Text><Text of="body-medium" className="cut">{what}</Text></div>)}</div>
         </Part>
       ) : null}
       {due.length ? (
