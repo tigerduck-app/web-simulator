@@ -72,7 +72,7 @@ export function PickRow<T extends string>({ label, all, chosen, onPick }: RowPro
 /** A row that does something at once. */
 export function ActionRow({ label, isRisky, isOff, onDo }: RowProps & { isRisky?: boolean; onDo: () => void }) {
   const row = useFlash(label);
-  return <Pressable ref={row as RefObject<HTMLButtonElement>} className={`settings-row ${isRisky ? 'risky-words' : ''}`} disabled={isOff} onClick={onDo}><Text of="body-medium" className="settings-label lines">{label}</Text></Pressable>;
+  return <Pressable ref={row as RefObject<HTMLButtonElement>} className={`settings-row ${isRisky ? 'risky-words' : 'plain'}`} disabled={isOff} onClick={onDo}><Text of="body-medium" className="settings-label lines">{label}</Text></Pressable>;
 }
 
 /** The parts between the cards of a page: the title of a section, which is larger on the settings' own page, and a note under a card. */

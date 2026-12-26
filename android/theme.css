@@ -949,7 +949,7 @@ svg { display: block; flex: none; }
 .pal-assignment > div > :last-child:lang(zh) { margin-top: calc(4px / 3); }
 
 .search.long { height: auto; }
-.search.long > label { height: auto; min-height: 82px; }
+.search.long > label { height: auto; min-height: 80px; }
 .search-label { flex: 1; margin: 0 12px 0 16px; }
 
 /* A mail as it came. */

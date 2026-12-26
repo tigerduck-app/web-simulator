@@ -1,6 +1,6 @@
 import './sharing.css';
 import { useRef, useState } from 'react';
-import { CLUBS, darkOf, text } from '../../lib/demo';
+import { CLUBS, text } from '../../lib/demo';
 import { useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { icon, Icon } from '../../ui/Icon';
@@ -78,7 +78,7 @@ function Followed({ club, onLeave, onPaint }: { club: Club; onLeave: () => void;
     <div ref={place} className="club-place" data-lifted={lifted === undefined ? undefined : ''} style={lifted === undefined ? undefined : { transform: `translateY(${lifted}px)` }}>
       <span className="club-under" aria-hidden="true"><Icon name={icon('RemoveCircleOutline')} size={26} /></span>
       <div ref={row} className="club-followed" {...handlers}>
-        <Pressable className="club-square" aria-label={t('a11y_class_table_club_color', name)} onClick={onPaint}><i style={{ '--color': color, '--dark': darkOf(color) } as React.CSSProperties} /></Pressable>
+        <Pressable className="club-square" aria-label={t('a11y_class_table_club_color', name)} onClick={onPaint}><i style={{ '--color': color } as React.CSSProperties} /></Pressable>
         <Text of="body-large" className="lines">{name}</Text>
         <span className="club-handle" onPointerDown={onPointerDown}><Icon name={icon('DragHandle')} /></span>
       </div>
