@@ -26,14 +26,19 @@
 .page-bar { position: absolute; z-index: 10; top: 62px; left: 0; right: 0; height: 54px; padding: 4px 16px 0; display: flex; align-items: flex-start; gap: 12px; pointer-events: none; }
 .sheet:not(.sheet-full) .page-bar { top: 0; height: 70px; padding-top: 16px; }
 .page-bar > * { pointer-events: auto; }
-/* The status bar takes the touches on it. */
-.page-time { position: absolute; z-index: 10; inset: 0 0 auto; height: 54px; }
+/* The status bar takes the touches on it, and so does the page's bar where it is empty: UIKit scrolls to the top for either, and in a sheet does nothing. */
+.page-time { position: absolute; z-index: 9; inset: 0 0 auto; height: 54px; touch-action: pan-y; }
+.sheet .page-time { height: 0; touch-action: none; }
+.page-edge:not([data-bar='soft']) ~ .page-time { height: 116px; }
+.sheet:not(.sheet-full) .page-edge:not([data-bar='soft']) ~ .page-time { height: 70px; }
 .page-bar-space { flex: 1; pointer-events: none; }
 /* It shrinks until it fits, to a fraction of a point. */
+.page-bar > .page-heading { pointer-events: none; }
 .page-heading { width: 180px; padding-top: 4.7px; text-overflow: clip; }
 .page-heading-small { padding-top: 7.83px; }
 .page-title { position: absolute; top: 4.33px; line-height: 36px; font-weight: 600; pointer-events: none; }
 .sheet:not(.sheet-full) .page-title { top: 20.33px; }
+.page-title:not(.sheet *) > span { pointer-events: auto; }
 :is(.page-title, .list-header):lang(en) { letter-spacing: -0.018px; }
 /* Between the bar and what scrolls under it. */
 .page-edge { position: absolute; z-index: 9; top: 0; left: 0; right: 0; --high: 116px; height: calc(var(--high) * var(--part, 1)); pointer-events: none; opacity: 0; }

@@ -8,7 +8,7 @@ const CELL = '.list-row, .list-header, .swipe-row';
 /** A row that scrolls sideways gives its buttons the touches between them and none from above or below it. */
 const ROW = '.side-scroll';
 /** What has the touch itself, and the bars, whose buttons take nothing around them. */
-const TAKEN = 'button, a, input, textarea, select, label, [role="textbox"], [data-url], [role="tab"], [role="slider"], [role="switch"], [role="link"], .page-bar, .tabbar';
+const TAKEN = 'button, a, input, textarea, select, label, [role="textbox"], [data-url], [role="tab"], [role="slider"], [role="switch"], [role="link"], .page-bar, .page-time, .tabbar';
 
 type Take = (event: PointerEvent) => void;
 const buttons = new Map<HTMLButtonElement, Take>();
