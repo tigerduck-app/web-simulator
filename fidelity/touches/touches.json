@@ -121,5 +121,12 @@
     "touch-remove-350-144":{"title":"remove 350, 144","from":"home-edit","steps":[{"at":[350,144]},{"wait":1500}]},
     "touch-remove-374-126":{"title":"remove 374, 126","from":"home-edit","steps":[{"at":[374,126]},{"wait":1500}]},
     "touch-remove-374-162":{"title":"remove 374, 162","from":"home-edit","steps":[{"at":[374,162]},{"wait":1500}]},
-    "touch-remove-374-168":{"title":"remove 374, 168","from":"home-edit","steps":[{"at":[374,168]},{"wait":1500}]}
+    "touch-remove-374-168":{"title":"remove 374, 168","from":"home-edit","steps":[{"at":[374,168]},{"wait":1500}]},
+    "touch-bar-320-100":{"title":"bar 320, 100","from":"information-system","steps":[{"at":[320,100]},{"wait":1500}]},
+    "touch-bar-20-100":{"title":"bar 20, 100","from":"information-system","steps":[{"at":[20,100]},{"wait":1500}]},
+    "touch-bar-60-84":{"title":"bar 60, 84","from":"information-system","steps":[{"at":[60,84]},{"wait":1500}]},
+    "touch-bar-201-84":{"title":"bar 201, 84","from":"settings-end","steps":[{"at":[201,84]},{"wait":1500}]},
+    "touch-bar-150-84":{"title":"bar 150, 84","from":"settings-end","steps":[{"at":[150,84]},{"wait":1500}]},
+    "touch-sheet-bar-110-100":{"title":"sheet bar 110, 100","from":"course-members-end","steps":[{"at":[110,100]},{"wait":1500}]},
+    "touch-sheet-bar-drag":{"title":"sheet bar drag","from":"course-members-end","steps":[{"drag":[110,100],"to":[110,420]},{"wait":1500}]}
 }}
