@@ -23,7 +23,8 @@ export function Rich({ html, isCompact, image, onLink }: { html: string; isCompa
       case 'br': return ['\n'];
       case 'b': case 'strong': return [<b key={i}>{inner}</b>];
       case 'i': case 'em': return [<em key={i}>{inner}</em>];
-      case 'code': case 'tt': return [<code key={i}>{inner}</code>];
+      // The app sets it off by a space on each side, of which the first goes where a line begins.
+      case 'code': case 'tt': return [<code key={i}>{' '}{inner}{'\u00a0'}</code>];
       case 'a': return element.dataset.url && onLink ? [<span key={i} role="link" tabIndex={0} data-url={element.dataset.url}>{inner}</span>] : inner;
       default: return inner;
     }
