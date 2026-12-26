@@ -795,3 +795,34 @@ svg { display: block; flex: none; }
 .event > i + span { flex: 1; min-width: 0; }
 .event > svg { margin-left: 8px; color: var(--disabled); }
 .no-events { padding: 32px; text-align: center; }
+
+/* The school's bulletins. */
+.bulletin-list { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px; }
+.bulletin-card { display: block; padding: 12px; }
+.bulletin-head { display: flex; align-items: center; margin-bottom: 6px; }
+.bulletin-dot { width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--primary); }
+.bulletin-org { padding: 3px 10px; border-radius: 20px; background: var(--primary); color: #fff; }
+.bulletin-date { margin-left: auto; color: var(--on-variant); }
+.bulletin-words { margin-top: 4px; color: var(--on-variant); }
+.bulletin-tags { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; color: var(--outline); }
+.bulletin { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.bulletin > * { flex: none; }
+.bulletin > .body-large { margin-top: 2px; }
+.bulletin > hr { height: 1px; margin-top: 8px; border: 0; background: var(--line); }
+.bulletin > .profile-tags { padding-top: 4px; }
+.bulletin .tag { padding: 3px 8px; }
+.bulletin-line { display: flex; align-items: center; justify-content: space-between; }
+.bulletin-line > :first-child { color: var(--primary); }
+.bulletin-failed { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 0; }
+.push-settings { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.push-settings > * { flex: none; }
+.push-settings .paragraph:not(.han) { padding-bottom: calc(2px / 3); }
+.push-card { display: flex; align-items: center; gap: 8px; padding: 16px; border-radius: 12px; background: var(--surface); }
+.push-card > div { flex: 1; }
+.push-card .paragraph { margin-top: 4px; }
+.switch-button { flex: none; height: 48px; padding: 8px 0; }
+.switch-button > .switch { display: block; }
+.switch-button > .ripple { display: none; }
+.push-dot { flex: none; width: 12px; height: 12px; margin-right: 4px; border-radius: 50%; background: #34c759; }
+.push-note { color: color-mix(in srgb, var(--text) 70%, transparent); }
+.push-failed > .text-button { margin-top: 8px; }

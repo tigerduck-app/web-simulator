@@ -7,6 +7,9 @@ import { NavHost, useNav, type Route } from './lib/nav';
 import { HomeScreen } from './screens/home/HomeScreen';
 import { HomeState } from './screens/home/state';
 import { SessionState } from './lib/session';
+import { BulletinState } from './screens/bulletins/bulletins';
+import { BulletinPage, BulletinSettings } from './screens/bulletins/BulletinPages';
+import { BulletinsScreen } from './screens/bulletins/BulletinsScreen';
 import { CalendarScreen } from './screens/calendar/CalendarScreen';
 import { ClassTableScreen } from './screens/classtable/ClassTableScreen';
 import { TablesState, useTables } from './screens/classtable/state';
@@ -33,8 +36,8 @@ import { SystemBars } from './ui/SystemBars';
 import { toast, Toast } from './ui/toast';
 
 const PAGES: Record<Route, () => React.ReactNode> = {
-  home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, mail: () => <MailScreen />, library: () => <LibraryScreen />, more: () => <MoreScreen />, calendar: () => <CalendarScreen />,
-  'mail/message': () => <MessagePage />, 'mail/compose': () => <ComposePage />, 'settings/home': () => <HomeSettings />,
+  home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, mail: () => <MailScreen />, library: () => <LibraryScreen />, more: () => <MoreScreen />, calendar: () => <CalendarScreen />, announcements: () => <BulletinsScreen />,
+  'mail/message': () => <MessagePage />, 'mail/compose': () => <ComposePage />, 'settings/home': () => <HomeSettings />, 'settings/bulletins': () => <BulletinSettings />, bulletin: () => <BulletinPage />,
   'course/announcements': () => <AnnouncementsPage />, 'course/announcement': () => <AnnouncementPage />, 'course/files': () => <FilesPage />, 'course/text': () => <TextPage />, 'course/assignments': () => <AssignmentsPage />,
   'course/grades': () => <GradesPage />, 'course/members': () => <MembersPage />, 'course/member': () => <MemberPage />, 'course/forum': () => <ForumPage />, 'course/thread': () => <ThreadPage />, assignment: () => <AssignmentPage />,
 };
@@ -45,13 +48,13 @@ export function App({ locale }: { locale: Locale }) {
   useBackKey();
   return (
     <LocaleContext.Provider value={value}>
-      <SessionState><MailState><TablesState><MoodleState><HomeState>
+      <SessionState><MailState><TablesState><MoodleState><BulletinState><HomeState>
         <LayerHost>
           <NavHost page={(route) => PAGES[route]()}>{(pages) => <>{pages}<Tabs /></>}</NavHost>
         </LayerHost>
         <Toast />
         <SystemBars />
-      </HomeState></MoodleState></TablesState></MailState></SessionState>
+      </HomeState></BulletinState></MoodleState></TablesState></MailState></SessionState>
     </LocaleContext.Provider>
   );
 }

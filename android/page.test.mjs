@@ -1097,3 +1097,68 @@ check('opens a deadline of the calendar only while its course is on the class ta
   await topOf(phone).locator('button.event').click();
   await topOf(phone).getByText('Group 3').waitFor();
 });
+
+check('reads the bulletins by a swipe, all at once and by opening one', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=bulletins');
+  await ready();
+  const unread = () => topOf(phone).locator('.bulletin-dot').count();
+  const only = topOf(phone).getByRole('switch', { name: 'Unread only' });
+  assert.equal(await unread(), 2);
+  await drag({ page, at }, [80, 170], [330, 170]);
+  await pause(400);
+  assert.equal(await unread(), 1);
+  await drag({ page, at }, [80, 170], [330, 170]);
+  await pause(400);
+  assert.equal(await unread(), 2);
+  // To the left there is nothing.
+  await drag({ page, at }, [330, 170], [80, 170]);
+  await pause(400);
+  assert.equal(await unread(), 2);
+  await topOf(phone).locator('.bulletin-card').first().click();
+  await topOf(phone).getByText('Unable to load content').waitFor();
+  await page.keyboard.press('Escape');
+  await pause(400);
+  assert.equal(await unread(), 1);
+  await only.click();
+  assert.equal(await topOf(phone).locator('.bulletin-card').count(), 1);
+  await only.click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Mark all as read' }).click();
+  await topOf(phone).getByText('No unread bulletins').waitFor();
+  await pause(300);
+  await only.click({ button: 'right' });
+  assert.ok(await phone.getByRole('menuitem', { name: 'Mark all as read' }).isDisabled());
+});
+
+check('pulls down a search over the bulletins, which stays while there is something in it', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=bulletins');
+  await ready();
+  const field = topOf(phone).getByRole('textbox', { name: 'Search bulletins' });
+  assert.equal(await field.count(), 0);
+  await drag({ page, at }, [200, 400], [200, 480]);
+  await field.fill('徵才');
+  assert.equal(await topOf(phone).locator('.bulletin-card').count(), 1);
+  await drag({ page, at }, [200, 500], [200, 400]);
+  assert.equal(await field.count(), 1);
+  await field.fill('zzz');
+  await topOf(phone).getByText('No bulletins match').waitFor();
+  await field.fill('');
+  await field.blur();
+  await drag({ page, at }, [200, 600], [200, 500]);
+  assert.equal(await field.count(), 0);
+});
+
+check("says that the push settings were not taken, until they are opened anew", async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=bulletin-settings');
+  await ready();
+  const push = topOf(phone).getByRole('switch', { name: 'Push notifications' });
+  await push.click();
+  const words = topOf(phone).getByLabel("The server didn't accept the change");
+  await words.waitFor();
+  assert.equal(await push.getAttribute('aria-checked'), 'true');
+  await page.keyboard.press('Escape');
+  await pause(400);
+  await topOf(phone).getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Settings' }).click();
+  await push.waitFor();
+  assert.equal(await words.count(), 0);
+});
