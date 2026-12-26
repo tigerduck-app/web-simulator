@@ -5,9 +5,9 @@ import { ShownContext } from './seen';
 import { fastOutSlowIn, isInstant, run } from './motion';
 
 /** One place in the app: a tab, or a page opened over it. */
-export type Route = 'home' | 'classTable' | 'mail' | 'library' | 'more' | 'mail/message' | 'mail/compose' | 'settings/home'
+export type Route = 'home' | 'classTable' | 'mail' | 'library' | 'more' | 'calendar' | 'mail/message' | 'mail/compose' | 'settings/home'
   | 'course/announcements' | 'course/announcement' | 'course/files' | 'course/text' | 'course/assignments' | 'course/grades' | 'course/members' | 'course/member' | 'course/forum' | 'course/thread' | 'assignment';
-const TAB_ROUTES: readonly Route[] = ['home', 'classTable', 'mail', 'library', 'more'];
+const TAB_ROUTES: readonly Route[] = ['home', 'classTable', 'mail', 'library', 'more', 'calendar'];
 /** Tabs swap at once, for they lie in no order. Every other page slides, coming and going (NavTransitions.kt). */
 const isTab = (route: Route) => TAB_ROUTES.includes(route);
 

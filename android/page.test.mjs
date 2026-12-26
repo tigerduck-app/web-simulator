@@ -891,3 +891,209 @@ check('keeps a mail back that may still be undone, and asks before it drops one'
   assert.equal(await phone.locator('.mail-card', { hasText: 'Hello' }).count(), 1);
   assert.deepEqual(asked, []);
 });
+
+/** The page that shows, of those in the stack. */
+const topOf = (phone) => phone.locator('.nav-page:not([inert])');
+const drag = async ({ page, at }, [x, y], [toX, toY]) => {
+  await page.mouse.move(...at(x, y));
+  await page.mouse.down();
+  await page.mouse.move(...at(toX, toY), { steps: 8 });
+  await page.mouse.up();
+};
+
+check("leaves a course's sheet where it was under the pages that open from it", async (t) => {
+  const { page, phone, ready, at } = await host(t, 'lang=en&screen=course-end');
+  const wrong = errorsOf(page);
+  await ready();
+  const sheet = phone.locator('.sheet');
+  const scrolled = () => phone.locator('.sheet-room').evaluate((node) => node.scrollTop);
+  const before = await scrolled();
+  assert.ok(before > 0);
+  const row = sheet.getByRole('button', { name: 'Announcements' });
+  assert.equal(await row.locator('.course-unread').count(), 1);
+  // Pressed twice, it opens one page.
+  await row.dblclick();
+  await topOf(phone).getByText('Midterm scope and room').waitFor();
+  await pause(400);
+  assert.equal(await phone.locator('.nav-page').count(), 3);
+  assert.equal(await sheet.isVisible(), false);
+  // An Escape takes off the page, and leaves the sheet; what was opened is read, here and on the sheet.
+  for (const title of ['Midterm scope and room', 'Homework 3: balanced binary trees']) {
+    const card = topOf(phone).locator('.discussion', { hasText: title });
+    assert.equal(await card.locator('.unread-dot').count(), 1);
+    await card.click();
+    await topOf(phone).locator('.article').waitFor();
+    await page.keyboard.press('Escape');
+    await topOf(phone).locator('.discussion').first().waitFor();
+    await pause(400);
+    assert.equal(await card.locator('.unread-dot').count(), 0);
+  }
+  // A swipe back held halfway shows the sheet up to where the page begins.
+  await page.mouse.move(...at(5, 500));
+  await page.mouse.down();
+  await page.mouse.move(...at(210, 500), { steps: 8 });
+  await pause(100);
+  const edge = await topOf(phone).evaluate((node) => node.getBoundingClientRect().left);
+  assert.ok(edge > 40);
+  const layer = await phone.locator('.sheet-behind').evaluate((node) => ({ left: node.getBoundingClientRect().left, cut: Number(getComputedStyle(node).clipPath.match(/([\d.]+)%/)[1]) / 100 }));
+  assert.ok(Math.abs(layer.left + 412 * (1 - layer.cut) - edge) < 2);
+  await page.mouse.up();
+  await sheet.waitFor();
+  await pause(500);
+  assert.deepEqual([await scrolled(), await row.locator('.course-unread').count(), await phone.locator('.sheet-behind').getAttribute('style')], [before, 0, '']);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'detached' });
+  assert.deepEqual(wrong, []);
+});
+
+check('fetches a file, stops when asked to, and deletes it, whichever page it is on', async (t) => {
+  const { phone, ready, page } = await host(t, 'lang=en&screen=moodle-announcement');
+  await ready();
+  const wrong = errorsOf(page);
+  const row = topOf(phone).getByRole('button', { name: 'hw3.pdf' });
+  await row.click();
+  await row.getByRole('progressbar').waitFor();
+  await row.click();
+  await pause(700);
+  assert.equal(await row.locator('.moodle-end').count(), 1);
+  assert.equal(await row.getByRole('progressbar').count(), 0);
+  // It comes in also after its page has gone.
+  await row.click();
+  await page.keyboard.press('Escape');
+  await pause(900);
+  await topOf(phone).locator('.discussion', { hasText: 'Homework 3' }).click();
+  assert.equal(await row.locator('.moodle-end').count(), 0);
+  await row.click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Share or save' }).waitFor();
+  await phone.getByRole('menuitem').nth(2).click();
+  await row.locator('.moodle-end').waitFor();
+  await row.click();
+  await pause(700);
+  // One of the same name on another page is another file.
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await topOf(phone).locator('.assignments .row').first().click();
+  assert.equal(await row.locator('.moodle-end').count(), 1);
+  assert.deepEqual(wrong, []);
+});
+
+check('searches the people and the files of a course', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=moodle-members');
+  await ready();
+  const field = topOf(phone).getByRole('textbox', { name: 'Search' });
+  const people = topOf(phone).locator('.member');
+  assert.equal(await people.count(), 20);
+  assert.match(await people.nth(3).innerText(), /Me/);
+  await topOf(phone).getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('switch', { name: 'Pin myself' }).click();
+  assert.doesNotMatch(await people.nth(3).innerText(), /Me/);
+  await field.fill('  LIN ');
+  assert.ok(await people.count() < 5);
+  await field.fill('zzz');
+  await topOf(phone).getByText('No matches').waitFor();
+  await topOf(phone).getByRole('button', { name: 'Clear text' }).click();
+  assert.equal(await people.count(), 20);
+});
+
+check("opens a grade's feedback in its place, and holds what was unread in a thread that is open", async (t) => {
+  const { phone, ready, tell } = await host(t, 'lang=en&screen=moodle-grades');
+  await ready();
+  const grade = topOf(phone).getByRole('button', { name: 'Homework 1: arrays and lists' });
+  await grade.click();
+  await topOf(phone).getByText('Well done.').waitFor();
+  await grade.click();
+  assert.equal(await topOf(phone).locator('.grade-feedback').count(), 0);
+  await tell({ screen: 'moodle-thread' });
+  await ready();
+  assert.equal(await topOf(phone).locator('.unread-dot').count(), 3);
+  await topOf(phone).getByRole('button', { name: 'Back' }).click();
+  await topOf(phone).locator('.discussion').first().waitFor();
+  await pause(400);
+  assert.equal(await topOf(phone).locator('.unread-dot').count(), 0);
+});
+
+check('writes to a member from the mailbox, once that is signed in', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=moodle-member');
+  await ready();
+  const address = topOf(phone).getByRole('button', { name: 'wang.hm@mail.ntust.example' });
+  await address.click();
+  await pause(400);
+  assert.equal(await phone.locator('.compose').count(), 0);
+  await phone.getByRole('tab', { name: 'Mail' }).click();
+  await topOf(phone).getByRole('button', { name: 'Sign in' }).click();
+  await phone.getByRole('tab', { name: 'Class table' }).click();
+  await topOf(phone).locator('.block', { hasText: 'Data' }).first().click();
+  await phone.locator('.sheet').getByRole('button', { name: 'Members' }).click();
+  await topOf(phone).getByRole('button', { name: 'Wang Hsiao-Ming' }).click();
+  await address.click();
+  await topOf(phone).locator('.compose').waitFor();
+  assert.deepEqual(await bubblesOf(phone, 0), ['wang.hm@mail.ntust.example']);
+});
+
+check("opens an assignment from Home's row, but not by a swipe or a hold of it", async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en');
+  await ready();
+  const row = phone.locator('.assignments .row').first();
+  const { x, y } = await row.evaluate((node) => node.getBoundingClientRect().toJSON());
+  await drag({ page, at }, [x + 250, y + 20], [x + 210, y + 20]);
+  await pause(300);
+  await row.click({ button: 'right' });
+  await phone.getByRole('menu').waitFor();
+  await page.keyboard.press('Escape');
+  await pause(300);
+  assert.equal(await phone.locator('.nav-page').count(), 1);
+  await row.click();
+  await topOf(phone).getByText('14 hr').waitFor();
+  assert.match(await topOf(phone).innerText(), /Data Structures[^]*Homework 3: Balanced Binary Trees/);
+});
+
+check('turns the months by arrow and by finger, and Today back', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=calendar');
+  await ready();
+  const wrong = errorsOf(page);
+  const title = () => topOf(phone).locator('.month-bar .text').innerText();
+  const day = () => topOf(phone).locator('.section-title').innerText();
+  const next = topOf(phone).getByRole('button', { name: 'Next month' });
+  assert.deepEqual([await title(), await day()], ['2026/12', 'Dec 15 (Today)']);
+  // Two quick taps are two months.
+  await next.dblclick();
+  await pause(500);
+  assert.equal(await title(), '2027/2');
+  assert.equal(await topOf(phone).locator('.month-grid:not([inert]) .day').count(), 28);
+  await topOf(phone).getByRole('button', { name: /February 3, 2027/ }).click();
+  await topOf(phone).getByText('No events on this day').waitFor();
+  await topOf(phone).getByRole('button', { name: 'Today' }).click();
+  await pause(500);
+  assert.deepEqual([await title(), await day()], ['2026/12', 'Dec 15 (Today)']);
+  await drag({ page, at }, [300, 230], [80, 230]);
+  await pause(500);
+  assert.equal(await title(), '2027/1');
+  // A finger that goes back leaves it, and picks no day.
+  await page.mouse.move(...at(200, 230));
+  await page.mouse.down();
+  await page.mouse.move(...at(150, 230), { steps: 4 });
+  await pause(150);
+  await page.mouse.up();
+  await pause(500);
+  assert.deepEqual([await title(), await day()], ['2027/1', 'Dec 15 (Today)']);
+  // Left while it turns, it turns nothing any more.
+  await phone.evaluate(() => {
+    document.querySelector('.nav-page:not([inert]) [aria-label="Next month"]').click();
+    document.querySelectorAll('[role=tab]')[0].click();
+  });
+  await pause(500);
+  assert.deepEqual(wrong, []);
+});
+
+check('opens a deadline of the calendar only while its course is on the class table', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=classtable');
+  await ready();
+  await deleteCourse(phone, 'Data Structures');
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await topOf(phone).getByRole('button', { name: 'Calendar' }).click();
+  await topOf(phone).getByText('Homework 3').waitFor();
+  assert.equal(await topOf(phone).locator('button.event').count(), 0);
+  await topOf(phone).getByRole('button', { name: /December 20/ }).click();
+  await topOf(phone).locator('button.event').click();
+  await topOf(phone).getByText('Group 3').waitFor();
+});

@@ -7,6 +7,7 @@ import { NavHost, useNav, type Route } from './lib/nav';
 import { HomeScreen } from './screens/home/HomeScreen';
 import { HomeState } from './screens/home/state';
 import { SessionState } from './lib/session';
+import { CalendarScreen } from './screens/calendar/CalendarScreen';
 import { ClassTableScreen } from './screens/classtable/ClassTableScreen';
 import { TablesState, useTables } from './screens/classtable/state';
 import { switcherItems } from './screens/classtable/switcher';
@@ -32,7 +33,7 @@ import { SystemBars } from './ui/SystemBars';
 import { toast, Toast } from './ui/toast';
 
 const PAGES: Record<Route, () => React.ReactNode> = {
-  home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, mail: () => <MailScreen />, library: () => <LibraryScreen />, more: () => <MoreScreen />,
+  home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, mail: () => <MailScreen />, library: () => <LibraryScreen />, more: () => <MoreScreen />, calendar: () => <CalendarScreen />,
   'mail/message': () => <MessagePage />, 'mail/compose': () => <ComposePage />, 'settings/home': () => <HomeSettings />,
   'course/announcements': () => <AnnouncementsPage />, 'course/announcement': () => <AnnouncementPage />, 'course/files': () => <FilesPage />, 'course/text': () => <TextPage />, 'course/assignments': () => <AssignmentsPage />,
   'course/grades': () => <GradesPage />, 'course/members': () => <MembersPage />, 'course/member': () => <MemberPage />, 'course/forum': () => <ForumPage />, 'course/thread': () => <ThreadPage />, assignment: () => <AssignmentPage />,
