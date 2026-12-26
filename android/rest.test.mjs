@@ -293,9 +293,13 @@ check('renames, moves and takes away a class table, which the switcher then show
   assert.equal(await field.inputValue(), '');
   await page.keyboard.press('Escape');
   await pause(300);
-  // Dragged by its handle under the third heading, it stands apart.
+  // Dragged by its handle under the third heading, it stands apart, however fast that was.
   const [x, y] = await mid(top.locator('.person-handle').first());
-  await drag({ page, at }, [x, y], [x, y + 260]);
+  await page.mouse.move(...at(x, y));
+  await page.mouse.down();
+  await page.mouse.move(...at(x, y + 12));
+  await page.mouse.move(...at(x, y + 260));
+  await page.mouse.up();
   await pause(300);
   const order = await top.locator('.people > *').evaluateAll((all) => all.map((one) => one.innerText.trim()));
   assert.equal(order.at(-1), 'Goose');

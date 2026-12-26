@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { track } from '../lib/gesture';
 
 const HOLD_MS = 400;
@@ -34,8 +35,11 @@ export function useLift({ afterHold, onStart, onStep, onEnd }: { /** Only a fing
         isHeld,
         onStart: start,
         onMove: (_, dy) => {
-          const off = dy - taken;
-          if (off) taken += Math.sign(off) * latest.current.onStep(off > 0 ? 1 : -1, Math.abs(off));
+          // A fast finger passes more than one between two moves. Each has to be drawn before the next is asked about.
+          for (let went = -1; went && dy !== taken; taken += went) {
+            const way = dy > taken ? 1 : -1;
+            flushSync(() => void (went = way * latest.current.onStep(way, Math.abs(dy - taken))));
+          }
           setLifted(dy - taken);
         },
         onEnd: (_, isCancelled) => {
