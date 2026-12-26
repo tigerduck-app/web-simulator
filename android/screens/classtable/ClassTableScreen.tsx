@@ -21,7 +21,7 @@ import { Timetable, type CourseAction } from './Timetable';
 /** The class table (ClassTableScreen.kt): the student's own, or one of the people they keep, which nothing changes. */
 export function ClassTableScreen() {
   const { t, locale } = useLocale();
-  const { owner, show, courses, names, term: ownTerm, setTerm, remove, reset } = useTables();
+  const { owner, show, courses, activities, names, term: ownTerm, setTerm, remove, reset } = useTables();
   const [menu, setMenu] = useState<'more' | 'term' | 'owner'>();
   const [asked, setAsked] = useState<{ action: CourseAction; course: Course }>();
   const [isResetting, setResetting] = useState(false);
@@ -32,6 +32,7 @@ export function ClassTableScreen() {
   const close = () => setMenu(undefined);
   const shownTerm = owner === 'own' ? ownTerm : TERMS[0];
   const isNow = shownTerm === TERMS[0];
+  const hasTable = courses.length > 0 || activities.length > 0;
   const person = PEOPLE.find(({ id }) => id === owner);
   const credits = courses.reduce((sum, course) => sum + (course.credits ?? 0), 0);
   const heading = `${person ? text(person.name, locale) : OWN_NAME} · ${t('class_table_total_credits_value', credits)}`;
@@ -39,7 +40,7 @@ export function ClassTableScreen() {
   // What has no page here yet closes the menu and does nothing more.
   const none = () => {};
   const exports: MenuItem[] = [
-    { label: t('class_table_export_screenshot'), icon: icon('Share'), isOff: !courses.length, onSelect: none },
+    { label: t('class_table_export_screenshot'), icon: icon('Share'), isOff: !hasTable, onSelect: none },
     // The demo account has no calendar of the term, which the file needs.
     { label: t('class_table_export_ics'), icon: icon('CalendarMonth'), isOff: true, onSelect: none },
   ];
@@ -74,14 +75,15 @@ export function ClassTableScreen() {
     >
       <div className="table-bar">
         <Pressable className="table-term" aria-expanded={menu === 'term'} onClick={() => setMenu('term')}><i ref={term} className="menu-anchor" /><Text of="body-medium">{shownTerm}</Text><Icon name={icon('ArrowDropDown')} /></Pressable>
-        <Menu isOpen={menu === 'term'} from={term} onClose={close} sections={[(owner === 'own' ? TERMS : [shownTerm]).map((one) => ({ label: one, isCurrent: one === shownTerm, onSelect: () => setTerm(one) }))]} />
+        <Menu isOpen={menu === 'term'} from={term} onClose={close} sections={[(owner === 'own' ? TERMS : [shownTerm]).map((one) => ({ label: one, isCurrent: one === shownTerm, // Somebody else's term is not the student's pick.
+          onSelect: () => owner === 'own' && setTerm(one) }))]} />
         <Pressable className="table-owner" aria-label={`${t('a11y_class_table_switch')}, ${heading}`} aria-expanded={menu === 'owner'} onClick={() => setMenu('owner')}>
           <i ref={whose} className="menu-anchor" />
           <Text of="body-small">{heading}</Text><Icon name={icon('UnfoldMore')} size={18} />
         </Pressable>
         <Menu isOpen={menu === 'owner'} from={whose} onClose={close} sections={switcherItems({ first: { label: t('action_scan'), icon: icon('QrCodeScanner'), onSelect: none }, owner, locale, onShow: show })} />
       </div>
-      {courses.length ? <Timetable onOpen={setLesson} onAct={ask} onClub={openClub} /> : (
+      {hasTable ? <Timetable onOpen={setLesson} onAct={ask} onClub={openClub} /> : (
         <div className="empty">
           <Icon name={icon('automirrored/filled/MenuBook')} size={48} />
           <Text of="title-medium">{t('home_time_slider_no_courses')}</Text>
@@ -91,7 +93,8 @@ export function ClassTableScreen() {
 
       <Dialog
         isOpen={isAsked('delete')} title={asked ? t('class_table_delete_confirm', nameOf(asked.course, names, locale)) : ''}
-        confirm={{ label: t('class_table_delete'), isRisky: true, onConfirm: () => { remove(asked!.course.courseNo); answer(); } }}
+        confirm={{ label: t('class_table_delete'), isRisky: true, // It is pressed once more as it goes, and has its answer by then.
+          onConfirm: () => { if (asked) remove(asked.course.courseNo); answer(); } }}
         dismiss={t('action_cancel')} onDismiss={answer}
       />
       <Dialog

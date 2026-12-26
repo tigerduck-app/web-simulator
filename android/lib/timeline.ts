@@ -1,8 +1,8 @@
-import { lessonsOf, roomOf, type Lesson } from '../screens/classtable/table';
-import { CLUBS, clubColor, comingDay, text, type Course } from './demo';
-import { PERIODS } from './periods';
-import type { Locale } from './i18n';
-import { dayOf, MINUTE_MS, midnightOf, minutesOf, weekdayOf } from './time';
+import { lessonsOf, roomOf, type Lesson } from '../screens/classtable/table.ts';
+import { CLUBS, clubColor, comingDay, text, type Course } from './demo.ts';
+import { PERIODS } from './periods.ts';
+import type { Locale } from './i18n.ts';
+import { dayOf, MINUTE_MS, midnightOf, minutesOf, weekdayOf } from './time.ts';
 
 /** A block on the time machine: a class, as the school changed it, or a club's activity (TimeSliderItem). */
 export interface Item {
@@ -34,13 +34,14 @@ export function timeline(now: number, locale: Locale, online: string, courses: r
     const midnight = midnightOf(day);
     const at = (time: string) => midnight + minutesOf(time) * MINUTE_MS;
     for (const lesson of lessons) {
-      const { course, periods, room, moved, isAssessment } = lesson;
       if (lesson.weekday !== weekday) continue;
-      const isNow = comingDay(weekday, today) === day;
+      // The school changes the coming one alone.
+      const met = comingDay(weekday, today) === day ? lesson : { ...lesson, room: roomOf(lesson.course, weekday, lesson.periods), moved: false, isAssessment: false, note: undefined };
+      const { course, periods, room, moved, isAssessment } = met;
       items.push({
         id: `${course.courseNo}-${day}-${periods[0]}`, start: at(PERIODS[periods[0]][0]), end: at(PERIODS[periods.at(-1)!][1]), color: course.colorHex,
-        title: names[course.courseNo] ?? text(course.name, locale), person: text(course.instructor, locale), isMoved: isNow && moved, isAssessment: isNow && isAssessment,
-        place: isNow ? room : roomOf(course, weekday, periods), lesson,
+        title: names[course.courseNo] ?? text(course.name, locale), person: text(course.instructor, locale), isMoved: moved, isAssessment,
+        place: room, lesson: met,
       });
     }
     for (const club of CLUBS) {
