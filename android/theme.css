@@ -64,6 +64,8 @@
   --card-under: #3a3a3c;
   --card-muted: 40%;
   --card-on: 55%;
+  --fab: #003585;
+  --on-fab: #d5e4ff;
   --gesture-bar: #eeedee;
 }
 
@@ -781,9 +783,9 @@ svg { display: block; flex: none; }
 .month-window { padding-top: 4px; margin-top: 0; }
 .month-grid { position: absolute; top: 0; width: 100%; display: grid; grid-template-columns: var(--days); grid-auto-rows: 40px; }
 /* A finger may tap 48 points of a day, as far as the week under it leaves them. */
-.day { margin: -4px 0 4px; padding-top: 4px; }
+.day { display: flex; align-items: flex-start; margin: -4px 0 4px; padding-top: 4px; }
 .day.last { height: 48px; margin-bottom: -4px; }
-.day-face { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 40px; border-radius: 20px; }
+.day-face { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 40px; border-radius: 20px; }
 .day > .ripple { inset: 4px 0 auto; height: 40px; border-radius: 20px; }
 .day.today > .day-face { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
 .day[aria-current] > .day-face { background: var(--primary); color: #fff; }
@@ -819,6 +821,7 @@ svg { display: block; flex: none; }
 .push-settings .paragraph:not(.han) { padding-bottom: calc(2px / 3); }
 .push-card { display: flex; align-items: center; gap: 8px; padding: 16px; border-radius: 12px; background: var(--surface); }
 .push-card > div { flex: 1; }
+.push-card .title-small { color: var(--on-card); }
 .push-card .paragraph { margin-top: 4px; }
 .switch-button { flex: none; height: 48px; padding: 8px 0; }
 .switch-button > .switch { display: block; }
