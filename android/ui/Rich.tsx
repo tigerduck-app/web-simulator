@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { Fragment, useMemo, type ReactNode } from 'react';
 import { cleaned } from '../lib/clean';
 import { Text, type TextStyle } from './Text';
 
@@ -38,7 +38,7 @@ export function Rich({ html, isCompact, image, onLink }: { html: string; isCompa
       const Tag = element.localName;
       return [<Tag key={i}>{[...element.children].map((item, n) => <li key={n}><Text of={body}>{Tag === 'ol' ? `${n + 1}. ` : '• '}</Text><Text of={body} className="lines">{words(item)}</Text></li>)}</Tag>];
     }
-    if (element.localName === 'div') return blocks(element);
+    if (element.localName === 'div') return [<Fragment key={i}>{blocks(element)}</Fragment>];
     return [<Text key={i} of={body} className="lines">{words(element)}</Text>];
   });
   const open = ({ target }: { target: EventTarget }) => {

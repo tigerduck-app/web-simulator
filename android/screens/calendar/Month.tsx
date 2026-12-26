@@ -58,6 +58,8 @@ export function Month({ today, picked, events, onPick, ref }: { today: number; p
     drag: {
       onStart: () => {
         stop.current();
+        // Caught on its way, it goes on from the month it is at.
+        target.current = Math.round(at.current);
         moves.current = [];
       },
       onMove: (dx) => {
@@ -80,7 +82,7 @@ export function Month({ today, picked, events, onPick, ref }: { today: number; p
         <Text of="title-medium">{t('calendar_month_year', Math.floor(center / 12), (center % 12) + 1)}</Text>
         <Pressable className="icon-button plain" aria-label={t('calendar_next_month')} onClick={() => turn(target.current + 1)}><Icon name={icon('ChevronRight')} /></Pressable>
       </div>
-      <div className="month-weekdays faint">{weekdays.map((day) => <Text key={day} of="label-medium">{day}</Text>)}</div>
+      <div className="month-weekdays faint">{weekdays.map((day, i) => <Text key={i} of="label-medium">{day}</Text>)}</div>
       <div className="month-window" {...handlers}>
         <div ref={pages} className="month-strip">
           {[-1, 0, 1].map((off) => <Grid key={center + off} month={center + off} isAside={off !== 0} today={today} picked={picked} events={events} onPick={(day) => spent.current || onPick(day)} style={{ left: `${off * 100}%` }} />)}

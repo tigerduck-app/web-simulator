@@ -981,6 +981,22 @@ check('fetches a file, stops when asked to, and deletes it, whichever page it is
 
 const inJson = (words) => JSON.stringify(words).slice(1, -1);
 
+check('sets blocks beside each other in a text apart', async (t) => {
+  const errors = [];
+  const { phone, ready } = await host(t, 'lang=en&screen=moodle-announcement', {
+    before: async (page) => {
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+      await page.route(/android\/demo\/demo\.json/, async (route) => {
+        const answer = await route.fetch();
+        await route.fulfill({ response: answer, body: (await answer.text()).replace('<p>Homework 3 is out', () => '<div><p>One</p></div><div><p>Two</p></div>Three<p>Homework 3 is out') });
+      });
+    },
+  });
+  await ready();
+  assert.deepEqual((await topOf(phone).locator('.rich > .text').allInnerTexts()).slice(0, 3), ['One', 'Two', 'Three']);
+  assert.deepEqual(errors, []);
+});
+
 check("runs and asks for nothing that a course's own words bring", async (t) => {
   const asked = [];
   const { phone, ready } = await host(t, 'lang=en&screen=moodle-announcement', {
@@ -1001,6 +1017,23 @@ check("runs and asks for nothing that a course's own words bring", async (t) => 
     },
   });
   await ready();
+  // What came is markup that would run, were it let in.
+  const came = await phone.evaluate(async () => JSON.stringify((await import('/android/demo/demo.json?import')).default.moodle.courses[0].announcements[1].message.en));
+  assert.match(JSON.parse(came), /<b onclick="window\.ran = 1" style="background: url\(https:/);
+  const isLive = await phone.evaluate((html) => {
+    const room = document.createElement('div');
+    document.body.append(room);
+    room.innerHTML = html;
+    room.querySelector('b').click();
+    const ran = window.ran;
+    room.remove();
+    delete window.ran;
+    return ran;
+  }, JSON.parse(came));
+  assert.equal(isLive, 1);
+  await pause(300);
+  await phone.evaluate(() => delete window.ran);
+  asked.length = 0;
   await topOf(phone).locator('.rich b').click();
   await topOf(phone).getByText('bad link').click();
   await pause(300);
@@ -1126,6 +1159,38 @@ check('turns the months by arrow and by finger, and Today back', async (t) => {
   await page.mouse.up();
   await pause(500);
   assert.deepEqual([await title(), await day()], ['2027/1', 'Dec 15 (Today)']);
+  // However many moves a finger makes, the month goes as far as it does; and one that it stops on the way goes on from where it is.
+  const left = () => topOf(phone).locator('.month-strip').evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).e);
+  await page.mouse.move(...at(300, 230));
+  await page.mouse.down();
+  await page.mouse.move(...at(200, 230), { steps: 50 });
+  assert.ok(Math.abs(await left() + 92) < 2, `${await left()}`);
+  await pause(150);
+  await page.mouse.up();
+  await pause(500);
+  assert.equal(await title(), '2027/1');
+  const stopped = await phone.evaluate(async () => {
+    const [next, strip, room] = [document.querySelector('.nav-page:not([inert]) [aria-label="Next month"]'), document.querySelector('.month-strip'), document.querySelector('.month-window')];
+    const monthsIn = () => {
+      const [year, month] = document.querySelector('.month-bar .text').textContent.split('/').map(Number);
+      return year * 12 + month - new DOMMatrix(getComputedStyle(strip).transform).e / strip.offsetWidth;
+    };
+    const touch = (type, clientX) => room.dispatchEvent(new PointerEvent(type, { pointerId: 1, isPrimary: true, bubbles: true, buttons: 1, clientX, clientY: 230 }));
+    const frames = async (count) => { for (let i = 0; i < count; i += 1) await new Promise(requestAnimationFrame); };
+    next.click();
+    next.click();
+    next.click();
+    await frames(3);
+    touch('pointerdown', 200);
+    const before = monthsIn();
+    touch('pointermove', 209);
+    await frames(2);
+    const after = monthsIn();
+    touch('pointercancel', 209);
+    return after - before;
+  });
+  assert.ok(Math.abs(stopped) < 0.5, `it jumps by ${stopped} months`);
+  await pause(600);
   // Left while it turns, it turns nothing any more.
   await phone.evaluate(() => {
     document.querySelector('.nav-page:not([inert]) [aria-label="Next month"]').click();
@@ -1146,6 +1211,14 @@ check('opens a deadline of the calendar only while its course is on the class ta
   await topOf(phone).getByRole('button', { name: /December 20/ }).click();
   await topOf(phone).locator('button.event').click();
   await topOf(phone).getByText('Group 3').waitFor();
+  // With no course left on it every deadline opens, as in the app (openableAssignmentIds).
+  await phone.getByRole('tab', { name: 'Class table' }).click();
+  for (const name of ['Operating Systems', 'Linear Algebra', 'Art and Life', 'Give me']) await deleteCourse(phone, name);
+  assert.equal(await phone.locator('.block:not(.club-block)').count(), 0);
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await topOf(phone).getByRole('button', { name: 'Calendar' }).click();
+  await topOf(phone).getByText('Homework 3').click();
+  await topOf(phone).getByText('Implement an').first().waitFor();
 });
 
 check('reads the bulletins by a swipe, all at once and by opening one', async (t) => {
@@ -1201,6 +1274,8 @@ check("says that the push settings were not taken, until they are opened anew", 
   const { page, phone, ready } = await host(t, 'lang=en&screen=bulletin-settings');
   await ready();
   const push = topOf(phone).getByRole('switch', { name: 'Push notifications' });
+  // On, as the app has it from the start. The server refuses the demo account the change, and it stays.
+  assert.equal(await push.getAttribute('aria-checked'), 'true');
   await push.click();
   const words = topOf(phone).getByLabel("The server didn't accept the change");
   await words.waitFor();

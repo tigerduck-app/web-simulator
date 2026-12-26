@@ -45,7 +45,7 @@ export function BulletinSettings() {
             <Paragraph of="body-small" className="faint">{t('bulletin_push_enable_description')}</Paragraph>
             {hasFailed ? <Paragraph of="body-small" className="urgent">{t('settings_server_push_update_failed')}</Paragraph> : null}
           </div>
-          <Pressable className="switch-button" role="switch" aria-checked aria-label={t('bulletin_push_status_label')} onClick={() => setFailed(true)}><i className="switch" /></Pressable>
+          <Pressable className="switch-button" role="switch" aria-checked={true} aria-label={t('bulletin_push_status_label')} onClick={() => setFailed(true)}><i className="switch" /></Pressable>
         </div>
         <Paragraph of="body-small" className="message-faint">{t('bulletin_push_footer')}</Paragraph>
         <div className="push-card">
