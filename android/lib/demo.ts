@@ -1,6 +1,8 @@
-import { anchor, assignments, clubs, courseChanges, courses } from '../demo/demo.json';
-import type { Locale } from './i18n';
-import { DAY_MS, dayOf, HOUR_MS, midnightOf, minutesOf, weekdayOf } from './time';
+import demo from '../demo/demo.json' with { type: 'json' };
+import type { Locale } from './i18n.ts';
+import { DAY_MS, dayOf, HOUR_MS, midnightOf, minutesOf, weekdayOf } from './time.ts';
+
+const { anchor, assignments, clubs, courseChanges, courses } = demo;
 
 /** A field of demo.json that is one string or a pair of them. */
 export type DemoText = string | { zh?: string; en?: string };
@@ -11,6 +13,7 @@ export interface Course {
   courseNo: string;
   name: DemoText;
   instructor?: DemoText;
+  credits?: number;
   classroom?: string;
   colorHex: string;
   /** Weekday ("1" is Monday) to period ids. */
@@ -19,12 +22,13 @@ export interface Course {
   classroomMap?: Record<string, string>;
 }
 /** A change of the school's course feed on the coming `weekday`, counted from today. */
-interface Change {
+export interface Change {
   courseNo: string;
   kind: string;
   weekday: number;
   periods: string[];
   room?: string;
+  note?: DemoText;
 }
 interface Club {
   id: number;
@@ -61,7 +65,8 @@ export function assignmentsOf(now: number): Assignment[] {
   }));
 }
 
-const PALETTE = ['FF6B6B', '4ECDC4', '45B7D1', 'F39C12', 'DDA0DD', '2ECC71', 'E74C3C', '3498DB', 'F7DC6F', '9B59B6', '1ABC9C', 'E67E22', '85C1E9', 'D35400', '27AE60', 'C0392B', '8E44AD', '16A085', 'F1C40F', '2980B9'];
+/** What the app gives courses and clubs to choose from (courseColorPalette). */
+export const PALETTE = ['FF6B6B', '4ECDC4', '45B7D1', 'F39C12', 'DDA0DD', '2ECC71', 'E74C3C', '3498DB', 'F7DC6F', '9B59B6', '1ABC9C', 'E67E22', '85C1E9', 'D35400', '27AE60', 'C0392B', '8E44AD', '16A085', 'F1C40F', '2980B9'];
 const DARK = ['994747', '3A7A73', '366D7D', '916111', '846284', '267A4C', '8A3329', '265F83', '948448', '5E3E6E', '13715E', '8A5118', '54748C', '7E3700', '1E693D', '73281D', '562D68', '126150', '91750F', '1E4F6F'];
 /** A color of the palette as it shows on a dark ground (courseColorPaletteDark). One of the student's own stays. */
 export const darkOf = (color: string) => (PALETTE.includes(color.slice(1)) ? `#${DARK[PALETTE.indexOf(color.slice(1))]}` : color);

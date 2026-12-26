@@ -12,6 +12,7 @@
     "home-slider-moved": { "title": "時光機上換教室的考試", "from": "home", "steps": [{ "drag": [340, 322], "to": [60, 322] }, { "drag": [340, 322], "to": [164, 322] }, { "waitFor": { "label": { "zh": "12/16 (三) 14:14", "en": "12/16 (W) 14:14" } }, "nudge": [206, 322] }] },
     "home-slider-club": { "title": "時光機上的社團活動", "from": "home-slider-moved", "steps": [{ "drag": [300, 322], "to": [132, 322] }, { "waitFor": { "label": { "zh": "12/16 (三) 19:57", "en": "12/16 (W) 19:57" } }, "nudge": [206, 322] }] },
     "home-club": { "title": "社團活動", "from": "home-slider-club", "steps": [{ "tap": { "demo": "clubs.0.activities.0.name", "match": "contains" } }] },
+    "home-course": { "title": "時光機上的課程", "from": "home", "steps": [{ "tap": { "demo": "courses.2.name", "match": "contains", "kind": "button" } }] },
     "home-settings": { "title": "首頁設定", "from": "home-menu", "steps": [{ "tap": { "key": "action_settings", "kind": "button" } }] }
   }
 }

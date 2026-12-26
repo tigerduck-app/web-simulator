@@ -1,7 +1,7 @@
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useBack } from '../lib/back';
 import { isInstant, springTiming, SPRINGS } from '../lib/motion';
-import { Icon, type IconName } from './Icon';
+import { icon, Icon, type IconName } from './Icon';
 import { Layer } from './layers';
 import { placeMenu } from './place';
 import { Pressable } from './Pressable';
@@ -12,6 +12,13 @@ export interface MenuItem {
   icon?: IconName;
   /** Makes the item a switch that stands so. */
   checked?: boolean;
+  /** Makes it one to choose from, with a mark before the one that is chosen. */
+  isChosen?: boolean;
+  /** Marks the one that shows by its color alone. */
+  isCurrent?: boolean;
+  /** For what cannot be undone. */
+  isRisky?: boolean;
+  isOff?: boolean;
   onSelect: () => void;
 }
 
@@ -31,9 +38,11 @@ export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOp
     const menu = box.current;
     if (!isThere || !menu || !from.current) return;
     if (isOpen) {
+      // Compose rounds a text's width up to a whole pixel.
+      menu.style.width = `${Math.ceil(parseFloat(getComputedStyle(menu).width) * 3 - 0.05) / 3 + 0.02}px`;
       const phone = document.getElementById('app')!.getBoundingClientRect();
       const { left, top, right, bottom } = from.current.getBoundingClientRect();
-      const place = placeMenu({ left: left - phone.left, top: top - phone.top, right: right - phone.left, bottom: bottom - phone.top }, { width: menu.offsetWidth, height: menu.offsetHeight }, phone);
+      const place = placeMenu({ left: left - phone.left, top: top - phone.top, right: right - phone.left, bottom: bottom - phone.top }, { width: parseFloat(menu.style.width), height: menu.offsetHeight }, phone);
       Object.assign(menu.style, { left: `${place.left}px`, top: `${place.top}px`, transformOrigin: place.origin.map((share) => `${share * 100}%`).join(' ') });
     }
     if (isInstant()) {
@@ -43,22 +52,28 @@ export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOp
     const way = (frames: Keyframe[], timing: typeof FADE) => menu.animate(isOpen ? frames : frames.reverse(), { ...timing, fill: 'both' });
     way([{ transform: 'scale(0.8)' }, { transform: 'scale(1)' }], SCALE);
     const fade = way([{ opacity: 0 }, { opacity: 1 }], FADE);
-    if (!isOpen) fade.finished.then(() => setThere(false), () => {});
+    if (isOpen) return;
+    let isOver = false;
+    fade.finished.then(() => isOver || setThere(false), () => {});
+    // Opened again before it was gone, it stays.
+    return () => void (isOver = true);
   }, [isOpen, isThere]);
 
   if (!isThere) return null;
   const row = (item: MenuItem): ReactNode => (
     <Pressable
       key={item.label}
-      className="menu-item"
-      role={item.checked === undefined ? 'menuitem' : 'switch'}
-      aria-checked={item.checked}
+      className={`menu-item ${item.isRisky ? 'risky' : ''}`}
+      role={item.isChosen !== undefined ? 'radio' : item.checked === undefined ? 'menuitem' : 'switch'}
+      aria-checked={item.isChosen ?? item.checked}
+      data-current={item.isCurrent ? '' : undefined}
+      disabled={item.isOff}
       onClick={() => {
         onClose();
         item.onSelect();
       }}
     >
-      {item.icon ? <Icon name={item.icon} /> : null}
+      {item.icon ? <Icon name={item.icon} /> : item.isChosen === undefined ? null : item.isChosen ? <Icon name={icon('Check')} /> : <i className="menu-blank" />}
       <Text of="label-large">{item.label}</Text>
       {item.checked === undefined ? null : <i className="switch" aria-hidden="true" />}
     </Pressable>

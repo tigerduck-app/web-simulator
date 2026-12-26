@@ -20,7 +20,7 @@ try {
   for (const name of pick(Object.keys(motions), process.argv.slice(2))) {
     const { from, step, variant = 'en-light' } = motions[name];
     const lang = variant.slice(0, 2);
-    await restoreState();
+    await restoreState(lang);
     await start(variant);
     await freeze();
     await find({ label: strings[lang].assignment_filter_incomplete });

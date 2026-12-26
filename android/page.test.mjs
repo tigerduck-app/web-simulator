@@ -179,25 +179,26 @@ check('takes one tap for a menu that goes, and keeps the keys in one that is ope
   assert.equal(await phone.evaluate(() => document.activeElement.getAttribute('aria-label')), 'More actions');
 });
 
+/** Keeps the timers of a phone in `running`. */
+const countTimers = () => {
+  const { setTimeout, clearTimeout } = window;
+  window.running = new Set();
+  window.setTimeout = (run, ms, ...rest) => {
+    const id = setTimeout(() => {
+      running.delete(id);
+      run(...rest);
+    }, ms);
+    running.add(id);
+    return id;
+  };
+  window.clearTimeout = (id) => {
+    running.delete(id);
+    clearTimeout(id);
+  };
+};
+
 check('runs no clock while nobody sees the phone', async (t) => {
-  const { page, phone } = await host(t, 'lang=en', {
-    prepare: () => {
-      const { setTimeout, clearTimeout } = window;
-      window.running = new Set();
-      window.setTimeout = (run, ms, ...rest) => {
-        const id = setTimeout(() => {
-          running.delete(id);
-          run(...rest);
-        }, ms);
-        running.add(id);
-        return id;
-      };
-      window.clearTimeout = (id) => {
-        running.delete(id);
-        clearTimeout(id);
-      };
-    },
-  });
+  const { page, phone } = await host(t, 'lang=en', { prepare: countTimers });
   await pause(1500);
   assert.ok(await phone.evaluate(() => running.size) > 0);
   await page.evaluate(() => {
@@ -275,6 +276,169 @@ check('leaves arranging Home with a back, and when another tab is opened', async
   await phone.locator('.time-machine').waitFor();
   assert.equal(await phone.locator('.assignments').count(), 0);
   assert.ok(page);
+});
+
+check('asks before it deletes a course, and takes it from Home too', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en&screen=classtable');
+  const course = phone.getByRole('button', { name: /Operating Systems, TR-311/ });
+  const { x, y } = await course.evaluate((node) => node.getBoundingClientRect());
+  const hold = async () => {
+    await page.mouse.move(...at(x + 20, y + 20));
+    await page.mouse.down();
+    await pause(550);
+    await page.mouse.up();
+    await phone.getByRole('menuitem', { name: 'Delete' }).click();
+  };
+  // It is on Home before, so that it has something to be gone from.
+  const card = phone.locator('.card', { hasText: 'Operating Systems' });
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await card.waitFor();
+  await phone.getByRole('tab', { name: 'Class table' }).click();
+  await course.waitFor();
+  await hold();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await pause(300);
+  await course.waitFor();
+  await hold();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await pause(300);
+  assert.equal(await phone.getByRole('button', { name: /Operating Systems/ }).count(), 0);
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await phone.getByRole('button', { name: /Data Structures/ }).first().waitFor();
+  assert.equal(await card.count(), 0);
+});
+
+/** Has the class table on another term, or that of somebody else. */
+const pickTerm = async (phone, from, to) => {
+  await phone.getByRole('button', { name: from, exact: true }).click();
+  await phone.getByRole('menuitem', { name: to, exact: true }).click();
+};
+const showTable = async (phone, nth) => {
+  await phone.locator('.table-owner').click();
+  await phone.locator('[role=menu] [role=radio]').nth(nth).click();
+};
+const blockOf = (phone, name) => phone.locator(`.block[aria-label*="${name}"]`);
+const deleteCourse = async (phone, name) => {
+  await blockOf(phone, name).first().click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Delete' }).click();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await phone.getByRole('dialog').waitFor({ state: 'detached' });
+};
+
+check('deletes a course once, however often its question is answered', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en&screen=classtable-delete');
+  const wrong = errorsOf(page);
+  const { x, y } = await phone.getByRole('dialog').getByRole('button', { name: 'Delete' }).evaluate((node) => node.getBoundingClientRect());
+  await page.mouse.click(...at(x + 40, y + 20), { clickCount: 1 });
+  await page.mouse.click(...at(x + 40, y + 20), { clickCount: 1 });
+  await page.keyboard.press('Enter');
+  // As a screen reader's press, which asks nothing of where it goes.
+  await phone.evaluate(() => document.querySelector('.dialog .risky')?.click());
+  await phone.getByRole('dialog').waitFor({ state: 'detached' });
+  assert.deepEqual(wrong, []);
+});
+
+check('resets the term that shows, and leaves what was done to another', async (t) => {
+  const { phone } = await host(t, 'lang=en&screen=classtable');
+  const course = blockOf(phone, 'Operating');
+  const reset = async () => {
+    await phone.getByRole('button', { name: 'More actions' }).click();
+    await phone.getByRole('menuitem', { name: 'Reset class table' }).click();
+    await phone.getByRole('dialog').getByRole('button', { name: 'Reset' }).click();
+    await phone.getByRole('dialog').waitFor({ state: 'detached' });
+  };
+  await course.first().waitFor();
+  await deleteCourse(phone, 'Operating');
+  await pickTerm(phone, '115-1', '114-2');
+  await reset();
+  await pickTerm(phone, '114-2', '115-1');
+  await phone.locator('.timetable').waitFor();
+  assert.equal(await course.count(), 0);
+  await reset();
+  await course.first().waitFor();
+});
+
+check("keeps the student's own term while they look at somebody else's", async (t) => {
+  const { phone } = await host(t, 'lang=en&screen=classtable');
+  await pickTerm(phone, '115-1', '114-2');
+  await showTable(phone, 1);
+  await pickTerm(phone, '115-1', '115-1');
+  await showTable(phone, 0);
+  await phone.getByRole('button', { name: '114-2', exact: true }).waitFor({ timeout: 2000 });
+});
+
+check('opens a course of another week without the changes of this one', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en');
+  const card = phone.locator('.time-machine .card', { hasText: 'Data Structures' });
+  const isThen = async () => (await card.count()) === 1 && /12\/23/.test(await phone.locator('.time-picked').innerText());
+  for (let i = 0; i < 40 && !(await isThen()); i += 1) {
+    await page.mouse.move(...at(300, 322));
+    await page.mouse.down();
+    await page.mouse.move(...at(120, 322), { steps: 4 });
+    await page.mouse.up();
+  }
+  assert.ok(await isThen());
+  await card.click();
+  const room = phone.locator('.sheet .club-card').first();
+  assert.match(await room.innerText(), /TR-215/);
+  assert.equal(await room.locator('.changed').count(), 0);
+  assert.deepEqual(await phone.locator('.course-changes > div').evaluateAll((all) => all.map((row) => row.textContent)), ['12/16 (W)TR-313 · Assessment · Midterm exam']);
+});
+
+check('keeps the clubs on a table whose last course is deleted', async (t) => {
+  const { phone } = await host(t, 'lang=en&screen=classtable');
+  const clubs = await phone.locator('.club-block').count();
+  assert.ok(clubs > 0);
+  for (const name of new Set(await phone.locator('.block:not(.club-block)').evaluateAll((all) => all.map((node) => node.getAttribute('aria-label').split(/: |,/)[1])))) await deleteCourse(phone, name);
+  assert.equal(await phone.locator('.block:not(.club-block)').count(), 0);
+  assert.equal(await phone.locator('.club-block').count(), clubs);
+  await phone.getByRole('button', { name: 'More actions' }).click();
+  assert.ok(await phone.getByRole('menuitem', { name: 'Export screenshot' }).isEnabled());
+});
+
+check('opens a course at half height, takes it up before it scrolls, and goes back the same way', async (t) => {
+  const { page, phone, at } = await host(t, 'lang=en&screen=course-changed');
+  const top = () => phone.locator('.sheet').evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  const scrolled = () => phone.locator('.sheet-room').evaluate((node) => node.scrollTop);
+  const pull = async (from, to) => {
+    await page.mouse.move(...at(206, from));
+    await page.mouse.down();
+    await page.mouse.move(...at(206, to), { steps: 8 });
+    await pause(120);
+    await page.mouse.move(...at(206, to + 0.5));
+    await page.mouse.up();
+    await pause(450);
+  };
+  const half = await top();
+  assert.ok(half > 400 && half < 500);
+  await pull(700, 600);
+  assert.deepEqual([await top(), await scrolled()], [0, 0]);
+  await pull(700, 500);
+  assert.equal(await top(), 0);
+  assert.ok(await scrolled() > 150);
+  await page.keyboard.press('Escape');
+  await pause(450);
+  assert.equal(await top(), half);
+  await page.keyboard.press('Escape');
+  await pause(450);
+  assert.equal(await phone.locator('.sheet').count(), 0);
+});
+
+check('says on Home that a second back leaves', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en');
+  await ready();
+  await phone.getByRole('button', { name: 'More actions' }).press('Escape');
+  await phone.locator('.toast').waitFor({ timeout: 1500 });
+  const hears = () => page.evaluate(() => heard.filter(({ event }) => event === 'escape').length);
+  assert.equal(await hears(), 0);
+  await page.waitForTimeout(2100);
+  assert.equal(await phone.locator('.toast').count(), 0);
+  // One that comes late is a first one again, and the host hears of the second alone.
+  await page.keyboard.press('Escape');
+  await phone.locator('.toast').waitFor({ timeout: 1500 });
+  assert.equal(await hears(), 0);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => heard.some(({ event }) => event === 'escape'), undefined, { timeout: 1500 });
 });
 
 /** Where the pages stand, off from where a page rests. */
@@ -419,4 +583,77 @@ check('tells a section added on one Home from one added on another', async (t) =
   await addSection(phone, 'Second');
   await shown.getByRole('button', { name: 'Remove Second' }).click();
   assert.equal(await shown.locator('.editable').count(), 3);
+});
+
+check('lets a finger drag a shortcut that it holds down the page', async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=home-edit-shortcut');
+  await ready();
+  for (const name of ['Empty classroom', 'Scores']) {
+    await phone.getByRole('button', { name: 'Add section' }).click();
+    await phone.getByRole('dialog').getByRole('button', { name }).click();
+    await pause(400);
+  }
+  await phone.locator('.page.home').evaluate((node) => (node.scrollTop = node.scrollHeight - node.clientHeight - 60));
+  const names = () => phone.evaluate(() => [...document.querySelectorAll('.shortcut')].map((node) => node.textContent));
+  assert.deepEqual(await names(), ['Announcements', 'Empty classroom', 'Scores']);
+  const card = await phone.locator('.shortcut-place').first().boundingBox();
+  // Fingers of the browser's own, which it may take for a scroll.
+  const chrome = await page.context().newCDPSession(page);
+  const touch = (type, y) => chrome.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: card.x + 60, y }] });
+  await touch('touchStart', card.y + 50);
+  await pause(500);
+  for (let far = 10; far <= 110; far += 10) await touch('touchMove', card.y + 50 + far);
+  await touch('touchEnd');
+  await pause(200);
+  assert.deepEqual(await names(), ['Empty classroom', 'Scores', 'Announcements']);
+});
+
+check('ends a swipe back whose button was let go outside the phone', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=home-settings');
+  await ready();
+  await page.mouse.move(...at(6, 500));
+  await page.mouse.down();
+  await page.mouse.move(...at(14, 500));
+  await page.evaluate(() => document.querySelector('iframe').style.pointerEvents = 'none');
+  await page.mouse.up();
+  await page.evaluate(() => document.querySelector('iframe').style.pointerEvents = '');
+  await page.mouse.move(...at(200, 500), { steps: 5 });
+  await pause(500);
+  assert.deepEqual((await placesOf(phone)).at(-1), { left: 0, isInert: false });
+});
+
+check('lets a menu that was opened again go at its own pace', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en');
+  await ready();
+  const lasted = await phone.evaluate(async () => {
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const escape = () => dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    const more = document.querySelector('[aria-label="More actions"]');
+    more.click();
+    await wait(400);
+    escape();
+    await wait(30);
+    more.click();
+    await wait(30);
+    escape();
+    const began = performance.now();
+    while (document.querySelector('[role=menu]')) await wait(5);
+    return performance.now() - began;
+  });
+  assert.ok(lasted > 150, `gone after ${lasted} ms`);
+});
+
+check('stops the clocks of a Home that another tab covers', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en', { prepare: countTimers });
+  await ready();
+  await pause(1500);
+  const running = () => phone.evaluate(() => window.running.size);
+  const seen = await running();
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await pause(1500);
+  // The status bar's goes on.
+  assert.equal(await running(), 1);
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await pause(500);
+  assert.equal(await running(), seen);
 });

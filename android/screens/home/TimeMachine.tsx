@@ -7,6 +7,9 @@ import { timeline, type Item } from '../../lib/timeline';
 import { icon, Icon } from '../../ui/Icon';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
+import { useTables } from '../classtable/state';
+import type { Lesson } from '../classtable/table';
+import { CourseSheet } from '../course/CourseSheet';
 import { ClubSheet } from './ClubSheet';
 import { drawTrack } from './track';
 import { useHome } from './state';
@@ -21,10 +24,12 @@ export function TimeMachine() {
   const { switches } = useHome();
   const now = useNow(TICK_MS);
   const today = dayOf(now);
-  const items = useMemo(() => timeline(now, locale, t('course_change_online')), [today, locale]);
+  const { own, names } = useTables();
+  const items = useMemo(() => timeline(now, locale, t('course_change_online'), own, names), [today, locale, own, names]);
   const anchors = useMemo(() => anchorsOf(items), [items]);
   const [picked, setPicked] = useState<number>();
   const [opened, setOpened] = useState<Item>();
+  const [lesson, setLesson] = useState<Lesson>();
   const time = picked ?? now;
   const shown = shownAt(items, time);
 
@@ -79,9 +84,10 @@ export function TimeMachine() {
         <Text of="title-medium">{t('home_time_slider_title')}</Text>
         {picked === undefined ? null : <Pressable className="now-chip" onClick={() => setPicked(undefined)}><span><Text of="label-medium">{t('home_time_slider_now')}</Text></span></Pressable>}
       </div>
-      <div ref={cards}><div className="cards">{shown.map((one) => <Card key={one.item.id} {...one} today={today} onOpen={() => one.item.club && setOpened(one.item)} />)}</div></div>
+      <div ref={cards}><div className="cards">{shown.map((one) => <Card key={one.item.id} {...one} today={today} onOpen={() => (one.item.club ? setOpened(one.item) : setLesson(one.item.lesson))} />)}</div></div>
       <Text of="label-small-bold" className="time-picked">{label}</Text>
       <canvas ref={track} className="track" role="slider" aria-label={`${t('home_time_slider_title')}. ${t('a11y_time_slider_swipe_hint')}`} aria-valuetext={label} onClick={onClick} {...handlers} />
+      <CourseSheet lesson={lesson} onClose={() => setLesson(undefined)} />
       <ClubSheet item={opened} onClose={() => setOpened(undefined)} />
     </section>
   );

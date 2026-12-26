@@ -4,6 +4,8 @@ import advances from './advances.json';
 /** The app's type scale (TigerDuckTypography), with the weights it changes in places. The sizes are in theme.css. */
 export type TextStyle = keyof typeof advances.letters;
 
+/** Whether a text holds Chinese, and so has the height of its font. */
+export const hasHan = (words: string) => HAN.test(words);
 const HAN = /[⺀-鿿豈-﫿＀-￯]/;
 
 /** Where a long English word may break. Android knows by itself; a browser may not have the words. */
@@ -16,30 +18,52 @@ const wordsIn = (node: ReactNode): string => (typeof node === 'string' ? node : 
 const KERN = new Map(Object.entries(advances.kern as Record<string, Record<string, string>>).flatMap(([first, rows]) =>
   Object.entries(rows).flatMap(([units, seconds]) => [...seconds].map((second) => [first + second, Number(units) / 2048] as const))));
 
+/** How much larger than their places the letters of an odd size are drawn: Android rounds only where the next one goes. */
+const LARGER: Partial<Record<TextStyle, number>> = { 'cell-name': 12.3 / 12 };
+
 /**
  * Android draws an app's letters on whole pixels: each is a whole number of them wide, and what stands between two adds up before
  * it is rounded. A browser places them anywhere. So each letter gets the space after it that puts the next one where Android has it.
  */
 function lettersOf(style: TextStyle, words: string): ReactNode {
   const all = [...words];
-  const runs: { space: number; letters: string }[] = [];
+  const runs: { space: number; letters: string; natural: number }[] = [];
   let [before, sum] = [0, 0];
   all.forEach((letter, i) => {
-    const wide = widthOf(style, letter);
+    // The dots of a menu's sign come from another font in Android where no Chinese is around them, and are narrower.
+    const wide = widthOf(style, letter) * (letter === '⋯' && !HAN.test(words) ? 0.75 : 1);
     // One that only says where a word may break takes no room.
     sum += letter === SOFT_HYPHEN ? 0 : advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
     const after = i === all.length - 1 ? Math.floor(sum + 0.001) : Math.round(sum);
-    const space = after - before + Math.round(wide) - wide;
+    const natural = letter === '⋯' ? advances.high[style] : wide * (LARGER[style] ?? 1);
+    const space = after - before + Math.round(wide) - natural;
     before = after;
     const run = runs.at(-1);
-    if (run && (run.space === space || letter === SOFT_HYPHEN)) run.letters += letter;
-    else runs.push({ space, letters: letter });
+    if (run && (run.space === space || letter === SOFT_HYPHEN)) {
+      run.letters += letter;
+      run.natural += natural;
+    } else runs.push({ space, letters: letter, natural });
   });
-  return runs.map(({ space, letters }, i) => <span key={i} style={{ letterSpacing: `${(space / 3).toFixed(3)}px` }}>{letters}</span>);
+  // Beside Chinese letters, which are few and wide, the plain spaces come nearest.
+  if (HAN.test(words)) return runs.map(({ space, letters }, i) => <span key={i} style={{ letterSpacing: `${(space / 3).toFixed(3)}px` }}>{letters}</span>);
+  let [wanted, stands] = [0, 0];
+  return runs.map(({ space, letters, natural }, i) => {
+    const count = [...letters].filter((letter) => letter !== SOFT_HYPHEN).length;
+    wanted += natural + space * count;
+    // Chrome cuts each run down to a 64th of a point, by more or less as it comes. Each now loses one 64th, which is nearest to the app.
+    const wide = Math.floor((wanted / 3 - stands) * GRID) / GRID;
+    stands += wide;
+    return <span key={i} style={{ letterSpacing: `${((wide - natural / 3 - 0.003) / Math.max(1, count)).toFixed(4)}px` }}>{letters}</span>;
+  });
 }
 
+const GRID = 64;
+
 /** A letter's own width in pixels of the reference device. A Chinese one, and what the table lacks, is taken for as wide as it is high. */
-const widthOf = (style: TextStyle, letter: string) => (letter === SOFT_HYPHEN ? 0 : advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
+const widthOf = (style: TextStyle, letter: string) => (letter === SOFT_HYPHEN ? 0 : letter === '…' ? advances.high[style] * 72.4 : advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
+
+/** How wide words are on one line, in our points. */
+export const spanOf = (style: TextStyle, words: string) => [...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)) + advances.apart[style], 0) / 3;
 
 /** 1 for a text an odd number of pixels wide, which Android sets half a pixel to the left of the middle. */
 const oddOf = (style: TextStyle, words: string) => ([...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)), 0) + Math.floor([...words].length * advances.apart[style] + 0.001)) % 2;

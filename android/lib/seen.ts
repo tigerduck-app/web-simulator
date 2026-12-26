@@ -1,3 +1,8 @@
+import { createContext } from 'react';
+
+/** Whether the page something is on shows, or lies under another one. */
+export const ShownContext = createContext(true);
+
 const listeners = new Set<() => void>();
 let isInWindow = true;
 let isWatching = false;

@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useBack } from './back';
 import { follow } from './gesture';
+import { ShownContext } from './seen';
 import { fastOutSlowIn, isInstant, run } from './motion';
 
 /** One place in the app: a tab, or a page opened over it. */
-export type Route = 'home' | 'more' | 'settings/home';
-const TAB_ROUTES: readonly Route[] = ['home', 'more'];
+export type Route = 'home' | 'classTable' | 'more' | 'settings/home';
+const TAB_ROUTES: readonly Route[] = ['home', 'classTable', 'more'];
 /** Tabs swap at once, for they lie in no order. Every other page slides, coming and going (NavTransitions.kt). */
 const isTab = (route: Route) => TAB_ROUTES.includes(route);
 
@@ -175,5 +176,5 @@ function Page({ isAway, isInert, node, children }: { isAway: boolean; isInert: b
     node(own.current);
     return () => node(null);
   }, []);
-  return <section ref={own} className="nav-page" data-away={isAway ? '' : undefined} inert={isInert}>{children}</section>;
+  return <section ref={own} className="nav-page" data-away={isAway ? '' : undefined} inert={isInert}><ShownContext.Provider value={!isAway}>{children}</ShownContext.Provider></section>;
 }

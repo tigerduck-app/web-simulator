@@ -60,6 +60,8 @@ export class TigerDuckSimulator extends HTMLElement {
   /** It shows, on its way to the screen, and takes no touch yet. */
   #playing = false;
   #changes = 0;
+  /** The one it was put on the page with: another one is another phone, and changes nothing until it is put there again. */
+  #platform = 'ios';
   #retried = false;
   #waiting = 0;
   #pinging = 0;
@@ -118,12 +120,13 @@ export class TigerDuckSimulator extends HTMLElement {
     };
   }
 
-  /** The phone of the platform it was put on the page with. */
+  /** The phone of its platform. */
   get #phone() {
-    return this.getAttribute('platform') === 'android' ? PHONES.android : PHONES.ios;
+    return this.#platform === 'android' ? PHONES.android : PHONES.ios;
   }
 
   connectedCallback() {
+    this.#platform = this.getAttribute('platform') ?? 'ios';
     this.#style.textContent = styleOf(this.#phone);
     this.#frame.src = new URL(this.#phone.url, ORIGIN).href;
     this.#resize.observe(this);
@@ -218,7 +221,7 @@ export class TigerDuckSimulator extends HTMLElement {
 
   /** Where the simulator of the platform is. */
   get #home() {
-    return new URL(`/${encodeURIComponent(this.getAttribute('platform') ?? 'ios')}/`, ORIGIN);
+    return new URL(`/${encodeURIComponent(this.#platform)}/`, ORIGIN);
   }
 
   /** Runs the simulator, now. */
