@@ -1,0 +1,13 @@
+{
+  "title": "公告",
+  "order": 9,
+  "screens": {
+    "bulletins": { "title": "公告", "from": "more-end", "steps": [{ "tap": { "key": "feature_announcements", "kind": "button" } }, { "wait": 1200 }] },
+    "bulletins-menu": { "title": "公告的選單", "from": "bulletins", "steps": [{ "tap": "action_more_actions" }] },
+    "bulletins-unread": { "title": "只看未讀的公告", "from": "bulletins", "steps": [{ "tap": "bulletin_show_unread_only_action" }] },
+    "bulletins-read": { "title": "滑過去標為已讀", "from": "bulletins", "steps": [{ "drag": [80, 170], "to": [340, 170] }, { "wait": 1200 }] },
+    "bulletin": { "title": "一則學校公告", "from": "bulletins", "steps": [{ "tap": { "demo": "bulletins.0.title", "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
+    "bulletin-settings": { "title": "公告通知", "from": "bulletins-menu", "steps": [{ "tap": "action_settings" }, { "wait": 1200 }] },
+    "bulletin-settings-refused": { "title": "推播設定沒有被接受", "from": "bulletin-settings", "steps": [{ "at": [354, 180] }, { "wait": 2500 }] }
+  }
+}

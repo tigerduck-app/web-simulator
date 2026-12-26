@@ -19,17 +19,19 @@ export function TabPage({ title, actions, className = '', ref, children }: { tit
 }
 
 /** A page opened over another, under a bar that stays with the way back in it (PageScaffold). */
-export function PushedPage({ title, actions, onBack, children }: { title: string; actions?: ReactNode; onBack?: () => void; children: ReactNode }) {
+export function PushedPage({ title, actions, onBack, className = '', floating, foot, children }: { title: string; actions?: ReactNode; onBack?: () => void; className?: string; /** What lies over its content, and what stands under it. */ floating?: ReactNode; foot?: ReactNode; children: ReactNode }) {
   const { t } = useLocale();
   const { pop } = useNav();
   return (
-    <div className="pushed">
+    <div className={`pushed ${foot ? 'has-foot' : ''} ${className}`}>
       <header className="top-bar">
         <Pressable className="icon-button" aria-label={t('action_back')} onClick={onBack ?? pop}><Icon name={icon('automirrored/filled/ArrowBack')} /></Pressable>
-        <Text of="title-large" className="page-title">{title}</Text>
+        <Text of="title-large" className="page-title cut">{title}</Text>
         {actions}
       </header>
       <main className="page">{children}</main>
+      {floating}
+      {foot}
     </div>
   );
 }

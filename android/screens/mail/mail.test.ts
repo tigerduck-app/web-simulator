@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { linked, placeOf, plainOf, prefilled, sizeOf, warningsOf } from './body.ts';
+import { shortSize } from '../../lib/size.ts';
+import { linked, placeOf, plainOf, prefilled, warningsOf } from './body.ts';
 import { inFolder, mailsOf, OWN } from './mailbox.ts';
 
 const NOW = Date.UTC(2026, 11, 15, 1, 41);
@@ -52,5 +53,5 @@ test('a mail with a form reads as plain text, and sizes as Android writes them',
   assert.equal(plainOf(by('教務處'), 'en'), [
     'Midterm exams', 'Dear students,', "Midterm week is coming up. Please check each course's announcements for its exam time.", 'Midterm week See the academic calendar', 'Office of Academic Affairs',
   ].join('\n'));
-  assert.deepEqual([686, 1687, 25_300, 3_400_000].map(sizeOf), ['686 B', '1.69 kB', '25.3 kB', '3.4 MB']);
+  assert.deepEqual([686, 1687, 25_300, 3_400_000].map(shortSize), ['686 B', '1.7 kB', '25 kB', '3.4 MB']);
 });

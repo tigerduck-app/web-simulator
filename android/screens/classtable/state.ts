@@ -1,6 +1,7 @@
 import { createContext, createElement, useContext, useMemo, useState, type ReactNode } from 'react';
-import { COURSES } from '../../lib/demo';
-import { activitiesOf, coursesOf, TERMS, type Owner } from './table';
+import { COURSES, courseOf } from '../../lib/demo';
+import type { Locale } from '../../lib/i18n';
+import { activitiesOf, coursesOf, nameOf, TERMS, type Owner } from './table';
 
 function useTablesState() {
   const [owner, setOwner] = useState<Owner>('own');
@@ -14,6 +15,8 @@ function useTablesState() {
       owner, show: setOwner, own, term, setTerm,
       /** What the student calls their courses, by course code. */
       names,
+      /** What an assignment's course is called: as on the class table while it is on there, else by its own name (assignmentCourseName). */
+      courseName: (courseNo: string, locale: Locale) => nameOf(courseOf(courseNo)!, deleted.has(courseNo) ? {} : names, locale),
       // The demo account has courses in this term alone, and so do the people it keeps.
       courses: owner !== 'own' ? coursesOf(owner) : term === TERMS[0] ? own : [],
       activities: owner === 'own' && term !== TERMS[0] ? [] : activitiesOf(owner),

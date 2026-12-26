@@ -33,7 +33,7 @@ function Card({ feature }: { feature: Feature }) {
   const { push } = useNav();
   const name = t(FEATURES[feature].name);
   return (
-    <Pressable className="feature" aria-label={name} onClick={feature === 'home' || feature === 'classTable' || feature === 'mail' || feature === 'library' ? () => push(feature) : undefined}>
+    <Pressable className="feature" aria-label={name} onClick={feature === 'score' || feature === 'evaluation' || feature === 'informationSystem' || feature === 'emptyClassroom' ? undefined : () => push(feature)}>
       <Icon name={FEATURES[feature].icon} size={32} />
       <Text of="title-large-semibold">{name.replace('Announcements', `Announce${SOFT_HYPHEN}ments`)}</Text>
     </Pressable>

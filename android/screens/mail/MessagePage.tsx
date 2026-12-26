@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { text } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useNav } from '../../lib/nav';
+import { shortSize } from '../../lib/size';
 import { useTheme } from '../../lib/theme';
 import { Dialog } from '../../ui/Dialog';
 import { icon, Icon } from '../../ui/Icon';
@@ -9,8 +10,8 @@ import { Menu } from '../../ui/Menu';
 import { PushedPage } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { hasHan, Text } from '../../ui/Text';
-import { fullDate, linked, placeOf, plainOf, sizeOf, warningsOf, written, type Link } from './body';
-import { cleaned } from './clean';
+import { fullDate, linked, placeOf, plainOf, warningsOf, written, type Link } from './body';
+import { cleaned } from '../../lib/clean';
 import { isExternal, useMail, type Draft, type Message } from './mailbox';
 import { MoveDialog } from './MoveDialog';
 
@@ -101,7 +102,7 @@ export function MessagePage() {
             {mail.attachments.map((one) => (
               <div key={text(one.name, locale)} className="attachment">
                 <Icon name={icon('AttachFile')} size={18} />
-                <span><Text of="body-medium" className="cut">{text(one.name, locale)}</Text><Text of="label-small" className="message-faint">{sizeOf(one.size)}</Text></span>
+                <span><Text of="body-medium" className="cut">{text(one.name, locale)}</Text><Text of="label-small" className="message-faint">{shortSize(one.size)}</Text></span>
                 {/* What a file is opened, saved and shared with is not drawn yet. */}
                 <Pressable className="text-button"><Text of="label-large">{t('school_mail_open')}</Text></Pressable>
                 <Pressable className="text-button"><Text of="label-large">{t('action_save')}</Text></Pressable>

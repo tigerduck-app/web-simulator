@@ -891,3 +891,399 @@ check('keeps a mail back that may still be undone, and asks before it drops one'
   assert.equal(await phone.locator('.mail-card', { hasText: 'Hello' }).count(), 1);
   assert.deepEqual(asked, []);
 });
+
+/** The page that shows, of those in the stack. */
+const topOf = (phone) => phone.locator('.nav-page:not([inert])');
+const drag = async ({ page, at }, [x, y], [toX, toY]) => {
+  await page.mouse.move(...at(x, y));
+  await page.mouse.down();
+  await page.mouse.move(...at(toX, toY), { steps: 8 });
+  await page.mouse.up();
+};
+
+check("leaves a course's sheet where it was under the pages that open from it", async (t) => {
+  const { page, phone, ready, at } = await host(t, 'lang=en&screen=course-end');
+  const wrong = errorsOf(page);
+  await ready();
+  const sheet = phone.locator('.sheet');
+  const scrolled = () => phone.locator('.sheet-room').evaluate((node) => node.scrollTop);
+  const before = await scrolled();
+  assert.ok(before > 0);
+  const row = sheet.getByRole('button', { name: 'Announcements' });
+  assert.equal(await row.locator('.course-unread').count(), 1);
+  // Pressed twice, it opens one page.
+  await row.dblclick();
+  await topOf(phone).getByText('Midterm scope and room').waitFor();
+  await pause(400);
+  assert.equal(await phone.locator('.nav-page').count(), 3);
+  assert.equal(await sheet.isVisible(), false);
+  // An Escape takes off the page, and leaves the sheet; what was opened is read, here and on the sheet.
+  for (const title of ['Midterm scope and room', 'Homework 3: balanced binary trees']) {
+    const card = topOf(phone).locator('.discussion', { hasText: title });
+    assert.equal(await card.locator('.unread-dot').count(), 1);
+    await card.click();
+    await topOf(phone).locator('.article').waitFor();
+    await page.keyboard.press('Escape');
+    await topOf(phone).locator('.discussion').first().waitFor();
+    await pause(400);
+    assert.equal(await card.locator('.unread-dot').count(), 0);
+  }
+  // A swipe back held halfway shows the sheet up to where the page begins.
+  await page.mouse.move(...at(5, 500));
+  await page.mouse.down();
+  await page.mouse.move(...at(210, 500), { steps: 8 });
+  await pause(100);
+  const edge = await topOf(phone).evaluate((node) => node.getBoundingClientRect().left);
+  assert.ok(edge > 40);
+  const layer = await phone.locator('.sheet-behind').evaluate((node) => ({ left: node.getBoundingClientRect().left, cut: Number(getComputedStyle(node).clipPath.match(/([\d.]+)%/)[1]) / 100 }));
+  assert.ok(Math.abs(layer.left + 412 * (1 - layer.cut) - edge) < 2);
+  await page.mouse.up();
+  await sheet.waitFor();
+  await pause(500);
+  assert.deepEqual([await scrolled(), await row.locator('.course-unread').count(), await phone.locator('.sheet-behind').getAttribute('style')], [before, 0, '']);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'detached' });
+  assert.deepEqual(wrong, []);
+});
+
+check('fetches a file, stops when asked to, and deletes it, whichever page it is on', async (t) => {
+  const { phone, ready, page } = await host(t, 'lang=en&screen=moodle-announcement');
+  await ready();
+  const wrong = errorsOf(page);
+  const row = topOf(phone).getByRole('button', { name: 'hw3.pdf' });
+  await row.click();
+  await row.getByRole('progressbar').waitFor();
+  await row.click();
+  await pause(700);
+  assert.equal(await row.locator('.moodle-end').count(), 1);
+  assert.equal(await row.getByRole('progressbar').count(), 0);
+  // It comes in also after its page has gone.
+  await row.click();
+  await page.keyboard.press('Escape');
+  await pause(900);
+  await topOf(phone).locator('.discussion', { hasText: 'Homework 3' }).click();
+  assert.equal(await row.locator('.moodle-end').count(), 0);
+  await row.click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Share or save' }).waitFor();
+  await phone.getByRole('menuitem').nth(2).click();
+  await row.locator('.moodle-end').waitFor();
+  await pause(300);
+  await row.click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Share or save' }).click();
+  await row.locator('.moodle-end').waitFor({ state: 'detached' });
+  // One of the same name on another page is another file.
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  await topOf(phone).locator('.assignments .row').first().click();
+  assert.equal(await row.locator('.moodle-end').count(), 1);
+  assert.deepEqual(wrong, []);
+});
+
+const inJson = (words) => JSON.stringify(words).slice(1, -1);
+
+check('sets blocks beside each other in a text apart', async (t) => {
+  const errors = [];
+  const { phone, ready } = await host(t, 'lang=en&screen=moodle-announcement', {
+    before: async (page) => {
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+      await page.route(/android\/demo\/demo\.json/, async (route) => {
+        const answer = await route.fetch();
+        await route.fulfill({ response: answer, body: (await answer.text()).replace('<p>Homework 3 is out', () => '<div><p>One</p></div><div><p>Two</p></div>Three<p>Homework 3 is out') });
+      });
+    },
+  });
+  await ready();
+  assert.deepEqual((await topOf(phone).locator('.rich > .text').allInnerTexts()).slice(0, 3), ['One', 'Two', 'Three']);
+  assert.deepEqual(errors, []);
+});
+
+check("runs and asks for nothing that a course's own words bring", async (t) => {
+  const asked = [];
+  const { phone, ready } = await host(t, 'lang=en&screen=moodle-announcement', {
+    before: async (page) => {
+      await page.route(/pictures\.test/, (route) => {
+        asked.push(route.request().url());
+        return route.abort();
+      });
+      await page.route(/android\/demo\/demo\.json/, async (route) => {
+        const answer = await route.fetch();
+        const words = await answer.text();
+        // Vite serves the file as a string of JSON, so what goes into it is escaped twice.
+        const evil = inJson(inJson('<img src="x" onerror="window.ran = 1"><img src="https://pictures.test/a.png"><script>window.ran = 1</script><b onclick="window.ran = 1" style="background: url(https://pictures.test/b.png)">Bold</b> <a href="javascript:window.ran = 1">bad link</a> '));
+        const body = words.replace('Homework 3 is out', () => `${evil}Homework 3 is out`);
+        assert.notEqual(body, words);
+        await route.fulfill({ response: answer, body });
+      });
+    },
+  });
+  await ready();
+  // What came is markup that would run, were it let in.
+  const came = await phone.evaluate(async () => JSON.stringify((await import('/android/demo/demo.json?import')).default.moodle.courses[0].announcements[1].message.en));
+  assert.match(JSON.parse(came), /<b onclick="window\.ran = 1" style="background: url\(https:/);
+  const isLive = await phone.evaluate((html) => {
+    const room = document.createElement('div');
+    document.body.append(room);
+    room.innerHTML = html;
+    room.querySelector('b').click();
+    const ran = window.ran;
+    room.remove();
+    delete window.ran;
+    return ran;
+  }, JSON.parse(came));
+  assert.equal(isLive, 1);
+  await pause(300);
+  await phone.evaluate(() => delete window.ran);
+  asked.length = 0;
+  await topOf(phone).locator('.rich b').click();
+  await topOf(phone).getByText('bad link').click();
+  await pause(300);
+  assert.equal(await phone.evaluate(() => window.ran), undefined);
+  assert.deepEqual(asked, []);
+  assert.equal(await topOf(phone).locator('.rich :is(img, script, [onclick], [href], [data-url], [role=link])').count(), 0);
+});
+
+check('searches the people and the files of a course', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=moodle-members');
+  await ready();
+  const field = topOf(phone).getByRole('textbox', { name: 'Search' });
+  const people = topOf(phone).locator('.member');
+  assert.equal(await people.count(), 20);
+  assert.match(await people.nth(3).innerText(), /Me/);
+  await topOf(phone).getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('switch', { name: 'Pin myself' }).click();
+  assert.doesNotMatch(await people.nth(3).innerText(), /Me/);
+  await field.fill('  LIN ');
+  assert.ok(await people.count() < 5);
+  await field.fill('zzz');
+  await topOf(phone).getByText('No matches').waitFor();
+  await topOf(phone).getByRole('button', { name: 'Clear text' }).click();
+  assert.equal(await people.count(), 20);
+});
+
+check("opens a grade's feedback in its place, and holds what was unread in a thread that is open", async (t) => {
+  const { phone, ready, tell } = await host(t, 'lang=en&screen=moodle-grades');
+  await ready();
+  const grade = topOf(phone).getByRole('button', { name: 'Homework 1: arrays and lists' });
+  await grade.click();
+  await topOf(phone).getByText('Well done.').waitFor();
+  await grade.click();
+  assert.equal(await topOf(phone).locator('.grade-feedback').count(), 0);
+  await tell({ screen: 'moodle-thread' });
+  await ready();
+  assert.equal(await topOf(phone).locator('.unread-dot').count(), 3);
+  await topOf(phone).getByRole('button', { name: 'Back' }).click();
+  await topOf(phone).locator('.discussion').first().waitFor();
+  await pause(400);
+  assert.equal(await topOf(phone).locator('.unread-dot').count(), 0);
+});
+
+check('writes to a member from the mailbox, once that is signed in', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=moodle-member');
+  await ready();
+  const address = topOf(phone).getByRole('button', { name: 'wang.hm@mail.ntust.example' });
+  await address.click();
+  await pause(400);
+  assert.equal(await phone.locator('.compose').count(), 0);
+  await phone.getByRole('tab', { name: 'Mail' }).click();
+  await topOf(phone).getByRole('button', { name: 'Sign in' }).click();
+  await phone.getByRole('tab', { name: 'Class table' }).click();
+  await topOf(phone).locator('.block', { hasText: 'Data' }).first().click();
+  await phone.locator('.sheet').getByRole('button', { name: 'Members' }).click();
+  await topOf(phone).getByRole('button', { name: 'Wang Hsiao-Ming' }).click();
+  await address.click();
+  await topOf(phone).locator('.compose').waitFor();
+  assert.deepEqual(await bubblesOf(phone, 0), ['wang.hm@mail.ntust.example']);
+});
+
+check("opens an assignment from Home's row, but not by a swipe or a hold of it", async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en');
+  await ready();
+  const row = phone.locator('.assignments .row').first();
+  const { x, y } = await row.evaluate((node) => node.getBoundingClientRect().toJSON());
+  await drag({ page, at }, [x + 250, y + 20], [x + 210, y + 20]);
+  await pause(300);
+  await row.click({ button: 'right' });
+  await phone.getByRole('menu').waitFor();
+  await page.keyboard.press('Escape');
+  await pause(300);
+  assert.equal(await phone.locator('.nav-page').count(), 1);
+  await row.click();
+  await topOf(phone).getByText('14 hr').waitFor();
+  assert.match(await topOf(phone).innerText(), /Data Structures[^]*Homework 3: Balanced Binary Trees/);
+});
+
+check("names an assignment's course as the student does on the class table, for as long as it is there", async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=classtable');
+  await ready();
+  await blockOf(phone, 'Data Structures').first().click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Rename' }).click();
+  await phone.getByRole('dialog').getByRole('textbox').first().fill('Zebra');
+  await phone.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click();
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  const row = phone.locator('.assignments .row').first();
+  assert.match(await row.innerText(), /Zebra/);
+  await row.click();
+  await topOf(phone).getByText('Zebra', { exact: true }).waitFor({ timeout: 2000 });
+  await phone.getByRole('tab', { name: 'Class table' }).click();
+  await deleteCourse(phone, 'Zebra');
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  assert.match(await row.innerText(), /Data Structures/);
+});
+
+check('turns the months by arrow and by finger, and Today back', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=calendar');
+  await ready();
+  const wrong = errorsOf(page);
+  const title = () => topOf(phone).locator('.month-bar .text').innerText();
+  const day = () => topOf(phone).locator('.section-title').innerText();
+  const next = topOf(phone).getByRole('button', { name: 'Next month' });
+  assert.deepEqual([await title(), await day()], ['2026/12', 'Dec 15 (Today)']);
+  // Two quick taps are two months.
+  await next.dblclick();
+  await pause(500);
+  assert.equal(await title(), '2027/2');
+  assert.equal(await topOf(phone).locator('.month-grid:not([inert]) .day').count(), 28);
+  await topOf(phone).getByRole('button', { name: /February 3, 2027/ }).click();
+  await topOf(phone).getByText('No events on this day').waitFor();
+  await topOf(phone).getByRole('button', { name: 'Today' }).click();
+  await pause(500);
+  assert.deepEqual([await title(), await day()], ['2026/12', 'Dec 15 (Today)']);
+  await drag({ page, at }, [300, 230], [80, 230]);
+  await pause(500);
+  assert.equal(await title(), '2027/1');
+  // A finger that goes back leaves it, and picks no day.
+  await page.mouse.move(...at(200, 230));
+  await page.mouse.down();
+  await page.mouse.move(...at(150, 230), { steps: 4 });
+  await pause(150);
+  await page.mouse.up();
+  await pause(500);
+  assert.deepEqual([await title(), await day()], ['2027/1', 'Dec 15 (Today)']);
+  // However many moves a finger makes, the month goes as far as it does; and one that it stops on the way goes on from where it is.
+  const left = () => topOf(phone).locator('.month-strip').evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).e);
+  await page.mouse.move(...at(300, 230));
+  await page.mouse.down();
+  await page.mouse.move(...at(200, 230), { steps: 50 });
+  assert.ok(Math.abs(await left() + 92) < 2, `${await left()}`);
+  await pause(150);
+  await page.mouse.up();
+  await pause(500);
+  assert.equal(await title(), '2027/1');
+  const stopped = await phone.evaluate(async () => {
+    const [next, strip, room] = [document.querySelector('.nav-page:not([inert]) [aria-label="Next month"]'), document.querySelector('.month-strip'), document.querySelector('.month-window')];
+    const monthsIn = () => {
+      const [year, month] = document.querySelector('.month-bar .text').textContent.split('/').map(Number);
+      return year * 12 + month - new DOMMatrix(getComputedStyle(strip).transform).e / strip.offsetWidth;
+    };
+    const touch = (type, clientX) => room.dispatchEvent(new PointerEvent(type, { pointerId: 1, isPrimary: true, bubbles: true, buttons: 1, clientX, clientY: 230 }));
+    const frames = async (count) => { for (let i = 0; i < count; i += 1) await new Promise(requestAnimationFrame); };
+    next.click();
+    next.click();
+    next.click();
+    await frames(3);
+    touch('pointerdown', 200);
+    const before = monthsIn();
+    touch('pointermove', 209);
+    await frames(2);
+    const after = monthsIn();
+    touch('pointercancel', 209);
+    return after - before;
+  });
+  assert.ok(Math.abs(stopped) < 0.5, `it jumps by ${stopped} months`);
+  await pause(600);
+  // Left while it turns, it turns nothing any more.
+  await phone.evaluate(() => {
+    document.querySelector('.nav-page:not([inert]) [aria-label="Next month"]').click();
+    document.querySelectorAll('[role=tab]')[0].click();
+  });
+  await pause(500);
+  assert.deepEqual(wrong, []);
+});
+
+check('opens a deadline of the calendar only while its course is on the class table', async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=classtable');
+  await ready();
+  await deleteCourse(phone, 'Data Structures');
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await topOf(phone).getByRole('button', { name: 'Calendar' }).click();
+  await topOf(phone).getByText('Homework 3').waitFor();
+  assert.equal(await topOf(phone).locator('button.event').count(), 0);
+  await topOf(phone).getByRole('button', { name: /December 20/ }).click();
+  await topOf(phone).locator('button.event').click();
+  await topOf(phone).getByText('Group 3').waitFor();
+  // With no course left on it every deadline opens, as in the app (openableAssignmentIds).
+  await phone.getByRole('tab', { name: 'Class table' }).click();
+  for (const name of ['Operating Systems', 'Linear Algebra', 'Art and Life', 'Give me']) await deleteCourse(phone, name);
+  assert.equal(await phone.locator('.block:not(.club-block)').count(), 0);
+  await phone.getByRole('tab', { name: 'More' }).click();
+  await topOf(phone).getByRole('button', { name: 'Calendar' }).click();
+  await topOf(phone).getByText('Homework 3').click();
+  await topOf(phone).getByText('Implement an').first().waitFor();
+});
+
+check('reads the bulletins by a swipe, all at once and by opening one', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=bulletins');
+  await ready();
+  const unread = () => topOf(phone).locator('.bulletin-dot').count();
+  const only = topOf(phone).getByRole('switch', { name: 'Unread only' });
+  assert.equal(await unread(), 2);
+  await drag({ page, at }, [80, 170], [330, 170]);
+  await pause(400);
+  assert.equal(await unread(), 1);
+  await drag({ page, at }, [80, 170], [330, 170]);
+  await pause(400);
+  assert.equal(await unread(), 2);
+  // To the left there is nothing.
+  await drag({ page, at }, [330, 170], [80, 170]);
+  await pause(400);
+  assert.equal(await unread(), 2);
+  await topOf(phone).locator('.bulletin-card').first().click();
+  await topOf(phone).getByText('Unable to load content').waitFor();
+  await page.keyboard.press('Escape');
+  await pause(400);
+  assert.equal(await unread(), 1);
+  await only.click();
+  assert.equal(await topOf(phone).locator('.bulletin-card').count(), 1);
+  await only.click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Mark all as read' }).click();
+  await topOf(phone).getByText('No unread bulletins').waitFor();
+  await pause(300);
+  await only.click({ button: 'right' });
+  assert.ok(await phone.getByRole('menuitem', { name: 'Mark all as read' }).isDisabled());
+});
+
+check('pulls down a search over the bulletins, which stays while there is something in it', async (t) => {
+  const { page, phone, at, ready } = await host(t, 'lang=en&screen=bulletins');
+  await ready();
+  const field = topOf(phone).getByRole('textbox', { name: 'Search bulletins' });
+  assert.equal(await field.count(), 0);
+  await drag({ page, at }, [200, 400], [200, 480]);
+  await field.fill('徵才');
+  assert.equal(await topOf(phone).locator('.bulletin-card').count(), 1);
+  await drag({ page, at }, [200, 500], [200, 400]);
+  assert.equal(await field.count(), 1);
+  await field.fill('zzz');
+  await topOf(phone).getByText('No bulletins match').waitFor();
+  await field.fill('');
+  await field.blur();
+  await drag({ page, at }, [200, 600], [200, 500]);
+  assert.equal(await field.count(), 0);
+});
+
+check("says that the push settings were not taken, until they are opened anew", async (t) => {
+  const { page, phone, ready } = await host(t, 'lang=en&screen=bulletin-settings');
+  await ready();
+  const push = topOf(phone).getByRole('switch', { name: 'Push notifications' });
+  // On, as the app has it from the start. The server refuses the demo account the change, and it stays.
+  assert.equal(await push.getAttribute('aria-checked'), 'true');
+  await push.click();
+  const words = topOf(phone).getByLabel("The server didn't accept the change");
+  await words.waitFor();
+  assert.equal(await push.getAttribute('aria-checked'), 'true');
+  await page.keyboard.press('Escape');
+  await pause(400);
+  await topOf(phone).getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Settings' }).click();
+  await push.waitFor();
+  assert.equal(await words.count(), 0);
+});

@@ -5,8 +5,9 @@ import { ShownContext } from './seen';
 import { fastOutSlowIn, isInstant, run } from './motion';
 
 /** One place in the app: a tab, or a page opened over it. */
-export type Route = 'home' | 'classTable' | 'mail' | 'library' | 'more' | 'mail/message' | 'mail/compose' | 'settings/home';
-const TAB_ROUTES: readonly Route[] = ['home', 'classTable', 'mail', 'library', 'more'];
+export type Route = 'home' | 'classTable' | 'mail' | 'library' | 'more' | 'calendar' | 'announcements' | 'mail/message' | 'mail/compose' | 'settings/home' | 'settings/bulletins' | 'bulletin'
+  | 'course/announcements' | 'course/announcement' | 'course/files' | 'course/text' | 'course/assignments' | 'course/grades' | 'course/members' | 'course/member' | 'course/forum' | 'course/thread' | 'assignment';
+const TAB_ROUTES: readonly Route[] = ['home', 'classTable', 'mail', 'library', 'more', 'calendar', 'announcements'];
 /** Tabs swap at once, for they lie in no order. Every other page slides, coming and going (NavTransitions.kt). */
 const isTab = (route: Route) => TAB_ROUTES.includes(route);
 
@@ -24,15 +25,19 @@ const FULL_SWIPE = 1.143;
 interface Entry {
   key: number;
   route: Route;
+  /** What of its kind the page shows. */
+  of?: string;
 }
 interface Nav {
   /** The page that shows. */
   route: Route;
-  push: (route: Route) => void;
+  push: (route: Route, of?: string) => void;
   pop: () => void;
   /** Goes to a tab, and does `first` on the way, once the page that shows lets go of itself. */
   openTab: (route: Route, first?: () => void) => void;
   asker: { current?: (move: () => void) => void };
+  /** Has what stands over a page, as its sheet, go with it. */
+  over: (key: number, node: HTMLElement | null) => void;
 }
 const Context = createContext<Nav | null>(null);
 export function useNav(): Nav {
@@ -40,6 +45,16 @@ export function useNav(): Nav {
   if (!nav) throw new Error('useNav needs a NavHost above it');
   return nav;
 }
+
+interface Place {
+  key: number;
+  of?: string;
+  /** No page lies over it. */
+  isTop: boolean;
+}
+const PlaceContext = createContext<Place>({ key: 0, isTop: true });
+/** The place in the stack of the page that something is on. */
+export const usePlace = () => useContext(PlaceContext);
 
 /** Asks the page before the bar's tabs take its place (LeaveGuard). It makes the `move` that `ask` is given at once, later or never. */
 export function useAskBeforeLeaving(ask: (move: () => void) => void) {
@@ -67,24 +82,29 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
   const off = useRef(0);
   const stop = useRef(() => {});
   const nodes = useRef(new Map<number, HTMLElement>());
+  const overs = useRef(new Map<number, HTMLElement>());
 
   const draw = useCallback((share: number, top: number, under?: number) => {
     off.current = share;
     const [upper, lower] = [nodes.current.get(top), under === undefined ? undefined : nodes.current.get(under)];
     if (upper) upper.style.transform = share ? `translateX(${share * 100}%)` : '';
     if (lower) Object.assign(lower.style, { visibility: 'visible', transform: share < 1 ? `translateX(${-(1 - share) * DRIFT * 100}%)` : '' });
+    // A sheet over the page goes as far, and ends where the page on its way in begins (CourseSheetOver).
+    const over = under === undefined ? undefined : overs.current.get(under);
+    if (over) Object.assign(over.style, { visibility: 'visible', transform: share < 1 ? `translateX(${-(1 - share) * DRIFT * 100}%)` : '', clipPath: share < 1 ? `inset(0 ${(1 - share) * (1 - DRIFT) * 100}% 0 0)` : '' });
   }, []);
 
   /** Ends whatever moves, and has every page stand where it rests. */
   const settle = useCallback(() => {
     stop.current();
-    for (const { style } of nodes.current.values()) Object.assign(style, { visibility: '', transform: '' });
+    for (const { style } of [...nodes.current.values(), ...overs.current.values()]) Object.assign(style, { visibility: '', transform: '', clipPath: '' });
   }, []);
 
-  const push = useCallback((route: Route) => {
+  const push = useCallback((route: Route, of?: string) => {
     // As Android's `launchSingleTop`: what shows is not opened a second time.
-    if (latest.current.at(-1)!.route === route) return;
-    const top = { key: keys.current++, route };
+    const shown = latest.current.at(-1)!;
+    if (shown.route === route && shown.of === of) return;
+    const top = { key: keys.current++, route, of };
     setStack((all) => [...all, top]);
     settle();
     if (isTab(route) || isInstant()) return setMoving(undefined);
@@ -171,8 +191,9 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
     });
   };
 
+  const over = useCallback((key: number, node: HTMLElement | null) => void (node ? overs.current.set(key, node) : overs.current.delete(key)), []);
   const top = stack.at(-1)!;
-  const nav = useMemo(() => ({ route: top.route, push, pop, openTab, asker }), [top.route]);
+  const nav = useMemo(() => ({ route: top.route, push, pop, openTab, asker, over }), [top.route]);
   const drawn = moving?.isLeaving ? [...stack, moving.top] : stack;
   return (
     <Context.Provider value={nav}>
@@ -182,7 +203,7 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
             const isUnder = entry !== top;
             const shows = !isUnder || moving !== undefined && entry.key === (moving.isLeaving ? moving.top.key : stack.at(-2)?.key);
             return (
-              <Page key={entry.key} isAway={!shows} isInert={isUnder} node={(node) => void (node ? nodes.current.set(entry.key, node) : nodes.current.delete(entry.key))}>
+              <Page key={entry.key} place={{ key: entry.key, of: entry.of, isTop: !isUnder }} isAway={!shows} isInert={isUnder} node={(node) => void (node ? nodes.current.set(entry.key, node) : nodes.current.delete(entry.key))}>
                 {page(entry.route)}
               </Page>
             );
@@ -194,12 +215,12 @@ export function NavHost({ page, children }: { page: (route: Route) => ReactNode;
 }
 
 /** What of the stack does not show keeps its place and its state. The page under the one that shows is drawn as soon as that is dragged. */
-function Page({ isAway, isInert, node, children }: { isAway: boolean; isInert: boolean; node: (node: HTMLElement | null) => void; children: ReactNode }) {
+function Page({ place, isAway, isInert, node, children }: { place: Place; isAway: boolean; isInert: boolean; node: (node: HTMLElement | null) => void; children: ReactNode }) {
   const own = useRef<HTMLElement>(null);
   // Before the stack above it sets off, which moves it.
   useLayoutEffect(() => {
     node(own.current);
     return () => node(null);
   }, []);
-  return <section ref={own} className="nav-page" data-away={isAway ? '' : undefined} inert={isInert}><ShownContext.Provider value={!isAway}>{children}</ShownContext.Provider></section>;
+  return <section ref={own} className="nav-page" data-away={isAway ? '' : undefined} inert={isInert}><PlaceContext.Provider value={place}><ShownContext.Provider value={!isAway}>{children}</ShownContext.Provider></PlaceContext.Provider></section>;
 }

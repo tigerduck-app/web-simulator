@@ -32,16 +32,16 @@ const stop = (event: SyntheticEvent) => event.stopPropagation();
 
 /**
  * One window over the pages, there for as long as it is drawn. While it `leaves` nothing in it answers any more, and what lies under it
- * does again. It takes the focus, and gives it back to what had it.
+ * does again. It takes the focus, and gives it back to what had it. One that `isUnder` another page waits there with its own, out of reach.
  */
-export function Layer({ leaves = false, children, className = '', ...props }: HTMLAttributes<HTMLDivElement> & { leaves?: boolean }) {
+export function Layer({ leaves = false, isUnder = false, node, children, className = '', ...props }: HTMLAttributes<HTMLDivElement> & { leaves?: boolean; isUnder?: boolean; node?: (node: HTMLDivElement | null) => void }) {
   const layers = useContext(Context);
   if (!layers) throw new Error('Layer needs a LayerHost above it');
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const { room, open, enter, leave } = layers;
   useLayoutEffect(() => {
-    if (leaves) return;
+    if (leaves || isUnder) return;
     const opener = document.activeElement;
     enter(id);
     box.current?.focus({ preventScroll: true });
@@ -50,7 +50,11 @@ export function Layer({ leaves = false, children, className = '', ...props }: HT
       // Once the page is free again: what is inert takes no focus.
       requestAnimationFrame(() => opener instanceof HTMLElement && opener.isConnected && (!document.activeElement || document.activeElement === document.body || document.activeElement.closest('[inert]')) && opener.focus({ preventScroll: true }));
     };
-  }, [leaves]);
+  }, [leaves, isUnder]);
+  useLayoutEffect(() => {
+    node?.(box.current);
+    return () => node?.(null);
+  }, [room]);
   if (!room) return null;
-  return createPortal(<div ref={box} tabIndex={-1} inert={leaves || (open.includes(id) && open.at(-1) !== id)} className={`layer ${className}`} {...props} onPointerDown={(event) => { stop(event); props.onPointerDown?.(event); }} onContextMenu={stop} onClick={stop}>{children}</div>, room);
+  return createPortal(<div ref={box} tabIndex={-1} inert={leaves || isUnder || (open.includes(id) && open.at(-1) !== id)} className={`layer ${className}`} {...props} onPointerDown={(event) => { stop(event); props.onPointerDown?.(event); }} onContextMenu={stop} onClick={stop}>{children}</div>, room);
 }

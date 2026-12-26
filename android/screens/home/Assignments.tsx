@@ -1,13 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
-import { assignmentsOf, courseOf, text, type Assignment } from '../../lib/demo';
+import { assignmentsOf, courseOf, type Assignment } from '../../lib/demo';
 import { useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
+import { useNav } from '../../lib/nav';
 import { clock, DAY_MS, dayOf, HOUR_MS, MINUTE_MS, monthDay, useNow } from '../../lib/time';
 import { icon, Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
 import { Pressable } from '../../ui/Pressable';
 import { useSwipe } from '../../ui/swipe';
 import { Text } from '../../ui/Text';
+import { useTables } from '../classtable/state';
 import { useHome, type Filter } from './state';
 
 /** Home's assignments (HomeSections.kt, HomeAssignmentList.kt): three tabs and the rows of the one chosen. */
@@ -69,7 +71,9 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
   const place = useRef<HTMLDivElement>(null);
   const [hasMenu, setMenu] = useState(false);
   const { row, drag } = useSwipe({ onLeft: () => toggleIgnored(id) });
-  const { handlers } = useFinger({ onHold: () => setMenu(true), drag: submitted || isCourseIgnored ? undefined : drag });
+  const { push } = useNav();
+  const { courseName } = useTables();
+  const { spent, handlers } = useFinger({ onHold: () => setMenu(true), drag: submitted || isCourseIgnored ? undefined : drag });
 
   const left = due - now;
   const later = t('assignment_time_suffix_later');
@@ -94,7 +98,7 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
     <div ref={place} className="row-place">
       <div ref={row} className="row-clip">
         <span className="row-swipe" aria-hidden="true"><Icon name={isIgnored ? icon('Visibility') : icon('VisibilityOff')} size={26} /></span>
-        <Pressable className={`row ${isIgnored ? 'is-ignored' : ''}`} {...handlers}>
+        <Pressable className={`row ${isIgnored ? 'is-ignored' : ''}`} {...handlers} onClick={() => spent.current || push('assignment', id)}>
           <i className="row-bar" style={{ background: course.colorHex }} />
           <span className="row-words">
             <span className="row-line">
@@ -102,7 +106,7 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
               {relative ? <Text of="label-small-regular" className={`due ${tone}`} hidden>{relative + mark}</Text> : null}
             </span>
             <span className="row-line">
-              <Text of="label-small" className="cut row-course">{text(course.name, locale)}</Text>
+              <Text of="label-small" className="cut row-course">{courseName(courseNo, locale)}</Text>
               {relative ? <Text of="label-small" className="row-date" label={spoken}>{date + mark}</Text> : null}
             </span>
           </span>

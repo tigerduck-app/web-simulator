@@ -45,7 +45,6 @@ export function placeOf({ words, href }: Link): { host: string; claimed?: string
   return { host: host || href, claimed: host && claimed && claimed !== host ? claimed : undefined };
 }
 
-export const sizeOf = (bytes: number) => (bytes < 1000 ? `${bytes} B` : bytes < 1e6 ? `${(bytes / 1000).toFixed(bytes < 1e4 ? 2 : 1)} kB` : `${(bytes / 1e6).toFixed(1)} MB`);
 /** `yyyy/MM/dd HH:mm`. */
 export function fullDate(ms: number): string {
   const [month, day] = monthDay(ms).split('/').map((part) => part.padStart(2, '0'));

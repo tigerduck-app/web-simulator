@@ -1,0 +1,9 @@
+{
+  "title": "行事曆",
+  "order": 8,
+  "screens": {
+    "calendar": { "title": "行事曆", "from": "more", "steps": [{ "tap": { "key": "feature_calendar", "kind": "button" } }, { "wait": 1200 }] },
+    "calendar-day": { "title": "有作業的一天", "from": "calendar", "steps": [{ "tap": { "label": { "zh": "2026年12月20日", "en": "December 20" }, "match": "contains", "kind": "button" } }] },
+    "calendar-month": { "title": "下個月", "from": "calendar", "steps": [{ "tap": "calendar_next_month" }, { "wait": 1200 }] }
+  }
+}

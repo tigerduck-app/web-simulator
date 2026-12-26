@@ -33,6 +33,8 @@ export function monthDay(ms: number): string {
   return `${at.getUTCMonth() + 1}/${at.getUTCDate()}`;
 }
 
+export const yearOf = (ms: number) => new Date(ms + TAIPEI_MS).getUTCFullYear();
+
 const WEEKDAYS = { zh: '一二三四五六日', en: 'MTWTFSS' };
 /** The app's `M/d (EEEEE)`. */
 export const dayLabel = (ms: number, locale: Locale) => `${monthDay(ms)} (${WEEKDAYS[locale][weekdayOf(dayOf(ms)) - 1]})`;

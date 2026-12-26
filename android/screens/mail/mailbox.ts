@@ -64,6 +64,8 @@ export const inFolder = (mails: readonly Message[], folder: Folder | 'all', unre
 export interface Draft {
   kind: 'new' | 'reply' | 'replyAll' | 'forward' | 'draft';
   of?: Message;
+  /** Whom a new one is to. */
+  to?: string;
 }
 
 function useMailState() {
