@@ -428,9 +428,9 @@ check('puts the page under a swipe back in its place where nothing may move', as
 check('takes one page off when Escape comes during a swipe back', async (t) => {
   const { page, phone, at, ready } = await host(t, 'lang=en&screen=more');
   await ready();
-  await phone.getByRole('button', { name: 'Home', exact: true }).click();
-  await phone.getByRole('button', { name: 'More actions' }).click();
-  await phone.getByRole('menuitem', { name: 'Settings' }).click();
+  await topOf(phone).getByRole('button', { name: 'Settings' }).click();
+  await pause(450);
+  await topOf(phone).getByRole('button', { name: 'Class table', exact: true }).click();
   await pause(500);
   assert.equal(await phone.locator('.nav-page').count(), 4);
   await page.mouse.move(...at(6, 500));

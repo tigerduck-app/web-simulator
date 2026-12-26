@@ -19,19 +19,10 @@ import { ClassTableScreen } from './screens/classtable/ClassTableScreen';
 import { TablesState, useTables } from './screens/classtable/state';
 import { switcherItems } from './screens/classtable/switcher';
 import type { Owner } from './screens/classtable/table';
-import { AnnouncementPage, AnnouncementsPage } from './screens/course/AnnouncementPages';
-import { AssignmentPage, AssignmentsPage } from './screens/course/AssignmentPages';
-import { FilesPage, TextPage } from './screens/course/FilePages';
-import { ForumPage, ThreadPage } from './screens/course/ForumPages';
-import { GradesPage } from './screens/course/GradesPage';
-import { MemberPage, MembersPage } from './screens/course/MemberPages';
-import { PalAssignmentPage } from './screens/course/PalAssignmentPage';
 import { MoodleState } from './screens/course/state';
 import { LibraryScreen } from './screens/library/LibraryScreen';
-import { ComposePage } from './screens/mail/ComposePage';
 import { MailState } from './screens/mail/mailbox';
 import { MailScreen } from './screens/mail/MailScreen';
-import { MessagePage } from './screens/mail/MessagePage';
 import { MoreScreen } from './screens/more/MoreScreen';
 import { BottomBar } from './ui/BottomBar';
 import { icon } from './ui/Icon';
@@ -40,24 +31,25 @@ import { Menu } from './ui/Menu';
 import { SystemBars } from './ui/SystemBars';
 import { toast, Toast } from './ui/toast';
 
+const Course = later(() => import('./screens/course/pages').then((all) => all.CoursePages));
+const Message = later(() => import('./screens/mail/MessagePage').then((all) => all.MessagePage));
+const Compose = later(() => import('./screens/mail/ComposePage').then((all) => all.ComposePage));
 const Scores = later(() => import('./screens/scores/ScoresScreen').then((all) => all.ScoresScreen));
 const Evaluation = later(() => import('./screens/evaluation/EvaluationScreen').then((all) => all.EvaluationScreen));
 const Information = later(() => import('./screens/information/InformationScreen').then((all) => all.InformationScreen));
 const Classrooms = later(() => import('./screens/classrooms/ClassroomsScreen').then((all) => all.ClassroomsScreen));
-
 const Licenses = later(() => import('./screens/settings/LicensePages').then((all) => all.LicensePages));
 const Settings = later(() => import('./screens/settings/pages').then((all) => all.SettingsPages));
 const Overlays = later(() => import('./screens/classtable/Overlays').then((all) => all.TableOverlays));
 const Browser = later(() => import('./screens/browser/Browser').then((all) => all.Browser));
 
-const PAGES: Record<Exclude<Route, `settings/${string}`>, () => React.ReactNode> = {
+const PAGES: Record<Exclude<Route, `settings/${string}` | `course/${string}` | 'assignment'>, () => React.ReactNode> = {
   home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, mail: () => <MailScreen />, library: () => <LibraryScreen />, more: () => <MoreScreen />, calendar: () => <CalendarScreen />, announcements: () => <BulletinsScreen />,
-  'mail/message': () => <MessagePage />, 'mail/compose': () => <ComposePage />, bulletin: () => <BulletinPage />,
-  'course/announcements': () => <AnnouncementsPage />, 'course/announcement': () => <AnnouncementPage />, 'course/files': () => <FilesPage />, 'course/text': () => <TextPage />, 'course/assignments': () => <AssignmentsPage />,
-  'course/grades': () => <GradesPage />, 'course/members': () => <MembersPage />, 'course/member': () => <MemberPage />, 'course/forum': () => <ForumPage />, 'course/thread': () => <ThreadPage />, assignment: () => <AssignmentPage />, 'course/pal-assignment': () => <PalAssignmentPage />,
+  'mail/message': () => <Message />, 'mail/compose': () => <Compose />, bulletin: () => <BulletinPage />,
   score: () => <Scores />, evaluation: () => <Evaluation />, informationSystem: () => <Information />, emptyClassroom: () => <Classrooms />, settings: () => <Settings />,
 };
 
+const isCourse = (route: Route): route is Extract<Route, `course/${string}` | 'assignment'> => route === 'assignment' || route.startsWith('course/');
 const isSettings = (route: Route): route is `settings/${string}` => route.startsWith('settings/');
 
 export function App({ locale, theme }: { locale: Locale; theme: 'light' | 'dark' }) {
@@ -102,7 +94,7 @@ function Look({ locale: hosts, theme: system, children }: { locale: Locale; them
 
 function Pages() {
   const { prefs } = usePrefs();
-  return <NavHost tabs={[...prefs.tabs, 'more']} page={(route) => (route === 'settings/licenses' || route === 'settings/license' ? <Licenses /> : isSettings(route) ? <Settings /> : PAGES[route]())}>{(pages) => <>{pages}<Tabs /><Overlays /><Browser /></>}</NavHost>;
+  return <NavHost tabs={[...prefs.tabs, 'more']} page={(route) => (route === 'settings/licenses' || route === 'settings/license' ? <Licenses /> : isSettings(route) ? <Settings /> : isCourse(route) ? <Course /> : PAGES[route]())}>{(pages) => <>{pages}<Tabs /><Overlays /><Browser /></>}</NavHost>;
 }
 
 /** A second back so soon after the first leaves the app, which the site around the phone then takes. */
