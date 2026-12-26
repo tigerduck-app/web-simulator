@@ -14,6 +14,7 @@ const UI = [0.75, 0.8, 0.85, 0.9, 0.95, 1, 1.1, 1.2, 1.3];
 const TEXT = [0.8, 0.85, 0.9, 0.95, 1, 1.1, 1.2, 1.3, 1.5];
 const PLAIN = { appUi: 1, appText: 1, widgetUi: 1, widgetText: 1 };
 const NAME = { least: 0.8, step: 0.05, count: 17 };
+const sizeAt = (place: number) => +(NAME.least + place * NAME.step).toFixed(2);
 export const nameSize = (size: number) => `${size.toFixed(2)}×`;
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
@@ -90,7 +91,7 @@ export function CourseSizePage() {
         <Title>{t('settings_font_size_picker_section')}</Title>
         <Card>
           <div className="name-size">
-            <div><Text of="label-small-regular">A</Text><Slider label={t('settings_font_size_title')} told={nameSize(shown)} value={at} count={NAME.count} onChange={(place) => setShown(+(NAME.least + place * NAME.step).toFixed(2))} onDone={() => set({ courseNameSize: shown })} /><Text of="title-large-semibold">A</Text></div>
+            <div><Text of="label-small-regular">A</Text><Slider label={t('settings_font_size_title')} told={nameSize(shown)} value={at} count={NAME.count} onChange={(place) => setShown(sizeAt(place))} onDone={(place) => set({ courseNameSize: sizeAt(place) })} /><Text of="title-large-semibold">A</Text></div>
             <Text of="body-medium" className="faint">{nameSize(shown)}</Text>
             <Pressable ref={row as React.RefObject<HTMLButtonElement>} className="reset-row" disabled={shown === 1} onClick={() => commit(1)}><Text of="body-medium">{t('settings_font_size_reset_button')}</Text></Pressable>
           </div>

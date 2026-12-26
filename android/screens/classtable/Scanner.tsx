@@ -9,7 +9,6 @@ import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { isOwnCode } from './shareCode';
-import { useTables } from './state';
 import { OWN_NAME, TERMS } from './table';
 
 type Told = 'own' | 'demo' | 'invalid';
@@ -17,7 +16,6 @@ type Told = 'own' | 'demo' | 'invalid';
 /** Takes a class table from somebody's code (ClassTableImportHost.kt), as on a phone that lets the app have no camera. A link can be written instead. */
 export function Scanner({ isOpen, onClose, onShare }: { isOpen: boolean; onClose: () => void; onShare: () => void }) {
   const { t } = useLocale();
-  const { own } = useTables();
   const [isTyping, setTyping] = useState(false);
   const [link, setLink] = useState('');
   const [told, setTold] = useState<Told>('invalid');
@@ -28,7 +26,7 @@ export function Scanner({ isOpen, onClose, onShare }: { isOpen: boolean; onClose
   const read = () => {
     const words = link.trim();
     setTyping(false);
-    setTold(isOwnCode(words, OWN_NAME, own, [TERMS[0].replace('-', '')]) ? 'own' : /\/penpal\//i.test(words) ? 'demo' : 'invalid');
+    setTold(isOwnCode(words, OWN_NAME, [TERMS[0].replace('-', '')]) ? 'own' : /\/penpal\//i.test(words) ? 'demo' : 'invalid');
     setIsTold(true);
   };
   const messages: Record<Told, [title: string, message?: string]> = {

@@ -32,8 +32,18 @@ test('knows its own code again, however it was pasted', () => {
   const courses = [{ courseNo: 'CS3005301', name: '', colorHex: '', schedule: {} }, { courseNo: 'AB1234567', name: '', colorHex: '', schedule: {} }];
   const link = linkOf(encodeClassTable('B11308964', taipei('2026-12-15T09:41'), '1151', ['CS3005301', 'AB1234567']));
   assert.ok(link.startsWith('https://share.tigerduck.app/CLASSTABLE/1'));
-  assert.ok(isOwnCode(` ${link} `, 'B11308964', courses, ['1151']));
-  assert.ok(isOwnCode(linkOf(encodeCompatible('B11308964', '1151', courses)), 'B11308964', courses, ['1151']));
-  assert.ok(!isOwnCode(link, 'B11308965', courses, ['1151']));
-  assert.ok(!isOwnCode('https://example.com/', 'B11308964', courses, ['1151']));
+  assert.ok(isOwnCode(` ${link} `, 'B11308964', ['1151']));
+  assert.ok(isOwnCode(linkOf(encodeCompatible('B11308964', '1151', courses)), 'B11308964', ['1151']));
+  // Whose it is counts, not what the class table has by now, in either app's code.
+  assert.ok(isOwnCode(link, 'B11308964', ['1151']));
+  assert.ok(isOwnCode(linkOf(encodeCompatible('B11308964', '1142', [])), 'B11308964', ['1151']));
+  assert.ok(!isOwnCode(link, 'B11308965', ['1151']));
+  assert.ok(!isOwnCode(linkOf(encodeCompatible('B11308964', '1151', courses)), 'B11308965', ['1151']));
+  // One letter off, it is nobody's.
+  assert.ok(!isOwnCode(`${link.slice(0, -1)}${link.endsWith('0') ? '1' : '0'}`, 'B11308964', ['1151']));
+  assert.ok(!isOwnCode('https://example.com/', 'B11308964', ['1151']));
+});
+
+test('takes a link that is not written right for nobody\'s', () => {
+  for (const link of ['https://example.com/50%off', '%', 'https://share.tigerduck.app/CLASSTABLE/1%E0%A4%A', '']) assert.equal(isOwnCode(link, 'B11308964', ['1151']), false, link);
 });

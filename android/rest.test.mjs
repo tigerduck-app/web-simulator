@@ -242,17 +242,25 @@ check('puts a feature on the bar by a tap and by a drag, and leaves More where i
     const { x, y, width, height } = await node.evaluate((one) => one.getBoundingClientRect().toJSON());
     return [x + width / 2, y + height / 2];
   };
-  const pool = topOf(phone).locator('.tile').first();
-  const name = (await pool.innerText()).trim();
+  const tiles = topOf(phone).locator('.tile');
+  const pool = tiles.first();
+  const dragged = (await pool.innerText()).trim();
   await drag({ page, at }, await mid(pool), await mid(phone.locator('.tab-editor-bar .tab').nth(1)));
   await pause(500);
   const then = await bar();
   assert.equal(then.length, 5);
-  assert.equal(then[4], first[4]);
-  assert.notDeepEqual(then, first);
+  assert.deepEqual(then, first.toSpliced(1, 1, dragged));
+  // By a tap on one and on the other, and More can be given up for none.
+  const tapped = (await tiles.nth(1).innerText()).trim();
+  await tiles.nth(1).click();
+  await phone.locator('.tab-editor-bar .tab').nth(4).click({ force: true });
+  assert.deepEqual(await bar(), then);
+  await phone.locator('.tab-editor-bar .tab').nth(2).click();
+  const last = then.toSpliced(2, 1, tapped);
+  assert.deepEqual(await bar(), last);
   await back(page);
-  assert.equal(await phone.getByRole('tab').count(), 5);
-  assert.ok(name);
+  // The bar at the foot of every other page is that one.
+  assert.deepEqual((await phone.getByRole('tab').allInnerTexts()).map((one) => one.trim()), last);
   assert.deepEqual(wrong, []);
 });
 
@@ -273,6 +281,19 @@ check('moves a slider by a tap, a drag and the keys, by where the finger is and 
   const row = (await place()).y + 24;
   await drag({ page, at }, [x + width / 2, row], [x + width + 60, row]);
   assert.equal(await now(), Number(await slider.getAttribute('aria-valuemax')));
+  // What each of them set is kept.
+  const reopened = async () => {
+    await back(page);
+    await topOf(phone).getByRole('button', { name: /^Course name size/ }).click();
+    await pause(450);
+    return now();
+  };
+  assert.equal(await reopened(), Number(await slider.getAttribute('aria-valuemax')));
+  const { x: left, y: top } = await place();
+  await page.mouse.click(...at(left + width / 2, top + 24));
+  assert.equal(await reopened(), half);
+  await slider.press('ArrowLeft');
+  assert.equal(await reopened(), half - 1);
 });
 
 check('renames, moves and takes away a class table, which the switcher then shows', async (t) => {
@@ -348,7 +369,13 @@ check('has a pen pal see what the switches say, and leaves their page once they 
 });
 
 check('shares by a code whose time runs only while it shows, and reads no link that is not one', async (t) => {
-  const { phone, wrong } = await start(t, 'share');
+  const { page, phone, wrong } = await start(t, 'share');
+  const [asked, told] = [[], []];
+  page.on('request', (request) => asked.push(request.url()));
+  page.on('dialog', (dialog) => {
+    told.push(dialog.message());
+    void dialog.dismiss();
+  });
   const left = phone.locator('.code-left');
   await phone.waitForFunction(() => document.querySelector('.code-left')?.innerText.trim() !== '10:00');
   assert.match(await left.innerText(), /9:5\d/);
@@ -365,14 +392,17 @@ check('shares by a code whose time runs only while it shows, and reads no link t
     await dialog.getByRole('textbox').fill(link);
     await dialog.getByRole('button', { name: 'Import' }).dblclick();
     await phone.getByText(says).waitFor();
+    assert.equal(await phone.locator('img[src="x"]').count(), 0);
     await phone.getByRole('button', { name: 'Got it' }).click();
     await pause(300);
   };
   await read('<img src=x onerror=alert(1)>', 'The share code is damaged');
+  await read('https://example.com/50%off', 'The share code is damaged');
   await read('https://share.tigerduck.app/penpal/0000', "The demo account can't add pen pals");
   await phone.getByRole('button', { name: 'Close', exact: true }).click();
   assert.equal(await phone.locator('.scanner').count(), 0);
-  assert.deepEqual(wrong, []);
+  // What was typed was never a part of the page: it neither ran nor asked for its picture.
+  assert.deepEqual([wrong, told, asked.filter((url) => new URL(url).hostname !== 'localhost' || url.endsWith('/x'))], [[], [], []]);
 });
 
 check('follows and leaves clubs, orders them, and paints them, which the class table shows', async (t) => {
@@ -392,10 +422,14 @@ check('follows and leaves clubs, orders them, and paints them, which the class t
   await page.mouse.up();
   await pause(300);
   assert.deepEqual(await names(), first.toReversed());
+  const painted = await phone.locator('.club-square i').first().evaluate((node) => getComputedStyle(node).backgroundColor);
   await phone.locator('.club-square').first().click();
-  await phone.getByRole('radio', { name: 'Color 5' }).or(phone.locator('.swatch').nth(4)).first().click();
+  const swatch = phone.locator('.swatch').nth(4);
+  const color = await swatch.evaluate((node) => node.style.getPropertyValue('--color').toUpperCase());
+  await swatch.click();
   await phone.getByRole('button', { name: 'Apply' }).dblclick();
   await pause(400);
+  assert.notEqual(await phone.locator('.club-square i').first().evaluate((node) => getComputedStyle(node).backgroundColor), painted);
   // A swipe to the left ends it.
   const [a, b] = await mid(phone.locator('.club-followed .text').nth(1));
   await drag({ page, at }, [a + 60, b], [a - 130, b]);
@@ -403,7 +437,9 @@ check('follows and leaves clubs, orders them, and paints them, which the class t
   assert.deepEqual(await names(), first.toReversed().slice(0, 1));
   await phone.locator('.clubs-head').getByRole('button', { name: 'Close' }).click();
   await pause(400);
-  assert.equal(await topOf(phone).locator('.club-block').count() < 2, true);
+  const blocks = await topOf(phone).locator('.club-block').evaluateAll((all) => all.map((node) => node.style.getPropertyValue('--tint').toUpperCase()));
+  assert.ok(blocks.length > 0);
+  assert.deepEqual([...new Set(blocks)], [color]);
   assert.deepEqual(wrong, []);
 });
 
@@ -418,6 +454,19 @@ check('ends a search for a course as one without a network, and only for what is
   assert.equal(await phone.getByText(/Search failed/).count(), 0);
   await field.fill('CS');
   await phone.getByText(/Search failed/).waitFor();
+  // Closed by a back while the cursor is still in it, it is as large the next time.
+  const top = () => phone.locator('.sheet').evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  await pause(400);
+  const first = await top();
+  while (await phone.locator('.sheet').count()) {
+    await field.press('Escape', { timeout: 1000 }).catch(() => {});
+    await pause(450);
+  }
+  await topOf(phone).getByRole('button', { name: 'More actions' }).click();
+  await phone.getByRole('menuitem', { name: 'Add course' }).click();
+  await pause(600);
+  assert.equal(await top(), first);
+  assert.equal(await field.inputValue(), '');
 });
 
 check('paints a gradient, whose colors are ordered by hand, and keeps the last ones until it is applied', async (t) => {
@@ -477,7 +526,7 @@ check("shows a mail as it came, in letters and beside its other views", async (t
 });
 
 check('has every switch of the settings say how it stands after a tap', async (t) => {
-  const { page, phone, tell, ready, wrong } = await start(t, 'settings');
+  const { phone, tell, ready, wrong } = await start(t, 'settings');
   for (const screen of ['settings-live', 'settings-reminders', 'settings-class-table', 'settings-other', 'settings-sync']) {
     await tell({ screen });
     await ready();
@@ -487,14 +536,16 @@ check('has every switch of the settings say how it stands after a tap', async (t
     for (let i = 0; i < count; i++) {
       const one = all.nth(i);
       const was = await isOn(one);
-      if (await one.getAttribute('data-closed') !== null) continue;
-      await one.click();
-      // One that asks first, or that closes others with it, is not this test's.
-      if (await phone.getByRole('dialog').count()) {
-        await page.keyboard.press('Escape');
-        await pause(300);
+      if (await one.getAttribute('data-closed') !== null) {
+        // One that is closed stays as it is, and says why.
+        await one.click();
+        assert.equal(await isOn(one), was, screen);
+        await phone.locator('.toast').waitFor();
         continue;
       }
+      await one.click();
+      // None of these asks first. The demo account's sync does not either, for the app asks only on the last device that shares.
+      assert.equal(await phone.getByRole('dialog').count(), 0, screen);
       assert.equal(await isOn(one), !was, `${screen}: ${await one.getAttribute('aria-label') ?? await one.innerText()}`);
       await one.click();
       assert.equal(await isOn(one), was, screen);
@@ -550,7 +601,7 @@ check('has the quiet hours of the mail take their days, and nothing be set while
 });
 
 check('has a browser that is light in a dark app until its menu says otherwise', async (t) => {
-  const { phone, wrong } = await start(t, 'information', '&theme=dark');
+  const { page, phone, wrong } = await start(t, 'information', '&theme=dark');
   await topOf(phone).locator('.service').first().click();
   const browser = phone.locator('.browser');
   await browser.getByText("This page can't be loaded").waitFor();
@@ -562,8 +613,59 @@ check('has a browser that is light in a dark app until its menu says otherwise',
   await browser.getByRole('button', { name: 'More options' }).click();
   await phone.getByRole('radio', { name: 'Auto' }).click();
   assert.notEqual(await ground(), first);
+  await page.keyboard.press('Escape');
+  await pause(450);
+  assert.equal(await phone.locator('.sheet').count(), 0);
   assert.equal(await status(), dark);
+  await browser.getByRole('button', { name: 'More options' }).click();
   await phone.getByRole('radio', { name: 'Light' }).click();
+  await page.keyboard.press('Escape');
+  await pause(450);
   assert.equal(await ground(), first);
+  assert.equal(await status(), light);
+  assert.deepEqual(wrong, []);
+
+  // And the other way about: dark in a light app, until it is closed.
+  const other = await start(t, 'information');
+  await topOf(other.phone).locator('.service').first().click();
+  await other.phone.locator('.browser').getByRole('button', { name: 'More options' }).click();
+  await other.phone.getByRole('radio', { name: 'Dark' }).click();
+  await other.page.keyboard.press('Escape');
+  await pause(450);
+  const bar = () => other.phone.locator('.status').evaluate((node) => getComputedStyle(node).color);
+  assert.equal(await bar(), dark);
+  await other.page.keyboard.press('Escape');
+  await pause(450);
+  assert.equal(await bar(), light);
+});
+
+check('keeps the strength of a shake that a tap or a key set', async (t) => {
+  const { page, phone, at, wrong } = await start(t, 'settings-vibration');
+  const [strength, length] = [0, 1].map((nth) => topOf(phone).getByRole('slider').nth(nth));
+  const now = (slider) => slider.getAttribute('aria-valuenow').then(Number);
+  const { x, y, width } = await strength.evaluate((node) => node.getBoundingClientRect().toJSON());
+  const other = await now(length);
+  await page.mouse.click(...at(x + width / 4, y + 24));
+  await pause(100);
+  assert.equal(await now(strength), 5);
+  for (let i = 0; i < 3; i++) await strength.press('ArrowRight');
+  await pause(100);
+  assert.deepEqual([await now(strength), await now(length)], [8, other]);
+  assert.deepEqual(wrong, []);
+});
+
+check('tells of the server that was asked, though another is typed meanwhile', async (t) => {
+  const { page, phone, wrong } = await start(t, 'settings-other');
+  await topOf(phone).getByRole('button', { name: /^API endpoint/i }).click();
+  await pause(450);
+  const field = topOf(phone).getByRole('textbox');
+  await field.fill('https://api.example.com/v4');
+  await topOf(phone).getByRole('button', { name: 'Save' }).click();
+  // The app takes no letter while it asks.
+  await field.fill('x', { timeout: 300 }).catch(() => {});
+  await topOf(phone).getByText(/api\.example\.com/).waitFor({ timeout: 3000 });
+  assert.ok(await field.isEnabled());
+  assert.equal(await field.inputValue(), 'https://api.example.com/v4');
+  await page.keyboard.press('Escape');
   assert.deepEqual(wrong, []);
 });

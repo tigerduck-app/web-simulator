@@ -156,10 +156,10 @@ function Scene({ name, now, onChange, onRevert }: { name: string; now: { strengt
       <div ref={row as React.RefObject<HTMLDivElement>} className="scene">
         <div><Text of="title-small" className="lines">{name}</Text><Pressable className="text-button" onClick={onRevert}><Icon name={icon('Refresh')} size={16} /><Text of="label-large">{t('vibration_settings_revert')}</Text></Pressable></div>
         <Part label={t('vibration_settings_section_strength_pct')} told={String(shown.strength)} presets={STRENGTHS} onPreset={(strength) => commit({ ...shown, strength })}>
-          <Slider label={t('vibration_settings_section_strength_pct')} told={String(shown.strength)} value={shown.strength / 5} count={21} onChange={(place) => setShown({ ...shown, strength: place * 5 })} onDone={() => commit(shown)} />
+          <Slider label={t('vibration_settings_section_strength_pct')} told={String(shown.strength)} value={shown.strength / 5} count={21} onChange={(place) => setShown({ ...shown, strength: place * 5 })} onDone={(place) => commit({ ...shown, strength: place * 5 })} />
         </Part>
         <Part label={t('vibration_settings_section_length_ms')} told={`${shown.length} ms`} presets={LENGTHS} onPreset={(length) => commit({ ...shown, length })}>
-          <Slider label={t('vibration_settings_section_length_ms')} told={`${shown.length} ms`} value={shown.length - LENGTH.least} count={LENGTH.most - LENGTH.least + 1} onChange={(place) => setShown({ ...shown, length: LENGTH.least + place })} onDone={() => commit(shown)} />
+          <Slider label={t('vibration_settings_section_length_ms')} told={`${shown.length} ms`} value={shown.length - LENGTH.least} count={LENGTH.most - LENGTH.least + 1} onChange={(place) => setShown({ ...shown, length: LENGTH.least + place })} onDone={(place) => commit({ ...shown, length: LENGTH.least + place })} />
         </Part>
       </div>
     </Card>
@@ -183,16 +183,18 @@ export function EndpointPage() {
   const { t } = useLocale();
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
-  const [isChecking, setChecking] = useState(false);
+  /** The host that is asked now. */
+  const [asked, setAsked] = useState<string>();
+  const isChecking = asked !== undefined;
   const label = useFlash(t('settings_api_endpoint_effective_title'));
   useEffect(() => {
-    if (!isChecking) return;
+    if (asked === undefined) return;
     const timer = setTimeout(() => {
-      setChecking(false);
-      setError(t('settings_api_endpoint_error_unreachable', new URL(draft.trim()).host));
+      setAsked(undefined);
+      setError(t('settings_api_endpoint_error_unreachable', asked));
     }, 1000);
     return () => clearTimeout(timer);
-  }, [isChecking]);
+  }, [asked]);
   const save = () => {
     setError('');
     let url: URL;
@@ -203,7 +205,7 @@ export function EndpointPage() {
     }
     if (!/^https?:$/.test(url.protocol)) return setError(t('settings_api_endpoint_error_malformed'));
     if (url.protocol === 'http:' && !PRIVATE.test(url.hostname)) return setError(t('settings_api_endpoint_error_insecure'));
-    setChecking(true);
+    setAsked(url.host);
   };
   return (
     <PushedPage title={t('settings_api_endpoint')}>
@@ -212,7 +214,7 @@ export function EndpointPage() {
         <span className="text endpoint-url">{URLS.api}</span>
         <Text of="label-medium" className="endpoint-change">{t('settings_api_endpoint_change_title')}</Text>
         <div>
-          <TextField label="" name={t('settings_api_endpoint_change_title')} hint={t('settings_api_endpoint_placeholder')} value={draft} isWrong={error !== ''} onChange={(words) => { setDraft(words); setError(''); }} />
+          <TextField label="" name={t('settings_api_endpoint_change_title')} hint={t('settings_api_endpoint_placeholder')} value={draft} isWrong={error !== ''} isOff={isChecking ? '' : undefined} onChange={(words) => { setDraft(words); setError(''); }} />
           {error ? <Paragraph of="body-small" className="endpoint-error">{error}</Paragraph> : null}
         </div>
         <div className="endpoint-buttons">

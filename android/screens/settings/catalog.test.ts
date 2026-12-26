@@ -13,6 +13,7 @@ const state: State = { prefs: { mailQuiet: false, sync: { courses: true }, short
 const found = (query: string, now = state) => search(query, now, 'en', t).map(({ path }) => path.join(' › '));
 
 test('finds a row by its words and what the page it opens holds', () => {
+  // The reference shot settings-search has just these: the row that opens a page is not in the app's own list (SettingsRow).
   assert.deepEqual(found('moodle'), [
     'Other settings › Storage › Moodle files', 'Other settings › Storage › Moodle data', 'Other settings › Moodle › Pin myself', 'Other settings › Moodle › Storage', 'Other settings › Moodle › Storage › Moodle files', 'Other settings › Moodle › Storage › Moodle data',
   ]);

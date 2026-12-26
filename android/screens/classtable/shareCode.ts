@@ -54,9 +54,8 @@ function tailBits(tail: string, level: number | null): { code: string; level: nu
   return { code: `1111${bits(tail.length - 6, 1)}${[...tail].map((char) => bits(digit36(char), 6)).join('')}`, level };
 }
 
-/** The code for one term's courses. `term` is written 1151. */
-// One term, as the demo account has courses in one; more need PackedShareCode's writeTerms gaps and the heads' terms.
-export function encodeClassTable(studentId: string, sharedAt: number, term: string, courseNos: string[]): string {
+/** What a code begins with: when it was made, for which term, and whose it is. */
+function headBits(studentId: string, sharedAt: number, term: string): string {
   const year = +term.slice(0, 3);
   const shared = new Date(sharedAt + 8 * 3_600_000);
   const distance = shared.getUTCFullYear() - 1911 - (shared.getUTCMonth() < 7 ? 1 : 0) - year;
@@ -70,6 +69,15 @@ export function encodeClassTable(studentId: string, sharedAt: number, term: stri
   } else {
     data += `1${gamma(studentId.length)}${[...studentId].map((char) => bits(digit36(char), 6)).join('')}`;
   }
+  return data;
+}
+
+const checkOf = (data: string) => bits(crc32([...`${PREFIX}1`].map((char) => char.charCodeAt(0)).concat((data.match(/.{1,8}/g) ?? []).map((byte) => parseInt(byte.padEnd(8, '0'), 2)))), 32);
+
+/** The code for one term's courses. `term` is written 1151. */
+// One term, as the demo account has courses in one; more need PackedShareCode's writeTerms gaps and the heads' terms.
+export function encodeClassTable(studentId: string, sharedAt: number, term: string, courseNos: string[]): string {
+  let data = headBits(studentId, sharedAt, term);
 
   const tails = new Map<string, string[]>();
   for (const courseNo of [...new Set(courseNos)].sort()) {
@@ -92,8 +100,7 @@ export function encodeClassTable(studentId: string, sharedAt: number, term: stri
 
   const rest = (32 + data.length) % 31;
   data += '0'.repeat(rest > 25 ? 31 - rest : (5 - (rest % 5)) % 5);
-  const bytes = (data.match(/.{1,8}/g) ?? []).map((byte) => parseInt(byte.padEnd(8, '0'), 2));
-  const all = bits(crc32([...`${PREFIX}1`].map((char) => char.charCodeAt(0)).concat(bytes)), 32) + data;
+  const all = checkOf(data) + data;
   const digits = (all.match(/.{1,31}/g) ?? []).map((group) => parseInt(group, 2).toString(36).toUpperCase().padStart(group.length === 31 ? 6 : group.length / 5, '0'));
   return `${PREFIX}1${digits.join('')}`;
 }
@@ -106,13 +113,24 @@ export function encodeCompatible(studentId: string, term: string, courses: Cours
   return `${OTHER_PREFIX}${term}${studentId.padEnd(9)}${written.join('-')}`;
 }
 
-/** Whether `link` is a code this phone made for the student's own courses. */
-export function isOwnCode(link: string, studentId: string, courses: Course[], terms: string[]): boolean {
-  const code = decodeURIComponent(link.trim()).toUpperCase().replace(/^HTTP:/, 'HTTPS:');
+/** The words of a link, as they are where they are not written right (ClassTableShareCode.percentDecoded). */
+function decoded(link: string): string {
+  try {
+    return decodeURIComponent(link);
+  } catch {
+    return link;
+  }
+}
+
+/** Whether `link` is a code of the student's own class table, whatever has become of its courses (ClassTableImportModel.open). */
+export function isOwnCode(link: string, studentId: string, terms: string[]): boolean {
+  const code = decoded(link.trim()).toUpperCase().replace(/^HTTP:/, 'HTTPS:');
   if (code.startsWith(OTHER_PREFIX)) return code.slice(OTHER_PREFIX.length + 4, OTHER_PREFIX.length + 13).trim() === studentId;
+  const digits = code.slice(PREFIX.length + 1);
+  if (!code.startsWith(`${PREFIX}1`) || !/^[0-9A-Z]+$/.test(digits)) return false;
+  const all = (digits.match(/.{1,6}/g) ?? []).map((group) => bits(parseInt(group, 36), group.length === 6 ? 31 : group.length * 5)).join('');
   // The checksum's 32 bits, then 24 of the minute it was made in.
-  const groups = code.slice(PREFIX.length + 1, PREFIX.length + 13).match(/.{6}/g) ?? [];
-  const minute = parseInt(groups.map((group) => bits(parseInt(group, 36), 31)).join('').slice(32, 56), 2);
-  const courseNos = courses.map(({ courseNo }) => courseNo);
-  return terms.some((term) => encodeClassTable(studentId, EPOCH + minute * 60_000, term, courseNos) === code);
+  const [check, data] = [all.slice(0, 32), all.slice(32)];
+  const sharedAt = EPOCH + parseInt(data.slice(0, 24), 2) * 60_000;
+  return check === checkOf(data) && terms.some((term) => data.startsWith(headBits(studentId, sharedAt, term)));
 }

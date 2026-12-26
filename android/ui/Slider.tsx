@@ -5,8 +5,8 @@ const KEYS: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1,
 /** From its end a slider's first and last place lie so far, and so far from its middle its thumb leaves the track free. */
 const [EDGE, FREE] = [10, 8];
 
-/** Material's slider, with a dot at each of its `count` places. `onChange` hears of each it comes to, and `onDone` once the finger lifts. */
-export function Slider({ label, value, count, told, isOff, onChange, onDone }: { label: string; value: number; count: number; told: string; isOff?: boolean; onChange: (value: number) => void; onDone?: () => void }) {
+/** Material's slider, with a dot at each of its `count` places. `onChange` hears of each it comes to, and `onDone` where it was left once the finger lifts. */
+export function Slider({ label, value, count, told, isOff, onChange, onDone }: { label: string; value: number; count: number; told: string; isOff?: boolean; onChange: (value: number) => void; onDone?: (value: number) => void }) {
   const [isHeld, setHeld] = useState(false);
   const latest = useRef({ value, onChange, onDone });
   latest.current = { value, onChange, onDone };
@@ -37,7 +37,7 @@ export function Slider({ label, value, count, told, isOff, onChange, onDone }: {
       // A tap goes where it is. A finger that scrolls the page is taken away before it lifts.
       if (!isDrag && type === 'pointerup' && Math.hypot(clientX - from, clientY - event.clientY) <= 8 && !element.closest('[inert]')) {
         at(clientX);
-        latest.current.onDone?.();
+        latest.current.onDone?.(latest.current.value);
       }
     };
     const over = new AbortController();
@@ -51,7 +51,7 @@ export function Slider({ label, value, count, told, isOff, onChange, onDone }: {
       onMove: (dx) => at(from + dx),
       onEnd: () => {
         setHeld(false);
-        latest.current.onDone?.();
+        latest.current.onDone?.(latest.current.value);
       },
     });
   };
@@ -66,8 +66,8 @@ export function Slider({ label, value, count, told, isOff, onChange, onDone }: {
         const way = KEYS[event.key];
         if (!way || isOff) return;
         event.preventDefault();
-        goTo(value + way);
-        onDone?.();
+        goTo(latest.current.value + way);
+        latest.current.onDone?.(latest.current.value);
       }}
     >
       <i className="slider-on" style={{ width: `max(0px, calc(${x} - ${FREE + 2}px))` }} />
