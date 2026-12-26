@@ -103,7 +103,7 @@ function Sections() {
       <Card><LinkRow label={t('cloud_sync_title')} value={prefs.sync.courses ? t('settings_sync_status_on') : t('settings_sync_status_off')} onOpen={() => push('settings/sync')} /></Card>
       <Gap high={16} />
       <Title isLarge>{t('feature_category_language')}</Title>
-      <Card><LinkRow label={t('settings_language')} value={prefs.language === 'system' ? t('settings_language_follow_system') : (prefs.language ?? locale) === 'zh' ? '中文（繁體）' : 'English'} onOpen={() => push('settings/language')} /></Card>
+      <Card><LinkRow label={t('settings_language')} value={prefs.language === 'system' ? t('settings_language_follow_system') : (prefs.language ?? locale) === 'zh' ? '中文 (台灣)' : 'English'} onOpen={() => push('settings/language')} /></Card>
       <Gap high={16} />
       <Title isLarge>{t('settings_section_other_settings')}</Title>
       <Card>
