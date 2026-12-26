@@ -48,7 +48,7 @@ function PostCard({ entry: { post, depth, answers }, title, isUnread, now }: { e
   const { id, author, created, html, files, isDeleted } = post;
   return (
     <div className="post" style={{ '--depth': depth } as React.CSSProperties}>
-      {Array.from({ length: depth }, (_, level) => <i key={level} className="post-guide" style={{ left: level * 16 + 7.5 }} />)}
+      {Array.from({ length: depth }, (_, level) => <i key={level} className="post-guide" style={{ left: level * 16 + 22 / 3 }} />)}
       <div className="moodle-card">
         <div className={`post-words ${depth ? '' : 'first'}`}>
           <div className="post-head" aria-label={[author, isUnread && t('bulletin_unread_dot_label'), dateTime(created)].filter(Boolean).join(', ')}>

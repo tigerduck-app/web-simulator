@@ -724,7 +724,8 @@ svg { display: block; flex: none; }
 .grade-feedback { padding: 0 16px 12px 56px; }
 .thread { display: flex; flex-direction: column; }
 .post { position: relative; padding: 0 0 8px calc(var(--depth) * 16px); }
-.post-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--text) 20%, transparent); }
+/* The app draws the line around a whole point, so its two outer pixels are half as strong. */
+.post-guide { --half: color-mix(in srgb, var(--text) 10%, transparent); --full: color-mix(in srgb, var(--text) 20%, transparent); position: absolute; top: 0; bottom: 0; width: calc(4px / 3); background: linear-gradient(to right, var(--half) 25%, var(--full) 25% 75%, var(--half) 75%); }
 .post-words { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
 .post-words.first { padding: 16px; }
 .post-head { display: flex; align-items: center; }
@@ -765,7 +766,7 @@ svg { display: block; flex: none; }
 .submission .time-row { padding: 12px 16px; }
 .submission .moodle-card { --rule: 0px; }
 .submission-text { padding: 12px 16px; }
-.submission .moodle-card .moodle-card { border-radius: 0; }
+.submission .moodle-card .moodle-card { border-radius: 0; overflow: visible; }
 .comments { display: flex; flex-direction: column; gap: 8px; }
 .comments > .moodle-card { --rule: 16px; }
 .comment { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; }
