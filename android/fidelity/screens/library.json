@@ -1,0 +1,10 @@
+{
+  "title": "圖書館",
+  "order": 5,
+  "screens": {
+    "library": { "title": "圖書館", "steps": [{ "tab": "feature_library_short" }] },
+    "library-menu": { "title": "更多操作", "from": "library", "steps": [{ "tap": "action_more_actions" }] },
+    "library-sign-out": { "title": "登出前的詢問", "from": "library-menu", "steps": [{ "tap": { "key": "settings_library_sign_out", "kind": "button" } }] },
+    "library-signed-out": { "title": "登出後", "from": "library-sign-out", "steps": [{ "tap": { "key": "action_sign_out", "kind": "button" } }] }
+  }
+}

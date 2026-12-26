@@ -6,9 +6,15 @@ import { LocaleContext, translator, useLocale, type Locale } from './lib/i18n';
 import { NavHost, useNav, type Route } from './lib/nav';
 import { HomeScreen } from './screens/home/HomeScreen';
 import { HomeState } from './screens/home/state';
+import { SessionState } from './lib/session';
 import { ClassTableScreen } from './screens/classtable/ClassTableScreen';
 import { TablesState, useTables } from './screens/classtable/state';
 import { switcherItems } from './screens/classtable/switcher';
+import { LibraryScreen } from './screens/library/LibraryScreen';
+import { ComposePage } from './screens/mail/ComposePage';
+import { MailState } from './screens/mail/mailbox';
+import { MailScreen } from './screens/mail/MailScreen';
+import { MessagePage } from './screens/mail/MessagePage';
 import { MoreScreen } from './screens/more/MoreScreen';
 import { HomeSettings } from './screens/settings/HomeSettings';
 import { BottomBar } from './ui/BottomBar';
@@ -18,7 +24,7 @@ import { Menu } from './ui/Menu';
 import { SystemBars } from './ui/SystemBars';
 import { toast, Toast } from './ui/toast';
 
-const PAGES: Record<Route, () => React.ReactNode> = { home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, more: () => <MoreScreen />, 'settings/home': () => <HomeSettings /> };
+const PAGES: Record<Route, () => React.ReactNode> = { home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, mail: () => <MailScreen />, 'mail/message': () => <MessagePage />, 'mail/compose': () => <ComposePage />, library: () => <LibraryScreen />, more: () => <MoreScreen />, 'settings/home': () => <HomeSettings /> };
 
 export function App({ locale }: { locale: Locale }) {
   const value = useMemo(() => ({ locale, t: translator(locale) }), [locale]);
@@ -26,13 +32,13 @@ export function App({ locale }: { locale: Locale }) {
   useBackKey();
   return (
     <LocaleContext.Provider value={value}>
-      <TablesState><HomeState>
+      <SessionState><MailState><TablesState><HomeState>
         <LayerHost>
           <NavHost page={(route) => PAGES[route]()}>{(pages) => <>{pages}<Tabs /></>}</NavHost>
         </LayerHost>
         <Toast />
         <SystemBars />
-      </HomeState></TablesState>
+      </HomeState></TablesState></MailState></SessionState>
     </LocaleContext.Provider>
   );
 }
@@ -56,8 +62,7 @@ function Tabs() {
     <>
       <BottomBar
         selected={route}
-        // Mail and the library are not drawn yet.
-        onSelect={(id) => (id === 'home' || id === 'classTable' || id === 'more') && openTab(id)}
+        onSelect={(id) => openTab(id as Route)}
         held={{ id: 'classTable', ref: table, onHold: () => setMenu(true) }}
         tabs={[...TABS.map((id) => ({ id, label: t(FEATURES[id].short), icon: FEATURES[id].icon })), { id: 'more', label: t('feature_more_short'), icon: icon('MoreHoriz') }]}
       />
@@ -65,7 +70,7 @@ function Tabs() {
         isOpen={hasMenu} from={table} onClose={() => setMenu(false)}
         sections={switcherItems({
           first: owner === 'own' ? { label: t('class_table_share'), icon: icon('QrCode'), onSelect: () => {} } : { label: t('action_scan'), icon: icon('QrCodeScanner'), onSelect: () => {} },
-          owner, locale, onShow: (one) => { show(one); openTab('classTable'); },
+          owner, locale, onShow: (one) => openTab('classTable', () => show(one)),
         })}
       />
     </>

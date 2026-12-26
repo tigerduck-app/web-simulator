@@ -5,7 +5,7 @@ explains those. The pixels and the controls are compared by its code. Everything
 
 | Command | What |
 |---|---|
-| `node android/fidelity/setup.mjs <checkout>` | Makes the reference device from the system image that the SDK here has, installs the app that `./gradlew :app:assemblePlayDebug` built in that checkout, signs it in to the demo account, once in each language, and keeps both states |
+| `node android/fidelity/setup.mjs <checkout>` | Makes the reference device from the system image that the SDK here has, installs the app that `./gradlew :app:assemblePlayDebug` built in that checkout, signs it in to the demo account, once in each language, turns on the app's own developer switch that lets the library's pass be pictured, and keeps both states |
 | `node android/fidelity/capture.mjs [--variant zh-light,...] [screen...]` | Takes reference shots, each from the state kept |
 | `node android/fidelity/shoot.mjs [--variant ...] [--diff] [screen...]` | Shoots the simulator in this Mac's Chrome, headless, and compares |
 | `node android/fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { clock, dayLabel, dayOf, useNow } from '../../lib/time';
@@ -13,6 +13,7 @@ import { CourseSheet } from '../course/CourseSheet';
 import { ClubSheet } from './ClubSheet';
 import { drawTrack } from './track';
 import { useHome } from './state';
+import { useTheme } from '../../lib/theme';
 
 const DOUBLE_TAP_MS = 300;
 /** The thumb goes a hundredth of a point a second, which nobody sees. */
@@ -55,12 +56,7 @@ export function TimeMachine() {
   };
 
   const track = useRef<HTMLCanvasElement>(null);
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme);
-  useEffect(() => {
-    const watch = new MutationObserver(() => setTheme(document.documentElement.dataset.theme));
-    watch.observe(document.documentElement, { attributeFilter: ['data-theme'] });
-    return () => watch.disconnect();
-  }, []);
+  const theme = useTheme();
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const watch = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));

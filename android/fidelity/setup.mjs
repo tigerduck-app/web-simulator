@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
-import { adb, APP, AVD, boot, CACHE, elements, find, freeze, LANGUAGES, lock, pause, ROOT, saveState, SDK, shell, tap, tapAt } from './device.mjs';
+import { adb, APP, AVD, boot, CACHE, elements, find, freeze, LANGUAGES, lock, pause, ROOT, saveState, SDK, shell, tap, tapAt, wipe } from './device.mjs';
 
 const IMAGE = 'system-images;android-37.1;google_apis_playstore_ps16k;arm64-v8a';
 /** 412 x 915 dp at three pixels each, no cutout, and little room, for it holds one app. */
@@ -42,6 +42,7 @@ const texts = (name) => {
 };
 const TEXTS = { en: texts('en'), zh: texts('zh-Hant') };
 
+await shell(`pm clear ${APP}`);
 for (const lang of ['en', 'zh']) {
   await signIn(TEXTS[lang], LANGUAGES[lang]);
   await saveState(lang);
@@ -57,7 +58,8 @@ console.log('the reference device is ready: node android/fidelity/capture.mjs');
 
 /** Goes through the first run of the app and signs in to its demo account. */
 async function signIn(t, tag) {
-  await shell(`pm clear ${APP}`);
+  // Its files alone: to clear the app would take its key too, without which the state kept before is lost.
+  await wipe();
   await shell(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
   await shell(`appops set ${APP} SCHEDULE_EXACT_ALARM allow`);
   await shell(`dumpsys deviceidle whitelist +${APP}`);
@@ -98,4 +100,17 @@ async function signIn(t, tag) {
   await tap({ label: t.onboarding_start_button, kind: 'button' });
   await find({ label: t.home_time_slider_title });
   await pause(3000);
+  await letPictures(t);
+}
+
+/** The library's pass is black in a picture until the switch that the debug build has for that is on, at the foot of Settings. */
+async function letPictures(t) {
+  await tap({ label: t.feature_more_short, kind: 'tab' });
+  await tap({ label: t.feature_settings, kind: 'button' });
+  await pause(1500);
+  const label = 'Disable screen-capture protection';
+  for (let tries = 0; tries < 12 && !(await elements()).some((one) => one.label.includes(label)); tries += 1) await shell('input swipe 600 2000 600 500 200');
+  await pause(500);
+  await tap({ label, match: 'contains' });
+  await pause(1500);
 }

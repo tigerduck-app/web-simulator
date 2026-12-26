@@ -5,8 +5,8 @@ type Handler = () => void | false;
 /** What a back does now is the last one's. */
 const handlers: { current: Handler }[] = [];
 
-/** Has a back, Escape or a swipe from the edge, do something while `isOn`. What is drawn last goes first. */
-export function useBack(isOn: boolean, handler: Handler) {
+/** Has a back, Escape or a swipe from the edge, do something while `isOn`. What is drawn last goes first. Gives what says whether it is the one that does. */
+export function useBack(isOn: boolean, handler: Handler): () => boolean {
   const latest = useRef(handler);
   latest.current = handler;
   useEffect(() => {
@@ -14,6 +14,7 @@ export function useBack(isOn: boolean, handler: Handler) {
     handlers.push(latest);
     return () => void handlers.splice(handlers.indexOf(latest), 1);
   }, [isOn]);
+  return () => handlers.at(-1) === latest;
 }
 
 /** Whether there was something to go back from. */

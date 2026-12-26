@@ -14,6 +14,10 @@ export interface MenuItem {
   checked?: boolean;
   /** Makes it one to choose from, with a mark before the one that is chosen. */
   isChosen?: boolean;
+  /** Makes it one to choose from, with a ring before it that is filled when it is chosen. */
+  radio?: boolean;
+  /** Makes it a box to tick. */
+  isTicked?: boolean;
   /** Marks the one that shows by its color alone. */
   isCurrent?: boolean;
   /** For what cannot be undone. */
@@ -25,7 +29,7 @@ export interface MenuItem {
 const SCALE = springTiming(SPRINGS.fastSpatial);
 const FADE = springTiming(SPRINGS.fastEffects);
 /** Material's dropdown menu for the element `from`. `sections` stand apart by a line. */
-export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOpen: boolean; from: RefObject<HTMLElement | null>; sections: readonly (readonly MenuItem[])[]; onClose: () => void; className?: string }) {
+export function Menu({ isOpen, from, sections, head, onClose, className = '' }: { isOpen: boolean; from: RefObject<HTMLElement | null>; sections: readonly (readonly MenuItem[])[]; /** What stands over the items, with controls of its own. */ head?: ReactNode; onClose: () => void; className?: string }) {
   const [isThere, setThere] = useState(isOpen);
   if (isOpen && !isThere) setThere(true);
   const box = useRef<HTMLDivElement>(null);
@@ -64,8 +68,8 @@ export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOp
     <Pressable
       key={item.label}
       className={`menu-item ${item.isRisky ? 'risky' : ''}`}
-      role={item.isChosen !== undefined ? 'radio' : item.checked === undefined ? 'menuitem' : 'switch'}
-      aria-checked={item.isChosen ?? item.checked}
+      role={(item.isChosen ?? item.radio) !== undefined ? 'radio' : item.isTicked !== undefined ? 'checkbox' : item.checked === undefined ? 'menuitem' : 'switch'}
+      aria-checked={item.isChosen ?? item.radio ?? item.isTicked ?? item.checked}
       data-current={item.isCurrent ? '' : undefined}
       disabled={item.isOff}
       onClick={() => {
@@ -73,6 +77,8 @@ export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOp
         item.onSelect();
       }}
     >
+      {item.radio === undefined ? null : <i className="menu-radio" />}
+      {item.isTicked === undefined ? null : <i className="menu-box"><Icon name={icon('Check')} size={16} /></i>}
       {item.icon ? <Icon name={item.icon} /> : item.isChosen === undefined ? null : item.isChosen ? <Icon name={icon('Check')} /> : <i className="menu-blank" />}
       <Text of="label-large">{item.label}</Text>
       {item.checked === undefined ? null : <i className="switch" aria-hidden="true" />}
@@ -81,6 +87,7 @@ export function Menu({ isOpen, from, sections, onClose, className = '' }: { isOp
   return (
     <Layer leaves={!isOpen} onPointerDown={(event) => box.current?.contains(event.target as Node) || onClose()}>
       <div ref={box} className={`menu ${className}`} role="menu">
+        {head ? <>{head}<hr /></> : null}
         {shown.current.map((items, i) => <Fragment key={items[0].label}>{i ? <hr /> : null}{items.map(row)}</Fragment>)}
       </div>
     </Layer>

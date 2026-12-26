@@ -7,7 +7,7 @@ function useHomeState() {
   const [filter, setFilter] = useState<Filter>('incomplete');
   const [ignored, setIgnored] = useState<ReadonlySet<string>>(() => new Set());
   const [ignoredCourses, setIgnoredCourses] = useState<ReadonlySet<string>>(() => new Set());
-  const [switches, setSwitches] = useState({ invertSlider: false, reminders: true, liveUpdates: true });
+  const [switches, setSwitches] = useState({ invertSlider: false, reminders: true, liveUpdates: true, flipToPass: false });
   const [sections, setSections] = useState<readonly Section[]>(FIRST);
   /** Every Home that is open adds to the same sections. */
   const added = useRef(0);

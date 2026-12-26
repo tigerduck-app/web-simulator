@@ -160,13 +160,15 @@ export async function elements() {
     const [left, top, right, bottom] = (at.bounds ?? '').match(/-?\d+/g)?.map((side) => side / SCALE) ?? [0, 0, 0, 0];
     const named = KINDS[at.class?.split('.').at(-1)];
     const presses = at.clickable === 'true' || at['long-clickable'] === 'true';
-    const own = at['content-desc'] || at.text;
+    const own = at.password === 'true' ? '•'.repeat(at.text.length) : at['content-desc'] || at.text;
     const kind = named ?? (presses ? 'button' : own ? 'text' : undefined);
     // One that is described by the very text in it says it once.
     const label = kind === 'button' || kind === 'switch' ? [...new Set(textsIn(node))].join(', ') : own;
     // What a sheet leaves of the page takes a tap for a close, and Android lists it as large as the screen, sheet and all.
     const isUnderSheet = label === 'Close' || label === '關閉' ? left === 0 && top === 0 : false;
-    if (kind && !isUnderSheet && at.package === APP && right > left && bottom > top) {
+    // A chip is a button with a switch in it that has no name of its own.
+    const isPart = named === 'switch' && !label && control !== undefined;
+    if (kind && !isUnderSheet && !isPart && at.package === APP && right > left && bottom > top) {
       const round = (value) => Math.round(value * 100) / 100;
       // Only the items of the bar at the foot of the screen are as tall as that there.
       const isTab = kind === 'button' && top > HEIGHT - 120 && bottom - top > 56;
@@ -287,13 +289,19 @@ export async function saveState(lang) {
   await adb('pull', `/data/local/tmp/${stateOf(lang)}`, join(CACHE, stateOf(lang)));
 }
 
+/** Leaves the app stopped, and without what it keeps. */
+export async function wipe() {
+  await shell(`am force-stop ${APP}`);
+  await shell(`run-as ${APP} rm -rf files databases shared_prefs no_backup`);
+}
+
 export async function restoreState(lang) {
   const [kept, there] = [join(CACHE, stateOf(lang)), `/data/local/tmp/${stateOf(lang)}`];
   if (!existsSync(kept)) throw new Error('no state of the signed-in app: run android/fidelity/setup.mjs');
-  await shell(`am force-stop ${APP}`);
   if (!await shell(`ls ${there}`).catch(() => '')) await adb('push', kept, there);
   await shell(`chmod 644 ${there}`);
-  await shell(`run-as ${APP} sh -c 'rm -rf files databases shared_prefs no_backup && tar xf ${there}'`);
+  await wipe();
+  await shell(`run-as ${APP} tar xf ${there}`);
 }
 
 export async function picture(path) {

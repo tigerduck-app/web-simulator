@@ -21,6 +21,10 @@ function stepKeys(value, at) {
   return Object.entries(value).flatMap(([key, inner]) => stepKeys(inner, Array.isArray(value) ? at : key));
 }
 
+// The library's code, with the mask that the app gives it, is read off the app's own picture: another code needs another picture.
+const { content } = JSON.parse(readFileSync(join(OUT, 'pass.json'), 'utf8'));
+if (json('app/src/main/assets/demo.json').libraryQr.content !== content) throw new Error('the library has another code: read pass.json off the app anew');
+
 const code = files(ANDROID, /\.tsx?$/).flatMap((text) => [...text.matchAll(/\b[tk]\(\s*'([a-z0-9_]+)'/g)].map(([, key]) => key));
 const steps = files(join(ANDROID, 'fidelity/screens'), /\.json$/).flatMap((text) => stepKeys(JSON.parse(text)));
 const keys = [...new Set([...code, ...steps, 'assignment_filter_incomplete'])].sort();
