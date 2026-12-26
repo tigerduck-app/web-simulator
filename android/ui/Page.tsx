@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import { useLocale } from '../lib/i18n';
 import { useNav } from '../lib/nav';
 import { icon, Icon } from './Icon';
@@ -19,14 +19,17 @@ export function TabPage({ title, actions, className = '', ref, children }: { tit
 }
 
 /** A page opened over another, under a bar that stays with the way back in it (PageScaffold). */
-export function PushedPage({ title, actions, onBack, className = '', floating, foot, children }: { title: string; actions?: ReactNode; onBack?: () => void; className?: string; /** What lies over its content, and what stands under it. */ floating?: ReactNode; foot?: ReactNode; children: ReactNode }) {
+export function PushedPage({ title, actions, onBack, isOneLine, className = '', floating, foot, children }: { title: string; actions?: ReactNode; onBack?: () => void; /** A long title ends in dots, where others take a second line. */ isOneLine?: boolean; className?: string; /** What lies over its content, and what stands under it. */ floating?: ReactNode; foot?: ReactNode; children: ReactNode }) {
   const { t } = useLocale();
   const { pop } = useNav();
+  const page = useRef<HTMLDivElement>(null);
+  // A title of two lines makes the bar a little higher.
+  useLayoutEffect(() => page.current!.style.setProperty('--bar', getComputedStyle(page.current!.firstElementChild!).height), [title]);
   return (
-    <div className={`pushed ${foot ? 'has-foot' : ''} ${className}`}>
+    <div ref={page} className={`pushed ${foot ? 'has-foot' : ''} ${className}`}>
       <header className="top-bar">
         <Pressable className="icon-button" aria-label={t('action_back')} onClick={onBack ?? pop}><Icon name={icon('automirrored/filled/ArrowBack')} /></Pressable>
-        <Text of="title-large" className="page-title cut">{title}</Text>
+        <Text of="title-large" className={`page-title ${isOneLine ? 'cut' : 'two-lines'}`}>{title}</Text>
         {actions}
       </header>
       <main className="page">{children}</main>

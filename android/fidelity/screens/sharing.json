@@ -1,0 +1,11 @@
+{
+  "title": "分享課表",
+  "order": 15,
+  "screens": {
+    "share": { "title": "分享課表", "from": "classtable-tab-menu", "steps": [{ "tap": { "key": "class_table_share", "kind": "button" } }, { "wait": 1500 }] },
+    "scan": { "title": "掃描", "from": "classtable-classmate-menu", "steps": [{ "back": true }, { "hold": { "key": "feature_class_table_short", "kind": "tab" } }, { "tap": { "key": "action_scan", "kind": "button" } }, { "wait": 2500 }] },
+    "clubs-subscribe": { "title": "訂閱社團", "from": "classtable-menu", "steps": [{ "tap": { "key": "class_table_subscribe_clubs", "kind": "button" } }, { "wait": 1200 }] },
+    "class-table-list": { "title": "課表清單", "from": "settings-class-table", "steps": [{ "tap": { "key": "class_table_list_title", "kind": "button" } }, { "wait": 1000 }] },
+    "penpal-menu": { "title": "筆友課表的操作", "from": "classtable-penpal", "steps": [{ "tap": "class_table_more_actions" }] }
+  }
+}

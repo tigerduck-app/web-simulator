@@ -8,6 +8,7 @@ import { icon, Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
 import { Pressable } from '../../ui/Pressable';
 import { useSwipe } from '../../ui/swipe';
+import { Segments } from '../../ui/Segments';
 import { Text } from '../../ui/Text';
 import { useTables } from '../classtable/state';
 import { useHome, type Filter } from './state';
@@ -31,16 +32,7 @@ export function Assignments() {
   return (
     <section className="assignments">
       <Text of="title-medium" className="section-title">{t('home_section_upcoming_assignments')}</Text>
-      <div className="segments" role="radiogroup">
-        {tabs.map(([id, label]) => (
-          <Pressable key={id} className="segment" role="radio" aria-checked={id === filter} onClick={() => setFilter(id)}>
-            <span className="segment-face">
-              <span className="segment-check"><Icon name={icon('Check')} size={18} /></span>
-              <Text of="label-medium">{label}</Text>
-            </span>
-          </Pressable>
-        ))}
-      </div>
+      <Segments all={tabs} chosen={filter} onChoose={setFilter} />
       {shown.length ? <div className="rows">{shown.map((one) => <Row key={one.id} assignment={one} now={now} />)}</div> : <Empty filter={filter} />}
     </section>
   );

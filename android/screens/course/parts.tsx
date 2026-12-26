@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
+import { useMoodleSite } from '../../lib/link';
 import { useNav, usePlace } from '../../lib/nav';
 import { MINUTE_MS, useNow } from '../../lib/time';
 import { icon, Icon, type IconName } from '../../ui/Icon';
@@ -17,18 +18,21 @@ export function useCourse() {
   return { courseNo, course: moodleOf(courseNo)!, ids: ids.map(Number) };
 }
 
-/** One of a course's lists in Moodle (MoodleListScaffold). Moodle itself, which the app opens in a browser, and the settings are not drawn. */
-export function MoodlePage({ title, items = [], children }: { title: string; items?: MenuItem[]; children: ReactNode }) {
+/** One of a course's lists in Moodle (MoodleListScaffold). */
+export function MoodlePage({ title, path, items = [], children }: { title: string; /** Its place on the site. */ path: string; items?: MenuItem[]; children: ReactNode }) {
   const { t } = useLocale();
+  const { push } = useNav();
+  const open = useMoodleSite();
   const [hasMenu, setMenu] = useState(false);
   const more = useRef<HTMLButtonElement>(null);
   return (
     <PushedPage
+      isOneLine
       title={title} className="moodle"
       actions={<>
-        <Pressable className="icon-button" aria-label={t('action_open_in_moodle')}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable>
+        <Pressable className="icon-button" aria-label={t('action_open_in_moodle')} onClick={() => open(path)}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable>
         <Pressable ref={more} className="icon-button" aria-label={t('action_more_actions')} aria-expanded={hasMenu} onClick={() => setMenu(true)}><Icon name={icon('MoreVert')} /></Pressable>
-        <Menu isOpen={hasMenu} from={more} onClose={() => setMenu(false)} sections={[[...items, { label: t('action_settings'), icon: icon('Settings'), onSelect: () => {} }]]} />
+        <Menu isOpen={hasMenu} from={more} onClose={() => setMenu(false)} sections={[[...items, { label: t('action_settings'), icon: icon('Settings'), onSelect: () => push('settings/moodle') }]]} />
       </>}
     >
       {children}
@@ -37,10 +41,11 @@ export function MoodlePage({ title, items = [], children }: { title: string; ite
 }
 
 /** One thing out of such a list, under a bar without a title, with the way to Moodle over its foot. */
-export function ArticlePage({ children }: { children: ReactNode }) {
+export function ArticlePage({ path, children }: { path: string; children: ReactNode }) {
   const { t } = useLocale();
+  const open = useMoodleSite();
   return (
-    <PushedPage title="" className="moodle" floating={<Pressable className="fab wide"><Icon name={icon('automirrored/filled/OpenInNew')} /><Text of="label-large">{t('action_open_in_moodle')}</Text></Pressable>}>
+    <PushedPage title="" className="moodle" floating={<Pressable className="fab wide" onClick={() => open(path)}><Icon name={icon('automirrored/filled/OpenInNew')} /><Text of="label-large">{t('action_open_in_moodle')}</Text></Pressable>}>
       <article className="article">{children}</article>
     </PushedPage>
   );
@@ -66,9 +71,10 @@ const MARKS: Record<FileKind, [IconName, string]> = {
   image: [icon('outlined/Image'), '#a25bd8'], archive: [icon('outlined/FolderZip'), ''], text: [icon('automirrored/outlined/Article'), ''], other: [icon('automirrored/outlined/InsertDriveFile'), ''],
 };
 /** A tap fetches a file and then opens it, another one stops that, and later ones open it. What it opens in, and Share, are not drawn. */
-export function FileRow({ file, title, owner, posted, isInFolder }: { file: MoodleFile; title?: string; /** Whose it is: two of one name are two. */ owner: string; posted?: number; isInFolder?: boolean }) {
+export function FileRow({ file, path, title, owner, posted, isInFolder }: { file: MoodleFile; /** Where it is on the site. */ path: string; title?: string; /** Whose it is: two of one name are two. */ owner: string; posted?: number; isInFolder?: boolean }) {
   const { t } = useLocale();
   const { files, fetch, stop } = useMoodle();
+  const open = useMoodleSite();
   const now = useNow(MINUTE_MS);
   const key = `${owner}/${file.name}`;
   const state = files[key];
@@ -81,7 +87,7 @@ export function FileRow({ file, title, owner, posted, isInFolder }: { file: Mood
       items={[
         // The app shares the file itself, so it fetches it first.
         { label: t('school_mail_attachment_share'), icon: icon('outlined/Share'), onSelect: () => state || fetch(key) },
-        { label: t('action_open_in_moodle'), icon: icon('automirrored/filled/OpenInNew'), onSelect: () => {} },
+        { label: t('action_open_in_moodle'), icon: icon('automirrored/filled/OpenInNew'), onSelect: () => open(path) },
         ...(state === 'here' ? [{ label: t('moodle_downloaded_file_delete'), icon: icon('outlined/Delete'), isRisky: true, onSelect: () => stop(key) }] : []),
       ]}
     >
@@ -91,8 +97,8 @@ export function FileRow({ file, title, owner, posted, isInFolder }: { file: Mood
     </Held>
   );
 }
-export const Files = ({ files, owner, posted }: { files: readonly MoodleFile[]; owner: string; posted?: number }) => (
-  <div className="moodle-card">{files.map((file, i) => <FileRow key={i} file={file} owner={owner} posted={posted} />)}</div>
+export const Files = ({ files, path, owner, posted }: { files: readonly MoodleFile[]; path: string; owner: string; posted?: number }) => (
+  <div className="moodle-card">{files.map((file, i) => <FileRow key={i} file={file} path={path} owner={owner} posted={posted} />)}</div>
 );
 
 /** Opens a page from another, but from one alone that nothing lies over. */

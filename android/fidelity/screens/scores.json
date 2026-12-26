@@ -1,0 +1,10 @@
+{
+  "title": "成績",
+  "order": 10,
+  "screens": {
+    "scores": { "title": "成績", "from": "more", "steps": [{ "tap": { "key": "feature_score", "kind": "button" } }, { "wait": 6500 }] },
+    "scores-cumulative": { "title": "累計的趨勢", "from": "scores", "steps": [{ "tap": { "key": "score_scope_cumulative", "kind": "button" } }, { "wait": 800 }] },
+    "scores-end": { "title": "成績的末尾", "from": "scores", "steps": [{ "scrollTo": { "label": { "zh": "113 學年度 上學期", "en": "Academic Year 113 Fall" }, "match": "contains", "kind": "button" } }, { "drag": [206, 760], "to": [206, 160] }, { "drag": [206, 760], "to": [206, 160] }, { "drag": [206, 760], "to": [206, 160] }, { "drag": [206, 760], "to": [206, 160] }, { "wait": 1200 }] },
+    "scores-course": { "title": "一門課的成績", "from": "scores", "steps": [{ "scrollTo": { "demo": "scores.terms.3.courses.0.name", "match": "contains", "kind": "button" } }, { "tap": { "demo": "scores.terms.3.courses.0.name", "match": "contains", "kind": "button" } }, { "wait": 800 }] }
+  }
+}

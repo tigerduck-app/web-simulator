@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { text } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
+import { useLink } from '../../lib/link';
 import { useNav } from '../../lib/nav';
 import { shortSize } from '../../lib/size';
 import { useTheme } from '../../lib/theme';
@@ -174,12 +175,13 @@ function Formatted({ html, zoom, withImages, onPaper, onLink }: { html: string; 
   return <div ref={room} className={`message-html ${onPaper ? 'paper' : ''}`} />;
 }
 
-/** Says where a link leads before it is opened, and when it claims to lead elsewhere (LinkDialog). The browser is not drawn yet. */
+/** Says where a link leads before it is opened, and when it claims to lead elsewhere (LinkDialog). */
 function LinkDialog({ link, onClose }: { link?: Link; onClose: () => void }) {
   const { t } = useLocale();
+  const openLink = useLink();
   const { host, claimed } = link ? placeOf(link) : { host: '' };
   return (
-    <Dialog isOpen={link !== undefined} title={t('school_mail_link_title')} confirm={{ label: t('school_mail_open'), onConfirm: onClose }} dismiss={t('action_cancel')} onDismiss={onClose}>
+    <Dialog isOpen={link !== undefined} title={t('school_mail_link_title')} confirm={{ label: t('school_mail_open'), onConfirm: () => { if (link) openLink(link.href); onClose(); } }} dismiss={t('action_cancel')} onDismiss={onClose}>
       <Text of="body-medium">{t('school_mail_link_host', host)}</Text>
       {claimed ? <Text of="body-medium" className="risky-words">{t('school_mail_link_mismatch', claimed, host)}</Text> : null}
       <Text of="label-small" className="message-faint link-whole">{link?.href ?? ''}</Text>

@@ -10,6 +10,7 @@ import { SOFT_HYPHEN, Text } from '../../ui/Text';
 /** The More tab (MoreScreen.kt): every page the app has, in cards of one size, that of the longest name. */
 export function MoreScreen() {
   const { t } = useLocale();
+  const { push } = useNav();
   const page = useRef<HTMLElement>(null);
   const [height, setHeight] = useState<number>();
   useLayoutEffect(() => {
@@ -17,7 +18,7 @@ export function MoreScreen() {
     setHeight(Math.max(...names.map((name) => parseFloat(getComputedStyle(name).height))));
   }, [t]);
   return (
-    <TabPage ref={page} title={t('feature_more')} className="more" actions={<Pressable className="icon-button plain" aria-label={t('feature_settings')}><Icon name={icon('Settings')} size={28} /></Pressable>}>
+    <TabPage ref={page} title={t('feature_more')} className="more" actions={<Pressable className="icon-button plain" aria-label={t('feature_settings')} onClick={() => push('settings')}><Icon name={icon('Settings')} size={28} /></Pressable>}>
       {MORE.map(({ title, features }) => (
         <section key={title} style={{ '--name': height && `${height}px` } as React.CSSProperties}>
           <Text of="title-medium" className="section-title">{t(title)}</Text>
@@ -30,10 +31,10 @@ export function MoreScreen() {
 
 function Card({ feature }: { feature: Feature }) {
   const { t } = useLocale();
-  const { push } = useNav();
+  const { openFeature } = useNav();
   const name = t(FEATURES[feature].name);
   return (
-    <Pressable className="feature" aria-label={name} onClick={feature === 'score' || feature === 'evaluation' || feature === 'informationSystem' || feature === 'emptyClassroom' ? undefined : () => push(feature)}>
+    <Pressable className="feature" aria-label={name} onClick={() => openFeature(feature)}>
       <Icon name={FEATURES[feature].icon} size={32} />
       <Text of="title-large-semibold">{name.replace('Announcements', `Announce${SOFT_HYPHEN}ments`)}</Text>
     </Pressable>

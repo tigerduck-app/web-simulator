@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLocale } from '../../lib/i18n';
+import { useMoodleSite, useTextLink } from '../../lib/link';
 import { icon, Icon } from '../../ui/Icon';
 import { Pressable } from '../../ui/Pressable';
 import { Rich } from '../../ui/Rich';
@@ -13,7 +14,7 @@ export function GradesPage() {
   const { course } = useCourse();
   const { total, items } = gradesOf(course, locale);
   return (
-    <MoodlePage title={t('course_detail_moodle_grades_label')}>
+    <MoodlePage title={t('course_detail_moodle_grades_label')} path={`/grade/report/user/index.php?id=${course.moodleId}`}>
       <div className="moodle-list wide">
         {total ? (
           <div className="grade-total">
@@ -30,6 +31,9 @@ export function GradesPage() {
 
 function Row({ grade: { name, module, grade, max, feedback } }: { grade: Grade }) {
   const { t } = useLocale();
+  const { course } = useCourse();
+  const openLink = useTextLink();
+  const openSite = useMoodleSite();
   const [isOpen, setOpen] = useState(false);
   const words = (
     <>
@@ -43,8 +47,8 @@ function Row({ grade: { name, module, grade, max, feedback } }: { grade: Grade }
   if (!module && !feedback) return <Pressable className="grade" disabled aria-label={name} aria-description={spoken}>{words}</Pressable>;
   return (
     <div className="grade-place">
-      <Held className="grade" label={name} state={spoken} onClick={feedback ? () => setOpen(!isOpen) : undefined} items={[{ label: t('action_open_in_moodle'), icon: icon('automirrored/filled/OpenInNew'), onSelect: () => {} }]}>{words}</Held>
-      {isOpen ? <div className="grade-feedback"><Rich html={feedback} isCompact onLink={() => {}} /></div> : null}
+      <Held className="grade" label={name} state={spoken} onClick={feedback ? () => setOpen(!isOpen) : undefined} items={[{ label: t('action_open_in_moodle'), icon: icon('automirrored/filled/OpenInNew'), onSelect: () => openSite(`/grade/report/user/index.php?id=${course.moodleId}`) }]}>{words}</Held>
+      {isOpen ? <div className="grade-feedback"><Rich html={feedback} isCompact onLink={openLink} /></div> : null}
     </div>
   );
 }

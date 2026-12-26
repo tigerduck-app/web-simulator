@@ -1,15 +1,17 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { hasHan, Text } from './Text';
+import { toast } from './toast';
 
 /** The app's text field (TigerDuckTextField): a pill with an outline, and its label in it until there is something in the field or a cursor. What it holds besides stands at its end. */
-export function TextField({ label, value, onChange, look = 'pill', isSecret, children }: { label: string; value: string; onChange: (value: string) => void; isSecret?: boolean; /** `plain` is Android's own field in the pill, `square` one with small round corners, and `area` one of those for many lines. */ look?: 'pill' | 'plain' | 'square' | 'area'; children?: ReactNode }) {
+export function TextField({ label, name = label, hint, value, onChange, look = 'pill', isSecret, isOff, isWrong, children }: { label: string; /** What it is called where it has no label in it. */ name?: string; /** What stands in it while it is empty. */ hint?: string; /** Not to be written in now: a tap says why. */ isOff?: string; isWrong?: boolean; value: string; onChange: (value: string) => void; isSecret?: boolean; /** `plain` is Android's own field in the pill, `square` one with small round corners, and `area` one of those for many lines. */ look?: 'pill' | 'plain' | 'square' | 'area'; children?: ReactNode }) {
   const id = useId();
   return (
-    <div className={`field ${look} ${look === 'area' ? 'square' : ''} ${hasHan(value || label) ? 'han' : ''}`} data-filled={value ? '' : undefined}>
-      {look === 'area' ? <Area id={id} label={label} value={value} onChange={onChange} /> : <input id={id} type={isSecret ? 'password' : 'text'} value={value} autoComplete="off" spellCheck={false} aria-label={label} onChange={(event) => onChange(event.target.value)} />}
-      <label htmlFor={id}><Text of="body-large">{label}</Text></label>
-      <fieldset aria-hidden="true"><legend><Text of="body-small">{label}</Text></legend></fieldset>
+    <div className={`field ${look} ${look === 'area' ? 'square' : ''} ${label ? '' : 'bare'} ${isWrong ? 'wrong' : ''} ${hasHan(value || label || hint || '') ? 'han' : ''}`} data-filled={value && label ? '' : undefined} data-off={isOff && ''}>
+      {look === 'area' ? <Area id={id} label={label} value={value} onChange={onChange} /> : <input id={id} type={isSecret ? 'password' : 'text'} value={value} placeholder={hint} disabled={isOff !== undefined} autoComplete="off" spellCheck={false} aria-label={name} onChange={(event) => onChange(event.target.value)} />}
+      {label ? <label htmlFor={id}><Text of="body-large">{label}</Text></label> : null}
+      <fieldset aria-hidden="true">{label ? <legend><Text of="body-small">{label}</Text></legend> : null}</fieldset>
       {children ? <div className="field-tools">{children}</div> : null}
+      {isOff ? <button type="button" className="field-why" aria-label={name} onClick={() => toast(isOff)} /> : null}
     </div>
   );
 }

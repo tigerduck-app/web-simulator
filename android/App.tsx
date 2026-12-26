@@ -1,14 +1,18 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBack, useBackKey } from './lib/back';
-import { FEATURES, TABS } from './lib/features';
+import { drawnAccent, PRESETS, WALLPAPER } from './lib/color';
+import { FEATURES } from './lib/features';
 import { useNoBrowserMenu } from './lib/gesture';
 import { LocaleContext, translator, useLocale, type Locale } from './lib/i18n';
+import { BrowserState } from './lib/link';
 import { NavHost, useNav, type Route } from './lib/nav';
+import { later } from './lib/later';
+import { PrefsState, usePrefs } from './lib/prefs';
 import { HomeScreen } from './screens/home/HomeScreen';
 import { HomeState } from './screens/home/state';
 import { SessionState } from './lib/session';
 import { BulletinState } from './screens/bulletins/bulletins';
-import { BulletinPage, BulletinSettings } from './screens/bulletins/BulletinPages';
+import { BulletinPage } from './screens/bulletins/BulletinPages';
 import { BulletinsScreen } from './screens/bulletins/BulletinsScreen';
 import { CalendarScreen } from './screens/calendar/CalendarScreen';
 import { ClassTableScreen } from './screens/classtable/ClassTableScreen';
@@ -27,7 +31,6 @@ import { MailState } from './screens/mail/mailbox';
 import { MailScreen } from './screens/mail/MailScreen';
 import { MessagePage } from './screens/mail/MessagePage';
 import { MoreScreen } from './screens/more/MoreScreen';
-import { HomeSettings } from './screens/settings/HomeSettings';
 import { BottomBar } from './ui/BottomBar';
 import { icon } from './ui/Icon';
 import { LayerHost } from './ui/layers';
@@ -35,28 +38,66 @@ import { Menu } from './ui/Menu';
 import { SystemBars } from './ui/SystemBars';
 import { toast, Toast } from './ui/toast';
 
-const PAGES: Record<Route, () => React.ReactNode> = {
+const Scores = later(() => import('./screens/scores/ScoresScreen').then((all) => all.ScoresScreen));
+const Evaluation = later(() => import('./screens/evaluation/EvaluationScreen').then((all) => all.EvaluationScreen));
+const Information = later(() => import('./screens/information/InformationScreen').then((all) => all.InformationScreen));
+const Classrooms = later(() => import('./screens/classrooms/ClassroomsScreen').then((all) => all.ClassroomsScreen));
+
+const Settings = later(() => import('./screens/settings/pages').then((all) => all.SettingsPages));
+const Browser = later(() => import('./screens/browser/Browser').then((all) => all.Browser));
+
+const PAGES: Record<Exclude<Route, `settings/${string}`>, () => React.ReactNode> = {
   home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, mail: () => <MailScreen />, library: () => <LibraryScreen />, more: () => <MoreScreen />, calendar: () => <CalendarScreen />, announcements: () => <BulletinsScreen />,
-  'mail/message': () => <MessagePage />, 'mail/compose': () => <ComposePage />, 'settings/home': () => <HomeSettings />, 'settings/bulletins': () => <BulletinSettings />, bulletin: () => <BulletinPage />,
+  'mail/message': () => <MessagePage />, 'mail/compose': () => <ComposePage />, bulletin: () => <BulletinPage />,
   'course/announcements': () => <AnnouncementsPage />, 'course/announcement': () => <AnnouncementPage />, 'course/files': () => <FilesPage />, 'course/text': () => <TextPage />, 'course/assignments': () => <AssignmentsPage />,
   'course/grades': () => <GradesPage />, 'course/members': () => <MembersPage />, 'course/member': () => <MemberPage />, 'course/forum': () => <ForumPage />, 'course/thread': () => <ThreadPage />, assignment: () => <AssignmentPage />,
+  score: () => <Scores />, evaluation: () => <Evaluation />, informationSystem: () => <Information />, emptyClassroom: () => <Classrooms />, settings: () => <Settings />,
 };
 
-export function App({ locale }: { locale: Locale }) {
-  const value = useMemo(() => ({ locale, t: translator(locale) }), [locale]);
+const isSettings = (route: Route): route is `settings/${string}` => route.startsWith('settings/');
+
+export function App({ locale, theme }: { locale: Locale; theme: 'light' | 'dark' }) {
   useNoBrowserMenu();
   useBackKey();
   return (
-    <LocaleContext.Provider value={value}>
-      <SessionState><MailState><TablesState><MoodleState><BulletinState><HomeState>
-        <LayerHost>
-          <NavHost page={(route) => PAGES[route]()}>{(pages) => <>{pages}<Tabs /></>}</NavHost>
-        </LayerHost>
+    <PrefsState>
+      <Look locale={locale} theme={theme}><BrowserState><SessionState><MailState><TablesState><MoodleState><BulletinState><HomeState>
+        <LayerHost><Pages /></LayerHost>
         <Toast />
         <SystemBars />
-      </HomeState></BulletinState></MoodleState></TablesState></MailState></SessionState>
-    </LocaleContext.Provider>
+      </HomeState></BulletinState></MoodleState></TablesState></MailState></SessionState></BrowserState></Look>
+    </PrefsState>
   );
+}
+
+/** Has the app speak and look as its settings have it, and where they leave it to the system, as the host does. */
+function Look({ locale: hosts, theme: system, children }: { locale: Locale; theme: 'light' | 'dark'; children: ReactNode }) {
+  const { prefs: { language, theme: picked, accent, followsWallpaper } } = usePrefs();
+  const locale = language === 'system' || !language ? hosts : language;
+  const theme = picked === 'system' ? system : picked;
+  const value = useMemo(() => ({ locale, t: translator(locale) }), [locale]);
+  const root = document.documentElement;
+  useLayoutEffect(() => {
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'only dark' : 'only light';
+    root.lang = locale === 'en' ? 'en' : 'zh-Hant';
+  }, [theme, locale]);
+  useLayoutEffect(() => {
+    const color = followsWallpaper ? WALLPAPER[theme][0] : accent.stops[0] === PRESETS[0][0] ? undefined : drawnAccent(accent.stops[0], theme === 'dark');
+    if (!color) return;
+    root.style.setProperty('--primary', color);
+    root.dataset.accent = '';
+    return () => {
+      root.style.removeProperty('--primary');
+      delete root.dataset.accent;
+    };
+  }, [theme, accent, followsWallpaper]);
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+}
+
+function Pages() {
+  const { prefs } = usePrefs();
+  return <NavHost tabs={[...prefs.tabs, 'more']} page={(route) => (isSettings(route) ? <Settings /> : PAGES[route]())}>{(pages) => <>{pages}<Tabs /><Browser /></>}</NavHost>;
 }
 
 /** A second back so soon after the first leaves the app, which the site around the phone then takes. */
@@ -65,22 +106,27 @@ const LEAVES_MS = 2000;
 function Tabs() {
   const { t, locale } = useLocale();
   const { route, openTab } = useNav();
+  const { prefs } = usePrefs();
   const { owner, show } = useTables();
   const [hasMenu, setMenu] = useState(false);
   const table = useRef<HTMLElement>(null);
   const told = useRef(-Infinity);
-  useBack(route === 'home', () => {
+  // The app starts on Home, also when the bar has another first tab now.
+  useBack(route === 'home' || route === prefs.tabs[0], () => {
     if (performance.now() - told.current < LEAVES_MS) return false;
     told.current = performance.now();
     toast(t('app_exit_confirm_toast'));
   });
+  // It has the bar in itself, to be arranged.
+  if (route === 'settings/tabs') return null;
   return (
     <>
       <BottomBar
-        selected={route}
+        // Where More opens the settings the bar still tells it.
+        selected={route === 'settings' ? 'more' : route}
         onSelect={(id) => openTab(id as Route)}
         held={{ id: 'classTable', ref: table, onHold: () => setMenu(true) }}
-        tabs={[...TABS.map((id) => ({ id, label: t(FEATURES[id].short), icon: FEATURES[id].icon })), { id: 'more', label: t('feature_more_short'), icon: icon('MoreHoriz') }]}
+        tabs={[...prefs.tabs.map((id) => ({ id, label: t(FEATURES[id].short), icon: FEATURES[id].icon })), { id: 'more', label: t('feature_more_short'), icon: icon('MoreHoriz') }]}
       />
       <Menu
         isOpen={hasMenu} from={table} onClose={() => setMenu(false)}

@@ -7,11 +7,11 @@ import { createRoot } from 'react-dom/client';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage, type Theme } from '../embed/messages';
 import { App } from './App';
 import type { Locale } from './lib/i18n';
+import { fetchRest } from './lib/later';
 import { roboto } from './lib/roboto';
 import { frame, install, play, type Step } from './steps';
 
 const asked = new URLSearchParams(location.search);
-const root = document.documentElement;
 
 const tell = (event: SimulatorMessage['event'], more?: Omit<SimulatorMessage, 'type' | 'event'>) => {
   if (parent !== window) parent.postMessage({ type: MARK, event, ...more } satisfies SimulatorMessage, '*');
@@ -70,13 +70,7 @@ function Root() {
   const over = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme === 'dark' ? 'only dark' : 'only light';
-  }, [theme]);
-
-  useEffect(() => {
     const { screen, lang, turn } = run;
-    root.lang = lang === 'en' ? 'en' : 'zh-Hant';
     const stop = new AbortController();
     const { signal } = stop;
     const letIn = holdOff();
@@ -142,8 +136,8 @@ function Root() {
     };
   }, []);
 
-  return <App key={run.count} locale={run.lang} />;
+  return <App key={run.count} locale={run.lang} theme={theme} />;
 }
 
 install();
-void roboto().then(() => createRoot(document.getElementById('app')!).render(<Root />));
+void roboto().then(() => createRoot(document.getElementById('app')!).render(<Root />)).then(fetchRest);

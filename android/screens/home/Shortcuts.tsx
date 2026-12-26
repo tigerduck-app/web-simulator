@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { FEATURES, type Feature } from '../../lib/features';
 import { track, useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
+import { useNav } from '../../lib/nav';
 import { icon, Icon } from '../../ui/Icon';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
@@ -77,6 +78,7 @@ function Card({ feature, isEditing, lifted, index, count, onRemove, onDrag, onDr
     card.current?.addEventListener('touchmove', keep, { passive: false });
     return () => card.current?.removeEventListener('touchmove', keep);
   }, [isEditing]);
+  const { openFeature } = useNav();
   const { handlers } = useFinger({
     onHold: (event) => {
       if (!('pointerId' in event)) return;
@@ -113,7 +115,7 @@ function Card({ feature, isEditing, lifted, index, count, onRemove, onDrag, onDr
       <Text of="title-small" className="cut">{name}</Text>
     </>
   );
-  if (!isEditing) return <Pressable className="shortcut">{face}</Pressable>;
+  if (!isEditing) return <Pressable className="shortcut" onClick={() => openFeature(feature)}>{face}</Pressable>;
   return (
     <div ref={card} className={`shortcut-place ${lifted ? 'lifted' : ''}`} style={lifted && { transform: `translate(${lifted.x}px, ${lifted.y}px)` } as CSSProperties} {...handlers}>
       <div className="shortcut">{face}</div>

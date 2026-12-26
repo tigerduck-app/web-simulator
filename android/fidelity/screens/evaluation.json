@@ -1,0 +1,11 @@
+{
+  "title": "課程評鑑",
+  "order": 13,
+  "screens": {
+    "evaluation": { "title": "課程評鑑", "from": "more", "steps": [{ "tap": { "key": "feature_course_evaluation", "kind": "button" } }, { "wait": 1200 }] },
+    "evaluation-all": { "title": "全部填寫前的詢問", "from": "evaluation", "steps": [{ "tap": "course_evaluation_fill_all" }] },
+    "evaluation-form": { "title": "一門課的評鑑", "from": "evaluation", "steps": [{ "tap": { "demo": "courseEvaluations.courses.0.name", "match": "contains", "kind": "button" } }, { "wait": 1500 }] },
+    "evaluation-choices": { "title": "一題的選項", "from": "evaluation-form", "steps": [{ "at": [206, 192] }] },
+    "evaluation-end": { "title": "評鑑的末尾", "from": "evaluation-form", "steps": [{ "scrollTo": { "demo": "courseEvaluations.questions.7.title" } }, { "drag": [206, 700], "to": [206, 120] }, { "drag": [206, 700], "to": [206, 120] }, { "drag": [206, 700], "to": [206, 120] }, { "drag": [206, 700], "to": [206, 120] }, { "wait": 1200 }] }
+  }
+}

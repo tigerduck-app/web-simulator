@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { comingDay, text, type Course } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
+import { useNav } from '../../lib/nav';
 import { dayOf, midnightOf, MINUTE_MS, minutesOf } from '../../lib/time';
 import { Dialog } from '../../ui/Dialog';
 import { icon, Icon } from '../../ui/Icon';
@@ -21,6 +22,7 @@ import { Timetable, type CourseAction } from './Timetable';
 /** The class table (ClassTableScreen.kt): the student's own, or one of the people they keep, which nothing changes. */
 export function ClassTableScreen() {
   const { t, locale } = useLocale();
+  const { push } = useNav();
   const { owner, show, courses, activities, names, term: ownTerm, setTerm, remove, reset } = useTables();
   const [menu, setMenu] = useState<'more' | 'term' | 'owner'>();
   const [asked, setAsked] = useState<{ action: CourseAction; course: Course }>();
@@ -44,7 +46,7 @@ export function ClassTableScreen() {
     // The demo account has no calendar of the term, which the file needs.
     { label: t('class_table_export_ics'), icon: icon('CalendarMonth'), isOff: true, onSelect: none },
   ];
-  const settings: MenuItem = { label: t('action_settings'), icon: icon('Settings'), onSelect: none };
+  const settings: MenuItem = { label: t('action_settings'), icon: icon('Settings'), onSelect: () => push('settings/class-table') };
   const items: MenuItem[][] = person ? [
     exports,
     [

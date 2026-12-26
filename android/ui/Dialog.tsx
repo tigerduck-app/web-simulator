@@ -12,7 +12,7 @@ const IN = { opacity: 0, transform: 'translateY(20px)', duration: 220, easing: '
 const OUT = { opacity: 0, transform: 'translateY(-10px)', duration: 150, easing: 'cubic-bezier(0.3, 0, 1, 1)' };
 
 /** The app's one dialog (TigerDuckDialog): a title over its body, which scrolls, and its buttons under each other. */
-export function Dialog({ isOpen, title, message, confirm, dismiss, onDismiss, children }: { isOpen: boolean; title: string; message?: string; confirm?: { label: string; isRisky?: boolean; onConfirm: () => void }; dismiss?: string; onDismiss: () => void; children?: ReactNode }) {
+export function Dialog({ isOpen, title, message, confirm, dismiss, look = '', onDismiss, children }: { /** `login` is wider, its title at the start. */ look?: '' | 'login'; isOpen: boolean; title: string; message?: string; confirm?: { label: string; isRisky?: boolean; onConfirm: () => void }; dismiss?: string; onDismiss: () => void; children?: ReactNode }) {
   const [isThere, setThere] = useState(isOpen);
   if (isOpen && !isThere) setThere(true);
   const box = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ export function Dialog({ isOpen, title, message, confirm, dismiss, onDismiss, ch
   if (!isThere) return null;
   return (
     <Layer leaves={!isOpen} className="dialog-behind" onPointerDown={(event) => box.current?.contains(event.target as Node) || onDismiss()}>
-      <div ref={box} className="dialog" role="dialog" aria-modal="true" aria-label={shown.current.title}>
+      <div ref={box} className={`dialog ${look}`} role="dialog" aria-modal="true" aria-label={shown.current.title}>
         <div className="dialog-body">
           <Text of="headline-small" className="dialog-title">{shown.current.title}</Text>
           {shown.current.message ? <Paragraph of="body-medium" className="dialog-message">{shown.current.message}</Paragraph> : null}

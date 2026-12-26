@@ -1,0 +1,10 @@
+{
+  "title": "空教室",
+  "order": 11,
+  "screens": {
+    "classrooms": { "title": "空教室", "from": "more-end", "steps": [{ "tap": { "key": "feature_empty_classroom", "kind": "button" } }, { "wait": 1500 }] },
+    "classrooms-days": { "title": "選擇日期", "from": "classrooms", "steps": [{ "at": [90, 105] }] },
+    "classrooms-end": { "title": "空教室的末尾", "from": "classrooms", "steps": [{ "scrollTo": { "label": "5F" } }, { "drag": [206, 760], "to": [206, 160] }, { "drag": [206, 760], "to": [206, 160] }, { "wait": 1200 }] },
+    "classroom": { "title": "一間教室的一天", "from": "classrooms", "steps": [{ "at": [120, 280] }, { "wait": 1000 }] }
+  }
+}

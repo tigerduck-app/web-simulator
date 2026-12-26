@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import pass from '../../demo/pass.json';
 import { useLocale } from '../../lib/i18n';
+import { useNav } from '../../lib/nav';
 import { useSession } from '../../lib/session';
 import { useNow } from '../../lib/time';
 import { Dialog } from '../../ui/Dialog';
@@ -16,6 +17,7 @@ import { useHome } from '../home/state';
 /** The library (LibraryScreen.kt): the pass that opens its gate, or the way to sign in for one. */
 export function LibraryScreen() {
   const { t } = useLocale();
+  const { push } = useNav();
   const { library, setLibrary } = useSession();
   const { switches, turn } = useHome();
   const [hasMenu, setMenu] = useState(false);
@@ -30,8 +32,7 @@ export function LibraryScreen() {
           isOpen={hasMenu} from={more} onClose={() => setMenu(false)}
           sections={[
             [{ label: t('settings_library_flip_to_show_qr'), checked: switches.flipToPass, onSelect: () => turn('flipToPass') }],
-            // The library's settings are not drawn yet.
-            [{ label: t('action_settings'), icon: icon('Settings'), onSelect: () => {} }],
+            [{ label: t('action_settings'), icon: icon('Settings'), onSelect: () => push('settings/library') }],
             [{ label: t('settings_library_sign_out'), icon: icon('automirrored/filled/Logout'), isRisky: true, onSelect: () => setLeaving(true) }],
           ]}
         />

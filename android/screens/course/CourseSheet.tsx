@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { assignmentsOf, darkOf, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
+import { useMoodleSite, useTextLink } from '../../lib/link';
 import { PERIODS } from '../../lib/periods';
 import { clock, dayLabel, dayOf, midnightOf, MINUTE_MS, monthDay, useNow } from '../../lib/time';
 import { icon, Icon, type IconName } from '../../ui/Icon';
@@ -35,6 +36,7 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
   const { names } = useTables();
   const { read } = useMoodle();
   const open = useOpen();
+  const openSite = useMoodleSite();
   const now = useNow(MINUTE_MS);
   const { course, periods, room, moved } = lesson;
   const all = changesOf(course.courseNo, dayOf(now));
@@ -53,7 +55,7 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
         <div className="course-title">
           <Text of="headline-small">{nameOf(course, isTheirs ? {} : names, locale)}</Text>
           {onRename ? <Pressable className="icon-button" aria-label={t('class_table_rename_title')} onClick={onRename}><Icon name={icon('Edit')} /></Pressable> : null}
-          {counts ? <Pressable className="icon-button" aria-label={t('a11y_course_detail_open_moodle')}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable> : null}
+          {counts ? <Pressable className="icon-button" aria-label={t('a11y_course_detail_open_moodle')} onClick={() => openSite(`/course/view.php?id=${moodleOf(course.courseNo)!.moodleId}`)}><Icon name={icon('automirrored/filled/OpenInNew')} /></Pressable> : null}
         </div>
         <i className="club-color" style={{ '--color': course.colorHex, '--dark': darkOf(course.colorHex) } as React.CSSProperties} />
       </div>
@@ -150,13 +152,14 @@ function MoodleRows({ counts, courseNo }: { counts: Counts; courseNo: string }) 
 }
 
 function Summary({ words, html }: { words: string; html: string }) {
+  const openLink = useTextLink();
   const { t } = useLocale();
   const [isWhole, setWhole] = useState(false);
   return (
     <div className="course-summary">
       <Text of="title-small">{t('course_detail_summary_label')}</Text>
       {isWhole ? (
-        <><Rich html={html} isCompact onLink={() => {}} /><Pressable className="icon-button" aria-label={t('course_detail_summary_label')} aria-expanded onClick={() => setWhole(false)}><Icon name={icon('ExpandLess')} /></Pressable></>
+        <><Rich html={html} isCompact onLink={openLink} /><Pressable className="icon-button" aria-label={t('course_detail_summary_label')} aria-expanded onClick={() => setWhole(false)}><Icon name={icon('ExpandLess')} /></Pressable></>
       ) : (
         <Pressable aria-expanded={false} onClick={() => setWhole(true)}><Paragraph of="body-medium" most={4}>{words}</Paragraph><Icon name={icon('ExpandMore')} size={20} /></Pressable>
       )}
