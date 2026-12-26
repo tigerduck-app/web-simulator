@@ -3,7 +3,7 @@ import { lettersIn, linesOf } from './lines';
 import { hasHan, Text, type TextStyle } from './Text';
 
 /** A text of several lines, each set by itself: Android rounds where letters go anew on every line. One of more than `most` ends in an ellipsis. */
-export function Paragraph({ of, className = '', most = Infinity, children: words }: { of: TextStyle; className?: string; most?: number; children: string }) {
+export function Paragraph({ of, className = '', most = Infinity, onCut, children: words }: { of: TextStyle; className?: string; most?: number; /** Hears whether there is more than that. */ onCut?: (isCut: boolean) => void; children: string }) {
   const probe = useRef<HTMLSpanElement>(null);
   const key = `${words}|${most}`;
   const [set, setSet] = useState<{ key: string; lines: string[] }>();
@@ -11,6 +11,7 @@ export function Paragraph({ of, className = '', most = Infinity, children: words
   useLayoutEffect(() => {
     if (lines) return;
     const found = linesOf(probe.current!);
+    onCut?.(found.length > most);
     const shown = found.length > most ? `${words.slice(0, lettersIn(of, found, most, probe.current!.offsetWidth)).trimEnd()}…` : '';
     setSet({ key, lines: shown ? [...found.slice(0, most - 1), shown.slice(found.slice(0, most - 1).join('').length)] : found });
   }, [key, lines]);

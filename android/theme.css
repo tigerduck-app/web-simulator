@@ -30,6 +30,8 @@
   --card-under: #fff;
   --card-muted: 35%;
   --card-on: 50%;
+  --fab: #dde7ff;
+  --on-fab: #001a41;
   --gesture-bar: #615f63;
 }
 :root[data-theme='dark'] {
@@ -106,15 +108,19 @@ svg { display: block; flex: none; }
 /* The app's type scale. */
 .headline-small { font-size: 26px; --weight: 700; --heavier: -10; --line: 32px; --line-han: calc(112px / 3); --down: -1; --down-han: 4; --heavier-han: 20; --tall-han: 1.01; }
 .headline-small-semibold { font-size: 26px; --weight: 600; --heavier: -10; --line: 32px; --line-han: calc(112px / 3); --down: -1; --down-han: 5; --heavier-han: 20; --tall-han: 1.01; }
+.display-small { font-size: 38px; --weight: 700; --line: 46px; }
 .title-large { font-size: 24px; --weight: 700; --heavier: -10; --line: 28px; --over: 4; --line-han: calc(106px / 3); --down: -3; --down-han: 4; --heavier-han: 10; }
 .title-large-semibold { font-size: 24px; --weight: 600; --heavier: -10; --line: 28px; --over: 4; --line-han: calc(106px / 3); --down: -3; --down-han: 4; --heavier-han: 30; }
 .title-medium { font-size: 18px; --weight: 600; --apart: 0.6; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; --tall-han: 1.02; }
+.title-medium-regular { font-size: 18px; --weight: 400; --apart: 0.6; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; --tall-han: 1.02; }
 .title-medium-bold { font-size: 18px; --weight: 700; --apart: 0.6; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; --tall-han: 1.02; }
 .title-small { font-size: 16px; --weight: 600; --apart: 0.3; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 .title-small-regular { font-size: 16px; --weight: 400; --apart: 0.3; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 .body-large { font-size: 18px; --weight: 500; --apart: 1.5; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; }
 .body-large-semibold { font-size: 18px; --weight: 600; --apart: 1.5; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; }
 .body-medium { font-size: 16px; --weight: 500; --apart: 0.6; --heavier: -5; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
+.body-medium-regular { font-size: 16px; --weight: 400; --apart: 0.6; --heavier: -5; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
+.body-medium-semibold { font-size: 16px; --weight: 600; --apart: 0.6; --heavier: -5; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 /* Android's own words in a toast. */
 .body-toast { font-size: 14px; --weight: 400; --line: 20px; --line-han: 20px; }
 .body-small { font-size: 14px; --weight: 500; --apart: 1.2; --line: 16px; --line-han: calc(62px / 3); --down-han: 3; }
@@ -162,7 +168,7 @@ svg { display: block; flex: none; }
 .layer { z-index: 1; outline: none; }
 .pages { position: absolute; inset: 24px 0 104px; overflow: hidden; }
 .nav-page { position: absolute; inset: 0; background: var(--bg); }
-.nav-page[data-away] { visibility: hidden; }
+:is(.nav-page, .layer)[data-away] { visibility: hidden; }
 .status { z-index: 2; }
 /* A dialog's window dims both, and Android then draws them for a dark ground. */
 #app:has(.dialog-behind:not([inert])) .status { color: #fff; }
@@ -614,3 +620,149 @@ svg { display: block; flex: none; }
 .bubble.wrong > .bubble-words > .text::before { background: color-mix(in srgb, var(--error) 15%, transparent); }
 .snackbar { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; min-height: 48px; padding: 0 8px 0 16px; border-radius: 4px; background: var(--text); color: var(--bg); box-shadow: 0 3px 6px rgb(0 0 0 / 0.3); }
 .snackbar > .text { flex: 1; padding: 14px 0; }
+
+/* The pages of a course in Moodle. */
+.faint { color: var(--text-2); }
+.unread-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+.moodle .top-bar > .page-title { margin-right: 60px; }
+.moodle .settings-chevron { color: var(--disabled); }
+.moodle hr { flex: none; height: 1px; border: 0; background: var(--line); }
+.moodle-list { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; }
+.moodle-list.wide { gap: 16px; }
+.moodle-card { flex: none; border-radius: 16px; background: var(--surface); overflow: hidden; }
+.held { position: relative; }
+.held > button { width: 100%; }
+.discussion { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; background: var(--surface); }
+.discussion-head { display: flex; align-items: flex-start; }
+.discussion-head > .two-lines { flex: 1; min-width: 0; margin-right: 8px; }
+.discussion-head > .unread-dot { margin: 7px 6px 0 0; }
+.pinned { margin: 2px 4px 0 0; color: #ff9500; }
+.clip { margin: 2px 2px 0 0; }
+.discussion-date { margin-top: 2px; }
+.discussion-foot { display: flex; align-items: center; gap: 6px; padding-top: 2px; }
+.discussion-foot > .cut { flex: 1; min-width: 0; }
+.avatar { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--card-variant); color: var(--on-variant); font-weight: 600; line-height: 1; }
+.article { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 112px; }
+.article > *, .article-part > * { flex: none; }
+.byline { display: flex; align-items: center; gap: 8px; }
+.byline > div { flex: 1; }
+.author { margin: -14px 0; padding: 14px 0; color: var(--primary); }
+.article-part { display: flex; flex-direction: column; gap: 8px; }
+.article-part.spaced { padding-top: 12px; }
+.rich { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; user-select: text; -webkit-user-select: text; }
+.rich :is(ul, ol) { list-style: none; padding: 4px 0; }
+.rich li { display: flex; padding: 4px 0; }
+.rich li > .lines { flex: 1; }
+.rich li > :first-child { white-space: pre; }
+.rich b { font-weight: 700; }
+.rich em { font-style: italic; font-synthesis: style; }
+.rich [data-url] { color: var(--primary); text-decoration: underline; }
+.rich img { align-self: flex-start; max-width: 100%; }
+.rich.compact > .text { padding-bottom: calc(4px / 3); }
+.rich code { padding: 0 10px; background: color-mix(in srgb, var(--text) 10%, transparent); font: 400 16.85px/24px 'Droid Sans Mono', Menlo, monospace; letter-spacing: 0.5px; }
+.moodle-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 12px 12px 12px 16px; }
+.moodle-row.in-folder { padding-left: 44px; }
+.moodle-card > * + *:not(.ripple) { position: relative; margin-top: 1px; }
+.moodle-card > * + *:not(.ripple)::before { content: ''; position: absolute; z-index: 1; inset: -1px 0 auto var(--rule, 60px); height: 1px; background: var(--outline); }
+.moodle-card > :has(> .in-folder) { --rule: 88px; }
+.moodle-card > .wordy { --rule: 16px; }
+.moodle-mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; color: var(--text-2); }
+.moodle-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.moodle-words > .body-small { min-height: calc(50px / 3); color: var(--text-2); }
+.moodle-end { flex: none; display: grid; place-items: center; width: 32px; height: 32px; color: var(--text-2); }
+.moodle-row.wordy { gap: 12px; min-height: 44px; }
+.moodle-row.wordy > .paragraph { flex: 1; }
+.ring { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid color-mix(in srgb, var(--text) 20%, transparent); border-radius: 50%; color: var(--primary); }
+.sections > section + section { margin-top: 16px; }
+.section-name { padding: 0 16px 8px; }
+.search-list { height: 100%; overflow: hidden auto; scrollbar-width: none; }
+.search { height: 80px; padding: 12px 16px; }
+.search > label { display: flex; align-items: center; height: 56px; padding: 0 4px 0 12px; border: 1px solid var(--outline); border-radius: 28px; color: var(--on-variant); }
+.search input { flex: 1; min-width: 0; margin-left: 16px; border: 0; outline: none; background: none; color: var(--text); font: 500 18px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
+.search-found { min-height: 100%; padding: 12px 16px; }
+.members-head { display: flex; justify-content: space-between; padding: 16px 4px 8px; }
+.member { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 16px; --rule: 72px; }
+.member:has(.body-medium) { min-height: 72px; }
+.member-words { flex: 1; min-width: 0; }
+.member-words > span:first-child { display: flex; align-items: center; gap: 6px; }
+.member-words > .body-medium { color: var(--on-variant); }
+.tag { flex: none; padding: 2px 8px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
+.profile { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px 16px 32px; }
+.profile.own { padding-bottom: 96px; }
+.profile > .faint { margin-top: -12px; }
+.profile-name { margin-top: -8px; text-align: center; }
+.profile-rows { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.profile-rows > div { display: flex; gap: 16px; }
+.profile-rows > * + * { margin: 0 !important; }
+.profile-rows > * + *::before { display: none; }
+.profile-rows > div > :last-child { flex: 1; min-width: 0; text-align: end; }
+.profile-mail { margin: -14px 0; padding: 14px 0; color: var(--primary); }
+.profile-words { width: 100%; }
+.profile-tags { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.profile-tags > .tag { padding: 4px 10px; }
+.fab { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--fab); color: var(--on-fab); box-shadow: 0 4px 8px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.12); }
+.fab.round { border-radius: 50%; }
+.fab.wide { display: flex; align-items: center; gap: 12px; width: auto; padding: 0 20px 0 16px; border-radius: 16px; }
+.grade-total { padding: 12px 16px; border-radius: 16px; background: var(--surface); }
+.grade-total > div { display: flex; align-items: flex-end; margin-top: 4px; }
+.grade-total > div > :first-child { flex: 1; }
+.grade { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 12px 16px; }
+.grade > svg { color: var(--primary); margin-right: 16px; }
+.grade-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; margin-right: 12px; }
+.grade-points { display: flex; flex-direction: column; align-items: flex-end; }
+.grade-place, .grade { --rule: 56px; }
+.grade-feedback { padding: 0 16px 12px 56px; }
+.thread { display: flex; flex-direction: column; }
+.post { position: relative; padding: 0 0 8px calc(var(--depth) * 16px); }
+.post-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--text) 20%, transparent); }
+.post-words { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.post-words.first { padding: 16px; }
+.post-head { display: flex; align-items: center; }
+.post-head > .avatar { margin-right: 8px; }
+.post-head > .unread-dot { margin-left: 6px; }
+.post-date { margin-left: auto; padding-left: 8px; }
+.post-answers { display: flex; align-items: center; gap: 4px; }
+.deleted { font-style: italic; font-synthesis: style; }
+.has-foot > .page { inset: 56px 0 72px; }
+.page-foot { position: absolute; inset: auto 0 0; padding: 12px 16px; height: 72px; background: var(--bg); }
+.page-foot .wide-button > span:first-child { grid-auto-flow: column; justify-content: center; gap: 8px; }
+.assignment-page { gap: 20px; padding-bottom: 24px; }
+.assignment-page > header { display: flex; flex-direction: column; gap: 4px; }
+.assignment-row { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 8px 16px; --rule: 16px; }
+.assignment-row > .two-lines { flex: 1; margin-right: 16px; }
+.assignment-end { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-right: 8px; }
+.good { color: #34c759; }
+.bad { color: #ff3b30; }
+.urgent { color: #ff9500; }
+.due-card { padding: 16px; }
+.due-row { display: flex; align-items: center; gap: 12px; }
+.due-day { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; min-height: 60px; padding: 6px 8px; border-radius: 12px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.due-day > :first-child { color: var(--primary); }
+.due-day.bad { background: rgb(255 59 48 / 0.16); }
+.due-day.bad > :first-child { color: inherit; }
+.due-day > :last-child { color: var(--text); }
+.due-words { display: flex; flex-direction: column; gap: 2px; }
+.due-card > .due-group { display: flex; align-items: center; margin-top: 12px; padding-top: 13px; --rule: 0px; }
+.due-card > .due-group::before { top: 0; }
+.due-group > svg { margin-right: 8px; }
+.due-group > :last-child { flex: 1; text-align: end; }
+.submission.article-part { gap: 12px; }
+.submission-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.badge { display: flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 20px; color: var(--text-2); background: color-mix(in srgb, currentColor 16%, transparent); }
+.badge.good { color: #34c759; }
+.badge.bad { color: #ff3b30; }
+.time-row { display: flex; justify-content: space-between; gap: 16px; }
+.submission .time-row { padding: 12px 16px; }
+.submission .moodle-card { --rule: 0px; }
+.submission-text { padding: 12px 16px; }
+.submission .moodle-card .moodle-card { border-radius: 0; }
+.comments { display: flex; flex-direction: column; gap: 8px; }
+.comments > .moodle-card { --rule: 16px; }
+.comment { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; }
+.grade-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.grade-card > * + * { margin: 0 !important; }
+.grade-card > .time-row::before { display: none; }
+.score { display: flex; align-items: flex-end; gap: 8px; color: var(--primary); }
+.score > :last-child:not(:first-child) { padding-bottom: 6px; }
+.grade-card > .grade-words { display: flex; flex-direction: column; gap: 4px; padding-top: 13px; --rule: 0px; }
+.grade-card > .grade-words::before { top: 0; }

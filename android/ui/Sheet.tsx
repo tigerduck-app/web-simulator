@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useContext, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { useBack } from '../lib/back';
 import { track } from '../lib/gesture';
 import { MATERIAL, useLocale } from '../lib/i18n';
 import { isInstant, run } from '../lib/motion';
+import { useNav, usePlace } from '../lib/nav';
+import { ShownContext } from '../lib/seen';
 import { Layer } from './layers';
 
 /** The app's own sheet, which moves itself (DetentSheet.kt), and its numbers. */
@@ -27,6 +29,9 @@ const GLIDE_MS = 325;
  */
 export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { isOpen: boolean; onClose: () => void; hasHalf?: boolean; className?: string; children: ReactNode }) {
   const { t, locale } = useLocale();
+  const { over } = useNav();
+  const { key, isTop } = usePlace();
+  const isShown = useContext(ShownContext);
   const [isThere, setThere] = useState(isOpen);
   if (isOpen && !isThere) setThere(true);
   const sheet = useRef<HTMLDivElement>(null);
@@ -73,7 +78,7 @@ export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { 
     goTo(to);
   };
   const back = () => (rest.current < half() ? settle(half()) : onClose());
-  useBack(isOpen, back);
+  useBack(isOpen && isTop, back);
 
   useLayoutEffect(() => {
     if (!isThere || !sheet.current) return;
@@ -135,7 +140,7 @@ export function Sheet({ isOpen, onClose, hasHalf, className = '', children }: { 
 
   if (!isThere) return null;
   return (
-    <Layer leaves={!isOpen} className="sheet-behind">
+    <Layer leaves={!isOpen} isUnder={!isTop} node={(node) => over(key, node)} data-away={isShown ? undefined : ''} className="sheet-behind">
       <button ref={dim} type="button" className="sheet-dim" aria-label={t('action_close')} tabIndex={-1} onClick={onClose} />
       <div ref={sheet} className={`sheet ${hasHalf ? 'whole' : ''} ${className}`} role="dialog" aria-modal="true" onPointerDown={pull}>
         <button type="button" className="sheet-handle" aria-label={MATERIAL[locale].dragHandle} onClick={() => (rest.current > 0 ? settle(0) : onClose())}><i /></button>

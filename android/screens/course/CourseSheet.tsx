@@ -11,7 +11,11 @@ import { Text } from '../../ui/Text';
 import { RenameDialog } from '../classtable/RenameDialog';
 import { useTables } from '../classtable/state';
 import { changesOf, nameOf, type Lesson } from '../classtable/table';
-import { countsOf, summaryOf, type Counts } from './moodle';
+import type { Route } from '../../lib/nav';
+import { Rich } from '../../ui/Rich';
+import { countsOf, moodleOf, placeIn, summaryOf, type Counts } from './moodle';
+import { useOpen } from './parts';
+import { useMoodle } from './state';
 
 const COPIED_MS = 1500;
 
@@ -29,6 +33,8 @@ export function CourseSheet({ lesson, isTheirs, onClose }: { lesson?: Lesson; is
 function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boolean; onRename?: () => void }) {
   const { t, locale } = useLocale();
   const { names } = useTables();
+  const { read } = useMoodle();
+  const open = useOpen();
   const now = useNow(MINUTE_MS);
   const { course, periods, room, moved } = lesson;
   const all = changesOf(course.courseNo, dayOf(now));
@@ -39,7 +45,7 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
     return { day: dayLabel(midnightOf(day), locale), what: [...what('room'), ...what('assessment', t('course_change_assessment')), ...what('online', t('course_change_online')), ...what('note')].join(' · ') };
   }).filter(({ what }) => what);
   const due = isTheirs ? [] : assignmentsOf(now).filter((one) => one.courseNo === course.courseNo && !one.submitted).sort((a, b) => a.due - b.due);
-  const counts = isTheirs ? undefined : countsOf(course.courseNo);
+  const counts = isTheirs ? undefined : countsOf(course.courseNo, read);
   const summary = isTheirs ? '' : summaryOf(course.courseNo, locale);
   return (
     <div className="course">
@@ -70,7 +76,7 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
         <Part title={t('course_detail_incomplete_assignments')}>
           <div className="course-rows">
             {due.map((one) => (
-              <Pressable key={one.id} className="course-row">
+              <Pressable key={one.id} className="course-row" onClick={() => open('assignment', one.id)}>
                 <Icon name={icon('outlined/Description')} />
                 <span><Text of="body-large" className="two-lines">{one.title}</Text><Text of="body-medium" className="course-due">{t('course_detail_due_prefix', `${monthDay(one.due)} ${clock(one.due)}`)}</Text></span>
                 <Icon name={icon('ChevronRight')} className="settings-chevron" />
@@ -79,7 +85,7 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
           </div>
         </Part>
       ) : null}
-      {counts ? <Part title={t('calendar_source_moodle')}><MoodleRows counts={counts} />{summary ? <Summary words={summary} /> : null}</Part> : null}
+      {counts ? <Part title={t('calendar_source_moodle')}><MoodleRows counts={counts} courseNo={course.courseNo} />{summary ? <Summary words={summary} html={text(moodleOf(course.courseNo)!.summary, locale)} /> : null}</Part> : null}
     </div>
   );
 }
@@ -114,21 +120,24 @@ function CopyFact({ label, value }: { label: string; value: string }) {
   );
 }
 
-const ROWS: readonly { id: keyof Counts; title: string; icon: IconName }[] = [
-  { id: 'announcements', title: k('feature_announcements'), icon: icon('outlined/Campaign') },
-  { id: 'materials', title: k('course_detail_files_label'), icon: icon('outlined/Folder') },
-  { id: 'assignments', title: k('course_detail_assignments_label'), icon: icon('automirrored/outlined/Assignment') },
-  { id: 'grades', title: k('course_detail_moodle_grades_label'), icon: icon('outlined/BarChart') },
-  { id: 'members', title: k('course_detail_members_label'), icon: icon('outlined/Groups') },
-  { id: 'forums', title: k('course_detail_forums_label'), icon: icon('automirrored/outlined/Chat') },
+const ROWS: readonly { id: keyof Counts; title: string; icon: IconName; to: Route }[] = [
+  { id: 'announcements', title: k('feature_announcements'), icon: icon('outlined/Campaign'), to: 'course/announcements' },
+  { id: 'materials', title: k('course_detail_files_label'), icon: icon('outlined/Folder'), to: 'course/files' },
+  { id: 'assignments', title: k('course_detail_assignments_label'), icon: icon('automirrored/outlined/Assignment'), to: 'course/assignments' },
+  { id: 'grades', title: k('course_detail_moodle_grades_label'), icon: icon('outlined/BarChart'), to: 'course/grades' },
+  { id: 'members', title: k('course_detail_members_label'), icon: icon('outlined/Groups'), to: 'course/members' },
+  { id: 'forums', title: k('course_detail_forums_label'), icon: icon('automirrored/outlined/Chat'), to: 'course/forum' },
 ];
-/** What the course has in Moodle, and how much of it (MoodleCourseSection). Their pages are not drawn yet. */
-function MoodleRows({ counts }: { counts: Counts }) {
+/** What the course has in Moodle, and how much of it (MoodleCourseSection). */
+function MoodleRows({ counts, courseNo }: { counts: Counts; courseNo: string }) {
   const { t } = useLocale();
+  const open = useOpen();
+  // The app has a list of forums, too, for a course with more than one, which the demo has none of.
+  const forum = moodleOf(courseNo)?.forums?.[0]?.id ?? '';
   return (
     <div className="course-rows">
-      {ROWS.filter(({ id }) => counts[id].count).map(({ id, title, icon: name }) => (
-        <Pressable key={id} className="course-row" aria-label={t(title)}>
+      {ROWS.filter(({ id }) => counts[id].count).map(({ id, title, icon: name, to }) => (
+        <Pressable key={id} className="course-row" aria-label={t(title)} onClick={() => open(to, id === 'forums' ? placeIn(courseNo, forum) : courseNo)}>
           <Icon name={name} />
           <span><Text of="body-large">{t(title)}</Text></span>
           {counts[id].hasUnread ? <i className="course-unread" /> : null}
@@ -140,16 +149,17 @@ function MoodleRows({ counts }: { counts: Counts }) {
   );
 }
 
-function Summary({ words }: { words: string }) {
+function Summary({ words, html }: { words: string; html: string }) {
   const { t } = useLocale();
   const [isWhole, setWhole] = useState(false);
   return (
     <div className="course-summary">
       <Text of="title-small">{t('course_detail_summary_label')}</Text>
-      <Pressable aria-expanded={isWhole} onClick={() => setWhole(!isWhole)}>
-        <Paragraph of="body-medium" most={isWhole ? undefined : 4}>{words}</Paragraph>
-        <Icon name={isWhole ? icon('ExpandLess') : icon('ExpandMore')} size={20} />
-      </Pressable>
+      {isWhole ? (
+        <><Rich html={html} isCompact onLink={() => {}} /><Pressable className="icon-button" aria-label={t('course_detail_summary_label')} aria-expanded onClick={() => setWhole(false)}><Icon name={icon('ExpandLess')} /></Pressable></>
+      ) : (
+        <Pressable aria-expanded={false} onClick={() => setWhole(true)}><Paragraph of="body-medium" most={4}>{words}</Paragraph><Icon name={icon('ExpandMore')} size={20} /></Pressable>
+      )}
     </div>
   );
 }

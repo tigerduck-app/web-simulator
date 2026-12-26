@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { assignmentsOf, courseOf, text, type Assignment } from '../../lib/demo';
 import { useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
+import { useNav } from '../../lib/nav';
 import { clock, DAY_MS, dayOf, HOUR_MS, MINUTE_MS, monthDay, useNow } from '../../lib/time';
 import { icon, Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
@@ -69,7 +70,8 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
   const place = useRef<HTMLDivElement>(null);
   const [hasMenu, setMenu] = useState(false);
   const { row, drag } = useSwipe({ onLeft: () => toggleIgnored(id) });
-  const { handlers } = useFinger({ onHold: () => setMenu(true), drag: submitted || isCourseIgnored ? undefined : drag });
+  const { push } = useNav();
+  const { spent, handlers } = useFinger({ onHold: () => setMenu(true), drag: submitted || isCourseIgnored ? undefined : drag });
 
   const left = due - now;
   const later = t('assignment_time_suffix_later');
@@ -94,7 +96,7 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
     <div ref={place} className="row-place">
       <div ref={row} className="row-clip">
         <span className="row-swipe" aria-hidden="true"><Icon name={isIgnored ? icon('Visibility') : icon('VisibilityOff')} size={26} /></span>
-        <Pressable className={`row ${isIgnored ? 'is-ignored' : ''}`} {...handlers}>
+        <Pressable className={`row ${isIgnored ? 'is-ignored' : ''}`} {...handlers} onClick={() => spent.current || push('assignment', id)}>
           <i className="row-bar" style={{ background: course.colorHex }} />
           <span className="row-words">
             <span className="row-line">

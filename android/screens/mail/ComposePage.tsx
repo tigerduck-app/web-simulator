@@ -27,10 +27,10 @@ export function ComposePage() {
   const { t, locale } = useLocale();
   const { pop } = useNav();
   const { draft, add, remove: drop } = useMail();
-  const first = useMemo(() => prefilled(draft.kind, draft.of, locale, {
+  const first = useMemo(() => ({ ...prefilled(draft.kind, draft.of, locale, {
     quote: (date, sender) => t('school_mail_quote_header', date, sender), forwarded: t('school_mail_forwarded_header'), from: (value) => t('school_mail_forward_from', value),
     date: (value) => t('school_mail_forward_date', value), subject: (value) => t('school_mail_forward_subject', value), to: (value) => t('school_mail_details_to', value),
-  }), []);
+  }), ...(draft.to ? { to: [draft.to] } : {}) }), []);
   const [toField, setTo] = useState(() => recipientsOf(first.to));
   const [ccField, setCc] = useState(() => recipientsOf(first.cc));
   const [bccField, setBcc] = useState(() => recipientsOf([]));

@@ -71,7 +71,7 @@ const oddOf = (style: TextStyle, words: string) => ([...words].reduce((sum, lett
 /** One text in one of the app's styles. A line that holds Chinese has the height of the Chinese font, as Android gives it. */
 export function Text({ of, className = '', label, hidden, children }: { of: TextStyle; className?: string; label?: string; hidden?: boolean; children: ReactNode }) {
   const fitted = (node: ReactNode): ReactNode =>
-    typeof node === 'string' ? lettersOf(of, node) : Array.isArray(node) ? node.map((part, i) => <Fragment key={i}>{fitted(part)}</Fragment>) : isElement(node) ? cloneElement(node, undefined, fitted(node.props.children)) : node;
+    typeof node === 'string' ? lettersOf(of, node) : Array.isArray(node) ? node.map((part, i) => <Fragment key={i}>{fitted(part)}</Fragment>) : isElement(node) ? node.type === 'code' ? node : cloneElement(node, undefined, fitted(node.props.children)) : node;
   const words = wordsIn(children);
   return (
     <span className={`text ${of} ${HAN.test(words) ? 'han ' : ''}${className}`} style={{ '--odd': oddOf(of, words) } as CSSProperties} aria-label={label} aria-hidden={hidden || undefined}>

@@ -57,12 +57,12 @@ export interface Assignment {
   submitted: boolean;
 }
 
-/** The demo's assignments, moved so that the day they were written on is today. */
+/** A time that the demo writes as `yyyy-MM-ddTHH:mm`, moved so that the day it was written on is today. */
+export const demoTime = (written: string, now: number) => midnightOf(dayNumber(written) + dayOf(now) - dayNumber(anchor)) + minutesOf(written.slice(11)) * (HOUR_MS / 60);
+
+/** The demo's assignments. */
 export function assignmentsOf(now: number): Assignment[] {
-  const moved = dayOf(now) - dayNumber(anchor);
-  return assignments.map(({ id, courseNo, title, due, completed }) => ({
-    id, courseNo, title, submitted: completed, due: midnightOf(dayNumber(due) + moved) + minutesOf(due.slice(11)) * (HOUR_MS / 60),
-  }));
+  return assignments.map(({ id, courseNo, title, due, completed }) => ({ id, courseNo, title, submitted: completed, due: demoTime(due, now) }));
 }
 
 /** What the app gives courses and clubs to choose from (courseColorPalette). */

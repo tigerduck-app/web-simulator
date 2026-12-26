@@ -1,0 +1,29 @@
+{
+  "title": "課程的 Moodle",
+  "order": 7,
+  "screens": {
+    "moodle-announcements": { "title": "課程公告", "from": "course-end", "steps": [{ "tap": { "key": "feature_announcements", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-announcements-context": { "title": "長按公告", "from": "moodle-announcements", "steps": [{ "hold": { "demo": "moodle.courses.0.announcements.3.title", "match": "contains", "kind": "button" } }] },
+    "moodle-announcement": { "title": "一則公告", "from": "moodle-announcements", "steps": [{ "tap": { "demo": "moodle.courses.0.announcements.1.title", "match": "contains", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-announcement-list": { "title": "有清單的公告", "from": "moodle-announcements", "steps": [{ "tap": { "demo": "moodle.courses.0.announcements.3.title", "match": "contains", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-files": { "title": "教材", "from": "course-end", "steps": [{ "tap": { "key": "course_detail_files_label", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-files-menu": { "title": "長按檔案", "from": "moodle-files", "steps": [{ "hold": { "demo": "moodle.courses.0.materials.1.items.1.name", "match": "contains", "kind": "button" } }] },
+    "moodle-text": { "title": "教材的一段文字", "from": "moodle-files", "steps": [{ "tap": { "label": { "zh": "作業 1 的繳交期限", "en": "Homework 1 is now due" }, "match": "contains", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-text-image": { "title": "教材的圖片", "from": "moodle-files-end", "steps": [{ "tap": { "key": "moodle_materials_image_label", "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
+    "moodle-files-end": { "title": "教材的末尾", "from": "moodle-files", "steps": [{ "scrollTo": { "demo": "moodle.courses.0.materials.2.items.3.name", "match": "contains", "kind": "button" } }, { "drag": [206, 700], "to": [206, 200] }] },
+    "moodle-grades": { "title": "Moodle 成績", "from": "course-end", "steps": [{ "tap": { "key": "course_detail_moodle_grades_label", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-feedback": { "title": "成績的評語", "from": "moodle-grades", "steps": [{ "tap": { "demo": "moodle.courses.0.grades.0.name", "match": "contains", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-members": { "title": "成員", "from": "course-end", "steps": [{ "tap": { "key": "course_detail_members_label", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-member": { "title": "一位成員", "from": "moodle-members", "steps": [{ "tap": { "demo": "moodle.courses.0.members.0.name", "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
+    "moodle-member-own": { "title": "自己的成員頁", "from": "moodle-members", "steps": [{ "tap": { "label": { "zh": "示範同學", "en": "Demo Student" }, "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
+    "moodle-members-menu": { "title": "成員的選單", "from": "moodle-members", "steps": [{ "tap": "action_more_actions" }] },
+    "moodle-forum": { "title": "討論區", "from": "course-end", "steps": [{ "tap": { "key": "course_detail_forums_label", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-thread": { "title": "討論串", "from": "moodle-forum", "steps": [{ "tap": { "demo": "moodle.courses.0.forums.0.discussions.1.title", "match": "contains", "kind": "button" } }, { "wait": 1500 }] },
+    "moodle-assignments": { "title": "作業", "from": "course-end", "steps": [{ "tap": { "key": "course_detail_assignments_label", "kind": "button" } }, { "wait": 800 }] },
+    "assignment": { "title": "一份作業", "from": "home", "steps": [{ "tap": { "demo": "assignments.0.title", "match": "contains", "kind": "button" } }, { "wait": 1500 }] },
+    "assignment-end": { "title": "一份作業的末尾", "from": "assignment", "steps": [{ "scrollTo": "assignment_detail_draft" }, { "drag": [206, 700], "to": [206, 200] }] },
+    "assignment-graded": { "title": "評過分的作業", "from": "home-all", "steps": [{ "tap": { "demo": "assignments.2.title", "match": "contains", "kind": "button" } }, { "wait": 1500 }] },
+    "assignment-graded-end": { "title": "作業的成績", "from": "assignment-graded", "steps": [{ "scrollTo": "assignment_detail_feedback" }, { "drag": [206, 700], "to": [206, 200] }] },
+    "assignment-group": { "title": "小組作業", "from": "home", "steps": [{ "tap": { "demo": "assignments.1.title", "match": "contains", "kind": "button" } }, { "wait": 1500 }] }
+  }
+}

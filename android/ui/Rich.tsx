@@ -1,0 +1,48 @@
+import { useMemo, type ReactNode } from 'react';
+import { cleaned } from '../lib/clean';
+import { Text, type TextStyle } from './Text';
+
+export interface RichLink {
+  /** What it reads, and where it leads. */
+  words: string;
+  href: string;
+}
+
+const HEADINGS: Record<string, TextStyle> = { h1: 'headline-small', h2: 'title-large', h3: 'title-medium', h4: 'title-small', h5: 'title-small', h6: 'title-small' };
+
+/** The HTML of Moodle as the app sets it: turned into Markdown, and that into its own texts (MoodleMarkdown). What `cleaned` lets through alone gets in. */
+export function Rich({ html, isCompact, image, onLink }: { html: string; isCompact?: boolean; image?: ReactNode; onLink?: (link: RichLink) => void }) {
+  const room = useMemo(() => cleaned(html, false), [html]);
+  const body: TextStyle = isCompact ? 'body-medium' : 'body-large';
+
+  const words = (from: Node): ReactNode[] => [...from.childNodes].flatMap((node, i): ReactNode[] => {
+    if (node.nodeType === Node.TEXT_NODE) return [node.nodeValue!.replace(/\s+/g, ' ')];
+    const element = node as HTMLElement;
+    const inner = words(element);
+    switch (element.localName) {
+      case 'br': return ['\n'];
+      case 'b': case 'strong': return [<b key={i}>{inner}</b>];
+      case 'i': case 'em': return [<em key={i}>{inner}</em>];
+      case 'code': case 'tt': return [<code key={i}>{inner}</code>];
+      case 'a': return element.dataset.url && onLink ? [<span key={i} role="link" tabIndex={0} data-url={element.dataset.url}>{inner}</span>] : inner;
+      default: return inner;
+    }
+  });
+  const blocks = (from: Node): ReactNode[] => [...from.childNodes].flatMap((node, i): ReactNode[] => {
+    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue!.trim() ? [<Text key={i} of={body} className="lines">{node.nodeValue!.trim()}</Text>] : [];
+    const element = node as HTMLElement;
+    if (!element.textContent!.trim()) return [];
+    if (HEADINGS[element.localName]) return [<Text key={i} of={HEADINGS[element.localName]} className="lines rich-heading">{words(element)}</Text>];
+    if (element.localName === 'ul' || element.localName === 'ol') {
+      const Tag = element.localName;
+      return [<Tag key={i}>{[...element.children].map((item, n) => <li key={n}><Text of={body}>{Tag === 'ol' ? `${n + 1}. ` : '• '}</Text><Text of={body} className="lines">{words(item)}</Text></li>)}</Tag>];
+    }
+    if (element.localName === 'div') return blocks(element);
+    return [<Text key={i} of={body} className="lines">{words(element)}</Text>];
+  });
+  const open = ({ target }: { target: EventTarget }) => {
+    const link = (target as Element).closest<HTMLElement>('[data-url]');
+    if (link) onLink?.({ words: link.textContent!, href: link.dataset.url! });
+  };
+  return <div className={`rich ${isCompact ? 'compact' : ''}`} onClick={open} onKeyDown={(event) => event.key === 'Enter' && open(event)}>{blocks(room)}{image}</div>;
+}
