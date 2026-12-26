@@ -71,5 +71,5 @@ test('names, words, sizes and times read as the app writes them', () => {
   assert.equal(fileLine({ name: 'a.PDF', size: 298 }, NOW, NOW), '12/15 · 298 B · PDF');
   assert.equal(fileLine({ name: 'README', size: 298 }, undefined, NOW), '298 B');
   assert.deepEqual([90_000_000, 51_500_000, 3_600_000, 10].map((ms) => durationText(ms, 'en')), ['1 day, 1 hr', '14 hr, 18 min', '1 hr', '1 min']);
-  assert.equal(saidTime(NOW, 'en'), 'Tue, Dec 15, 09:41');
+  assert.deepEqual([saidTime(NOW, 'en'), saidTime(NOW, 'zh')], ['Tue, Dec 15, 09:41', '12月15日週二 09:41']);
 });

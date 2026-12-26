@@ -79,6 +79,8 @@ body {
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
+  /* Android gives a Chinese mark its whole room also at the end of a line. */
+  text-spacing-trim: space-all;
   text-size-adjust: none;
   user-select: none;
   -webkit-user-select: none;
@@ -537,7 +539,7 @@ svg { display: block; flex: none; }
 /* The mail. */
 .lines > span { white-space: pre-line; }
 /* Only the first and the last line are as high as the Chinese font. */
-.lines.han { line-height: var(--line); padding: calc((var(--line-han) - var(--line)) / 2) 0; }
+:is(.lines, .two-lines).han { line-height: var(--line); padding: calc((var(--line-han) - var(--line)) / 2) 0; }
 .mail { padding-bottom: 88px; }
 .mail > .sign-in { margin-top: 8px; }
 .sign-in > .forgot { align-self: center; margin-left: 1px; padding: 0; }
@@ -645,6 +647,7 @@ svg { display: block; flex: none; }
 .discussion-foot { display: flex; align-items: center; gap: 6px; padding-top: 2px; }
 .discussion-foot > .cut { flex: 1; min-width: 0; }
 .avatar { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--card-variant); color: var(--on-variant); font-weight: 600; line-height: 1; }
+.avatar.han > span { position: relative; top: 0.07em; }
 .article { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 112px; }
 .article > *, .article-part > * { flex: none; }
 .byline { display: flex; align-items: center; gap: 8px; }
@@ -657,12 +660,14 @@ svg { display: block; flex: none; }
 .rich li { display: flex; padding: 4px 0; }
 .rich li > .lines { flex: 1; }
 .rich li > :first-child { white-space: pre; }
+/* The app's correction of Chinese letters' height leaves these out. */
+.rich .lines.han { position: relative; top: calc(-2px / 3); }
 .rich b { font-weight: 700; }
 .rich em { font-style: italic; font-synthesis: style; }
 .rich [data-url] { color: var(--primary); text-decoration: underline; }
 /* The app gives a picture's pixels to the screen's, one to one. */
 .rich img { align-self: flex-start; zoom: calc(1 / 3); max-width: 300%; }
-.rich.compact > .text { padding-bottom: calc(4px / 3); }
+.rich.compact > .text:not(.han) { padding-bottom: calc(4px / 3); }
 .rich code { padding: 0 10px; background: color-mix(in srgb, var(--text) 10%, transparent); font: 400 16.85px/24px 'Droid Sans Mono', Menlo, monospace; letter-spacing: 0.5px; }
 .moodle-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 12px 12px 12px 16px; }
 .moodle-row.in-folder { padding-left: 44px; }
@@ -671,6 +676,7 @@ svg { display: block; flex: none; }
 .moodle-card > :has(> .in-folder) { --rule: 88px; }
 .moodle-card > .wordy { --rule: 16px; }
 .moodle-mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; color: var(--text-2); }
+.moodle-words > .two-lines { padding-right: 2px; }
 .moodle-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .moodle-words > .body-small { min-height: calc(50px / 3); color: var(--text-2); }
 .moodle-end { flex: none; display: grid; place-items: center; width: 32px; height: 32px; color: var(--text-2); }
@@ -678,7 +684,7 @@ svg { display: block; flex: none; }
 .moodle-row.wordy > .paragraph { flex: 1; }
 .ring { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid color-mix(in srgb, var(--text) 20%, transparent); border-radius: 50%; color: var(--primary); }
 .sections > section + section { margin-top: 16px; }
-.section-name { padding: 0 16px 8px; }
+.section-name { margin: 0 16px 8px; }
 .search-list { height: 100%; overflow: hidden auto; scrollbar-width: none; }
 .search { height: 80px; padding: 12px 16px; }
 .search > label { display: flex; align-items: center; height: 56px; padding: 0 4px 0 12px; border: 1px solid var(--outline); border-radius: 28px; color: var(--on-variant); }
@@ -696,7 +702,7 @@ svg { display: block; flex: none; }
 .profile > .faint { margin-top: -12px; }
 .profile-name { margin-top: -8px; text-align: center; }
 .profile-rows { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
-.profile-rows > div { display: flex; gap: 16px; }
+.profile-rows > div { display: flex; align-items: flex-start; gap: 16px; }
 .profile-rows > * + * { margin: 0 !important; }
 .profile-rows > * + *::before { display: none; }
 .profile-rows > div > :last-child { flex: 1; min-width: 0; text-align: end; }

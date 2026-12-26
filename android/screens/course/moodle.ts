@@ -116,8 +116,12 @@ export const dateOf = (ms: number, now: number) => (yearOf(ms) === yearOf(now) ?
 export const listDate = (ms: number, now: number) => (fullDay(ms) === fullDay(now) ? clock(ms) : dateOf(ms, now));
 export const postDate = (ms: number, now: number) => `${dateOf(ms, now)} ${clock(ms)}`;
 const TAGS = { zh: 'zh-TW', en: 'en-US' };
-/** "Fri, Dec 11, 21:40", as each language has it. */
-export const saidTime = (ms: number, locale: Locale) => new Intl.DateTimeFormat(TAGS[locale], { weekday: 'short', month: locale === 'zh' ? 'numeric' : 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' }).format(ms);
+/** "Fri, Dec 11, 21:40" and "12月11日週五 21:40". */
+export function saidTime(ms: number, locale: Locale): string {
+  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(TAGS[locale], { ...options, timeZone: 'Asia/Taipei' }).format(ms);
+  const [day, weekday] = [part({ month: 'short', day: 'numeric' }), part({ weekday: 'short' })];
+  return locale === 'zh' ? `${day}${weekday} ${clock(ms)}` : `${weekday}, ${day}, ${clock(ms)}`;
+}
 /** How long in two of days, hours and minutes at most, rounded down, and a minute at least (AssignmentPageStatus.durationText). */
 export function durationText(ms: number, locale: Locale): string {
   const all = Math.max(ms, MINUTE_MS);

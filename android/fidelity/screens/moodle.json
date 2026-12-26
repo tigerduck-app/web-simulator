@@ -12,7 +12,7 @@
     "moodle-text-image": { "title": "教材的圖片", "from": "moodle-files-end", "steps": [{ "tap": { "key": "moodle_materials_image_label", "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
     "moodle-files-end": { "title": "教材的末尾", "from": "moodle-files", "steps": [{ "scrollTo": { "demo": "moodle.courses.0.materials.2.items.3.name", "match": "contains", "kind": "button" } }, { "drag": [206, 700], "to": [206, 200] }] },
     "moodle-grades": { "title": "Moodle 成績", "from": "course-end", "steps": [{ "tap": { "key": "course_detail_moodle_grades_label", "kind": "button" } }, { "wait": 800 }] },
-    "moodle-feedback": { "title": "成績的評語", "from": "moodle-grades", "steps": [{ "tap": { "demo": "moodle.courses.0.grades.0.name", "match": "contains", "kind": "button" } }, { "wait": 800 }] },
+    "moodle-feedback": { "title": "成績的評語", "from": "moodle-grades", "steps": [{ "tap": { "label": { "zh": "作業一：陣列與串列", "en": "Homework 1: arrays and lists" }, "match": "contains", "kind": "button" } }, { "wait": 800 }] },
     "moodle-members": { "title": "成員", "from": "course-end", "steps": [{ "tap": { "key": "course_detail_members_label", "kind": "button" } }, { "wait": 800 }] },
     "moodle-member": { "title": "一位成員", "from": "moodle-members", "steps": [{ "tap": { "demo": "moodle.courses.0.members.0.name", "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
     "moodle-member-own": { "title": "自己的成員頁", "from": "moodle-members", "steps": [{ "tap": { "label": { "zh": "示範同學", "en": "Demo Student" }, "match": "contains", "kind": "button" } }, { "wait": 1200 }] },

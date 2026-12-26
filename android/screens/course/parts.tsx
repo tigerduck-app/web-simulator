@@ -7,7 +7,7 @@ import { icon, Icon, type IconName } from '../../ui/Icon';
 import { Menu, type MenuItem } from '../../ui/Menu';
 import { PushedPage } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
-import { Text } from '../../ui/Text';
+import { hasHan, Text } from '../../ui/Text';
 import { fileLine, kindOf, moodleOf, partsOf, type FileKind, type MoodleFile } from './moodle';
 import { useMoodle } from './state';
 
@@ -46,7 +46,7 @@ export function ArticlePage({ children }: { children: ReactNode }) {
   );
 }
 
-export const Avatar = ({ name, size }: { name: string; size: number }) => <span className="avatar" aria-hidden="true" style={{ width: size, height: size, fontSize: size * 0.45 }}>{[...name][0]}</span>;
+export const Avatar = ({ name, size }: { name: string; size: number }) => <span className={`avatar ${hasHan(name[0]) ? 'han' : ''}`} aria-hidden="true" style={{ width: size, height: size, fontSize: size * 0.45 }}><span>{[...name][0]}</span></span>;
 
 /** A row or a card that a long press has a menu for. */
 export function Held({ items, className, label, state, onClick, children }: { items: MenuItem[]; className: string; label: string; /** What more there is to say of it. */ state?: string; onClick?: () => void; children: ReactNode }) {

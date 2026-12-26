@@ -27,7 +27,7 @@ export function CalendarScreen() {
     >
       <Month ref={turns} today={today} picked={picked} events={events} onPick={setPicked} />
       <hr />
-      <Text of="title-medium" className="section-title">{picked === today ? `${title} ${t('calendar_date_today_suffix').trim()}` : title}</Text>
+      <Text of="title-medium" className="section-title">{picked === today ? title + t('calendar_date_today_suffix') : title}</Text>
       {shown.length ? shown.map((event) => <Row key={event.id} event={event} />) : <Text of="body-large" className="no-events faint">{t('calendar_no_events_on_day')}</Text>}
     </TabPage>
   );
