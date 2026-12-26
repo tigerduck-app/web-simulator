@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { copy } from '../../lib/copy';
 import { useLocale } from '../../lib/i18n';
 import { usePrefs } from '../../lib/prefs';
 import { icon, Icon, type IconName } from '../../ui/Icon';
@@ -13,8 +14,6 @@ export interface BrowserPageState {
   /** The page's own title, once there is one. */
   title?: string;
 }
-
-const copy = (words: string) => void navigator.clipboard?.writeText(words).catch(() => {});
 
 /** The page's text goes from half its size to twice it (PageZoom). */
 const ZOOM = { min: 50, max: 200, step: 10, plain: 100 };

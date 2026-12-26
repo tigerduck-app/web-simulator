@@ -23,11 +23,12 @@ export function Slider({ label, value, count, told, isOff, onChange, onDone }: {
   };
   const press = (event: PointerEvent<HTMLElement>) => {
     if (isOff || event.button || !event.isPrimary) return;
-    const { left, width } = event.currentTarget.getBoundingClientRect();
-    const scale = event.currentTarget.offsetWidth / width;
-    const at = (x: number) => goTo(Math.round((((x - left) * scale - EDGE) / (event.currentTarget.offsetWidth - 2 * EDGE)) * last));
-    const from = event.clientX;
+    // React has the event forget its element once the press has been told.
     const element = event.currentTarget;
+    const { left, width } = element.getBoundingClientRect();
+    const long = element.offsetWidth;
+    const at = (x: number) => goTo(Math.round((((x - left) * (long / width) - EDGE) / (long - 2 * EDGE)) * last));
+    const from = event.clientX;
     let isDrag = false;
     const lift = ({ pointerId, clientX, clientY, type }: globalThis.PointerEvent) => {
       if (pointerId !== event.pointerId) return;

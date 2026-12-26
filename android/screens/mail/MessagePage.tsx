@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { copy } from '../../lib/copy';
 import { text } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useLink } from '../../lib/link';
@@ -30,7 +31,10 @@ export function MessagePage() {
   last.current = mail;
   const [hasMenu, setMenu] = useState(false);
   const [zoom, setZoom] = useState(100);
-  const [isPlain, setPlain] = useState(!mail.html);
+  const [view, setView] = useState<'formatted' | 'plain' | 'source'>(mail.html ? 'formatted' : 'plain');
+  const isFormatted = view === 'formatted';
+  const plain = plainOf(mail, locale);
+  const source = `From: ${mail.from.address}\nSubject: ${text(mail.subject, locale)}\n\n${plain}`;
   const isDark = useTheme() === 'dark';
   // One that brings colors of its own is read on white paper, unless the student wants it dark.
   const [onPaper, setOnPaper] = useState(() => /style="[^"]*color:/.test(text(mail.html, locale)));
@@ -59,18 +63,17 @@ export function MessagePage() {
         <Pressable ref={more} className="icon-button" aria-label={t('school_mail_message_actions')} aria-expanded={hasMenu} onClick={() => setMenu(true)}><Icon name={icon('MoreVert')} /></Pressable>
         <Menu
           isOpen={hasMenu} from={more} onClose={() => setMenu(false)}
-          head={<div className="menu-zoom">
+          head={view === 'source' ? undefined : <div className="menu-zoom">
             <Pressable className="icon-button plain" aria-label={t('text_size_smaller')} disabled={zoom <= SMALLEST} onClick={() => setZoom(zoom - STEP)}><Icon name={icon('TextDecrease')} /></Pressable>
             <Pressable className="text-button" aria-label={`${t('text_size_reset')}, ${zoom}%`} onClick={() => setZoom(100)}><Text of="label-large">{`${zoom}%`}</Text></Pressable>
             <Pressable className="icon-button plain" aria-label={t('text_size_larger')} disabled={zoom >= LARGEST} onClick={() => setZoom(zoom + STEP)}><Icon name={icon('TextIncrease')} /></Pressable>
           </div>}
           sections={[
             [
-              ...(mail.html ? [{ label: t('school_mail_view_formatted'), radio: !isPlain, onSelect: () => setPlain(false) }] : []),
-              { label: t('school_mail_view_plain'), radio: isPlain, onSelect: () => setPlain(true) },
-              // The mail as it came is not drawn yet.
-              { label: t('school_mail_view_source'), radio: false, onSelect: () => {} },
-              ...(isDark && !isPlain ? [{ label: t('school_mail_view_light_mode'), isTicked: onPaper, onSelect: () => setOnPaper(!onPaper) }] : []),
+              ...(mail.html ? [{ label: t('school_mail_view_formatted'), radio: isFormatted, onSelect: () => setView('formatted') }] : []),
+              { label: t('school_mail_view_plain'), radio: view === 'plain', onSelect: () => setView('plain') },
+              { label: t('school_mail_view_source'), radio: view === 'source', onSelect: () => setView('source') },
+              ...(isDark && isFormatted ? [{ label: t('school_mail_view_light_mode'), isTicked: onPaper, onSelect: () => setOnPaper(!onPaper) }] : []),
             ],
             [
               { label: mail.seen ? t('school_mail_mark_unread') : t('school_mail_mark_read'), onSelect: () => change(mail.id, { seen: !mail.seen }) },
@@ -95,8 +98,8 @@ export function MessagePage() {
         {warningsOf(mail, locale).map((warning) => (
           <Warning key={warning} words={warning === 'sender' ? `${t('school_mail_warning_external')}\n${mail.from.address}` : t('school_mail_warning_password')} />
         ))}
-        {hasImages || isPlain ? null : <Warning words={t('school_mail_remote_images_blocked')} action={t('school_mail_load_images')} onAction={() => setImages(true)} />}
-        {isPlain ? <Plain words={plainOf(mail, locale)} style={style} onLink={setLink} /> : <Formatted html={text(mail.html, locale)} zoom={zoom} withImages={hasImages} onPaper={isDark && onPaper} onLink={setLink} />}
+        {hasImages || !isFormatted ? null : <Warning words={t('school_mail_remote_images_blocked')} action={t('school_mail_load_images')} onAction={() => setImages(true)} />}
+        {view === 'source' ? <div className="message-source"><Pressable className="text-button" onClick={() => copy(source)}><Text of="label-large">{t('school_mail_copy_all')}</Text></Pressable><pre>{source}</pre></div> : view === 'plain' ? <Plain words={plain} style={style} onLink={setLink} /> : <Formatted html={text(mail.html, locale)} zoom={zoom} withImages={hasImages} onPaper={isDark && onPaper} onLink={setLink} />}
         {mail.attachments.length ? (
           <section className="attachments">
             <Text of="title-medium" className="section-title">{t('school_mail_attachments')}</Text>

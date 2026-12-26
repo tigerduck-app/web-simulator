@@ -22,6 +22,8 @@ test('one with no room under it opens upwards, and grows out of its foot', () =>
 });
 
 test('one with room on neither side stays clear of the edges of the screen', () => {
-  assert.equal(placeMenu({ left: 0, top: 100, right: 412, bottom: 820 }, { width: 190, height: 400 }, SCREEN).top, 467);
+  assert.equal(placeMenu({ left: 0, top: 100, right: 412, bottom: 820 }, { width: 190, height: 400 }, SCREEN).top, 419);
+  // The days of the empty classrooms, as the app has them.
+  assert.equal(placeMenu({ left: 16, top: 96, right: 200, bottom: 144 }, { width: 220, height: 688 }, SCREEN).top, 48);
   assert.equal(placeMenu({ left: 0, top: 460, right: 412, bottom: 500 }, { width: 190, height: 899 }, SCREEN).top, 8);
 });

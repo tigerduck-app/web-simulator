@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { copy } from '../../lib/copy';
 import { k, useLocale } from '../../lib/i18n';
 import { useLink } from '../../lib/link';
 import { useNav } from '../../lib/nav';
@@ -284,7 +285,7 @@ export function SyncPage() {
         <Title>{t('sync_status_nav_label')}</Title>
         <Card className="sync-status">
           <div><Icon name={icon('CheckCircle')} size={18} /><Text of="body-medium" className="lines">{t('push_server_status_device_registration')}</Text><Text of="label-small">{t('bulletin_push_status_registration_done')}</Text></div>
-          <Pressable ref={id as React.RefObject<HTMLButtonElement>} onClick={() => void navigator.clipboard?.writeText(DEVICE).catch(() => {})}>
+          <Pressable ref={id as React.RefObject<HTMLButtonElement>} onClick={() => copy(DEVICE)}>
             <span><Text of="body-medium">{t('cloud_sync_device_id')}</Text><Text of="body-small">{DEVICE}</Text></span><span role="img" aria-label={t('device_id_copy_action')}><Icon name={icon('ContentCopy')} size={20} /></span>
           </Pressable>
         </Card>

@@ -37,7 +37,7 @@ export function LoginDialog({ account, isOpen, onClose, onSignIn }: { account: '
           <Pressable className="icon-button" disabled={!password} aria-label={isShown ? t('password_hide') : t('password_show')} onClick={() => setShown(!isShown)}><Icon name={isShown ? icon('Visibility') : icon('VisibilityOff')} /></Pressable>
         </TextField>
         <div className="login-note"><Icon name={icon('Info')} size={14} /><Paragraph of="label-small">{isMail ? t('school_mail_sign_in_note') : t('settings_library_account_subtitle')}</Paragraph></div>
-        {isMail ? <Pressable type="button" className="text-button forgot" onClick={() => openLink('https://mail.ntust.edu.tw')}><Text of="label-medium">{t('school_mail_forgot_password')}</Text></Pressable> : null}
+        {isMail ? <Pressable type="button" className="text-button forgot-link" onClick={() => openLink('https://mail.ntust.edu.tw')}><Text of="label-medium">{t('school_mail_forgot_password')}</Text></Pressable> : null}
         <Pressable className="keyboard-chip" role="checkbox" aria-checked={standardKeyboard} onClick={() => set({ standardKeyboard: !standardKeyboard })}><span><Icon name={icon('Keyboard')} size={18} /><Text of="label-large">{t('account_id_use_standard_keyboard')}</Text></span></Pressable>
         <div className="login-buttons">
           <Pressable className="text-button" onClick={onClose}><Text of="label-large">{t('action_cancel')}</Text></Pressable>

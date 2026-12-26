@@ -280,9 +280,9 @@ svg { display: block; flex: none; }
 .picker > .field { flex: none; }
 .picker-square { position: relative; height: 180px; border-radius: 12px; overflow: hidden; background: linear-gradient(transparent, #000), linear-gradient(to right, #fff, transparent), var(--hue); touch-action: none; }
 .picker-square > div { height: 50%; }
-.picker-ring { position: absolute; width: 18px; height: 18px; margin: -9px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4); pointer-events: none; }
+.picker-ring { position: absolute; width: 18px; height: 18px; margin: -9px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.4); pointer-events: none; }
 .picker-hue { position: relative; height: 28px; border-radius: 14px; overflow: hidden; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); touch-action: none; }
-.picker-hue > .picker-ring { top: 50%; width: 24px; height: 24px; margin: -12px; }
+.picker-hue > .picker-ring { top: 50%; width: 26px; height: 26px; margin: -13px; }
 
 .settings { padding: 12px 0 32px; }
 .settings-rows { overflow: hidden; }
@@ -937,3 +937,7 @@ svg { display: block; flex: none; }
 .search.long { height: auto; }
 .search.long > label { height: auto; min-height: 82px; }
 .search-label { flex: 1; margin: 0 12px 0 16px; }
+
+/* A mail as it came. */
+.message-source > .text-button { margin: 0 8px; }
+.message-source > pre { margin: 0; padding: 0 16px; font: 500 15px/19px 'Droid Sans Mono', Menlo, monospace; letter-spacing: 0.4px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }

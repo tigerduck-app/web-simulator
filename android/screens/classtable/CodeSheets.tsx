@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import christmas from '../../icons/launcher/christmas.webp';
 import naihu from '../../icons/launcher/naihu.webp';
 import tigerduck from '../../icons/launcher/tigerduck.webp';
+import { copy } from '../../lib/copy';
 import { useLocale } from '../../lib/i18n';
 import { usePrefs } from '../../lib/prefs';
 import { icon, Icon } from '../../ui/Icon';
@@ -45,7 +46,7 @@ function Head({ title, link, onScan }: { title: string; link: string; onScan: ()
     <div className="code-head">
       <Pressable className="icon-button plain" aria-label={t('action_scan')} onClick={() => { endSharing(); onScan(); }}><Icon name={icon('QrCodeScanner')} /></Pressable>
       <Text of="title-large-semibold" className="lines">{title}</Text>
-      <Pressable className="icon-button plain" aria-label={t('class_table_share_copy_link')} onClick={() => void navigator.clipboard?.writeText(linkOf(link)).catch(() => {})}><Icon name={icon('Link')} /></Pressable>
+      <Pressable className="icon-button plain" aria-label={t('class_table_share_copy_link')} onClick={() => copy(linkOf(link))}><Icon name={icon('Link')} /></Pressable>
       <Pressable className="text-button" onClick={endSharing}><Text of="label-large">{t('action_done')}</Text></Pressable>
     </div>
   );

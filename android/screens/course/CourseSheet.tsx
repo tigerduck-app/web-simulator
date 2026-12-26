@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { copy } from '../../lib/copy';
 import { assignmentsOf, darkOf, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { palAssignmentsOf } from './pal';
@@ -62,7 +63,7 @@ function Detail({ lesson, isTheirs, isPal, onRename }: { lesson: Lesson; isTheir
         <i className="club-color" style={{ '--color': course.colorHex, '--dark': darkOf(course.colorHex) } as React.CSSProperties} />
       </div>
       <div className="club-cards">
-        <Pressable className="club-card"><Text of="label-medium">{t('course_detail_classroom_label')}</Text><Text of="title-medium" className={moved ? 'changed' : ''}>{room || '—'}</Text></Pressable>
+        <Pressable className="club-card" onClick={() => copy(room)}><Text of="label-medium">{t('course_detail_classroom_label')}</Text><Text of="title-medium" className={moved ? 'changed' : ''}>{room || '—'}</Text></Pressable>
         <div className="club-card"><Text of="label-medium">{t('course_detail_time_label')}</Text><Text of="title-medium">{`${PERIODS[periods[0]][0]} - ${PERIODS[periods.at(-1)!][1]}`}</Text></div>
       </div>
       <div className="course-facts">
@@ -109,14 +110,14 @@ function CopyFact({ label, value }: { label: string; value: string }) {
   const [isCopied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  const copy = () => {
-    navigator.clipboard?.writeText(value).catch(() => {});
+  const press = () => {
+    copy(value);
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
   };
   return (
-    <Pressable className={`course-fact ${isCopied ? 'copied' : ''}`} onClick={copy}>
+    <Pressable className={`course-fact ${isCopied ? 'copied' : ''}`} onClick={press}>
       <Text of="body-medium">{label}</Text>
       <Icon name={isCopied ? icon('Check') : icon('ContentCopy')} size={16} />
       <Text of="body-medium">{value}</Text>

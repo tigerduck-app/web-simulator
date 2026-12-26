@@ -149,7 +149,7 @@
 .editor-ways { display: grid; grid-template-columns: repeat(4, 48px); gap: 12px; }
 .editor-ways > button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; }
 :is(.editor-styles, .editor-ways) > [aria-checked='true'] { box-shadow: inset 0 0 0 3px var(--text); }
-.stops { margin: 12px 0; }
+.stops { margin: 12px 0 calc(38px / 3); }
 .stop { position: relative; display: flex; align-items: center; height: 48px; }
 .stop[data-lifted] { z-index: 1; }
 .stop-remove { color: #ff3b30; }
@@ -172,6 +172,8 @@ form.login > * { flex: none; }
 .keyboard-chip > span:first-child { display: flex; align-items: center; justify-content: center; gap: 8px; height: 32px; border: 1px solid var(--line); border-radius: 8px; }
 .keyboard-chip[aria-checked='true'] > span:first-child { border-color: var(--primary); background: var(--primary); color: #fff; }
 .keyboard-chip > .ripple { inset: 8px 0; border-radius: 8px; }
+.forgot-link { align-self: flex-start; padding: 0; white-space: nowrap; }
+.login > :is(.keyboard-chip, .login-buttons) { margin-top: 4px; }
 .login-buttons { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* The bar as it is arranged. */
