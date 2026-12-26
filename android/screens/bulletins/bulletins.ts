@@ -14,7 +14,7 @@ export interface Bulletin {
 }
 /** The demo's bulletins, the latest first. Their times are in UTC. */
 export const bulletinsOf = (now: number): Bulletin[] => (demo.bulletins as { title: string; org: string; summary: string; tags: string[]; postedAt: string }[])
-  .map(({ title, org, summary, tags, postedAt }) => ({ id: postedAt, title, org, summary, tags, at: demoTime(postedAt.slice(0, 16), now) + 8 * HOUR_MS })).sort((a, b) => b.at - a.at);
+  .map(({ title, org, summary, tags, postedAt }, i) => ({ id: String(i), title, org, summary, tags, at: demoTime(postedAt.slice(0, 16), now) + 8 * HOUR_MS })).sort((a, b) => b.at - a.at);
 /** Whether one has what is searched for (matchesSearch). */
 export const hasWords = ({ title, summary }: Bulletin, words: string) => [title, summary].some((one) => one.toLowerCase().includes(words.trim().toLowerCase()));
 

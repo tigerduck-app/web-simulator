@@ -61,7 +61,7 @@ function PostCard({ entry: { post, depth, answers }, title, isUnread, now }: { e
           {answers ? <div className="post-answers faint" aria-label={`${t('school_mail_reply')} ${answers}`}><Icon name={icon('automirrored/filled/Reply')} size={14} /><Text of="label-medium" className="cut">{answers}</Text></div> : null}
           {isDeleted ? <Text of="body-large" className="lines faint deleted">{plainText(html)}</Text> : <Rich html={html} onLink={() => {}} />}
         </div>
-        {isDeleted ? null : files.map((file) => <FileRow key={file.name} file={file} owner={`p${id}`} posted={created} />)}
+        {isDeleted ? null : files.map((file, i) => <FileRow key={i} file={file} owner={`p${id}`} posted={created} />)}
       </div>
     </div>
   );

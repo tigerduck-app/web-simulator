@@ -23,14 +23,13 @@ function useMoodleState() {
       open: (id: number) => setRead((all) => (all.has(id) ? all : new Set(all).add(id))),
       isPinned, setPinned,
       files, stop,
-      /** Fetches a file, and says so when it is there. */
-      fetch: (key: string, onHere: () => void) => {
+      /** Fetches a file, which comes also after its page is left. */
+      fetch: (key: string) => {
         clearTimeout(timers.current.get(key));
         set(key, 'coming');
         timers.current.set(key, window.setTimeout(() => {
           timers.current.delete(key);
           set(key, 'here');
-          onHere();
         }, FETCH_MS));
       },
     };

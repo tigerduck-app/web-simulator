@@ -1047,6 +1047,24 @@ check("opens an assignment from Home's row, but not by a swipe or a hold of it",
   assert.match(await topOf(phone).innerText(), /Data Structures[^]*Homework 3: Balanced Binary Trees/);
 });
 
+check("names an assignment's course as the student does on the class table, for as long as it is there", async (t) => {
+  const { phone, ready } = await host(t, 'lang=en&screen=classtable');
+  await ready();
+  await blockOf(phone, 'Data Structures').first().click({ button: 'right' });
+  await phone.getByRole('menuitem', { name: 'Rename' }).click();
+  await phone.getByRole('dialog').getByRole('textbox').first().fill('Zebra');
+  await phone.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click();
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  const row = phone.locator('.assignments .row').first();
+  assert.match(await row.innerText(), /Zebra/);
+  await row.click();
+  await topOf(phone).getByText('Zebra', { exact: true }).waitFor({ timeout: 2000 });
+  await phone.getByRole('tab', { name: 'Class table' }).click();
+  await deleteCourse(phone, 'Zebra');
+  await phone.getByRole('tab', { name: 'Home' }).click();
+  assert.match(await row.innerText(), /Data Structures/);
+});
+
 check('turns the months by arrow and by finger, and Today back', async (t) => {
   const { page, phone, at, ready } = await host(t, 'lang=en&screen=calendar');
   await ready();

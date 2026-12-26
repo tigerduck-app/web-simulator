@@ -67,7 +67,7 @@ function Row({ bulletin: { id, title, org, summary, tags, at } }: { bulletin: Bu
         </span>
         <Text of={isRead ? 'title-small-regular' : 'title-small'} className="two-lines">{title}</Text>
         <Paragraph of="body-small" className="bulletin-words" most={2}>{summary}</Paragraph>
-        {tags.length ? <span className="bulletin-tags">{tags.map((tag) => <Text key={tag} of="label-small">{`#${tag}`}</Text>)}</span> : null}
+        {tags.length ? <span className="bulletin-tags">{tags.map((tag, i) => <Text key={i} of="label-small">{`#${tag}`}</Text>)}</span> : null}
       </Pressable>
     </div>
   );

@@ -78,7 +78,7 @@ export function FileRow({ file, title, owner, posted, isInFolder }: { file: Mood
   return (
     <Held
       className={`moodle-row ${isInFolder ? 'in-folder' : ''}`} label={title ?? file.name} state={line}
-      onClick={() => (state === 'coming' ? stop(key) : state ? undefined : fetch(key, inert))}
+      onClick={() => (state === 'coming' ? stop(key) : state ? undefined : fetch(key))}
       items={[
         { label: t('school_mail_attachment_share'), icon: icon('outlined/Share'), onSelect: inert },
         { label: t('action_open_in_moodle'), icon: icon('automirrored/filled/OpenInNew'), onSelect: inert },
@@ -92,7 +92,7 @@ export function FileRow({ file, title, owner, posted, isInFolder }: { file: Mood
   );
 }
 export const Files = ({ files, owner, posted }: { files: readonly MoodleFile[]; owner: string; posted?: number }) => (
-  <div className="moodle-card">{files.map((file) => <FileRow key={file.name} file={file} owner={owner} posted={posted} />)}</div>
+  <div className="moodle-card">{files.map((file, i) => <FileRow key={i} file={file} owner={owner} posted={posted} />)}</div>
 );
 
 /** Opens a page from another, but from one alone that nothing lies over. */

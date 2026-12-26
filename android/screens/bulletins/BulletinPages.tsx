@@ -25,7 +25,7 @@ export function BulletinPage() {
         <Text of="headline-small-semibold" className="lines">{title}</Text>
         <div className="bulletin-failed"><Text of="body-medium" className="message-faint">{t('bulletin_body_load_failed')}</Text><Pressable className="text-button"><Text of="label-large">{t('action_retry')}</Text></Pressable></div>
         <Text of="body-large" className="lines">{summary}</Text>
-        {tags.length ? <><hr /><div className="profile-tags">{tags.map((tag) => <span key={tag} className="tag"><Text of="label-small">{`#${tag}`}</Text></span>)}</div></> : null}
+        {tags.length ? <><hr /><div className="profile-tags">{tags.map((tag, i) => <span key={i} className="tag"><Text of="label-small">{`#${tag}`}</Text></span>)}</div></> : null}
       </article>
     </PushedPage>
   );

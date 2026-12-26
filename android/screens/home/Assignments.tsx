@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { assignmentsOf, courseOf, text, type Assignment } from '../../lib/demo';
+import { assignmentsOf, courseOf, type Assignment } from '../../lib/demo';
 import { useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { useNav } from '../../lib/nav';
@@ -9,6 +9,7 @@ import { Menu } from '../../ui/Menu';
 import { Pressable } from '../../ui/Pressable';
 import { useSwipe } from '../../ui/swipe';
 import { Text } from '../../ui/Text';
+import { useTables } from '../classtable/state';
 import { useHome, type Filter } from './state';
 
 /** Home's assignments (HomeSections.kt, HomeAssignmentList.kt): three tabs and the rows of the one chosen. */
@@ -71,6 +72,7 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
   const [hasMenu, setMenu] = useState(false);
   const { row, drag } = useSwipe({ onLeft: () => toggleIgnored(id) });
   const { push } = useNav();
+  const { courseName } = useTables();
   const { spent, handlers } = useFinger({ onHold: () => setMenu(true), drag: submitted || isCourseIgnored ? undefined : drag });
 
   const left = due - now;
@@ -104,7 +106,7 @@ function Row({ assignment, now }: { assignment: Assignment; now: number }) {
               {relative ? <Text of="label-small-regular" className={`due ${tone}`} hidden>{relative + mark}</Text> : null}
             </span>
             <span className="row-line">
-              <Text of="label-small" className="cut row-course">{text(course.name, locale)}</Text>
+              <Text of="label-small" className="cut row-course">{courseName(courseNo, locale)}</Text>
               {relative ? <Text of="label-small" className="row-date" label={spoken}>{date + mark}</Text> : null}
             </span>
           </span>

@@ -21,7 +21,7 @@ export interface CalendarEvent {
 export function eventsOf(now: number): CalendarEvent[] {
   return [
     ...(demo.calendar as { title: string; date: string; source: string }[]).filter(({ source }) => source in SOURCES)
-      .map(({ title, date, source }): CalendarEvent => ({ id: `${source}-${date}`, title, at: demoTime(`${date}T00:00`, now), source: source as Source, isWholeDay: true })),
+      .map(({ title, date, source }, i): CalendarEvent => ({ id: `event-${i}`, title, at: demoTime(`${date}T00:00`, now), source: source as Source, isWholeDay: true })),
     ...assignmentsOf(now).map(({ id, title, due, courseNo }): CalendarEvent => ({ id, title, at: due, source: 'moodle', isWholeDay: false, courseNo })),
   ].sort((a, b) => a.at - b.at);
 }

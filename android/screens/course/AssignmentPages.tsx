@@ -1,4 +1,4 @@
-import { assignmentsOf, courseOf, demoTime, text, type Assignment } from '../../lib/demo';
+import { assignmentsOf, demoTime, text, type Assignment } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useNav, usePlace } from '../../lib/nav';
 import { clock, monthDay, MINUTE_MS, useNow } from '../../lib/time';
@@ -8,7 +8,6 @@ import { Pressable } from '../../ui/Pressable';
 import { Rich } from '../../ui/Rich';
 import { Text } from '../../ui/Text';
 import { useTables } from '../classtable/state';
-import { nameOf } from '../classtable/table';
 import { assignmentOf, durationText, personName, saidTime, scoreOf } from './moodle';
 import { Files, MoodlePage, useCourse } from './parts';
 
@@ -42,7 +41,7 @@ export function AssignmentsPage() {
 export function AssignmentPage() {
   const { t, locale } = useLocale();
   const { of = '' } = usePlace();
-  const { names } = useTables();
+  const { courseName } = useTables();
   const now = useNow(MINUTE_MS);
   const listed = assignmentsOf(now).find(({ id }) => id === of)!;
   const { assignment: { id, intro, attachments = [], submission } } = assignmentOf(of)!;
@@ -58,7 +57,7 @@ export function AssignmentPage() {
       foot={<div className="page-foot"><Pressable className="wide-button filled"><span><Icon name={icon('automirrored/filled/OpenInNew')} size={18} /><Text of="label-large">{t('assignment_detail_submit_on_moodle')}</Text></span></Pressable></div>}
     >
       <article className="article assignment-page">
-        <header><Text of="body-medium" className="faint lines">{nameOf(courseOf(listed.courseNo)!, names, locale)}</Text><Text of="headline-small-semibold" className="lines">{listed.title}</Text></header>
+        <header><Text of="body-medium" className="faint lines">{courseName(listed.courseNo, locale)}</Text><Text of="headline-small-semibold" className="lines">{listed.title}</Text></header>
         <Summary assignment={listed} now={now} group={text(submission?.group?.name, locale)} isSubmitted={isSubmitted} />
         {words ? <section className="article-part"><Text of="title-small">{t('assignment_detail_description')}</Text><Rich html={words} onLink={() => {}} /></section> : null}
         {attachments.length ? <section className="article-part"><Text of="title-small">{t('school_mail_attachments')}</Text><Files files={attachments} owner={`m${id}`} /></section> : null}
@@ -82,8 +81,8 @@ export function AssignmentPage() {
             <div className="comments">
               <Text of="title-small" className="faint">{t('assignment_detail_comments')}</Text>
               <div className="moodle-card">
-                {comments.map(({ author, time, content }) => (
-                  <div key={time} className="comment"><Text of="label-medium" className="faint">{`${personName(text(author, locale))} · ${saidTime(demoTime(time, now), locale)}`}</Text><Rich html={text(content, locale)} isCompact onLink={() => {}} /></div>
+                {comments.map(({ author, time, content }, i) => (
+                  <div key={i} className="comment"><Text of="label-medium" className="faint">{`${personName(text(author, locale))} · ${saidTime(demoTime(time, now), locale)}`}</Text><Rich html={text(content, locale)} isCompact onLink={() => {}} /></div>
                 ))}
               </div>
             </div>

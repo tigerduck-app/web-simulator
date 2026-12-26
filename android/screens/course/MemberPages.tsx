@@ -84,7 +84,7 @@ export function MemberPage() {
           </div>
         ) : null}
         {description ? <Text of="body-medium" className="lines profile-words">{description}</Text> : null}
-        {interests.length ? <div className="profile-tags">{interests.map((one) => <span key={one} className="tag"><Text of="label-medium">{`#${one}`}</Text></span>)}</div> : null}
+        {interests.length ? <div className="profile-tags">{interests.map((one, i) => <span key={i} className="tag"><Text of="label-medium">{`#${one}`}</Text></span>)}</div> : null}
       </div>
     </PushedPage>
   );
