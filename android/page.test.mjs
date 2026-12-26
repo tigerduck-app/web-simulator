@@ -979,6 +979,36 @@ check('fetches a file, stops when asked to, and deletes it, whichever page it is
   assert.deepEqual(wrong, []);
 });
 
+const inJson = (words) => JSON.stringify(words).slice(1, -1);
+
+check("runs and asks for nothing that a course's own words bring", async (t) => {
+  const asked = [];
+  const { phone, ready } = await host(t, 'lang=en&screen=moodle-announcement', {
+    before: async (page) => {
+      await page.route(/pictures\.test/, (route) => {
+        asked.push(route.request().url());
+        return route.abort();
+      });
+      await page.route(/android\/demo\/demo\.json/, async (route) => {
+        const answer = await route.fetch();
+        const words = await answer.text();
+        // Vite serves the file as a string of JSON, so what goes into it is escaped twice.
+        const evil = inJson(inJson('<img src="x" onerror="window.ran = 1"><img src="https://pictures.test/a.png"><script>window.ran = 1</script><b onclick="window.ran = 1" style="background: url(https://pictures.test/b.png)">Bold</b> <a href="javascript:window.ran = 1">bad link</a> '));
+        const body = words.replace('Homework 3 is out', () => `${evil}Homework 3 is out`);
+        assert.notEqual(body, words);
+        await route.fulfill({ response: answer, body });
+      });
+    },
+  });
+  await ready();
+  await topOf(phone).locator('.rich b').click();
+  await topOf(phone).getByText('bad link').click();
+  await pause(300);
+  assert.equal(await phone.evaluate(() => window.ran), undefined);
+  assert.deepEqual(asked, []);
+  assert.equal(await topOf(phone).locator('.rich :is(img, script, [onclick], [href], [data-url], [role=link])').count(), 0);
+});
+
 check('searches the people and the files of a course', async (t) => {
   const { phone, ready } = await host(t, 'lang=en&screen=moodle-members');
   await ready();
