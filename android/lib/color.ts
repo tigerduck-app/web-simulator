@@ -42,7 +42,7 @@ export const PRESETS: readonly [light: string, dark: string][] = [
   ['#007AFF', '#0A84FF'], ['#AF52DE', '#BF5AF2'], ['#FF2D55', '#FF375F'], ['#FF3B30', '#FF453A'], ['#FF9500', '#FF9F0A'], ['#34C759', '#32D74B'], ['#5AC8FA', '#64D2FF'], ['#5856D6', '#5E5CE6'],
 ];
 /** What the demo phone's wallpaper gives, from its first color to its third (dynamicLightColorScheme). */
-export const WALLPAPER = { light: ['#575992', '#79536A'], dark: ['#C0C1FF', '#E9B9D3'] } as const;
+export const WALLPAPER = { light: ['#4E5D8B', '#695780'], dark: ['#BAC5ED', '#ECDCFE'] } as const;
 const [LIGHT_CARD, DARK_CARD, DARK_TEXT, MIN_CONTRAST] = ['#F2F2F7', '#3A3A3C', '#1C1C1E', 3];
 
 /** An accent as the app draws it: a preset's own on a dark ground, and any other as far from its ground as it needs to be read (AccentPolicy.fixedColor). */

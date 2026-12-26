@@ -4,6 +4,8 @@ import { useBack } from '../../lib/back';
 import { useLocale } from '../../lib/i18n';
 import { useBrowser } from '../../lib/link';
 import { isInstant } from '../../lib/motion';
+import { usePrefs } from '../../lib/prefs';
+import { useTheme } from '../../lib/theme';
 import { icon, Icon } from '../../ui/Icon';
 import { Layer } from '../../ui/layers';
 import { Pressable } from '../../ui/Pressable';
@@ -32,6 +34,10 @@ export function Browser() {
 function Window({ url, isOpen, onGone }: { url: string; isOpen: boolean; onGone: () => void }) {
   const { t, locale } = useLocale();
   const { close } = useBrowser();
+  const { prefs: { browserLook } } = usePrefs();
+  const theme = useTheme();
+  /** The app's own unless the menu gives it another: it is light from the start, as most pages are. */
+  const look = browserLook === 'auto' ? theme : browserLook;
   const box = useRef<HTMLDivElement>(null);
   const [isLoading, setLoading] = useState(true);
   const [pages, setPages] = useState<readonly Page[]>([]);
@@ -65,7 +71,7 @@ function Window({ url, isOpen, onGone }: { url: string; isOpen: boolean; onGone:
   const page = pages.at(-1);
   return (
     <Layer leaves={!isOpen}>
-      <div ref={box} className="browser" role="dialog" aria-modal="true" aria-label={host}>
+      <div ref={box} className={`browser look-${look}`} data-leaves={isOpen ? undefined : ""} role="dialog" aria-modal="true" aria-label={host}>
         <header className="browser-bar">
           <Pressable className="icon-button" aria-label={t('browser_close')} onClick={close}><Icon name={icon('Close')} /></Pressable>
           <Pressable className="browser-address" aria-label={[t('browser_address', host), host, ...(isLoading ? [] : [NO_PAGE[locale]])].join(', ')} onClick={() => open('address')}><span><Icon name={icon('Lock')} size={14} /><Text of="body-large" className="cut">{host}</Text></span>{isLoading ? null : <Text of="body-small" className="cut faint">{NO_PAGE[locale]}</Text>}</Pressable>
@@ -93,7 +99,7 @@ function Window({ url, isOpen, onGone }: { url: string; isOpen: boolean; onGone:
           <Pressable className="icon-button" aria-label={t('browser_more')} onClick={() => open('menu')}><Icon name={icon('MoreVert')} /></Pressable>
         </footer>
       </div>
-      <Sheet isOpen={hasSheet && isOpen} onClose={dismiss} onBack={back} className="low">
+      <Sheet isOpen={hasSheet && isOpen} onClose={dismiss} onBack={back} className={`low look-${look}`}>
         {page === 'menu' ? <MenuPage state={state} onOpen={open} onReload={() => { dismiss(); setLoading(true); }} onDismiss={dismiss} />
           : page === 'address' ? <AddressPage state={state} onBack={back} onDismiss={dismiss} />
             : <DownloadsPage onBack={back} />}

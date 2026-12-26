@@ -90,9 +90,10 @@ function Look({ locale: hosts, theme: system, children }: { locale: Locale; them
     const color = followsWallpaper ? WALLPAPER[theme][0] : accent.stops[0] === PRESETS[0][0] ? undefined : drawnAccent(accent.stops[0], theme === 'dark');
     if (!color) return;
     root.style.setProperty('--primary', color);
+    for (const look of ['light', 'dark'] as const) root.style.setProperty(`--accent-${look}`, followsWallpaper ? WALLPAPER[look][0] : drawnAccent(accent.stops[0], look === 'dark'));
     root.dataset.accent = '';
     return () => {
-      root.style.removeProperty('--primary');
+      for (const name of ['--primary', '--accent-light', '--accent-dark']) root.style.removeProperty(name);
       delete root.dataset.accent;
     };
   }, [theme, accent, followsWallpaper]);

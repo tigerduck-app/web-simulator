@@ -65,6 +65,7 @@
 .room-place { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--text-2); }
 .room-periods { margin: 0; padding: 8px 0; }
 .room-period { position: relative; }
+.room-period > div > .text:first-child { color: var(--text); }
 .room-period.chosen { background: color-mix(in srgb, var(--primary) 14%, transparent); }
 .room-period > div { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; }
 .room-period > .over { opacity: 0.4; }

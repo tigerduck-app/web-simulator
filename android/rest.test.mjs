@@ -548,3 +548,22 @@ check('has the quiet hours of the mail take their days, and nothing be set while
   assert.ok(await quiet.isDisabled() && await day.isDisabled());
   assert.deepEqual(wrong, []);
 });
+
+check('has a browser that is light in a dark app until its menu says otherwise', async (t) => {
+  const { phone, wrong } = await start(t, 'information', '&theme=dark');
+  await topOf(phone).locator('.service').first().click();
+  const browser = phone.locator('.browser');
+  await browser.getByText("This page can't be loaded").waitFor();
+  const ground = () => browser.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const status = () => phone.locator('.status').evaluate((node) => getComputedStyle(node).color);
+  const [light, dark] = ['rgb(0, 0, 0)', 'rgb(255, 255, 255)'];
+  const first = await ground();
+  assert.equal(await status(), light);
+  await browser.getByRole('button', { name: 'More options' }).click();
+  await phone.getByRole('radio', { name: 'Auto' }).click();
+  assert.notEqual(await ground(), first);
+  assert.equal(await status(), dark);
+  await phone.getByRole('radio', { name: 'Light' }).click();
+  assert.equal(await ground(), first);
+  assert.deepEqual(wrong, []);
+});

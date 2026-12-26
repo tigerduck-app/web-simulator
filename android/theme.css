@@ -1,5 +1,5 @@
 /* The app's colors (TigerDuckTheme.kt), Material's own where the app leaves them, and the app's type scale. 1 dp is 1 px. */
-:root {
+:root, .look-light {
   --ground: 1;
   --bg: #fff;
   --text: #1c1c1e;
@@ -37,7 +37,7 @@
   --on-fab: #001a41;
   --gesture-bar: #615f63;
 }
-:root[data-theme='dark'] {
+:root[data-theme='dark'], .look-dark {
   --ground: -1;
   --bg: #000;
   --text: #fff;
@@ -74,6 +74,10 @@
   --on-fab: #d5e4ff;
   --gesture-bar: #eeedee;
 }
+
+/* What has a look of its own, whatever the app's is, has the accent as it is drawn on that ground. */
+.look-light { --primary: var(--accent-light, #007aff); color: var(--text); }
+.look-dark { --primary: var(--accent-dark, #0a84ff); color: var(--text); }
 
 /* Another accent than the first one, of which the tint of what is chosen is made. */
 :root[data-accent] { --chosen: color-mix(in srgb, var(--primary) 8%, transparent); }
@@ -192,6 +196,10 @@ svg { display: block; flex: none; }
 :is(.nav-page, .layer)[data-away] { visibility: hidden; }
 .status { z-index: 2; }
 /* A dialog's window dims both, and Android then draws them for a dark ground. */
+#app:has(.browser.look-light:not([data-leaves])) .status { color: #000; }
+#app:has(.browser.look-light:not([data-leaves])) .gesture-bar { background: #615f63; }
+#app:has(.browser.look-dark:not([data-leaves])) .status { color: #fff; }
+#app:has(.browser.look-dark:not([data-leaves])) .gesture-bar { background: #eeedee; }
 #app:has(.scanner, .dialog-behind:not([inert])) .status { color: #fff; }
 #app:has(.scanner, .dialog-behind:not([inert])) .gesture-bar { background: #eeedee; }
 
@@ -288,6 +296,8 @@ svg { display: block; flex: none; }
 .settings-rows { overflow: hidden; }
 .settings-row { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 8px 16px; color: var(--text); }
 .settings-row + .settings-row { margin-top: 1px; }
+/* What the app writes on a card without a color of its own. */
+:is(.settings-row:has(.settings-pair > .text + .text, .accent-mark), .settings-row.plain) { color: var(--on-card); }
 .settings-rows > * + *::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--line); }
 .settings-rows.unlined > * + * { margin-top: 0; }
 .settings-rows.unlined > * + *::before { content: none; }
@@ -304,7 +314,7 @@ svg { display: block; flex: none; }
 .settings-title { margin: 4px 16px; }
 .settings-note { margin: 8px 24px; color: var(--text-2); }
 .flash { position: absolute; inset: 0; background: var(--primary); opacity: 0; pointer-events: none; }
-.settings-chevron { color: color-mix(in srgb, var(--on-variant) 38%, transparent); }
+.settings-chevron { color: var(--disabled); }
 
 .dialog-behind { background: rgb(0 0 0 / 0.6); }
 .dialog { position: absolute; left: 46px; width: 320px; padding: 28px 24px; border-radius: 28px; background: var(--high); display: flex; flex-direction: column; gap: 20px; }
