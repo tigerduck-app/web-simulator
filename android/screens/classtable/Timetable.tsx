@@ -4,6 +4,7 @@ import { assignmentsOf, darkOf, text, type Course } from '../../lib/demo';
 import { useFinger } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/periods';
+import { usePrefs } from '../../lib/prefs';
 import { dayOf, MINUTE_MS, minutesOf, useNow, weekdayOf } from '../../lib/time';
 import { icon, Icon } from '../../ui/Icon';
 import { lettersIn, linesOf } from '../../ui/lines';
@@ -29,10 +30,11 @@ export type CourseAction = 'rename' | 'paint' | 'delete';
 export function Timetable({ onOpen, onAct, onClub }: { onOpen: (lesson: Lesson) => void; onAct: (action: CourseAction, course: Course) => void; onClub: (activity: Activity) => void }) {
   const { t, locale } = useLocale();
   const { owner, courses, activities, names } = useTables();
+  const { prefs } = usePrefs();
   const now = useNow(MINUTE_MS);
   const today = dayOf(now);
   const online = t('course_change_online');
-  const rows = useMemo(() => rowsOf(courses, activities), [courses, activities]);
+  const rows = useMemo(() => rowsOf(courses, activities, prefs.showsAllPeriods), [courses, activities, prefs.showsAllPeriods]);
   const days = useMemo(() => weekdaysOf(courses, activities), [courses, activities]);
   const lessons = useMemo(() => courses.flatMap((course) => lessonsOf(course, online)), [courses, online]);
   const labels = [t('weekday_mon_short'), t('weekday_tue_short'), t('weekday_wed_short'), t('weekday_thu_short'), t('weekday_fri_short'), t('weekday_sat_short'), t('weekday_sun_short')];
@@ -78,6 +80,7 @@ function Block({ lesson, name, day, isEditable, style, onOpen, onAct }: { lesson
   const { t, locale } = useLocale();
   const { ignoredCourses, toggleIgnoredCourse } = useHome();
   const { owner } = useTables();
+  const { prefs } = usePrefs();
   const { course, periods, room, moved, isAssessment } = lesson;
   const [hasMenu, setMenu] = useState(false);
   const box = useRef<HTMLButtonElement>(null);
@@ -86,7 +89,7 @@ function Block({ lesson, name, day, isEditable, style, onOpen, onAct }: { lesson
   const isIgnored = owner === 'own' && ignoredCourses.has(course.courseNo);
   const hasAssignment = hasDue && !isIgnored;
   const isMarked = hasAssignment || isIgnored;
-  const hint = moved || (isShortRoom(room) && !(course.classroomMap && !course.classroomMap[`${lesson.weekday}-${periods[0]}`])) ? room : '';
+  const hint = prefs.showsRooms && (moved || (isShortRoom(room) && !(course.classroomMap && !course.classroomMap[`${lesson.weekday}-${periods[0]}`]))) ? room : '';
   const note = text(lesson.note, locale);
   const label = [
     t('a11y_timetable_cell', day, periods[0], [

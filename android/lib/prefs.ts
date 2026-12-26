@@ -37,8 +37,8 @@ const DEFAULTS = {
   rotation: 'auto' as 'auto' | 'enabled' | 'disabled',
   analytics: false,
   sync: { courses: true, push: true, table: true, assignments: true, reminders: true, live: true },
-  /** The sign-in asks for letters on the phone's usual keyboard. */
-  standardKeyboard: false,
+  /** The sign-in asks for letters on the phone's usual keyboard, as it does from the start where the phone has a real one. */
+  standardKeyboard: true,
   pinsToday: false,
   showsRooms: true,
   outlinesRequired: false,

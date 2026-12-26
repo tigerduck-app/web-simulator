@@ -32,14 +32,13 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
   const runs: { space: number; letters: string; natural: number }[] = [];
   let [before, sum] = [0, 0];
   all.forEach((letter, i) => {
-    // Where the letters stand far apart it does not join them.
-    const isJoined = letter === 'f' && all[i + 1] === 'i' && advances.apart[style] < 1;
+    const joins = joinedAt(style, all, i);
     // The dots of a menu's sign come from another font in Android where no Chinese is around them, and are narrower.
-    const wide = isJoined ? joinedOf(style) : widthOf(style, letter) * (letter === '⋯' && !HAN.test(words) ? 0.75 : 1);
+    const wide = widthOf(style, letter) * (letter === '⋯' && !HAN.test(words) ? 0.75 : 1);
     // One that only says where a word may break takes no room.
-    sum += letter === SOFT_HYPHEN || isJoined ? 0 : advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
+    sum += letter === SOFT_HYPHEN ? 0 : joins ?? advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
     const after = i === all.length - 1 ? Math.floor(sum + 0.001) : Math.round(sum);
-    const natural = letter === '⋯' ? advances.high[style] : (isJoined ? widthOf(style, letter) : wide) * (LARGER[style] ?? 1);
+    const natural = letter === '⋯' ? advances.high[style] : wide * (LARGER[style] ?? 1);
     const space = after - before + Math.round(wide) - natural;
     before = after;
     const run = runs.at(-1);
@@ -66,8 +65,19 @@ const GRID = 64;
 /** A letter's own width in pixels of the reference device. A Chinese one, and what the table lacks, is taken for as wide as it is high. */
 const widthOf = (style: TextStyle, letter: string) => (letter === SOFT_HYPHEN ? 0 : letter === '…' ? advances.high[style] * 72.4 : advances.letters[style][letter.charCodeAt(0) - 32] ?? advances.high[style] * 100) / 100;
 
-/** The room that is left for an `f` before an `i`: Android draws the two as one letter, which is narrower. */
-const joinedOf = (style: TextStyle) => Math.round(advances.fi[style] / 100) - Math.round(widthOf(style, 'i'));
+/**
+ * How much closer than their widths say the next letter stands after one that Android draws as one letter with it, as the two of `fi`:
+ * all that the whole one is narrower, after its first, and nothing after the others but its last. It joins none that stand far apart.
+ */
+function joinedAt(style: TextStyle, all: readonly string[], i: number): number | undefined {
+  if (advances.apart[style] >= 1.5 || !'fil'.includes(all[i])) return undefined;
+  const has = (at: number) => at >= 0 && Object.keys(advances.joined[style]).find((one) => all.slice(at, at + one.length).join('') === one);
+  if (all[i] === 'f' && all[i - 1] !== 'f') {
+    const whole = has(i) as keyof (typeof advances.joined)[TextStyle] | undefined;
+    if (whole) return advances.joined[style][whole] - [...whole].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)), 0);
+  }
+  return all[i] === 'f' && all[i - 1] === 'f' && has(i - 1) ? 0 : undefined;
+}
 
 /** How wide words are on one line, in our points. */
 export const spanOf = (style: TextStyle, words: string) => [...words].reduce((sum, letter) => sum + Math.round(widthOf(style, letter)) + advances.apart[style], 0) / 3;

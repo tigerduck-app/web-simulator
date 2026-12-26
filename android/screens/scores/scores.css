@@ -12,7 +12,9 @@
 .scores > .trend { margin-top: 16px; padding: 16px; overflow: visible; }
 .trend-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
 .trend-head > .segments { margin: 0; }
-.trend-head .segment, .trend-head .segment:first-child:nth-last-child(2) { flex: 1 1 0; width: auto; min-width: 125.17px; }
+.trend-head .segment, .trend-head .segment:first-child:nth-last-child(2) { flex: none; width: calc(376px / 3); }
+.trend-head .segments:has(.han) > .segment:nth-child(n) { width: 64px; }
+.trend-head .segments:has(.han) .segment-face { padding: 0; }
 .trend-head .segment-face { padding: 0 12px; }
 .trend-chart { position: relative; height: 160px; touch-action: none; }
 .trend-chart > svg { position: absolute; inset: 0; overflow: visible; fill: var(--primary); }

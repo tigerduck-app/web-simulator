@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { follow } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { isInstant } from '../../lib/motion';
@@ -77,13 +77,16 @@ function Letter({ of, letter }: { of: TextStyle; letter: string }) {
   if (was.next !== letter) setWas({ letter: was.next, next: letter });
   const now = useRef<HTMLSpanElement>(null);
   const old = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (!was.letter || isInstant()) return;
+  useLayoutEffect(() => {
+    if (!was.letter) return;
+    const forget = () => setWas((all) => (all.next === letter ? { letter: '', next: letter } : all));
+    if (isInstant()) return forget();
     // A number that falls comes from above, and all else from below.
     const way = Number(letter) < Number(was.letter) ? -1 : 1;
     const timing = { duration: ROLL_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'both' } as const;
     now.current!.animate([{ transform: `translateY(${way * 100}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], timing);
-    old.current!.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${-way * 100}%)`, opacity: 0 }], timing);
+    const goes = old.current!.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${-way * 100}%)`, opacity: 0 }], timing);
+    goes.finished.then(forget, () => {});
   }, [letter]);
   return (
     <span className="rolling-letter" aria-hidden="true">

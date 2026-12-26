@@ -14,6 +14,8 @@
 .account > span { flex: 1; min-width: 0; }
 .account > .wide-button { width: auto; min-width: calc(325px / 3); }
 .account > .wide-button > span:first-child { padding: 0 23px; }
+.account > .wide-button:has(.han) { min-width: 0; width: calc(242px / 3); }
+.account > .wide-button:has(.han) > span:first-child { padding: 0; }
 .account .wide-button .text { padding-right: 0; }
 .wide-button.out > span:first-child, .wide-button.risky-outline > span:first-child { border-color: var(--error); color: var(--error); }
 .wide-button.risky-outline { width: auto; margin: 16px; width: calc(100% - 32px); }

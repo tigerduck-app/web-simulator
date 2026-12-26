@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { usePrefs } from '../../lib/prefs';
 import { icon, Icon, type IconName } from '../../ui/Icon';
@@ -10,6 +10,8 @@ import { toast } from '../../ui/toast';
 export interface BrowserPageState {
   url: string;
   host: string;
+  /** The page's own title, once there is one. */
+  title?: string;
 }
 
 const copy = (words: string) => void navigator.clipboard?.writeText(words).catch(() => {});
@@ -20,7 +22,7 @@ const ZOOM = { min: 50, max: 200, step: 10, plain: 100 };
 const PEEKS_MS = 1000;
 
 /** What can be done with the page (BrowserMenuPage). While the zoom changes, the menu lets the page be seen. */
-export function MenuPage({ state: { url, host }, onOpen, onReload, onDismiss }: { state: BrowserPageState; onOpen: (page: 'address' | 'downloads') => void; onReload: () => void; onDismiss: () => void }) {
+export function MenuPage({ state: { url, host, title }, onOpen, onReload, onDismiss }: { state: BrowserPageState; onOpen: (page: 'address' | 'downloads') => void; onReload: () => void; onDismiss: () => void }) {
   const { t } = useLocale();
   const { prefs: { browserZoom, desktopSites, browserLook }, set } = usePrefs();
   const zoom = browserZoom[host] ?? ZOOM.plain;
@@ -40,7 +42,7 @@ export function MenuPage({ state: { url, host }, onOpen, onReload, onDismiss }: 
     <div className={`browser-sheet ${peeks ? 'peeks' : ''}`}>
       <div className="browser-head">
         <span><Icon name={icon('Lock')} size={18} /></span>
-        <Text of="body-large" className="cut">{host}</Text>
+        <span><Text of="body-large" className="cut">{host}</Text>{title ? <Text of="body-small" className="cut faint">{title}</Text> : null}</span>
       </div>
       <div className="browser-quick">
         <Quick mark={icon('ContentCopy')} label={t('browser_copy_short')} onPick={() => { onDismiss(); copy(url); toast(t('browser_copied')); }} />
@@ -58,7 +60,7 @@ export function MenuPage({ state: { url, host }, onOpen, onReload, onDismiss }: 
         </span>
       </div>
       <Pressable className="browser-row" role="switch" aria-checked={isDesktop} onClick={() => { set({ desktopSites: isDesktop ? desktopSites.filter((one) => one !== host) : [...desktopSites, host] }); }}>
-        <Icon name={icon('DesktopWindows')} /><Text of="body-large">{t('browser_desktop_site')}</Text><i className="switch" aria-hidden="true" />
+        <Icon name={icon('DesktopWindows')} /><Text of="body-large">{t('browser_desktop_site')}</Text><i className="switch material" aria-hidden="true" />
       </Pressable>
       <div className="browser-look">
         <div><Icon name={icon('DarkMode')} /><Text of="body-large">{t('browser_appearance')}</Text></div>
@@ -86,13 +88,13 @@ function Title({ words, onBack }: { words: string; onBack?: () => void }) {
   return <div className="browser-title">{onBack ? <Pressable className="icon-button plain" aria-label={t('action_back')} onClick={onBack}><Icon name={icon('automirrored/filled/ArrowBack')} /></Pressable> : null}<Text of="title-large">{words}</Text></div>;
 }
 
-/** The whole address (BrowserAddressPage). Nothing has loaded, so there is no certificate to show. */
+/** The whole address (BrowserAddressPage), which goes on to another line before a dot, as Android has it. Nothing has loaded, so there is no certificate to show. */
 export function AddressPage({ state: { url }, onBack, onDismiss }: { state: BrowserPageState; onBack?: () => void; onDismiss: () => void }) {
   const { t } = useLocale();
   return (
     <div className="browser-sheet address">
       <Title words={t('browser_address_title')} onBack={onBack} />
-      <p className="text browser-url">{url}</p>
+      <p className="text browser-url">{url.split(/(?=[.])/).map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}{part}</Fragment>)}</p>
       <div className="browser-ways">
         <Pressable className="wide-button filled" onClick={() => { copy(url); toast(t('browser_copied')); }}><span><Text of="label-large">{t('browser_copy_short')}</Text></span></Pressable>
         <Pressable className="wide-button outlined"><span><Text of="label-large">{t('browser_share_short')}</Text></span></Pressable>

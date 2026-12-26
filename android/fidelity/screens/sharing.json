@@ -2,10 +2,18 @@
   "title": "分享課表",
   "order": 15,
   "screens": {
-    "share": { "title": "分享課表", "from": "classtable-tab-menu", "steps": [{ "tap": { "key": "class_table_share", "kind": "button" } }, { "wait": 1500 }] },
-    "scan": { "title": "掃描", "from": "classtable-classmate-menu", "steps": [{ "back": true }, { "hold": { "key": "feature_class_table_short", "kind": "tab" } }, { "tap": { "key": "action_scan", "kind": "button" } }, { "wait": 2500 }] },
-    "clubs-subscribe": { "title": "訂閱社團", "from": "classtable-menu", "steps": [{ "tap": { "key": "class_table_subscribe_clubs", "kind": "button" } }, { "wait": 1200 }] },
-    "class-table-list": { "title": "課表清單", "from": "settings-class-table", "steps": [{ "tap": { "key": "class_table_list_title", "kind": "button" } }, { "wait": 1000 }] },
-    "penpal-menu": { "title": "筆友課表的操作", "from": "classtable-penpal", "steps": [{ "tap": "class_table_more_actions" }] }
+    "share": {"title": "分享課表", "from": "classtable-tab-menu", "steps": [{"tap": {"key": "class_table_share", "kind": "button"}}, {"wait": 1500}]},
+    "share-export": {"title": "匯出課表", "from": "settings-class-table", "steps": [{"tap": {"key": "class_table_export", "kind": "button"}}, {"wait": 1500}]},
+    "clubs-subscribe": {"title": "訂閱社團", "from": "classtable-menu", "steps": [{"tap": {"key": "class_table_subscribe_clubs", "kind": "button"}}, {"wait": 1500}]},
+    "class-table-list": {"title": "課表清單", "from": "settings-class-table", "steps": [{"tap": {"key": "class_table_list_title", "kind": "button"}}, {"wait": 1000}]},
+    "class-table-rename": {"title": "重新命名自己", "from": "class-table-list", "steps": [{"at": [100, 150]}, {"wait": 800}]},
+    "penpal-menu": {"title": "筆友課表的操作", "from": "classtable-penpal", "steps": [{"tap": "class_table_more_actions"}]},
+    "penpal-settings": {"title": "筆友的設定", "from": "class-table-list", "steps": [{"tap": "a11y_pen_pal_settings"}, {"wait": 1500}]},
+    "penpal-assignment": {"title": "筆友的作業", "from": "classtable-penpal", "steps": [{"tap": {"demo": "penPal.courses.0.name", "match": "contains", "kind": "button"}}, {"wait": 1500}]},
+    "penpal-homework": { "title": "筆友的一份作業", "from": "penpal-assignment", "steps": [{ "drag": [206, 700], "to": [206, 200] }, { "wait": 600 }, { "tap": { "demo": "penPal.assignments.0.title", "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
+    "add-course": {"title": "加入課程", "from": "classtable-menu", "steps": [{"tap": {"key": "add_course_title", "kind": "button"}}, {"wait": 1500}]},
+    "classmate-remove": {"title": "移除同學課表前的詢問", "from": "classtable-classmate-menu", "steps": [{"tap": {"key": "class_table_remove", "kind": "button"}}, {"wait": 800}]},
+    "scan": {"title": "掃描", "from": "classtable-classmate", "steps": [{"hold": {"key": "feature_class_table_short", "kind": "tab"}}, {"tap": {"key": "action_scan", "kind": "button"}}, {"wait": 2500}, {"at": [206, 582]}, {"wait": 1500}]},
+    "scan-link": {"title": "輸入連結", "from": "scan", "steps": [{"tap": "class_table_import_enter_link"}, {"wait": 800}]}
   }
 }

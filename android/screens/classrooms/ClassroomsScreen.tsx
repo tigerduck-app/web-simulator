@@ -147,7 +147,7 @@ function Suggested({ suggestion: { previous, next, rooms: [best, ...others] }, p
   const { t } = useLocale();
   return (
     <div className="suggested">
-      <Pressable className="box best" onClick={() => onRoom(best.room)} aria-label={join(best.room.room, t('a11y_empty_classroom_free_span', startOf(period), PERIODS[ORDER[until]][1]), previous?.room ?? '', move(into, true), move(onward, true), next?.room ?? '')}>
+      <Pressable className="box best" onClick={() => onRoom(best.room)} aria-label={[best.room.room, t('a11y_empty_classroom_free_span', startOf(period), PERIODS[ORDER[until]][1]), join(previous?.room ?? '', move(into, true), move(onward, true), next?.room ?? '')].filter(Boolean).join(', ')}>
         <span className="best-title"><Text of="headline-large">{best.room.room}</Text><Text of="title-medium" className="free-words">{timesOf(period, until)}</Text></span>
         <span className="route">
           {previous ? <><i className="route-class" /><Leg move={into} /></> : null}
@@ -225,7 +225,7 @@ function Chip({ building: { code, free }, isShown = false, onPick }: { building:
   const names = useNames();
   const join = useJoined();
   return (
-    <Pressable className="building-chip" role="radio" aria-checked={isShown} aria-label={join(names(code), t('a11y_empty_classroom_free_count', free.length))} onClick={() => onPick(code)}>
+    <Pressable className="building-chip" role="radio" aria-checked={isShown} aria-label={[join(names(code), t('a11y_empty_classroom_free_count', free.length)), code, free.length].join(', ')} onClick={() => onPick(code)}>
       <span><Text of="label-large-bold">{code}</Text><i className={free.length ? 'some' : ''}><Text of="label-medium-bold">{String(free.length)}</Text></i></span>
     </Pressable>
   );

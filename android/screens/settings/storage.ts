@@ -27,5 +27,5 @@ export function sizeOf(bytes: number): string {
     value /= 1000;
     at += 1;
   }
-  return `${at === 0 ? value : value < 1 || value < 10 ? value.toFixed(2) : value < 100 ? value.toFixed(1) : value.toFixed(0)} ${units[at]}`;
+  return `${at === 0 ? value : value.toFixed(value < 100 ? 2 : 0)} ${units[at]}`;
 }

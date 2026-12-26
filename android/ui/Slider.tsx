@@ -55,7 +55,8 @@ export function Slider({ label, value, count, told, isOff, onChange, onDone }: {
     });
   };
   const share = last ? value / last : 0;
-  const x = `calc(${EDGE}px + (100% - ${2 * EDGE}px) * ${share})`;
+  // On the first and the last place the thumb goes on past the dot, to the very end.
+  const x = value === 0 ? '2px' : value === last ? 'calc(100% - 2px)' : `calc(${EDGE}px + (100% - ${2 * EDGE}px) * ${share})`;
   return (
     <div
       className="slider" role="slider" tabIndex={isOff ? -1 : 0} aria-label={label} aria-disabled={isOff || undefined} aria-valuemin={0} aria-valuemax={last} aria-valuenow={value} aria-valuetext={told} data-held={isHeld ? '' : undefined}

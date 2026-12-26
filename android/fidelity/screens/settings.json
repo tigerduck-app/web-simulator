@@ -3,8 +3,8 @@
   "order": 14,
   "screens": {
     "settings": { "title": "設定", "from": "more", "steps": [{ "tap": "feature_settings" }, { "wait": 1200 }] },
-    "settings-pages": { "title": "設定的頁面", "from": "settings", "steps": [{ "scrollTo": { "key": "feature_category_language" } }, { "wait": 1200 }] },
-    "settings-end": { "title": "設定的末尾", "from": "settings", "steps": [{ "scrollTo": { "key": "settings_about_others", "kind": "button" } }, { "wait": 1200 }] },
+    "settings-pages": { "title": "設定的頁面", "from": "settings", "steps": [{ "scrollTo": { "key": "settings_app_icon", "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
+    "settings-end": { "title": "設定的末尾", "from": "settings", "steps": [{ "scrollTo": { "key": "settings_user_guide", "kind": "button" } }, { "wait": 1200 }] },
     "settings-search": { "title": "搜尋設定", "from": "settings", "steps": [{ "drag": [206, 300], "to": [206, 600] }, { "type": "moodle", "into": "action_search" }, { "back": true }, { "wait": 800 }] },
     "settings-preset": { "title": "視覺風格", "from": "settings", "steps": [{ "tap": { "key": "settings_visual_preset_label", "match": "contains", "kind": "button" } }] },
     "settings-accent": { "title": "強調色", "from": "settings", "steps": [{ "tap": { "key": "settings_accent_color", "match": "contains", "kind": "button" } }, { "wait": 800 }] },
@@ -21,6 +21,7 @@
     "settings-class-table-end": { "title": "課表設定的末尾", "from": "settings-class-table", "steps": [{ "scrollTo": { "key": "settings_downloaded_files_images" } }, { "drag": [206, 700], "to": [206, 100] }, { "drag": [206, 700], "to": [206, 100] }, { "wait": 1200 }] },
     "settings-course-size": { "title": "課名大小", "from": "settings-display", "steps": [{ "scrollTo": { "key": "settings_font_size_title", "match": "contains", "kind": "button" } }, { "tap": { "key": "settings_font_size_title", "match": "contains", "kind": "button" } }, { "wait": 800 }] },
     "settings-sync": { "title": "TigerSync", "from": "settings-pages", "steps": [{ "tap": { "key": "cloud_sync_title", "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
+    "settings-sync-off": { "title": "關掉同步前的詢問", "from": "settings-sync", "steps": [{ "at": [338, 231] }, { "wait": 1200 }] },
     "settings-language": { "title": "語言", "from": "settings-pages", "steps": [{ "tap": { "key": "settings_language", "match": "contains", "kind": "button" } }, { "wait": 1200 }] },
     "settings-icon": { "title": "App 圖示", "from": "settings-pages", "steps": [{ "scrollTo": { "key": "settings_app_icon", "match": "contains", "kind": "button" } }, { "tap": { "key": "settings_app_icon", "match": "contains", "kind": "button" } }, { "wait": 800 }] },
     "settings-storage": { "title": "儲存空間", "from": "settings-pages", "steps": [{ "scrollTo": { "key": "settings_storage_title", "kind": "button" } }, { "tap": { "key": "settings_storage_title", "kind": "button" } }, { "wait": 1200 }] },

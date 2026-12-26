@@ -25,8 +25,8 @@ export function TimeMachine() {
   const { switches } = useHome();
   const now = useNow(TICK_MS);
   const today = dayOf(now);
-  const { own, names } = useTables();
-  const items = useMemo(() => timeline(now, locale, t('course_change_online'), own, names), [today, locale, own, names]);
+  const { own, names, clubs } = useTables();
+  const items = useMemo(() => timeline(now, locale, t('course_change_online'), own, names, clubs), [today, locale, own, names, clubs]);
   const anchors = useMemo(() => anchorsOf(items), [items]);
   const [picked, setPicked] = useState<number>();
   const [opened, setOpened] = useState<Item>();

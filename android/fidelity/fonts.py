@@ -34,10 +34,10 @@ def widths(weight, size):
     return [roboto["hmtx"][roboto.getBestCmap()[code]][0] * float(size) * SCALE / roboto["head"].unitsPerEm for code in range(32, 127)]
 
 
-def ligature(weight, size):
-    """How many pixels wide `fi` is, which Android draws as one letter."""
+def ligatures(weight, size):
+    """How many pixels wide those letters are that Android draws as one."""
     roboto = instantiateVariableFont(TTFont(FONTS / "Roboto-Regular.ttf"), {"wght": int(weight), "wdth": 100})
-    return roboto["hmtx"][roboto.getBestCmap()[0xFB01]][0] * float(size) * SCALE / roboto["head"].unitsPerEm
+    return {words: roboto["hmtx"][glyph][0] * float(size) * SCALE / roboto["head"].unitsPerEm for words, glyph in {"ffi": "uniFB03", "ffl": "uniFB04", "fi": "uniFB01", "fl": "uniFB02"}.items()}
 
 
 for name, size, weight, _ in styles:
@@ -71,8 +71,8 @@ def kerning(font):
 
 
 kern = json.dumps(kerning(instantiateVariableFont(TTFont(FONTS / "Roboto-Regular.ttf"), {"wght": 600, "wdth": 100})), separators=(",", ":"))
-fi = json.dumps({name: round(ligature(weight, size) * 100) for name, size, weight, _ in styles})
+joined = json.dumps({name: {words: round(width) for words, width in ligatures(weight, size).items()} for name, size, weight, _ in styles})
 rows = ",\n".join(f'  "{name}": {json.dumps(advances[name], separators=(",", ":"))}' for name, *_ in styles)
 apart = json.dumps({name: float(space or 0) for name, _, _, space in styles})
 high = json.dumps({name: round(float(size) * SCALE, 3) for name, size, *_ in styles})
-(ROOT / "android/ui/advances.json").write_text(f'{{\n "apart": {apart},\n "high": {high},\n "kern": {kern},\n "fi": {fi},\n "letters": {{\n{rows}\n }}\n}}\n')
+(ROOT / "android/ui/advances.json").write_text(f'{{\n "apart": {apart},\n "high": {high},\n "kern": {kern},\n "joined": {joined},\n "letters": {{\n{rows}\n }}\n}}\n')

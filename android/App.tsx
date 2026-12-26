@@ -18,12 +18,14 @@ import { CalendarScreen } from './screens/calendar/CalendarScreen';
 import { ClassTableScreen } from './screens/classtable/ClassTableScreen';
 import { TablesState, useTables } from './screens/classtable/state';
 import { switcherItems } from './screens/classtable/switcher';
+import type { Owner } from './screens/classtable/table';
 import { AnnouncementPage, AnnouncementsPage } from './screens/course/AnnouncementPages';
 import { AssignmentPage, AssignmentsPage } from './screens/course/AssignmentPages';
 import { FilesPage, TextPage } from './screens/course/FilePages';
 import { ForumPage, ThreadPage } from './screens/course/ForumPages';
 import { GradesPage } from './screens/course/GradesPage';
 import { MemberPage, MembersPage } from './screens/course/MemberPages';
+import { PalAssignmentPage } from './screens/course/PalAssignmentPage';
 import { MoodleState } from './screens/course/state';
 import { LibraryScreen } from './screens/library/LibraryScreen';
 import { ComposePage } from './screens/mail/ComposePage';
@@ -43,14 +45,16 @@ const Evaluation = later(() => import('./screens/evaluation/EvaluationScreen').t
 const Information = later(() => import('./screens/information/InformationScreen').then((all) => all.InformationScreen));
 const Classrooms = later(() => import('./screens/classrooms/ClassroomsScreen').then((all) => all.ClassroomsScreen));
 
+const Licenses = later(() => import('./screens/settings/LicensePages').then((all) => all.LicensePages));
 const Settings = later(() => import('./screens/settings/pages').then((all) => all.SettingsPages));
+const Overlays = later(() => import('./screens/classtable/Overlays').then((all) => all.TableOverlays));
 const Browser = later(() => import('./screens/browser/Browser').then((all) => all.Browser));
 
 const PAGES: Record<Exclude<Route, `settings/${string}`>, () => React.ReactNode> = {
   home: () => <HomeScreen />, classTable: () => <ClassTableScreen />, mail: () => <MailScreen />, library: () => <LibraryScreen />, more: () => <MoreScreen />, calendar: () => <CalendarScreen />, announcements: () => <BulletinsScreen />,
   'mail/message': () => <MessagePage />, 'mail/compose': () => <ComposePage />, bulletin: () => <BulletinPage />,
   'course/announcements': () => <AnnouncementsPage />, 'course/announcement': () => <AnnouncementPage />, 'course/files': () => <FilesPage />, 'course/text': () => <TextPage />, 'course/assignments': () => <AssignmentsPage />,
-  'course/grades': () => <GradesPage />, 'course/members': () => <MembersPage />, 'course/member': () => <MemberPage />, 'course/forum': () => <ForumPage />, 'course/thread': () => <ThreadPage />, assignment: () => <AssignmentPage />,
+  'course/grades': () => <GradesPage />, 'course/members': () => <MembersPage />, 'course/member': () => <MemberPage />, 'course/forum': () => <ForumPage />, 'course/thread': () => <ThreadPage />, assignment: () => <AssignmentPage />, 'course/pal-assignment': () => <PalAssignmentPage />,
   score: () => <Scores />, evaluation: () => <Evaluation />, informationSystem: () => <Information />, emptyClassroom: () => <Classrooms />, settings: () => <Settings />,
 };
 
@@ -97,17 +101,27 @@ function Look({ locale: hosts, theme: system, children }: { locale: Locale; them
 
 function Pages() {
   const { prefs } = usePrefs();
-  return <NavHost tabs={[...prefs.tabs, 'more']} page={(route) => (isSettings(route) ? <Settings /> : PAGES[route]())}>{(pages) => <>{pages}<Tabs /><Browser /></>}</NavHost>;
+  return <NavHost tabs={[...prefs.tabs, 'more']} page={(route) => (route === 'settings/licenses' || route === 'settings/license' ? <Licenses /> : isSettings(route) ? <Settings /> : PAGES[route]())}>{(pages) => <>{pages}<Tabs /><Overlays /><Browser /></>}</NavHost>;
 }
 
 /** A second back so soon after the first leaves the app, which the site around the phone then takes. */
 const LEAVES_MS = 2000;
+const DOUBLE_MS = 300;
 
 function Tabs() {
   const { t, locale } = useLocale();
   const { route, openTab } = useNav();
   const { prefs } = usePrefs();
-  const { owner, show } = useTables();
+  const { owner, show, ownName, people, open, share } = useTables();
+  const tapped = useRef(-Infinity);
+  /** A second tap on the class table's tab, so soon after the first, goes on to the next one who stands in turn (ClassTableTabTaps). */
+  const onSelect = (id: string) => {
+    const isSecond = id === 'classTable' && route === 'classTable' && performance.now() - tapped.current < DOUBLE_MS;
+    tapped.current = isSecond || id !== 'classTable' || route !== 'classTable' ? -Infinity : performance.now();
+    if (!isSecond) return openTab(id as Route);
+    const turn: Owner[] = ['own', ...people.filter(({ placement }) => placement === 'rotation').map((one) => one.id)];
+    show(turn[(turn.indexOf(owner) + 1) % turn.length]);
+  };
   const [hasMenu, setMenu] = useState(false);
   const table = useRef<HTMLElement>(null);
   const told = useRef(-Infinity);
@@ -124,15 +138,15 @@ function Tabs() {
       <BottomBar
         // Where More opens the settings the bar still tells it.
         selected={route === 'settings' ? 'more' : route}
-        onSelect={(id) => openTab(id as Route)}
+        onSelect={onSelect}
         held={{ id: 'classTable', ref: table, onHold: () => setMenu(true) }}
         tabs={[...prefs.tabs.map((id) => ({ id, label: t(FEATURES[id].short), icon: FEATURES[id].icon })), { id: 'more', label: t('feature_more_short'), icon: icon('MoreHoriz') }]}
       />
       <Menu
         isOpen={hasMenu} from={table} onClose={() => setMenu(false)}
         sections={switcherItems({
-          first: owner === 'own' ? { label: t('class_table_share'), icon: icon('QrCode'), onSelect: () => {} } : { label: t('action_scan'), icon: icon('QrCodeScanner'), onSelect: () => {} },
-          owner, locale, onShow: (one) => openTab('classTable', () => show(one)),
+          first: owner === 'own' ? { label: t('class_table_share'), icon: icon('QrCode'), onSelect: () => openTab('classTable', () => share('penPal')) } : { label: t('action_scan'), icon: icon('QrCodeScanner'), onSelect: () => open('scanner') },
+          owner, ownName, people, others: t('class_table_list_section_other'), locale, onShow: (one) => openTab('classTable', () => show(one)),
         })}
       />
     </>

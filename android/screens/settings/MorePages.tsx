@@ -3,7 +3,6 @@ import { k, useLocale } from '../../lib/i18n';
 import { useLink } from '../../lib/link';
 import { useNav } from '../../lib/nav';
 import { usePrefs } from '../../lib/prefs';
-import { Dialog } from '../../ui/Dialog';
 import { icon, Icon } from '../../ui/Icon';
 import { PushedPage } from '../../ui/Page';
 import { Paragraph } from '../../ui/Paragraph';
@@ -272,7 +271,6 @@ export function SyncPage() {
   const { push } = useNav();
   const open = useLink();
   const { prefs: { sync }, set } = usePrefs();
-  const [isAsking, setAsking] = useState(false);
   const change = (to: Partial<typeof sync>) => set({ sync: { ...sync, ...to } });
   const link = (label: string, url: string) => <Pressable className="blue-link" onClick={() => open(url)}><Text of="body-medium" className="lines">{label}</Text><Icon name={icon('automirrored/filled/OpenInNew')} size={16} /></Pressable>;
   const id = useFlash(t('cloud_sync_device_id'));
@@ -280,7 +278,7 @@ export function SyncPage() {
     <PushedPage title={t('cloud_sync_title')}>
       <div className="sync">
         <Card><Kept label={t('sync_essential_toggle')} note={t('sync_essential_footer')} isOn isOff onToggle={() => {}} /></Card>
-        <Card><Kept label={t('sync_courses_toggle')} note={t('sync_courses_footer')} isOn={sync.courses} onToggle={() => (sync.courses ? setAsking(true) : change({ courses: true }))} /></Card>
+        <Card><Kept label={t('sync_courses_toggle')} note={t('sync_courses_footer')} isOn={sync.courses} onToggle={() => change({ courses: !sync.courses })} /></Card>
         {sync.courses ? <Card><LinkRow label={t('sync_content_nav_label')} onOpen={() => push('settings/sync-content')} /></Card> : <Card><div className="sync-warning"><Icon name={icon('Info')} size={20} /><Paragraph of="body-small">{t('settings_sync_disabled_note')}</Paragraph></div></Card>}
         <Card><Kept label={t('settings_server_push_label')} note={t('settings_server_push_footer')} isOn={sync.push} onToggle={() => change({ push: !sync.push })} /></Card>
         <Title>{t('sync_status_nav_label')}</Title>
@@ -292,10 +290,6 @@ export function SyncPage() {
         </Card>
         <Gap high={8} />
         <Card>{link(t('settings_learn_more_backend'), URLS.sync)}{link(t('onboarding_privacy_policy_label'), URLS.privacy)}{link(t('onboarding_privacy_delete_account_label'), URLS.deletion)}</Card>
-        <Dialog
-          isOpen={isAsking} title={t('sync_off_title', t('sync_courses_toggle'))} message={t('sync_off_pen_pals_message')} dismiss={t('action_cancel')} onDismiss={() => setAsking(false)}
-          confirm={{ label: t('action_turn_off'), isRisky: true, onConfirm: () => { setAsking(false); change({ courses: false }); } }}
-        />
       </div>
     </PushedPage>
   );

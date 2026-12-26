@@ -16,6 +16,9 @@ const MOVES = { duration: 300, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'bo
 /** So long it tries for a page, which never comes: the simulator loads nothing. */
 const TRIES_MS = 600;
 
+/** What the phone's web view has for a title where no page came. */
+const NO_PAGE = { zh: '網頁無法使用', en: 'Webpage not available' };
+
 type Page = 'menu' | 'address' | 'downloads';
 
 /** The app's own browser (InAppBrowserScreen.kt), as it is on a phone without a network: over all else, with the address and what to do about it. */
@@ -27,14 +30,14 @@ export function Browser() {
 }
 
 function Window({ url, isOpen, onGone }: { url: string; isOpen: boolean; onGone: () => void }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { close } = useBrowser();
   const box = useRef<HTMLDivElement>(null);
   const [isLoading, setLoading] = useState(true);
   const [pages, setPages] = useState<readonly Page[]>([]);
   const [hasSheet, setHasSheet] = useState(false);
   const { host } = new URL(url);
-  const state: BrowserPageState = { url, host };
+  const state: BrowserPageState = { url, host, title: isLoading ? undefined : NO_PAGE[locale] };
   useBack(isOpen, close);
   useEffect(() => {
     if (!isLoading) return;
@@ -65,7 +68,7 @@ function Window({ url, isOpen, onGone }: { url: string; isOpen: boolean; onGone:
       <div ref={box} className="browser" role="dialog" aria-modal="true" aria-label={host}>
         <header className="browser-bar">
           <Pressable className="icon-button" aria-label={t('browser_close')} onClick={close}><Icon name={icon('Close')} /></Pressable>
-          <Pressable className="browser-address" aria-label={t('browser_address', host)} onClick={() => open('address')}><Icon name={icon('Lock')} size={14} /><Text of="body-large" className="cut">{host}</Text></Pressable>
+          <Pressable className="browser-address" aria-label={[t('browser_address', host), host, ...(isLoading ? [] : [NO_PAGE[locale]])].join(', ')} onClick={() => open('address')}><span><Icon name={icon('Lock')} size={14} /><Text of="body-large" className="cut">{host}</Text></span>{isLoading ? null : <Text of="body-small" className="cut faint">{NO_PAGE[locale]}</Text>}</Pressable>
         </header>
         <div className="browser-progress">{isLoading ? <i role="progressbar" /> : null}</div>
         <main className="browser-page">
@@ -90,7 +93,7 @@ function Window({ url, isOpen, onGone }: { url: string; isOpen: boolean; onGone:
           <Pressable className="icon-button" aria-label={t('browser_more')} onClick={() => open('menu')}><Icon name={icon('MoreVert')} /></Pressable>
         </footer>
       </div>
-      <Sheet isOpen={hasSheet && isOpen} onClose={dismiss} onBack={back}>
+      <Sheet isOpen={hasSheet && isOpen} onClose={dismiss} onBack={back} className="low">
         {page === 'menu' ? <MenuPage state={state} onOpen={open} onReload={() => { dismiss(); setLoading(true); }} onDismiss={dismiss} />
           : page === 'address' ? <AddressPage state={state} onBack={back} onDismiss={dismiss} />
             : <DownloadsPage onBack={back} />}

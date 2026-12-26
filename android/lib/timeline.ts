@@ -1,5 +1,5 @@
-import { lessonsOf, roomOf, type Lesson } from '../screens/classtable/table.ts';
-import { CLUBS, clubColor, comingDay, text, type Course } from './demo.ts';
+import { colorOfClub, FIRST_CLUBS, lessonsOf, roomOf, type Followed, type Lesson } from '../screens/classtable/table.ts';
+import { CLUBS, comingDay, text, type Course } from './demo.ts';
 import { PERIODS } from './periods.ts';
 import type { Locale } from './i18n.ts';
 import { dayOf, MINUTE_MS, midnightOf, minutesOf, weekdayOf } from './time.ts';
@@ -25,7 +25,7 @@ export interface Item {
 const DAYS = 28;
 
 /** The classes and activities from four weeks before a day to four weeks after it. No two of the demo account's overlap, so none shares its height on the track. */
-export function timeline(now: number, locale: Locale, online: string, courses: readonly Course[], names: Readonly<Record<string, string>>): Item[] {
+export function timeline(now: number, locale: Locale, online: string, courses: readonly Course[], names: Readonly<Record<string, string>>, clubs: Followed = FIRST_CLUBS): Item[] {
   const today = dayOf(now);
   const lessons = courses.flatMap((course) => lessonsOf(course, online));
   const items: Item[] = [];
@@ -45,11 +45,11 @@ export function timeline(now: number, locale: Locale, online: string, courses: r
       });
     }
     for (const club of CLUBS) {
-      if (!club.subscribed) continue;
+      if (!clubs.ids.includes(club.id)) continue;
       for (const activity of club.activities) {
         if (comingDay(activity.weekday, today) !== day) continue;
         items.push({
-          id: `club-${activity.id}`, start: at(activity.start), end: at(activity.end), color: clubColor(club.id), title: text(activity.name, locale),
+          id: `club-${activity.id}`, start: at(activity.start), end: at(activity.end), color: colorOfClub(club.id, clubs), title: text(activity.name, locale),
           place: [text(club.name, locale), text(activity.location, locale)].filter(Boolean).join(' · '), person: '', club: { name: text(club.name, locale), location: text(activity.location, locale) }, isMoved: false, isAssessment: false,
         });
       }

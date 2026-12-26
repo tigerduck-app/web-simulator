@@ -33,7 +33,7 @@ export function ClassTableSettings() {
       <div className="settings">
         <Card>
           {people.length ? <LinkRow label={t('class_table_list_title')} onOpen={() => push('settings/people')} /> : null}
-          <LinkRow label={t('class_table_export')} isOff={!own.length} onOpen={share} />
+          <LinkRow label={t('class_table_export')} isOff={!own.length} onOpen={() => share('export')} />
         </Card>
         <Gap />
         <Card>

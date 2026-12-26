@@ -6,7 +6,7 @@ import { fastOutSlowIn, isInstant, run } from './motion';
 
 /** One place in the app: a tab, or a page opened over it. */
 export type Route = 'home' | 'classTable' | 'mail' | 'library' | 'more' | 'calendar' | 'announcements' | 'mail/message' | 'mail/compose' | 'bulletin'
-  | 'course/announcements' | 'course/announcement' | 'course/files' | 'course/text' | 'course/assignments' | 'course/grades' | 'course/members' | 'course/member' | 'course/forum' | 'course/thread' | 'assignment'
+  | 'course/announcements' | 'course/announcement' | 'course/files' | 'course/text' | 'course/assignments' | 'course/grades' | 'course/members' | 'course/member' | 'course/forum' | 'course/thread' | 'course/pal-assignment' | 'assignment'
   | 'score' | 'evaluation' | 'informationSystem' | 'emptyClassroom' | 'settings' | `settings/${string}`;
 const SLIDE_MS = 300;
 /** The page underneath goes this share of the way. */

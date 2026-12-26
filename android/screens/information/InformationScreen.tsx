@@ -17,7 +17,7 @@ export function InformationScreen() {
   const groups = category ? [{ id: category, name: '' }] : CATEGORIES;
   const rows = found.map((service, i) => ({ service, key: i }));
   return (
-    <div className="pushed information">
+    <div className={`pushed information ${locale === 'zh' ? 'han' : ''}`}>
       <header className="top-bar"><Text of="title-large" className="page-title">{t('feature_information_system')}</Text></header>
       <main className="page">
         <SearchField label={t('information_system_search_prompt')} query={query} onQuery={setQuery} />

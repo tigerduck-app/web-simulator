@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useState } from 'react';
 import { brush, DIRECTIONS, drawnAccent, MOST_STOPS, onAccent, PRESETS, solid, WALLPAPER, type Accent, type GradientStyle } from '../../lib/color';
-import { track } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
 import { usePrefs } from '../../lib/prefs';
 import { useTheme } from '../../lib/theme';
 import { ColorPicker } from '../../ui/ColorPicker';
 import { icon, Icon } from '../../ui/Icon';
+import { useLift } from '../../ui/lift';
 import { PushedPage } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { Card, Title, useFlash } from '../../ui/settings';
@@ -120,47 +120,24 @@ function Editor({ first, isDark, onCancel, onApply }: { first: Accent; isDark: b
   );
 }
 
-const HOLD_MS = 400;
 /** One color of the accent. Held by its handle it goes up and down among the others. */
 function Stop({ index, hex, look, count, isEdited, onEdit, onMove, onRemove }: { index: number; hex: string; look: string; count: number; isEdited: boolean; onEdit: () => void; onMove: (from: number, to: number) => void; onRemove: () => void }) {
   const { t } = useLocale();
   const name = t('a11y_accent_gradient_stop', index + 1);
-  const [lifted, setLifted] = useState<number>();
-  const now = useRef({ index, count, onMove });
-  now.current = { index, count, onMove };
-  const timer = useRef(0);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const lift = (event: PointerEvent<HTMLElement>) => {
-    if (event.button || !event.isPrimary) return;
-    event.stopPropagation();
-    const { pointerId, clientX, clientY, timeStamp, currentTarget } = event;
-    clearTimeout(timer.current);
-    const over = new AbortController();
-    for (const type of ['pointerup', 'pointercancel', 'pointermove'] as const) addEventListener(type, (at) => { if (type !== 'pointermove' || Math.hypot(at.clientX - clientX, at.clientY - clientY) > 8) { clearTimeout(timer.current); over.abort(); } }, { signal: over.signal });
-    timer.current = window.setTimeout(() => {
-      over.abort();
-      let taken = 0;
-      setLifted(0);
-      track({ pointerId, clientX, clientY, timeStamp, currentTarget }, {
-        isHeld: true,
-        onMove: (_, dy) => {
-          const { index: from, count, onMove } = now.current;
-          const step = dy - taken > ROW / 2 && from < count - 1 ? 1 : dy - taken < -ROW / 2 && from > 0 ? -1 : 0;
-          if (step) {
-            onMove(from, from + step);
-            taken += step * ROW;
-          }
-          setLifted(dy - taken);
-        },
-        onEnd: () => setLifted(undefined),
-      });
-    }, HOLD_MS);
-  };
+  const { lifted, onPointerDown } = useLift({
+    afterHold: true,
+    onStep: (step, off) => {
+      const to = index + step;
+      if (off <= ROW / 2 || to < 0 || to >= count) return 0;
+      onMove(index, to);
+      return ROW;
+    },
+  });
   return (
     <div className="stop" data-lifted={lifted === undefined ? undefined : ''} style={lifted === undefined ? undefined : { transform: `translateY(${lifted}px)` }}>
       {count > 1 ? <Pressable className="icon-button stop-remove" aria-label={`${t('action_remove')}, ${name}`} onClick={onRemove}><Icon name={icon('RemoveCircle')} /></Pressable> : null}
       <Pressable className="stop-color" role="radio" aria-checked={isEdited} aria-label={name} onClick={onEdit}><i style={{ background: look }} /><Text of="body-medium">{hex}</Text></Pressable>
-      {count > 1 ? <span className="stop-handle" onPointerDown={lift}><Icon name={icon('DragHandle')} /></span> : null}
+      {count > 1 ? <span className="stop-handle" onPointerDown={onPointerDown}><Icon name={icon('DragHandle')} /></span> : null}
     </div>
   );
 }

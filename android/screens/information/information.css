@@ -3,8 +3,10 @@
 .information > .page > * { flex: none; }
 .information .top-bar > .page-title { margin-left: 12px; }
 .information .search { height: 64px; padding: 4px 16px; }
-.information .search > label { padding-left: 11px; }
+.information .search > label { padding-left: 12px; }
 .information > .page > .services { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: none; padding: 8px 16px; }
+.information.han .search { height: calc(200px / 3); }
+.information.han .search > label { height: calc(176px / 3); border-radius: 30px; }
 .services section { display: flex; flex-direction: column; gap: 4px; }
 .services section + section { margin-top: 4px; }
 .services-name { padding: 12px 0 2px; color: var(--outline); }
@@ -12,5 +14,5 @@
 .service > .text { flex: 1; }
 .service > svg { margin-left: 8px; color: var(--outline); }
 .information .chip > span:first-child { padding: 0 calc(47px / 3) 0 15px; }
-.information .search input { margin-top: calc(-2px / 3); }
+.information .search input { padding: 0 48px calc(4px / 3) 52px; }
 .information .search input::placeholder { color: var(--on-variant); opacity: 1; }

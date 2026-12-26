@@ -12,7 +12,7 @@ const IN = { opacity: 0, transform: 'translateY(20px)', duration: 220, easing: '
 const OUT = { opacity: 0, transform: 'translateY(-10px)', duration: 150, easing: 'cubic-bezier(0.3, 0, 1, 1)' };
 
 /** The app's one dialog (TigerDuckDialog): a title over its body, which scrolls, and its buttons under each other. */
-export function Dialog({ isOpen, title, message, confirm, dismiss, look = '', onDismiss, children }: { /** `login` is wider, its title at the start. */ look?: '' | 'login'; isOpen: boolean; title: string; message?: string; confirm?: { label: string; isRisky?: boolean; onConfirm: () => void }; dismiss?: string; onDismiss: () => void; children?: ReactNode }) {
+export function Dialog({ isOpen, title, message, confirm, dismiss, look = '', onDismiss, children }: { /** `login` is wider, its title at the start. */ look?: '' | 'login'; isOpen: boolean; title: string; message?: string; confirm?: { label: string; isRisky?: boolean; isOff?: boolean; onConfirm: () => void }; dismiss?: string; onDismiss: () => void; children?: ReactNode }) {
   const [isThere, setThere] = useState(isOpen);
   if (isOpen && !isThere) setThere(true);
   const box = useRef<HTMLDivElement>(null);
@@ -49,7 +49,7 @@ export function Dialog({ isOpen, title, message, confirm, dismiss, look = '', on
           {shown.current.children}
         </div>
         {confirm || dismiss ? <div className="dialog-buttons">
-          {confirm ? <Pressable className={`wide-button filled ${confirm.isRisky ? 'risky' : ''}`} onClick={confirm.onConfirm}><span><Text of="label-large">{confirm.label}</Text></span></Pressable> : null}
+          {confirm ? <Pressable className={`wide-button filled ${confirm.isRisky ? 'risky' : ''}`} disabled={confirm.isOff} onClick={confirm.onConfirm}><span><Text of="label-large">{confirm.label}</Text></span></Pressable> : null}
           {dismiss ? <Pressable className="wide-button outlined" onClick={onDismiss}><span><Text of="label-large">{dismiss}</Text></span></Pressable> : null}
         </div> : null}
       </div>

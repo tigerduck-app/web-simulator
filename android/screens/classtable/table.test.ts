@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { activitiesOf, coursesOf, isShortRoom, lessonsOf, nowRow, rowOf, rowsOf, shortened, weekdaysOf } from './table.ts';
+import { activitiesOf, coursesOf, FIRST_CLUBS, isShortRoom, lessonsOf, nowRow, rowOf, rowsOf, shortened, weekdaysOf } from './table.ts';
 
 const minute = (hours: number, minutes: number) => hours * 60 + minutes;
 
 test('the rows are the usual ones and what a course or a club takes', () => {
-  assert.deepEqual(rowsOf(coursesOf('own'), activitiesOf('own')), ['1', '2', '3', '4', '6', '7', '8', '9', '10', 'A', 'B', 'C']);
-  assert.deepEqual(rowsOf(coursesOf('classmate'), activitiesOf('classmate')), ['1', '2', '3', '4', '6', '7', '8', '9', '10']);
-  assert.deepEqual(weekdaysOf(coursesOf('own'), activitiesOf('own')), [1, 2, 3, 4, 5]);
+  assert.deepEqual(rowsOf(coursesOf('own'), activitiesOf('own', FIRST_CLUBS)), ['1', '2', '3', '4', '6', '7', '8', '9', '10', 'A', 'B', 'C']);
+  assert.deepEqual(rowsOf(coursesOf('classmate'), activitiesOf('classmate', FIRST_CLUBS)), ['1', '2', '3', '4', '6', '7', '8', '9', '10']);
+  assert.deepEqual(weekdaysOf(coursesOf('own'), activitiesOf('own', FIRST_CLUBS)), [1, 2, 3, 4, 5]);
 });
 
 test('a time lies as far down its row as it is into the period, and between two rows at their edge', () => {

@@ -118,7 +118,7 @@ function Sections() {
       <Card>
         <div ref={version as React.RefObject<HTMLDivElement>} className="settings-row"><span className="settings-pair"><Text of="body-medium">{t('settings_version')}</Text><Text of="body-small" className="faint">{`${about.version} (${about.build})`}</Text></span></div>
         <Pressable ref={updates as React.RefObject<HTMLButtonElement>} className="settings-row checks" disabled={check === 'runs'} onClick={() => setCheck('runs')}><Text of="body-medium" className="settings-label">{t('settings_check_for_updates')}</Text>{check === 'runs' ? <Spinner size={18} /> : <Icon name={icon('ChevronRight')} size={18} className="settings-chevron" />}</Pressable>
-        <LinkRow label={t('settings_whats_new')} onOpen={() => push('settings/whats-new')} />
+        <LinkRow label={t('settings_whats_new')} onOpen={() => {}} />
         <LinkRow label={t('settings_official_website')} onOpen={() => open(URLS.website)} />
         <LinkRow label={t('settings_user_guide')} onOpen={() => open(URLS.guide[locale])} />
         <LinkRow label={t('settings_about_others')} onOpen={() => push('settings/about')} />

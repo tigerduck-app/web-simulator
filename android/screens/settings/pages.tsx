@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { usePlace } from '../../lib/nav';
 import { BulletinSettings } from '../bulletins/BulletinPages';
 import { AccentPage } from './AccentPages';
+import { PenPalPage, PeoplePage } from '../classtable/PeoplePages';
 import { HomeSettings } from './HomeSettings';
 import { IconPage } from './IconPage';
 import { LivePage, PermissionsPage, RemindersPage } from './LivePages';
@@ -19,7 +20,7 @@ const PAGES: Record<string, ComponentType> = {
   'settings/permissions': PermissionsPage, 'settings/switches': SwitchesPage, 'settings/live': LivePage, 'settings/reminders': RemindersPage, 'settings/bulletins': BulletinSettings, 'settings/mail-notifications': MailNotifications,
   'settings/home': HomeSettings, 'settings/class-table': ClassTableSettings, 'settings/mail': MailSettings, 'settings/library': LibrarySettings, 'settings/browser': BrowserSettings, 'settings/moodle': MoodleSettings,
   'settings/sync': SyncPage, 'settings/sync-content': SyncContentPage, 'settings/language': LanguagePage, 'settings/icon': IconPage, 'settings/storage': StoragePage, 'settings/other': OtherPage, 'settings/endpoint': EndpointPage, 'settings/vibration': VibrationPage,
-  'settings/about': AboutPage, 'settings/source': SourcePage,
+  'settings/people': PeoplePage, 'settings/pen-pal': PenPalPage, 'settings/about': AboutPage, 'settings/source': SourcePage,
 };
 
 /** The page of the settings that a route names. */

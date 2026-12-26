@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { assignmentsOf, darkOf, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
+import { palAssignmentsOf } from './pal';
 import { useMoodleSite, useTextLink } from '../../lib/link';
 import { PERIODS } from '../../lib/periods';
 import { clock, dayLabel, dayOf, midnightOf, MINUTE_MS, monthDay, useNow } from '../../lib/time';
@@ -21,17 +22,17 @@ import { useMoodle } from './state';
 const COPIED_MS = 1500;
 
 /** A course (CourseDetailSheetPage): when and where it meets, what the school says of it, its homework and what Moodle has. */
-export function CourseSheet({ lesson, isTheirs, onClose }: { lesson?: Lesson; isTheirs?: boolean; onClose: () => void }) {
+export function CourseSheet({ lesson, isTheirs, isPal, onClose }: { lesson?: Lesson; isTheirs?: boolean; /** Whose it is shares their assignments too. */ isPal?: boolean; onClose: () => void }) {
   const [isRenaming, setRenaming] = useState(false);
   return (
     <Sheet isOpen={lesson !== undefined} hasHalf onClose={onClose}>
-      {lesson ? <Detail lesson={lesson} isTheirs={isTheirs} onRename={isTheirs ? undefined : () => setRenaming(true)} /> : null}
+      {lesson ? <Detail lesson={lesson} isTheirs={isTheirs} isPal={isPal} onRename={isTheirs ? undefined : () => setRenaming(true)} /> : null}
       <RenameDialog course={isRenaming ? lesson?.course : undefined} onClose={() => setRenaming(false)} />
     </Sheet>
   );
 }
 
-function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boolean; onRename?: () => void }) {
+function Detail({ lesson, isTheirs, isPal, onRename }: { lesson: Lesson; isTheirs?: boolean; isPal?: boolean; onRename?: () => void }) {
   const { t, locale } = useLocale();
   const { names } = useTables();
   const { read } = useMoodle();
@@ -46,7 +47,8 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
       .map((one) => [word || one.room, text(one.note, locale)].filter(Boolean).join(' · '));
     return { day: dayLabel(midnightOf(day), locale), what: [...what('room'), ...what('assessment', t('course_change_assessment')), ...what('online', t('course_change_online')), ...what('note')].join(' · ') };
   }).filter(({ what }) => what);
-  const due = isTheirs ? [] : assignmentsOf(now).filter((one) => one.courseNo === course.courseNo && !one.submitted).sort((a, b) => a.due - b.due);
+  const theirs = isPal ? palAssignmentsOf(now).filter((one) => one.courseNo === course.courseNo).map(({ id, title, due }) => ({ id: String(id), title: text(title, locale), due })).sort((a, b) => a.due - b.due) : [];
+  const due = isTheirs ? theirs : assignmentsOf(now).filter((one) => one.courseNo === course.courseNo && !one.submitted).sort((a, b) => a.due - b.due);
   const counts = isTheirs ? undefined : countsOf(course.courseNo, read);
   const summary = isTheirs ? '' : summaryOf(course.courseNo, locale);
   return (
@@ -78,7 +80,7 @@ function Detail({ lesson, isTheirs, onRename }: { lesson: Lesson; isTheirs?: boo
         <Part title={t('course_detail_incomplete_assignments')}>
           <div className="course-rows">
             {due.map((one) => (
-              <Pressable key={one.id} className="course-row" onClick={() => open('assignment', one.id)}>
+              <Pressable key={one.id} className="course-row" onClick={() => open(isTheirs ? 'course/pal-assignment' : 'assignment', one.id)}>
                 <Icon name={icon('outlined/Description')} />
                 <span><Text of="body-large" className="two-lines">{one.title}</Text><Text of="body-medium" className="course-due">{t('course_detail_due_prefix', `${monthDay(one.due)} ${clock(one.due)}`)}</Text></span>
                 <Icon name={icon('ChevronRight')} className="settings-chevron" />

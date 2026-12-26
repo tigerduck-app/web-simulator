@@ -111,10 +111,10 @@ function Form({ course, onBack, onSend }: { course: Course; onBack: () => void; 
 function Choice({ options, answer, onAnswer }: { options: readonly string[]; answer?: string; onAnswer: (answer?: string) => void }) {
   const { t } = useLocale();
   const [isOpen, setOpen] = useState(false);
-  const face = useRef<HTMLSpanElement>(null);
+  const face = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <Pressable className="wide-button outlined" aria-expanded={isOpen} onClick={() => setOpen(true)}><span ref={face}><Text of="label-large">{answer === undefined ? t('course_evaluation_not_selected') : options[Number(answer)]}</Text></span></Pressable>
+      <Pressable ref={face} className="wide-button outlined" aria-expanded={isOpen} onClick={() => setOpen(true)}><span><Text of="label-large">{answer === undefined ? t('course_evaluation_not_selected') : options[Number(answer)]}</Text></span></Pressable>
       <Menu isOpen={isOpen} from={face} onClose={() => setOpen(false)} sections={[[{ label: t('course_evaluation_not_selected'), onSelect: () => onAnswer() }, ...options.map((label, i) => ({ label, onSelect: () => onAnswer(String(i)) }))]]} />
     </>
   );
