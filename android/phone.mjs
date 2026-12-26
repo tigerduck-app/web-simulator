@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core';
 
 export const SERVER = 'http://localhost:5190';
 const isUp = await fetch(`${SERVER}/android/`).then((answer) => answer.ok, () => false);
-export const check = (name, run) => test(name, { skip: isUp ? false : 'npm run dev is not running', timeout: 60_000 }, run);
+export const check = (name, run) => test(name, { skip: isUp ? false : 'npm run dev is not running', timeout: Number(process.env.LIMIT ?? 60_000) }, run);
 export const LEFT = 100;
 export const TOP = 50;
 export const pause = (ms) => new Promise((done) => setTimeout(done, ms));

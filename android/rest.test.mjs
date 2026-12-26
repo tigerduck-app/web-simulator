@@ -471,3 +471,30 @@ check("shows a mail as it came, in letters and beside its other views", async (t
   assert.equal(await top.locator('.message-source').count(), 0);
   assert.deepEqual(wrong, []);
 });
+
+check('has every switch of the settings say how it stands after a tap', async (t) => {
+  const { page, phone, tell, ready, wrong } = await start(t, 'settings');
+  for (const screen of ['settings-live', 'settings-reminders', 'settings-class-table', 'settings-other', 'settings-sync']) {
+    await tell({ screen });
+    await ready();
+    const all = topOf(phone).locator('[role=switch]:enabled, [role=checkbox]:enabled');
+    const count = await all.count();
+    assert.ok(count > 0, screen);
+    for (let i = 0; i < count; i++) {
+      const one = all.nth(i);
+      const was = await isOn(one);
+      if (await one.getAttribute('data-closed') !== null) continue;
+      await one.click();
+      // One that asks first, or that closes others with it, is not this test's.
+      if (await phone.getByRole('dialog').count()) {
+        await page.keyboard.press('Escape');
+        await pause(300);
+        continue;
+      }
+      assert.equal(await isOn(one), !was, `${screen}: ${await one.getAttribute('aria-label') ?? await one.innerText()}`);
+      await one.click();
+      assert.equal(await isOn(one), was, screen);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});

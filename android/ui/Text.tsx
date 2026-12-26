@@ -20,6 +20,13 @@ const wordsIn = (node: ReactNode): string => (typeof node === 'string' ? node : 
 const KERN = new Map(Object.entries(advances.kern as Record<string, Record<string, string>>).flatMap(([first, rows]) =>
   Object.entries(rows).flatMap(([units, seconds]) => [...seconds].map((second) => [first + second, Number(units) / 2048] as const))));
 
+/** Chinese marks with an empty half: after those that close, and before those that open. Where another mark stands beside that half, Android leaves it out (the font's `chws`). */
+const [CLOSES, OPENS, DOTS] = ['」』）】〉》〕', '「『（【〈《〔', '，。、：；！？・'];
+const isTight = (letter: string, next: string) => (CLOSES.includes(letter) ? (CLOSES + OPENS + '，。、').includes(next) : (OPENS + DOTS).includes(letter) && OPENS.includes(next));
+
+/** How much closer than their widths say the next letter stands, in shares of the letters' size. */
+const closer = (letter: string, next: string | undefined) => (next === undefined ? 0 : KERN.get(letter + next) ?? (isTight(letter, next) ? -0.5 : 0));
+
 /** How much larger than their places the letters of an odd size are drawn: Android rounds only where the next one goes. */
 const LARGER: Partial<Record<TextStyle, number>> = { 'cell-name': 12.3 / 12 };
 
@@ -36,7 +43,7 @@ function lettersOf(style: TextStyle, words: string): ReactNode {
     // The dots of a menu's sign come from another font in Android where no Chinese is around them, and are narrower.
     const wide = widthOf(style, letter) * (letter === '⋯' && !HAN.test(words) ? 0.75 : 1);
     // One that only says where a word may break takes no room.
-    sum += letter === SOFT_HYPHEN ? 0 : joins ?? advances.apart[style] + (KERN.get(letter + all[i + 1]) ?? 0) * advances.high[style];
+    sum += letter === SOFT_HYPHEN ? 0 : joins ?? advances.apart[style] + closer(letter, all[i + 1]) * advances.high[style];
     const after = i === all.length - 1 ? Math.floor(sum + 0.001) : Math.round(sum);
     const natural = letter === '⋯' ? advances.high[style] : wide * (LARGER[style] ?? 1);
     const space = after - before + Math.round(wide) - natural;
@@ -85,7 +92,7 @@ export const spanOf = (style: TextStyle, words: string) => [...words].reduce((su
 /** How wide a line is with its letters as close as they stand on it, but for the space after the last. */
 export function lineSpan(style: TextStyle, line: string): number {
   const letters = [...line.trimEnd()];
-  return (letters.reduce((sum, letter, i) => sum + Math.round(widthOf(style, letter)) + advances.apart[style] + (KERN.get(letter + letters[i + 1]) ?? 0) * advances.high[style], 0) - advances.apart[style]) / 3;
+  return (letters.reduce((sum, letter, i) => sum + Math.round(widthOf(style, letter)) + advances.apart[style] + closer(letter, letters[i + 1]) * advances.high[style], 0) - advances.apart[style]) / 3;
 }
 
 /** 1 for a text an odd number of pixels wide, which Android sets half a pixel to the left of the middle. */

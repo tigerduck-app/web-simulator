@@ -5,7 +5,7 @@
 .settings-page { padding-bottom: 32px; }
 :is(.settings, .settings-page) { display: flex; flex-direction: column; }
 :is(.settings, .settings-page) > * { flex: none; }
-.settings-page .search { height: 64px; padding: 4px 16px; }
+.settings-page .search { height: auto; padding: 4px 16px; }
 .settings.close { padding-top: 4px; }
 .account { position: relative; display: flex; align-items: center; min-height: 72px; padding: 12px 16px; }
 .account + .account { margin-top: 1px; }
@@ -90,6 +90,7 @@
 .small-search { display: flex; align-items: center; gap: 8px; height: 40px; margin: 8px 16px; padding: 0 12px; border-radius: 28px; background: var(--surface); color: var(--text-2); }
 .small-search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--text); font: 500 16px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.2px; user-select: text; -webkit-user-select: text; }
 .small-search input::placeholder { color: var(--text-2); opacity: 1; }
+.small-search:lang(zh) { height: calc(127px / 3); margin-top: calc(26px / 3); }
 .language { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 14px 16px; color: var(--text); }
 .language > span { flex: 1; min-width: 0; }
 
@@ -163,6 +164,8 @@
 
 .dialog.login { left: 24px; width: 364px; padding: 24px; }
 .login .dialog-body { gap: 16px; max-height: 640px; }
+.dialog.login:lang(zh) { padding: 25px 24px 23px; }
+.login .dialog-title:lang(zh) { position: relative; top: calc(2px / 3); }
 .login .dialog-title { text-align: start; margin: 0; }
 form.login { display: flex; flex-direction: column; gap: 12px; }
 form.login > * { flex: none; }
@@ -200,6 +203,7 @@ form.login > * { flex: none; }
 .tab-editor-bar > .settings-title { height: 24px; }
 .tab-editor-bar > .tabs { position: relative; }
 .tabs-arrow { position: absolute; left: 0; top: 0; fill: none; stroke: color-mix(in srgb, var(--primary) 85%, transparent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; animation: draw 0.7s 0.15s cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+.tab-editor-bar > .settings-title:lang(zh) { position: relative; top: -2px; }
 .tabs-arrow > .head { stroke-dasharray: none; animation: appear 0.01s 0.85s backwards; }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 [data-instant] .tabs-arrow, [data-instant] .tabs-arrow > .head { animation: none; }
@@ -209,8 +213,8 @@ form.login > * { flex: none; }
 .chosen > .tab-frame { stroke: var(--primary); }
 .locked > .tab-frame { stroke: color-mix(in srgb, var(--on-variant) 20%, transparent); }
 .tab-place > .tab { width: 100%; touch-action: none; }
-.tab-place > .tab[aria-pressed='true'] { color: var(--chosen-tab); }
-.tab-place > .tab[aria-pressed='true'] .tab-icon { background: var(--chip); color: var(--on-chip); }
+.tab-place > .tab[aria-selected='true'] { color: var(--chosen-tab); }
+.tab-place > .tab[aria-selected='true'] .tab-icon { background: var(--chip); color: var(--on-chip); }
 .tab-place > .tab[data-away] { opacity: 0.35; }
 .tab-place.locked > .tab { color: color-mix(in srgb, var(--on-variant) 38%, transparent); }
 .locked .tab-icon { position: relative; }

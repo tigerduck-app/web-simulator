@@ -236,7 +236,7 @@ export function LanguagePage() {
   const { prefs: { language }, set } = usePrefs();
   const [query, setQuery] = useState('');
   const chosen = language === 'system' ? 'system' : OWN[language ?? locale];
-  const rows = LANGUAGES.map((tag) => ({ tag, own: NAMED[tag] ?? new Intl.DisplayNames(tag, { type: 'language', languageDisplay: 'standard' }).of(tag)!, name: new Intl.DisplayNames(OWN[locale], { type: 'language', languageDisplay: 'standard' }).of(tag)! })).sort((a, b) => a.own.localeCompare(b.own, 'en'));
+  const rows = LANGUAGES.map((tag) => ({ tag, own: NAMED[tag] ?? new Intl.DisplayNames(tag, { type: 'language', languageDisplay: 'standard' }).of(tag)!, name: new Intl.DisplayNames(OWN[locale], { type: 'language', languageDisplay: 'standard' }).of(tag)!.replace(/（(.*)）/, ' ($1)') })).sort((a, b) => a.own.localeCompare(b.own, 'en'));
   const words = query.trim().toLowerCase();
   const found = rows.filter(({ tag, own, name }) => [tag, own, name].some((one) => one.toLowerCase().includes(words)));
   const pick = (next: typeof language) => {
@@ -301,7 +301,7 @@ function Kept({ label, note, isOn, isOff, onToggle }: { label: string; note: str
   return (
     <div ref={row as React.RefObject<HTMLDivElement>} className="kept">
       <div><Paragraph of="body-medium">{label}</Paragraph><Paragraph of="body-small" className="faint">{note}</Paragraph></div>
-      <button type="button" className="switch-button" role="switch" aria-checked={isOn} aria-label={label} disabled={isOff} onClick={onToggle}><i className="switch" /></button>
+      <button type="button" className="switch-button" role="switch" aria-checked={isOn} aria-label={label} disabled={isOff} onClick={onToggle}><i className="switch material" /></button>
     </div>
   );
 }

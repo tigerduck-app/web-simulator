@@ -26,7 +26,7 @@ const sameTarget = (a?: Target, b?: Target) => a === b || (typeof a === 'object'
 
 /** What the bar at the foot has (TabBarEditor). A feature goes there by a drag or by a tap on it and on its place; the page draws the bar itself. */
 export function TabEditor() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { prefs: { tabs }, set } = usePrefs();
   const [picked, setPicked] = useState<Feature>();
   const [lift, setLift] = useState<Lift>();
@@ -148,18 +148,18 @@ export function TabEditor() {
       </PushedPage>
       <div className="tab-editor-bar">
         <Title>{t('tab_editor_section_current_tabs')}</Title>
-        <Arrow />
-        <div className="tabs">
+        <Arrow from={24 + spanOf('title-medium', t('tab_editor_section_current_tabs'))} high={locale === 'zh' ? 14.33 : 16} />
+        <div className="tabs" role="tablist">
           {shown.map((feature) => (
             <Place key={feature} id={feature} cells={cells.current} isChosen={picked === feature || (isAway(feature) && target !== undefined)}>
-              <Pressable className="tab" aria-pressed={picked === feature} data-away={isAway(feature) ? '' : undefined} onPointerDown={hold(feature, true)} onClick={() => press(feature)}>
+              <Pressable className="tab" role="tab" aria-selected={picked === feature} data-away={isAway(feature) ? '' : undefined} onPointerDown={hold(feature, true)} onClick={() => press(feature)}>
                 <span className="tab-icon"><Icon name={FEATURES[feature].icon} /></span><Text of="tab-label">{names(feature)}</Text>
               </Pressable>
               {picked === feature && canDrop(tabs, feature, 'grid') ? <Pressable className="tab-remove" aria-label={t('action_remove')} onClick={() => change(drop(tabs, feature, 'grid'))}><Icon name={icon('Remove')} size={14} /></Pressable> : null}
             </Place>
           ))}
           {shown.length < MOST ? <Place id="slot" cells={cells.current} isChosen={picked !== undefined}><Pressable className="tab" onClick={() => picked && change(drop(tabs, picked, 'slot'))}><span className="tab-icon"><Icon name={icon('Add')} /></span><Text of="tab-label">{t('action_add')}</Text></Pressable></Place> : null}
-          <div className="tab-place locked"><Frame /><div className="tab" aria-label={`${t('feature_more')}, ${t('tab_editor_locked')}`} role="img"><span className="tab-icon"><Icon name={icon('MoreHoriz')} /><i><Icon name={icon('Lock')} size={10} /></i></span><Text of="tab-label">{t('feature_more_short')}</Text></div></div>
+          <div className="tab-place locked"><Frame /><div className="tab" role="tab" aria-disabled="true" aria-description={t('tab_editor_locked')}><span className="tab-icon"><Icon name={icon('MoreHoriz')} /><i><Icon name={icon('Lock')} size={10} /></i></span><Text of="tab-label">{t('feature_more_short')}</Text></div></div>
         </div>
       </div>
       {lift ? <Ghost node={ghost} lift={lift} isDocked={target !== undefined && target !== 'grid'} mark={isRefused ? 'refused' : target === 'grid' ? 'removes' : undefined} name={names(lift.feature)} /> : null}
@@ -201,8 +201,9 @@ function Ghost({ node, lift: { feature, fromBar, width, height, grabX, grabY }, 
 }
 
 /** The line from the title to the bar, which draws itself as the page opens. */
-function Arrow() {
-  return <svg className="tabs-arrow" width="412" height="54" aria-hidden="true"><path pathLength="1" d="M127.5 16Q206 16 206 52" /><path className="head" d="M200 44.8L206 52L212 44.8" /></svg>;
+/** From behind the words, which end at `from`, down to the bar. */
+function Arrow({ from, high }: { from: number; high: number }) {
+  return <svg className="tabs-arrow" width="412" height="54" aria-hidden="true"><path pathLength="1" d={`M${from} ${high}Q206 ${high} 206 52`} /><path className="head" d="M200 44.8L206 52L212 44.8" /></svg>;
 }
 
 const WAIT = { hold: 250, there: 1000, rest: 600, back: 900, fade: 250 };

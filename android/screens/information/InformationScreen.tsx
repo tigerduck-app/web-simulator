@@ -17,10 +17,10 @@ export function InformationScreen() {
   const groups = category ? [{ id: category, name: '' }] : CATEGORIES;
   const rows = found.map((service, i) => ({ service, key: i }));
   return (
-    <div className={`pushed information ${locale === 'zh' && !query ? 'han' : ''}`}>
+    <div className="pushed information">
       <header className="top-bar"><Text of="title-large" className="page-title">{t('feature_information_system')}</Text></header>
       <main className="page">
-        <SearchField label={t('information_system_search_prompt')} query={query} onQuery={setQuery} />
+        <SearchField label={t('information_system_search_prompt')} query={query} onQuery={setQuery} hasNoClear />
         <div className="chips" role="radiogroup">
           <Chip label={t('information_system_all_services')} isOn={!category} onPick={() => setCategory(undefined)} />
           {CATEGORIES.map(({ id, name }) => <Chip key={id} label={t(name)} isOn={category === id} onPick={() => setCategory(category === id ? undefined : id)} />)}

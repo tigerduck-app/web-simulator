@@ -1,5 +1,5 @@
 /* The transcript. */
-.scores { padding-bottom: 32px; }
+.scores { padding-bottom: 36px; }
 .scores > .box { flex: none; }
 .student { display: flex; align-items: center; gap: 12px; padding: 16px; }
 .student-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
@@ -33,6 +33,7 @@
 .rolling .body-medium { padding-right: calc(1px / 3); }
 .rolling-old { position: absolute; inset: 0; }
 .trend + .term { margin-top: 12px; }
+.term + .term { margin-top: 8px; }
 .term-head { display: flex; align-items: center; width: 100%; padding: 14px 16px; }
 .term-head > span:first-child { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .term-head > svg { color: var(--text-2); }
@@ -45,7 +46,8 @@
 .fold[data-open] { grid-template-rows: 1fr; }
 .fold > div { min-height: 0; overflow: hidden; }
 [data-instant] .fold { transition: none; }
-.grade-details { display: flex; flex-direction: column; gap: 16px; color: var(--on-variant); }
+.grade-details { padding-bottom: calc(1px / 3); display: flex; flex-direction: column; gap: calc(50px / 3); color: var(--on-variant); }
+.grade-details:lang(zh) { gap: 16px; padding-bottom: 0; }
 .grade-details > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .grade-details > div:first-child > span:first-child { display: flex; flex-direction: column; gap: 2px; }
 .no-roster { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--card-variant) 40%, transparent); }

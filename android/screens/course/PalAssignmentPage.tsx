@@ -3,6 +3,7 @@ import { useLocale } from '../../lib/i18n';
 import { usePlace } from '../../lib/nav';
 import { clock, MINUTE_MS, monthDay, useNow } from '../../lib/time';
 import { PushedPage } from '../../ui/Page';
+import { Paragraph } from '../../ui/Paragraph';
 import { Text } from '../../ui/Text';
 import { palAssignmentsOf } from './pal';
 
@@ -18,7 +19,7 @@ export function PalAssignmentPage() {
         <Text of="headline-small-semibold" className="lines">{text(title, locale)}</Text>
         <div><Text of="body-large">{t('assignment_detail_due')}</Text><Text of="body-large">{`${monthDay(due)} ${clock(due)}`}</Text></div>
         <hr />
-        {text(description, locale).split('\n').map((line, i) => <Text key={i} of="body-large" className="lines">{line}</Text>)}
+        <Paragraph of="body-large">{text(description, locale)}</Paragraph>
       </article>
     </PushedPage>
   );

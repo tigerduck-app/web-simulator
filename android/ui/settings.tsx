@@ -77,6 +77,6 @@ export function ActionRow({ label, isRisky, isOff, onDo }: RowProps & { isRisky?
 
 /** The parts between the cards of a page: the title of a section, which is larger on the settings' own page, and a note under a card. */
 export const Title = ({ children, isLarge }: { children: string; isLarge?: boolean }) => <Text of={isLarge ? 'title-large' : 'title-medium'} className="settings-title lines">{children}</Text>;
-export const Note = ({ children }: { children: string }) => <div className="settings-note">{children.split('\n').map((line, i) => <Paragraph key={i} of="label-small">{line}</Paragraph>)}</div>;
+export const Note = ({ children }: { children: string }) => <div className="settings-note"><Paragraph of="label-small">{children}</Paragraph></div>;
 export const Gap = ({ high = 24 }: { high?: number }) => <div style={{ height: high }} />;
 export const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) => <div className={`box settings-rows ${className}`}>{children}</div>;

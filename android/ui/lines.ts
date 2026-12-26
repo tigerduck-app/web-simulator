@@ -19,13 +19,16 @@ export function linesOf(element: HTMLElement): string[] {
   return lines;
 }
 
-/** Has the lines of an English text take the words that Android still fits on them, for its letters stand a little closer than a browser's. */
+/** What stays together where a line breaks: a Chinese letter with the marks that belong to it, or a word with the marks and the space after it. */
+const UNIT = /^[「『（【〈《〔]*(?:[\u3400-\u9fff]|[^\s\u3000-\u9fff\uff00-\uffef]+)[」』）】〉》〕，。、：；！？]*\s*/;
+
+/** Has the lines of a text take the words that Android still fits on them, for its letters stand a little closer than a browser's. */
 export function filled(of: TextStyle, lines: readonly string[], width: number): string[] {
   const all = [...lines];
-  if (hasHan(lines.join(''))) return all;
   for (let i = 0; i < all.length - 1; i += 1) {
-    while (all[i + 1] && all[i].endsWith(' ')) {
-      const [word] = /^\S+\s*/.exec(all[i + 1]) ?? [''];
+    // A line break of the text's own stays, and a word goes over only whole.
+    while (all[i + 1] && !all[i].endsWith('\n') && (hasHan(all[i].at(-1)!) || hasHan(all[i + 1][0]) || all[i].endsWith(' '))) {
+      const [word] = (hasHan(all[i + 1]) ? UNIT : /^\S+\s*/).exec(all[i + 1]) ?? [''];
       if (!word || lineSpan(of, all[i] + word) > width) break;
       all[i] += word;
       all[i + 1] = all[i + 1].slice(word.length);
