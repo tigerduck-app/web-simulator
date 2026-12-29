@@ -17,7 +17,7 @@ export const BOUNCY = springEasing(0.6, 0.7);
 /** SwiftUI's smooth(duration: 0.35), which does not swing. */
 export const CALM = springEasing(0.35, 0.999);
 /** SwiftUI's `Animation.default`. */
-export const DEFAULT = springEasing(0.55, 0.999);
+export const DEFAULT = springEasing(0.5, 0.999);
 
 interface Place {
   element: HTMLElement;

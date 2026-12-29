@@ -181,19 +181,20 @@
 .preview-page img { display: block; background: #fff; }
 /* PDFKit shows the page between two pixels; only a layer lies there. */
 .preview-pdf img { box-shadow: 0 0 7px rgb(0 0 0 / 0.09), 0 0 36px rgb(0 0 0 / 0.02); will-change: transform; translate: -0.05px 0; }
+/* A picture stands in the middle, on the theme's own ground. */
+.sheet:has(> .preview-picture) { --sheet-bg: light-dark(#fff, #000); }
+.preview.preview-picture .preview-page { padding: 0; }
 /* An Office file is a web page to iOS: light in both themes, from the top, with a bar that shows its line. */
-.preview:not(.preview-pdf) { --ground: #fff; --band: rgb(255 255 255 / 0.75); }
+.preview.preview-office { --ground: #fff; --band: rgb(255 255 255 / 0.75); }
 .preview.preview-presentation { --ground: rgb(172 178 187); --band: rgb(180 189 201 / 0.75); }
-.sheet:has(> .preview:not(.preview-pdf)) { --sheet-bg: #fff; }
-.preview:not(.preview-pdf) .page-scroll { padding-top: 116px; background: var(--ground); }
-.preview:not(.preview-pdf) .page-content { min-height: 758px; place-content: start; }
-.preview:not(.preview-pdf) > .page-edge:not([data-step='1']) { display: none; }
-.preview:not(.preview-pdf) > .page-edge[data-step='1'] { height: 116px; --fades: 0px; opacity: 1 !important; border-bottom: 0.33px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)); background: var(--band); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-.preview.preview-other .page-content { place-content: center; }
-.preview.preview-other .preview-page { padding: 0; }
+.sheet:has(> .preview.preview-office) { --sheet-bg: #fff; }
+.preview.preview-office .page-scroll { padding-top: 116px; background: var(--ground); }
+.preview.preview-office .page-content { min-height: 758px; place-content: start; }
+.preview.preview-office > .page-edge:not([data-step='1']) { display: none; }
+.preview.preview-office > .page-edge[data-step='1'] { height: 116px; --fades: 0px; opacity: 1 !important; border-bottom: 0.33px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)); background: var(--band); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .preview-presentation .preview-page { padding: 4px 0 0 5.5px; }
 .preview-spreadsheet .preview-page { padding: 3.8px 0 0 8px; }
-:root:has(.preview:not(.preview-pdf)) .status { color: #000; }
+:root:has(.preview.preview-office) .status { color: #000; }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
 /* Quick Look puts its symbols two pixels lower than the pages do. */
 .preview-title { position: absolute; top: 11.67px; left: 72px; right: 98px; display: grid; justify-content: center; }

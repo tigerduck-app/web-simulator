@@ -375,7 +375,11 @@
     "steps": [{"tab": "feature_school_mail_short"}, {"wait": 4000}, {"hold": {"demo": "mail.messages.1.subject", "match": "contains"}}, {"wait": 1000}, {"drag": [30, 720], "to": [30, 721]}, {"wait": 900}]
   },
   "compose-fold": {
-    "steps": [{"tab": "feature_school_mail_short"}, {"wait": 3000}, {"tap": "school_mail_compose"}, {"wait": 1500}, {"tap": {"label": "Cc/Bcc", "kind": "field"}}, {"wait": 1000}, {"tap": {"key": "school_mail_subject", "kind": "field"}}, {"wait": 1000}]
+    "steps": [{"tab": "feature_school_mail_short"}, {"wait": 3000}, {"tap": "school_mail_compose"}, {"wait": 1500}, {"tap": {"label": "Cc/Bcc", "kind": "field"}}, {"wait": 1000}, {"tap": {"key": "school_mail_subject", "kind": "field"}}, {"wait": 1000}],
+    "follow": [
+      {"name": "subject as the copies unfold", "step": 4, "still": 3, "way": "y", "strip": [50, 290, 28, 42], "select": ".compose-line[data-item='subject']"},
+      {"name": "subject as the copies fold", "step": 6, "still": 3, "way": "y", "strip": [50, 290, 28, 42], "select": ".compose-line[data-item='subject']"}
+    ]
   },
   "time-card": {
     "steps": [{"tap": {"demo": "assignments.0.title", "match": "prefix", "kind": "button"}}, {"waitFor": "assignment_detail_submit_on_moodle"}, {"tap": {"demo": "courses.1.name", "kind": "button"}}, {"waitFor": {"key": "course_detail_time_label", "match": "prefix"}}, {"wait": 1500}, {"at": [300, 535]}, {"wait": 1000}, {"at": [300, 535]}, {"wait": 1000}],

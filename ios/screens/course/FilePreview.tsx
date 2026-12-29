@@ -27,7 +27,7 @@ export default function FilePreview({ name, src }: { name: string; src: string }
     <Page
       title={title}
       heading="none"
-      className={`preview preview-${kind}`}
+      className={`preview preview-${{ pdf: 'pdf', presentation: 'office preview-presentation', spreadsheet: 'office preview-spreadsheet', archive: 'picture', other: 'picture' }[kind]}`}
       leading={<>
         <BarButton label={say('關閉', 'close')} icon={sf('xmark', 'medium', 'large')} onClick={sheet.dismiss} />
         <div className="preview-title"><Pressable aria-label={say(`${title}, 「動作」選單`, `${title}, Actions Menu`)} onClick={system}>

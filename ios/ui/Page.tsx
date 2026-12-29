@@ -67,7 +67,6 @@ function Heading({ children }: { children: string }) {
 const SIDE = 16;
 const GAP = 12;
 
-/** UIKit's inline title: in the middle of the bar if it fits there, or else right after the leading button. */
 /** UIKit draws the letters of a large title this much closer, at most, before it cuts one that is too long. */
 const TIGHTEST = 0.455;
 /** UIKit's large title. The bar has the page's heading. */
@@ -81,6 +80,8 @@ function LargeTitle({ children }: { children: string }) {
   }, [children]);
   return <div className="page-large"><div ref={node} className="large-title bold one-line" aria-hidden="true">{han(children)}</div></div>;
 }
+
+/** UIKit's inline title: in the middle of the bar if it fits there, or else right after the leading button. */
 function InlineTitle({ children }: { children: string }) {
   const node = useRef<HTMLHeadingElement>(null);
   // After every render, as the bar's buttons change too.

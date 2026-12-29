@@ -224,7 +224,7 @@ export function elements(): ScreenElement[] {
     return { kind: 'symbol', label: icon.dataset.symbol!, value: '', frame: [round(x), round(y), round(width), round(height)], enabled: true, selected: false };
   });
   // The texts `npm run lines` asks iOS about.
-  const lines = [...document.querySelectorAll<HTMLElement>('[data-text]')].map((node): ScreenElement => (
+  const lines = [...document.querySelectorAll<HTMLElement>('[data-text]:not(.one-line *)')].map((node): ScreenElement => (
     { kind: 'lines', label: node.dataset.text!, value: settingOf(node), frame: [0, 0, 0, 0], enabled: true, selected: false }
   ));
   return [...accessible(document.body)].filter(({ element }) => shows(element)).map(({ element, kind }): ScreenElement => {

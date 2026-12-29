@@ -38,7 +38,8 @@ export function settingOf(node: Element): string {
 
 function breaksOf(text: string, node: Element): number[] | undefined {
   const known = BREAKS[text];
-  if (!known) return;
+  // A text of one line is cut where its room ends.
+  if (!known || node.closest('.one-line')) return;
   const cut = (setting: string) => [setting.slice(0, setting.lastIndexOf(' ')), Number(setting.slice(setting.lastIndexOf(' ')))] as const;
   const [font, width] = cut(settingOf(node));
   return Object.entries(known).find(([setting]) => cut(setting)[0] === font && Math.abs(cut(setting)[1] - width) < 1)?.[1];
