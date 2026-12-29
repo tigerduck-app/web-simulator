@@ -54,7 +54,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
         {groupsOf(mail).map((group) => (
           <Section key={group[0].action}>
             {group.map(({ action, label, icon }) => (
-              <Row key={action} title={t(label)} trailing={<span className="mail-action-icon"><StackedIcon name={icon} size={20} /></span>} onClick={() => choose(action)} />
+              <Row key={action} title={t(label)} trailing={<span className="mail-action-icon"><StackedIcon name={icon} size={20} inRow /></span>} onClick={() => choose(action)} />
             ))}
           </Section>
         ))}

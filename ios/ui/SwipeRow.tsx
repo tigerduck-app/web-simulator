@@ -24,7 +24,7 @@ export function SwipeScope({ children }: { children: ReactNode }) {
 
 const BUTTON = 50;
 const GAP = 10;
-/** A `List`'s own. */
+/** In a row of one line of a `List`. */
 const LIST_BUTTON = 60;
 /** A button appears once this much of its place is free. */
 const APPEARS = 39.5;
@@ -59,12 +59,14 @@ function ActionButton({ action, open, appears, onClick }: { action: SwipeAction;
 }
 
 /** A list row with swipe actions. The first action of a side also answers a full swipe. */
-export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList, item, className, children }: {
+export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList, tall, item, className, children }: {
   leading?: SwipeAction[];
   trailing?: SwipeAction[];
   fullSwipe?: boolean;
-  /** A row of a `List`, which greys, rounds its end and has wider buttons. */
+  /** A row of a `List`, which greys, rounds its end and has wider and lower buttons. */
   inList?: boolean;
+  /** One of two lines, whose buttons are round again. */
+  tall?: boolean;
   /** Its name for `useListMotion`. */
   item?: string;
   className?: string;
@@ -72,7 +74,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
 }) {
   const x = useMotionValue(0);
   const row = useRef<HTMLDivElement>(null);
-  const each = (inList ? LIST_BUTTON : BUTTON) + GAP;
+  const each = (inList && !tall ? LIST_BUTTON : BUTTON) + GAP;
   const widthOf = (actions: SwipeAction[]) => (actions.length ? actions.length * each + GAP : 0);
   const from = useRef(0);
   const behind = useRef(false);
@@ -175,7 +177,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
     <div
       ref={row}
       data-item={item}
-      className={['swipe-row', inList && 'swipe-listed', className].filter(Boolean).join(' ')}
+      className={['swipe-row', inList && 'swipe-listed', tall && 'swipe-tall', className].filter(Boolean).join(' ')}
       // A tap on an open row only closes it.
       onClickCapture={(event) => {
         if (open.close !== close || (event.target as Element).closest('.swipe-side')) return;
