@@ -103,8 +103,9 @@ function floatersOf(app, web) {
   const [, keys] = keyboard;
   return app.filter(({ kind, label, frame: [, y, , h] }) => CONTROLS.has(kind) && plain(label) && keys - y - h > 0 && keys - y - h < 24).flatMap((one) => {
     const [x, y, w, h] = one.frame;
-    const same = web.find(({ label, frame: [left, top, width, height] }) => plain(label) === plain(one.label)
-      && Math.max(Math.abs(left - x), Math.abs(width - w), Math.abs(height - h), Math.abs(HEIGHT - FOOT - top - height - (keys - y - h))) <= NEAR);
+    const down = HEIGHT - FOOT - keys;
+    const same = web.find(({ kind, label, frame: [left, top, width, height] }) => CONTROLS.has(kind) && plain(label) === plain(one.label)
+      && Math.max(Math.abs(left - x), Math.abs(left + width - x - w), Math.abs(top - y - down), Math.abs(top + height - y - h - down)) <= NEAR);
     return same ? [{ control: one, places: [one.frame, same.frame] }] : [];
   });
 }
