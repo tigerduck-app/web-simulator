@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { demo, type MoodleCourse } from '../../lib/demo';
+import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { BarButtons } from '../../ui/bar';
 import { Disclosure, FloatingCircle, TintBadge } from '../../ui/controls';
@@ -16,23 +16,26 @@ import { formatAddress } from '../mail/addresses';
 import { ComposeSheet } from '../mail/ComposeSheet';
 import '../mail/mail.css';
 import { HoldBar } from '../mail/sendHold';
-import { DEPARTMENT_NAMES, memberSections, moodlePage, roleTitle, type Member } from './moodle';
+import { DEPARTMENT_NAMES, isOwn, memberSections, moodlePage, roleTitle, type Member } from './moodle';
 import { Avatar, Back, MoodleList, Title } from './parts';
-
-const isOwn = (member: Member) => member.id === demo.moodle?.ownMemberId;
 
 export function MembersPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
   const nav = useNav();
   const { settings, set } = useSettings();
   const [query, setQuery] = useState('');
-  const sections = memberSections(course, query, settings.pinMyself, locale, t);
+  const sections = memberSections(course, query, settings, locale, t);
   return (
     <MoodleList
       className="members-list"
       title={t('course_detail_members_label')}
       page={moodlePage(`/user/index.php?id=${course.moodleId}`)}
-      menu={[{ items: [{ label: t('course_members_pin_myself'), checked: settings.pinMyself, onSelect: () => set('pinMyself', !settings.pinMyself) }] }]}
+      menu={[{
+        items: [
+          { label: t('course_members_pin_myself'), checked: settings.pinMyself, onSelect: () => set('pinMyself', !settings.pinMyself) },
+          { label: t('course_members_show_guessed_departments'), checked: settings.guessDepartments, onSelect: () => set('guessDepartments', !settings.guessDepartments) },
+        ],
+      }]}
       search={{ query, onChange: setQuery }}
     >
       {sections.length ? null : <NothingFound query={query.trim()} />}

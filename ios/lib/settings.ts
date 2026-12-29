@@ -49,6 +49,7 @@ const DEFAULTS = {
   mailDisplayName: null as string | null,
   addressBar: 'top' as 'top' | 'bottom',
   pinMyself: true,
+  guessDepartments: false,
 
   browserAppearance: 'automatic' as 'automatic' | 'light' | 'dark',
   /** The browser's zoom in percent and its desktop sites, by host. */
