@@ -74,7 +74,7 @@ function GradeRow({ grade }: { grade: Grade }) {
   return (
     // For VoiceOver the app's button is as large as the row with what it unfolds, which itself takes no touch.
     <div ref={part} className="moodle-button moodle-held grade-row">
-      <Pressable className="grade-turn" aria-label={grade.name} aria-description={spoken} aria-expanded={open} onClick={turn} />
+      <Pressable press="none" className="grade-turn" aria-label={grade.name} aria-description={spoken} aria-expanded={open} onClick={turn} />
       {line}
       {open ? <div className="grade-feedback"><MoodleText html={feedback} /></div> : null}
     </div>
