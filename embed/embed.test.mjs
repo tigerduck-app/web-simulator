@@ -205,6 +205,37 @@ check('fetches every page by itself, and then opens each at once', async (t) => 
   await page.getByText('GPA').first().waitFor({ timeout: 3000 });
 });
 
+check('has every page and picture before its host or visitor asks for one', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  let last = Date.now();
+  const pictures = [];
+  page.on('request', (request) => {
+    last = Date.now();
+    if (request.url().includes('/posters/')) pictures.push(request.url().split('/').at(-1));
+  });
+  const frame = await simulator(page);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  while (Date.now() - last < 1000) await page.waitForTimeout(100);
+  for (const screen of ['scores', 'mail', 'class-table']) assert.ok(pictures.includes(`${screen}.webp`), screen);
+  // This turns the browser's cache off, so what an image shows is asked for again.
+  const asked = [];
+  await page.route('**/*', (route) => {
+    asked.push(route.request().url());
+    return route.abort();
+  });
+  for (const screen of ['scores', 'mail']) {
+    await page.evaluate((screen) => new Promise((done) => {
+      const phone = document.querySelector('tigerduck-simulator');
+      phone.addEventListener('ready', done, { once: true });
+      phone.setAttribute('screen', screen);
+    }), screen);
+  }
+  await frame.getByRole('heading', { name: 'School Mail' }).waitFor({ timeout: 3000 });
+  await frame.getByRole('tab', { name: 'Library' }).click();
+  await frame.getByRole('heading', { name: 'Library' }).waitFor({ timeout: 3000 });
+  assert.deepEqual(asked.filter((url) => !/\.(png|webp)|^data:/.test(url)), []);
+});
+
 check('waits for a page that does not come, and then shows it', async (t) => {
   const page = await visit(t, '/embed/test.html?loading=tap');
   let isDown = true;
@@ -319,6 +350,23 @@ check('opens a menu soon after a short tap', async (t) => {
   await page.waitForFunction(() => window.opened);
   const opened = await page.evaluate(() => window.opened);
   assert.ok(opened < 110, `the menu came after ${Math.round(opened)} ms`);
+});
+
+check('rolls the figures of the GPA that change, one after another, and no others', async (t) => {
+  const page = await phone(t, 'scores');
+  const { x, y, width } = await page.locator('.gpa-chart').boundingBox();
+  // The first two terms: 3.85, 8 and 15, then 3.59, 14 and 27.
+  const pick = (share) => page.mouse.click(x + width * share, y + 60);
+  await pick(0.1);
+  await page.waitForFunction(() => !document.querySelector('[data-glyph]'));
+  await pick(0.35);
+  const rolls = await page.evaluate(() => [...document.querySelectorAll('.gpa-cell')].map((cell) => [...cell.querySelectorAll('.headline[data-glyph] > span')].reverse()
+    .flatMap((glyph) => glyph.getAnimations().map((one) => [glyph.textContent, one.effect.getKeyframes().at(-1).opacity === '0' ? 'out' : 'in', Math.round(one.effect.getTiming().delay)].join(' '))).sort()));
+  assert.deepEqual(rolls, [['5 in 0', '5 out 117', '8 out 0', '9 in 117'], ['1 in 0', '4 in 117', '8 out 0'], ['1 out 0', '2 in 0', '5 out 117', '7 in 117']]);
+  // Several more before the last one is over leave nothing behind.
+  for (const share of [0.9, 0.1, 0.6]) await pick(share);
+  await page.waitForFunction(() => !document.querySelector('[data-glyph]'), undefined, { timeout: 3000 });
+  assert.equal(await page.locator('.gpa-summary').textContent(), 'Semester GPA (114-Fall)3.89Class rank6Dept rank11');
 });
 
 check('changes the cards of the time machine without moving one', async (t) => {

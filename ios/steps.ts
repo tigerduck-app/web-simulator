@@ -91,7 +91,7 @@ const moving = (long: boolean) => loading() || document.getAnimations().some(({ 
   return Number(effect!.getComputedTiming().endTime) < (long ? Infinity : 1000);
 });
 
-/** Waits until nothing has moved for two frames. A spinner does not count. */
+/** Waits until nothing has moved for two frames. What turns for ever does not count. */
 export const settled = async (long = true): Promise<void> => {
   const latest = performance.now() + LOAD_MS;
   let end = performance.now() + STILL_MS;

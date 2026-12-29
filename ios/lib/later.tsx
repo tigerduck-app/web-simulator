@@ -2,8 +2,7 @@ import { useLayoutEffect, useRef, useState, type ComponentType, type Ref } from 
 import { BackButton, SheetClose } from '../ui/controls';
 import { useNav } from '../ui/NavStack';
 import { useSheet } from '../ui/overlays';
-import { Spinner } from '../ui/Spinner';
-import { newOnesFirst, partLater, wait } from './background';
+import { partLater, wait } from './background';
 import { useLocale } from './i18n';
 import { busy } from './springs';
 
@@ -30,14 +29,13 @@ function isSeen(element: Element | null): boolean {
   return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
 }
 
-/** What stands in for a page whose code is on its way. */
+/** What stands in for a page whose code is on its way: its bare ground, and the way out. */
 function Loading({ ref }: { ref: Ref<HTMLDivElement> }) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
   return (
     <div ref={ref} className="nav-loading" role="status">
-      <Spinner />
       <span className="visually-hidden">{t('refreshing_message')}</span>
       <div className="page-bar">
         {nav.depth > 0 ? <BackButton label={t('action_back')} onClick={nav.pop} /> : null}
@@ -58,7 +56,7 @@ export function later<P extends object>(load: () => Promise<ComponentType<P>>): 
   partLater(bring);
   return function Later(props: P) {
     const [Part, setPart] = useState(() => ready);
-    const wheel = useRef<HTMLDivElement>(null);
+    const ground = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
       if (Part) return;
       let waits = true;
@@ -70,19 +68,16 @@ export function later<P extends object>(load: () => Promise<ComponentType<P>>): 
       };
       const insist = async () => {
         for (let tries = 1; waits; tries += 1) {
-          const nextFirst = newOnesFirst();
           const part = await bring().catch(() => undefined);
           free();
           if (part) {
-            // What the open page leads to comes before the rest.
-            nextFirst();
             if (waits) setPart(() => part);
             return;
           }
           // It forgets what the visitor did, so it is only for one who waits for this.
-          if (isSeen(wheel.current) && (await needsNewStart(tries)) && isSeen(wheel.current)) return location.reload();
+          if (isSeen(ground.current) && (await needsNewStart(tries)) && isSeen(ground.current)) return location.reload();
           do await wait(Math.min(tries * 1000, 5000));
-          while (waits && !isSeen(wheel.current));
+          while (waits && !isSeen(ground.current));
         }
       };
       void insist();
@@ -91,6 +86,6 @@ export function later<P extends object>(load: () => Promise<ComponentType<P>>): 
         free();
       };
     }, [Part]);
-    return Part ? <Part {...props} /> : <Loading ref={wheel} />;
+    return Part ? <Part {...props} /> : <Loading ref={ground} />;
   };
 }
