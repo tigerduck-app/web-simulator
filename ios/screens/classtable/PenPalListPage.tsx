@@ -29,7 +29,7 @@ export function PenPalListPage() {
   const compare = new Intl.Collator(locale === 'zh' ? 'zh-Hant-TW' : 'en-US', { numeric: true }).compare;
   const people = useClassTables().people.filter((person) => person.allows).sort((a, b) => compare(a.name, b.name));
   return (
-    <Page title={t('pen_pal_list_title')} heading="center" leading={<BackButton label={t('feature_class_table')} onClick={pop} />}>
+    <Page title={t('pen_pal_list_title')} heading="center" leading={<BackButton label={t('feature_class_table')} onClick={pop} />} overlay={people.length ? null : <div className="page-empty"><EmptyState icon={sf('person.2')} title={t('pen_pal_list_empty')} /></div>}>
       {people.length ? (
         <List>
           <Section className="row-cards">
@@ -55,7 +55,7 @@ export function PenPalListPage() {
             ))}
           </Section>
         </List>
-      ) : <div className="page-empty"><EmptyState icon={sf('person.2')} title={t('pen_pal_list_empty')} /></div>}
+      ) : null}
     </Page>
   );
 }

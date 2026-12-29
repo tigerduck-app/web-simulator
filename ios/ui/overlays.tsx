@@ -173,7 +173,8 @@ type Layer = { key: number; opener: Element | null; free?: boolean } & (
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
   | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: 'picker' | 'held' | 'back' | 'text'; grew?: number; glass?: DOMRect }
   | { kind: 'alert'; options: AlertOptions }
-  | { kind: 'dialog'; options: DialogOptions; anchor: DOMRect | null; source?: HTMLElement }
+  /** `asked`: the name of the button that asked, for a dialog without a title. */
+  | { kind: 'dialog'; options: DialogOptions; anchor: DOMRect | null; source?: HTMLElement; asked?: string }
 );
 
 /** Shows sheets, menus and alerts over the app, each over the ones before it. Only the topmost takes input. */
@@ -230,7 +231,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       alert: (options) => add({ kind: 'alert', options }),
       dialog: (options, anchor) => {
         const source = anchor?.closest<HTMLElement>('.bar-glass') ?? undefined;
-        add({ kind: 'dialog', options, anchor: anchor ? atRest(source ?? anchor) : null, source });
+        add({ kind: 'dialog', options, anchor: anchor ? atRest(source ?? anchor) : null, source, asked: anchor?.getAttribute('aria-label') ?? undefined });
       },
       tip: (anchor, tip) => add({ kind: 'dialog', options: { tip, buttons: [] }, anchor: atRest(anchor) }),
       toast: (message) => {
@@ -279,7 +280,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
         if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} covered={above.some((other) => other.kind === 'sheet')} content={layer.content} toasts={layer === top ? toasts.filter(({ page }) => !page).map(toastOf) : null} />;
         if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} peek={layer.peek} from={layer.from} grew={layer.grew} glass={layer.glass} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
-        return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} source={layer.source} />;
+        return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} source={layer.source} asked={layer.asked} />;
       })}
       {toasts.map((toast) => toast.page && createPortal(toastOf(toast), toast.page, String(toast.key)))}
     </OverlaysContext.Provider>
@@ -941,7 +942,7 @@ const TIP_CORNER = 'calc(24px * var(--smooth))';
 const besideTail = (room: number) => `min(${TIP_CORNER}, ${room - 16}px)`;
 
 /** iOS's popover for a confirmation: it grows out of a bar's button as a menu does, points at another control that asked, or stands in the middle of a whole sheet that did. */
-function Dialog({ title, tip, message, buttons, anchor, source, gone, inert }: DialogOptions & LayerProps & { anchor: DOMRect | null; source?: HTMLElement }) {
+function Dialog({ title, tip, message, buttons, anchor, source, asked, gone, inert }: DialogOptions & LayerProps & { anchor: DOMRect | null; source?: HTMLElement; asked?: string }) {
   const { t } = useLocale();
   const said = useWrap<HTMLDivElement>(message);
   const { leaving, leave, leaveBy, done } = useLeave(gone);
@@ -988,6 +989,7 @@ function Dialog({ title, tip, message, buttons, anchor, source, gone, inert }: D
         role={tip ? 'status' : 'alertdialog'}
         aria-modal={tip ? undefined : 'true'}
         aria-labelledby={title || tip ? id : undefined}
+        aria-label={title || tip ? undefined : asked}
         tabIndex={-1}
         style={placed ? { left: placed.left, top: placed.top } : { visibility: 'hidden' }}
         onKeyDown={(event) => {

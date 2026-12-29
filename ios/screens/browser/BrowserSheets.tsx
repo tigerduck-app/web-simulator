@@ -193,8 +193,8 @@ function usePeek() {
 function Downloads() {
   const { t } = useLocale();
   return (
-    <Page title={t('browser_downloads')} heading="center" className="browser-downloads" trailing={<BarButton label={t('browser_downloads_clear')} disabled onClick={() => {}} />}>
-      <div className="page-empty"><EmptyState icon={sf('arrow.down.circle')} title={t('browser_downloads_empty')} /></div>
+    <Page title={t('browser_downloads')} heading="center" className="browser-downloads" trailing={<BarButton label={t('browser_downloads_clear')} disabled onClick={() => {}} />} overlay={<div className="page-empty"><EmptyState icon={sf('arrow.down.circle')} title={t('browser_downloads_empty')} /></div>}>
+      {null}
     </Page>
   );
 }
