@@ -412,6 +412,8 @@ function ScrollIndicator({ scroller, pull }: { scroller: RefObject<HTMLDivElemen
 /** The app's SyncStatusMark: fills as the page is pulled, then turns until the page is fresh. */
 function RefreshRing({ pulled, refreshing }: { pulled: MotionValue<number>; refreshing: boolean }) {
   const ring = useRef<SVGCircleElement>(null);
+  const [loads, setLoads] = useState(0);
+  useEffect(() => (refreshing ? () => setLoads((count) => count + 1) : undefined), [refreshing]);
   useEffect(
     () =>
       pulled.on('change', (share) => {
@@ -428,6 +430,7 @@ function RefreshRing({ pulled, refreshing }: { pulled: MotionValue<number>; refr
       <svg className="refresh-turning" data-shown={refreshing ? '' : undefined} width="28" height="28" viewBox="0 0 28 28">
         <circle cx="14" cy="14" r="6" pathLength="1" strokeDasharray="0.8 1" />
       </svg>
+      {loads && !refreshing ? <i key={loads} className="refresh-done" /> : null}
     </span>
   );
 }
