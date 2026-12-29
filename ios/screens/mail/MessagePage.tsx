@@ -320,7 +320,7 @@ function LinkSheet({ url, issues, onOpen }: { url: string; issues: string[]; onO
     <Page title={t('school_mail_link_title')} heading="center" className="mail-link glass-sheet" leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}>
       <List className="link-sheet">
         <Section>
-          <Row title={<span className="message-select">{t('school_mail_link_host', url)}</span>} tint={issues.length ? 'destructive' : undefined} />
+          <Row title={<span className="message-select" style={issues.length ? { color: 'var(--tint-red)' } : undefined}>{t('school_mail_link_host', url)}</span>} />
           {issues.map((issue) => <Row key={issue} className="message-issue" icon={sf('exclamationmark.triangle.fill', 'regular', 'large')} iconColor="var(--tint-red)" title={issue} />)}
         </Section>
         <Section>

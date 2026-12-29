@@ -38,13 +38,11 @@
 .mail-tile[data-red] { color: var(--ios-red); }
 .mail-actions .list-section { margin-top: 16px; }
 .mail-actions .list-card { background: var(--fill-3); }
-@container (max-height: 780px) { .mail-actions * { --fill-3: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.075)); } .mail-tile { --ios-red: light-dark(#e7272b, #ff5f62); } }
+@container (max-height: 780px) { .mail-actions * { --fill-3: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.1375)); } .mail-tile { --ios-red: light-dark(#e7272b, #ff6b6e); } }
 .mail-action-icon { min-width: 28px; display: grid; place-content: center; }
 /* The room beside a symbol's picture, which iOS does not count. */
 .mail-action-icon .sf { margin: 0 -1.33px; }
 /* Wider than its frame, WebKit rounds it the other way. */
-/* On dark glass iOS draws the edges of red text heavier: a shadow without an offset does the same. */
-@container (max-height: 780px) { :root[data-theme='dark'] .mail-link .list-destructive { text-shadow: 0 0 0.1px rgb(from currentColor r g b / 0.4); } }
 
 /* A mail */
 .message-body { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 32px; }
@@ -120,7 +118,7 @@
 /* A text longer than the editor's least height scrolls in it by a little. */
 .text-editor.text-editor[data-long] { padding: 7.33px 5px 9.67px; }
 .text-editor.text-editor[data-long]:lang(en) { padding-bottom: 8.67px; }
-.text-editor { display: block; width: 100%; padding: 7.77px 5px 8.23px; resize: none; overflow: hidden; line-height: 22px; }
+.text-editor { line-break: normal; display: block; width: 100%; padding: 7.77px 5px 8.23px; resize: none; overflow: hidden; line-height: 22px; }
 .sheet:has(.compose) { --sheet-bg: light-dark(#fff, #1c1c1e); --bg: var(--sheet-bg); }
 .compose { --menu-tint: var(--text); }
 .compose .page-content { padding-inline: 16px; }
@@ -129,7 +127,9 @@
 .compose-line::after, .compose-found > button::after, .compose-file::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; border-top: 0.33px solid var(--separator); }
 .compose-file::before { top: 0; bottom: auto; }
 .compose-label { flex: none; padding-block: 14.5px 11.5px; color: var(--text-2); }
-.compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 4px; padding-bottom: 8px; }
+/* The empty part of the mark takes no room. */
+.compose-label:lang(zh) { margin-right: -3.74px; }
+.compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4.33px 4px; padding-bottom: 8px; }
 /* The mark of a wrong one makes its line lower. */
 .compose-flow:has([data-wrong]) { position: relative; top: 1.67px; }
 .compose-person { max-width: 100%; line-height: 20.33px; color: var(--accent); overflow-wrap: anywhere; text-align: left; }

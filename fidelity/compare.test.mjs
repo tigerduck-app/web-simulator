@@ -121,6 +121,13 @@ test('a control over the keyboard is the one as far over the end of the page', (
   assert.deepEqual(compareControls(app, []).map(({ problem }) => problem), ['missing']);
 });
 
+test('a field ends where the keyboard begins', () => {
+  const keyboard = element('keyboard', '', [0, 600, 402, 240]);
+  const field = (height) => element('field', 'Message', [11, 332, 380, height]);
+  assert.deepEqual(compareControls([keyboard, field(223)], [field(300)]), []);
+  assert.equal(compareControls([keyboard, field(200)], [field(300)]).length, 1);
+});
+
 test('controls are cut at the screen and at the tab bar', () => {
   const rows = [element('button', 'Row', [-300, 760, 1000, 90]), element('button', 'Under', [100, 800, 100, 40])];
   const app = [...rows, element('tabbar', '', [21, 791, 360, 62]), element('button', '首頁', [25, 795, 72, 54])];

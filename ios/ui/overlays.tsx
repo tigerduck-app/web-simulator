@@ -700,7 +700,8 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
     // A bar's menu grows over its control; a held element's stands beside it, on the side with more room.
     const below = lifts ? anchor.top + anchor.height / 2 < HEIGHT / 2 : anchor.top + height < HEIGHT - 40;
     const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : -0.67 - grew;
-    const top = below ? grown.top + gap : grown.bottom - gap - height;
+    // Over a control it stands as much higher, whichever way it grows.
+    const top = below ? grown.top + gap : grown.bottom - (lifts || from ? gap : -gap) - height;
     if (from === 'picker') {
       const y = anchor.top + anchor.height / 2;
       const over = y > HEIGHT / 2;

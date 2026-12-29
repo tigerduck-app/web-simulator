@@ -63,6 +63,7 @@
 /* There a name stays between two pixels, which only a layer does here. */
 .menu-lifted .tt-name { translate: -0.05px 0.17px; will-change: transform; }
 .menu-lifted .tt-club .tt-name:lang(zh) { translate: -0.05px 0.21px; }
+.menu-lifted .tt-club .tt-name:lang(en) { translate: -0.03px -0.1px; }
 .tt-none { padding: 50.67px 0 32px; }
 
 /* The visual style "TAT". */

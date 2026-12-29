@@ -905,6 +905,12 @@
     1.11905,
     -0
   ],
+  "chevron.left.forwardslash.chevron.right@regular~17" : [
+    1.62745,
+    1.11765,
+    1.11765,
+    -0
+  ],
   "chevron.left@regular" : [
     0.72619,
     1.03571,
@@ -1079,6 +1085,12 @@
     1.22619,
     0
   ],
+  "doc.plaintext@regular~17" : [
+    1.07843,
+    1.23529,
+    1.23529,
+    0
+  ],
   "doc.richtext.fill@regular" : [
     1.07143,
     1.22619,
@@ -1113,6 +1125,18 @@
     1.07143,
     1.22619,
     1.22619,
+    0
+  ],
+  "doc.richtext@regular~17" : [
+    1.07843,
+    1.23529,
+    1.23529,
+    0
+  ],
+  "doc.richtext@regular~17.zh" : [
+    1.07843,
+    1.23529,
+    1.23529,
     0
   ],
   "doc.text@regular" : [
@@ -1150,6 +1174,12 @@
     1.23529,
     1.23529,
     0
+  ],
+  "doc@regular~20" : [
+    1.08333,
+    1.21667,
+    1.21667,
+    -0
   ],
   "ellipsis.circle.fill@medium+large" : [
     1.52381,
@@ -1655,6 +1685,12 @@
     1.38095,
     -0.1131
   ],
+  "graduationcap@regular~17" : [
+    1.58824,
+    1.58824,
+    1.37255,
+    -0.10784
+  ],
   "hand.raised.fill@regular+large" : [
     1.5119,
     1.60714,
@@ -1985,6 +2021,12 @@
     1.39286,
     0
   ],
+  "paintbrush@regular+layers~30" : [
+    1.26667,
+    1.38889,
+    1.38889,
+    0
+  ],
   "paintpalette@regular" : [
     1.35714,
     1.17857,
@@ -2183,6 +2225,12 @@
     1.32143,
     -0.01786
   ],
+  "pin@regular~17" : [
+    1.15686,
+    1.37255,
+    1.33333,
+    -0.01961
+  ],
   "platter.filled.top.iphone@regular" : [
     1,
     1.21429,
@@ -2357,6 +2405,18 @@
     1.22619,
     0
   ],
+  "rectangle.portrait.and.arrow.right@regular~17" : [
+    1.39216,
+    1.23529,
+    1.23529,
+    0
+  ],
+  "rectangle.portrait.and.arrow.right@regular~menu" : [
+    1.39216,
+    1.2549,
+    1.2549,
+    0
+  ],
   "rectangle.stack.fill@regular" : [
     1.28571,
     1.42857,
@@ -2440,6 +2500,12 @@
     1.36905,
     1.22619,
     0.07143
+  ],
+  "square.and.pencil@regular+layers~30" : [
+    1.22222,
+    1.36667,
+    1.22222,
+    0.07222
   ],
   "square.and.pencil@regular~20" : [
     1.23333,
@@ -2799,6 +2865,12 @@
     1.04762,
     0.9881,
     0.9881,
+    -0
+  ],
+  "xmark@semibold~13" : [
+    1.05128,
+    1,
+    1,
     -0
   ],
   "xmark@semibold~15" : [

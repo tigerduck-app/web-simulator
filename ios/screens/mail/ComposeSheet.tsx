@@ -8,6 +8,7 @@ import { TextField } from '../../ui/fields';
 import { BarButton } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
+import { useJoined } from '../../ui/list';
 import { useOverlays, useSheet, type AlertButton } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -335,6 +336,7 @@ function Recipients({ item, title, value, focused, onFocus, onBlur, onChange, kn
   item: string; title: string; value: string; focused: boolean; onFocus: () => void; onBlur: () => void; onChange: (value: string) => void; known: Address[]; others: string[]; ref?: RefObject<HTMLInputElement | null>;
 }) {
   const { t } = useLocale();
+  const joined = useJoined();
   const { menu } = useOverlays();
   const own = useRef<HTMLInputElement>(null);
   const input = ref ?? own;
@@ -417,7 +419,7 @@ function Recipients({ item, title, value, focused, onFocus, onBlur, onChange, kn
       {found.length ? (
         <div className="compose-found" role="group" aria-label={t('a11y_school_mail_recipient_suggestions')}>
           {found.map((one) => (
-            <Pressable key={one.address} onMouseDown={(event) => event.preventDefault()} onClick={() => put([...tokens, formatAddress(one)], '')}>
+            <Pressable key={one.address} aria-label={joined(one.name, one.address)} onMouseDown={(event) => event.preventDefault()} onClick={() => put([...tokens, formatAddress(one)], '')}>
               <span className="lines">{highlight(one.name ?? one.address, typed)}</span>
               {one.name ? <span className="subheadline secondary lines">{highlight(one.address, typed)}</span> : null}
             </Pressable>

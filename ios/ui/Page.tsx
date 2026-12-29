@@ -69,16 +69,35 @@ const GAP = 12;
 
 /** UIKit draws the letters of a large title this much closer, at most, before it cuts one that is too long. */
 const TIGHTEST = 0.455;
+/** The room of the mark that UIKit cuts a Chinese title with, which is as wide as a character. */
+const HAN_CUT = 34;
 /** UIKit's large title. The bar has the page's heading. */
 function LargeTitle({ children }: { children: string }) {
   const node = useRef<HTMLDivElement>(null);
+  const [end, setEnd] = useState(children.length);
   useLayoutEffect(() => {
     const title = node.current!;
-    title.style.letterSpacing = '';
     const over = title.scrollWidth - title.clientWidth;
-    if (over > 0) title.style.letterSpacing = `${(parseFloat(getComputedStyle(title).letterSpacing) || 0) - Math.min(TIGHTEST, over / children.length)}px`;
+    if (over <= 0) return;
+    title.style.letterSpacing = `${(parseFloat(getComputedStyle(title).letterSpacing) || 0) - Math.min(TIGHTEST, over / children.length)}px`;
+    if (title.scrollWidth <= title.clientWidth) return;
+    const room = document.createRange();
+    room.setStart(title, 0);
+    const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    // WebKit gives what is cut away no width.
+    title.style.textOverflow = 'clip';
+    let fits = 0;
+    measure: while (texts.nextNode()) {
+      for (let at = 1; at <= (texts.currentNode as Text).length; at += 1) {
+        room.setEnd(texts.currentNode, at);
+        if (room.getBoundingClientRect().width > title.getBoundingClientRect().width * (1 - HAN_CUT / title.clientWidth)) break measure;
+        fits += 1;
+      }
+    }
+    title.style.textOverflow = '';
+    if (/\p{Script=Han}/u.test(children[fits - 1])) setEnd(fits);
   }, [children]);
-  return <div className="page-large"><div ref={node} className="large-title bold one-line" aria-hidden="true">{han(children)}</div></div>;
+  return <div className="page-large"><div ref={node} className="large-title bold one-line" aria-hidden="true">{han(children.slice(0, end))}{end < children.length ? <span className="han-cut">...</span> : null}</div></div>;
 }
 
 /** UIKit's inline title: in the middle of the bar if it fits there, or else right after the leading button. */
@@ -343,7 +362,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       >
         {onRefresh ? <div className="refresh-again caption" data-shown={again ? '' : undefined}>{t('refreshing_message')}</div> : null}
         <Motion className="page-content" live={{ y: pull }}>
-          {heading === 'large' ? <LargeTitle>{title}</LargeTitle> : null}
+          {heading === 'large' ? <LargeTitle key={title}>{title}</LargeTitle> : null}
           {hiddenSearch ? <div ref={field.row} className="search-row" onFocus={field.show} onBlur={field.wait}>{hiddenSearch}</div> : null}
           {children}
         </Motion>

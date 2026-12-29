@@ -74,6 +74,8 @@
 .menu-peek-row { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 .menu-peek-row > * { margin: 0; box-shadow: none; }
 .menu-peek > button { position: absolute; inset: 0; }
+/* Beside that layer WebKit takes the menu apart into several, where its red has nothing left to mix with. */
+.menu-peek ~ .menu { will-change: transform; }
 .menu-lifted > .card { box-shadow: none; }
 .menu-section + .menu-section { padding-top: 21px; position: relative; }
 .menu-section + .menu-section::before { content: ''; position: absolute; top: 10px; left: 24px; right: 24px; height: 1px; background: rgb(0 0 0 / 0.08); }
@@ -94,8 +96,7 @@
 .menu-control .caption { font-weight: 500; position: absolute; top: 44.6px; left: 0; right: 0; text-align: center; }
 .menu-control:disabled, .menu-control:disabled .sf { color: var(--off-on-glass); }
 .menu-destructive { color: var(--red-on-glass); }
-:root[data-theme='dark'] .menu:has(> [data-glass-drawn]:not(.menu-pouring, [data-lifting])) .menu-destructive > .menu-label,
-:root[data-theme='dark'] .menu-beside:has(> [data-glass-drawn]:not(.menu-pouring, [data-lifting])) .menu-destructive > .menu-icon { mix-blend-mode: screen; color: rgb(255 58 62); }
+:root[data-theme='dark'] .menu:has(> [data-glass-drawn]:not(.menu-pouring, [data-lifting])) .menu-destructive > :is(.menu-label, .menu-icon) { mix-blend-mode: screen; color: rgb(255 58 62); }
 /* iOS puts a glyph on the nearest quarter of a pixel, WebKit on the one before. */
 .menu-label { flex: 1; min-width: 0; text-indent: 0.04px; }
 /* UIKit keeps this much for the text beside a symbol. */

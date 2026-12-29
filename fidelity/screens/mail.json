@@ -56,6 +56,6 @@
     "mail-compose-draft-leave": { "title": "離開改過的草稿", "from": "mail-compose-draft", "steps": [{ "type": "amy@example.com\n", "into": { "key": "school_mail_to", "kind": "field" } }, { "tap": "action_close" }] },
     "mail-reply": { "title": "回覆", "from": "mail-message-reply-menu", "steps": [{ "tap": "school_mail_reply" }, { "waitFor": "school_mail_send" }, { "wait": 1000 }] },
     "mail-forward": { "title": "轉寄", "from": "mail-message-reply-menu", "steps": [{ "tap": "school_mail_forward" }, { "waitFor": "school_mail_send" }, { "wait": 1000 }] },
-    "mail-forward-attachment": { "title": "轉寄附件", "from": "mail-attachment", "steps": [{ "tap": "school_mail_reply_menu" }, { "tap": "school_mail_forward" }, { "waitFor": "school_mail_send" }, { "wait": 1000 }, { "drag": [201, 480], "to": [201, 130] }] }
+    "mail-forward-attachment": { "title": "轉寄附件", "from": "mail-attachment", "steps": [{ "tap": "school_mail_reply_menu" }, { "tap": "school_mail_forward" }, { "waitFor": "school_mail_send" }, { "wait": 1000 }, { "drag": [201, 480], "to": [201, 850] }, { "tap": [360, 157] }] }
   }
 }
