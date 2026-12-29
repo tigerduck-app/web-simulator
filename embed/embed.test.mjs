@@ -1199,6 +1199,18 @@ check('closes an open mail when its reader signs out', async (t) => {
   assert.ok(shown.includes('Sign in to School Mail'), shown.join(' | '));
 });
 
+check("keeps a pen pal's long name beside what they may see", async (t) => {
+  const page = await phone(t, 'pen-pal-list');
+  await page.touchscreen.tap(60, 192);
+  await page.locator('.alert input').fill('A pen pal whose name is far too long for one line');
+  await page.locator('.alert').getByRole('button', { name: 'Save' }).click();
+  await page.waitForFunction(() => document.querySelector('.pen-pal .lines').textContent.includes('far too long') && !document.querySelector('.alert'));
+  assert.ok(await page.evaluate(() => document.querySelector('.pen-pal .lines').getBoundingClientRect().right <= document.querySelector('.pen-pal .sf').getBoundingClientRect().left));
+  await page.touchscreen.tap(330, 200);
+  await page.getByRole('heading', { name: 'far too long' }).waitFor({ timeout: 5000 });
+  assert.equal(await page.locator('.page-title').last().evaluate((title) => title.offsetHeight), 36);
+});
+
 check('opens a time that is cut over the room, until a tap elsewhere', async (t) => {
   const page = await phone(t, 'course-home-assignment-course');
   const time = page.locator('.detail-holds[aria-expanded]');
@@ -1215,6 +1227,8 @@ check('opens a time that is cut over the room, until a tap elsewhere', async (t)
   const [room, width] = await covers();
   assert.equal(room, 0);
   assert.equal(width, 370);
+  // Nor do the keys reach what cannot be seen.
+  assert.ok(await page.evaluate(() => document.querySelector('.detail-slot button').closest('[inert]')));
   // The room lies under it: a tap there closes the time and copies nothing.
   await page.touchscreen.tap(100, 535);
   await opens(false);
