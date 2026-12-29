@@ -11,12 +11,21 @@ import { langOf, ROLES, senderOf, subjectOf, type Mail, type Role } from './mail
 export type RowAction = 'reply' | 'replyAll' | 'forward' | 'read' | 'flag' | 'move' | 'trash';
 
 export const REPLIES = [
-  { action: 'reply', label: k('school_mail_reply'), icon: sf('arrowshape.turn.up.left') },
-  { action: 'replyAll', label: k('school_mail_reply_all'), icon: sf('arrowshape.turn.up.left.2') },
-  { action: 'forward', label: k('school_mail_forward'), icon: sf('arrowshape.turn.up.right') },
+  { action: 'reply', label: k('school_mail_reply'), icon: sf('arrowshape.turn.up.left'), filled: sf('arrowshape.turn.up.left.fill') },
+  { action: 'replyAll', label: k('school_mail_reply_all'), icon: sf('arrowshape.turn.up.left.2'), filled: sf('arrowshape.turn.up.left.2.fill') },
+  { action: 'forward', label: k('school_mail_forward'), icon: sf('arrowshape.turn.up.right'), filled: sf('arrowshape.turn.up.right.fill') },
 ] as const;
 
-/** The app's MailRowActionsSheet: what else can be done with a mail of the list. */
+/** What else can be done with a mail of the list, in the app's groups. */
+export const groupsOf = ({ seen, flagged }: Mail) => [
+  [
+    { action: 'flag', label: flagged ? k('school_mail_unflag') : k('school_mail_flag'), icon: flagged ? sf('flag.slash') : sf('flag') },
+    { action: 'read', label: seen ? k('school_mail_mark_unread') : k('school_mail_mark_read'), icon: seen ? sf('envelope.badge') : sf('envelope.open') },
+  ],
+  [{ action: 'move', label: k('school_mail_move_to'), icon: sf('folder') }],
+] as const;
+
+/** The app's MailRowActionsSheet: what can be done with a mail of the list. */
 export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action: RowAction) => void }) {
   const { t, locale } = useLocale();
   const sheet = useSheet();
@@ -34,31 +43,21 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
         <SheetClose />
       </div>
       <div className="mail-tiles">
-        {REPLIES.map(({ action, label, icon }) => (
-          <Pressable key={action} className="mail-tile" onClick={() => choose(action)}>
-            <StackedIcon name={icon} size={20} />
-            <span className="caption lines">{t(label)}</span>
+        {[...REPLIES, { action: 'trash', label: k('school_mail_delete'), filled: sf('trash') } as const].map(({ action, label, filled }) => (
+          <Pressable key={action} className="mail-tile" data-red={action === 'trash' ? '' : undefined} onClick={() => choose(action)}>
+            <StackedIcon name={filled} size={22} />
+            <span className="subheadline lines">{t(label)}</span>
           </Pressable>
         ))}
       </div>
       <List>
-        <Section>
-          <Row
-            title={mail.seen ? t('school_mail_mark_unread') : t('school_mail_mark_read')}
-            className={mail.seen ? 'mail-mark-unread' : undefined}
-            icon={mail.seen ? sf('envelope.badge', 'regular', 'large') : sf('envelope.open', 'regular', 'large')}
-            onClick={() => choose('read')}
-          />
-          <Row
-            title={mail.flagged ? t('school_mail_unflag') : t('school_mail_flag')}
-            icon={mail.flagged ? sf('flag.slash', 'regular', 'large') : sf('flag', 'regular', 'large')}
-            onClick={() => choose('flag')}
-          />
-          <Row title={t('school_mail_move_to')} icon={sf('folder', 'regular', 'large')} onClick={() => choose('move')} />
-        </Section>
-        <Section>
-          <Row className="mail-delete" title={t('school_mail_delete')} icon={sf('trash', 'regular', 'large')} iconColor="var(--ios-red)" tint="destructive" onClick={() => choose('trash')} />
-        </Section>
+        {groupsOf(mail).map((group) => (
+          <Section key={group[0].action}>
+            {group.map(({ action, label, icon }) => (
+              <Row key={action} title={t(label)} trailing={<span className="mail-action-icon"><StackedIcon name={icon} size={20} /></span>} onClick={() => choose(action)} />
+            ))}
+          </Section>
+        ))}
       </List>
     </Page>
   );

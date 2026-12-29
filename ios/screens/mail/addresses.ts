@@ -42,6 +42,12 @@ export function formatAddress({ name, address }: Address): string {
   return /[,;"<>():@\\]/.test(name) ? `"${name.replace(/[\\"]/g, '\\$&')}" <${address}>` : `${name} <${address}>`;
 }
 
+/** What a recipient is shown as: by a name, unless that reads as an address itself, since a sender picks the name a reply goes to. */
+export function shownName(token: string): string {
+  const name = parseAddress(token)?.name?.trim();
+  return name && !name.normalize('NFKC').includes('@') ? name : token;
+}
+
 /** What a recipient field makes of its text: finished tokens, and the rest still being typed. */
 export function takeTokens(typed: string): { finished: string[]; rest: string } {
   const pieces = splitTopLevel(typed, (char, current) => char === ',' || char === ';' || (char === ' ' && current.includes('@')));

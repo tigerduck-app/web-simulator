@@ -1035,7 +1035,7 @@ check('gives the focus back to the button whose menu opened a sheet', async (t) 
 });
 
 check('keeps Escape in an alert that has nothing to cancel', async (t) => {
-  const page = await phone(t, 'mail-compose-no-recipient');
+  const page = await phone(t, 'mail-compose-wrong-send');
   await page.evaluate(() => addEventListener('keydown', (event) => (window.kept = event.defaultPrevented)));
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => window.kept), true);

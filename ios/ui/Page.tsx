@@ -14,8 +14,9 @@ import { useReveal } from './reveal';
 
 interface PageProps {
   title: string;
-  /** `leading`: the app's `pageHeading`. `center`: UIKit's inline title. `none`: the page heads its content itself. */
-  heading?: 'leading' | 'center' | 'none';
+  /** `leading`: the app's `pageHeading`. `center`: UIKit's inline title. `large`: UIKit's large one, which goes into the bar as the
+      page scrolls. `none`: the page heads its content itself. */
+  heading?: 'leading' | 'center' | 'large' | 'none';
   /** What lies over the content under the bar. `material`: the app's `.toolbarBackground(.ultraThinMaterial)`. `edge`: iOS 26's
       own, with a line. `soft`: a hidden one, which blurs only what is under the status bar. */
   bar?: 'material' | 'edge' | 'soft';
@@ -48,7 +49,9 @@ const HEIGHT = 874;
 
 const HEADING_WIDTH = 180;
 
-const BARS = { leading: 'material', center: 'edge', none: 'soft' } as const;
+const BARS = { leading: 'material', center: 'edge', large: 'edge', none: 'soft' } as const;
+/** Scrolled this far, a large title is under the bar, which shows it from then on. */
+const TITLE_GOES = 41;
 
 /** The app's PageHeading: too wide a one is set as a headline, on two lines if it must. */
 function Heading({ children }: { children: string }) {
@@ -65,6 +68,19 @@ const SIDE = 16;
 const GAP = 12;
 
 /** UIKit's inline title: in the middle of the bar if it fits there, or else right after the leading button. */
+/** UIKit draws the letters of a large title this much closer, at most, before it cuts one that is too long. */
+const TIGHTEST = 0.455;
+/** UIKit's large title. The bar has the page's heading. */
+function LargeTitle({ children }: { children: string }) {
+  const node = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const title = node.current!;
+    title.style.letterSpacing = '';
+    const over = title.scrollWidth - title.clientWidth;
+    if (over > 0) title.style.letterSpacing = `${(parseFloat(getComputedStyle(title).letterSpacing) || 0) - Math.min(TIGHTEST, over / children.length)}px`;
+  }, [children]);
+  return <div className="page-large"><div ref={node} className="large-title bold one-line" aria-hidden="true">{han(children)}</div></div>;
+}
 function InlineTitle({ children }: { children: string }) {
   const node = useRef<HTMLHeadingElement>(null);
   // After every render, as the bar's buttons change too.
@@ -290,12 +306,12 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
 
   const back = !leading && nav.depth > 0 && !hidesBack;
   return (
-    <div className={['page', search && 'searched', className].filter(Boolean).join(' ')} data-rows-swipe-right={rowsSwipeRight ? '' : undefined}>
+    <div className={['page', search && 'searched', heading === 'large' && 'page-titles', className].filter(Boolean).join(' ')} data-rows-swipe-right={rowsSwipeRight ? '' : undefined}>
       <div className="page-bar">
         {leading}
         {back ? <BackButton label={t('action_back')} onClick={nav.pop} /> : null}
         {heading === 'leading' ? <Heading>{title}</Heading> : null}
-        {heading === 'center' ? <InlineTitle>{title}</InlineTitle> : null}
+        {heading === 'center' || heading === 'large' ? <InlineTitle>{title}</InlineTitle> : null}
         <span className="page-bar-space" />
         {onRefresh || trailing ? (
           <div className="page-tools">
@@ -316,6 +332,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
           // The bar blurs only while something is under it: a page at its top costs nothing.
           const past = field.past(event.currentTarget.scrollTop);
           event.currentTarget.parentElement!.toggleAttribute('data-scrolled', past > 0);
+          event.currentTarget.parentElement!.toggleAttribute('data-titled', past > TITLE_GOES);
           endAsInIOS(event.currentTarget);
           scrollY.set(past);
           field.draw();
@@ -325,6 +342,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
       >
         {onRefresh ? <div className="refresh-again caption" data-shown={again ? '' : undefined}>{t('refreshing_message')}</div> : null}
         <Motion className="page-content" live={{ y: pull }}>
+          {heading === 'large' ? <LargeTitle>{title}</LargeTitle> : null}
           {hiddenSearch ? <div ref={field.row} className="search-row" onFocus={field.show} onBlur={field.wait}>{hiddenSearch}</div> : null}
           {children}
         </Motion>

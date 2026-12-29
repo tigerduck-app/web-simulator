@@ -16,8 +16,5 @@
 .sheet .searched .nothing-found:lang(en) { height: 360.17px; }
 /* Without the keyboard it has the room down to the home indicator. */
 .sheet .searched:not(:has(input:focus)) .nothing-found { height: 100cqh; }
-.page-empty .page-scroll { container-type: size; }
-.page-empty .nothing-found { height: calc(100cqh - 2.67px); }
 /* Such a page has the plain background, not a list's. */
-.nav-page:has(.page-empty .nothing-found) { --bg: light-dark(#fff, #000); }
-.sheet .nav-page:has(:is(.searched, .page-empty) .nothing-found) { --bg: light-dark(#fff, #1c1c1e); }
+.sheet .nav-page:has(.searched .nothing-found) { --bg: light-dark(#fff, #1c1c1e); }

@@ -17,8 +17,8 @@ export function sf(name: string, weight: Weight = 'regular', drawn?: Drawn): Sym
   return `${name}@${weight}${drawn ? `+${drawn}` as const : ''}`;
 }
 
-/** How high SwiftUI's layout counts a symbol of `size` points, which can be less than its picture. The table's shares are rounded, so a height just under a third counts as that third. */
-export const iconHeight = (name: Symbol, size: number) => Math.floor(((sizes as unknown as Record<string, number[]>)[name]?.[2] ?? 1) * size * 3 + 0.01) / 3;
+/** How high SwiftUI's layout counts a symbol of `size` points, which can be less than its picture: a whole number of pixels. */
+export const iconHeight = (name: Symbol, size: number) => Math.round(((sizes as unknown as Record<string, number[]>)[name]?.[2] ?? 1) * size * 3) / 3;
 
 /** How far down a symbol lies that stands in a stack by itself: there iOS counts its whole height, not its alignment rectangle. */
 export const iconDrop = (name: Symbol, size: number) => ((sizes as unknown as Record<string, number[]>)[name]?.[3] ?? 0) * size;

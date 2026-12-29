@@ -1,4 +1,6 @@
 .empty-state { padding: 16px; display: grid; justify-items: center; align-content: center; gap: 12px; text-align: center; }
+/* The whole of a page that has nothing else. */
+.page-empty { position: absolute; inset: 70.33px 0 34px; display: grid; align-content: center; }
 .empty-state-icon { display: grid; place-content: center; }
 .empty-state .sf, .empty-state .body { color: var(--text-2); }
 /* As wide as iOS was asked about, or the breaks are not known. */

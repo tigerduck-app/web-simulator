@@ -41,7 +41,7 @@
 .page-title :is(wbr, .apart) { display: none; }
 .sheet:not(.sheet-full) .page-title { top: 20.33px; }
 .page-title:not(.sheet *) > span { pointer-events: auto; }
-.page-large { padding: 0 16px; }
+.page-large { padding: 3.67px 16px 7.33px; }
 .page-titles .page-title { opacity: 0; transition: opacity 0.2s; }
 .page-titles[data-titled] .page-title { opacity: 1; }
 :is(.page-title, .list-header):lang(en) { letter-spacing: -0.018px; }

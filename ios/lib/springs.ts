@@ -56,6 +56,8 @@ export const SPRINGS = {
   /** A held element comes off the page, and back (UIContextMenuInteraction). */
   lift: { ...swiftSpring(0.3, 0.8), kick: 7 },
   lower: swiftSpring(0.37, 0.8),
+  /** It becomes the page over its menu. */
+  peek: swiftSpring(0.3, 0.8),
   /** The page goes dim under it. */
   dim: swiftSpring(0.29, 0.86),
   /** Its menu comes out of it, and goes back. */
