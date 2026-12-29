@@ -36,6 +36,8 @@
 .mail-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 16px 0; }
 .mail-tile { display: grid; justify-items: center; align-content: center; gap: 4px; padding: 12px 4px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--fill-3); }
 .mail-tile[data-red] { color: var(--ios-red); }
+/* Its material makes the edges of red letters lighter. */
+@container (max-height: 780px) { :root[data-theme='dark'] .mail-tile[data-red] { text-shadow: 0 0 0.3px currentColor; } }
 .mail-actions .list-section { margin-top: 16px; }
 .mail-actions .list-card { background: var(--fill-3); }
 @container (max-height: 780px) { .mail-actions * { --fill-3: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.1375)); } .mail-tile { --ios-red: light-dark(#e7272b, #ff6b6e); } }
