@@ -977,7 +977,7 @@ function Dialog({ title, tip, message, buttons, anchor, source, gone, inert }: D
     return () => clearTimeout(timer);
   }, [tip, leave]);
   // A control outside a bar stays in sight, unlike one that becomes a menu.
-  const { shell, content } = usePour(source ?? null, placed?.from ?? null, placed !== undefined, leaving, done, tip ? { radius: 20 } : undefined);
+  const { shell, content } = usePour(source ?? null, placed?.from ?? null, placed !== undefined, leaving, done, tip ? { radius: 24 } : undefined);
   const choices = buttons.filter((button) => button.role !== 'cancel');
   const cancel = buttons.find((button) => button.role === 'cancel');
   return (

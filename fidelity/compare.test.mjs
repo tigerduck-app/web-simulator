@@ -126,6 +126,8 @@ test('a field ends where the keyboard begins', () => {
   const field = (height) => element('field', 'Message', [11, 332, 380, height]);
   assert.deepEqual(compareControls([keyboard, field(223)], [field(300)]), []);
   assert.equal(compareControls([keyboard, field(200)], [field(300)]).length, 1);
+  const button = (height) => element('button', 'Send', [11, 332, 380, height]);
+  assert.equal(compareControls([keyboard, button(223)], [button(300)]).length, 1);
 });
 
 test('controls are cut at the screen and at the tab bar', () => {

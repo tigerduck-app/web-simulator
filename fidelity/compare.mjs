@@ -131,11 +131,11 @@ export function compareControls(all, web) {
   const others = visibleControls(web, bar);
   const gap = (a, b) => Math.max(...a.map((side, i) => Math.abs(side - b[i])));
   // iOS ends a field that is written in where the keyboard begins.
-  const above = ([left, top, right, bottom]) => [left, top, right, Math.min(bottom, keys)];
+  const above = (kind, [left, top, right, bottom]) => [left, top, right, kind === 'field' ? Math.min(bottom, keys) : bottom];
   return visibleControls(app.filter((element) => !floating.has(element)), bar).flatMap(({ kind, label, sides }) => {
     const [nearest] = others.filter((other) => other.label === label).sort((a, b) => gap(sides, a.sides) - gap(sides, b.sides));
     if (!nearest) return [{ problem: 'missing', kind, label, app: sides }];
-    return gap(above(sides), above(nearest.sides)) > NEAR ? [{ problem: 'moved', kind, label, app: sides, web: nearest.sides }] : [];
+    return gap(above(kind, sides), above(kind, nearest.sides)) > NEAR ? [{ problem: 'moved', kind, label, app: sides, web: nearest.sides }] : [];
   });
 }
 
