@@ -136,7 +136,7 @@
 .alert-buttons-row { grid-template-columns: 1fr 1fr; }
 .alert-button { height: 48px; border-radius: 24px; corner-shape: var(--capsule); background: var(--fill-3); text-align: center; font-weight: 500; }
 .alert .alert-button:lang(zh) { padding-top: 0.35px; }
-.dialog .alert-button:lang(zh) { padding: 0.67px 0 0 0.67px; }
+.dialog:not(:has(h2, .alert-message)) .alert-button:lang(zh) { padding: 0.67px 0 0 0.67px; }
 /* The middle one of three stands a pixel low. */
 .alert-button:nth-child(2):nth-last-child(2) { padding-top: 0.67px; }
 .alert, .dialog { --alert-fill: rgb(0 0 0 / 0.135); }
@@ -160,7 +160,7 @@
 :root[data-theme='dark'] .dialog { --alert-fill: rgb(255 255 255 / 0.14); }
 .dialog .alert-button-destructive.alert-button { color: #f02c31; }
 /* On dark glass red takes light from what is under it. A text that still fades is a layer of its own, which has nothing under it. */
-:root[data-theme='dark'] :is(.alert, .dialog):not(.alert-leaving):has(> [data-glass-drawn]:not(.menu-pouring)) .alert-button-destructive { mix-blend-mode: screen; color: rgb(255 76 80); }
+:root[data-theme='dark'] :is(.alert, .dialog):not(.alert-leaving):has(> [data-glass-drawn]:not(.menu-pouring)) .alert-button-destructive { mix-blend-mode: screen; color: rgb(255 73 76); text-shadow: 0 0 0.3px currentColor; }
 :root[data-theme='dark'] .alert .alert-button-destructive { animation: red-alone 0.35s; }
 @keyframes red-alone { from, to { mix-blend-mode: normal; color: #ff696c; } }
 .dialog .alert-message { --pitch: 20px; --cut: -1px; margin: 6.67px 0 -1px; }
