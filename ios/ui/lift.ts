@@ -33,8 +33,8 @@ export function menuAt(size: number, height: number, away: [number, number]) {
   };
 }
 
-/** How the held element's picture and the page over its menu take turns, when the box is `share` of its way from the one to the other. */
-const turns = (share: number) => ({ row: within(1 - 1.8 * share), page: within(share) });
+/** How the held element's picture and the page over its menu take turns, when the box is `share` of its way: how opaque the one that goes is, and the one that comes. */
+const turns = (share: number) => [within(1 - 1.8 * share), within(share)];
 
 type HTMLElementRef = { readonly current: HTMLElement | null };
 
@@ -86,7 +86,7 @@ export function useLift({ opens, source, anchor, wider, higher, page, leaving, d
     const shade = () => {
       dim.current!.style.opacity = `${up.get()}`;
       lifted.current!.style.setProperty('--up', `${within(up.get())}`);
-      if (back.current && up.get() <= 0) over.current();
+      if (back.current && !page && up.get() <= 0) over.current();
     };
     const stretch = () => void (lifted.current!.style.scale = `${scale.get()} ${1 + (scale.get() - 1) * bias}`);
     const become = () => {
@@ -94,12 +94,15 @@ export function useLift({ opens, source, anchor, wider, higher, page, leaving, d
       const [wide, high] = [anchor.width * from, anchor.height * from];
       const between = (a: number, b: number) => a + (b - a) * share;
       const [left, top] = [between(anchor.x + (anchor.width - wide) / 2, page!.x), between(anchor.y + (anchor.height - high) / 2, page!.y)];
-      const [width, tall] = [between(wide, page!.width), between(high, page!.height)];
+      // On the way back it has the element's height at once.
+      const [width, tall] = [between(wide, page!.width), back.current ? high : between(high, page!.height)];
       const [sheet, row] = lifted.current!.children as unknown as HTMLElement[];
-      const seen = turns(share);
+      const seen = back.current ? turns(1 - share) : turns(share).reverse();
       Object.assign(lifted.current!.style, { width: `${width}px`, height: `${tall}px`, transform: share === 1 ? '' : `translate(${left - page!.x}px, ${top - page!.y}px)` });
-      Object.assign(sheet.style, { scale: `${width / 402}`, height: `${(tall * 402) / width}px`, opacity: seen.page });
-      Object.assign(row.style, { scale: `${width / anchor.width}`, opacity: seen.row });
+      // The page begins as large as the finger made the element, wider than the box, in whose middle it lies.
+      const drawn = back.current ? page!.width / 402 : between(from, page!.width / 402);
+      Object.assign(sheet.style, { scale: `${drawn}`, translate: `${(width - 402 * drawn) / 2}px`, height: `${tall / drawn}px`, opacity: seen[0] });
+      Object.assign(row.style, { scale: `${width / anchor.width}`, opacity: seen[1] });
     };
     const stops = [size.on('change', draw), up.on('change', shade), page ? grown.on('change', become) : scale.on('change', stretch)];
     draw();
@@ -116,9 +119,11 @@ export function useLift({ opens, source, anchor, wider, higher, page, leaving, d
     if (leaving && up.get() <= 0) return over.current();
     // The finger that held it has made it grow.
     if (!leaving) scale.jump(Number(getComputedStyle(source).scale) || 1);
+    // The page goes back into the element at its own size.
+    else if (page) scale.jump(1);
     void animateTo(size, leaving ? GOES : 1, spring(leaving ? 'menuBack' : 'menuOut'));
     void animateTo(up, leaving ? 0 : 1, leaving ? spring('lower') : { ...spring('dim'), delay: DIMS_MS });
-    if (page) void animateTo(grown, leaving ? 0 : 1, spring(leaving ? 'lower' : 'peek'));
+    if (page) void animateTo(grown, leaving ? 0 : 1, { ...spring('peek'), onComplete: () => back.current && over.current() });
     else void animateTo(scale, leaving ? 1 : wider, leaving ? spring('lower') : { ...spring('lift'), ...RESTS });
   }, [opens, leaving, source, wider, page, size, up, scale, grown]);
   return { dim, lifted };

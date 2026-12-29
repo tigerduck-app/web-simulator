@@ -374,11 +374,11 @@
   "mail-peek": {
     "steps": [{"tab": "feature_school_mail_short"}, {"wait": 4000}, {"hold": {"demo": "mail.messages.1.subject", "match": "contains"}}, {"wait": 1000}, {"drag": [30, 720], "to": [30, 721]}, {"wait": 900}],
     "follow": [
-      {"name": "page of a held mail as it opens", "step": 2, "still": 3, "way": "size", "strip": [30, 100, 250, 70], "select": ".menu-peek"},
+      {"name": "page of a held mail as it opens", "step": 2, "still": 3, "way": "size", "strip": [30, 100, 250, 70], "select": ".menu-peek-page"},
       {"name": "menu under the page as it opens", "step": 2, "still": 3, "way": "size", "strip": [100, 650, 200, 60], "select": ".menu-glass"},
-      {"name": "dim under the page as it opens", "step": 2, "still": 0, "way": "shade", "strip": [335, 590, 60, 160], "select": ".menu-dim"},
-      {"name": "page of a held mail as it closes", "step": 4, "still": 3, "way": "size", "strip": [30, 100, 250, 70], "select": ".menu-peek"},
-      {"name": "dim under the page as it closes", "step": 4, "still": 0, "way": "shade", "strip": [335, 590, 60, 160], "select": ".menu-dim"}
+      {"name": "dim under the page as it opens", "step": 2, "still": 0, "way": "shade", "strip": [10, 2, 380, 24], "select": ".menu-dim"},
+      {"name": "held mail as it goes back", "step": 4, "still": 5, "way": "y", "strip": [28, 492, 150, 60], "select": ".menu-peek"},
+      {"name": "dim under the page as it closes", "step": 4, "still": 0, "way": "shade", "strip": [10, 2, 380, 24], "select": ".menu-dim"}
     ]
   },
   "compose-fold": {
