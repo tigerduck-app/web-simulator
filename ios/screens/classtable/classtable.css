@@ -153,7 +153,7 @@
 .people-info::after { content: ''; position: absolute; inset: -12px -8px; }
 .people-place .list-card:empty { display: none; }
 /* The row's button spans it, with the name's over its beginning, up to the symbols. */
-.pen-pal > button { position: relative; max-width: calc(100% - 118px); margin-block: -15px; padding-block: 15px; align-self: stretch; text-align: left; }
+.pen-pal > button { position: relative; max-width: calc(100% - 98px); margin: -15px 0 -15px -20px; padding: 15px 0 15px 20px; align-self: stretch; text-align: left; }
 .pen-pal > button:first-child { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0 20px 0 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .pen-pal > button:first-child > span { width: 30px; display: grid; place-content: center; }
 .penpal-head { background: none; padding: 15px 0 15.2px; display: grid; grid-template-columns: 185px; justify-content: end; gap: 4px; white-space: nowrap; }
