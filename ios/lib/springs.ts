@@ -121,7 +121,7 @@ export function animateTo(value: MotionValue<number>, to: number, options: Optio
   // Read before `start`, which stops the running animation first.
   const { onComplete, kick = 0, velocity = value.isAnimating() ? value.getVelocity() : kick * way, ...transition } = options;
   const far = Math.abs(way) + Math.abs(velocity) / 10 || 1;
-  if (transition.duration === 0) {
+  if (transition.duration === 0 || (!way && !velocity)) {
     value.stop();
     value.set(to);
     onComplete?.();
