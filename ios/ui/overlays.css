@@ -68,7 +68,7 @@
 /* The app lifts a card as the press left it, a quarter of the page showing through; only one that is ignored it lifts whole. */
 .menu-lifted:has(> .card:not([data-ignored]))::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; background: rgb(from var(--bg) r g b / 0.25); }
 .menu-lifted > * { margin: 0; }
-.menu-peek { --lift-corner: 30px; }
+.menu-peek { --lift-corner: 30px; --lift-blur: 0 0 38px; --lift-shade: 0.288; }
 /* iOS draws the page at its own size and makes the picture smaller: with the hint the browser does so too. */
 .menu-peek-page { width: 402px; border-radius: calc(30px * 402 / 370 * var(--smooth)); corner-shape: var(--smooth-shape); overflow: hidden; transform-origin: 0 0; will-change: transform; }
 .menu-peek-row { position: absolute; top: 0; left: 0; transform-origin: 0 0; }

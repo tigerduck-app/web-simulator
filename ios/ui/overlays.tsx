@@ -690,7 +690,9 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
     const [width, height] = [node.offsetWidth, node.offsetHeight];
     const middle = anchor.left + anchor.width / 2;
     if (peek) {
-      const top = toPixel(Math.min(PEEK_END - height - PEEK_GAP - PEEK.height, Math.max(LIFT_TOP, anchor.top + anchor.height / 2 - PEEK.height / 2)));
+      // `offsetHeight` is a whole number, and a row of symbols is not.
+      const high = parseFloat(getComputedStyle(node).height);
+      const top = toPixel(Math.min(PEEK_END - high - PEEK_GAP - PEEK.height, Math.max(LIFT_TOP, anchor.top + anchor.height / 2 - PEEK.height / 2)));
       return setPlace({ left: (402 - width) / 2, top: top + PEEK.height + PEEK_GAP, peek: new DOMRect(PEEK.left, top + 1 / 3, PEEK.width, PEEK.height) });
     }
     const grown = lifts ? grow(anchor) : anchor;

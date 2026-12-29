@@ -911,6 +911,12 @@
     1.11765,
     -0
   ],
+  "chevron.left.forwardslash.chevron.right@regular~menu" : [
+    1.64706,
+    1.13725,
+    1.13725,
+    0
+  ],
   "chevron.left@regular" : [
     0.72619,
     1.03571,
@@ -1091,6 +1097,12 @@
     1.23529,
     0
   ],
+  "doc.plaintext@regular~menu" : [
+    1.09804,
+    1.23529,
+    1.23529,
+    0
+  ],
   "doc.richtext.fill@regular" : [
     1.07143,
     1.22619,
@@ -1135,6 +1147,12 @@
   ],
   "doc.richtext@regular~17.zh" : [
     1.07843,
+    1.23529,
+    1.23529,
+    0
+  ],
+  "doc.richtext@regular~menu" : [
+    1.09804,
     1.23529,
     1.23529,
     0
