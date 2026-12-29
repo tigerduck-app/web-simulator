@@ -104,7 +104,7 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
     </>
   );
   return (
-    <Motion ref={slot} className="detail-slot" data-front={front ? '' : undefined} live={{ opacity }}>
+    <Motion ref={slot} className="detail-slot" data-front={front ? '' : undefined} inert={covered} live={{ opacity }}>
       <Motion className="card detail-card" data-edge={edge} data-changed={changed ? '' : undefined} live={{ width, height }}>
         {shown && (copies || cut) ? (
           <Pressable press="none" className="detail-holds" aria-label={copies ? `${label}, ${shown}` : joined(label, spoken ?? shown)} aria-description={copies ? t('class_table_copy_location') : undefined} aria-expanded={cut ? open : undefined} onClick={act} {...hold}>

@@ -2,6 +2,7 @@ import { useLocale } from '../../lib/i18n';
 import { BackButton } from '../../ui/bar';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { List, Section } from '../../ui/list';
+import { setText } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { NothingFound } from '../../ui/NothingFound';
 import { Page } from '../../ui/Page';
@@ -41,7 +42,7 @@ export function PenPalListPage() {
                     >
                       {SHARED.map(([shared]) => <span key={shared} style={{ color: person.allows![shared] ? 'var(--accent)' : 'var(--gray-3)' }}><Icon name={SYMBOLS[shared]} size={17} /></span>)}
                     </Pressable>
-                    <Pressable aria-description={t('class_table_rename_title')} onClick={() => rename(person)}>{person.name}</Pressable>
+                    <Pressable aria-description={t('class_table_rename_title')} onClick={() => rename(person)}><span className="lines">{setText(person.name)}</span></Pressable>
                   </div>
                 </SwipeRow>
               </div>

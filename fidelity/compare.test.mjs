@@ -103,6 +103,14 @@ test('a text listed again inside its control is not a control of its own', () =>
   assert.equal(compareControls([day, element('button', 'Next', [143, 193, 8, 33])], [day]).length, 1);
 });
 
+test("a list's row that is one button speaks for the buttons in it", () => {
+  const row = element('button', 'Lin Hsiao-Hu', [16, 167, 370, 52]);
+  const symbols = element('button', 'calendar, person 3 fill', [90, 182, 276, 22]);
+  assert.deepEqual(compareControls([element('cell', '', row.frame), row, symbols], [row]), []);
+  assert.equal(compareControls([row, symbols], [row]).length, 1);
+  assert.equal(compareControls([element('cell', '', row.frame), row, element('button', 'Next', [16, 240, 370, 52])], [row]).length, 1);
+});
+
 test('controls are cut at the screen and at the tab bar', () => {
   const rows = [element('button', 'Row', [-300, 760, 1000, 90]), element('button', 'Under', [100, 800, 100, 40])];
   const app = [...rows, element('tabbar', '', [21, 791, 360, 62]), element('button', '首頁', [25, 795, 72, 54])];
