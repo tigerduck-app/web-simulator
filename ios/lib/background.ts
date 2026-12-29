@@ -1,6 +1,6 @@
 import { seen } from './seen';
 
-/** What nobody has asked for yet, the nearest first. */
+/** What nobody has asked for yet. */
 const parts: (() => Promise<unknown>)[] = [];
 const pictures: string[] = [];
 
@@ -16,17 +16,8 @@ export function picturesLater(urls: readonly string[]): void {
   pictures.push(...urls);
 }
 
-/** Moves the parts that are named from now on before the rest, once the returned function is called. */
-export function newOnesFirst(): () => void {
-  const before = new Set(parts);
-  return () => {
-    const isNew = (part: (typeof parts)[number]) => !before.has(part);
-    parts.splice(0, parts.length, ...parts.filter(isNew), ...parts.filter((part) => !isNew(part)));
-  };
-}
-
 /** So many pictures are fetched at a time. */
-const AT_ONCE = 8;
+const AT_ONCE = 48;
 
 /** Waits until nothing on the phone moves, the browser has nothing to do and the phone is seen. */
 async function quiet(): Promise<void> {
@@ -38,7 +29,7 @@ async function quiet(): Promise<void> {
 
 let fetching = false;
 
-/** Fetches all that is left, a part and some pictures at a time, unless the visitor saves data. What does not come is left to the page that needs it, and without a network all waits for one. */
+/** Fetches all that is left, unless the visitor saves data: the code of every page at once, so that none is waited for, then the pictures. What does not come is left to the page that needs it, and without a network all waits for one. */
 export async function fetchRest(): Promise<void> {
   if (fetching || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
   fetching = true;
@@ -47,11 +38,9 @@ export async function fetchRest(): Promise<void> {
   };
   while (navigator.onLine && (parts.length || pictures.length)) {
     await quiet();
-    const part = parts.shift();
-    await Promise.all([
-      part?.().catch(() => failed(parts, part)),
-      ...pictures.splice(0, AT_ONCE).map((src) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: () => done(failed(pictures, src)), fetchPriority: 'low', src }))),
-    ]);
+    // A part may name others, which come next.
+    if (parts.length) await Promise.all(parts.splice(0).map((part) => part().catch(() => failed(parts, part))));
+    else await Promise.all(pictures.splice(0, AT_ONCE).map((src) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: () => done(failed(pictures, src)), fetchPriority: 'low', src }))));
   }
   fetching = false;
   if (parts.length || pictures.length) addEventListener('online', fetchRest, { once: true });

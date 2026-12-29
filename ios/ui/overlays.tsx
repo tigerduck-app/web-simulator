@@ -47,7 +47,7 @@ export interface SheetOptions {
   detents?: Detent[];
   /** Covers the whole screen and cannot be dragged away. */
   full?: boolean;
-  /** Shows the grabber on a sheet of one height too. */
+  /** Shows the grabber on a sheet of one height too, or on none. */
   grabber?: boolean;
   /** A flick closes it from its full height too: the app's `flickClosesSheet`. */
   flicks?: boolean;
@@ -72,7 +72,12 @@ export interface MenuSection {
   /** SwiftUI's ControlGroup: small buttons side by side in one row, which leave the menu open. */
   controls?: { label: string; icon?: Symbol; text?: string; disabled?: boolean; onSelect: () => void }[];
   items: MenuItem[];
+  /** Its items stand side by side as symbols, without their words. */
+  icons?: boolean;
 }
+
+/** A page that a held element shows over its menu, in place of itself. A tap on it goes there. */
+export interface Peek { page: ReactNode; open: () => void }
 
 export interface AlertButton {
   label: string;
@@ -93,6 +98,9 @@ export interface AlertOptions {
   content?: ReactNode;
 }
 
+/** A confirmation may have no title. `tip`: only some words, which go by themselves. */
+export type DialogOptions = Omit<AlertOptions, 'title' | 'field' | 'content'> & { title?: string; tip?: string };
+
 type MenuSections = MenuSection[] | (() => MenuSection[]);
 /** The held row of a plain list, which VoiceOver still finds at its place while the list's cell is lifted. */
 type HeldRow = { label: string; box: DOMRect };
@@ -101,12 +109,14 @@ export interface Overlays {
   /** `sections` as a function is called on every render of the menu and may use hooks, for a menu that changes while open. */
   /** `picker`: the control stands at a row's end, and its menu covers it from that end. `held`: the finger is still
       on it, so the menu starts from it as large as the press has made it. */
-  menu: (anchor: Element, sections: MenuSections, from?: 'picker' | 'held' | 'back') => void;
+  menu: (anchor: Element, sections: MenuSections, from?: 'picker' | 'held' | 'back' | 'text') => void;
   /** The menu of a held element, which lifts off the page. `row`: the control in it that is held. Use `ContextMenu`. */
-  contextMenu: (element: HTMLElement, sections: MenuSection[]) => void;
+  contextMenu: (element: HTMLElement, sections: MenuSection[], peek?: Peek) => void;
   alert: (options: AlertOptions) => void;
   /** SwiftUI's `confirmationDialog`, which iOS 26 grows out of the control that asked. */
-  dialog: (options: AlertOptions, anchor?: Element | null) => void;
+  dialog: (options: DialogOptions, anchor?: Element | null) => void;
+  /** A popover that names what was tapped, for two seconds. */
+  tip: (anchor: Element, text: string) => void;
   /** The app's toast of the page or sheet that shows; another message takes the place of the one that is there. */
   toast: (message: string) => void;
 }
@@ -161,9 +171,10 @@ export const useSheet = () => useContext(SheetContext);
 
 type Layer = { key: number; opener: Element | null; free?: boolean } & (
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
-  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; grew?: number; glass?: DOMRect }
+  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: 'picker' | 'held' | 'back' | 'text'; grew?: number; glass?: DOMRect }
   | { kind: 'alert'; options: AlertOptions }
-  | { kind: 'dialog'; options: AlertOptions; anchor: DOMRect | null }
+  /** `asked`: the name of the button that asked, for a dialog without a title. */
+  | { kind: 'dialog'; options: DialogOptions; anchor: DOMRect | null; source?: HTMLElement; asked?: string }
 );
 
 /** Shows sheets, menus and alerts over the app, each over the ones before it. Only the topmost takes input. */
@@ -212,13 +223,17 @@ export function OverlayHost({ children }: { children: ReactNode }) {
           if (source.isConnected && !source.closest('[inert], .nav[data-moving]')) open();
         }, wait);
       },
-      contextMenu: (element, sections) => {
+      contextMenu: (element, sections, peek) => {
         // Of a cell's rows iOS keeps the last within reach.
         const row = element.offsetWidth > 370 ? [element, ...element.querySelectorAll<HTMLElement>('*')].findLast((part) => part.matches('button')) : undefined;
-        add({ kind: 'menu', source: element, anchor: atRest(element), sections, lifts: true, row: row && { label: row.getAttribute('aria-label') ?? row.innerText, box: atRest(row) } });
+        add({ kind: 'menu', source: element, anchor: atRest(element), sections, peek, lifts: true, row: row && { label: row.getAttribute('aria-label') ?? row.innerText, box: atRest(row) } });
       },
       alert: (options) => add({ kind: 'alert', options }),
-      dialog: (options, anchor) => add({ kind: 'dialog', options, anchor: anchor ? atRest(anchor) : null }),
+      dialog: (options, anchor) => {
+        const source = anchor?.closest<HTMLElement>('.bar-glass') ?? undefined;
+        add({ kind: 'dialog', options, anchor: anchor ? atRest(source ?? anchor) : null, source, asked: anchor?.getAttribute('aria-label') ?? undefined });
+      },
+      tip: (anchor, tip) => add({ kind: 'dialog', options: { tip, buttons: [] }, anchor: atRest(anchor) }),
       toast: (message) => {
         const page = sheeted.current ? null : [...document.querySelectorAll('.tab-page:not([data-away]) > .nav > .nav-page')].at(-1) ?? null;
         setToasts((list) => {
@@ -240,7 +255,9 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const opener = backTo.current;
     backTo.current = null;
-    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    if (!(opener instanceof HTMLElement)) return;
+    // What was removed by its own menu leaves the focus to the sheet it was in.
+    (opener.isConnected ? opener : [...document.querySelectorAll<HTMLElement>('.layer > .sheet')].at(-1))?.focus({ preventScroll: true });
   }, [layers]);
 
   const toastOf = ({ key, ...toast }: ToastState) => (
@@ -261,9 +278,9 @@ export function OverlayHost({ children }: { children: ReactNode }) {
         const above = layers.slice(index + 1);
         const props = { gone: (draws?: boolean) => remove(layer, draws), inert: above.some((other) => !other.free) };
         if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} covered={above.some((other) => other.kind === 'sheet')} content={layer.content} toasts={layer === top ? toasts.filter(({ page }) => !page).map(toastOf) : null} />;
-        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} from={layer.from} grew={layer.grew} glass={layer.glass} />;
+        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} peek={layer.peek} from={layer.from} grew={layer.grew} glass={layer.glass} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
-        return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} />;
+        return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} source={layer.source} asked={layer.asked} />;
       })}
       {toasts.map((toast) => toast.page && createPortal(toastOf(toast), toast.page, String(toast.key)))}
     </OverlaysContext.Provider>
@@ -466,7 +483,7 @@ function Sheet({ content, toasts, covered, detents: first = ['large'], full, fli
           if (!kept.current) settle(GONE);
         }}
       >
-        {grabber || tops.length > 1 ? (
+        {grabber ?? tops.length > 1 ? (
           <button type="button" className="sheet-grabber" aria-label={SYSTEM[locale].grabber} onClick={() => settle(tops[(tops.indexOf(resting.current) - 1 + tops.length) % tops.length])} />
         ) : null}
         <SheetContext.Provider value={api}>{content}</SheetContext.Provider>
@@ -538,14 +555,14 @@ function useLeave(gone: LayerProps['gone']) {
 }
 
 /** Pours the control, or the `glass` that was still going back to it, into the panel when it has its place, and back when it leaves. */
-function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean, leaving: boolean, done: (draws?: boolean) => void, glass?: DOMRect) {
+function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean, leaving: boolean, done: (draws?: boolean) => void, { glass, radius = 33 }: { glass?: DOMRect; radius?: number } = {}) {
   const shell = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const over = useLatest(done);
   useLayoutEffect(() => {
     if (!placed || !anchor) return;
     const { offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height } = content.current!.parentElement!;
-    const parts = { shell: shell.current!, content: content.current!, control: anchor, panel: new DOMRect(x, y, width, height), radius: Math.min(33, height / 2) };
+    const parts = { shell: shell.current!, content: content.current!, control: anchor, panel: new DOMRect(x, y, width, height), radius: Math.min(radius, height / 2) };
     source?.setAttribute('data-in-menu', '');
     let free: ReturnType<typeof setTimeout> | undefined;
     if (leaving) {
@@ -559,7 +576,7 @@ function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean
       goingBack.delete(source);
       comesBack(source);
     };
-  }, [placed, leaving, anchor, source, glass]);
+  }, [placed, leaving, anchor, source, glass, radius]);
   return { shell, content };
 }
 
@@ -616,6 +633,11 @@ const LIFT = 1.15;
 const LIFT_MOST = 26;
 /** 16 pt under the status bar. */
 const LIFT_TOP = 78;
+/** The page of a `Peek` is as wide as the screen and has six tenths of its height; UIKit draws it small enough for 16 pt beside it. */
+const PEEK = { left: 16, width: 370, height: (HEIGHT * 0.6 * 370) / 402 };
+/** Its menu stands this far under it, and ends here at the latest. */
+const PEEK_GAP = 16;
+const PEEK_END = 824;
 function grow(box: DOMRect): DOMRect {
   const by = Math.min(LIFT, 1 + LIFT_MOST / Math.max(box.width, box.height), 370 / box.width);
   // Its sides are whole pixels. WebKit keeps lengths in 64ths of a point, a little under the app's.
@@ -649,13 +671,13 @@ const heldStyle = (element: Element): CSSProperties => {
   return Object.fromEntries(HELD_STYLES.map((name) => [name, style.getPropertyValue(name)]).filter(([, value]) => value));
 };
 
-function Menu({ source, anchor, sections: first, lifts, row, from, grew = 0, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; from?: 'picker' | 'held' | 'back'; grew?: number; glass?: DOMRect }) {
+function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 0, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: 'picker' | 'held' | 'back' | 'text'; grew?: number; glass?: DOMRect }) {
   const { leaving, leave, leaveBy, done } = useLeave(gone);
   /** The submenus gone into, by their items' labels. */
   const [path, setPath] = useState<string[]>([]);
   const panel = useRef<HTMLDivElement>(null);
-  const [look] = useState(() => (lifts ? heldStyle(source) : undefined));
-  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+  const [look] = useState(() => heldStyle(source));
+  const [place, setPlace] = useState<{ left: number; top: number; peek?: DOMRect } | null>(null);
   const label = path[path.length - 1];
   const sections = path.reduce(
     (list, name) => list.flatMap((section) => section.items).find((item) => item.label === name)?.items ?? list,
@@ -668,14 +690,21 @@ function Menu({ source, anchor, sections: first, lifts, row, from, grew = 0, gla
     const node = panel.current!;
     const [width, height] = [node.offsetWidth, node.offsetHeight];
     const middle = anchor.left + anchor.width / 2;
+    if (peek) {
+      // `offsetHeight` is a whole number, and a row of symbols is not.
+      const high = parseFloat(getComputedStyle(node).height);
+      const top = toPixel(Math.min(PEEK_END - high - PEEK_GAP - PEEK.height, Math.max(LIFT_TOP, anchor.top + anchor.height / 2 - PEEK.height / 2)));
+      return setPlace({ left: (402 - width) / 2, top: top + PEEK.height + PEEK_GAP, peek: new DOMRect(PEEK.left, top + 1 / 3, PEEK.width, PEEK.height) });
+    }
     const grown = lifts ? grow(anchor) : anchor;
     // A narrow held element has the menu at its own edge, on the side it is nearer to.
     const beside = middle < 201 ? grown.left : grown.right - width;
-    const left = from === 'held' ? Math.min(402 - MENU_EDGE, anchor.right + HELD_REACH) - width : lifts && anchor.width > 370 ? 16 : lifts && grown.width < width ? Math.min(402 - 16 - width, Math.max(16, beside)) : Math.min(402 - MENU_EDGE - width, Math.max(MENU_EDGE, middle - width / 2));
+    const left = from === 'held' ? Math.min(402 - MENU_EDGE, anchor.right + HELD_REACH) - width : lifts && anchor.width > 370 ? 16 : lifts && grown.width < width ? Math.min(402 - 16 - width, Math.max(16, beside)) : from === 'text' ? Math.min(402 - MENU_EDGE - width, Math.max(MENU_EDGE, beside)) : Math.min(402 - MENU_EDGE - width, Math.max(MENU_EDGE, middle - width / 2));
     // A bar's menu grows over its control; a held element's stands beside it, on the side with more room.
     const below = lifts ? anchor.top + anchor.height / 2 < HEIGHT / 2 : anchor.top + height < HEIGHT - 40;
     const gap = lifts ? grown.height + 16 : from === 'held' ? -3.33 : -0.67 - grew;
-    const top = below ? grown.top + gap : grown.bottom - gap - height;
+    // Over a control it stands as much higher, whichever way it grows.
+    const top = below ? grown.top + gap : grown.bottom - (lifts || from ? gap : -gap) - height;
     if (from === 'picker') {
       const y = anchor.top + anchor.height / 2;
       const over = y > HEIGHT / 2;
@@ -687,25 +716,25 @@ function Menu({ source, anchor, sections: first, lifts, row, from, grew = 0, gla
       // One row stands where the first of several does.
       top: Math.min(HEIGHT - 34 - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : 0)) : Math.ceil(top * 3 - 0.1) / 3) + (single && !lifts && from !== 'held' ? 1.33 : 0)),
     });
-  }, [anchor, path, lifts, from, grew, source, single]);
+  }, [anchor, path, lifts, peek, from, grew, source, single]);
   // Before it has its place it is hidden, and takes no focus.
   useLayoutEffect(() => {
     if (place) panel.current!.focus({ preventScroll: true });
   }, [place]);
 
-  const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done, glass);
+  const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done, { glass });
   useMouseScroll(content, 'y');
   // The held element's copy above the dimmed page.
   const up = grow(anchor);
   const [wide, high] = up.width > anchor.width ? pictured(anchor) : [anchor.width, anchor.height];
-  const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, wider: up.width / wide, higher: up.height / high, anchor, leaving, done }, panel, shell, content);
+  const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, wider: up.width / wide, higher: up.height / high, anchor, page: place?.peek, leaving, done }, panel, shell, content);
   useLayoutEffect(() => {
     if (!lifts) return;
     const copy = source.cloneNode(true) as HTMLElement;
     copy.removeAttribute('data-pressed');
     Object.assign(copy.style, { scale: '', width: `${anchor.width}px`, height: `${anchor.height}px`, clipPath: wide < anchor.width || high < anchor.height ? `inset(0 ${anchor.width - wide}px ${anchor.height - high}px 0)` : '' });
-    lifted.current!.replaceChildren(copy);
-  }, [lifts, source, anchor, wide, high, lifted]);
+    (peek ? lifted.current!.children[1] : lifted.current!).replaceChildren(copy);
+  }, [lifts, peek, source, anchor, wide, high, lifted]);
 
   useSlideToChoose(panel, from === 'back');
   useLayoutEffect(() => {
@@ -715,17 +744,39 @@ function Menu({ source, anchor, sections: first, lifts, row, from, grew = 0, gla
   }, [lifts, source]);
 
   return (
-    <div className="layer" style={look} inert={inert || leaving} onPointerDown={(event) => (event.target as Element).closest('.menu') === null && leaveBy(event)}>
+    <div
+      className="layer"
+      style={look}
+      inert={inert || leaving}
+      onPointerDown={(event) => (event.target as Element).closest('.menu, .menu-peek') === null && leaveBy(event)}
+      onKeyDown={(event) => {
+        // The page over a menu is one of its stops.
+        if (trapTab(event, event.currentTarget)) return;
+        const rows = [...panel.current!.querySelectorAll<HTMLElement>('button:not(:disabled)')];
+        const at = rows.indexOf(document.activeElement as HTMLElement);
+        if (event.key === 'ArrowDown') rows[(at + 1) % rows.length]?.focus();
+        else if (event.key === 'ArrowUp') rows[(at - 1 + rows.length) % rows.length]?.focus();
+        else if (event.key === 'Escape') leave();
+        else return;
+        event.preventDefault();
+      }}
+    >
       {lifts ? (
         <>
           <div ref={dim} className="menu-dim menu-dim-lifts" data-leaving={leaving ? '' : undefined} />
-          <div
+          {peek ? (
+            <div ref={lifted} className="menu-lifted menu-peek" style={{ left: PEEK.left, top: place?.peek?.y }}>
+              <div className="menu-peek-page" aria-hidden="true" inert>{peek.page}</div>
+              <div className="menu-peek-row" aria-hidden="true" inert />
+              <button type="button" aria-label={source.closest('[aria-label]')?.getAttribute('aria-label') ?? undefined} onClick={() => leave(peek.open)} />
+            </div>
+          ) : <div
             ref={lifted}
             className="menu-lifted"
             style={{ left: toLeftPixel(up.left) + (up.width - wide) / 2, top: toPixel(up.top) + (up.height - high) / 2 + (up.width <= anchor.width ? SUNK : 0), width: wide, height: high }}
             aria-hidden="true"
             inert
-          />
+          />}
           {row ? <button type="button" tabIndex={-1} aria-label={row.label} style={{ position: 'absolute', left: row.box.left, top: row.box.top, width: row.box.width, height: row.box.height }} onClick={() => leave()} /> : null}
         </>
       ) : null}
@@ -735,16 +786,6 @@ function Menu({ source, anchor, sections: first, lifts, row, from, grew = 0, gla
         tabIndex={-1}
         className={['menu', lifts && 'menu-beside', single && 'menu-of-one', checks && 'menu-with-checks'].filter(Boolean).join(' ')}
         style={place ? { left: place.left, top: place.top } : { visibility: 'hidden' }}
-        onKeyDown={(event) => {
-          if (trapTab(event, event.currentTarget)) return;
-          const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)')];
-          const at = rows.indexOf(document.activeElement as HTMLElement);
-          if (event.key === 'ArrowDown') rows[(at + 1) % rows.length]?.focus();
-          else if (event.key === 'ArrowUp') rows[(at - 1 + rows.length) % rows.length]?.focus();
-          else if (event.key === 'Escape') leave();
-          else return;
-          event.preventDefault();
-        }}
       >
         <div ref={shell} className="menu-glass glass" />
         <div ref={content} className="menu-content">
@@ -759,7 +800,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, grew = 0, gla
             key={index}
             role="group"
             aria-label={section.title}
-            className="menu-section"
+            className={section.icons ? 'menu-section menu-icons' : 'menu-section'}
           >
             {section.title ? <div className="menu-title footnote">{section.title}</div> : null}
             {section.controls ? (
@@ -777,6 +818,7 @@ function Menu({ source, anchor, sections: first, lifts, row, from, grew = 0, gla
                 key={at}
                 press="none"
                 className={item.destructive ? 'menu-row menu-destructive' : 'menu-row'}
+                aria-label={section.icons ? item.label : undefined}
                 role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
                 aria-checked={item.checked}
                 aria-haspopup={item.items ? 'menu' : undefined}
@@ -785,10 +827,10 @@ function Menu({ source, anchor, sections: first, lifts, row, from, grew = 0, gla
               >
                 {item.checked ? <Icon className="menu-check" name={sf('checkmark', 'semibold')} size={12} /> : null}
                 {item.icon ? <MenuIcon name={item.icon} /> : null}
-                <span className="menu-label">
+                {section.icons ? null : <span className="menu-label">
                   <span>{setText(item.label, 2)}</span>
                   {item.subtitle ? <small>{item.subtitle}</small> : null}
-                </span>
+                </span>}
                 {item.items ? <Icon name={sf('chevron.right', 'semibold')} size={13} /> : null}
               </Pressable>
             ))}
@@ -878,6 +920,8 @@ function AlertChoice({ label, role, disabled, onSelect, text = '', leave }: Aler
   );
 }
 
+/** The app takes a tip away after this. */
+const TIP_MS = 2000;
 const TAIL = 13;
 /** Its glass is a little lower, where its sides would meet the panel. */
 const TAIL_HIGH = 12.45;
@@ -886,10 +930,19 @@ const TAIL_IN = 50;
 /** The tail's sides from the panel's edge over its tip, pointing up. */
 const TAIL_LINE = 'M2 13C4.2 13 5.2 12.1 6.6 10.6L14.4 1.9C15.8 0.1 18.2 0.1 19.6 1.9L27.4 10.6C28.8 12.1 29.8 13 32 13';
 
-interface Placed { left: number; top: number; tail: number; down: boolean; inside: boolean; from: DOMRect }
+/** How close to the screen's sides one comes; one that grows out of a bar, or that only says something, stays further off. */
+const EDGE = 16;
+const BAR_EDGE = 28;
 
-/** iOS's popover for a confirmation: it points at the control that asked, or stands in the middle of a whole sheet that did. */
-function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions & LayerProps & { anchor: DOMRect | null }) {
+/** `tail`: where its tip is, unless it has none. */
+interface Placed { left: number; top: number; tail?: number; down?: boolean; corners?: string; from: DOMRect }
+
+/** A tip's corners. Those beside its tail have only the room up to that. */
+const TIP_CORNER = 'calc(24px * var(--smooth))';
+const besideTail = (room: number) => `min(${TIP_CORNER}, ${room - 16}px)`;
+
+/** iOS's popover for a confirmation: it grows out of a bar's button as a menu does, points at another control that asked, or stands in the middle of a whole sheet that did. */
+function Dialog({ title, tip, message, buttons, anchor, source, asked, gone, inert }: DialogOptions & LayerProps & { anchor: DOMRect | null; source?: HTMLElement; asked?: string }) {
   const { t } = useLocale();
   const said = useWrap<HTMLDivElement>(message);
   const { leaving, leave, leaveBy, done } = useLeave(gone);
@@ -898,33 +951,45 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
   const [placed, setPlaced] = useState<Placed | undefined>();
   useLayoutEffect(() => {
     const box = node.current!;
-    const [width, height] = [box.offsetWidth, box.offsetHeight];
+    // SwiftUI gives a text whole pixels.
+    const [width, height] = [Math.ceil(parseFloat(getComputedStyle(box).width) * 3 - 0.01) / 3, box.offsetHeight];
     const middle = anchor ? anchor.left + anchor.width / 2 : 201;
-    const left = Math.min(402 - 16 - width, Math.max(16, middle - width / 2));
-    const tail = Math.min(width - TAIL_IN, Math.max(TAIL_IN, middle - left));
+    if (anchor && source) return setPlaced({ left: Math.min(402 - BAR_EDGE - width, Math.max(BAR_EDGE, middle - width / 2)), top: anchor.top, from: anchor });
+    const edge = tip ? BAR_EDGE : EDGE;
+    const left = Math.min(402 - edge - width, Math.max(edge, tip ? Math.ceil(middle - width / 2) : middle - width / 2));
+    const reach = Math.min(tip ? 17 : TAIL_IN, width / 2);
+    const tail = Math.min(width - reach, Math.max(reach, middle - left));
     // One that no control asked for stands at the bottom and points at the page.
     const down = anchor !== null && anchor.top - TAIL - height >= 62;
     // One of a whole sheet has no room beside it, and stands in its middle.
     const inside = anchor !== null && !down && anchor.bottom + TAIL + height > HEIGHT - 28;
     const top = !anchor ? HEIGHT - 28 - height : down ? anchor.top - TAIL - height : inside ? toPixel(anchor.top + (anchor.height - height) / 2 - 0.67) : anchor.bottom + TAIL;
-    setPlaced({ left, top, tail, down, inside, from: anchor && !inside ? anchor : new DOMRect(left + tail - 1, inside ? top + height / 2 : top - TAIL, 2, 2) });
-  }, [anchor]);
+    const beside = [besideTail(tail), besideTail(width - tail)];
+    const corners = tip && (down ? [TIP_CORNER, TIP_CORNER, beside[1], beside[0]] : [...beside, TIP_CORNER, TIP_CORNER]).join(' ');
+    setPlaced({ left, top, corners, tail: inside ? undefined : tail, down, from: anchor && !inside ? anchor : new DOMRect(left + tail - 1, inside ? top + height / 2 : top - TAIL, 2, 2) });
+  }, [anchor, source]);
   // Hidden until it has its place, it would not take the focus before.
   useLayoutEffect(() => {
     if (placed) node.current!.focus({ preventScroll: true });
   }, [placed]);
-  // The control stays in sight, unlike one that becomes a menu.
-  const { shell, content } = usePour(null, placed?.from ?? null, placed !== undefined, leaving, done);
+  useEffect(() => {
+    if (!tip) return;
+    const timer = setTimeout(leave, TIP_MS);
+    return () => clearTimeout(timer);
+  }, [tip, leave]);
+  // A control outside a bar stays in sight, unlike one that becomes a menu.
+  const { shell, content } = usePour(source ?? null, placed?.from ?? null, placed !== undefined, leaving, done, tip ? { radius: 24 } : undefined);
   const choices = buttons.filter((button) => button.role !== 'cancel');
   const cancel = buttons.find((button) => button.role === 'cancel');
   return (
     <div className="layer" inert={inert || leaving} onPointerDown={(event) => event.target === event.currentTarget && leaveBy(event, () => cancel?.onSelect?.(''))}>
       <div
         ref={node}
-        className={placed?.down ? 'menu dialog dialog-over' : 'menu dialog'}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby={id}
+        className={['menu dialog', placed?.down && 'dialog-over', tip && 'dialog-tip'].filter(Boolean).join(' ')}
+        role={tip ? 'status' : 'alertdialog'}
+        aria-modal={tip ? undefined : 'true'}
+        aria-labelledby={title || tip ? id : undefined}
+        aria-label={title || tip ? undefined : asked}
         tabIndex={-1}
         style={placed ? { left: placed.left, top: placed.top } : { visibility: 'hidden' }}
         onKeyDown={(event) => {
@@ -934,15 +999,16 @@ function Dialog({ title, message, buttons, anchor, gone, inert }: AlertOptions &
           leave(() => cancel?.onSelect?.(''));
         }}
       >
-        <div ref={shell} className="menu-glass glass" style={{ ['--tail-x' as string]: placed?.tail ?? 0, ['--tail' as string]: !placed || placed.inside ? 0 : placed.down ? -TAIL_HIGH : TAIL_HIGH }}>
-          {placed && !placed.inside ? <div className="dialog-tail" style={{ left: placed.tail - 17, clipPath: `path('${TAIL_LINE}z')` }} /> : null}
+        <div ref={shell} className="menu-glass glass" style={{ borderRadius: placed?.corners, ['--tail-x' as string]: placed?.tail ?? 0, ['--tail' as string]: placed?.tail === undefined ? 0 : placed.down ? -TAIL_HIGH : TAIL_HIGH }}>
+          {placed?.tail !== undefined ? <div className="dialog-tail" style={{ left: placed.tail - 17, clipPath: `path('${TAIL_LINE}z')` }} /> : null}
         </div>
         <div ref={content} className="menu-content">
-        <h2 id={id} className="headline lines">{setText(title)}</h2>
+        {tip ? <span id={id} className="subheadline">{tip}</span> : null}
+        {title ? <h2 id={id} className="headline lines">{setText(title)}</h2> : null}
         {message ? <div ref={said} className="alert-message lines">{typeof message === 'string' ? setText(message, 2) : message}</div> : null}
-        <div className="alert-buttons">
+        {tip ? null : <div className="alert-buttons">
           {choices.map((button) => <AlertChoice key={button.label} {...button} leave={leave} />)}
-        </div>
+        </div>}
         <button type="button" className="visually-hidden" onClick={() => leave(() => cancel?.onSelect?.(''))}>{cancel?.label ?? t('action_cancel')}</button>
         </div>
       </div>

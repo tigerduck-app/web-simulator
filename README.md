@@ -36,8 +36,9 @@ It fires `ready`, `touched`, `escape` and `failed`, and has `start()`, `stop()` 
 of the app that it follows, as `4.2.14`. `https://simulator.tigerduck.app/ios/version.json` says the same without a phone. The phone runs in a page of
 its own, so it neither slows the page around it nor is restyled by it; if it cannot start, the picture stays.
 
-The first screen takes some 270 KB. Once it stands, the phone fetches its other pages in the background, one after another
-and their pictures a few at a time, while nothing moves: 1.1 MB in all, and nothing for a visitor who saves data.
+The first screen takes some 270 KB. Once it stands, the phone fetches all its other pages in the background and then
+their icons, 1.1 MB in all, and the element its pictures of the other screens, 0.4 MB: no page and no change of `screen` then
+waits for the network. A visitor who saves data, and one who never sees the phone, gets none of that.
 
 The pictures are in `public/ios/posters/`. After a shot of it in all four variants,
 `uv run --quiet fidelity/posters.py <screen>` makes the one of another screen.

@@ -33,6 +33,9 @@ export function menuAt(size: number, height: number, away: [number, number]) {
   };
 }
 
+/** How the held element's picture and the page over its menu take turns, when the box is `share` of its way: how opaque the one that goes is, and the one that comes. */
+const turns = (share: number) => [within(1 - 1.8 * share), within(share)];
+
 type HTMLElementRef = { readonly current: HTMLElement | null };
 
 interface Lift {
@@ -43,18 +46,23 @@ interface Lift {
   anchor: DOMRect;
   wider: number;
   higher: number;
+  /** Where the page over the menu lies that the held element becomes. */
+  page?: DOMRect;
   leaving: boolean;
   done: () => void;
 }
 
 /** Takes a held element off the page and its menu out of it, and both back when it leaves. */
-export function useLift({ opens, source, anchor, wider, higher, leaving, done }: Lift, panel: HTMLElementRef, glass: HTMLElementRef, rows: HTMLElementRef) {
+export function useLift({ opens, source, anchor, wider, higher, page, leaving, done }: Lift, panel: HTMLElementRef, glass: HTMLElementRef, rows: HTMLElementRef) {
   const dim = useRef<HTMLDivElement>(null);
   const lifted = useRef<HTMLDivElement>(null);
   const size = useMotionValue(COMES);
   const up = useMotionValue(0);
   const scale = useMotionValue(1);
+  const grown = useMotionValue(0);
   const back = useRef(false);
+  /** Whether the page goes back from its whole size: one that is still growing turns round as it is. */
+  const whole = useRef(false);
   const over = useLatest(done);
   const bias = wider === 1 ? 1 : (higher - 1) / (wider - 1);
 
@@ -80,24 +88,47 @@ export function useLift({ opens, source, anchor, wider, higher, leaving, done }:
     const shade = () => {
       dim.current!.style.opacity = `${up.get()}`;
       lifted.current!.style.setProperty('--up', `${within(up.get())}`);
-      if (back.current && up.get() <= 0) over.current();
+      if (back.current && !page && up.get() <= 0) over.current();
     };
     const stretch = () => void (lifted.current!.style.scale = `${scale.get()} ${1 + (scale.get() - 1) * bias}`);
-    const stops = [size.on('change', draw), up.on('change', shade), scale.on('change', stretch)];
+    const become = () => {
+      const [share, from] = [grown.get(), scale.get()];
+      const [wide, high] = [anchor.width * from, anchor.height * from];
+      const between = (a: number, b: number) => a + (b - a) * share;
+      const [left, top] = [between(anchor.x + (anchor.width - wide) / 2, page!.x), between(anchor.y + (anchor.height - high) / 2, page!.y)];
+      // On the way back it has the element's height at once.
+      const [width, tall] = [between(wide, page!.width), whole.current ? high : between(high, page!.height)];
+      const [sheet, row] = lifted.current!.children as unknown as HTMLElement[];
+      const seen = whole.current ? turns(1 - share) : turns(share).reverse();
+      Object.assign(lifted.current!.style, { width: `${width}px`, height: `${tall}px`, transform: share === 1 ? '' : `translate(${left - page!.x}px, ${top - page!.y}px)` });
+      // The page begins as large as the finger made the element, wider than the box, in whose middle it lies.
+      const drawn = whole.current ? page!.width / 402 : between(from, page!.width / 402);
+      Object.assign(sheet.style, { scale: `${drawn}`, translate: `${(width - 402 * drawn) / 2}px`, height: `${tall / drawn}px`, opacity: seen[0] });
+      Object.assign(row.style, { scale: `${width / anchor.width}`, opacity: seen[1] });
+    };
+    const stops = [size.on('change', draw), up.on('change', shade), page ? grown.on('change', become) : scale.on('change', stretch)];
     draw();
     shade();
-    stretch();
+    if (page) become();
+    else stretch();
     return () => stops.forEach((stop) => stop());
-  }, [opens, anchor, bias, panel, glass, rows, size, up, scale]);
+  }, [opens, anchor, bias, page, panel, glass, rows, size, up, scale, grown]);
 
   useLayoutEffect(() => {
     if (!opens) return;
     back.current = leaving;
+    whole.current = leaving && grown.get() > 0.98;
+    // It has not come yet, and nothing would tell that it is gone.
+    if (leaving && up.get() <= 0) return over.current();
     // The finger that held it has made it grow.
     if (!leaving) scale.jump(Number(getComputedStyle(source).scale) || 1);
+    // The page goes back into the element at its own size.
+    else if (whole.current) scale.jump(1);
+    else if (page) void animateTo(scale, 1, spring('peek'));
     void animateTo(size, leaving ? GOES : 1, spring(leaving ? 'menuBack' : 'menuOut'));
     void animateTo(up, leaving ? 0 : 1, leaving ? spring('lower') : { ...spring('dim'), delay: DIMS_MS });
-    void animateTo(scale, leaving ? 1 : wider, leaving ? spring('lower') : { ...spring('lift'), ...RESTS });
-  }, [opens, leaving, source, wider, size, up, scale]);
+    if (page) void animateTo(grown, leaving ? 0 : 1, { ...spring('peek'), onComplete: () => back.current && over.current() });
+    else void animateTo(scale, leaving ? 1 : wider, leaving ? spring('lower') : { ...spring('lift'), ...RESTS });
+  }, [opens, leaving, source, wider, page, size, up, scale, grown]);
   return { dim, lifted };
 }

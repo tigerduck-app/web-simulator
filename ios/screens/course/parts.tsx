@@ -176,11 +176,11 @@ export function ListRow({ icon, color, title, titleClass = 'body', subline, trai
 
 /** A file, which a tap downloads and opens. `page` is where it is on Moodle. */
 export function FileRow({ title, item, created = null, indent, page }: { title?: string; item: FileRef; created?: number | null; indent?: number; page: string }) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const files = useFiles();
   const open = useBrowser();
   const symbol = symbolOf(kindOf(item.file.name));
-  const subline = fileSubline(item.file, created, Date.now(), locale);
+  const subline = fileSubline(item.file, created, Date.now());
   return (
     <ContextMenu
       sections={() => [{

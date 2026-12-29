@@ -23,6 +23,8 @@ export interface Attachment {
   size?: number;
   /** Its file in demo/files; what the visitor attaches has none. */
   body?: string;
+  /** The visitor's own picture, by an address only this page knows. */
+  picture?: string;
 }
 
 export interface Mail {
@@ -35,6 +37,8 @@ export interface Mail {
   from: DemoAddress;
   to: string[];
   cc: string[];
+  /** Only a draft names them. */
+  bcc?: string[];
   subject: DemoText;
   date: number;
   seen: boolean;

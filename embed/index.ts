@@ -1,7 +1,9 @@
 import frameUrl from './frame.svg?url';
 import androidFrameUrl from './frame-android.svg?url';
-import spinnerUrl from './spinner.svg?url&no-inline';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage } from './messages';
+
+/** The screens that have a picture, by platform (vite.config.ts). */
+declare const __PICTURES__: Record<string, string[]>;
 
 /** The deployment this file came from, where the simulators are too. */
 const ORIGIN = new URL(import.meta.url).origin;
@@ -22,10 +24,6 @@ const styleOf = ({ frame, screen }: (typeof PHONES)['ios']) => `
   iframe, .poster, button { left: ${frame.x}px; top: ${frame.y}px; width: ${screen.width}px; height: ${screen.height}px; border-radius: ${screen.radius}px; }
   iframe { opacity: 0; transition: opacity ${FADE_MS}ms; color-scheme: normal; pointer-events: none; }
   :host([data-ready]) iframe { opacity: 1; pointer-events: auto; }
-  .wait { left: ${frame.x + screen.width / 2 - 28}px; top: ${frame.y + screen.height / 2 - 28}px; width: 56px; height: 56px; visibility: hidden; pointer-events: none; }
-  :host([data-running]:not([data-ready])) .wait { visibility: visible; animation: turn .8s steps(8) infinite, show .2s .4s backwards; }
-  @keyframes turn { to { transform: rotate(360deg); } }
-  @keyframes show { from { opacity: 0; } }
   .frame { inset: 0; width: 100%; height: 100%; pointer-events: none; }
   button { background: none; cursor: pointer; }
   :host([data-running]) button { display: none; }
@@ -34,6 +32,9 @@ const styleOf = ({ frame, screen }: (typeof PHONES)['ios']) => `
 const PICTURE_MS = 1000;
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+/** The pictures of other screens, by address: a browser takes one that is held here from its memory. */
+const pictures = new Map<string, HTMLImageElement>();
 
 /**
  * `<tigerduck-simulator platform="ios" screen="library" lang="zh" theme="dark" loading="tap">`
@@ -88,11 +89,13 @@ export class TigerDuckSimulator extends HTMLElement {
     if (!this.#seen) return;
     if (this.#opening) this.#wait(READY_MS);
     else if (this.#isBehind) void this.#change();
+    this.#fetchPictures();
   });
+
+  #onVisibility = () => this.#fetchPictures();
 
   constructor() {
     super();
-    const wait = Object.assign(document.createElement('img'), { className: 'wait', alt: '', src: new URL(spinnerUrl, ORIGIN).href });
     Object.assign(this.#frame, { className: 'frame', alt: '' });
     this.#poster.className = 'poster';
     this.#poster.alt = '';
@@ -102,7 +105,7 @@ export class TigerDuckSimulator extends HTMLElement {
       this.#retried = false;
       this.start(true);
     };
-    this.#stage.append(this.#poster, this.#button, wait, this.#frame);
+    this.#stage.append(this.#poster, this.#button, this.#frame);
     this.#root.append(this.#style, this.#stage);
   }
 
@@ -133,6 +136,7 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#fit();
     this.#show();
     addEventListener('message', this.#onMessage);
+    document.addEventListener('visibilitychange', this.#onVisibility);
     this.#auto = this.getAttribute('loading') === 'tap' ? 'over' : 'waits';
     this.#retried = false;
     this.#near.observe(this);
@@ -144,13 +148,17 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#near.disconnect();
     this.#sight.disconnect();
     removeEventListener('message', this.#onMessage);
+    document.removeEventListener('visibilitychange', this.#onVisibility);
     this.stop();
   }
 
   attributeChangedCallback(name: string, last: string | null, value: string | null) {
     if (!this.isConnected || last === value) return;
     this.#show();
-    if (name === 'theme') this.#send({ type: MARK, theme: this.#state.theme });
+    if (name === 'theme') {
+      this.#send({ type: MARK, theme: this.#state.theme });
+      this.#fetchPictures();
+    }
     // It counts from the next screen on.
     else if (name !== 'interval') void this.#change();
   }
@@ -198,6 +206,7 @@ export class TigerDuckSimulator extends HTMLElement {
       return;
     }
     this.toggleAttribute('data-ready', true);
+    this.#fetchPictures();
     this.#iframe.style.pointerEvents = this.#playing ? 'none' : '';
     this.#pinging = window.setInterval(() => {
       if (document.hidden || !this.#seen) return;
@@ -263,7 +272,21 @@ export class TigerDuckSimulator extends HTMLElement {
     const { lang, theme, screen, interval } = this.#state;
     this.#button.setAttribute('aria-label', this.getAttribute('label') ?? 'TigerDuck');
     // The way there begins at Home.
-    this.#poster.src = new URL(`posters/${lang}-${theme}/${interval ? 'home' : encodeURIComponent(screen)}.webp`, this.#home).href;
+    this.#poster.src = this.#pictureOf(lang, theme, interval ? 'home' : screen);
+  }
+
+  #pictureOf(lang: string, theme: string, screen: string) {
+    return new URL(`posters/${lang}-${theme}/${encodeURIComponent(screen)}.webp`, this.#home).href;
+  }
+
+  /** Once the phone runs and can be seen, so that no change of screen waits for a picture. */
+  #fetchPictures() {
+    const { lang, theme, interval } = this.#state;
+    if (interval || document.hidden || !this.#seen || !this.hasAttribute('data-ready') || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    for (const screen of __PICTURES__[this.#platform] ?? []) {
+      const src = this.#pictureOf(lang, theme, screen);
+      if (!pictures.has(src)) pictures.set(src, Object.assign(new Image(), { fetchPriority: 'low', src }));
+    }
   }
 
   /** Gives the simulator so long to answer. A browser draws nothing on a hidden page or far out of sight, and silence there means nothing. */

@@ -32,21 +32,25 @@
 /* Chinese lines stand a little further apart in iOS; the block is as high as before. */
 .course-summary-closed > :lang(zh) { line-height: 22.11px; margin-bottom: -1.27px; }
 .course-summary-open { display: grid; justify-items: end; }
-.grade-feedback { animation: fade-in 0.25s ease-in-out; }
+.grade-row { position: relative; }
+.grade-turn { position: absolute; inset: 0; }
+.grade-turn[data-pressed] + .grade { opacity: 0.75; }
+.grade-row > .grade { pointer-events: none; }
+.grade-feedback { position: relative; animation: fade-in 0.25s ease-in-out; }
 .course-summary-open > :first-child { width: 100%; }
 .course-summary-open button { width: 44px; height: 44px; display: grid; place-content: start end; }
 
 /* ---------- Bars and rows of the Moodle pages ---------- */
 
 
-.moodle-body, .moodle-inset, .grades { padding: 4px 16px; }
-.moodle-body > .moodle-inset, .moodle-body > .grades { padding: 0; }
-.moodle-body:has(> :is(.files-section, .discussion-cell, .members-section), > * > .grades) { padding-block: 0; }
+.moodle-body, .moodle-inset { padding: 4px 16px; }
+.moodle-body > .moodle-inset { padding: 0; }
+.moodle-body:has(> :is(.files-section, .discussion-cell, .members-section)) { padding-block: 0; }
 .members-list .search-row:has(> .search-field) { padding: 4px 16px 3.67px; }
 .files-list .search-row:has(> .search-field) { padding: 4px 16px 11.67px; }
 .discussions-list .search-row:has(> .search-field) { padding: 7px 16px; }
 .discussions-list .search-row:lang(en):has(> .search-field) { padding-bottom: 6.67px; }
-.moodle-line { display: block; height: 0.33px; background: var(--separator); }
+.moodle-line { display: block; border-top: 0.33px solid var(--separator); }
 .moodle-rows { overflow: hidden; }
 .moodle-body > .nothing-found { margin: 10.23px -16px 0; }
 .moodle-body > .nothing-found:lang(en) { margin-top: 10.9px; }
@@ -65,10 +69,7 @@
 .menu-lifted > .moodle-held { --lift-card: inherit; background: var(--card); border-radius: var(--lift-card); corner-shape: var(--smooth-shape); }
 /* As the press left it. */
 .menu-lifted > .moodle-held > * { opacity: 0.75; }
-.discussion-slot, .grades { --lift-corner: 12px; --lift-layer: transform; }
-.menu-lifted:has(> .discussion-slot) { margin-top: -0.1px; }
-.menu-lifted:has(> .grades) { margin-top: -0.4px; }
-.menu-lifted > :is(.discussion-slot, .grades) { width: 100%; margin: 0; background: var(--bg); border-radius: inherit; corner-shape: inherit; }
+.discussion-card { --menu-tint: currentColor; --lift-blur: 0 0 38px; --lift-shade: 0.288; }
 /* iOS leaves more room for the last symbol of two than the symbol's own. */
 .page:has(.moodle-body) .bar-symbol:last-child { width: 38.33px; }
 .moodle-avatar { flex: none; display: grid; place-content: center; border-radius: 50%; background: rgb(from var(--text-2) r g b / calc(alpha * 0.25)); color: var(--text); font-weight: 600; line-height: 1; }
@@ -114,7 +115,7 @@
 .members-rows { position: relative; margin: 0 -16px; }
 .members-rows > .card { position: absolute; inset: 0 16px; }
 .member-row { position: relative; width: 100%; padding: 8px 32px; display: flex; align-items: center; gap: 12px; }
-.member-row:not(:last-child)::after { content: ''; position: absolute; left: 80px; right: 16px; bottom: 0; height: 0.33px; background: var(--separator); }
+.member-row:not(:last-child)::after { content: ''; position: absolute; left: 80px; right: 16px; bottom: 0; border-top: 0.33px solid var(--separator); }
 .member-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .member-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .member .page-content { padding-bottom: 32px; }
@@ -184,17 +185,20 @@
 .preview-page img { display: block; background: #fff; }
 /* PDFKit shows the page between two pixels; only a layer lies there. */
 .preview-pdf img { box-shadow: 0 0 7px rgb(0 0 0 / 0.09), 0 0 36px rgb(0 0 0 / 0.02); will-change: transform; translate: -0.05px 0; }
+/* A picture stands in the middle, on the theme's own ground. */
+.sheet:has(> .preview-picture) { --sheet-bg: light-dark(#fff, #000); }
+.preview.preview-picture .preview-page { padding: 0; }
 /* An Office file is a web page to iOS: light in both themes, from the top, with a bar that shows its line. */
-.preview:not(.preview-pdf) { --ground: #fff; --band: rgb(255 255 255 / 0.75); }
+.preview.preview-office { --ground: #fff; --band: rgb(255 255 255 / 0.75); }
 .preview.preview-presentation { --ground: rgb(172 178 187); --band: rgb(180 189 201 / 0.75); }
-.sheet:has(> .preview:not(.preview-pdf)) { --sheet-bg: #fff; }
-.preview:not(.preview-pdf) .page-scroll { padding-top: 116px; background: var(--ground); }
-.preview:not(.preview-pdf) .page-content { min-height: 758px; place-content: start; }
-.preview:not(.preview-pdf) > .page-edge:not([data-step='1']) { display: none; }
-.preview:not(.preview-pdf) > .page-edge[data-step='1'] { height: 116px; --fades: 0px; opacity: 1 !important; border-bottom: 0.33px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)); background: var(--band); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.sheet:has(> .preview.preview-office) { --sheet-bg: #fff; }
+.preview.preview-office .page-scroll { padding-top: 116px; background: var(--ground); }
+.preview.preview-office .page-content { min-height: 758px; place-content: start; }
+.preview.preview-office > .page-edge:not([data-step='1']) { display: none; }
+.preview.preview-office > .page-edge[data-step='1'] { height: 116px; --fades: 0px; opacity: 1 !important; border-bottom: 0.33px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)); background: var(--band); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .preview-presentation .preview-page { padding: 4px 0 0 5.5px; }
 .preview-spreadsheet .preview-page { padding: 3.8px 0 0 8px; }
-:root:has(.preview:not(.preview-pdf)) .status { color: #000; }
+:root:has(.preview.preview-office) .status { color: #000; }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
 /* Quick Look puts its symbols two pixels lower than the pages do. */
 .preview-title { position: absolute; top: 11.67px; left: 72px; right: 98px; display: grid; justify-content: center; }
@@ -213,7 +217,7 @@
 
 /* ---------- Grades ---------- */
 
-.grades { display: grid; gap: 16px; margin: 0 -16px; padding: 4px 16px 16px; }
+.grades { display: grid; gap: 16px; padding-bottom: 12px; }
 .grade-total { padding: 12px 16px; display: grid; gap: 4px; }
 .grade-total-line { display: flex; align-items: baseline; gap: 8px; }
 .grade-total-line > :first-child { flex: 1; }

@@ -13,6 +13,8 @@ export interface BarItem {
   prominent?: boolean;
   /** A confirming button with a word. */
   strong?: boolean;
+  /** In the text's color, not the accent. */
+  plain?: boolean;
   disabled?: boolean;
   selected?: boolean;
   /** Opens a menu, also under a finger that stays. */
@@ -23,9 +25,9 @@ export interface BarItem {
 /** UIKit's bar buttons: 44 pt of glass around one or more words or symbols. */
 export function BarButtons({ items }: { items: BarItem[] }) {
   return (
-    <div className={items[0].prominent ? 'bar-glass bar-prominent glass glass-tinted' : 'bar-glass glass'}>
-      {items.map(({ label, icon, strong, disabled, selected, menu, onClick }) => (
-        <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : strong ? 'bar-item bar-strong' : 'bar-item'} aria-label={icon ? label : undefined} aria-haspopup={menu ? 'menu' : undefined} aria-pressed={selected} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
+    <div className={items[0].prominent && !items[0].disabled ? 'bar-glass bar-prominent glass glass-tinted' : 'bar-glass glass'}>
+      {items.map(({ label, icon, strong, plain, disabled, selected, menu, onClick }) => (
+        <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : strong ? 'bar-item bar-strong' : 'bar-item'} aria-label={icon ? label : undefined} aria-haspopup={menu ? 'menu' : undefined} aria-pressed={selected} data-plain={plain ? '' : undefined} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
           {icon ? <Icon name={icon} size={17} /> : label}
         </Pressable>
       ))}

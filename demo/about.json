@@ -1,64 +1,34 @@
 {
- "version": "4.2.17",
- "build": "154",
+ "version": "4.2.18",
+ "build": "155",
  "whatsNew": {
   "zh": {
-   "title": "4.2.17 更新內容",
+   "title": "4.2.18 更新內容",
    "items": [
     {
-     "symbol": "graduationcap.fill",
-     "title": "課程資訊",
-     "body": "可在課表詳細資訊內看到成績"
+     "symbol": "square.and.pencil",
+     "title": "寫信",
+     "body": "與 Mail 相同的寫信頁面與邏輯"
     },
     {
-     "symbol": "mappin.and.ellipse",
-     "title": "教室",
-     "body": "相容於選課系統教室"
-    },
-    {
-     "symbol": "person.2.fill",
-     "title": "課程成員",
-     "body": "可於設定中開啟「顯示推測系別」"
-    },
-    {
-     "symbol": "line.3.horizontal.decrease",
-     "title": "新增課程",
-     "body": "改善篩選器搜尋方式"
-    },
-    {
-     "symbol": "bolt.fill",
-     "title": "速度",
-     "body": "網路響應時間大幅縮短"
+     "symbol": "paintbrush",
+     "title": "介面",
+     "body": "修正互動問題"
     }
    ]
   },
   "en": {
-   "title": "What's new in 4.2.17",
+   "title": "What's new in 4.2.18",
    "items": [
     {
-     "symbol": "graduationcap.fill",
-     "title": "Course details",
-     "body": "See your grade in a course's details"
+     "symbol": "square.and.pencil",
+     "title": "Compose",
+     "body": "The compose page looks and works like Mail"
     },
     {
-     "symbol": "mappin.and.ellipse",
-     "title": "Classrooms",
-     "body": "Supports classrooms from the course selection system"
-    },
-    {
-     "symbol": "person.2.fill",
-     "title": "Course members",
-     "body": "Turn on \"Show guessed departments\" in Settings"
-    },
-    {
-     "symbol": "line.3.horizontal.decrease",
-     "title": "Add Course",
-     "body": "Pick a filter to list courses, no search needed"
-    },
-    {
-     "symbol": "bolt.fill",
-     "title": "Speed",
-     "body": "Signing in, opening the app and pulling to refresh take far less time"
+     "symbol": "paintbrush",
+     "title": "Interface",
+     "body": "Fixes interaction issues"
     }
    ]
   }

@@ -12,8 +12,12 @@ function springEasing(response: number, damping: number): { duration: number; ea
 export const SMOOTH = springEasing(0.35, 0.8);
 /** SwiftUI's snappy(duration: 0.28). */
 export const SNAPPY = springEasing(0.28, 0.85);
+/** SwiftUI's bouncy(duration: 0.6). */
+export const BOUNCY = springEasing(0.6, 0.7);
 /** SwiftUI's smooth(duration: 0.35), which does not swing. */
 export const CALM = springEasing(0.35, 0.999);
+/** SwiftUI's `Animation.default`. */
+export const DEFAULT = springEasing(0.505, 0.999);
 
 interface Place {
   element: HTMLElement;
@@ -47,11 +51,19 @@ export function useListMotion(box: RefObject<HTMLElement | null>, order: string,
     const changed = last.current !== order;
     last.current = order;
     if (!before || !changed || prefersReducedMotion() || !origin.width) return;
+    const moved = (id: string) => {
+      const [old, place] = [before.get(id), now.get(id)];
+      return old && place ? [old.x - place.x, old.y - place.y] : [0, 0];
+    };
     for (const [id, place] of now) {
       const old = before.get(id);
+      // One within another goes along with that already.
+      const outer = place.element.parentElement!.closest(`[${name}]`);
+      const [outerX, outerY] = outer && parent.contains(outer) ? moved(outer.getAttribute(name)!) : [0, 0];
+      const [x, y] = [moved(id)[0] - outerX, moved(id)[1] - outerY];
       if (!old) place.element.animate([{ opacity: 0 }, { opacity: 1 }], list ?? { duration: 350, easing: 'ease-out' });
-      else if (old.x !== place.x || old.y !== place.y) {
-        place.element.animate([{ transform: `translate(${old.x - place.x}px, ${old.y - place.y}px)` }, { transform: 'none' }], { ...(list ?? SMOOTH), composite: 'add' });
+      else if (x || y) {
+        place.element.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { ...(list ?? SMOOTH), composite: 'add' });
       }
     }
     for (const [id, old] of before) {

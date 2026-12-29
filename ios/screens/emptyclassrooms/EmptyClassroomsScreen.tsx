@@ -127,7 +127,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
         <div className="rooms-time">
           <Pressable
             press="glass"
-            className="rooms-day glass"
+            className="rooms-day glass touch-area"
             aria-haspopup="menu"
             onClick={(event) => menu(event.currentTarget, [{
               items: Array.from({ length: DAYS }, (_, i) => today + i * DAY_MS).map((which) => ({

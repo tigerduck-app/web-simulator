@@ -57,7 +57,7 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
       hidesBack={embedded}
       rowsSwipeRight
       onRefresh={refreshed}
-      hiddenSearch={<SearchField prompt={t('bulletin_search_prompt')} value={query} onChange={setQuery} />}
+      hiddenSearch={<SearchField prompt={t('action_search')} value={query} onChange={setQuery} />}
       trailing={
         <UnreadFilter
           on={unreadOnly}

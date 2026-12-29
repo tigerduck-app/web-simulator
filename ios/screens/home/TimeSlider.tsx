@@ -1,11 +1,12 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { JSAnimation } from 'motion/react';
 import { clubOccurrences, useClubSubscriptions, type ClubOccurrence } from '../../lib/clubs';
 import { isClassDay } from '../../lib/academicCalendar';
 import { usePan } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { useLatest } from '../../lib/latest';
-import { CALM, useListMotion } from '../../lib/listMotion';
+import { BOUNCY, CALM, useListMotion } from '../../lib/listMotion';
+import { useNumericText } from '../../lib/numericText';
 import { changedRoom, isAssessment, meetingsAround, tint, type Meeting } from '../../lib/schedule';
 import { prefersReducedMotion, spring } from '../../lib/springs';
 import { useSettings } from '../../lib/settings';
@@ -111,6 +112,11 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
   const today = startOfTaipeiDay(selected) === startOfTaipeiDay(now);
   const flat = settings.visualPreset === 'iosInspired';
   const label = today ? hhmm(selected) : `${dayWeekday(selected, locale)} ${hhmm(selected)}`;
+  const time = useRef<HTMLDivElement>(null);
+  // Only the way back to now is a change with an animation: neither a drag nor a new minute is.
+  const wasPicked = useRef(false);
+  useNumericText(time, label, picked === null && wasPicked.current ? BOUNCY : null);
+  useLayoutEffect(() => void (wasPicked.current = picked !== null), [picked]);
 
   return (
     <section className="slider">
@@ -125,7 +131,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
           <div ref={row} className="slider-cards">
             {cards.current.items.map((item, order) => <TimeCard key={keys[order]} id={keys[order]} item={item} now={now} dim={shown.dim} onOpen={() => onOpen(shown.items[order])} />)}
           </div>
-          <div className="slider-time caption semibold" aria-hidden="true">{label}</div>
+          <div ref={time} className="slider-time caption semibold" aria-hidden="true"><div data-numeric="">{label}</div></div>
           <div
             ref={track}
             className="slider-track glass"

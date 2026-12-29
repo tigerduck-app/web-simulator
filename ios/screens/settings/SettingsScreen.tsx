@@ -3,6 +3,7 @@ import about from '../../../demo/about.json';
 import { FEATURES } from '../../features';
 import { accentFill, hex, whiteReads } from '../../lib/accent';
 import { demo } from '../../lib/demo';
+import { fileSize } from '../../lib/fileSize';
 import { k, LocaleSwitch, useLocale } from '../../lib/i18n';
 import { useSettings, type Settings } from '../../lib/settings';
 import { useSignOut } from '../../lib/signOut';
@@ -23,7 +24,7 @@ import { BulletinPushPage, MailNotificationsPage, MoodleNotificationsPage, Permi
 import { CourseNameSizePage, PageSettingsPage, PAGE_SETTINGS } from './pageSettings';
 import { LinkRow, Out, SettingsPage } from './parts';
 import { search, type Destination, type Result } from './search';
-import { bytes, useStorage } from './storage';
+import { useStorage } from './storage';
 import { StoragePage } from './StoragePage';
 import { SyncPage } from './SyncPages';
 import { TabEditor } from './TabEditor';
@@ -125,7 +126,7 @@ export default function SettingsScreen() {
       <Section header={t('settings_section_other_settings')}>
         <Row title={t('settings_app_icon')} value={t(ICONS.find(({ id }) => id === settings.appIcon)!.name)} navigates onClick={() => nav.push(<AppIconPage />)} />
         <Row title={t('settings_api_endpoint')} navigates onClick={() => nav.push(<EndpointPage />)} />
-        <Row title={t('settings_storage_title')} value={<span className="digits">{bytes(storage.total, locale)}</span>} label={joined(t('settings_storage_title'), bytes(storage.total, locale))} navigates onClick={() => nav.push(<StoragePage />)} />
+        <Row title={t('settings_storage_title')} value={<span className="digits">{fileSize(storage.total)}</span>} label={joined(t('settings_storage_title'), fileSize(storage.total))} navigates onClick={() => nav.push(<StoragePage />)} />
         {(['browser', 'moodle'] as const).map((page) => (
           <Row key={page} title={t(PAGE_SETTINGS[page].title)} navigates onClick={() => nav.push(<PageSettingsPage page={page} />)} />
         ))}

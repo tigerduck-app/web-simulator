@@ -3,7 +3,7 @@ import { useMotionValue } from 'motion/react';
 import { panClaims, secondButton, useTakePointers } from '../lib/gesture';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { SCROLL_WAITS_MS } from './Pressable';
-import { useOverlays, type MenuSection } from './overlays';
+import { useOverlays, type MenuSection, type Peek } from './overlays';
 
 const HOLD_MS = 880;
 const SLOP = 10;
@@ -17,24 +17,26 @@ const grows = (time: number) => (time < 0.45 ? (time * 0.565) / 0.45 : 0.565 + (
 /**
  * SwiftUI's `contextMenu`: held, the child grows a little, then lifts off the dimmed page with its menu
  * beside it. The lifted copy is the child's own element, so its styles must not
- * depend on what is around it.
+ * depend on what is around it. `part`: a selector of what in the child lifts instead of all of it.
+ * `peek`: the page that comes in its place.
  */
-export function ContextMenu({ sections, className, style, children }: { sections: () => MenuSection[]; className?: string; style?: CSSProperties; children: ReactNode }) {
+export function ContextMenu({ sections, peek, part, className, style, children }: { sections: () => MenuSection[]; peek?: () => Peek; part?: string; className?: string; style?: CSSProperties; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const { contextMenu } = useOverlays();
   const take = useTakePointers();
   const letGo = useRef<() => void>(undefined);
   useEffect(() => () => letGo.current?.(), []);
   const size = useMotionValue(1);
+  const held = () => (part ? box.current?.querySelector<HTMLElement>(part) : (box.current?.firstElementChild as HTMLElement | null | undefined));
   useEffect(() => size.on('change', (now) => {
-    const child = box.current?.firstElementChild as HTMLElement | null;
+    const child = held();
     if (child) child.style.scale = now === 1 ? '' : `${now}`;
-  }), [size]);
+  }), [size, part]);
 
   const open = () => {
-    const child = box.current?.firstElementChild;
+    const child = held();
     const list = sections();
-    if (child && list.length) contextMenu(child as HTMLElement, list);
+    if (child && list.length) contextMenu(child, list, peek?.());
   };
 
   return (

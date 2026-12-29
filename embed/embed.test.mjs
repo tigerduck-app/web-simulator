@@ -205,6 +205,37 @@ check('fetches every page by itself, and then opens each at once', async (t) => 
   await page.getByText('GPA').first().waitFor({ timeout: 3000 });
 });
 
+check('has every page and picture before its host or visitor asks for one', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  let last = Date.now();
+  const pictures = [];
+  page.on('request', (request) => {
+    last = Date.now();
+    if (request.url().includes('/posters/')) pictures.push(request.url().split('/').at(-1));
+  });
+  const frame = await simulator(page);
+  await page.waitForFunction(() => window.told.includes('ready'));
+  while (Date.now() - last < 1000) await page.waitForTimeout(100);
+  for (const screen of ['scores', 'mail', 'class-table']) assert.ok(pictures.includes(`${screen}.webp`), screen);
+  // This turns the browser's cache off, so what an image shows is asked for again.
+  const asked = [];
+  await page.route('**/*', (route) => {
+    asked.push(route.request().url());
+    return route.abort();
+  });
+  for (const screen of ['scores', 'mail']) {
+    await page.evaluate((screen) => new Promise((done) => {
+      const phone = document.querySelector('tigerduck-simulator');
+      phone.addEventListener('ready', done, { once: true });
+      phone.setAttribute('screen', screen);
+    }), screen);
+  }
+  await frame.getByRole('heading', { name: 'School Mail' }).waitFor({ timeout: 3000 });
+  await frame.getByRole('tab', { name: 'Library' }).click();
+  await frame.getByRole('heading', { name: 'Library' }).waitFor({ timeout: 3000 });
+  assert.deepEqual(asked.filter((url) => !/\.(png|webp)|^data:/.test(url)), []);
+});
+
 check('waits for a page that does not come, and then shows it', async (t) => {
   const page = await visit(t, '/embed/test.html?loading=tap');
   let isDown = true;
@@ -319,6 +350,23 @@ check('opens a menu soon after a short tap', async (t) => {
   await page.waitForFunction(() => window.opened);
   const opened = await page.evaluate(() => window.opened);
   assert.ok(opened < 110, `the menu came after ${Math.round(opened)} ms`);
+});
+
+check('rolls the figures of the GPA that change, one after another, and no others', async (t) => {
+  const page = await phone(t, 'scores');
+  const { x, y, width } = await page.locator('.gpa-chart').boundingBox();
+  // The first two terms: 3.85, 8 and 15, then 3.59, 14 and 27.
+  const pick = (share) => page.mouse.click(x + width * share, y + 60);
+  await pick(0.1);
+  await page.waitForFunction(() => !document.querySelector('[data-glyph]'));
+  await pick(0.35);
+  const rolls = await page.evaluate(() => [...document.querySelectorAll('.gpa-cell')].map((cell) => [...cell.querySelectorAll('.headline[data-glyph] > span')].reverse()
+    .flatMap((glyph) => glyph.getAnimations().map((one) => [glyph.textContent, one.effect.getKeyframes().at(-1).opacity === '0' ? 'out' : 'in', Math.round(one.effect.getTiming().delay)].join(' '))).sort()));
+  assert.deepEqual(rolls, [['5 in 0', '5 out 117', '8 out 0', '9 in 117'], ['1 in 0', '4 in 117', '8 out 0'], ['1 out 0', '2 in 0', '5 out 117', '7 in 117']]);
+  // Several more before the last one is over leave nothing behind.
+  for (const share of [0.9, 0.1, 0.6]) await pick(share);
+  await page.waitForFunction(() => !document.querySelector('[data-glyph]'), undefined, { timeout: 3000 });
+  assert.equal(await page.locator('.gpa-summary').textContent(), 'Semester GPA (114-Fall)3.89Class rank6Dept rank11');
 });
 
 check('changes the cards of the time machine without moving one', async (t) => {
@@ -723,7 +771,7 @@ check('keeps a visitor out of the way to a screen', async (t) => {
     await page.waitForTimeout(400);
     assert.equal(await page.locator('[role=menu]').count(), 0);
     // Its own controls take the finger now.
-    await page.getByRole('button', { name: 'Cancel' }).tap();
+    await page.getByRole('button', { name: 'Close' }).tap();
     await page.waitForFunction(() => !document.querySelector('.sheet'), undefined, { timeout: 5000 });
     assert.match(await page.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Mail/);
   }
@@ -987,7 +1035,7 @@ check('gives the focus back to the button whose menu opened a sheet', async (t) 
 });
 
 check('keeps Escape in an alert that has nothing to cancel', async (t) => {
-  const page = await phone(t, 'mail-compose-no-recipient');
+  const page = await phone(t, 'mail-compose-wrong-send');
   await page.evaluate(() => addEventListener('keydown', (event) => (window.kept = event.defaultPrevented)));
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => window.kept), true);
@@ -1205,7 +1253,7 @@ check('sends no mail that is held as its writer signs out', async (t) => {
   await play({ tab: 'feature_school_mail_short' }, { tap: 'school_mail_compose' });
   await page.locator('.sheet input').first().fill('someone@example.com');
   await page.keyboard.press('Enter');
-  await page.locator('.sheet input').nth(1).fill('A held mail');
+  await page.locator('.sheet').getByRole('textbox', { name: 'Subject' }).fill('A held mail');
   await page.locator('.sheet textarea').fill('Text');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await page.locator('.hold-bar[data-shown]').waitFor();
@@ -1269,7 +1317,7 @@ check("keeps a pen pal's long name beside what they may see", async (t) => {
     await page.waitForFunction((name) => document.querySelector('.pen-pal .lines').textContent.includes(name.slice(0, 20)) && !document.querySelector('.alert'), name);
     assert.ok(await page.evaluate(() => document.querySelector('.pen-pal .lines').getBoundingClientRect().right <= document.querySelector('.pen-pal .sf').getBoundingClientRect().left), name);
   }
-  await page.touchscreen.tap(330, 200);
+  await page.touchscreen.tap(250, 204);
   await page.getByRole('heading', { name: 'far too long' }).waitFor({ timeout: 5000 });
   assert.equal(await page.locator('.page-title').last().evaluate((title) => title.offsetHeight), 36);
 });
@@ -1306,4 +1354,226 @@ check('opens a time that is cut over the room, until a tap elsewhere', async (t)
   await opens(false);
   await page.waitForTimeout(700);
   assert.deepEqual(await covers(), closed);
+});
+
+check('opens the mail whose page a held row shows, and leaves it unread until then', async (t) => {
+  const page = await phone(t, 'mail');
+  const row = page.locator('.mail-cell', { hasText: 'NTUST Mail Admin' });
+  await row.click({ button: 'right' });
+  const shown = page.locator('.menu-peek');
+  await shown.locator('h1').waitFor();
+  assert.match(await shown.locator('h1').innerText(), /Mailbox full/);
+  assert.equal(await row.locator('.unread-dot').count(), 1);
+  assert.deepEqual(await page.locator('.menu-icons [role^="menuitem"]').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label'))), ['Reply', 'Reply all', 'Forward']);
+  await page.keyboard.press('Escape');
+  await shown.waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.nav-page-top .message').count(), 0);
+  await row.click({ button: 'right' });
+  await shown.locator('button').click();
+  await page.locator('.nav-page-top .message').waitFor();
+  assert.equal(await page.locator('.mail-cell', { hasText: 'NTUST Mail Admin' }).locator('.unread-dot').count(), 0);
+});
+
+check('answers a held mail from the symbols of its menu', async (t) => {
+  const page = await phone(t, 'mail');
+  await page.locator('.mail-cell', { hasText: 'Coursera' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Reply', exact: true }).click();
+  await page.locator('.compose-person').first().waitFor();
+  assert.equal(await page.locator('.menu-peek').count(), 0);
+});
+
+check("says what an icon of a pen pal's row means, and goes by itself", async (t) => {
+  const page = await phone(t, 'pen-pal-list');
+  await page.locator('.pen-pal-shared').nth(1).click();
+  const tip = page.locator('.dialog-tip');
+  await tip.waitFor();
+  assert.ok((await tip.innerText()).trim());
+  await tip.waitFor({ state: 'detached', timeout: 6000 });
+  assert.equal(await page.locator('.pen-pal').count(), 1);
+});
+
+check('gives a recipient back to the field that wrote it', async (t) => {
+  const page = await phone(t, 'mail-compose-recipient');
+  await page.locator('.compose-person').click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  await page.waitForFunction(() => document.activeElement?.matches('.compose-typing') && document.activeElement.value === 'amy@example.com', null, { timeout: 5000 });
+  assert.equal(await page.locator('.compose-person').count(), 0);
+});
+
+check('leaves the field as it was under an alert, and gives it the focus back', async (t) => {
+  const page = await phone(t, 'mail-compose-wrong-send');
+  assert.equal(await page.locator('.compose-contact').first().evaluate((one) => getComputedStyle(one).visibility), 'visible');
+  await page.locator('.alert button').click();
+  await page.waitForFunction(() => document.activeElement?.matches('.compose-typing'), null, { timeout: 5000 });
+});
+
+check('shows Home without a class or a club as far as its time can go', async (t) => {
+  const page = await phone(t, 'clubs');
+  const failed = [];
+  page.on('pageerror', ({ message }) => failed.push(message));
+  const subscribed = page.locator('.sheet .list-press[aria-pressed="true"]');
+  while (await subscribed.count()) await subscribed.first().click();
+  await page.keyboard.press('Escape');
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  await page.getByRole('tab', { name: 'Home' }).click();
+  const track = page.locator('.slider-track');
+  const { x, y } = await track.boundingBox();
+  await page.evaluate(async ([x, y]) => {
+    window.point('pointerdown', 1, x + 200, y + 20);
+    for (let i = 1; i < 60 && document.querySelector('.slider-track'); i += 1) {
+      window.point('pointermove', 1, x + 200 - i * 3000, y + 20);
+      await window.frames2();
+    }
+  }, [x, y]);
+  await page.locator('.slider').getByText('No upcoming classes').or(page.locator('.slider:not(:has(.slider-track))')).first().waitFor({ timeout: 5000 });
+  assert.deepEqual(failed, []);
+  assert.equal(await page.locator('.tabbar').count(), 1);
+});
+
+/** Writes a mail to someone, and sends it. */
+async function write(page, subject, taps = 1) {
+  await page.getByRole('button', { name: 'Compose', exact: true }).or(page.locator('.mail-compose button')).first().click();
+  await page.locator('.sheet .compose-typing').first().fill('someone@example.com');
+  await page.keyboard.press('Enter');
+  if (subject) await page.locator('.sheet .compose-line input').last().fill(subject);
+  // The first two at once, and those after them once React has drawn what the ones before did.
+  await page.getByRole('button', { name: 'Send', exact: true }).evaluate(async (button, taps) => {
+    for (let i = 0; i < taps; i += 1) {
+      if (i > 1) await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+      button.click();
+    }
+  }, taps);
+}
+const sentOnes = async (page, subject) => {
+  await page.getByRole('button', { name: 'Sent', exact: true }).click();
+  await page.waitForTimeout(400);
+  return page.locator('.mail-cell', { hasText: subject }).count();
+};
+
+check('sends a mail once whose time runs out while the next one is asked about', async (t) => {
+  const page = await phone(t, 'mail');
+  await write(page, 'The first one');
+  await page.locator('.hold-bar[data-shown]').waitFor();
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  await write(page);
+  await page.locator('.hold-bar:not([data-shown])').waitFor({ state: 'attached', timeout: 8000 });
+  await page.locator('.menu, .dialog, [role="alertdialog"]').getByRole('button', { name: 'Send', exact: true }).or(page.getByRole('menuitem', { name: 'Send', exact: true })).last().click();
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  assert.equal(await sentOnes(page, 'The first one'), 1);
+});
+
+check('sends a mail once for more taps on Send', async (t) => {
+  const page = await phone(t, 'mail');
+  await write(page, 'Tapped twice', 3);
+  await page.locator('.hold-bar[data-shown]').waitFor();
+  await page.locator('.hold-bar:not([data-shown])').waitFor({ state: 'attached', timeout: 8000 });
+  assert.equal(await sentOnes(page, 'Tapped twice'), 1);
+});
+
+check('takes a mail that is answered from its row for read', async (t) => {
+  const page = await phone(t, 'mail');
+  const row = page.locator('.mail-cell', { hasText: 'NTUST Mail Admin' });
+  assert.equal(await row.locator('.unread-dot').count(), 1);
+  await row.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Reply', exact: true }).click();
+  await page.locator('.compose-person').first().waitFor();
+  assert.equal(await row.locator('.unread-dot').count(), 0);
+});
+
+check('reaches the page over a menu with the keys', async (t) => {
+  const page = await phone(t, 'mail');
+  await page.locator('.mail-cell', { hasText: 'NTUST Mail Admin' }).click({ button: 'right' });
+  await page.locator('.menu-peek h1').waitFor();
+  await page.waitForFunction(() => document.activeElement.matches('.menu'));
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate(() => document.activeElement.matches('.menu-peek button')));
+  await page.keyboard.press('Enter');
+  await page.locator('.nav-page-top .message').waitFor();
+});
+
+check('leaves the keys in the sheet when a recipient is removed', async (t) => {
+  const page = await phone(t, 'mail-compose-recipient');
+  await page.locator('.compose-person').click();
+  await page.getByRole('menuitem', { name: 'Remove' }).click();
+  await page.locator('.compose-person').waitFor({ state: 'detached' });
+  await page.waitForFunction(() => document.activeElement?.closest('.sheet'), null, { timeout: 3000 });
+});
+
+check('shows, frees and leaves within reach what a visitor attaches', async (t) => {
+  const page = await phone(t, 'mail-compose');
+  await page.evaluate(() => {
+    window.freed = [];
+    const free = URL.revokeObjectURL;
+    URL.revokeObjectURL = (url) => (window.freed.push(url), free.call(URL, url));
+  });
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await page.setInputFiles('input[type=file]', Array.from({ length: 12 }, (_, i) => ({ name: `picture-${i}.png`, mimeType: 'image/png', buffer: png })));
+  const last = page.locator('.compose-file-out').last();
+  await last.waitFor();
+  await page.locator('.compose-line input').last().click();
+  await page.locator('.compose-attach:not([data-away])').waitFor();
+  await page.evaluate(() => {
+    const page = document.querySelector('.compose .page-scroll');
+    page.scrollTo(0, page.scrollHeight);
+  });
+  await page.waitForTimeout(600);
+  const bottom = await last.boundingBox();
+  const clip = await page.locator('.compose-attach button').boundingBox();
+  assert.ok(bottom.y + bottom.height <= clip.y, 'the button covers no attachment');
+  await page.locator('.compose-file-open').last().click();
+  await page.locator('.preview-page[data-loaded] img').waitFor();
+  await page.locator('.preview').getByRole('button', { name: 'close' }).click();
+  await page.locator('.preview').waitFor({ state: 'detached' });
+  await last.click();
+  assert.equal(await page.locator('.compose-file').count(), 11);
+  assert.equal((await page.evaluate(() => window.freed)).length, 1);
+});
+
+check('fetches no pictures of another theme before its host shows it again', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en');
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(500);
+  const pictures = [];
+  page.on('request', (request) => request.url().includes('-dark/') && pictures.push(request.url().split('/').at(-1)));
+  await page.evaluate(() => document.querySelector('tigerduck-simulator').setAttribute('theme', 'dark'));
+  await page.waitForTimeout(800);
+  // Its own picture is that of the screen it shows.
+  assert.ok(pictures.length <= 1, pictures.join());
+  await page.evaluate(() => scrollTo(0, 0));
+  for (let tries = 0; pictures.length < 6 && tries < 50; tries += 1) await page.waitForTimeout(100);
+  assert.ok(pictures.length > 5, 'it fetches them once it is seen');
+});
+
+check('fetches no pictures while its page is hidden', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en', () => {
+    window.isHidden = true;
+    Object.defineProperty(Document.prototype, 'hidden', { get: () => window.isHidden });
+  });
+  const pictures = [];
+  page.on('request', (request) => request.url().includes('/posters/') && pictures.push(request.url()));
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.waitForTimeout(500);
+  assert.ok(pictures.length <= 1, pictures.join());
+  await page.evaluate(() => {
+    window.isHidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  for (let tries = 0; pictures.length < 6 && tries < 50; tries += 1) await page.waitForTimeout(100);
+  assert.ok(pictures.length > 5, 'it fetches them once its page shows');
+});
+
+check('names a question without a title by the button that asked', async (t) => {
+  const page = await phone(t, 'mail-compose');
+  await page.locator('.sheet .compose-typing').first().fill('someone@example.com');
+  await page.locator('.sheet').getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('alertdialog', { name: 'Close', exact: true }).waitFor({ timeout: 5000 });
+});
+
+check('opens a broken picture that a visitor attached', async (t) => {
+  const page = await phone(t, 'mail-compose');
+  await page.locator('.sheet input[type=file]').setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
+  await page.locator('.sheet').getByRole('button', { name: /^broken\.png/ }).first().click();
+  await page.locator('.preview').waitFor({ timeout: 5000 });
 });

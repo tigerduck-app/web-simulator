@@ -10,6 +10,7 @@
 .detail-card[data-edge='right'] { left: auto; right: 0; }
 .detail-card .caption { position: absolute; top: 12px; left: 12px; }
 .detail-card-line, .detail-card-whole { position: absolute; top: 30.33px; left: 12px; width: 155px; display: grid; justify-content: center; font: 600 22px / 26.33px var(--rounded); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.detail-card[data-edge='right'] :is(.detail-card-line, .detail-card-whole) { left: auto; right: 12px; }
 .detail-card .detail-card-whole { width: 346px; display: block; white-space: normal; pointer-events: none; }
 .detail-card-whole > span { display: block; }
 .detail-card[data-changed] :is(.detail-card-line, .detail-card-whole) { color: var(--change-ink); }

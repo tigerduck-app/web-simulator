@@ -9,13 +9,16 @@
 .bar-item:not(:last-of-type)::after { right: 0; }
 .bar-symbol { width: 36px; padding: 0; }
 .bar-strong { font-weight: 600; }
+/* iOS makes one of the text's color as wide as its symbol. */
+.bar-symbol[data-plain] { width: 26.67px; margin: 0 4.67px; color: var(--text); }
+.bar-symbol[data-plain]::after { inset: -4px -8.67px; }
 /* Side by side, buttons keep more room between them and less around their words. */
 .bar-glass:has(> :nth-of-type(2)) { gap: 16px; }
 .bar-glass:has(> :nth-of-type(2)) .bar-item { width: auto; padding: 0 7px; }
 .bar-item:disabled { color: var(--label-3); }
 /* iOS draws the symbols on a sheet's glass lighter by what is behind it: a sheet with another ground than a list's says how much. */
 :root[data-theme='dark'] { --bar-lights: 36; }
-.sheet .bar-glass:not(.bar-prominent) .bar-symbol:not(:disabled) { color: rgb(from var(--accent) calc(r + var(--bar-lights, 0)) calc(g + var(--bar-lights, 0)) calc(b + var(--bar-lights, 0))); }
+.sheet .bar-glass:not(.bar-prominent) .bar-symbol:not(:disabled, [data-plain]) { color: rgb(from var(--accent) calc(r + var(--bar-lights, 0)) calc(g + var(--bar-lights, 0)) calc(b + var(--bar-lights, 0))); }
 :root[data-theme='light'] .bar-item:disabled { color: rgb(from var(--label-3) r g b / 0.445); }
 .bar-prominent .bar-item { color: #fff; }
 /* iOS draws the symbol a trace lower once its button is filled. */

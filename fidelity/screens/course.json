@@ -24,7 +24,7 @@
     "course-members-none": {"title": "找不到成員", "from": "course-members-search", "steps": [{"type": "xyz\n", "into": {"key": "action_search", "kind": "field"}}]},
     "course-members-end": {"title": "成員結尾", "from": "course-members", "steps": [{"scrollTo": {"label": {"zh": "曾冠霖", "en": "Tseng Kuan-Lin"}, "kind": "button"}}]},
     "course-member": {"title": "同學", "from": "course-members", "steps": [{"tap": {"demo": "moodle.courses.0.forums.0.discussions.1.posts.0.author", "kind": "button"}}]},
-    "course-member-mail": {"title": "寫信給成員", "from": "course-member", "steps": [{"tap": {"label": "@mail", "match": "contains"}}, {"waitFor": "school_mail_compose"}]},
+    "course-member-mail": {"title": "寫信給成員", "from": "course-member", "steps": [{"tap": {"label": "@mail", "match": "contains"}}, {"waitFor": {"key": "school_mail_subject", "kind": "field"}}]},
     "course-members-settings": {"title": "Moodle 頁面設定", "from": "course-members-menu", "steps": [{"tap": "action_settings"}, {"waitFor": "action_done"}]},
     "course-member-own": {"title": "自己", "from": "course-members", "steps": [{"tap": {"demo": "mail.displayName", "match": "prefix", "kind": "button"}}]},
     "course-member-teacher": {"title": "教師資料", "from": "course-members", "steps": [{"tap": {"demo": "courses.1.instructor", "kind": "button"}}]},

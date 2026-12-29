@@ -17,8 +17,14 @@ export function sf(name: string, weight: Weight = 'regular', drawn?: Drawn): Sym
   return `${name}@${weight}${drawn ? `+${drawn}` as const : ''}`;
 }
 
-/** How high SwiftUI's layout counts a symbol of `size` points, which can be less than its picture. The table's shares are rounded, so a height just under a third counts as that third. */
-export const iconHeight = (name: Symbol, size: number) => Math.floor(((sizes as unknown as Record<string, number[]>)[name]?.[2] ?? 1) * size * 3 + 0.01) / 3;
+/**
+ * How high SwiftUI's layout counts a symbol of `size` points, which can be less than its picture. The table's shares are rounded, so a height just
+ * under a third counts as that third. `inRow`: a row of a `List` is as high as the next whole pixel.
+ */
+export const iconHeight = (name: Symbol, size: number, inRow = false) => {
+  const pixels = ((sizes as unknown as Record<string, number[]>)[name]?.[2] ?? 1) * size * 3;
+  return (inRow ? Math.ceil(pixels - 0.01) : Math.floor(pixels + 0.01)) / 3;
+};
 
 /** How far down a symbol lies that stands in a stack by itself: there iOS counts its whole height, not its alignment rectangle. */
 export const iconDrop = (name: Symbol, size: number) => ((sizes as unknown as Record<string, number[]>)[name]?.[3] ?? 0) * size;
@@ -31,8 +37,8 @@ export const iconSize = (name: Symbol, size: number) => {
 };
 
 /** A symbol that stands in a stack by itself, in the room SwiftUI gives it there. */
-export const StackedIcon = ({ name, size }: { name: Symbol; size: number }) => (
-  <span style={{ display: 'grid', placeContent: 'center', height: iconHeight(name, size) }}><Icon name={name} size={size} style={{ top: iconDrop(name, size) }} /></span>
+export const StackedIcon = ({ name, size, inRow }: { name: Symbol; size: number; inRow?: boolean }) => (
+  <span style={{ display: 'grid', placeContent: 'center', height: iconHeight(name, size, inRow) }}><Icon name={name} size={size} style={{ top: iconDrop(name, size) }} /></span>
 );
 
 /** An SF Symbol in the text colour, as large as it is at `size` points. The control around it carries the name. */

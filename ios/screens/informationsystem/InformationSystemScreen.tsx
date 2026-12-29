@@ -48,7 +48,7 @@ export default function InformationSystemScreen({ embedded }: { embedded?: boole
       title={t('feature_information_system')}
       hidesBack={embedded}
       onRefresh={refreshed}
-      hiddenSearch={<SearchField prompt={t('information_system_search_prompt')} value={query} onChange={setQuery} />}
+      hiddenSearch={<SearchField prompt={t('action_search')} value={query} onChange={setQuery} />}
       onOffset={pin}
     >
         <div className="services-filter">

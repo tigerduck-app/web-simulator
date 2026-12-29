@@ -83,6 +83,8 @@ const news = readJson(path.join(repo, 'swift/TigerDuck/whatsnew.json'))[version]
 if (!news?.en?.items) fail(`whatsnew.json has no items for ${version}`);
 const about = { version, build: newest('CURRENT_PROJECT_VERSION'), whatsNew: { zh: news['zh-TW'], en: news.en } };
 const licenses = readJson(path.join(repo, 'swift/TigerDuck/licenses.json'));
+// The other names a club is found by.
+const clubKeywords = Object.fromEntries(readJson(path.join(repo, 'swift/TigerDuck/club-search-keywords.json')).filter(({ keywords }) => keywords.length).map(({ id, keywords }) => [id, keywords]));
 
 // What the app's English switches shorten, of the names and rooms this student has.
 const own = data.courses ?? [];
@@ -104,6 +106,7 @@ for (const name of readdirSync(FILES)) if (!bodies.has(name)) rmSync(path.join(F
 for (const [name, body] of bodies) writeFileSync(path.join(FILES, name), body);
 writeFileSync(path.join(OUT_DIR, 'academic-calendar.json'), `${JSON.stringify({ terms: days(calendar.terms), holidays: days(calendar.holidays) }, null, 1)}\n`);
 writeFileSync(path.join(OUT_DIR, 'short-names.json'), `${JSON.stringify(shortNames, null, 1)}\n`);
+writeFileSync(path.join(OUT_DIR, 'club-keywords.json'), `${JSON.stringify(clubKeywords, null, 1)}\n`);
 writeFileSync(path.join(OUT_DIR, 'about.json'), `${JSON.stringify(about, null, 1)}\n`);
 // For whoever asks which release the phone follows, without starting one.
 writeFileSync(path.join(OUT_DIR, '../public/ios/version.json'), `${JSON.stringify({ version: about.version, build: about.build })}\n`);

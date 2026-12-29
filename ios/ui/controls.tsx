@@ -56,7 +56,7 @@ export function RemoveBadge({ className, ...props }: ComponentProps<typeof Press
 export function SheetClose() {
   const { t } = useLocale();
   const sheet = useSheet();
-  return <Pressable className="sheet-close" aria-label={t('action_close')} onClick={() => sheet?.dismiss()}><Icon name={sf('xmark', 'semibold')} size={15} /></Pressable>;
+  return <Pressable press="glass" className="sheet-close glass" aria-label={t('action_close')} onClick={() => sheet?.dismiss()}><Icon name={sf('xmark', 'medium')} size={20} /></Pressable>;
 }
 
 /** The chevron at the end of a row that opens a page (the app's ButtonDisclosureIndicator). */

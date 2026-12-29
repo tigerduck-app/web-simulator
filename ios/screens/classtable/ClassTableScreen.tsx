@@ -125,8 +125,8 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
             { label: t('class_table_rename_title'), icon: sf('pencil'), onSelect: () => dialogs.rename(person) },
             settingsItem,
             person.isPenPal
-              ? { label: t('pen_pal_end'), icon: sf('person.badge.minus'), destructive: true, onSelect: () => dialogs.end(person) }
-              : { label: t('class_table_remove'), icon: sf('trash'), destructive: true, onSelect: () => dialogs.remove(person) },
+              ? { label: t('pen_pal_end'), icon: sf('minus.circle'), destructive: true, onSelect: () => dialogs.end(person) }
+              : { label: t('class_table_remove'), icon: sf('minus.circle'), destructive: true, onSelect: () => dialogs.remove(person) },
           ],
         },
       ]

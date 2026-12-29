@@ -14,7 +14,7 @@ export function EmptyState({ icon, title, message, height, compact }: {
   return (
     <div className="empty-state" style={{ height }}>
       <span className="empty-state-icon"><StackedIcon name={icon} size={compact ? 34 : 48} /></span>
-      <span className="headline">{title}</span>
+      <LinesSpan className="headline">{title}</LinesSpan>
       {message ? <LinesSpan className="body">{message}</LinesSpan> : null}
     </div>
   );

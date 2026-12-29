@@ -91,7 +91,7 @@ const moving = (long: boolean) => loading() || document.getAnimations().some(({ 
   return Number(effect!.getComputedTiming().endTime) < (long ? Infinity : 1000);
 });
 
-/** Waits until nothing has moved for two frames. A spinner does not count. */
+/** Waits until nothing has moved for two frames. What turns for ever does not count. */
 export const settled = async (long = true): Promise<void> => {
   const latest = performance.now() + LOAD_MS;
   let end = performance.now() + STILL_MS;
@@ -224,7 +224,7 @@ export function elements(): ScreenElement[] {
     return { kind: 'symbol', label: icon.dataset.symbol!, value: '', frame: [round(x), round(y), round(width), round(height)], enabled: true, selected: false };
   });
   // The texts `npm run lines` asks iOS about.
-  const lines = [...document.querySelectorAll<HTMLElement>('[data-text]')].map((node): ScreenElement => (
+  const lines = [...document.querySelectorAll<HTMLElement>('[data-text]:not(.one-line *)')].map((node): ScreenElement => (
     { kind: 'lines', label: node.dataset.text!, value: settingOf(node), frame: [0, 0, 0, 0], enabled: true, selected: false }
   ));
   return [...accessible(document.body)].filter(({ element }) => shows(element)).map(({ element, kind }): ScreenElement => {
@@ -466,6 +466,12 @@ async function perform(step: Step, { lang, app = [], late, brisk = false, pauses
     const finger = touch(...step.at);
     if (step.ms) await sleep(step.ms);
     finger.end();
+    // A browser takes the focus from a field when a finger taps beside it, unless what it taps keeps that.
+    const field = document.activeElement;
+    if (isField(field) && field !== finger.start) {
+      if (finger.start.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))) field.blur();
+      finger.start.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    }
     finger.click();
   } else if ('swipe' in step) {
     const [x, y] = await reach(step.swipe);

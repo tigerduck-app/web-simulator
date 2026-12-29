@@ -63,6 +63,7 @@
 /* There a name stays between two pixels, which only a layer does here. */
 .menu-lifted .tt-name { translate: -0.05px 0.17px; will-change: transform; }
 .menu-lifted .tt-club .tt-name:lang(zh) { translate: -0.05px 0.21px; }
+.menu-lifted .tt-club .tt-name:lang(en) { translate: -0.03px -0.1px; }
 .tt-none { padding: 50.67px 0 32px; }
 
 /* The visual style "TAT". */
@@ -93,7 +94,8 @@
 .today-badge { position: absolute; right: 7px; bottom: 7px; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
 
 /* ColorPickerSheet */
-.color-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 0; }
+/* On the right the room of a `Spacer`, which a long name does not take. */
+.color-head { display: flex; align-items: center; gap: 12px; padding: 16px 36px 0 16px; }
 .color-head i { width: 36px; height: 36px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); flex: none; }
 .color-head > span { min-width: 0; display: grid; gap: 2px; }
 .color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; padding: 16px 16px 0; }
@@ -154,8 +156,12 @@
 .people-place .list-card:empty { display: none; }
 /* The row's button spans it, with the name's over its beginning, up to the symbols. */
 .pen-pal > button { position: relative; max-width: calc(100% - 98px); margin: -15px 0 -15px -20px; padding: 15px 0 15px 20px; align-self: stretch; text-align: left; overflow-wrap: anywhere; }
-.pen-pal > button:first-child { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0 20px 0 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.pen-pal > button:first-child > span { width: 30px; display: grid; place-content: center; }
+.pen-pal > button:first-child { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0; }
+.pen-pal > .pen-pal-shared { width: 38px; min-height: 44px; margin: -15px -4px; padding: 0; order: 1; flex: none; display: grid; place-content: center; }
+.pen-pal > button:first-child + .pen-pal-shared { margin-left: auto; }
+.pen-pal-symbol { display: grid; place-content: center; }
+/* SwiftUI gives the end of the row to the nearest button, the last symbol. */
+.pen-pal > .pen-pal-shared:nth-last-child(2)::after { content: ''; position: absolute; inset: -4px -16px -4px 100%; }
 .penpal-head { background: none; padding: 15px 0 15.2px; display: grid; grid-template-columns: 185px; justify-content: end; gap: 4px; white-space: nowrap; }
 .penpal-head > p { justify-self: start; }
 .picked-check { margin-right: 2.1px; }

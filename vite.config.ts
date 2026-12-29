@@ -26,7 +26,11 @@ const licences = (): Plugin => ({
   },
 });
 
+/** The screens that `<tigerduck-simulator>` has a picture of. */
+const pictures = (platform: string) => readdirSync(at(`public/${platform}/posters/zh-light`)).map((file) => file.replace('.webp', ''));
+
 export default defineConfig({
+  define: { __PICTURES__: { ios: pictures('ios'), android: pictures('android') } },
   plugins: [react(), board(), licences()],
   server: { port: 5190, strictPort: true, watch: { ignored: ['**/.cache/**'] } },
   build: {

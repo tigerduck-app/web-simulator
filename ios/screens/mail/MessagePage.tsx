@@ -23,12 +23,15 @@ import { HoldBar } from './sendHold';
 import { sourceOf } from './source';
 
 type View = 'formatted' | 'plain' | 'source';
-const VIEWS: { id: View; title: string }[] = [
-  { id: 'formatted', title: k('school_mail_view_formatted') },
-  { id: 'plain', title: k('school_mail_view_plain') },
-  { id: 'source', title: k('school_mail_view_source') },
+const VIEWS: { id: View; title: string; icon: Symbol }[] = [
+  { id: 'formatted', title: k('school_mail_view_formatted'), icon: sf('doc.richtext') },
+  { id: 'plain', title: k('school_mail_view_plain'), icon: sf('doc.plaintext') },
+  { id: 'source', title: k('school_mail_view_source'), icon: sf('chevron.left.forwardslash.chevron.right') },
 ];
 const isDark = () => document.documentElement.dataset.theme === 'dark';
+
+/** Whether a mail brings colours of its own. */
+const isColoured = (html: string) => /style="[^"]*color:/.test(html);
 
 /** The app's MailMessageView. */
 export function MessagePage({ mail: opened }: { mail: Mail }) {
@@ -43,7 +46,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
   const html = text(mail.html, locale);
   const [view, setView] = useState<View>(html ? 'formatted' : 'plain');
   // The app shows a mail that brings colours of its own on a light page.
-  const [light, setLight] = useState(() => /style="[^"]*color:/.test(html));
+  const [light, setLight] = useState(() => isColoured(html));
   const source = useMemo(() => (view === 'source' ? sourceOf(mail, locale) : ''), [view, mail, locale]);
 
   const { change } = box;
@@ -97,7 +100,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
 
   const actions = (): MenuSection[] => [
     ...(view === 'source' ? [] : [{ controls: useTextSize(), items: [] }]),
-    { items: VIEWS.filter(({ id }) => html || id !== 'formatted').map(({ id, title }) => ({ label: t(title), checked: view === id, onSelect: () => setView(id) })) },
+    { items: VIEWS.filter(({ id }) => html || id !== 'formatted').map(({ id, title, icon }) => ({ label: t(title), icon, checked: view === id, onSelect: () => setView(id) })) },
     ...(view === 'formatted' && isDark() ? [{ items: [{ label: t('school_mail_view_light_mode'), icon: sf('sun.max'), checked: light, onSelect: () => setLight(!light) }] }] : []),
     {
       items: [
@@ -125,7 +128,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
             {
               label: t('school_mail_reply_menu'),
               icon: sf('arrowshape.turn.up.left', 'medium', 'large'),
-              menu: true, onClick: (button) => overlays.menu(button, [{ items: REPLIES.map(({ action, label }, index) => ({ label: t(label), icon: REPLY_ICONS[index], onSelect: () => compose({ mode: action, mail }) })) }]),
+              menu: true, onClick: (button) => overlays.menu(button, [{ items: REPLIES.map(({ action, label, icon }) => ({ label: t(label), icon, onSelect: () => compose({ mode: action, mail }) })) }]),
             },
             { label: t('school_mail_message_actions'), icon: sf('ellipsis', 'medium', 'large'), menu: true, onClick: (button) => overlays.menu(button, actions) },
           ]}
@@ -161,8 +164,6 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
   );
 }
 
-const REPLY_ICONS: Symbol[] = [sf('arrowshape.turn.up.left'), sf('arrowshape.turn.up.left.2'), sf('arrowshape.turn.up.right')];
-
 const [SMALLEST, LARGEST, STEP] = [50, 200, 10];
 /** The app's TextSizeControl, whose menu stays open. */
 export function useTextSize(): NonNullable<MenuSection['controls']> {
@@ -175,7 +176,27 @@ export function useTextSize(): NonNullable<MenuSection['controls']> {
   ];
 }
 
-function Head({ mail }: { mail: Mail }) {
+/** The app's MailMessagePeek: a mail over the menu of its row, which leaves it unread. */
+export function MailPeek({ mail }: { mail: Mail }) {
+  const { t, locale } = useLocale();
+  const { settings } = useSettings();
+  const html = text(mail.html, locale);
+  const light = isColoured(html);
+  const zoom = settings.mailTextZoom / 100;
+  return (
+    <div className="message mail-peek">
+      <div className="message-body">
+        <Head mail={mail} brief />
+        {warnings(mail, t, locale).map((warning) => <WarningBanner key={warning} text={warning} />)}
+        <i className="message-line" data-light-page={html && light ? '' : undefined} />
+        {html ? <HtmlBody html={html} light={light} zoom={zoom} onLink={() => {}} /> : <p className="message-plain" style={{ zoom }}>{linkified(bodyText(mail, locale))}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** `brief`: without its recipients. */
+function Head({ mail, brief }: { mail: Mail; brief?: boolean }) {
   const { t, locale } = useLocale();
   const subject = subjectOf(mail, t, locale);
   return (
@@ -187,8 +208,8 @@ function Head({ mail }: { mail: Mail }) {
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
       <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 bold lines">{setText(subject, undefined, true)}</h1>
-      <People label={t('school_mail_details_to', '').trim()} people={mail.to} />
-      <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />
+      {brief ? null : <People label={t('school_mail_details_to', '').trim()} people={mail.to} />}
+      {brief ? null : <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />}
     </div>
   );
 }
@@ -279,9 +300,9 @@ function Attachments({ mail }: { mail: Mail }) {
             <Icon name={sf('doc')} size={17} />
             <span className="message-file-name">
               <span className="one-line">{name}</span>
-              {file.size === undefined ? null : <span className="caption secondary">{fileSize(file.size, locale)}</span>}
+              {file.size === undefined ? null : <span className="caption secondary">{fileSize(file.size)}</span>}
             </span>
-            <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body} onClick={() => show({ name, body: file.body })}><StackedIcon name={sf('eye')} size={17} /></Pressable>
+            <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}><StackedIcon name={sf('eye')} size={17} /></Pressable>
             {/* iOS's own share sheet, which this phone does not have. */}
             <Pressable className="touch-area" aria-label={t('school_mail_attachment_share')} onClick={() => {}}><StackedIcon name={sf('square.and.arrow.up')} size={17} /></Pressable>
           </div>
@@ -299,7 +320,7 @@ function LinkSheet({ url, issues, onOpen }: { url: string; issues: string[]; onO
     <Page title={t('school_mail_link_title')} heading="center" className="mail-link glass-sheet" leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}>
       <List className="link-sheet">
         <Section>
-          <Row title={<span className="message-select">{t('school_mail_link_host', url)}</span>} tint={issues.length ? 'destructive' : undefined} />
+          <Row title={<span className="message-select" style={issues.length ? { color: 'var(--tint-red)' } : undefined}>{t('school_mail_link_host', url)}</span>} />
           {issues.map((issue) => <Row key={issue} className="message-issue" icon={sf('exclamationmark.triangle.fill', 'regular', 'large')} iconColor="var(--tint-red)" title={issue} />)}
         </Section>
         <Section>

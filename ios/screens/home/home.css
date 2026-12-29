@@ -20,7 +20,7 @@
 .slider-card .headline { padding-bottom: 3px; margin-bottom: -3px; }
 .slider-card-place { display: flex; align-items: center; white-space: pre; color: rgb(from var(--text) r g b / 0.6); }
 .slider-card-place > .one-line { white-space: pre; }
-.slider-time { opacity: 0.9; margin-bottom: 6px; }
+.slider-time { position: relative; opacity: 0.9; margin-bottom: 6px; }
 .slider-track { height: 36px; touch-action: pan-y; }
 .slider-clip { position: absolute; inset: 0; border-radius: 18px; corner-shape: var(--capsule); overflow: hidden; }
 .slider-clip i { position: absolute; }

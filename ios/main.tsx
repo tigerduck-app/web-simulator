@@ -8,8 +8,7 @@ import { isMessage, MARK, type HostMessage, type SimulatorMessage, type Theme } 
 import { App } from './App';
 import { guard } from './lib/guard';
 import type { Locale } from './lib/i18n';
-import { Spinner } from './ui/Spinner';
-import { fetchRest, wait } from './lib/background';
+import { fetchRest, partLater, wait } from './lib/background';
 import { frame, install, play, type Step } from './steps';
 
 const asked = new URLSearchParams(location.search);
@@ -45,11 +44,15 @@ function pausesOf(interval: string) {
   return pauses.every((ms) => ms >= 0) ? pauses : undefined;
 }
 
+const files = Object.values(import.meta.glob<ScreenFile>('../fidelity/screens/*.json', { import: 'default' }));
+const readScreens = async (): Promise<ScreenFile['screens']> => Object.assign({}, ...(await Promise.all(files.map((load) => load()))).map((file) => file.screens));
+// A host may ask for another one.
+if (parent !== window) partLater(readScreens);
+
 /** The steps a finger would take from Home to a screen. */
 async function wayTo(id: string): Promise<Step[]> {
   if (id === 'home') return [];
-  const files = import.meta.glob<ScreenFile>('../fidelity/screens/*.json', { import: 'default' });
-  const screens = Object.assign({}, ...(await Promise.all(Object.values(files).map((load) => load()))).map((file) => file.screens)) as ScreenFile['screens'];
+  const screens = await readScreens();
   // The waits are for the shots; here each step waits for its own target.
   const stepsTo = (id: string): Step[] => (screens[id] ? [...[screens[id].from ?? []].flat().flatMap(stepsTo), ...screens[id].steps.filter((step) => !('wait' in step))] : []);
   return stepsTo(id);
@@ -201,7 +204,7 @@ function Root() {
   return (
     <>
       <App key={run.app} locale={locale} setLocale={setLocale} theme={theme} />
-      {arrived < run.count && run.isCovered ? <div className="cover" data-glass-skip=""><Spinner /></div> : null}
+      {arrived < run.count && run.isCovered ? <div className="cover" data-glass-skip="" /> : null}
     </>
   );
 }

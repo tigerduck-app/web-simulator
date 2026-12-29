@@ -4,25 +4,26 @@ import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
 import { useNow } from '../../lib/time';
 import { FloatingCircle, HeaderMenu, UnreadDot, TintBadge } from '../../ui/controls';
+import { ContextMenu } from '../../ui/ContextMenu';
 import { EmptyState } from '../../ui/EmptyState';
 import { SearchField } from '../../ui/fields';
-import { Icon, sf } from '../../ui/Icon';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
 import { useNav, useShows } from '../../ui/NavStack';
-import { useOverlays } from '../../ui/overlays';
+import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SwipeRow, type SwipeAction } from '../../ui/SwipeRow';
 import { UnreadFilter } from '../../ui/UnreadFilter';
 import { usePageSettings } from '../settings/pageSettings';
-import { ActionsSheet, MoveSheet } from './ActionsSheet';
+import { ActionsSheet, groupsOf, MoveSheet, REPLIES, type RowAction } from './ActionsSheet';
 import { ComposeSheet, type ComposeContext } from './ComposeSheet';
 import { HoldBar, useSendHold } from './sendHold';
 import { inFolder, isExternal, langOf, listDate, matches, ROLES, senderOf, subjectOf, useMailbox, type Folder, type Mail } from './mailbox';
 import { useKeepLists } from '../settings/storage';
 import { MailLogin } from './MailLogin';
-import { MessagePage } from './MessagePage';
+import { MailPeek, MessagePage } from './MessagePage';
 import '../../ui/sidescroll.css';
 import './mail.css';
 
@@ -94,25 +95,35 @@ function MailList({ embedded }: { embedded?: boolean }) {
       ],
     });
   };
+  const answer = (mode: 'reply' | 'replyAll' | 'forward', mail: Mail) => {
+    box.change(mail.id, { seen: true });
+    compose({ mode, mail });
+  };
+  const act = (mail: Mail, action: RowAction) => ({
+    read: () => box.change(mail.id, { seen: !mail.seen }),
+    flag: () => box.change(mail.id, { flagged: !mail.flagged }),
+    move: () => overlays.sheet(<MoveSheet mail={mail} onMove={(to) => box.move(mail.id, to)} />, { detents: ['medium', 'large'] }),
+    trash: () => remove(mail),
+    reply: () => answer('reply', mail),
+    replyAll: () => answer('replyAll', mail),
+    forward: () => answer('forward', mail),
+  })[action]();
+  const rowMenu = (mail: Mail): MenuSection[] => {
+    const item = ({ action, label, icon }: { action: RowAction; label: string; icon: Symbol }) => ({ label: t(label), icon, destructive: action === 'trash', onSelect: () => act(mail, action) });
+    return [
+      { icons: true, items: REPLIES.map(item) },
+      { items: [...groupsOf(mail).flat(), { action: 'trash', label: k('school_mail_delete'), icon: sf('trash') } as const].map(item) },
+    ];
+  };
   const more = (mail: Mail) => {
     // The sheet leaves before what it chose comes, as the app's does.
-    let next: (() => void) | undefined;
+    let next: RowAction | undefined;
     overlays.sheet(
       <ActionsSheet
         mail={mail}
-        onChoose={(action) => {
-          next = {
-            read: () => box.change(mail.id, { seen: !mail.seen }),
-            flag: () => box.change(mail.id, { flagged: !mail.flagged }),
-            move: () => overlays.sheet(<MoveSheet mail={mail} onMove={(to) => box.move(mail.id, to)} />, { detents: ['medium', 'large'] }),
-            trash: () => remove(mail),
-            reply: () => compose({ mode: 'reply', mail }),
-            replyAll: () => compose({ mode: 'replyAll', mail }),
-            forward: () => compose({ mode: 'forward', mail }),
-          }[action];
-        }}
+        onChoose={(action) => (next = action)}
       />,
-      { detents: ['medium', 'large'], onDismiss: () => next?.() }
+      { detents: ['medium', 'large'], grabber: false, onDismiss: () => next && act(mail, next) }
     );
   };
 
@@ -130,7 +141,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
       hiddenSearch={
         <SearchField
           value={text}
-          prompt={t('school_mail_search_prompt')}
+          prompt={t('action_search')}
           onChange={(value) => {
             setText(value);
             if (!value) setQuery('');
@@ -151,7 +162,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
           />
           <HeaderMenu
             sections={[
-              { items: [{ label: t('school_mail_settings_notifications'), checked: settings.mailNotifications, onSelect: () => set('mailNotifications', !settings.mailNotifications) }] },
+              { items: [{ label: t('school_mail_settings_notifications'), icon: sf('bell'), checked: settings.mailNotifications, onSelect: () => set('mailNotifications', !settings.mailNotifications) }] },
               { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('schoolMail') }] },
             ]}
           />
@@ -173,7 +184,9 @@ function MailList({ embedded }: { embedded?: boolean }) {
         </div>
         {shown.map((mail) => (
           <SwipeRow key={mail.id} {...swipes(mail, t, box.change, remove, more)}>
-            <MailRow mail={mail} now={now} onOpen={() => open(mail)} />
+            <ContextMenu part=".mail-card" sections={() => rowMenu(mail)} peek={() => ({ page: <MailPeek mail={mail} />, open: () => open(mail) })}>
+              <MailRow mail={mail} now={now} onOpen={() => open(mail)} />
+            </ContextMenu>
           </SwipeRow>
         ))}
         {shown.length ? null : <EmptyState icon={unreadOnly ? sf('envelope.open') : sf('tray')} title={t('school_mail_empty_title')} message={t('school_mail_empty_message')} height={200} />}

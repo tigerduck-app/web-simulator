@@ -1,4 +1,8 @@
 .empty-state { padding: 16px; display: grid; justify-items: center; align-content: center; gap: 12px; text-align: center; }
+/* The whole of a page that has nothing else: its `overlay`, which stays as the page is pulled. */
+.page-empty { position: absolute; inset: 70.33px 0 34px; pointer-events: none; display: grid; align-content: center; }
+/* Between the bar and the tabs. */
+.tab-page .page-empty { inset: 116px 0 83px; }
 .empty-state-icon { display: grid; place-content: center; }
 .empty-state .sf, .empty-state .body { color: var(--text-2); }
 /* As wide as iOS was asked about, or the breaks are not known. */

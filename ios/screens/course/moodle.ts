@@ -84,9 +84,9 @@ const extensionOf = (name: string) => name.slice(name.lastIndexOf('.') + 1);
 export const kindOf = (name: string): FileKind => BY_EXTENSION[extensionOf(name).toLowerCase()] ?? 'other';
 export const symbolOf = (kind: FileKind) => ({ name: KINDS[kind][0], color: KINDS[kind][1] });
 
-export function fileSubline(file: { name: string; size?: number; modified?: string }, created: number | null, now: number, locale: Locale): string {
+export function fileSubline(file: { name: string; size?: number; modified?: string }, created: number | null, now: number): string {
   const modified = demoTime(file.modified) ?? created;
-  return [modified === null ? '' : moodleDate(modified, now), fileSize(file.size ?? 0, locale), extensionOf(file.name).toUpperCase()].filter(Boolean).join(' · ');
+  return [modified === null ? '' : moodleDate(modified, now), fileSize(file.size ?? 0), extensionOf(file.name).toUpperCase()].filter(Boolean).join(' · ');
 }
 
 /* ---------- Members ---------- */
