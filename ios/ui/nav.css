@@ -37,6 +37,8 @@
 .page-heading { width: 180px; padding-top: 4.7px; text-overflow: clip; }
 .page-heading-small { padding-top: 7.83px; }
 .page-title { position: absolute; top: 4.33px; line-height: 36px; font-weight: 600; pointer-events: none; }
+/* Chrome breaks a line at a `<wbr>` whatever the text's own rule. */
+.page-title :is(wbr, .apart) { display: none; }
 .sheet:not(.sheet-full) .page-title { top: 20.33px; }
 .page-title:not(.sheet *) > span { pointer-events: auto; }
 :is(.page-title, .list-header):lang(en) { letter-spacing: -0.018px; }

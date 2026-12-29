@@ -155,7 +155,7 @@
 /* The row's button spans it, with the name's over its beginning, up to the symbols. */
 .pen-pal > button { position: relative; max-width: calc(100% - 118px); text-align: left; }
 .pen-pal > button:first-child { position: absolute; inset: 0; max-width: none; padding-right: 20px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.pen-pal > button > span { width: 30px; display: grid; place-content: center; }
+.pen-pal > button:first-child > span { width: 30px; display: grid; place-content: center; }
 .penpal-head { background: none; padding: 15px 0 15.2px; display: grid; grid-template-columns: 185px; justify-content: end; gap: 4px; white-space: nowrap; }
 .penpal-head > p { justify-self: start; }
 .picked-check { margin-right: 2.1px; }
