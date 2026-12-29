@@ -65,6 +65,11 @@ test('lets the simulator be anywhere between recordings that differ, and says so
   // What the takes lose from sight on its way is compared as far as it was seen, and no further.
   const lost = takes.map((take) => [...take.slice(0, 12), [take[12][0], null]]);
   assert.ok(compareTakes(lost, only(settling(19.4))).frames.every(([time]) => time <= 12 * FRAME));
+  // One that loses it early does not hide what the others still see.
+  const strays = only(settling(20)).map(([time, value], i) => [time, i > 8 ? value + 10 : value]);
+  const short = [...takes[0].slice(0, 6), [takes[0][6][0], null]];
+  assert.equal(compare(short, strays).pass, true);
+  assert.equal(compareTakes([short, ...lost], strays).pass, false);
 });
 
 test('refuses what goes on after the app has come to rest', () => {

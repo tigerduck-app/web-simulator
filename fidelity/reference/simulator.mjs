@@ -150,8 +150,7 @@ export async function prepare(variant) {
     if (!error) {
       await copyState(udid, variant, true);
       // The app makes this half a second after the mailbox opens and counts it as storage: a sign-in ends before that or after.
-      const mail = join(stateOf(variant), 'data/Library/Caches/SchoolMail');
-      for (const file of readdirSync(mail)) if (file.startsWith('search-index.sqlite')) rmSync(join(mail, file));
+      for (const end of ['', '-wal', '-shm']) rmSync(join(stateOf(variant), `data/Library/Caches/SchoolMail/search-index.sqlite${end}`), { force: true });
       // Neither iOS's question for the camera nor the keyboard's introduction belongs to a screen.
       await simctl('privacy', udid, 'grant', 'camera', BUNDLE);
       await simctl('spawn', udid, 'defaults', 'write', 'com.apple.keyboard.preferences', 'DidShowContinuousPathIntroduction', '-bool', 'true');

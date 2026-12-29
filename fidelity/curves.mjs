@@ -169,15 +169,17 @@ export function compareTakes(takes, simulator, grain = 0, once = false) {
   const { distance, ours } = plain;
   const near = LIMIT * distance;
   const from = Math.max(...each.map(({ app }) => app[0][0]));
-  // What went out of sight tells nothing after that.
-  const until = takes.some((app) => app.at(-1)[1] === null) ? Math.min(...each.map(({ app }) => app.at(-1)[0])) : Infinity;
-  const band = ours.filter(([time]) => time >= from && time <= until).map(([time, own]) => {
-    const values = each.map(({ app }) => at(app, time));
+  // A recording in which it went out of sight tells nothing after that.
+  const until = each.map(({ app }, i) => (takes[i].at(-1)[1] === null ? app.at(-1)[0] : Infinity));
+  const band = ours.filter(([time]) => time >= from && time <= Math.max(...until)).map(([time, own]) => {
+    const values = each.filter((_, i) => time <= until[i]).map(({ app }) => at(app, time));
     const [least, most] = [Math.min(...values), Math.max(...values)];
     return [time, least, most, own, Math.max(0, least - own, own - most) / distance];
   });
   const spread = Math.max(...band.map(([, least, most]) => most - least)) / distance;
-  if (spread <= LIMIT || each.some(({ pass }) => pass)) return each.reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
+  // Nor may the simulator pass by such a one alone where another shows more.
+  const whole = each.filter((_, i) => until[i] >= Math.max(...until) - 2 * FRAME);
+  if (spread <= LIMIT || whole.some(({ pass }) => pass)) return whole.reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
   const off = band.map(([, , , , share]) => share);
   const largest = Math.max(...off);
   const later = each.map((one) => one.later).reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a));
