@@ -11,7 +11,7 @@
     "clubs-color": { "title": "編輯社團顏色", "from": "clubs-menu", "steps": [{ "tap": "class_table_club_color_picker_title" }] },
     "clubs-unsubscribed": { "title": "取消訂閱後的課表", "from": "clubs-menu", "steps": [{ "tap": "class_table_club_unsubscribe_action" }] },
     "clubs": { "title": "訂閱社團", "from": "class-table-menu", "steps": [{ "tap": "class_table_subscribe_clubs" }] },
-    "clubs-off": { "title": "取消訂閱一個", "from": "clubs", "steps": [{ "tap": { "demo": "clubs.66.name", "kind": "button", "index": 0 } }] },
+    "clubs-off": { "title": "取消訂閱一個", "from": "clubs", "steps": [{ "tap": { "demo": "clubs.66.name", "match": "prefix", "kind": "button", "index": 0 } }] },
     "clubs-swipe": { "title": "左滑取消訂閱", "from": "clubs", "steps": [{ "swipe": { "demo": "clubs.66.name", "index": 0 }, "dir": "left", "by": 100 }] },
     "clubs-list-color": { "title": "從清單改顏色", "from": "clubs", "steps": [{ "tap": { "label": { "zh": "資訊安全研究社 的顏色", "en": "Color of Cyber Security Research Club" } } }] },
     "clubs-search": { "title": "搜尋社團", "from": "clubs", "steps": [{ "type": "Open", "into": "action_search" }] },

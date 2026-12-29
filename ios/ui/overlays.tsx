@@ -254,7 +254,9 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const opener = backTo.current;
     backTo.current = null;
-    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    if (!(opener instanceof HTMLElement)) return;
+    // What was removed by its own menu leaves the focus to the sheet it was in.
+    (opener.isConnected ? opener : [...document.querySelectorAll<HTMLElement>('.layer > .sheet')].at(-1))?.focus({ preventScroll: true });
   }, [layers]);
 
   const toastOf = ({ key, ...toast }: ToastState) => (
@@ -738,7 +740,23 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
   }, [lifts, source]);
 
   return (
-    <div className="layer" style={look} inert={inert || leaving} onPointerDown={(event) => (event.target as Element).closest('.menu, .menu-peek') === null && leaveBy(event)}>
+    <div
+      className="layer"
+      style={look}
+      inert={inert || leaving}
+      onPointerDown={(event) => (event.target as Element).closest('.menu, .menu-peek') === null && leaveBy(event)}
+      onKeyDown={(event) => {
+        // The page over a menu is one of its stops.
+        if (trapTab(event, event.currentTarget)) return;
+        const rows = [...panel.current!.querySelectorAll<HTMLElement>('button:not(:disabled)')];
+        const at = rows.indexOf(document.activeElement as HTMLElement);
+        if (event.key === 'ArrowDown') rows[(at + 1) % rows.length]?.focus();
+        else if (event.key === 'ArrowUp') rows[(at - 1 + rows.length) % rows.length]?.focus();
+        else if (event.key === 'Escape') leave();
+        else return;
+        event.preventDefault();
+      }}
+    >
       {lifts ? (
         <>
           <div ref={dim} className="menu-dim menu-dim-lifts" data-leaving={leaving ? '' : undefined} />
@@ -764,16 +782,6 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
         tabIndex={-1}
         className={['menu', lifts && 'menu-beside', single && 'menu-of-one', checks && 'menu-with-checks'].filter(Boolean).join(' ')}
         style={place ? { left: place.left, top: place.top } : { visibility: 'hidden' }}
-        onKeyDown={(event) => {
-          if (trapTab(event, event.currentTarget)) return;
-          const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)')];
-          const at = rows.indexOf(document.activeElement as HTMLElement);
-          if (event.key === 'ArrowDown') rows[(at + 1) % rows.length]?.focus();
-          else if (event.key === 'ArrowUp') rows[(at - 1 + rows.length) % rows.length]?.focus();
-          else if (event.key === 'Escape') leave();
-          else return;
-          event.preventDefault();
-        }}
       >
         <div ref={shell} className="menu-glass glass" />
         <div ref={content} className="menu-content">

@@ -71,7 +71,17 @@ const same = (a: Draft, b: Draft) =>
 /** What a mail may hold, encoded. */
 const MOST_BYTES = 50 * 1024 * 1024;
 /** As many as they are once they are text, 57 bytes to a line of 78. */
-const encoded = (bytes: number) => Math.ceil(bytes / 57) * 78;
+/** The app's estimateEncodedSize: a text as quoted-printable in lines of 75, files as base64 in lines of 57 bytes, and their headers. */
+function encodedSize({ body, attachments }: Draft): number {
+  let [total, column] = [4096, 0];
+  for (const byte of new TextEncoder().encode(body)) {
+    const cost = byte >= 33 && byte <= 126 && byte !== 61 ? 1 : 3;
+    if (column + cost > 75) [total, column] = [total + 3, 0];
+    total += cost;
+    column += cost;
+  }
+  return attachments.reduce((sum, { size = 0 }) => sum + Math.ceil(size / 57) * 78 + 512, total);
+}
 
 type Field = 'to' | 'cc' | 'bcc' | 'subject' | 'body';
 
@@ -96,6 +106,12 @@ export function ComposeSheet(context: ComposeContext) {
   const rows = useRef<HTMLDivElement>(null);
   useListMotion(rows, String(unfolded), 'data-item', DEFAULT);
   const changed = !same(draft, start);
+  /** A second tap on Send as the sheet goes sends nothing more. */
+  const sent = useRef(false);
+  /** Frees pictures picked here; those of the draft that was opened are still in the mailbox. */
+  const release = (files: Attachment[]) => {
+    for (const file of files) if (file.picture && !start.attachments.includes(file)) URL.revokeObjectURL(file.picture);
+  };
   const change = (now: Partial<Draft>) => setDraft((all) => ({ ...all, ...now }));
   const known = useMemo(() => contacts(box.mails, Date.now()), [box.mails]);
 
@@ -121,7 +137,7 @@ export function ComposeSheet(context: ComposeContext) {
     const wrong = [draft.to, draft.cc, draft.bcc].flatMap(split).filter((one) => !parseAddress(one));
     setError('');
     if (wrong.length) complain(t('school_mail_invalid_recipients', wrong.join(', ')));
-    else if (draft.attachments.reduce((sum, { size = 0 }) => sum + encoded(size), 0) > MOST_BYTES) complain(t('school_mail_too_large'));
+    else if (encodedSize(draft) > MOST_BYTES) complain(t('school_mail_too_large'));
     else {
       const [a, b, c] = [draft.to, draft.cc, draft.bcc].map((field) => read(field).map((one) => one!.address));
       return { to: a, cc: b, bcc: c };
@@ -138,6 +154,8 @@ export function ComposeSheet(context: ComposeContext) {
     const people = recipients();
     if (!people) return;
     const go = () => {
+      if (sent.current) return;
+      sent.current = true;
       const mail = filed('sent', people);
       hold.hold({ draft: from, deliver: () => box.file(mail, from), composer: <ComposeSheet {...context} written={draft} /> });
       sheet?.dismiss();
@@ -148,15 +166,19 @@ export function ComposeSheet(context: ComposeContext) {
   const close = (button: HTMLButtonElement) => {
     if (!changed) return sheet?.dismiss();
     const dismiss = () => sheet?.dismiss();
+    const discard = () => {
+      release(draft.attachments);
+      dismiss();
+    };
     const buttons: AlertButton[] = [
       {
         label: t('school_mail_delete_draft'), role: 'destructive',
         onSelect: () => {
           if (from !== undefined) box.move(from, 'trash');
-          dismiss();
+          discard();
         },
       },
-      ...(context.mode === 'draft' ? [{ label: t('school_mail_discard_changes'), onSelect: dismiss }] : []),
+      ...(context.mode === 'draft' ? [{ label: t('school_mail_discard_changes'), onSelect: discard }] : []),
       {
         label: t('school_mail_save_draft'),
         onSelect: () => {
@@ -226,11 +248,19 @@ export function ComposeSheet(context: ComposeContext) {
           />
         </Line>
         <TextEditor ref={body} label={t('school_mail_body')} value={draft.body} onChange={(value) => change({ body: value })} onFocus={() => focus('body')} onBlur={() => setFocused(undefined)} />
+        <div data-item="end">
+          {draft.attachments.map((file, index) => (
+            <Attached
+              key={index} file={file}
+              onRemove={() => {
+                release([file]);
+                change({ attachments: draft.attachments.filter((one) => one !== file) });
+              }}
+            />
+          ))}
+          {error ? <p className="compose-error caption"><Icon name={sf('xmark.circle')} size={12} /><span className="lines">{error}</span></p> : null}
+        </div>
       </div>
-      {draft.attachments.map((file, index) => (
-        <Attached key={index} file={file} onRemove={() => change({ attachments: draft.attachments.filter((one) => one !== file) })} />
-      ))}
-      {error ? <p className="compose-error caption"><Icon name={sf('xmark.circle')} size={12} /><span className="lines">{error}</span></p> : null}
       <input
         ref={picker}
         type="file"
@@ -251,8 +281,7 @@ function pick(input: HTMLInputElement, accept: string) {
   input.click();
 }
 
-/** The app's MailComposeRow. A tap anywhere on it goes to its field. */
-/** `name`: of one whose title changes, for its old and its new one to take turns. */
+/** The app's MailComposeRow. A tap anywhere on it goes to its field. `name`: of one whose title changes, for its old and its new one to take turns. */
 function Line({ item, name, title, onClick, children }: { item?: string; name?: string; title: string; onClick: () => void; children: ReactNode }) {
   const { t } = useLocale();
   return (
@@ -273,7 +302,7 @@ function Attached({ file, onRemove }: { file: Attachment; onRemove: () => void }
   const end = name.length > 24 ? name.length - 10 : name.length;
   return (
     <div className="compose-file">
-      <Pressable className="compose-file-open" disabled={!file.body} onClick={() => show({ name, body: file.body })}>
+      <Pressable className="compose-file-open" disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}>
         <span className="compose-thumb">{file.picture ? <img src={file.picture} alt="" /> : <Icon name={picture ? sf('photo') : sf('doc')} size={20} />}</span>
         <span className="compose-file-name">
           <span className="compose-file-title"><span className="one-line">{name.slice(0, end)}</span>{name.slice(end)}</span>

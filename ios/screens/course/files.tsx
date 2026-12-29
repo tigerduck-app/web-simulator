@@ -16,17 +16,20 @@ picturesLater(Object.entries(BODIES).flatMap(([path, url]) => (/\.(svg|png)$/.te
 export const bodyUrl = (body: string) => BODIES[`../../../demo/files/${body}`];
 
 const loadText = async (body: string) => (await fetch(bodyUrl(body))).text();
-const loadPicture = (body: string) => Object.assign(new Image(), { src: bodyUrl(body) }).decode();
+const loadPicture = (src: string) => Object.assign(new Image(), { src }).decode();
 
 /** Opens a file over the whole screen, once it is read: source code as text, an archive as its list, any other as its picture. */
-export function useShowFile(): (file: Pick<MoodleFile, 'name' | 'body' | 'entries'>) => void {
+/** `picture`: the address of one that the visitor picked. */
+type Shown = Pick<MoodleFile, 'name' | 'body' | 'entries'> & { picture?: string };
+export function useShowFile(): (file: Shown) => void {
   const { sheet } = useOverlays();
   const reading = useRef(false);
-  const read = async (file: Pick<MoodleFile, 'name' | 'body' | 'entries'>) => {
+  const read = async (file: Shown) => {
     if (file.entries) return <ArchiveBrowser name={file.name} entries={file.entries} />;
-    if (kindOf(file.name) === 'other') return <CodeViewer name={file.name} source={await loadText(file.body!)} />;
-    await loadPicture(file.body!);
-    return <FilePreview name={file.name} body={file.body!} />;
+    if (!file.picture && kindOf(file.name) === 'other') return <CodeViewer name={file.name} source={await loadText(file.body!)} />;
+    const src = file.picture ?? bodyUrl(file.body!);
+    await loadPicture(src);
+    return <FilePreview name={file.name} src={src} />;
   };
   return (file) => {
     if (reading.current) return;

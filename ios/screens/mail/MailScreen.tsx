@@ -95,14 +95,18 @@ function MailList({ embedded }: { embedded?: boolean }) {
       ],
     });
   };
+  const answer = (mode: 'reply' | 'replyAll' | 'forward', mail: Mail) => {
+    box.change(mail.id, { seen: true });
+    compose({ mode, mail });
+  };
   const act = (mail: Mail, action: RowAction) => ({
     read: () => box.change(mail.id, { seen: !mail.seen }),
     flag: () => box.change(mail.id, { flagged: !mail.flagged }),
     move: () => overlays.sheet(<MoveSheet mail={mail} onMove={(to) => box.move(mail.id, to)} />, { detents: ['medium', 'large'] }),
     trash: () => remove(mail),
-    reply: () => compose({ mode: 'reply', mail }),
-    replyAll: () => compose({ mode: 'replyAll', mail }),
-    forward: () => compose({ mode: 'forward', mail }),
+    reply: () => answer('reply', mail),
+    replyAll: () => answer('replyAll', mail),
+    forward: () => answer('forward', mail),
   })[action]();
   const rowMenu = (mail: Mail): MenuSection[] => {
     const item = ({ action, label, icon }: { action: RowAction; label: string; icon: Symbol }) => ({ label: t(label), icon, destructive: action === 'trash', onSelect: () => act(mail, action) });

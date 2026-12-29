@@ -302,7 +302,7 @@ function Attachments({ mail }: { mail: Mail }) {
               <span className="one-line">{name}</span>
               {file.size === undefined ? null : <span className="caption secondary">{fileSize(file.size)}</span>}
             </span>
-            <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body} onClick={() => show({ name, body: file.body })}><StackedIcon name={sf('eye')} size={17} /></Pressable>
+            <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}><StackedIcon name={sf('eye')} size={17} /></Pressable>
             {/* iOS's own share sheet, which this phone does not have. */}
             <Pressable className="touch-area" aria-label={t('school_mail_attachment_share')} onClick={() => {}}><StackedIcon name={sf('square.and.arrow.up')} size={17} /></Pressable>
           </div>

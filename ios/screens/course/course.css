@@ -189,6 +189,8 @@
 .preview:not(.preview-pdf) .page-content { min-height: 758px; place-content: start; }
 .preview:not(.preview-pdf) > .page-edge:not([data-step='1']) { display: none; }
 .preview:not(.preview-pdf) > .page-edge[data-step='1'] { height: 116px; --fades: 0px; opacity: 1 !important; border-bottom: 0.33px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)); background: var(--band); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.preview.preview-other .page-content { place-content: center; }
+.preview.preview-other .preview-page { padding: 0; }
 .preview-presentation .preview-page { padding: 4px 0 0 5.5px; }
 .preview-spreadsheet .preview-page { padding: 3.8px 0 0 8px; }
 :root:has(.preview:not(.preview-pdf)) .status { color: #000; }

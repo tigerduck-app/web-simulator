@@ -52,7 +52,13 @@ export function useSendHold() {
     hidden: held?.draft,
     hold: (mail: Omit<Held, 'until'>) => {
       held?.deliver();
-      set({ held: { ...mail, until: Date.now() + HOLD_MS }, deliveries: held ? deliveries + 1 : deliveries });
+      // Whoever asked for it before the time was up may still have it as held.
+      let delivered = false;
+      const deliver = () => {
+        if (!delivered) mail.deliver();
+        delivered = true;
+      };
+      set({ held: { ...mail, deliver, until: Date.now() + HOLD_MS }, deliveries: held ? deliveries + 1 : deliveries });
     },
     undo: () => set({ held: null, deliveries }),
   };

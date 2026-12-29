@@ -89,6 +89,7 @@ export class TigerDuckSimulator extends HTMLElement {
     if (!this.#seen) return;
     if (this.#opening) this.#wait(READY_MS);
     else if (this.#isBehind) void this.#change();
+    this.#fetchPictures();
   });
 
   constructor() {
@@ -274,10 +275,10 @@ export class TigerDuckSimulator extends HTMLElement {
     return new URL(`posters/${lang}-${theme}/${encodeURIComponent(screen)}.webp`, this.#home).href;
   }
 
-  /** Once the phone runs, so that no change of screen waits for a picture. */
+  /** Once the phone runs and can be seen, so that no change of screen waits for a picture. */
   #fetchPictures() {
     const { lang, theme, interval } = this.#state;
-    if (interval || !this.hasAttribute('data-ready') || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    if (interval || !this.#seen || !this.hasAttribute('data-ready') || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
     for (const screen of __PICTURES__[this.#platform] ?? []) {
       const src = this.#pictureOf(lang, theme, screen);
       if (!pictures.has(src)) pictures.set(src, Object.assign(new Image(), { fetchPriority: 'low', src }));

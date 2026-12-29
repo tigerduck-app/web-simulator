@@ -51,11 +51,19 @@ export function useListMotion(box: RefObject<HTMLElement | null>, order: string,
     const changed = last.current !== order;
     last.current = order;
     if (!before || !changed || prefersReducedMotion() || !origin.width) return;
+    const moved = (id: string) => {
+      const [old, place] = [before.get(id), now.get(id)];
+      return old && place ? [old.x - place.x, old.y - place.y] : [0, 0];
+    };
     for (const [id, place] of now) {
       const old = before.get(id);
+      // One within another goes along with that already.
+      const outer = place.element.parentElement!.closest(`[${name}]`);
+      const [outerX, outerY] = outer && parent.contains(outer) ? moved(outer.getAttribute(name)!) : [0, 0];
+      const [x, y] = [moved(id)[0] - outerX, moved(id)[1] - outerY];
       if (!old) place.element.animate([{ opacity: 0 }, { opacity: 1 }], list ?? { duration: 350, easing: 'ease-out' });
-      else if (old.x !== place.x || old.y !== place.y) {
-        place.element.animate([{ transform: `translate(${old.x - place.x}px, ${old.y - place.y}px)` }, { transform: 'none' }], { ...(list ?? SMOOTH), composite: 'add' });
+      else if (x || y) {
+        place.element.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { ...(list ?? SMOOTH), composite: 'add' });
       }
     }
     for (const [id, old] of before) {

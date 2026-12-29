@@ -46,7 +46,11 @@ export function useNumericText(box: RefObject<HTMLElement | null>, what: string,
   const drawn = useRef(new Map<HTMLElement, Drawn[]>());
   const changes = useRef(0);
   useLayoutEffect(() => {
-    const host = box.current!;
+    const host = box.current;
+    if (!host) {
+      last.current = undefined;
+      return drawn.current.clear();
+    }
     const { left, top } = host.getBoundingClientRect();
     const before = last.current;
     /** How far each text still is from its place on the way there. */

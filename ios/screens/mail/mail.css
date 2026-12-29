@@ -153,4 +153,6 @@
 .compose-attach > button { width: 48px; height: 48px; display: grid; place-content: center; border-radius: 50%; }
 .compose-attach .sf { left: 0.67px; }
 .compose-attach[data-away] { visibility: hidden; }
+/* The end of the page comes to lie above the button. */
+.compose.compose:has(.compose-attach:not([data-away])) .page-scroll { padding-bottom: 106px; }
 .message-issue .list-texts { color: var(--tint-red); }

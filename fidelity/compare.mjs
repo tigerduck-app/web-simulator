@@ -105,7 +105,7 @@ function floatersOf(app, web) {
     const [x, y, w, h] = one.frame;
     const same = web.find(({ label, frame: [left, top, width, height] }) => plain(label) === plain(one.label)
       && Math.max(Math.abs(left - x), Math.abs(width - w), Math.abs(height - h), Math.abs(HEIGHT - FOOT - top - height - (keys - y - h))) <= NEAR);
-    return same ? [{ label: plain(one.label), places: [one.frame, same.frame] }] : [];
+    return same ? [{ control: one, places: [one.frame, same.frame] }] : [];
   });
 }
 
@@ -115,7 +115,7 @@ const INDICATOR = [128, 860, 146, 7];
 /** The app's controls that the simulator lacks or has elsewhere. */
 export function compareControls(all, web) {
   const [, keys] = keyboardOf(all) ?? [0, HEIGHT];
-  const floating = new Set(floatersOf(all, web).map(({ label }) => label));
+  const floating = new Set(floatersOf(all, web).map(({ control }) => control));
   // SwiftUI lists the text inside some controls as a control again, right after the whole.
   const inner = ({ label, frame }, whole) => whole && String(frame) === String(whole.frame) && plain(whole.label).includes(plain(label));
   // A list's row that is one button speaks for the buttons in it, which are still listed after it.
@@ -130,7 +130,7 @@ export function compareControls(all, web) {
   const bar = Math.min(HEIGHT, ...[...tabsOf(app), ...tabsOf(web)].map(({ frame }) => frame[1]));
   const others = visibleControls(web, bar);
   const gap = (a, b) => Math.max(...a.map((side, i) => Math.abs(side - b[i])));
-  return visibleControls(app, bar).filter(({ label }) => !floating.has(label)).flatMap(({ kind, label, sides }) => {
+  return visibleControls(app.filter((element) => !floating.has(element)), bar).flatMap(({ kind, label, sides }) => {
     const [nearest] = others.filter((other) => other.label === label).sort((a, b) => gap(sides, a.sides) - gap(sides, b.sides));
     if (!nearest) return [{ problem: 'missing', kind, label, app: sides }];
     return gap(sides, nearest.sides) > NEAR ? [{ problem: 'moved', kind, label, app: sides, web: nearest.sides }] : [];
