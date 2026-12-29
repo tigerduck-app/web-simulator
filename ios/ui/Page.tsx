@@ -70,7 +70,7 @@ const GAP = 12;
 /** UIKit draws the letters of a large title this much closer, at most, before it cuts one that is too long. */
 const TIGHTEST = 0.455;
 /** The room of the mark that UIKit cuts a Chinese title with, which is as wide as a character. */
-const HAN_CUT = 34;
+const HAN_CUT = 31.5;
 /** UIKit's large title. The bar has the page's heading. */
 function LargeTitle({ children }: { children: string }) {
   const node = useRef<HTMLDivElement>(null);

@@ -466,6 +466,9 @@ async function perform(step: Step, { lang, app = [], late, brisk = false, pauses
     const finger = touch(...step.at);
     if (step.ms) await sleep(step.ms);
     finger.end();
+    // A browser takes the focus from a field when a finger taps beside it.
+    const field = document.activeElement;
+    if (isField(field) && field !== finger.start) field.blur();
     finger.click();
   } else if ('swipe' in step) {
     const [x, y] = await reach(step.swipe);

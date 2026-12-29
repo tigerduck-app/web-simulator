@@ -297,20 +297,22 @@ function Line({ item, name, title, onClick, children }: { item?: string; name?: 
 function Attached({ file, onRemove }: { file: Attachment; onRemove: () => void }) {
   const { t, locale } = useLocale();
   const show = useShowFile();
+  const joined = useJoined();
   const name = text(file.name, locale);
+  const size = fileSize(file.size ?? 0);
   const picture = file.type?.startsWith('image/');
   // iOS cuts a long name in its middle: the end with what kind of file it is stays.
   const end = name.length > 24 ? name.length - 10 : name.length;
   return (
     <div className="compose-file">
-      <Pressable className="compose-file-open" disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}>
+      <Pressable className="compose-file-open" aria-label={joined(name, size)} disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}>
         <span className="compose-thumb">{file.picture ? <img src={file.picture} alt="" /> : <Icon name={picture ? sf('photo') : sf('doc')} size={20} />}</span>
         <span className="compose-file-name">
           <span className="compose-file-title"><span className="one-line">{name.slice(0, end)}</span>{name.slice(end)}</span>
-          <span className="caption secondary">{fileSize(file.size ?? 0)}</span>
+          <span className="caption secondary">{size}</span>
         </span>
       </Pressable>
-      <Pressable className="touch-area compose-file-out" aria-label={`${t('action_remove')}, ${name}`} onClick={onRemove}><Icon name={sf('xmark', 'semibold')} size={13} /></Pressable>
+      <Pressable className="compose-file-out" aria-label={`${t('action_remove')}, ${name}`} onClick={onRemove}><Icon name={sf('xmark', 'semibold')} size={13} /></Pressable>
     </div>
   );
 }

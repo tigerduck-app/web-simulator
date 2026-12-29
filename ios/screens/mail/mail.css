@@ -113,11 +113,6 @@
 /* In English iOS takes Chinese from its font for simplified Chinese. */
 .text-editor:lang(en) { -webkit-locale: 'zh-Hans'; }
 .text-editor.text-editor[data-full] { padding-right: 1px; }
-/* Once the keyboard has been up, the app's text stands a little higher. */
-[data-typed] .text-editor.text-editor { padding-block: 7.33px 8.67px; }
-/* A text longer than the editor's least height scrolls in it by a little. */
-.text-editor.text-editor[data-long] { padding: 7.33px 5px 9.67px; }
-.text-editor.text-editor[data-long]:lang(en) { padding-bottom: 8.67px; }
 .text-editor { line-break: normal; display: block; width: 100%; padding: 7.77px 5px 8.23px; resize: none; overflow: hidden; line-height: 22px; }
 .sheet:has(.compose) { --sheet-bg: light-dark(#fff, #1c1c1e); --bg: var(--sheet-bg); }
 .compose { --menu-tint: var(--text); }
@@ -142,13 +137,16 @@
 .compose-contact { flex: none; align-self: flex-start; width: 44px; height: 44px; margin: 2.33px -6px 0 0; display: grid; place-content: center; }
 .compose-found > button { position: relative; width: 100%; padding-block: 8px; display: grid; gap: 2px; text-align: left; }
 .compose .text-editor { display: block; width: calc(100% + 10px); margin: 4px -5px 0; padding: 8px 5px; }
-.compose-file { position: relative; display: flex; align-items: center; gap: 12px; padding-block: 8px; }
+/* iOS makes a Chinese text a pixel higher. */
+.compose .text-editor:lang(zh) { margin-bottom: 0.33px; }
+/* The line over it has its own room. */
+.compose-file { position: relative; display: flex; align-items: center; gap: 12px; padding-block: 8.33px 8px; }
 .compose-file-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; }
-.compose-thumb { flex: none; width: 40px; height: 40px; display: grid; place-content: center; border-radius: 8px; overflow: hidden; background: var(--fill-3); }
+.compose-thumb { flex: none; width: 40px; height: 40px; display: grid; place-content: center; border-radius: 8px; overflow: hidden; background: var(--fill-3); color: var(--text-2); }
 .compose-thumb img { width: 40px; height: 40px; object-fit: cover; }
 .compose-file-name { min-width: 0; display: grid; gap: 2px; }
 .compose-file-title { min-width: 0; display: flex; white-space: pre; }
-.compose-file-out { flex: none; width: 28px; height: 28px; display: grid; place-content: center; color: var(--text-2); }
+.compose-file-out { flex: none; width: 44px; height: 44px; margin: -2px -8px; display: grid; place-content: center; color: var(--text-2); }
 .compose-error { display: flex; align-items: center; gap: 8px; padding-block: 12px; color: var(--tint-red); }
 .compose-attach { position: absolute; z-index: 11; right: 12px; bottom: 46px; }
 .compose-attach > button { width: 48px; height: 48px; display: grid; place-content: center; border-radius: 50%; }
