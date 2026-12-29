@@ -92,9 +92,10 @@ Every control of the app has one with its label in the simulator, whose frame is
 
 The blocks lie side by side from the top left corner; the last column and row end at the screen's edges
 and overlap the ones before. What `ignore` covers counts as equal, and so do iOS's keyboard and its home
-indicator, which some shots show and others do not. Controls are the
-kinds `button`, `link`, `switch`, `field` and `tab` that have a label, cut at the screen's edges and at
-the top of the tab bar before they are compared.
+indicator, which some shots show and others do not. A control that floats over iOS's keyboard floats as far
+over the end of the page here, where no keyboard is drawn: its label, size and distance are compared, its
+pixels are not. Controls are the kinds `button`, `link`, `switch`, `field` and `tab` that have a label, cut
+at the screen's edges and at the top of the tab bar before they are compared.
 
 ## Motions
 

@@ -93,12 +93,29 @@ function keyboardOf(app) {
   return [0, top, WIDTH, HEIGHT - top];
 }
 
+/** The room under what floats over the end of a page without a keyboard: that of the home indicator. */
+const FOOT = 34;
+
+/** Where a control floats over the keyboard in the app and, as far from it, over the end of the page in the simulator, which draws no keyboard. */
+function floatersOf(app, web) {
+  const keyboard = keyboardOf(app);
+  if (!keyboard) return [];
+  const [, keys] = keyboard;
+  return app.filter(({ kind, label, frame: [, y, , h] }) => CONTROLS.has(kind) && plain(label) && keys - y - h > 0 && keys - y - h < 24).flatMap((one) => {
+    const [x, y, w, h] = one.frame;
+    const same = web.find(({ label, frame: [left, top, width, height] }) => plain(label) === plain(one.label)
+      && Math.max(Math.abs(left - x), Math.abs(width - w), Math.abs(height - h), Math.abs(HEIGHT - FOOT - top - height - (keys - y - h))) <= NEAR);
+    return same ? [{ label: plain(one.label), places: [one.frame, same.frame] }] : [];
+  });
+}
+
 /** iOS shows its home indicator in some shots. The simulator has none, for there is no Home Screen to go to. */
 const INDICATOR = [128, 860, 146, 7];
 
 /** The app's controls that the simulator lacks or has elsewhere. */
 export function compareControls(all, web) {
   const [, keys] = keyboardOf(all) ?? [0, HEIGHT];
+  const floating = new Set(floatersOf(all, web).map(({ label }) => label));
   // SwiftUI lists the text inside some controls as a control again, right after the whole.
   const inner = ({ label, frame }, whole) => whole && String(frame) === String(whole.frame) && plain(whole.label).includes(plain(label));
   // A list's row that is one button speaks for the buttons in it, which are still listed after it.
@@ -113,7 +130,7 @@ export function compareControls(all, web) {
   const bar = Math.min(HEIGHT, ...[...tabsOf(app), ...tabsOf(web)].map(({ frame }) => frame[1]));
   const others = visibleControls(web, bar);
   const gap = (a, b) => Math.max(...a.map((side, i) => Math.abs(side - b[i])));
-  return visibleControls(app, bar).flatMap(({ kind, label, sides }) => {
+  return visibleControls(app, bar).filter(({ label }) => !floating.has(label)).flatMap(({ kind, label, sides }) => {
     const [nearest] = others.filter((other) => other.label === label).sort((a, b) => gap(sides, a.sides) - gap(sides, b.sides));
     if (!nearest) return [{ problem: 'missing', kind, label, app: sides }];
     return gap(sides, nearest.sides) > NEAR ? [{ problem: 'moved', kind, label, app: sides, web: nearest.sides }] : [];
@@ -142,7 +159,9 @@ export async function compareScreen(pixels, job, { diff, error } = {}) {
   for (const path of [picture, result]) if (path) mkdirSync(dirname(path), { recursive: true });
   const elements = existsSync(`${app}.json`) ? readJson(`${app}.json`) : undefined;
   const keyboard = elements && keyboardOf(elements);
-  const pixel = await pixels.ask({ app: `${app}.png`, web: `${web}.png`, ignore: [...job.ignore, INDICATOR, ...(keyboard ? [keyboard] : [])], diff: picture });
+  // With the shadow of its glass.
+  const floating = elements ? floatersOf(elements, readJson(`${web}.json`)).flatMap(({ places }) => places).map(([x, y, w, h]) => [x - 8, y - 8, w + 16, h + 16]) : [];
+  const pixel = await pixels.ask({ app: `${app}.png`, web: `${web}.png`, ignore: [...job.ignore, INDICATOR, ...floating, ...(keyboard ? [keyboard] : [])], diff: picture });
   if (pixel.error) return stop(pixel.error);
   const controls = elements && compareControls(elements, readJson(`${web}.json`));
   writeFileSync(result, JSON.stringify({ ...pixel, controls, error, at: new Date().toISOString() }));

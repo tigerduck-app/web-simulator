@@ -111,6 +111,16 @@ test("a list's row that is one button speaks for the buttons in it", () => {
   assert.equal(compareControls([element('cell', '', row.frame), row, element('button', 'Next', [16, 240, 370, 52])], [row]).length, 1);
 });
 
+test('a control over the keyboard is the one as far over the end of the page', () => {
+  const keyboard = element('keyboard', '', [0, 600, 402, 240]);
+  const app = [keyboard, element('button', 'Add attachment', [336, 491, 50, 50])];
+  const at = (y, width = 50) => compareControls(app, [element('button', 'Add attachment', [336, y, width, 50])]).map(({ problem }) => problem);
+  assert.deepEqual(at(776), []);
+  assert.deepEqual(at(781), ['moved']);
+  assert.deepEqual(at(776, 60), ['moved']);
+  assert.deepEqual(compareControls(app, []).map(({ problem }) => problem), ['missing']);
+});
+
 test('controls are cut at the screen and at the tab bar', () => {
   const rows = [element('button', 'Row', [-300, 760, 1000, 90]), element('button', 'Under', [100, 800, 100, 40])];
   const app = [...rows, element('tabbar', '', [21, 791, 360, 62]), element('button', '首頁', [25, 795, 72, 54])];
