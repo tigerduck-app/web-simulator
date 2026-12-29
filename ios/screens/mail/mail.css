@@ -1,5 +1,3 @@
-/* The mailbox loads each time its tab opens, so its dot comes again. */
-.tab-page[data-away] .mail .refresh-done { animation: none; }
 /* The list. A row of iOS's lists is 52.33 pt high at least, with what it holds in its middle. */
 .mail-chips { display: flex; gap: 8px; padding: 9px 16px 9.33px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .mail-chips::-webkit-scrollbar { display: none; }

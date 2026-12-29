@@ -1200,27 +1200,45 @@ check('closes an open mail when its reader signs out', async (t) => {
 });
 
 check('shows the dot of a load each time the mailbox opens, but not on a screen it was put on', async (t) => {
-  const put = await phone(t, 'mail');
-  assert.equal(await put.locator('.mail .refresh-done').count(), 0);
-  const page = await visit(t, '/ios/?lang=en');
+  const page = await phone(t, 'mail');
   const tab = (name) => page.getByRole('tab', { name }).click();
-  const dot = (state) => page.waitForFunction((state) => document.querySelector('.mail .refresh-done')?.getAnimations().some(({ playState }) => playState === 'running') === state, state, { timeout: 5000 });
-  await tab('Mail');
-  await dot(true);
-  await dot(false);
+  const running = (state) => [...document.querySelectorAll('.refresh-done')].some((dot) => dot.getAnimations().some(({ playState }) => playState === 'running')) === state;
+  const dot = (state) => page.waitForFunction(running, state, { timeout: 5000 });
+  assert.equal(await page.locator('.mail .refresh-done').count(), 0);
   await tab('Home');
   await tab('Mail');
   await dot(true);
   await dot(false);
+  // A mail that opens takes the mailbox's bar away, its dot long gone.
+  await page.touchscreen.tap(200, 300);
+  await page.locator('.nav-page-top').waitFor();
+  assert.ok(await page.evaluate(running, false));
+  await page.waitForFunction(() => !window.__busy);
+  await page.keyboard.press('Escape');
+  await dot(true);
+  await dot(false);
+});
+
+check('shows no dot for a day without classes, of which nothing is loaded', async (t) => {
+  const page = await phone(t, 'empty-classrooms-days');
+  const pick = (name) => page.locator('.menu').getByText(name).first().click();
+  await pick(/Sat/);
+  await page.waitForFunction(() => !document.querySelector('.menu') && !window.__busy);
+  assert.equal(await page.locator('.refresh-done').count(), 0);
+  await page.locator('.rooms-day').click();
+  await pick(/Tomorrow/);
+  await page.locator('.refresh-done').waitFor({ state: 'attached', timeout: 5000 });
 });
 
 check("keeps a pen pal's long name beside what they may see", async (t) => {
   const page = await phone(t, 'pen-pal-list');
-  await page.touchscreen.tap(60, 192);
-  await page.locator('.alert input').fill('A pen pal whose name is far too long for one line');
-  await page.locator('.alert').getByRole('button', { name: 'Save' }).click();
-  await page.waitForFunction(() => document.querySelector('.pen-pal .lines').textContent.includes('far too long') && !document.querySelector('.alert'));
-  assert.ok(await page.evaluate(() => document.querySelector('.pen-pal .lines').getBoundingClientRect().right <= document.querySelector('.pen-pal .sf').getBoundingClientRect().left));
+  for (const name of ['Unbroken'.repeat(8), 'A pen pal whose name is far too long for one line']) {
+    await page.touchscreen.tap(60, 192);
+    await page.locator('.alert input').fill(name);
+    await page.locator('.alert').getByRole('button', { name: 'Save' }).click();
+    await page.waitForFunction((name) => document.querySelector('.pen-pal .lines').textContent.includes(name.slice(0, 20)) && !document.querySelector('.alert'), name);
+    assert.ok(await page.evaluate(() => document.querySelector('.pen-pal .lines').getBoundingClientRect().right <= document.querySelector('.pen-pal .sf').getBoundingClientRect().left), name);
+  }
   await page.touchscreen.tap(330, 200);
   await page.getByRole('heading', { name: 'far too long' }).waitFor({ timeout: 5000 });
   assert.equal(await page.locator('.page-title').last().evaluate((title) => title.offsetHeight), 36);

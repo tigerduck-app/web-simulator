@@ -9,7 +9,7 @@ import { SearchField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
-import { useNav } from '../../ui/NavStack';
+import { useNav, useShows } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -40,7 +40,8 @@ export function MailScreen({ embedded }: { embedded?: boolean }) {
 
 function MailList({ embedded }: { embedded?: boolean }) {
   const keepLists = useKeepLists();
-  useEffect(keepLists, []);
+  const shows = useShows();
+  useEffect(() => { if (shows) keepLists(); }, [shows]);
   const { t, locale } = useLocale();
   const now = useNow();
   const nav = useNav();
@@ -48,7 +49,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
   const { settings, set } = useSettings();
   const openSettings = usePageSettings();
   const box = useMailbox();
-  const { hidden } = useSendHold();
+  const { hidden, deliveries } = useSendHold();
   const [folder, setFolder] = useState<Folder>('all');
   const [loads, setLoads] = useState(0);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -79,7 +80,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
     setFolder(id);
     setQuery(text.trim());
   };
-  const compose = (context: ComposeContext) => overlays.sheet(<ComposeSheet {...context} />);
+  const compose = (context: ComposeContext) => overlays.sheet(<ComposeSheet {...context} />, { onDismiss: () => setLoads((count) => count + 1) });
   const open = (mail: Mail) => (mail.folder === 'drafts' ? compose({ mode: 'draft', mail }) : nav.push(<MessagePage mail={mail} />));
 
   const remove = (mail: Mail) => {
@@ -125,7 +126,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
         keepLists();
         return REFRESH();
       }}
-      load={loads}
+      load={loads + deliveries}
       hiddenSearch={
         <SearchField
           value={text}

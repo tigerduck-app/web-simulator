@@ -6,7 +6,7 @@ import { useLatest } from '../lib/latest';
 import { decay, prefersReducedMotion, rubberBand } from '../lib/springs';
 import { BackButton } from './bar';
 import { Motion } from './Motion';
-import { useNav } from './NavStack';
+import { useNav, useShows } from './NavStack';
 import { han, setText } from './Lines';
 import { useSheet } from './overlays';
 import { endAsInIOS, restAt, restSharp } from './pageEnd';
@@ -30,7 +30,7 @@ interface PageProps {
   /** Floats over the page, placed by itself. */
   overlay?: ReactNode;
   onRefresh?: () => Promise<void>;
-  /** Each new value stands for a load that is over at once, of which the app still shows the dot; also the first. */
+  /** Each new value stands for a load that is over at once, of which the app still shows the dot; it loads again whenever the page comes to show. */
   load?: unknown;
   scrollRef?: Ref<HTMLDivElement>;
   /** Hears how far the page is scrolled as iOS counts it: below zero while it is pulled past its top. */
@@ -415,10 +415,11 @@ function ScrollIndicator({ scroller, pull }: { scroller: RefObject<HTMLDivElemen
 function RefreshRing({ pulled, refreshing, load }: { pulled: MotionValue<number>; refreshing: boolean; load: unknown }) {
   const ring = useRef<SVGCircleElement>(null);
   const [loads, setLoads] = useState(0);
+  const shows = useShows();
   useEffect(() => (refreshing ? () => setLoads((count) => count + 1) : undefined), [refreshing]);
-  useEffect(() => {
-    if (load !== undefined && document.documentElement.dataset.instant === undefined) setLoads((count) => count + 1);
-  }, [load]);
+  useLayoutEffect(() => {
+    if (load !== undefined && shows && document.documentElement.dataset.instant === undefined) setLoads((count) => count + 1);
+  }, [load, shows]);
   useEffect(
     () =>
       pulled.on('change', (share) => {

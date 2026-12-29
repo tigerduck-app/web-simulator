@@ -22,6 +22,9 @@ export interface Nav {
 
 const NavContext = createContext<Nav>({ push: () => {}, pop: () => {}, popToRoot: () => {}, popTo: () => {}, titles: () => [], depth: 0 });
 export const useNav = () => useContext(NavContext);
+const ShowsContext = createContext(true);
+/** SwiftUI's `onAppear` and `onDisappear`: whether the page's tab is open and no page lies over it, but for one that is leaving. */
+export const useShows = () => useContext(ShowsContext);
 
 interface Entry {
   key: number;
@@ -46,9 +49,11 @@ export interface Stack {
 /**
  * UINavigationController: pages slide in from the right; a swipe from the edge, or anywhere on the page,
  * goes back. A sheet grows to its largest height with a page pushed in it, unless `expands` is false.
+ * `shows`: whether its tab is the open one.
  */
-export function NavStack({ root, expands = true, ref }: { root: ReactNode; expands?: boolean; ref?: Ref<Stack> }) {
+export function NavStack({ root, expands = true, shows = true, ref }: { root: ReactNode; expands?: boolean; shows?: boolean; ref?: Ref<Stack> }) {
   const [entries, setEntries] = useState<Entry[]>([{ key: 0, page: null }]);
+  const [leaving, setLeaving] = useState(false);
   // 0: the top page is in place. 1: it is off to the right.
   const progress = useMotionValue(0);
   const topX = useTransform(progress, (p) => `${within(p) * 100}%`);
@@ -76,6 +81,7 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
 
   const drop = useCallback((count: number) => {
     busy.current = false;
+    setLeaving(false);
     setEntries((list) => {
       const opener = list[list.length - count]?.opener;
       // A tap leaves the focus on nothing in Safari; then the page takes it, for the keys to go on working.
@@ -90,6 +96,8 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
   const pop = useCallback(() => {
     if (busy.current || entries.length < 2) return;
     busy.current = 'leaves';
+    // Its bar is copied with what it shows as it comes.
+    flushSync(() => setLeaving(true));
     fade('pop');
     void animateTo(progress, 1, { ...spring('navigation'), onComplete: () => drop(1) });
   }, [drop, entries.length, fade, progress]);
@@ -97,7 +105,10 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
   const popTo = useCallback((depth: number) => {
     if (busy.current || entries.length < depth + 2) return;
     busy.current = 'leaves';
-    flushSync(() => setEntries((list) => [...list.slice(0, depth + 1), list[list.length - 1]]));
+    flushSync(() => {
+      setEntries((list) => [...list.slice(0, depth + 1), list[list.length - 1]]);
+      setLeaving(true);
+    });
     fade('pop');
     void animateTo(progress, 1, { ...spring('navigation'), onComplete: () => drop(1) });
   }, [drop, entries.length, fade, progress]);
@@ -149,6 +160,7 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
     onStart: (info) => {
       held.current = true;
       busy.current = 'stays';
+      setLeaving(true);
       progress.stop();
       from.current = { x: info.dx, at: performance.now(), progress: progress.get() };
     },
@@ -167,7 +179,11 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
       void animateTo(progress, leaves ? 1 : 0, {
         ...spring('swipeBack'),
         velocity,
-        onComplete: () => (leaves ? drop(1) : (busy.current = false)),
+        onComplete: () => {
+          if (leaves) return drop(1);
+          busy.current = false;
+          setLeaving(false);
+        },
       });
     },
   });
@@ -202,7 +218,9 @@ export function NavStack({ root, expands = true, ref }: { root: ReactNode; expan
             data-away={index < count - 2 ? '' : undefined}
             live={{ x: top && count > 1 ? topX : below ? belowX : 0 }}
           >
-            <NavContext.Provider value={apis[index]}>{index === 0 ? root : entry.page}</NavContext.Provider>
+            <NavContext.Provider value={apis[index]}>
+              <ShowsContext.Provider value={shows && (top || (below && leaving))}>{index === 0 ? root : entry.page}</ShowsContext.Provider>
+            </NavContext.Provider>
             {below ? <Motion className="nav-dim" live={{ opacity: dim }} /> : null}
           </Motion>
         );
