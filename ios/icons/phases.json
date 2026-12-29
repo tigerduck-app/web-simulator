@@ -128,6 +128,7 @@
   "info.circle@regular~17": [-0.1, -0.3],
   "keyboard@regular~20": [0.35, 1.4],
   "line.3.horizontal.decrease.circle@medium+large~17": [0.35, 0.7],
+  "line.3.horizontal.decrease@medium+large~17": [0, 0.6],
   "line.3.horizontal@bold~12": [-0.05, 1.06],
   "line.3.horizontal@regular~17": [0.24, -0.2],
   "link@medium+large~17": [-0.94, 1.65],
