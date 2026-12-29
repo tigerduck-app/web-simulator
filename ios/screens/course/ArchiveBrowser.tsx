@@ -11,7 +11,7 @@ import { FILE_INSET, ListRow, Rows } from './parts';
 
 /** The app's ArchiveBrowser: what is in an archive. The demo account's have no folders. */
 export default function ArchiveBrowser({ name, entries }: { name: string; entries: NonNullable<MoodleFile['entries']> }) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const show = useShowFile();
   const sheet = useSheet()!;
   return (
@@ -25,7 +25,7 @@ export default function ArchiveBrowser({ name, entries }: { name: string; entrie
         <Rows>
           {entries.map((entry) => {
             const symbol = symbolOf(kindOf(entry.name));
-            const subline = fileSubline(entry, null, Date.now(), locale);
+            const subline = fileSubline(entry, null, Date.now());
             return {
               key: entry.name,
               inset: FILE_INSET,

@@ -75,7 +75,7 @@ export function useCourseMenu(): (course: DemoCourse) => MenuSection[] {
     return [{
       items: [
         { label: t('class_table_rename_title'), icon: sf('pencil'), onSelect: rename },
-        { label: t('course_color_picker_title'), icon: sf('paintpalette'), onSelect: () => sheet(<NavStack root={<CourseColor courseNo={courseNo} name={name} onPick={(color) => setColor(courseNo, color)} />} />, { detents: ['medium', 'large'] }) },
+        { label: t('course_color_picker_title'), icon: sf('paintpalette'), onSelect: () => sheet(<NavStack root={<CourseColor courseNo={courseNo} name={name} onPick={(color) => setColor(courseNo, color)} />} />, { detents: ['medium', 'large'], solid: true }) },
         ignored.has(courseNo)
           ? { label: t('assignment_ignore_course_undo'), icon: sf('eye'), onSelect: () => ignore(courseNo, false) }
           : { label: t('assignment_ignore_course'), icon: sf('eye.slash'), onSelect: () => ignore(courseNo, true) },
@@ -115,7 +115,7 @@ function CourseColor({ courseNo, name, onPick }: { courseNo: string; name: strin
 /** Opens the palette for a club. */
 export function useClubColor(): (id: number, name: string) => void {
   const { sheet } = useOverlays();
-  return (id, name) => sheet(<NavStack root={<ClubColor id={id} name={name} />} />, { detents: ['medium', 'large'] });
+  return (id, name) => sheet(<NavStack root={<ClubColor id={id} name={name} />} />, { detents: ['medium', 'large'], solid: true });
 }
 
 function ClubColor({ id, name }: { id: number; name: string }): ReactNode {

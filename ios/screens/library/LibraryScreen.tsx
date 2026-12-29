@@ -21,7 +21,7 @@ export function LibraryScreen({ embedded }: { embedded?: boolean }) {
   const signOut = useSignOut();
   // The app offers to turn the phone over for the pass where there is a motion sensor, and its
   // library settings hold nothing else, so this phone has neither.
-  const sections: MenuSection[] = signedIn ? [{ items: [{ label: t('settings_library_sign_out'), destructive: true, onSelect: () => signOut(t('settings_library_sign_out'), () => set('librarySignedIn', false)) }] }] : [];
+  const sections: MenuSection[] = signedIn ? [{ items: [{ label: t('settings_library_sign_out'), icon: sf('rectangle.portrait.and.arrow.right'), destructive: true, onSelect: () => signOut(t('settings_library_sign_out'), () => set('librarySignedIn', false)) }] }] : [];
   return (
     <Page title={t('feature_library')} bar="edge" hidesBack={embedded} trailing={sections.length ? <HeaderMenu sections={sections} /> : null}>
       {signedIn ? <Pass /> : <LoginForm onSignIn={() => set('librarySignedIn', true)} />}

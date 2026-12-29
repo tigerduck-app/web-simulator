@@ -32,8 +32,8 @@ export function MembersPage({ course }: { course: MoodleCourse }) {
       page={moodlePage(`/user/index.php?id=${course.moodleId}`)}
       menu={[{
         items: [
-          { label: t('course_members_pin_myself'), checked: settings.pinMyself, onSelect: () => set('pinMyself', !settings.pinMyself) },
-          { label: t('course_members_show_guessed_departments'), checked: settings.guessDepartments, onSelect: () => set('guessDepartments', !settings.guessDepartments) },
+          { label: t('course_members_pin_myself'), icon: sf('pin'), checked: settings.pinMyself, onSelect: () => set('pinMyself', !settings.pinMyself) },
+          { label: t('course_members_show_guessed_departments'), icon: sf('graduationcap'), checked: settings.guessDepartments, onSelect: () => set('guessDepartments', !settings.guessDepartments) },
         ],
       }]}
       search={{ query, onChange: setQuery }}

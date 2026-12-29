@@ -57,7 +57,7 @@ function DiscussionList({ title, course, discussions, open, footer }: {
       {needle && !shown.length ? <NothingFound query={query.trim()} /> : null}
       {shown.map((discussion) => (
         <div key={discussion.id} className="discussion-cell">
-          <ContextMenu sections={() => [{ items: [{ label: t('action_open_in_moodle'), icon: OPEN_ICON, onSelect: () => browse(discussionPage(discussion.id)) }] }]}>
+          <ContextMenu part=".discussion-card" sections={() => [{ items: [{ label: t('action_open_in_moodle'), icon: OPEN_ICON, onSelect: () => browse(discussionPage(discussion.id)) }] }]}>
             <DiscussionCard
               discussion={{ ...discussion, unread: discussion.unread && !read.has(discussion.id) }}
               footer={footer}

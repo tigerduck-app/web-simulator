@@ -65,10 +65,7 @@
 .menu-lifted > .moodle-held { --lift-card: inherit; background: var(--card); border-radius: var(--lift-card); corner-shape: var(--smooth-shape); }
 /* As the press left it. */
 .menu-lifted > .moodle-held > * { opacity: 0.75; }
-.discussion-slot, .grades { --lift-corner: 12px; --lift-layer: transform; }
-.menu-lifted:has(> .discussion-slot) { margin-top: -0.1px; }
-.menu-lifted:has(> .grades) { margin-top: -0.4px; }
-.menu-lifted > :is(.discussion-slot, .grades) { width: 100%; margin: 0; background: var(--bg); border-radius: inherit; corner-shape: inherit; }
+.discussion-card { --lift-blur: 0 0 38px; --lift-shade: 0.288; }
 /* iOS leaves more room for the last symbol of two than the symbol's own. */
 .page:has(.moodle-body) .bar-symbol:last-child { width: 38.33px; }
 .moodle-avatar { flex: none; display: grid; place-content: center; border-radius: 50%; background: rgb(from var(--text-2) r g b / calc(alpha * 0.25)); color: var(--text); font-weight: 600; line-height: 1; }

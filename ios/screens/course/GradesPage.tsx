@@ -16,35 +16,30 @@ export function GradesPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
   const open = useBrowser();
   const { total, listed } = gradesOf(course, locale);
-  const held = useRef<string>(undefined);
   return (
     <MoodleList title={t('course_detail_moodle_grades_label')} page={moodlePage(`/grade/report/user/index.php?id=${course.moodleId}`)}>
-      {/* The whole list is one cell, which lifts whichever row is held. */}
-      <ContextMenu
-        sections={() => {
-          const page = listed.find((grade) => String(grade.id) === held.current)?.page;
-          return page ? [{ items: [{ label: t('action_open_in_moodle'), icon: OPEN_ICON, onSelect: () => open(page) }] }] : [];
-        }}
-      >
-        <div className="grades" onPointerDownCapture={(event) => (held.current = (event.target as Element).closest<HTMLElement>('[data-grade]')?.dataset.grade)}>
-          {total ? (
-            <div className="card grade-total">
-              <span className="caption secondary">{t('score_credit_total')}</span>
-              <span className="grade-total-line">
-                <span className="title-2 semibold rounded digits">{total.grade}</span>
-                {total.max ? <span className="caption secondary digits">/ {total.max}</span> : null}
-              </span>
-            </div>
-          ) : null}
-          <Rows>
-            {listed.map((grade) => ({
-              key: grade.id,
-              inset: FILE_INSET,
-              row: <div data-grade={grade.id}><GradeRow grade={grade} /></div>,
-            }))}
-          </Rows>
-        </div>
-      </ContextMenu>
+      <div className="grades">
+        {total ? (
+          <div className="card grade-total">
+            <span className="caption secondary">{t('score_credit_total')}</span>
+            <span className="grade-total-line">
+              <span className="title-2 semibold rounded digits">{total.grade}</span>
+              {total.max ? <span className="caption secondary digits">/ {total.max}</span> : null}
+            </span>
+          </div>
+        ) : null}
+        <Rows>
+          {listed.map((grade) => ({
+            key: grade.id,
+            inset: FILE_INSET,
+            row: (
+              <ContextMenu sections={() => (grade.page ? [{ items: [{ label: t('action_open_in_moodle'), icon: OPEN_ICON, onSelect: () => open(grade.page!) }] }] : [])}>
+                <GradeRow grade={grade} />
+              </ContextMenu>
+            ),
+          }))}
+        </Rows>
+      </div>
     </MoodleList>
   );
 }
@@ -73,10 +68,10 @@ function GradeRow({ grade }: { grade: Grade }) {
       {assignment ? <Disclosure /> : null}
     </span>
   );
-  if (assignment) return <Pressable className="moodle-button" aria-label={grade.name} aria-description={spoken} onClick={() => nav.push(<AssignmentPage assignment={assignment} from={t('course_detail_moodle_grades_label')} />)}>{line}</Pressable>;
-  if (!feedback) return <div className="moodle-button">{line}</div>;
+  if (assignment) return <Pressable className="moodle-button moodle-held" aria-label={grade.name} aria-description={spoken} onClick={() => nav.push(<AssignmentPage assignment={assignment} from={t('course_detail_moodle_grades_label')} />)}>{line}</Pressable>;
+  if (!feedback) return <div className="moodle-button moodle-held">{line}</div>;
   return (
-    <div ref={part} className="moodle-button">
+    <div ref={part} className="moodle-button moodle-held">
       <Pressable className="moodle-button" aria-label={grade.name} aria-description={spoken} aria-expanded={open} onClick={turn}>{line}</Pressable>
       {open ? <div className="grade-feedback"><MoodleText html={feedback} /></div> : null}
     </div>

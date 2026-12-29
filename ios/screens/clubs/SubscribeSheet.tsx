@@ -4,7 +4,7 @@ import { demo, text, type DemoClub } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { BarSearch } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
-import { List, Section } from '../../ui/list';
+import { List, Section, useJoined } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
 import { LinesSpan } from '../../ui/Lines';
 import { NothingFound } from '../../ui/NothingFound';
@@ -26,6 +26,7 @@ export function SubscribeSheet() {
   const [query, setQuery] = useState('');
   const { ids, set, move, color } = useClubSubscriptions();
   const recolor = useClubColor();
+  const joined = useJoined();
   const nameOf = (club: DemoClub) => text(club.name, locale);
   const clubs = useMemo(() => listed(demo.clubs ?? [], nameOf, locale === 'zh' ? 'zh-Hant-TW' : 'en-US'), [locale]);
   const subscribed = ids.flatMap((id) => clubs.find((club) => club.id === id) ?? []);
@@ -44,7 +45,7 @@ export function SubscribeSheet() {
   const choice = (club: DemoClub) => {
     const on = ids.includes(club.id);
     return (
-      <Pressable key={club.id} press="none" className="list-row list-press" aria-pressed={on} aria-description={t(on ? k('class_table_club_unsubscribe_action') : k('class_table_club_subscribe_action'))} onClick={() => set(club.id, !on)}>
+      <Pressable key={club.id} press="none" className="list-row list-press" aria-label={joined(nameOf(club), text(club.tagline ?? undefined, locale))} aria-pressed={on} aria-description={t(on ? k('class_table_club_unsubscribe_action') : k('class_table_club_subscribe_action'))} onClick={() => set(club.id, !on)}>
         {label(club)}
         <Icon className="list-tinted" name={on ? sf('checkmark.circle.fill') : sf('plus.circle')} size={17} />
       </Pressable>

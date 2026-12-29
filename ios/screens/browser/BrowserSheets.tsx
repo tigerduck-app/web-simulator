@@ -3,8 +3,8 @@ import { useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { Disclosure, Segmented } from '../../ui/controls';
 import { BarButton } from '../../ui/bar';
+import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
-import { LinesSpan } from '../../ui/Lines';
 import { List, Row, Section, ToggleRow } from '../../ui/list';
 import { NavStack, useNav } from '../../ui/NavStack';
 import { useSheet } from '../../ui/overlays';
@@ -193,11 +193,8 @@ function usePeek() {
 function Downloads() {
   const { t } = useLocale();
   return (
-    <Page title={t('browser_downloads')} heading="center" trailing={<BarButton label={t('browser_downloads_clear')} disabled onClick={() => {}} />}>
-      <div className="browser-empty">
-        <Icon name={sf('arrow.down.circle')} size={48} />
-        <h2><LinesSpan className="title-2 bold">{t('browser_downloads_empty')}</LinesSpan></h2>
-      </div>
+    <Page title={t('browser_downloads')} heading="center" className="browser-downloads" trailing={<BarButton label={t('browser_downloads_clear')} disabled onClick={() => {}} />}>
+      <div className="page-empty"><EmptyState icon={sf('arrow.down.circle')} title={t('browser_downloads_empty')} /></div>
     </Page>
   );
 }

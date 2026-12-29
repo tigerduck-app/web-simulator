@@ -124,9 +124,6 @@
 .browser-more-row { display: flex; gap: 12px; }
 .browser-more-row button { flex: 1; height: 52px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); display: grid; place-content: center; color: var(--accent); }
 .browser-more-row button:disabled { color: var(--label-3); }
-.sheet .nav-page:has(.browser-empty) { background: light-dark(#fff, #1c1c1e); }
-.browser-empty { position: absolute; inset: 36.33px 0 0; display: grid; justify-items: center; align-content: center; gap: 15px; text-align: center; padding: 0 16px; }
-.browser-empty .sf { color: var(--label-2); }
 
 /* While the page behind shows its new size, the sheet is gone but for its zoom buttons. */
 .layer[data-peeking] .sheet-dim, .layer[data-peeking] .sheet, .layer[data-peeking] .sheet * { transition: background-color 0.25s, color 0.25s; }
@@ -138,3 +135,5 @@
 .layer[data-peeking] .browser-zoom { background: var(--grouped); }
 .browser-row > .list-switch { flex: none; width: calc(100% + 2px); min-height: 28px; padding: 0; }
 :root:not([data-theme='dark']) .browser-by-night, [data-theme='dark'] .browser-by-day { display: none; }
+/* A list of iOS without rows has a page's ground. */
+.browser-downloads { --bg: light-dark(#fff, #1c1c1e); }

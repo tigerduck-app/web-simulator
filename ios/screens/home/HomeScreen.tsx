@@ -29,9 +29,9 @@ import './home.css';
 const AssignmentPage = later(() => import('../course/AssignmentPage').then((module) => module.AssignmentPage));
 
 const TOGGLES = [
-  ['invertSlider', k('settings_invert_slider_direction')],
-  ['assignmentReminders', k('settings_assignment_due_reminder')],
-  ['liveActivity', k('live_activity_settings_nav_title')],
+  ['invertSlider', k('settings_invert_slider_direction'), sf('arrow.left.arrow.right')],
+  ['assignmentReminders', k('settings_assignment_due_reminder'), sf('bell')],
+  ['liveActivity', k('live_activity_settings_nav_title'), sf('platter.filled.top.iphone')],
 ] as const;
 
 /** A row's swipe action, which its menu lists too. iOS fills the symbols of swipe actions. */
@@ -117,9 +117,9 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
           label={t('home_more_actions')}
           sections={[
             { items: [{ label: t('home_edit'), icon: sf('pencil'), onSelect: () => turn(true) }] },
-            { items: TOGGLES.map(([key, label]) => {
+            { items: TOGGLES.map(([key, label, icon]) => {
               const closed = key !== 'invertSlider';
-              return { label: t(label), checked: settings[key], disabled: closed, subtitle: closed ? t('settings_gate_tigersync') : undefined, onSelect: () => set(key, !settings[key]) };
+              return { label: t(label), icon, checked: settings[key], disabled: closed, subtitle: closed ? t('settings_gate_tigersync') : undefined, onSelect: () => set(key, !settings[key]) };
             }) },
             { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('home') }] },
           ]}

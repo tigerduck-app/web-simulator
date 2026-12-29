@@ -39,9 +39,9 @@ patched over it from a screen's style.
 |---|---|
 | `NavigationStack`, back button and swipe | `ui/NavStack`, `useNav()` |
 | `onAppear`, `onDisappear`; the dot of a load | `useShows()` of `ui/NavStack`; `load` of `ui/Page` |
-| A page with its toolbar, pull to refresh, a sheet's search field, the app's `SearchReveal` | `ui/Page` (`leading`, `trailing`, `onRefresh`, `search`, `hiddenSearch`), `ui/bar` |
-| `.sheet`, `.alert`, `.confirmationDialog`, `Menu`, the app's toast | `useOverlays()` of `ui/overlays` |
-| `.contextMenu` | `ui/ContextMenu`; the held element sets `--lift-corner`, `--lift-blur`, `--lift-shade`, `--lift-layer`, `--lift-card`, `--menu-tint` |
+| A page with its toolbar, a large title, pull to refresh, a sheet's search field, the app's `SearchReveal` | `ui/Page` (`leading`, `trailing`, `heading`, `onRefresh`, `search`, `hiddenSearch`), `ui/bar` |
+| `.sheet`, `.alert`, `.confirmationDialog`, `Menu`, the app's toast, a popover that names an icon | `useOverlays()` of `ui/overlays` |
+| `.contextMenu`, the app's `appContextMenu` | `ui/ContextMenu`: `peek` is the page over the menu, `icons` of a section its row of symbols, `part` what of the child lifts; the held element sets `--lift-corner`, `--lift-blur`, `--lift-shade`, `--lift-layer`, `--lift-card`, `--menu-tint` |
 | `Button` with its press, a glass button | `ui/Pressable` (`press`), `GlassCircle` |
 | `List`, `Section`, `Toggle`, `Picker`, `Slider` | `ui/list` |
 | Segmented control | `Segmented` of `ui/controls` |
@@ -55,6 +55,7 @@ patched over it from a screen's style.
 | `.spring`, `.smooth`, `.snappy` | `animateTo(value, to, spring('name'))` of `lib/springs`, drawn by `ui/Motion` |
 | A drag, a long press | `usePan`, `useHold`, `useTakePointers` of `lib/gesture` |
 | Rows that come, go and close up | `lib/listMotion`, `lib/fold` |
+| `.contentTransition(.numericText())` | `useNumericText` of `lib/numericText`, each figure marked `data-numeric` |
 
 ## Rules of the iOS code
 

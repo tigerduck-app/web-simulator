@@ -19,7 +19,7 @@ export function useCodes() {
   };
   const share = () => {
     let next = false;
-    sheet(<NavStack root={<CodeSheet onScan={() => (next = true)} />} />, { detents: [460, 'large'], onDismiss: () => next && scan() });
+    sheet(<NavStack root={<CodeSheet onScan={() => (next = true)} />} />, { detents: [460, 'large'], solid: true, onDismiss: () => next && scan() });
   };
   return { scan, share };
 }
