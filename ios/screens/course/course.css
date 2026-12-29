@@ -46,7 +46,7 @@
 .files-list .search-row:has(> .search-field) { padding: 4px 16px 11.67px; }
 .discussions-list .search-row:has(> .search-field) { padding: 7px 16px; }
 .discussions-list .search-row:lang(en):has(> .search-field) { padding-bottom: 6.67px; }
-.moodle-line { display: block; height: 0.33px; background: var(--separator); }
+.moodle-line { display: block; border-top: 0.33px solid var(--separator); }
 .moodle-rows { overflow: hidden; }
 .moodle-body > .nothing-found { margin: 10.23px -16px 0; }
 .moodle-body > .nothing-found:lang(en) { margin-top: 10.9px; }
@@ -111,7 +111,7 @@
 .members-rows { position: relative; margin: 0 -16px; }
 .members-rows > .card { position: absolute; inset: 0 16px; }
 .member-row { position: relative; width: 100%; padding: 8px 32px; display: flex; align-items: center; gap: 12px; }
-.member-row:not(:last-child)::after { content: ''; position: absolute; left: 80px; right: 16px; bottom: 0; height: 0.33px; background: var(--separator); }
+.member-row:not(:last-child)::after { content: ''; position: absolute; left: 80px; right: 16px; bottom: 0; border-top: 0.33px solid var(--separator); }
 .member-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .member-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .member .page-content { padding-bottom: 32px; }

@@ -40,7 +40,7 @@
 .score-facts .sf { position: relative; top: 0.3px; }
 /* Its margin makes up for thirds of a point, which WebKit rounds down to its 64ths: the page ends a third further. */
 .score-course { position: relative; width: 100%; margin-top: 0.345px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.score-course::before { content: ''; position: absolute; top: -0.33px; left: 12px; right: 0; height: 0.33px; background: var(--separator); }
+.score-course::before { content: ''; position: absolute; top: -0.33px; left: 12px; right: 0; border-top: 0.33px solid var(--separator); }
 .score-course:first-child::before { left: 0; }
 .score-course .score-lines { gap: 4px; }
 .score-course .body { position: relative; top: 0.3px; }

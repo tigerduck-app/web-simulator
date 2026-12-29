@@ -104,7 +104,7 @@
 .browser-card { border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
 .browser-row { position: relative; width: 100%; min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .browser-row + .browser-row { margin-top: 0.33px; }
-.browser-row + .browser-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; height: 0.33px; background: var(--separator); }
+.browser-row + .browser-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; border-top: 0.33px solid var(--separator); }
 .browser-row .segmented { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 :root[data-theme='dark'] .browser-row .segmented { --segment: #717178; }
 .browser-row .segmented button { padding: 0 9px; }

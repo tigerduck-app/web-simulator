@@ -67,7 +67,8 @@
 /* Their glyphs stand closer in a title than in a line of text. */
 .message-head h1 .words > .lens-opens:first-child { margin-left: -0.443em; }
 .message-head h1 .lens-closes { margin-right: -0.36em; }
-.message-line { height: 0.33px; background: var(--separator); }
+/* As a border: WebKit loses a box this low between two pixels. */
+.message-line { border-top: 0.33px solid var(--separator); }
 :root[data-theme='dark'] .message-line[data-light-page] { display: none; }
 .message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
 /* A link takes touches a little past its end. */
@@ -125,7 +126,7 @@
 .compose .page-content { padding-inline: 16px; }
 .compose .page-large { margin-inline: -16px; }
 .compose-line { position: relative; display: flex; align-items: baseline; gap: 4px; min-height: 48px; cursor: text; }
-.compose-line::after, .compose-found > button::after, .compose-file::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 0.33px; background: var(--separator); }
+.compose-line::after, .compose-found > button::after, .compose-file::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; border-top: 0.33px solid var(--separator); }
 .compose-file::before { top: 0; bottom: auto; }
 .compose-label { flex: none; padding-block: 14.5px 11.5px; color: var(--text-2); }
 .compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 4px; padding-bottom: 8px; }
