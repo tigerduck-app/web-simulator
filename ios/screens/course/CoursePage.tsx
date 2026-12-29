@@ -3,10 +3,10 @@ import { IgnoredAssignments, assignments, IgnoredCourses } from '../../lib/assig
 import { moodleCourse, text, type DemoCourse } from '../../lib/demo';
 import { useFold } from '../../lib/fold';
 import { useLocale, type Locale, type Translate } from '../../lib/i18n';
-import { changeDays, changedRoom, courseColor, meetingsOn, roomFor, type CourseChange, type Meeting } from '../../lib/schedule';
+import { changeDays, changedRoom, courseColor, meetingsOn, roomFor, weekCode, type CourseChange, type Meeting } from '../../lib/schedule';
 import { dayWeekday, hhmm, monthDayTime } from '../../lib/time';
 import { Disclosure, UnreadDot } from '../../ui/controls';
-import { CopyValue, EmphasisCard, Fact } from '../../ui/detail';
+import { CopyValue, EmphasisCards, Fact } from '../../ui/detail';
 import { Icon, iconHeight, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
@@ -53,7 +53,7 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
   const moved = meeting ? changedRoom(meeting.changes, t) : null;
   const room = moved ?? (meeting ? meeting.room : roomFor(course, 0, ''));
   const changes = changeRows(course, meeting?.changes.length ? meeting : undefined, locale, t);
-  const time = cancelled ? t('course_card_cancelled') : meeting ? `${hhmm(meeting.start)}–${hhmm(meeting.end)}` : '—';
+  const time = cancelled ? t('course_card_cancelled') : meeting ? `${hhmm(meeting.start)}–${hhmm(meeting.end)}` : weekCode(course);
   const spokenTime = meeting && !cancelled ? t('a11y_time_range', hhmm(meeting.start), hhmm(meeting.end)) : time;
 
   return (
@@ -70,12 +70,10 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
           </div>
           <i className="detail-color" style={{ background: courseColor(course) }} />
         </header>
-        <div className="detail-cards">
-          <CopyValue label={t('course_detail_location_label')} value={room} hint={t('class_table_copy_location')} toast={t('class_table_location_copied')} holds>
-            <EmphasisCard label={t('course_detail_location_label')} value={room || '—'} changed={moved !== null} />
-          </CopyValue>
-          <EmphasisCard label={t('course_detail_time_label')} value={time} spoken={spokenTime} changed={cancelled} />
-        </div>
+        <EmphasisCards
+          place={{ label: t('course_detail_location_label'), value: room, changed: moved !== null }}
+          time={{ label: t('course_detail_time_label'), value: time, spoken: spokenTime, changed: cancelled }}
+        />
         <div className="detail-facts">
           <CopyValue label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} hint={t('course_detail_copy_instructor')} toast={t('course_detail_instructor_copied')}>
             <Fact label={t('course_detail_instructor_label')} value={text(course.instructor, locale) || '—'} />
@@ -83,8 +81,12 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
           <CopyValue label={t('course_detail_code_label')} value={course.courseNo} hint={t('course_detail_copy_code')} toast={t('course_detail_code_copied')}>
             <Fact label={t('course_detail_code_label')} value={course.courseNo} />
           </CopyValue>
-          <Fact label={t('course_detail_credits_label')} value={String(course.credits ?? 0)} />
-          <Fact label={t('course_detail_enrollment_label')} value="0 / 0" />
+          {course.credits ? (
+            <>
+              <Fact label={t('course_detail_credits_label')} value={String(course.credits)} />
+              <Fact label={t('course_detail_enrollment_label')} value="0 / 0" />
+            </>
+          ) : null}
         </div>
         {meeting && changes.length ? (
           <section className="course-changes">

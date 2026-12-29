@@ -1198,3 +1198,35 @@ check('closes an open mail when its reader signs out', async (t) => {
   const shown = await page.evaluate(() => window.__simulator.elements().map(({ label }) => label));
   assert.ok(shown.includes('Sign in to School Mail'), shown.join(' | '));
 });
+
+check('opens a time that is cut over the room, until a tap elsewhere', async (t) => {
+  const page = await phone(t, 'course-home-assignment-course');
+  const time = page.locator('.detail-holds[aria-expanded]');
+  const opens = (open) => page.waitForFunction((open) => document.querySelector('.detail-holds[aria-expanded]').getAttribute('aria-expanded') === open && !window.__busy, String(open), { timeout: 5000 });
+  const covers = () => page.evaluate(() => {
+    const [place, time] = [...document.querySelectorAll('.detail-slot')].map((slot) => [Number(getComputedStyle(slot).opacity), slot.querySelector('.detail-card').offsetWidth]);
+    return [place[0], time[1]];
+  });
+  const closed = await covers();
+  assert.equal(closed[0], 1);
+  await page.touchscreen.tap(300, 535);
+  await opens(true);
+  await page.waitForTimeout(700);
+  const [room, width] = await covers();
+  assert.equal(room, 0);
+  assert.equal(width, 370);
+  // The room lies under it: a tap there closes the time and copies nothing.
+  await page.touchscreen.tap(100, 535);
+  await opens(false);
+  assert.equal(await page.locator('.toast').count(), 0);
+  const finger = await realFinger(page);
+  await finger.down(300, 535);
+  await opens(true);
+  await finger.up();
+  await page.waitForTimeout(300);
+  assert.equal(await time.getAttribute('aria-expanded'), 'true');
+  await page.touchscreen.tap(200, 650);
+  await opens(false);
+  await page.waitForTimeout(700);
+  assert.deepEqual(await covers(), closed);
+});
