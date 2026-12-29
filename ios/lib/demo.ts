@@ -261,6 +261,8 @@ export interface DemoData {
   /** The day the data was written as "today". */
   anchor: string;
   studentId: string;
+  /** As the school's own page names it, in Chinese. */
+  department?: string;
   mail?: { studentId?: string; displayName?: DemoText; messages?: DemoMail[] };
   libraryQr?: { content: string; modules?: string[] };
   courses?: DemoCourse[];

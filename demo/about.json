@@ -1,34 +1,64 @@
 {
- "version": "4.2.15",
- "build": "152",
+ "version": "4.2.17",
+ "build": "154",
  "whatsNew": {
   "zh": {
-   "title": "4.2.15 更新內容",
+   "title": "4.2.17 更新內容",
    "items": [
     {
-     "symbol": "calendar",
-     "title": "課表",
-     "body": "可於設定中開啟「顯示退選課程」"
+     "symbol": "graduationcap.fill",
+     "title": "課程資訊",
+     "body": "可在課表詳細資訊內看到成績"
     },
     {
-     "symbol": "square.and.arrow.up",
-     "title": "匯出課表",
-     "body": "修正圖片上的禁止標誌"
+     "symbol": "mappin.and.ellipse",
+     "title": "教室",
+     "body": "相容於選課系統教室"
+    },
+    {
+     "symbol": "person.2.fill",
+     "title": "課程成員",
+     "body": "可於設定中開啟「顯示推測系別」"
+    },
+    {
+     "symbol": "line.3.horizontal.decrease",
+     "title": "新增課程",
+     "body": "改善篩選器搜尋方式"
+    },
+    {
+     "symbol": "bolt.fill",
+     "title": "速度",
+     "body": "網路響應時間大幅縮短"
     }
    ]
   },
   "en": {
-   "title": "What's new in 4.2.15",
+   "title": "What's new in 4.2.17",
    "items": [
     {
-     "symbol": "calendar",
-     "title": "Class table",
-     "body": "Turn on \"Show withdrawn courses\" in Settings"
+     "symbol": "graduationcap.fill",
+     "title": "Course details",
+     "body": "See your grade in a course's details"
     },
     {
-     "symbol": "square.and.arrow.up",
-     "title": "Class table export",
-     "body": "Fixes the no-entry signs in the picture"
+     "symbol": "mappin.and.ellipse",
+     "title": "Classrooms",
+     "body": "Supports classrooms from the course selection system"
+    },
+    {
+     "symbol": "person.2.fill",
+     "title": "Course members",
+     "body": "Turn on \"Show guessed departments\" in Settings"
+    },
+    {
+     "symbol": "line.3.horizontal.decrease",
+     "title": "Add Course",
+     "body": "Pick a filter to list courses, no search needed"
+    },
+    {
+     "symbol": "bolt.fill",
+     "title": "Speed",
+     "body": "Signing in, opening the app and pulling to refresh take far less time"
     }
    ]
   }
