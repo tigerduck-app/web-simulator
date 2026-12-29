@@ -1317,7 +1317,7 @@ check("keeps a pen pal's long name beside what they may see", async (t) => {
     await page.waitForFunction((name) => document.querySelector('.pen-pal .lines').textContent.includes(name.slice(0, 20)) && !document.querySelector('.alert'), name);
     assert.ok(await page.evaluate(() => document.querySelector('.pen-pal .lines').getBoundingClientRect().right <= document.querySelector('.pen-pal .sf').getBoundingClientRect().left), name);
   }
-  await page.touchscreen.tap(376, 204);
+  await page.touchscreen.tap(250, 204);
   await page.getByRole('heading', { name: 'far too long' }).waitFor({ timeout: 5000 });
   assert.equal(await page.locator('.page-title').last().evaluate((title) => title.offsetHeight), 36);
 });

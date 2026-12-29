@@ -159,6 +159,8 @@
 .pen-pal > button:first-child { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0; }
 .pen-pal > .pen-pal-shared { width: 38px; min-height: 44px; margin: -15px -4px; padding: 0; order: 1; flex: none; display: grid; place-content: center; }
 .pen-pal > button:first-child + .pen-pal-shared { margin-left: auto; }
+/* SwiftUI gives the end of the row to the nearest button, the last symbol. */
+.pen-pal > .pen-pal-shared:nth-last-child(2)::after { content: ''; position: absolute; inset: -4px -16px -4px 100%; }
 .penpal-head { background: none; padding: 15px 0 15.2px; display: grid; grid-template-columns: 185px; justify-content: end; gap: 4px; white-space: nowrap; }
 .penpal-head > p { justify-self: start; }
 .picked-check { margin-right: 2.1px; }
