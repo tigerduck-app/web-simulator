@@ -20,13 +20,13 @@ export function UnreadFilter({ on, onToggle, label, readAllLabel, readAll }: {
     <Pressable
       press="glass"
       className={on ? 'header-circle glass glass-tinted' : 'header-circle glass'}
-      style={on ? undefined : { color: 'var(--text)' }}
+      style={on ? { color: '#fff' } : undefined}
       aria-label={label}
       aria-pressed={on}
       onClick={onToggle}
       {...hold}
     >
-      <Icon name={sf('line.3.horizontal.decrease', 'medium')} size={15} />
+      <Icon name={sf('line.3.horizontal.decrease', 'medium', 'large')} size={15} />
     </Pressable>
   );
 }

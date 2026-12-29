@@ -15,7 +15,7 @@ export const SHARED: [Shared, string][] = [
   ['assignments', k('pen_pal_switch_assignments')],
 ];
 
-/** The app's PenPalSwitchesView: what a pen pal may see of the student. */
+/** The app's PenPalSwitchesView: what a pen pal may see of the student. `from` is the key of the page before's title. */
 export function PenPalPage({ id, from }: { id: string; from: string }) {
   const { t } = useLocale();
   const { pop } = useNav();
@@ -26,11 +26,11 @@ export function PenPalPage({ id, from }: { id: string; from: string }) {
   useEffect(() => {
     if (gone) pop();
   }, [gone, pop]);
-  if (!person?.allows) return <Page title="" heading="center" leading={<BackButton label={from} onClick={pop} />}>{null}</Page>;
+  if (!person?.allows) return <Page title="" heading="center" leading={<BackButton label={t(from)} onClick={pop} />}>{null}</Page>;
   const { allows } = person;
 
   return (
-    <Page title={person.name} heading="center" leading={<BackButton label={from} onClick={pop} />}>
+    <Page title={person.name} heading="center" leading={<BackButton label={t(from)} onClick={pop} />}>
       <List>
         <Section className="penpal-head">
           <p className="title-2 bold">{han(person.fallback)}</p>

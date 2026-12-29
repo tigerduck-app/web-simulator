@@ -491,6 +491,12 @@
     1.08333,
     0
   ],
+  "calendar.day.timeline.left@regular~17" : [
+    1.52941,
+    1.07843,
+    1.07843,
+    0
+  ],
   "calendar.day.timeline.left@regular~20" : [
     1.51667,
     1.08333,
@@ -1127,6 +1133,12 @@
     0.36905,
     0
   ],
+  "ellipsis@regular~18" : [
+    1.09259,
+    0.37037,
+    0.37037,
+    0
+  ],
   "ellipsis@semibold" : [
     1.11905,
     0.39286,
@@ -1625,16 +1637,22 @@
     0.95,
     -0
   ],
-  "line.3.horizontal.decrease@medium" : [
-    1.2619,
-    0.78571,
-    0.78571,
-    0
-  ],
   "line.3.horizontal.decrease@medium+large" : [
     1.60714,
     0.97619,
     0.97619,
+    0
+  ],
+  "line.3.horizontal.decrease@medium+large~15" : [
+    1.6,
+    0.97778,
+    0.97778,
+    -0
+  ],
+  "line.3.horizontal.decrease@medium+large~17" : [
+    1.60784,
+    0.98039,
+    0.98039,
     0
   ],
   "line.3.horizontal.decrease@regular+layers" : [
@@ -2020,6 +2038,12 @@
     1.20238,
     1.13095,
     -0.03571
+  ],
+  "person.3.fill@regular~17" : [
+    2.09804,
+    1.21569,
+    1.13725,
+    -0.03922
   ],
   "person.badge.minus@regular" : [
     1.46429,

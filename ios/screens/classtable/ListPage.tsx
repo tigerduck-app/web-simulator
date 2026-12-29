@@ -44,7 +44,7 @@ export function ListPage() {
     const place = PLACES[PLACES.findIndex(([one]) => one === person.placement) + by]?.[0];
     if (place) move(person.id, place, by > 0 ? people.find((one) => one.placement === place)?.id : undefined);
   };
-  const open = (person: ShownPerson) => push(<PenPalPage id={person.id} from={t('class_table_list_title')} />);
+  const open = (person: ShownPerson) => push(<PenPalPage id={person.id} from={k('class_table_list_title')} />);
 
   return (
     <Page title={t('class_table_list_title')} heading="center" leading={<BackButton label={t('feature_class_table')} onClick={pop} />}>

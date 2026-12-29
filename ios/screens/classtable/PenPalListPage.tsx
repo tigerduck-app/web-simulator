@@ -1,4 +1,4 @@
-import { useLocale } from '../../lib/i18n';
+import { k, useLocale } from '../../lib/i18n';
 import { BackButton } from '../../ui/bar';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { List, Section } from '../../ui/list';
@@ -38,7 +38,7 @@ export function PenPalListPage() {
                     <Pressable
                       aria-label={person.name}
                       aria-description={[t('pen_pal_allow_section'), ...SHARED.filter(([shared]) => person.allows![shared]).map(([, label]) => t(label))].join(', ')}
-                      onClick={() => push(<PenPalPage id={person.id} from={t('pen_pal_list_title')} />)}
+                      onClick={() => push(<PenPalPage id={person.id} from={k('pen_pal_list_title')} />)}
                     >
                       {SHARED.map(([shared]) => <span key={shared} style={{ color: person.allows![shared] ? 'var(--accent)' : 'var(--gray-3)' }}><Icon name={SYMBOLS[shared]} size={17} /></span>)}
                     </Pressable>
