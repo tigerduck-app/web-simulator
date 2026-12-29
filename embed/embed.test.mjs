@@ -1355,3 +1355,54 @@ check('opens a time that is cut over the room, until a tap elsewhere', async (t)
   await page.waitForTimeout(700);
   assert.deepEqual(await covers(), closed);
 });
+
+check('opens the mail whose page a held row shows, and leaves it unread until then', async (t) => {
+  const page = await phone(t, 'mail');
+  const row = page.locator('.mail-cell', { hasText: 'NTUST Mail Admin' });
+  await row.click({ button: 'right' });
+  const shown = page.locator('.menu-peek');
+  await shown.locator('h1').waitFor();
+  assert.match(await shown.locator('h1').innerText(), /Mailbox full/);
+  assert.equal(await row.locator('.unread-dot').count(), 1);
+  assert.deepEqual(await page.locator('.menu-icons [role^="menuitem"]').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label'))), ['Reply', 'Reply all', 'Forward']);
+  await page.keyboard.press('Escape');
+  await shown.waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.nav-page-top .message').count(), 0);
+  await row.click({ button: 'right' });
+  await shown.locator('button').click();
+  await page.locator('.nav-page-top .message').waitFor();
+  assert.equal(await page.locator('.mail-cell', { hasText: 'NTUST Mail Admin' }).locator('.unread-dot').count(), 0);
+});
+
+check('answers a held mail from the symbols of its menu', async (t) => {
+  const page = await phone(t, 'mail');
+  await page.locator('.mail-cell', { hasText: 'Coursera' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Reply', exact: true }).click();
+  await page.locator('.compose-person').first().waitFor();
+  assert.equal(await page.locator('.menu-peek').count(), 0);
+});
+
+check("says what an icon of a pen pal's row means, and goes by itself", async (t) => {
+  const page = await phone(t, 'pen-pal-list');
+  await page.locator('.pen-pal-shared').nth(1).click();
+  const tip = page.locator('.dialog-tip');
+  await tip.waitFor();
+  assert.ok((await tip.innerText()).trim());
+  await tip.waitFor({ state: 'detached', timeout: 6000 });
+  assert.equal(await page.locator('.pen-pal').count(), 1);
+});
+
+check('gives a recipient back to the field that wrote it', async (t) => {
+  const page = await phone(t, 'mail-compose-recipient');
+  await page.locator('.compose-person').click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  await page.waitForFunction(() => document.activeElement?.matches('.compose-typing') && document.activeElement.value === 'amy@example.com', null, { timeout: 5000 });
+  assert.equal(await page.locator('.compose-person').count(), 0);
+});
+
+check('leaves the field as it was under an alert, and gives it the focus back', async (t) => {
+  const page = await phone(t, 'mail-compose-wrong-send');
+  assert.equal(await page.locator('.compose-contact').first().evaluate((one) => getComputedStyle(one).visibility), 'visible');
+  await page.locator('.alert button').click();
+  await page.waitForFunction(() => document.activeElement?.matches('.compose-typing'), null, { timeout: 5000 });
+});

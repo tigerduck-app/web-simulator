@@ -112,6 +112,8 @@ export function useLift({ opens, source, anchor, wider, higher, page, leaving, d
   useLayoutEffect(() => {
     if (!opens) return;
     back.current = leaving;
+    // It has not come yet, and nothing would tell that it is gone.
+    if (leaving && up.get() <= 0) return over.current();
     // The finger that held it has made it grow.
     if (!leaving) scale.jump(Number(getComputedStyle(source).scale) || 1);
     void animateTo(size, leaving ? GOES : 1, spring(leaving ? 'menuBack' : 'menuOut'));
