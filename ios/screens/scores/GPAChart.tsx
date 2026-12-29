@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { usePan } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
+import { useNumericText } from '../../lib/numericText';
 import { setText } from '../../ui/Lines';
 import { monotone, ticks } from './chart';
 import { shortTerm, termName, type TermScores } from './scores';
@@ -14,6 +15,8 @@ export function GPAChart({ terms, scope }: { terms: TermScores[]; scope: 'semest
   const { t } = useLocale();
   const [picked, setPicked] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const summary = useRef<HTMLDivElement>(null);
+  useNumericText(summary, `${picked} ${scope}`);
   const values = terms.map((term) => term[scope].gpa ?? 0);
   const low = Math.max(0, Math.min(...values) - 0.3);
   const high = Math.min(4.3, Math.max(...values) + 0.3);
@@ -78,7 +81,7 @@ export function GPAChart({ terms, scope }: { terms: TermScores[]; scope: 'semest
           <circle cx={spots[at].x} cy={spots[at].y} r="4.37" className="gpa-picked" />
         </svg>
       </div>
-      <div className="gpa-summary">
+      <div ref={summary} className="gpa-summary">
         <Cell title={picked === null ? t('score_gpa_latest') : t('score_gpa_term_label', shortTerm(shown.term, t))} value={gpa} />
         <Cell title={t('score_rank_class')} value={shown[scope].classRank ?? '—'} />
         <Cell title={t('score_ranking_dept_label')} value={shown[scope].deptRank ?? '—'} />
@@ -90,8 +93,8 @@ export function GPAChart({ terms, scope }: { terms: TermScores[]; scope: 'semest
 function Cell({ title, value }: { title: string; value: string | number }) {
   return (
     <div className="gpa-cell">
-      <span className="caption-2">{setText(title)}</span>
-      <span key={value} className="headline digits">{value}</span>
+      <span className="caption-2" data-numeric="">{setText(title)}</span>
+      <span className="headline digits" data-numeric="">{value}</span>
     </div>
   );
 }

@@ -12,8 +12,12 @@ function springEasing(response: number, damping: number): { duration: number; ea
 export const SMOOTH = springEasing(0.35, 0.8);
 /** SwiftUI's snappy(duration: 0.28). */
 export const SNAPPY = springEasing(0.28, 0.85);
+/** SwiftUI's bouncy(duration: 0.6). */
+export const BOUNCY = springEasing(0.6, 0.7);
 /** SwiftUI's smooth(duration: 0.35), which does not swing. */
 export const CALM = springEasing(0.35, 0.999);
+/** SwiftUI's `Animation.default`. */
+export const DEFAULT = springEasing(0.55, 0.999);
 
 interface Place {
   element: HTMLElement;
