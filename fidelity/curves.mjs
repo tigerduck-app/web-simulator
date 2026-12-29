@@ -178,7 +178,7 @@ export function compareTakes(takes, simulator, grain = 0, once = false) {
   });
   const spread = Math.max(...band.map(([, least, most]) => most - least)) / distance;
   // Nor may the simulator pass by such a one alone where another shows more.
-  const whole = each.filter((_, i) => until[i] >= Math.max(...until) - 2 * FRAME);
+  const whole = each.filter((_, i) => until[i] === Math.max(...until));
   if (spread <= LIMIT || whole.some(({ pass }) => pass)) return whole.reduce((a, b) => (b.pass > a.pass || (b.pass === a.pass && b.largest < a.largest) ? b : a));
   const off = band.map(([, , , , share]) => share);
   const largest = Math.max(...off);
