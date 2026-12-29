@@ -81,4 +81,6 @@
 /* What the ring leaves behind: half a second of a dot, which then fades. */
 .refresh-done { position: absolute; inset: 9px; border-radius: 50%; background: var(--green); opacity: 0; animation: refresh-done 1.1s ease-in-out; }
 @keyframes refresh { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .refresh-done { animation-name: refresh-done-still; } }
+@keyframes refresh-done-still { 0%, 45.5% { opacity: 1; } }
 @keyframes refresh-done { 0% { opacity: 0; scale: 0; } 13.6%, 45.5% { opacity: 1; scale: 1; } }

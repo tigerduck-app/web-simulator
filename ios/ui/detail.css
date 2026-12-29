@@ -6,6 +6,7 @@
 .detail-holds { position: absolute; inset: 0; text-align: inherit; }
 .detail-card { position: absolute; top: 0; left: 0; overflow: hidden; transition: scale 0.16s ease-out; }
 .detail-card:has([data-pressed]) { scale: 0.97; }
+@media (prefers-reduced-motion: reduce) { .detail-card { transition: none; } }
 .detail-card[data-edge='right'] { left: auto; right: 0; }
 .detail-card .caption { position: absolute; top: 12px; left: 12px; }
 .detail-card-line, .detail-card-whole { position: absolute; top: 30.33px; left: 12px; width: 155px; display: grid; justify-content: center; font: 600 22px / 26.33px var(--rounded); font-variant-numeric: tabular-nums; white-space: nowrap; }

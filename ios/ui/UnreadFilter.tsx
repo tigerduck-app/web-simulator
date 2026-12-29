@@ -20,7 +20,6 @@ export function UnreadFilter({ on, onToggle, label, readAllLabel, readAll }: {
     <Pressable
       press="glass"
       className={on ? 'header-circle glass glass-tinted' : 'header-circle glass'}
-      style={on ? { color: '#fff' } : undefined}
       aria-label={label}
       aria-pressed={on}
       onClick={onToggle}
