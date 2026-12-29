@@ -231,7 +231,9 @@ function simulated(motion, i, { rows, times }) {
 async function theirs(one, bar) {
   const bars = bar && (await recordings(bar.name));
   const sides = one.pours ? await Promise.all(across(one.name).map(recordings)) : [];
-  return (await recordings(one.name)).map(({ curve }, take) => moves(one, curve.filter(([, value]) => !outlined(one) || value !== null), leavesAt(sides.map((side) => side[take].curve)), bars && letsGoAt(bars[take].curve)));
+  const found = (await recordings(one.name)).map(({ curve }, take) => moves(one, curve.filter(([, value]) => !outlined(one) || value !== null), leavesAt(sides.map((side) => side[take].curve)), bars && letsGoAt(bars[take].curve)));
+  // Where the app is always late with its first pictures, the movement is first seen on its way.
+  return one.late ? found.map((all) => all.map(([[start], ...points]) => [[start, null], ...points])) : found;
 }
 
 /** A button swells alike whatever menu it opens: all recordings of it under the same finger. */

@@ -73,9 +73,9 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
   const [front, setFront] = useState(false);
   useLayoutEffect(() => {
     if (open) setFront(true);
-    void animateTo(share, open ? 1 : 0, { ...spring('smooth'), onComplete: () => setFront(open) });
+    void animateTo(share, open ? 1 : 0, { ...spring('card'), onComplete: () => setFront(open) });
   }, [open, share]);
-  useLayoutEffect(() => void animateTo(opacity, covered ? 0 : 1, spring('smooth')), [covered, opacity]);
+  useLayoutEffect(() => void animateTo(opacity, covered ? 0 : 1, spring('covered')), [covered, opacity]);
   const width = useTransform(share, (now) => `calc(100% + (100% + 12px) * ${now})`);
   const height = useTransform(share, (now) => `calc(100% + ${fit.more * now}px)`);
   const unshown = useTransform(share, (now) => 1 - now);

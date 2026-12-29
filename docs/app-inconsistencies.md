@@ -23,11 +23,12 @@
 | 5.6 | 筆友清單沒有筆友時用系統的 `ContentUnavailableView`，公告、信箱、課表、成績等頁的空狀態是 App 自己的 `EmptyStateView`。加課、下載項目與空的壓縮檔也是系統樣式。此外，移除最後一位筆友後，整頁底色會從清單的灰變成白（亮色才看得出來） | `F/ClassTable/Sharing/PenPalListView.swift:36`、`Components/AddCourseSheet.swift:124,126`、`F/Browser/BrowserDownloadsView.swift:34`、`F/Archive/ArchiveBrowser.swift:81` | 改用 `EmptyStateView`，並固定底色 | `NothingFound` 的 `icon`、`nothingfound.css` 的 `.page-empty` |
 | 6.11 | 加課的節次頁把所有空堂都選起來後，下方的「選取所有空堂」變成「清除」，與右上角的「清除」同時出現，功能也相同 | `F/ClassTable/Components/CourseSearchFilterView.swift:243,252` | 下方按鈕全選後停用，或拿掉右上角的 | 無 |
 | 6.12 | 筆友清單每列右側的三個圖示表示開放對方看什麼，畫面上沒有文字說明，要點進去才知道意思 | `F/ClassTable/Sharing/PenPalListView.swift:79` | 加一行說明 | 無 |
+| 動畫 | 課程頁的時間卡展開時，單行的小字跟著卡片左緣移動，和淡入的大字疊在一起約 0.3 秒；`lineWidth` 的註解寫的是小字應留在原位。另外程式指定 `smoothSpring`，錄影量到的卻是系統的 ease（卡片 0.47 秒、被蓋住的地點卡 0.28 秒），原因沒有查 | `F/ClassTable/Components/CourseDetailFacts.swift:178,199-208`、`ExpandableCard.swift:54,71` | 確認是否刻意 | `springs.ts` 的 `card`、`covered` |
 | 觸控 | 空教室的日期選單高 34，`contentShape` 只到膠囊本身；同一頁的大樓按鈕在 v4.2.14 用 `TouchArea` 放大了 | `F/EmptyClassroom/Components/PeriodPicker.swift:47` | 改用 `TouchArea()` | 無 |
 
 ## 已修好
 
-- v4.2.17：沒有動到上面的舊項目。2.12、5.6、6.11、6.12 是這版新增或這次才注意到的。
+- v4.2.17：沒有動到上面的舊項目。2.12、5.6、6.11、6.12 與動畫是這版新增或這次才注意到的。
 - v4.2.15：沒有動到上面的項目。新增的「顯示退選課程」與旁邊的開關一致。
 - v4.2.14：2.8、2.10、3.7、3.8、6.9，加課「有空的節次」的格子（51x13 變成 53x34），空教室大樓按鈕的觸控範圍。舊清單說節次按鈕也太小，實測高 49.7，是寫錯了。
 - v4.2.13：1.1 到 1.7、2.2 到 2.7、2.9、3.1 到 3.3、3.5、3.6、4.1 到 4.7、5.1、5.2、5.4、5.5、6.1 到 6.7、第 7 節全部，以及其餘的觸控範圍。

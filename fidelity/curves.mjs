@@ -169,7 +169,9 @@ export function compareTakes(takes, simulator, grain = 0, once = false) {
   const { distance, ours } = plain;
   const near = LIMIT * distance;
   const from = Math.max(...each.map(({ app }) => app[0][0]));
-  const band = ours.filter(([time]) => time >= from).map(([time, own]) => {
+  // What went out of sight tells nothing after that.
+  const until = takes.some((app) => app.at(-1)[1] === null) ? Math.min(...each.map(({ app }) => app.at(-1)[0])) : Infinity;
+  const band = ours.filter(([time]) => time >= from && time <= until).map(([time, own]) => {
     const values = each.map(({ app }) => at(app, time));
     const [least, most] = [Math.min(...values), Math.max(...values)];
     return [time, least, most, own, Math.max(0, least - own, own - most) / distance];

@@ -65,6 +65,10 @@ export const SPRINGS = {
   swipeButton: swiftSpring(0.55, 0.7),
   /** A page that UIKit scrolls by itself, `setContentOffset(_:animated:)`. In milliseconds, which `JSAnimation` counts in. */
   settle: { type: 'keyframes', duration: 305, ease: [0.37, 0, 0.63, 1] },
+  /** A card that opens over the one beside it: iOS moves it with its own timing, though the app names a spring. */
+  card: { type: 'keyframes', duration: 470, ease: [0.25, 0.1, 0.25, 1] },
+  /** That one, as it fades under it. */
+  covered: { type: 'keyframes', duration: 278, ease: [0.25, 0.1, 0.25, 1] },
   /** A page whose own `scrollsToTop` answers a tap on the time. */
   toTop: { ...swiftSpring(0.5, 1.057), kick: 10.4 },
   /** A pulled list springing back after release (UIScrollView's bounce). */

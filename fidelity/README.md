@@ -138,6 +138,7 @@ is compared. `follow` names what to compare in one:
 | `held` | How opaque it is under the finger, known from a lossless picture: the movie's greys are up to 1% off, and its curve is stretched to that |
 | `select` | The element in the simulator; the last one that matches |
 | `first` | Only its first movement counts |
+| `late` | The app never draws its first pictures in time, so it is first seen on its way: both are lined up by where it is then |
 
 The app pours a low menu in one of two ways, by chance: the glass falls far, or hardly. The simulator does what the app
 does more often, and `unlike` of a motion lists the takes that show the other way, which are not compared.
