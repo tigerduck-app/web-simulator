@@ -1199,6 +1199,21 @@ check('closes an open mail when its reader signs out', async (t) => {
   assert.ok(shown.includes('Sign in to School Mail'), shown.join(' | '));
 });
 
+check('shows the dot of a load each time the mailbox opens, but not on a screen it was put on', async (t) => {
+  const put = await phone(t, 'mail');
+  assert.equal(await put.locator('.mail .refresh-done').count(), 0);
+  const page = await visit(t, '/ios/?lang=en');
+  const tab = (name) => page.getByRole('tab', { name }).click();
+  const dot = (state) => page.waitForFunction((state) => document.querySelector('.mail .refresh-done')?.getAnimations().some(({ playState }) => playState === 'running') === state, state, { timeout: 5000 });
+  await tab('Mail');
+  await dot(true);
+  await dot(false);
+  await tab('Home');
+  await tab('Mail');
+  await dot(true);
+  await dot(false);
+});
+
 check("keeps a pen pal's long name beside what they may see", async (t) => {
   const page = await phone(t, 'pen-pal-list');
   await page.touchscreen.tap(60, 192);
