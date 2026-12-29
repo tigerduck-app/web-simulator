@@ -135,6 +135,10 @@ export function roomFor(course: DemoCourse, weekday: number, period: string): st
   return course.classroomMap?.[`${weekday}-${period}`] ?? course.classroom ?? '';
 }
 
+/** When a course meets each week, as the school writes it: `T3, R10`. */
+export const weekCode = ({ schedule = {} }: DemoCourse) =>
+  Object.entries(schedule).flatMap(([day, periods]) => periods.toSorted((a, b) => PERIOD_INDEX.get(a)! - PERIOD_INDEX.get(b)!).map((period) => ' MTWRFSU'[+day] + period)).join(', ');
+
 /** Every class meeting on the Taipei day that `dayMs` falls in. */
 export function meetingsOn(courses: DemoCourse[], dayMs: number, locale: Locale): Meeting[] {
   const midnight = startOfTaipeiDay(dayMs);

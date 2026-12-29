@@ -17,7 +17,8 @@
 :disabled { pointer-events: none; }
 [data-in-menu] { opacity: 0; }
 /* HeaderMenuButton and the like: a 36 pt circle of glass. */
-.header-circle { width: 36px; height: 36px; display: grid; place-items: center; flex: none; color: var(--accent); }
+.header-circle { width: 36px; height: 36px; display: grid; place-items: center; flex: none; }
+.header-circle:not(.glass-tinted) { color: var(--accent); }
 /* A circle whose touches reach 44 pt, as a toolbar item's. */
 .header-wide { width: 44px; height: 44px; margin: -4px 0 -4px -8px; padding: 4px 0 4px 8px; flex: none; transform-origin: 26px 22px; }
 .segmented { position: relative; display: flex; height: 32px; margin: 0; border-radius: 16px; corner-shape: var(--capsule); background: var(--fill-3); }

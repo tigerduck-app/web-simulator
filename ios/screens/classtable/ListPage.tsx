@@ -24,7 +24,7 @@ export function ListPage() {
   const { t, locale } = useLocale();
   const { push, pop } = useNav();
   const { people, ownNickname, move } = useClassTables();
-  const { rename, renameOwn, remove } = usePersonDialogs();
+  const { rename, renameOwn, remove, end } = usePersonDialogs();
   const { list, row, handle } = useReorder((id, y, rows) => {
     const cards = [...list.current!.querySelectorAll<HTMLElement>('[data-place]')];
     // A place reaches from its header to the next one's.
@@ -44,7 +44,7 @@ export function ListPage() {
     const place = PLACES[PLACES.findIndex(([one]) => one === person.placement) + by]?.[0];
     if (place) move(person.id, place, by > 0 ? people.find((one) => one.placement === place)?.id : undefined);
   };
-  const open = (person: ShownPerson) => push(<PenPalPage id={person.id} />);
+  const open = (person: ShownPerson) => push(<PenPalPage id={person.id} from={k('class_table_list_title')} />);
 
   return (
     <Page title={t('class_table_list_title')} heading="center" leading={<BackButton label={t('feature_class_table')} onClick={pop} />}>
@@ -56,7 +56,7 @@ export function ListPage() {
                 {place === 'rotation' ? <Pressable press="none" className="list-row list-press" onClick={renameOwn}>{ownNickname || OWN_ID}</Pressable> : null}
                 {people.filter((person) => person.placement === place).map((person) => (
                   <div key={person.id} className="people-row" {...row(person.id)}>
-                    <SwipeRow inList trailing={person.isPenPal ? [] : [{ label: t('class_table_remove'), icon: sf('minus.circle', 'medium'), color: 'var(--ios-red)', onSelect: () => remove(person) }]}>
+                    <SwipeRow inList trailing={[{ label: person.isPenPal ? t('pen_pal_end') : t('class_table_remove'), icon: sf('minus.circle', 'medium'), color: 'var(--ios-red)', onSelect: () => (person.isPenPal ? end(person) : remove(person)) }]}>
                       <div className="people-line">
                         <Pressable
                           press="none"

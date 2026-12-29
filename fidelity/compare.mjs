@@ -101,7 +101,15 @@ export function compareControls(all, web) {
   const [, keys] = keyboardOf(all) ?? [0, HEIGHT];
   // SwiftUI lists the text inside some controls as a control again, right after the whole.
   const inner = ({ label, frame }, whole) => whole && String(frame) === String(whole.frame) && plain(whole.label).includes(plain(label));
-  const app = all.filter((element, i) => element.frame[1] < keys && !(CONTROLS.has(all[i - 1]?.kind) && inner(element, all[i - 1])));
+  // A list's row that is one button speaks for the buttons in it, which are still listed after it.
+  let row = null;
+  const within = ({ kind, frame: [x, y, w, h] }, i) => {
+    if (row && kind === 'button' && x >= row[0] && y >= row[1] && x + w <= row[0] + row[2] && y + h <= row[1] + row[3]) return true;
+    if (kind === 'cell' || kind === 'tabbar') row = null;
+    else if (kind === 'button' && all[i - 1]?.kind === 'cell' && String(all[i - 1].frame) === String([x, y, w, h])) row = [x, y, w, h];
+    return false;
+  };
+  const app = all.filter((element, i) => element.frame[1] < keys && !(CONTROLS.has(all[i - 1]?.kind) && inner(element, all[i - 1])) && !within(element, i));
   const bar = Math.min(HEIGHT, ...[...tabsOf(app), ...tabsOf(web)].map(({ frame }) => frame[1]));
   const others = visibleControls(web, bar);
   const gap = (a, b) => Math.max(...a.map((side, i) => Math.abs(side - b[i])));

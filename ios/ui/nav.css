@@ -37,6 +37,8 @@
 .page-heading { width: 180px; padding-top: 4.7px; text-overflow: clip; }
 .page-heading-small { padding-top: 7.83px; }
 .page-title { position: absolute; top: 4.33px; line-height: 36px; font-weight: 600; pointer-events: none; }
+/* Chrome breaks a line at a `<wbr>` whatever the text's own rule. */
+.page-title :is(wbr, .apart) { display: none; }
 .sheet:not(.sheet-full) .page-title { top: 20.33px; }
 .page-title:not(.sheet *) > span { pointer-events: auto; }
 :is(.page-title, .list-header):lang(en) { letter-spacing: -0.018px; }
@@ -73,7 +75,12 @@
 .refresh-again[data-shown] { opacity: 1; }
 .refresh-ring { position: relative; width: 28px; height: 28px; margin-right: -4px; }
 .refresh-ring svg { position: absolute; inset: 0; fill: none; stroke: var(--gray); stroke-width: 2; stroke-linecap: round; }
-.refresh-ring .refresh-turning { stroke: var(--green); opacity: 0; scale: 0.5; transition: opacity 0.35s ease-out, scale 0.15s ease-in-out; }
+.refresh-ring .refresh-turning { stroke: var(--green); opacity: 0; scale: 0; transition: opacity 0.15s ease-in-out, scale 0.15s ease-in-out; }
 .refresh-turning[data-shown] { opacity: 1; scale: 1; animation: refresh 0.6s linear infinite; }
 .nav-loading { position: absolute; inset: 0; display: grid; place-content: center; animation: fade-in 0.2s 0.3s backwards; }
+/* What the ring leaves behind: half a second of a dot, which then fades. */
+.refresh-done { position: absolute; inset: 9px; border-radius: 50%; background: var(--green); opacity: 0; animation: refresh-done 1.1s ease-in-out; }
 @keyframes refresh { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .refresh-done { animation-name: refresh-done-still; } }
+@keyframes refresh-done-still { 0%, 45.5% { opacity: 1; } }
+@keyframes refresh-done { 0% { opacity: 0; scale: 0; } 13.6%, 45.5% { opacity: 1; scale: 1; } }

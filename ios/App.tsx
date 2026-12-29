@@ -91,7 +91,7 @@ function Tabs() {
     <TabRoute.Provider value={showTab}>
       {tabs.filter((id) => opened.has(id) || id === selected).map((id) => (
         <div key={id} className="tab-page" role="tabpanel" inert={id !== selected} data-away={id !== selected ? '' : undefined}>
-          <NavStack ref={id === selected ? stack : null} root={FEATURES[id].page()} />
+          <NavStack ref={id === selected ? stack : null} shows={id === selected} root={FEATURES[id].page()} />
         </div>
       ))}
       <TabBar

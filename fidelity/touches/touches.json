@@ -128,5 +128,21 @@
     "touch-bar-201-84":{"title":"bar 201, 84","from":"settings-end","steps":[{"at":[201,84]},{"wait":1500}]},
     "touch-bar-150-84":{"title":"bar 150, 84","from":"settings-end","steps":[{"at":[150,84]},{"wait":1500}]},
     "touch-sheet-bar-110-100":{"title":"sheet bar 110, 100","from":"course-members-end","steps":[{"at":[110,100]},{"wait":1500}]},
-    "touch-sheet-bar-drag":{"title":"sheet bar drag","from":"course-members-end","steps":[{"drag":[110,100],"to":[110,420]},{"wait":1500}]}
+    "touch-sheet-bar-drag":{"title":"sheet bar drag","from":"course-members-end","steps":[{"drag":[110,100],"to":[110,420]},{"wait":1500}]},
+    "touch-pen-pal-60-172":{"title":"pen pal 60, 172","from":"pen-pal-list","steps":[{"at":[60,172]},{"wait":1500}]},
+    "touch-pen-pal-24-192":{"title":"pen pal 24, 192","from":"pen-pal-list","steps":[{"at":[24,192]},{"wait":1500}]},
+    "touch-pen-pal-60-192":{"title":"pen pal 60, 192","from":"pen-pal-list","steps":[{"at":[60,192]},{"wait":1500}]},
+    "touch-pen-pal-84-192":{"title":"pen pal 84, 192","from":"pen-pal-list","steps":[{"at":[84,192]},{"wait":1500}]},
+    "touch-pen-pal-92-192":{"title":"pen pal 92, 192","from":"pen-pal-list","steps":[{"at":[92,192]},{"wait":1500}]},
+    "touch-pen-pal-130-192":{"title":"pen pal 130, 192","from":"pen-pal-list","steps":[{"at":[130,192]},{"wait":1500}]},
+    "touch-pen-pal-300-172":{"title":"pen pal 300, 172","from":"pen-pal-list","steps":[{"at":[300,172]},{"wait":1500}]},
+    "touch-pen-pal-300-192":{"title":"pen pal 300, 192","from":"pen-pal-list","steps":[{"at":[300,192]},{"wait":1500}]},
+    "touch-pen-pal-300-214":{"title":"pen pal 300, 214","from":"pen-pal-list","steps":[{"at":[300,214]},{"wait":1500}]},
+    "touch-pen-pal-376-192":{"title":"pen pal 376, 192","from":"pen-pal-list","steps":[{"at":[376,192]},{"wait":1500}]},
+    "touch-course-name-40-158":{"title":"course name 40, 158","from":"course-home-assignment","steps":[{"at":[40,158]},{"wait":1500}]},
+    "touch-course-name-84-158":{"title":"course name 84, 158","from":"course-home-assignment","steps":[{"at":[84,158]},{"wait":1500}]},
+    "touch-course-name-92-158":{"title":"course name 92, 158","from":"course-home-assignment","steps":[{"at":[92,158]},{"wait":1500}]},
+    "touch-course-name-40-141":{"title":"course name 40, 141","from":"course-home-assignment","steps":[{"at":[40,141]},{"wait":1500}]},
+    "touch-course-name-40-134":{"title":"course name 40, 134","from":"course-home-assignment","steps":[{"at":[40,134]},{"wait":1500}]},
+    "touch-course-name-8-158":{"title":"course name 8, 158","from":"course-home-assignment","steps":[{"at":[8,158]},{"wait":1500}]}
 }}

@@ -48,6 +48,9 @@ export function useNavBars(frame: RefObject<HTMLDivElement | null>, progress: Mo
     if (below && page) {
       page.append(below.cloneNode(true));
       copies.current!.replaceChildren(page);
+      // The dot of a load would begin anew in the copy.
+      const [own, copied] = [below, page].map((bar) => bar.querySelector('.refresh-done')?.getAnimations()[0]);
+      if (copied) copied.currentTime = own ? own.currentTime : copied.effect!.getComputedTiming().endTime!;
       const run = play(page.firstElementChild, way === 'push' ? GOES : COMES)!;
       if (way === 'push') run.onfinish = () => page.remove();
     }

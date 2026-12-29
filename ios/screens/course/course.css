@@ -231,7 +231,8 @@
 .assignment-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .assignment-when { flex: none; display: grid; justify-items: end; gap: 2px; }
 .assignment .page-content { gap: 24px; padding-bottom: 24px; }
-.assignment-head { display: grid; gap: 4px; }
+.assignment-head { display: grid; gap: 4px; justify-items: start; }
+.assignment-course { margin: -12px; padding: 12px; display: grid; justify-self: start; text-align: left; }
 .assignment-summary { padding: 16px; display: grid; gap: 12px; }
 .assignment-due { display: flex; align-items: center; gap: 12px; }
 .assignment-day { min-width: 56px; min-height: 60px; padding: 4px; display: grid; place-content: center; justify-items: center; border-radius: calc(12px * var(--smooth)); corner-shape: var(--smooth-shape); background: rgb(from var(--text) r g b / 0.07); }

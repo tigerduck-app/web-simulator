@@ -122,7 +122,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
   const row = (room: Room) => <RoomRow key={room.room} room={room} period={period} ended={over} onOpen={() => openRoom(room)} />;
 
   return (
-    <Page title={t('feature_empty_classroom')} hidesBack={embedded} onRefresh={refreshed}>
+    <Page title={t('feature_empty_classroom')} hidesBack={embedded} onRefresh={off === null ? refreshed : () => {}} load={off === null ? day : undefined}>
       <div className="rooms">
         <div className="rooms-time">
           <Pressable

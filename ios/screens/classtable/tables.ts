@@ -28,7 +28,7 @@ interface Tables {
   shown: string | null;
   previous?: string | null;
   ownNickname: string;
-  /** The term picked on the student's own table, until it is the current one. */
+  /** The term picked, whoever's table it was picked on, until it is the current one. The others' tables have only the current one. */
   term: Term | null;
   names: Record<string, Partial<Record<Locale, string>>>;
   colors: Record<string, string>;

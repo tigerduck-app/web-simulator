@@ -6,7 +6,7 @@ import { useLatest } from '../lib/latest';
 import { decay, prefersReducedMotion, rubberBand } from '../lib/springs';
 import { BackButton } from './bar';
 import { Motion } from './Motion';
-import { useNav } from './NavStack';
+import { useNav, useShows } from './NavStack';
 import { han, setText } from './Lines';
 import { useSheet } from './overlays';
 import { endAsInIOS, restAt, restSharp } from './pageEnd';
@@ -29,7 +29,10 @@ interface PageProps {
   hiddenSearch?: ReactNode;
   /** Floats over the page, placed by itself. */
   overlay?: ReactNode;
-  onRefresh?: () => Promise<void>;
+  /** Nothing is loaded where it answers nothing. */
+  onRefresh?: () => Promise<void> | void;
+  /** Each new value stands for a load that is over at once, of which the app still shows the dot; it loads again whenever the page comes to show. */
+  load?: unknown;
   scrollRef?: Ref<HTMLDivElement>;
   /** Hears how far the page is scrolled as iOS counts it: below zero while it is pulled past its top. */
   onOffset?: (offset: number) => void;
@@ -87,7 +90,7 @@ function InlineTitle({ children }: { children: string }) {
 export const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
 /** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
-export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, scrollRef, onOffset, rowsSwipeRight, className, children }: PageProps) {
+export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, load, scrollRef, onOffset, rowsSwipeRight, className, children }: PageProps) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
@@ -111,10 +114,12 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     holds.set(0);
     setAgain(false);
     field.letGo();
-    if (!refresh.current || running.current || pulled < REFRESH_AT) return;
+    if (running.current || pulled < REFRESH_AT) return;
+    const loading = refresh.current?.();
+    if (!loading) return;
     running.current = true;
     setRefreshing(true);
-    await refresh.current();
+    await loading;
     running.current = false;
     setRefreshing(false);
   };
@@ -294,7 +299,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         <span className="page-bar-space" />
         {onRefresh || trailing ? (
           <div className="page-tools">
-            {onRefresh ? <RefreshRing pulled={holds} refreshing={refreshing} /> : null}
+            {onRefresh ? <RefreshRing pulled={holds} refreshing={refreshing} load={load} /> : null}
             {trailing}
           </div>
         ) : null}
@@ -410,8 +415,14 @@ function ScrollIndicator({ scroller, pull }: { scroller: RefObject<HTMLDivElemen
 }
 
 /** The app's SyncStatusMark: fills as the page is pulled, then turns until the page is fresh. */
-function RefreshRing({ pulled, refreshing }: { pulled: MotionValue<number>; refreshing: boolean }) {
+function RefreshRing({ pulled, refreshing, load }: { pulled: MotionValue<number>; refreshing: boolean; load: unknown }) {
   const ring = useRef<SVGCircleElement>(null);
+  const [loads, setLoads] = useState(0);
+  const shows = useShows();
+  useEffect(() => (refreshing ? () => setLoads((count) => count + 1) : undefined), [refreshing]);
+  useLayoutEffect(() => {
+    if (load !== undefined && shows && document.documentElement.dataset.instant === undefined) setLoads((count) => count + 1);
+  }, [load, shows]);
   useEffect(
     () =>
       pulled.on('change', (share) => {
@@ -428,6 +439,7 @@ function RefreshRing({ pulled, refreshing }: { pulled: MotionValue<number>; refr
       <svg className="refresh-turning" data-shown={refreshing ? '' : undefined} width="28" height="28" viewBox="0 0 28 28">
         <circle cx="14" cy="14" r="6" pathLength="1" strokeDasharray="0.8 1" />
       </svg>
+      {loads && !refreshing ? <i key={loads} className="refresh-done" /> : null}
     </span>
   );
 }

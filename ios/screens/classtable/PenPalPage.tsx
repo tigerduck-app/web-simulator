@@ -9,14 +9,14 @@ import { usePersonDialogs } from './menus';
 import { useClassTables, type Shared } from './tables';
 import './classtable.css';
 
-const SHARED: [Shared, string][] = [
+export const SHARED: [Shared, string][] = [
   ['classTable', k('pen_pal_switch_live')],
   ['clubs', k('pen_pal_switch_clubs')],
   ['assignments', k('pen_pal_switch_assignments')],
 ];
 
-/** The app's PenPalSwitchesView: what a pen pal may see of the student. */
-export function PenPalPage({ id }: { id: string }) {
+/** The app's PenPalSwitchesView: what a pen pal may see of the student. `from` is the key of the page before's title. */
+export function PenPalPage({ id, from }: { id: string; from: string }) {
   const { t } = useLocale();
   const { pop } = useNav();
   const { people, allow } = useClassTables();
@@ -26,11 +26,11 @@ export function PenPalPage({ id }: { id: string }) {
   useEffect(() => {
     if (gone) pop();
   }, [gone, pop]);
-  if (!person?.allows) return <Page title="" heading="center" leading={<BackButton label={t('class_table_list_title')} onClick={pop} />}>{null}</Page>;
+  if (!person?.allows) return <Page title="" heading="center" leading={<BackButton label={t(from)} onClick={pop} />}>{null}</Page>;
   const { allows } = person;
 
   return (
-    <Page title={person.name} heading="center" leading={<BackButton label={t('class_table_list_title')} onClick={pop} />}>
+    <Page title={person.name} heading="center" leading={<BackButton label={t(from)} onClick={pop} />}>
       <List>
         <Section className="penpal-head">
           <p className="title-2 bold">{han(person.fallback)}</p>

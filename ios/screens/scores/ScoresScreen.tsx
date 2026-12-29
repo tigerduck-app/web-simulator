@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motionValue, useTransform, type MotionValue } from 'motion/react';
-import { demo, text } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { currentTerm } from '../../lib/schedule';
 import { animateTo, spring } from '../../lib/springs';
 import { useNow } from '../../lib/time';
 import { Segmented } from '../../ui/controls';
-import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
 import { useOverlays } from '../../ui/overlays';
 import { han, setText } from '../../ui/Lines';
@@ -31,13 +30,6 @@ export default function ScoresScreen({ embedded }: { embedded?: boolean }) {
   return (
     <Page title={t('feature_score')} hidesBack={embedded} onRefresh={refreshed}>
       <div className="scores">
-        <div className="card score-student">
-          <span className="score-cap"><StackedIcon name={sf('graduationcap.fill')} size={22} /></span>
-          <span className="score-lines">
-            <span className="headline">{text(demo.scores?.student, locale)}</span>
-            <span className="caption">{termName(term, t)}</span>
-          </span>
-        </div>
         <div className="score-credits">
           <Credits label={t('score_credit_earned')} value={earned} color="var(--tint-green)" />
           <Credits label={t('score_credit_enrolled')} value={enrolled} color="var(--tint-cyan)" />

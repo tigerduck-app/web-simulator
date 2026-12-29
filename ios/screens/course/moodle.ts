@@ -1,8 +1,9 @@
 import { assignments, type Assignment } from '../../lib/assignments';
 import { demo, demoTime, text, type DemoText, type MoodleCourse, type MoodleFile, type MoodleGrade, type MoodleMember, type MoodlePost } from '../../lib/demo';
 import { fileSize } from '../../lib/fileSize';
-import { k, type Locale, type Translate } from '../../lib/i18n';
+import { k, translator, type Locale, type Translate } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
+import type { Settings } from '../../lib/settings';
 import { taipei } from '../../lib/time';
 import { sf, type Symbol } from '../../ui/Icon';
 
@@ -111,12 +112,18 @@ export const DEPARTMENT_NAMES: Record<string, [name: string, short: string]> = {
   cs: [k('course_member_department_cs'), k('course_member_department_cs_short')],
 };
 
-export function memberOf(member: MoodleMember, locale: Locale): Member {
+/** The department that the school's own page names in Chinese, `demo.department`. */
+const OWN_DEPARTMENT = Object.keys(DEPARTMENT_NAMES).find((code) => translator('zh')(DEPARTMENT_NAMES[code][0]) === demo.department);
+
+export const isOwn = (member: { id: number }) => member.id === demo.moodle?.ownMemberId;
+
+/** `guesses`: the departments of the others show too, as their student IDs name them. One's own is the school's word. */
+export function memberOf(member: MoodleMember, locale: Locale, guesses: boolean): Member {
   return {
     id: member.id,
     name: displayName(text(member.name, locale)),
     studentId: member.idNumber,
-    department: DEPARTMENTS[member.idNumber?.match(/^[BMD]\d{3}(\d{2})\d{3}$/)?.[1] ?? ''],
+    department: isOwn(member) ? OWN_DEPARTMENT : guesses ? DEPARTMENTS[member.idNumber?.match(/^[BMD]\d{3}(\d{2})\d{3}$/)?.[1] ?? ''] : undefined,
     role: member.role ?? 'student',
     email: member.email,
     description: text(member.description, locale),
@@ -133,18 +140,17 @@ const PLACES: [role: string, title: string][] = [
 ];
 export const roleTitle = (role: string) => PLACES.find(([name]) => name === role)![1];
 
-export function memberSections(course: MoodleCourse, query: string, pinned: boolean, locale: Locale, t: Translate) {
+export function memberSections(course: MoodleCourse, query: string, { pinMyself, guessDepartments }: Settings, locale: Locale, t: Translate) {
   const needle = query.trim().toLowerCase();
-  const own = demo.moodle?.ownMemberId;
   const compare = compareNames(locale);
-  const shown = (course.members ?? []).map((member) => memberOf(member, locale)).filter((member) =>
+  const shown = (course.members ?? []).map((member) => memberOf(member, locale, guessDepartments)).filter((member) =>
     [member.name, member.studentId, member.department && t(DEPARTMENT_NAMES[member.department][1])].some((field) => field?.toLowerCase().includes(needle))
   );
   return PLACES.map(([role, title]) => {
     const people = shown.filter((member) => member.role === role);
     const byId = role === 'student' || role === 'auditor_student';
     people.sort((a, b) => (byId ? (a.studentId ?? '~').localeCompare(b.studentId ?? '~') : compare(a.name, b.name)));
-    if (pinned) people.sort((a, b) => Number(b.id === own) - Number(a.id === own));
+    if (pinMyself) people.sort((a, b) => Number(isOwn(b)) - Number(isOwn(a)));
     return { role, title, members: people };
   }).filter(({ members }) => members.length);
 }

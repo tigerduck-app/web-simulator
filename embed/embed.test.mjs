@@ -1198,3 +1198,112 @@ check('closes an open mail when its reader signs out', async (t) => {
   const shown = await page.evaluate(() => window.__simulator.elements().map(({ label }) => label));
   assert.ok(shown.includes('Sign in to School Mail'), shown.join(' | '));
 });
+
+check('sends no mail that is held as its writer signs out', async (t) => {
+  const page = await phone(t, 'settings');
+  const play = (...steps) => page.evaluate((all) => window.__simulator.play(all, { lang: 'en', instant: true }), steps);
+  await play({ tab: 'feature_school_mail_short' }, { tap: 'school_mail_compose' });
+  await page.locator('.sheet input').first().fill('someone@example.com');
+  await page.keyboard.press('Enter');
+  await page.locator('.sheet input').nth(1).fill('A held mail');
+  await page.locator('.sheet textarea').fill('Text');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.locator('.hold-bar[data-shown]').waitFor();
+  const until = Date.now() + 5500;
+  // The steps would wait for its ring to stop.
+  await page.getByRole('tab', { name: 'More' }).click();
+  await page.locator('.tab-page:not([data-away]) .nav-page-top').getByRole('button', { name: 'Sign out' }).nth(2).click();
+  await page.locator('.alert button', { hasText: 'Sign out' }).click();
+  assert.ok(Date.now() < until - 500, 'the mail was still held');
+  await play({ tab: 'feature_school_mail_short' });
+  await page.locator('.tab-page:not([data-away]) input').first().fill('demo');
+  await page.locator('.tab-page:not([data-away]) input').nth(1).fill('demo');
+  await page.locator('.tab-page:not([data-away])').getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForTimeout(Math.max(0, until - Date.now()));
+  await page.getByRole('button', { name: 'Sent', exact: true }).click();
+  assert.equal(await page.locator('.mail').getByText('A held mail').count(), 0);
+});
+
+check('shows the dot of a load each time the mailbox opens, but not on a screen it was put on', async (t) => {
+  const page = await phone(t, 'mail');
+  const tab = (name) => page.getByRole('tab', { name }).click();
+  const running = (state) => [...document.querySelectorAll('.refresh-done')].some((dot) => dot.getAnimations().some(({ playState }) => playState === 'running')) === state;
+  const dot = (state) => page.waitForFunction(running, state, { timeout: 5000 });
+  assert.equal(await page.locator('.mail .refresh-done').count(), 0);
+  await tab('Home');
+  await tab('Mail');
+  await dot(true);
+  await dot(false);
+  // A mail that opens takes the mailbox's bar away, its dot long gone.
+  await page.touchscreen.tap(200, 300);
+  await page.locator('.nav-page-top').waitFor();
+  assert.ok(await page.evaluate(running, false));
+  await page.waitForFunction(() => !window.__busy);
+  await page.keyboard.press('Escape');
+  await dot(true);
+  await dot(false);
+});
+
+check('shows no dot for a day without classes, of which nothing is loaded', async (t) => {
+  const page = await phone(t, 'empty-classrooms-days');
+  const pick = (name) => page.locator('.menu').getByText(name).first().click();
+  await pick(/Sat/);
+  await page.waitForFunction(() => !document.querySelector('.menu') && !window.__busy);
+  const finger = await realFinger(page);
+  await finger.down(201, 400);
+  for (let y = 420; y <= 800; y += 20) await finger.move(201, y);
+  await finger.up();
+  assert.equal(await page.locator('.refresh-turning[data-shown]').count(), 0);
+  assert.equal(await page.locator('.refresh-done').count(), 0);
+  await page.locator('.rooms-day').click();
+  await pick(/Tomorrow/);
+  await page.locator('.refresh-done').waitFor({ state: 'attached', timeout: 5000 });
+});
+
+check("keeps a pen pal's long name beside what they may see", async (t) => {
+  const page = await phone(t, 'pen-pal-list');
+  for (const name of ['Unbroken'.repeat(8), 'A pen pal whose name is far too long for one line']) {
+    await page.touchscreen.tap(60, 192);
+    await page.locator('.alert input').fill(name);
+    await page.locator('.alert').getByRole('button', { name: 'Save' }).click();
+    await page.waitForFunction((name) => document.querySelector('.pen-pal .lines').textContent.includes(name.slice(0, 20)) && !document.querySelector('.alert'), name);
+    assert.ok(await page.evaluate(() => document.querySelector('.pen-pal .lines').getBoundingClientRect().right <= document.querySelector('.pen-pal .sf').getBoundingClientRect().left), name);
+  }
+  await page.touchscreen.tap(330, 200);
+  await page.getByRole('heading', { name: 'far too long' }).waitFor({ timeout: 5000 });
+  assert.equal(await page.locator('.page-title').last().evaluate((title) => title.offsetHeight), 36);
+});
+
+check('opens a time that is cut over the room, until a tap elsewhere', async (t) => {
+  const page = await phone(t, 'course-home-assignment-course');
+  const time = page.locator('.detail-holds[aria-expanded]');
+  const opens = (open) => page.waitForFunction((open) => document.querySelector('.detail-holds[aria-expanded]').getAttribute('aria-expanded') === open && !window.__busy, String(open), { timeout: 5000 });
+  const covers = () => page.evaluate(() => {
+    const [place, time] = [...document.querySelectorAll('.detail-slot')].map((slot) => [Number(getComputedStyle(slot).opacity), slot.querySelector('.detail-card').offsetWidth]);
+    return [place[0], time[1]];
+  });
+  const closed = await covers();
+  assert.equal(closed[0], 1);
+  await page.touchscreen.tap(300, 535);
+  await opens(true);
+  await page.waitForTimeout(700);
+  const [room, width] = await covers();
+  assert.equal(room, 0);
+  assert.equal(width, 370);
+  // Nor do the keys reach what cannot be seen.
+  assert.ok(await page.evaluate(() => document.querySelector('.detail-slot button').closest('[inert]')));
+  // The room lies under it: a tap there closes the time and copies nothing.
+  await page.touchscreen.tap(100, 535);
+  await opens(false);
+  assert.equal(await page.locator('.toast').count(), 0);
+  const finger = await realFinger(page);
+  await finger.down(300, 535);
+  await opens(true);
+  await finger.up();
+  await page.waitForTimeout(300);
+  assert.equal(await time.getAttribute('aria-expanded'), 'true');
+  await page.touchscreen.tap(200, 650);
+  await opens(false);
+  await page.waitForTimeout(700);
+  assert.deepEqual(await covers(), closed);
+});

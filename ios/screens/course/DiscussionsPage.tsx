@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useCardBody } from '../../lib/look';
+import { useSettings } from '../../lib/settings';
 import { hhmm, startOfTaipeiDay, taipei } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { UnreadDot } from '../../ui/controls';
@@ -127,6 +128,7 @@ const dateTime = (ms: number) => `${taipei(ms).year}/${moodleDate(ms, ms)} ${hhm
 function AnnouncementPage({ discussion, course }: { discussion: Discussion; course: MoodleCourse }) {
   const { t, locale } = useLocale();
   const nav = useNav();
+  const { settings } = useSettings();
   const [post] = discussion.posts;
   const author = course.members?.find((member) => member.id === post.authorId);
   const page = discussionPage(discussion.id);
@@ -136,7 +138,7 @@ function AnnouncementPage({ discussion, course }: { discussion: Discussion; cour
       <div className="article-author">
         <Avatar name={post.author} size={24} />
         {author ? (
-          <Pressable className="footnote semibold accent one-line" onClick={() => nav.push(<MemberPage member={memberOf(author, locale)} course={course} />)}>{post.author}</Pressable>
+          <Pressable className="footnote semibold accent one-line" onClick={() => nav.push(<MemberPage member={memberOf(author, locale, settings.guessDepartments)} course={course} />)}>{post.author}</Pressable>
         ) : (
           <span className="footnote semibold accent one-line">{post.author}</span>
         )}

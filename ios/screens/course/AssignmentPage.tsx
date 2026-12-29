@@ -4,11 +4,15 @@ import { demoTime, moodleCourse, text } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { fullDayTime, monthShort, taipei, useNow, weekdayTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
-import { useCourseName } from '../classtable/tables';
+import { useCourseName, useOwnCourses } from '../classtable/tables';
 import { PrimaryButton } from '../../ui/controls';
 import { Icon, sf, StackedIcon } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
+import { useNav } from '../../ui/NavStack';
+import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
+import { Pressable } from '../../ui/Pressable';
+import { useOpenCourse } from './CourseSheet';
 import { displayName, gradesOf, moodlePage, scoreOf } from './moodle';
 import { Back, fileRows, MoodleText, Rows, Title, Wrapped } from './parts';
 
@@ -54,6 +58,11 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
   const now = useNow();
   const { due, submitted, moodle } = assignment;
   const courseName = useCourseName(assignment);
+  const held = useOwnCourses().find((one) => one.courseNo === assignment.courseNo);
+  const openCourse = useOpenCourse();
+  const { popToRoot } = useNav();
+  // In a sheet the page came from the course, and goes back to it.
+  const toCourse = useSheet() ? popToRoot : () => openCourse(held ?? { courseNo: assignment.courseNo, name: assignment.courseName });
   const page = moodlePage(`/mod/assign/view.php?id=${moodle?.cmid ?? ''}`);
   const submission = moodle?.submission;
   const at = submitted ? demoTime(submission?.time) : null;
@@ -84,7 +93,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
       }
     >
       <header className="assignment-head">
-        <Wrapped className="subheadline secondary">{courseName}</Wrapped>
+        <Pressable className="assignment-course" onClick={toCourse}><Wrapped className="subheadline secondary">{courseName}</Wrapped></Pressable>
         <Title className="title-2 bold">{assignment.title}</Title>
       </header>
       <div className="card assignment-summary">

@@ -152,6 +152,10 @@
 .people-line .reorder-handle { margin: 4px 18.5px 4px 8.67px; }
 .people-info::after { content: ''; position: absolute; inset: -12px -8px; }
 .people-place .list-card:empty { display: none; }
+/* The row's button spans it, with the name's over its beginning, up to the symbols. */
+.pen-pal > button { position: relative; max-width: calc(100% - 98px); margin: -15px 0 -15px -20px; padding: 15px 0 15px 20px; align-self: stretch; text-align: left; overflow-wrap: anywhere; }
+.pen-pal > button:first-child { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0 20px 0 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.pen-pal > button:first-child > span { width: 30px; display: grid; place-content: center; }
 .penpal-head { background: none; padding: 15px 0 15.2px; display: grid; grid-template-columns: 185px; justify-content: end; gap: 4px; white-space: nowrap; }
 .penpal-head > p { justify-self: start; }
 .picked-check { margin-right: 2.1px; }
@@ -160,7 +164,6 @@
 :root[data-theme='dark'] .sheet:has(.pairing), .sheet:has(.scanner) { --bar-lights: 19; }
 
 .keeps-focus { position: absolute; inset: 0; }
-.sheet:has(.keeps-focus) { --bar-lights: 0; }
 .searching { justify-content: center; }
 /* A Label in a list: the symbol in the middle of its column, the text where the column ends. */
 .search-failed { gap: 0; padding-left: 23px; color: var(--tint-red); }

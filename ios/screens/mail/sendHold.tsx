@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
+import { useSettings } from '../../lib/settings';
 import { Icon, sf } from '../../ui/Icon';
 import { useOverlays } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
@@ -18,7 +19,7 @@ interface Held {
   composer: ReactNode;
 }
 
-const store = phoneState<Held | null>('SendHold', () => null);
+const store = phoneState('SendHold', () => ({ held: null as Held | null, deliveries: 0 }));
 
 /** Holds the mail just sent for five seconds, whichever page is open. A second one sends the first at once. */
 export function SendHoldProvider({ children }: { children: ReactNode }) {
@@ -26,28 +27,34 @@ export function SendHoldProvider({ children }: { children: ReactNode }) {
 }
 
 function Countdown() {
-  const [held, setHeld] = store.useValue();
+  const [{ held }, set] = store.useValue();
+  const { settings } = useSettings();
+  // One who signs out sends nothing more.
+  useEffect(() => {
+    if (!settings.mailSignedIn) set((all) => ({ ...all, held: null }));
+  }, [settings.mailSignedIn, set]);
   useEffect(() => {
     if (!held) return;
     const timer = setTimeout(() => {
       held.deliver();
-      setHeld(null);
+      set(({ deliveries }) => ({ held: null, deliveries: deliveries + 1 }));
     }, held.until - Date.now());
     return () => clearTimeout(timer);
-  }, [held, setHeld]);
+  }, [held, set]);
   return null;
 }
 
 export function useSendHold() {
-  const [held, setHeld] = store.useValue();
+  const [{ held, deliveries }, set] = store.useValue();
   return {
     held,
+    deliveries,
     hidden: held?.draft,
     hold: (mail: Omit<Held, 'until'>) => {
       held?.deliver();
-      setHeld({ ...mail, until: Date.now() + HOLD_MS });
+      set({ held: { ...mail, until: Date.now() + HOLD_MS }, deliveries: held ? deliveries + 1 : deliveries });
     },
-    undo: () => setHeld(null),
+    undo: () => set({ held: null, deliveries }),
   };
 }
 
