@@ -52,8 +52,9 @@ function GradeRow({ grade }: { grade: Grade }) {
   const [open, turn] = useFold(part);
   const { assignment, feedback } = grade;
   const spoken = spokenGrade(grade, t);
+  const unfolds = !assignment && Boolean(feedback);
   const line = (
-    <span className="grade">
+    <span className="grade" aria-hidden={unfolds || undefined}>
       <span className="grade-line">
         <span className="grade-icon"><Icon name={grade.symbol} size={17} /></span>
         <span className="grade-name">
@@ -69,10 +70,12 @@ function GradeRow({ grade }: { grade: Grade }) {
     </span>
   );
   if (assignment) return <Pressable className="moodle-button moodle-held" aria-label={grade.name} aria-description={spoken} onClick={() => nav.push(<AssignmentPage assignment={assignment} from={t('course_detail_moodle_grades_label')} />)}>{line}</Pressable>;
-  if (!feedback) return <div className="moodle-button moodle-held">{line}</div>;
+  if (!unfolds) return <div className="moodle-button moodle-held">{line}</div>;
   return (
-    <div ref={part} className="moodle-button moodle-held">
-      <Pressable className="moodle-button" aria-label={grade.name} aria-description={spoken} aria-expanded={open} onClick={turn}>{line}</Pressable>
+    // For VoiceOver the app's button is as large as the row with what it unfolds, which itself takes no touch.
+    <div ref={part} className="moodle-button moodle-held grade-row">
+      <Pressable className="grade-turn" aria-label={grade.name} aria-description={spoken} aria-expanded={open} onClick={turn} />
+      {line}
       {open ? <div className="grade-feedback"><MoodleText html={feedback} /></div> : null}
     </div>
   );
