@@ -82,11 +82,12 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
 
   useEffect(() => {
     if (!open) return;
+    if (!cut) return turn(false);
     const sheet = slot.current!.closest('.page-scroll')!;
     const elsewhere = (event: Event) => !slot.current!.contains(event.target as Node) && turn(false);
     sheet.addEventListener('click', elsewhere, true);
     return () => sheet.removeEventListener('click', elsewhere, true);
-  }, [open, turn]);
+  }, [open, cut, turn]);
 
   const act = () => {
     if (open) return turn(false);
