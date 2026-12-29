@@ -1199,6 +1199,31 @@ check('closes an open mail when its reader signs out', async (t) => {
   assert.ok(shown.includes('Sign in to School Mail'), shown.join(' | '));
 });
 
+check('sends no mail that is held as its writer signs out', async (t) => {
+  const page = await phone(t, 'settings');
+  const play = (...steps) => page.evaluate((all) => window.__simulator.play(all, { lang: 'en', instant: true }), steps);
+  await play({ tab: 'feature_school_mail_short' }, { tap: 'school_mail_compose' });
+  await page.locator('.sheet input').first().fill('someone@example.com');
+  await page.keyboard.press('Enter');
+  await page.locator('.sheet input').nth(1).fill('A held mail');
+  await page.locator('.sheet textarea').fill('Text');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.locator('.hold-bar[data-shown]').waitFor();
+  const until = Date.now() + 5500;
+  // The steps would wait for its ring to stop.
+  await page.getByRole('tab', { name: 'More' }).click();
+  await page.locator('.tab-page:not([data-away]) .nav-page-top').getByRole('button', { name: 'Sign out' }).nth(2).click();
+  await page.locator('.alert button', { hasText: 'Sign out' }).click();
+  assert.ok(Date.now() < until - 500, 'the mail was still held');
+  await play({ tab: 'feature_school_mail_short' });
+  await page.locator('.tab-page:not([data-away]) input').first().fill('demo');
+  await page.locator('.tab-page:not([data-away]) input').nth(1).fill('demo');
+  await page.locator('.tab-page:not([data-away])').getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForTimeout(Math.max(0, until - Date.now()));
+  await page.getByRole('button', { name: 'Sent', exact: true }).click();
+  assert.equal(await page.locator('.mail').getByText('A held mail').count(), 0);
+});
+
 check('shows the dot of a load each time the mailbox opens, but not on a screen it was put on', async (t) => {
   const page = await phone(t, 'mail');
   const tab = (name) => page.getByRole('tab', { name }).click();
@@ -1224,6 +1249,11 @@ check('shows no dot for a day without classes, of which nothing is loaded', asyn
   const pick = (name) => page.locator('.menu').getByText(name).first().click();
   await pick(/Sat/);
   await page.waitForFunction(() => !document.querySelector('.menu') && !window.__busy);
+  const finger = await realFinger(page);
+  await finger.down(201, 400);
+  for (let y = 420; y <= 800; y += 20) await finger.move(201, y);
+  await finger.up();
+  assert.equal(await page.locator('.refresh-turning[data-shown]').count(), 0);
   assert.equal(await page.locator('.refresh-done').count(), 0);
   await page.locator('.rooms-day').click();
   await pick(/Tomorrow/);

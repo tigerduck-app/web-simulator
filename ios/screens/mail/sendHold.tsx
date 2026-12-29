@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
+import { useSettings } from '../../lib/settings';
 import { Icon, sf } from '../../ui/Icon';
 import { useOverlays } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
@@ -27,6 +28,11 @@ export function SendHoldProvider({ children }: { children: ReactNode }) {
 
 function Countdown() {
   const [{ held }, set] = store.useValue();
+  const { settings } = useSettings();
+  // One who signs out sends nothing more.
+  useEffect(() => {
+    if (!settings.mailSignedIn) set((all) => ({ ...all, held: null }));
+  }, [settings.mailSignedIn, set]);
   useEffect(() => {
     if (!held) return;
     const timer = setTimeout(() => {

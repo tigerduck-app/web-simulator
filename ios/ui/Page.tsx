@@ -29,7 +29,8 @@ interface PageProps {
   hiddenSearch?: ReactNode;
   /** Floats over the page, placed by itself. */
   overlay?: ReactNode;
-  onRefresh?: () => Promise<void>;
+  /** Nothing is loaded where it answers nothing. */
+  onRefresh?: () => Promise<void> | void;
   /** Each new value stands for a load that is over at once, of which the app still shows the dot; it loads again whenever the page comes to show. */
   load?: unknown;
   scrollRef?: Ref<HTMLDivElement>;
@@ -113,10 +114,12 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
     holds.set(0);
     setAgain(false);
     field.letGo();
-    if (!refresh.current || running.current || pulled < REFRESH_AT) return;
+    if (running.current || pulled < REFRESH_AT) return;
+    const loading = refresh.current?.();
+    if (!loading) return;
     running.current = true;
     setRefreshing(true);
-    await refresh.current();
+    await loading;
     running.current = false;
     setRefreshing(false);
   };
