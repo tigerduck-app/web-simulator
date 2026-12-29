@@ -94,7 +94,8 @@
 .today-badge { position: absolute; right: 7px; bottom: 7px; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
 
 /* ColorPickerSheet */
-.color-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 0; }
+/* On the right the room of a `Spacer`, which a long name does not take. */
+.color-head { display: flex; align-items: center; gap: 12px; padding: 16px 36px 0 16px; }
 .color-head i { width: 36px; height: 36px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); flex: none; }
 .color-head > span { min-width: 0; display: grid; gap: 2px; }
 .color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; padding: 16px 16px 0; }
