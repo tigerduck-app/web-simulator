@@ -30,6 +30,8 @@ interface PageProps {
   /** Floats over the page, placed by itself. */
   overlay?: ReactNode;
   onRefresh?: () => Promise<void>;
+  /** Each new value stands for a load that is over at once, of which the app still shows the dot; also the first. */
+  load?: unknown;
   scrollRef?: Ref<HTMLDivElement>;
   /** Hears how far the page is scrolled as iOS counts it: below zero while it is pulled past its top. */
   onOffset?: (offset: number) => void;
@@ -87,7 +89,7 @@ function InlineTitle({ children }: { children: string }) {
 export const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
 /** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
-export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, scrollRef, onOffset, rowsSwipeRight, className, children }: PageProps) {
+export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, load, scrollRef, onOffset, rowsSwipeRight, className, children }: PageProps) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
@@ -294,7 +296,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         <span className="page-bar-space" />
         {onRefresh || trailing ? (
           <div className="page-tools">
-            {onRefresh ? <RefreshRing pulled={holds} refreshing={refreshing} /> : null}
+            {onRefresh ? <RefreshRing pulled={holds} refreshing={refreshing} load={load} /> : null}
             {trailing}
           </div>
         ) : null}
@@ -410,10 +412,13 @@ function ScrollIndicator({ scroller, pull }: { scroller: RefObject<HTMLDivElemen
 }
 
 /** The app's SyncStatusMark: fills as the page is pulled, then turns until the page is fresh. */
-function RefreshRing({ pulled, refreshing }: { pulled: MotionValue<number>; refreshing: boolean }) {
+function RefreshRing({ pulled, refreshing, load }: { pulled: MotionValue<number>; refreshing: boolean; load: unknown }) {
   const ring = useRef<SVGCircleElement>(null);
   const [loads, setLoads] = useState(0);
   useEffect(() => (refreshing ? () => setLoads((count) => count + 1) : undefined), [refreshing]);
+  useEffect(() => {
+    if (load !== undefined && document.documentElement.dataset.instant === undefined) setLoads((count) => count + 1);
+  }, [load]);
   useEffect(
     () =>
       pulled.on('change', (share) => {

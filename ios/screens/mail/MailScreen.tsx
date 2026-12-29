@@ -50,6 +50,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
   const box = useMailbox();
   const { hidden } = useSendHold();
   const [folder, setFolder] = useState<Folder>('all');
+  const [loads, setLoads] = useState(0);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -72,6 +73,12 @@ function MailList({ embedded }: { embedded?: boolean }) {
     [box.mails, folder, hidden, unreadOnly, query, locale]
   );
   const unread = shown.filter((mail) => !mail.seen);
+  const pick = (id: Folder) => {
+    // The app has the others' mails at hand.
+    if (id !== folder && (id === 'all' || id === 'trash')) setLoads(loads + 1);
+    setFolder(id);
+    setQuery(text.trim());
+  };
   const compose = (context: ComposeContext) => overlays.sheet(<ComposeSheet {...context} />);
   const open = (mail: Mail) => (mail.folder === 'drafts' ? compose({ mode: 'draft', mail }) : nav.push(<MessagePage mail={mail} />));
 
@@ -118,6 +125,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
         keepLists();
         return REFRESH();
       }}
+      load={loads}
       hiddenSearch={
         <SearchField
           value={text}
@@ -159,7 +167,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
     >
         <div ref={chips} className="mail-chips" data-scrolls-x>
           {FOLDERS.map(({ id, title }) => (
-            <Pressable key={id} className="chip subheadline touch-area" aria-pressed={folder === id} onClick={() => { setFolder(id); setQuery(text.trim()); }}>{t(title)}</Pressable>
+            <Pressable key={id} className="chip subheadline touch-area" aria-pressed={folder === id} onClick={() => pick(id)}>{t(title)}</Pressable>
           ))}
         </div>
         {shown.map((mail) => (
