@@ -32,7 +32,9 @@ def differing(a, b, ignore):
     for left in (lonely(a, b, ys, xs), lonely(b, a, ys, xs)):
         mask[ys[left], xs[left]] = True
     for x, y, w, h in ignore:
-        mask[round(y * SCALE):round((y + h) * SCALE), round(x * SCALE):round((x + w) * SCALE)] = False
+        # A negative end of a slice would count from the other side.
+        top, bottom, left, right = (max(0, round(at * SCALE)) for at in (y, y + h, x, x + w))
+        mask[top:bottom, left:right] = False
     return mask
 
 
