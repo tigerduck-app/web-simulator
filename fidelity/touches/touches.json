@@ -130,6 +130,7 @@
     "touch-sheet-bar-110-100":{"title":"sheet bar 110, 100","from":"course-members-end","steps":[{"at":[110,100]},{"wait":1500}]},
     "touch-sheet-bar-drag":{"title":"sheet bar drag","from":"course-members-end","steps":[{"drag":[110,100],"to":[110,420]},{"wait":1500}]},
     "touch-pen-pal-60-172":{"title":"pen pal 60, 172","from":"pen-pal-list","steps":[{"at":[60,172]},{"wait":1500}]},
+    "touch-pen-pal-24-192":{"title":"pen pal 24, 192","from":"pen-pal-list","steps":[{"at":[24,192]},{"wait":1500}]},
     "touch-pen-pal-60-192":{"title":"pen pal 60, 192","from":"pen-pal-list","steps":[{"at":[60,192]},{"wait":1500}]},
     "touch-pen-pal-84-192":{"title":"pen pal 84, 192","from":"pen-pal-list","steps":[{"at":[84,192]},{"wait":1500}]},
     "touch-pen-pal-92-192":{"title":"pen pal 92, 192","from":"pen-pal-list","steps":[{"at":[92,192]},{"wait":1500}]},
