@@ -771,7 +771,7 @@ check('keeps a visitor out of the way to a screen', async (t) => {
     await page.waitForTimeout(400);
     assert.equal(await page.locator('[role=menu]').count(), 0);
     // Its own controls take the finger now.
-    await page.getByRole('button', { name: 'Cancel' }).tap();
+    await page.getByRole('button', { name: 'Close' }).tap();
     await page.waitForFunction(() => !document.querySelector('.sheet'), undefined, { timeout: 5000 });
     assert.match(await page.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Mail/);
   }
@@ -1253,7 +1253,7 @@ check('sends no mail that is held as its writer signs out', async (t) => {
   await play({ tab: 'feature_school_mail_short' }, { tap: 'school_mail_compose' });
   await page.locator('.sheet input').first().fill('someone@example.com');
   await page.keyboard.press('Enter');
-  await page.locator('.sheet input').nth(1).fill('A held mail');
+  await page.locator('.sheet').getByRole('textbox', { name: 'Subject' }).fill('A held mail');
   await page.locator('.sheet textarea').fill('Text');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await page.locator('.hold-bar[data-shown]').waitFor();
@@ -1317,7 +1317,7 @@ check("keeps a pen pal's long name beside what they may see", async (t) => {
     await page.waitForFunction((name) => document.querySelector('.pen-pal .lines').textContent.includes(name.slice(0, 20)) && !document.querySelector('.alert'), name);
     assert.ok(await page.evaluate(() => document.querySelector('.pen-pal .lines').getBoundingClientRect().right <= document.querySelector('.pen-pal .sf').getBoundingClientRect().left), name);
   }
-  await page.touchscreen.tap(330, 200);
+  await page.touchscreen.tap(376, 204);
   await page.getByRole('heading', { name: 'far too long' }).waitFor({ timeout: 5000 });
   assert.equal(await page.locator('.page-title').last().evaluate((title) => title.offsetHeight), 36);
 });
