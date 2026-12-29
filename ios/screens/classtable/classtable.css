@@ -164,7 +164,6 @@
 :root[data-theme='dark'] .sheet:has(.pairing), .sheet:has(.scanner) { --bar-lights: 19; }
 
 .keeps-focus { position: absolute; inset: 0; }
-.sheet:has(.keeps-focus) { --bar-lights: 0; }
 .searching { justify-content: center; }
 /* A Label in a list: the symbol in the middle of its column, the text where the column ends. */
 .search-failed { gap: 0; padding-left: 23px; color: var(--tint-red); }
