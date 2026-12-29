@@ -4,7 +4,7 @@
   "screens": {
     "scores": { "title": "歷年成績", "from": "more", "steps": [{ "tap": "feature_score" }, { "waitFor": "score_gpa_trend_title" }] },
     "scores-cumulative": { "title": "累積 GPA", "from": "scores", "steps": [{ "tap": "score_scope_cumulative" }] },
-    "scores-picked": { "title": "選一個學期", "from": "scores", "steps": [{ "drag": [150, 440], "to": [152, 440] }] },
+    "scores-picked": { "title": "選一個學期", "from": "scores", "steps": [{ "drag": [150, 356], "to": [152, 356] }] },
     "scores-term": { "title": "最新學期", "from": "scores", "steps": [{ "drag": [201, 700], "to": [201, 300] }] },
     "scores-collapsed": { "title": "收合學期", "from": "scores-term", "steps": [{ "tap": { "label": { "zh": "114 學年度 下學期", "en": "Academic Year 114 Spring" }, "match": "contains", "kind": "button" } }] },
     "scores-expanded": { "title": "展開學期", "from": "scores-collapsed", "steps": [{ "tap": { "label": { "zh": "113 學年度 下學期", "en": "Academic Year 113 Spring" }, "match": "contains", "kind": "button" } }] },

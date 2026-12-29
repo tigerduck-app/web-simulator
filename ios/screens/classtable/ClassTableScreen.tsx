@@ -158,7 +158,7 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
             aria-label={`${t('class_table_semester_picker_label')}${locale === 'zh' ? '、' : ', '}${termLabel(term)}`}
             aria-haspopup="menu"
             onClick={(event) => menu(event.currentTarget, [{
-              items: (person ? [current] : termsUntil(now)).map((one) => ({ label: termLabel(one), checked: sameTerm(one, term), onSelect: () => !person && pickTerm(sameTerm(one, current) ? null : one) })),
+              items: (person ? [current] : termsUntil(now)).map((one) => ({ label: termLabel(one), checked: sameTerm(one, term), onSelect: () => pickTerm(sameTerm(one, current) ? null : one) })),
             }])}
           >
             {termLabel(term)}<Icon name={sf('chevron.up.chevron.down')} size={13.3} />

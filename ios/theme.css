@@ -26,6 +26,7 @@
   --fill-3: rgb(118 118 128 / 0.12);
   --fill-4: rgb(116 116 128 / 0.08);
   --gray: #8e8e93;
+  --gray-3: light-dark(#c7c7cc, #48484a);
   --empty-cell: rgb(0 0 0 / 0.05);
   --accent: #007aff;
   --picked: var(--accent);
