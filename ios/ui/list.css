@@ -1,7 +1,7 @@
 /* iOS 27's inset grouped list. Rows measure themselves, 52.33 pt at least; Chinese lines are the higher ones. */
 .list { padding-bottom: 32px; }
 /* iOS raises its own colors in a sheet. */
-:root[data-theme='dark'] :is(.sheet .nav-page:has(.list), .sheet:has(> .page .list)) { --bg: #1c1c1e; --grouped: #2c2c2e; }
+:root[data-theme='dark'] :is(.sheet .nav-page:has(.list, .page-empty), .sheet:has(> .page .list)) { --bg: #1c1c1e; --grouped: #2c2c2e; }
 /* Between two cards lie 35 pt; a header or a footer takes half of that as its own room. */
 .list-section { margin-top: 35px; }
 .list-section[data-header], .list-section[data-footer] + .list-section { margin-top: 17.5px; }

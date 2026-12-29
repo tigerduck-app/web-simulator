@@ -148,9 +148,8 @@
 .dialog:not(:has(h2, .alert-message)) { padding-top: 16px; }
 .dialog:not(:has(h2, .alert-message)) .menu-content { margin-top: -16px; padding-top: 16px; }
 /* UIKit's popover is no lower than this. */
-.dialog-tip.dialog-tip { width: auto; height: 68px; margin: 1px 0 0 0.83px; padding: 0; }
-.dialog-tip.dialog-tip > .menu-glass { border-radius: calc(20px * var(--smooth)); }
-.dialog-tip.dialog-tip .menu-content { height: 100%; margin: 0; padding: 0 16.33px; display: grid; align-content: center; white-space: nowrap; }
+.dialog-tip.dialog-tip { width: auto; height: 68px; margin: 1px 0 0; padding: 0; }
+.dialog-tip.dialog-tip .menu-content { height: 100%; margin: 0; padding: 0 16px; display: grid; align-content: center; white-space: nowrap; }
 .dialog .alert-buttons:first-child { margin-top: 0; }
 .dialog h2, .dialog .alert-message { padding: 0 14px; }
 .dialog h2.lines { text-wrap: wrap; }

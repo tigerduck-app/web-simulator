@@ -136,4 +136,4 @@
 .browser-row > .list-switch { flex: none; width: calc(100% + 2px); min-height: 28px; padding: 0; }
 :root:not([data-theme='dark']) .browser-by-night, [data-theme='dark'] .browser-by-day { display: none; }
 /* A list of iOS without rows has a page's ground. */
-.browser-downloads { --bg: light-dark(#fff, #1c1c1e); }
+:root[data-theme='light'] .sheet .nav-page:has(.browser-downloads) { --bg: #fff; }

@@ -48,7 +48,7 @@ patched over it from a screen's style.
 | The app's `ButtonDisclosureIndicator`, `PrimaryButton`, `FloatingButton`, `WarningBanner`, `RemoveBadge`, tinted badge, a sheet's close button | `Disclosure`, `PrimaryButton`, `FloatingCircle` and `FloatingCapsule`, `WarningBanner`, `RemoveBadge`, `TintBadge`, `SheetClose` of `ui/controls` |
 | `ProgressView` | `ui/Spinner` |
 | The question before a sign-out | `useSignOut()` of `lib/signOut` |
-| `.swipeActions`, `.onMove` | `ui/SwipeRow`, `lib/reorder` |
+| `.swipeActions`, `.onMove` | `ui/SwipeRow` (`inList` in a `List`, `tall` for its rows of two lines), `lib/reorder` |
 | `TextField`, `.searchable`, the app's search field | `ui/fields` |
 | `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
 | Glass | the class `glass`: `glass/` draws it from what the page shows behind (ADR 0003), `theme.css` where WebGL2 is missing; `data-glass-pill` marks the choice in it; on a sheet of its own ground, `--bar-lights` for the bar's symbols ; `glass-tinted` for `.glassProminent` and `.tint`, filled with `--fill` |

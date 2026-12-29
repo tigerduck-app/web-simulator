@@ -926,11 +926,16 @@ const TAIL_IN = 50;
 /** The tail's sides from the panel's edge over its tip, pointing up. */
 const TAIL_LINE = 'M2 13C4.2 13 5.2 12.1 6.6 10.6L14.4 1.9C15.8 0.1 18.2 0.1 19.6 1.9L27.4 10.6C28.8 12.1 29.8 13 32 13';
 
-/** How close to the screen's sides one comes that grows out of a bar. */
+/** How close to the screen's sides one comes; one that grows out of a bar, or that only says something, stays further off. */
+const EDGE = 16;
 const BAR_EDGE = 28;
 
 /** `tail`: where its tip is, unless it has none. */
-interface Placed { left: number; top: number; tail?: number; down?: boolean; from: DOMRect }
+interface Placed { left: number; top: number; tail?: number; down?: boolean; corners?: string; from: DOMRect }
+
+/** A tip's corners. Those beside its tail have only the room up to that. */
+const TIP_CORNER = 'calc(24px * var(--smooth))';
+const besideTail = (room: number) => `min(${TIP_CORNER}, ${room - 16}px)`;
 
 /** iOS's popover for a confirmation: it grows out of a bar's button as a menu does, points at another control that asked, or stands in the middle of a whole sheet that did. */
 function Dialog({ title, tip, message, buttons, anchor, source, gone, inert }: DialogOptions & LayerProps & { anchor: DOMRect | null; source?: HTMLElement }) {
@@ -945,15 +950,19 @@ function Dialog({ title, tip, message, buttons, anchor, source, gone, inert }: D
     const [width, height] = [box.offsetWidth, box.offsetHeight];
     const middle = anchor ? anchor.left + anchor.width / 2 : 201;
     if (anchor && source) return setPlaced({ left: Math.min(402 - BAR_EDGE - width, Math.max(BAR_EDGE, middle - width / 2)), top: anchor.top, from: anchor });
-    const left = Math.min(402 - 16 - width, Math.max(16, middle - width / 2));
+    const edge = tip ? BAR_EDGE : EDGE;
+    // UIKit has a tip's panel a point right of the middle, and its tail a little left of it.
+    const left = Math.min(402 - edge - width, Math.max(edge, middle - width / 2 + (tip ? 1.17 : 0)));
     const reach = Math.min(TAIL_IN, width / 2);
-    const tail = Math.min(width - reach, Math.max(reach, middle - left));
+    const tail = Math.min(width - reach, Math.max(reach, middle - left - (tip ? 0.67 : 0)));
     // One that no control asked for stands at the bottom and points at the page.
     const down = anchor !== null && anchor.top - TAIL - height >= 62;
     // One of a whole sheet has no room beside it, and stands in its middle.
     const inside = anchor !== null && !down && anchor.bottom + TAIL + height > HEIGHT - 28;
     const top = !anchor ? HEIGHT - 28 - height : down ? anchor.top - TAIL - height : inside ? toPixel(anchor.top + (anchor.height - height) / 2 - 0.67) : anchor.bottom + TAIL;
-    setPlaced({ left, top, tail: inside ? undefined : tail, down, from: anchor && !inside ? anchor : new DOMRect(left + tail - 1, inside ? top + height / 2 : top - TAIL, 2, 2) });
+    const beside = [besideTail(tail), besideTail(width - tail)];
+    const corners = tip && (down ? [TIP_CORNER, TIP_CORNER, beside[1], beside[0]] : [...beside, TIP_CORNER, TIP_CORNER]).join(' ');
+    setPlaced({ left, top, corners, tail: inside ? undefined : tail, down, from: anchor && !inside ? anchor : new DOMRect(left + tail - 1, inside ? top + height / 2 : top - TAIL, 2, 2) });
   }, [anchor, source]);
   // Hidden until it has its place, it would not take the focus before.
   useLayoutEffect(() => {
@@ -985,7 +994,7 @@ function Dialog({ title, tip, message, buttons, anchor, source, gone, inert }: D
           leave(() => cancel?.onSelect?.(''));
         }}
       >
-        <div ref={shell} className="menu-glass glass" style={{ ['--tail-x' as string]: placed?.tail ?? 0, ['--tail' as string]: placed?.tail === undefined ? 0 : placed.down ? -TAIL_HIGH : TAIL_HIGH }}>
+        <div ref={shell} className="menu-glass glass" style={{ borderRadius: placed?.corners, ['--tail-x' as string]: placed?.tail ?? 0, ['--tail' as string]: placed?.tail === undefined ? 0 : placed.down ? -TAIL_HIGH : TAIL_HIGH }}>
           {placed?.tail !== undefined ? <div className="dialog-tail" style={{ left: placed.tail - 17, clipPath: `path('${TAIL_LINE}z')` }} /> : null}
         </div>
         <div ref={content} className="menu-content">
