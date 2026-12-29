@@ -119,6 +119,7 @@ test('a control over the keyboard is the one as far over the end of the page', (
   assert.deepEqual(at(781), ['moved']);
   assert.deepEqual(at(776, 60), ['moved']);
   assert.deepEqual(compareControls(app, [element('button', 'Add attachment', [338, 776, 52, 50])]).map(({ problem }) => problem), ['moved']);
+  assert.deepEqual(compareControls([keyboard, element('button', 'Edge', [375, 491, 50, 50])], [element('button', 'Edge', [377, 776, 52, 50])]), []);
   assert.deepEqual(compareControls(app, [element('text', 'Add attachment', [336, 776, 50, 50])]).map(({ problem }) => problem), ['missing']);
   assert.deepEqual(compareControls(app, []).map(({ problem }) => problem), ['missing']);
 });

@@ -1436,8 +1436,12 @@ async function write(page, subject, taps = 1) {
   await page.locator('.sheet .compose-typing').first().fill('someone@example.com');
   await page.keyboard.press('Enter');
   if (subject) await page.locator('.sheet .compose-line input').last().fill(subject);
-  await page.getByRole('button', { name: 'Send', exact: true }).evaluate((button, taps) => {
-    for (let i = 0; i < taps; i += 1) button.click();
+  // The first two at once, and those after them once React has drawn what the ones before did.
+  await page.getByRole('button', { name: 'Send', exact: true }).evaluate(async (button, taps) => {
+    for (let i = 0; i < taps; i += 1) {
+      if (i > 1) await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+      button.click();
+    }
   }, taps);
 }
 const sentOnes = async (page, subject) => {
@@ -1458,9 +1462,9 @@ check('sends a mail once whose time runs out while the next one is asked about',
   assert.equal(await sentOnes(page, 'The first one'), 1);
 });
 
-check('sends a mail once for two taps on Send', async (t) => {
+check('sends a mail once for more taps on Send', async (t) => {
   const page = await phone(t, 'mail');
-  await write(page, 'Tapped twice', 2);
+  await write(page, 'Tapped twice', 3);
   await page.locator('.hold-bar[data-shown]').waitFor();
   await page.locator('.hold-bar:not([data-shown])').waitFor({ state: 'attached', timeout: 8000 });
   assert.equal(await sentOnes(page, 'Tapped twice'), 1);

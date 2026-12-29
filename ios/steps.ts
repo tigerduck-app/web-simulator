@@ -468,7 +468,10 @@ async function perform(step: Step, { lang, app = [], late, brisk = false, pauses
     finger.end();
     // A browser takes the focus from a field when a finger taps beside it, unless what it taps keeps that.
     const field = document.activeElement;
-    if (isField(field) && field !== finger.start && finger.start.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))) field.blur();
+    if (isField(field) && field !== finger.start) {
+      if (finger.start.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))) field.blur();
+      finger.start.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    }
     finger.click();
   } else if ('swipe' in step) {
     const [x, y] = await reach(step.swipe);
