@@ -96,8 +96,9 @@ vec3 tail(vec2 p) {
   vec2 q = vec2(abs(p.x - uTail.x), out_ - abs(uTail.y) + TAIL_TIP);
   bool isTip = q.y * TAIL_SIDE.x > q.x * TAIL_SIDE.y;
   float distance = isTip ? length(q) : dot(q, TAIL_SIDE);
-  // It goes no deeper into the panel than the light does.
-  return vec3(max(distance - TAIL_TIP, -out_ - 24.0), (isTip ? normalize(q) : TAIL_SIDE) * side);
+  // It goes no deeper into the panel than the light does, and not out of its sides.
+  float inside = max(-out_ - 24.0, abs(p.x - uShape.x) - uShape.z + TAIL_MELD);
+  return vec3(max(distance - TAIL_TIP, inside), (isTip ? normalize(q) : TAIL_SIDE) * side);
 }
 
 // Two shapes as one, with a neck between them.

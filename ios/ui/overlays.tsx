@@ -950,14 +950,14 @@ function Dialog({ title, tip, message, buttons, anchor, source, gone, inert }: D
   const [placed, setPlaced] = useState<Placed | undefined>();
   useLayoutEffect(() => {
     const box = node.current!;
-    const [width, height] = [box.offsetWidth, box.offsetHeight];
+    // SwiftUI gives a text whole pixels.
+    const [width, height] = [Math.ceil(parseFloat(getComputedStyle(box).width) * 3 - 0.01) / 3, box.offsetHeight];
     const middle = anchor ? anchor.left + anchor.width / 2 : 201;
     if (anchor && source) return setPlaced({ left: Math.min(402 - BAR_EDGE - width, Math.max(BAR_EDGE, middle - width / 2)), top: anchor.top, from: anchor });
     const edge = tip ? BAR_EDGE : EDGE;
-    // UIKit has a tip's panel a point right of the middle, and its tail a little left of it.
-    const left = Math.min(402 - edge - width, Math.max(edge, middle - width / 2 + (tip ? 1.17 : 0)));
-    const reach = Math.min(TAIL_IN, width / 2);
-    const tail = Math.min(width - reach, Math.max(reach, middle - left - (tip ? 0.67 : 0)));
+    const left = Math.min(402 - edge - width, Math.max(edge, tip ? Math.ceil(middle - width / 2) : middle - width / 2));
+    const reach = Math.min(tip ? 17 : TAIL_IN, width / 2);
+    const tail = Math.min(width - reach, Math.max(reach, middle - left));
     // One that no control asked for stands at the bottom and points at the page.
     const down = anchor !== null && anchor.top - TAIL - height >= 62;
     // One of a whole sheet has no room beside it, and stands in its middle.

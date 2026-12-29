@@ -1,7 +1,7 @@
 import { k, useLocale } from '../../lib/i18n';
 import { BackButton } from '../../ui/bar';
 import { EmptyState } from '../../ui/EmptyState';
-import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { Icon, iconHeight, sf, type Symbol } from '../../ui/Icon';
 import { List, Section } from '../../ui/list';
 import { setText } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
@@ -44,7 +44,8 @@ export function PenPalListPage() {
                     />
                     {SHARED.map(([shared, label]) => (
                       <Pressable key={shared} className="pen-pal-shared" aria-hidden="true" tabIndex={-1} style={{ color: person.allows![shared] ? 'var(--accent)' : 'var(--gray-3)' }} onClick={(event) => tip(event.currentTarget.firstElementChild!, t(label))}>
-                        <Icon name={SYMBOLS[shared]} size={17} />
+                        {/* A symbol's own height, from which its tip stands off; its picture is a little larger. */}
+                        <span className="pen-pal-symbol" style={{ height: iconHeight(SYMBOLS[shared], 17) }}><Icon name={SYMBOLS[shared]} size={17} /></span>
                       </Pressable>
                     ))}
                     <Pressable aria-description={t('class_table_rename_title')} onClick={() => rename(person)}><span className="lines">{setText(person.name)}</span></Pressable>
