@@ -1431,12 +1431,14 @@ check('shows Home without a class or a club as far as its time can go', async (t
 });
 
 /** Writes a mail to someone, and sends it. */
-async function write(page, subject) {
+async function write(page, subject, taps = 1) {
   await page.getByRole('button', { name: 'Compose', exact: true }).or(page.locator('.mail-compose button')).first().click();
   await page.locator('.sheet .compose-typing').first().fill('someone@example.com');
   await page.keyboard.press('Enter');
   if (subject) await page.locator('.sheet .compose-line input').last().fill(subject);
-  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.getByRole('button', { name: 'Send', exact: true }).evaluate((button, taps) => {
+    for (let i = 0; i < taps; i += 1) button.click();
+  }, taps);
 }
 const sentOnes = async (page, subject) => {
   await page.getByRole('button', { name: 'Sent', exact: true }).click();
@@ -1458,8 +1460,8 @@ check('sends a mail once whose time runs out while the next one is asked about',
 
 check('sends a mail once for two taps on Send', async (t) => {
   const page = await phone(t, 'mail');
-  await write(page, 'Tapped twice');
-  await page.locator('.sheet').getByRole('button', { name: 'Send', exact: true }).evaluate((button) => button.click()).catch(() => {});
+  await write(page, 'Tapped twice', 2);
+  await page.locator('.hold-bar[data-shown]').waitFor();
   await page.locator('.hold-bar:not([data-shown])').waitFor({ state: 'attached', timeout: 8000 });
   assert.equal(await sentOnes(page, 'Tapped twice'), 1);
 });
@@ -1538,4 +1540,36 @@ check('fetches no pictures of another theme before its host shows it again', asy
   await page.evaluate(() => scrollTo(0, 0));
   for (let tries = 0; pictures.length < 6 && tries < 50; tries += 1) await page.waitForTimeout(100);
   assert.ok(pictures.length > 5, 'it fetches them once it is seen');
+});
+
+check('fetches no pictures while its page is hidden', async (t) => {
+  const page = await visit(t, '/embed/test.html?lang=en', () => {
+    window.isHidden = true;
+    Object.defineProperty(Document.prototype, 'hidden', { get: () => window.isHidden });
+  });
+  const pictures = [];
+  page.on('request', (request) => request.url().includes('/posters/') && pictures.push(request.url()));
+  await page.waitForFunction(() => window.told.includes('ready'));
+  await page.waitForTimeout(500);
+  assert.ok(pictures.length <= 1, pictures.join());
+  await page.evaluate(() => {
+    window.isHidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  for (let tries = 0; pictures.length < 6 && tries < 50; tries += 1) await page.waitForTimeout(100);
+  assert.ok(pictures.length > 5, 'it fetches them once its page shows');
+});
+
+check('names a question without a title by the button that asked', async (t) => {
+  const page = await phone(t, 'mail-compose');
+  await page.locator('.sheet .compose-typing').first().fill('someone@example.com');
+  await page.locator('.sheet').getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('alertdialog', { name: 'Close', exact: true }).waitFor({ timeout: 5000 });
+});
+
+check('opens a broken picture that a visitor attached', async (t) => {
+  const page = await phone(t, 'mail-compose');
+  await page.locator('.sheet input[type=file]').setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
+  await page.locator('.sheet').getByRole('button', { name: /^broken\.png/ }).first().click();
+  await page.locator('.preview').waitFor({ timeout: 5000 });
 });

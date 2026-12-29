@@ -92,6 +92,8 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#fetchPictures();
   });
 
+  #onVisibility = () => this.#fetchPictures();
+
   constructor() {
     super();
     Object.assign(this.#frame, { className: 'frame', alt: '' });
@@ -134,6 +136,7 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#fit();
     this.#show();
     addEventListener('message', this.#onMessage);
+    document.addEventListener('visibilitychange', this.#onVisibility);
     this.#auto = this.getAttribute('loading') === 'tap' ? 'over' : 'waits';
     this.#retried = false;
     this.#near.observe(this);
@@ -145,6 +148,7 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#near.disconnect();
     this.#sight.disconnect();
     removeEventListener('message', this.#onMessage);
+    document.removeEventListener('visibilitychange', this.#onVisibility);
     this.stop();
   }
 
@@ -278,7 +282,7 @@ export class TigerDuckSimulator extends HTMLElement {
   /** Once the phone runs and can be seen, so that no change of screen waits for a picture. */
   #fetchPictures() {
     const { lang, theme, interval } = this.#state;
-    if (interval || !this.#seen || !this.hasAttribute('data-ready') || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    if (interval || document.hidden || !this.#seen || !this.hasAttribute('data-ready') || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
     for (const screen of __PICTURES__[this.#platform] ?? []) {
       const src = this.#pictureOf(lang, theme, screen);
       if (!pictures.has(src)) pictures.set(src, Object.assign(new Image(), { fetchPriority: 'low', src }));
