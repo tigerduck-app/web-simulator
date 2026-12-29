@@ -149,7 +149,7 @@ export async function prepare(variant) {
     });
     if (!error) {
       await copyState(udid, variant, true);
-      // The app makes this some seconds after the mailbox opens, so a slow sign-in would keep it and count it as storage.
+      // The app makes this half a second after the mailbox opens and counts it as storage: a sign-in ends before that or after.
       const mail = join(stateOf(variant), 'data/Library/Caches/SchoolMail');
       for (const file of readdirSync(mail)) if (file.startsWith('search-index.sqlite')) rmSync(join(mail, file));
       // Neither iOS's question for the camera nor the keyboard's introduction belongs to a screen.
