@@ -105,7 +105,7 @@ export function compareControls(all, web) {
   let row = null;
   const within = ({ kind, frame: [x, y, w, h] }, i) => {
     if (row && kind === 'button' && x >= row[0] && y >= row[1] && x + w <= row[0] + row[2] && y + h <= row[1] + row[3]) return true;
-    if (kind === 'cell') row = null;
+    if (kind === 'cell' || kind === 'tabbar') row = null;
     else if (kind === 'button' && all[i - 1]?.kind === 'cell' && String(all[i - 1].frame) === String([x, y, w, h])) row = [x, y, w, h];
     return false;
   };

@@ -115,5 +115,9 @@ test('controls are cut at the screen and at the tab bar', () => {
   const rows = [element('button', 'Row', [-300, 760, 1000, 90]), element('button', 'Under', [100, 800, 100, 40])];
   const app = [...rows, element('tabbar', '', [21, 791, 360, 62]), element('button', '首頁', [25, 795, 72, 54])];
   const web = [element('button', 'Row', [0, 760, 402, 31]), element('tab', 'Segment', [16, 300, 180, 32]), element('tab', '首頁', [25, 795, 72, 58])];
-  assert.deepEqual(compareControls(app, web).map(({ problem, label, app: sides }) => [problem, label, sides]), [['moved', '首頁', [25, 795, 97, 849]]]);
+  const moved = [['moved', '首頁', [25, 795, 97, 849]]];
+  const problems = (app) => compareControls(app, web).map(({ problem, label, app: sides }) => [problem, label, sides]);
+  assert.deepEqual(problems(app), moved);
+  // Nor does a row under the bar speak for its tabs.
+  assert.deepEqual(problems([element('cell', '', rows[0].frame), ...app]), moved);
 });
