@@ -1,10 +1,11 @@
+import { fileSize } from '../../lib/fileSize';
 import { k, useLocale } from '../../lib/i18n';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { Row, Section, useJoined } from '../../ui/list';
 import { useOverlays } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
 import { SettingsPage } from './parts';
-import { bytes, useStorage, type StorageKind } from './storage';
+import { useStorage, type StorageKind } from './storage';
 
 const KINDS: Record<StorageKind, { title: string; icon: Symbol; color: string; ask?: [title: string, message?: string] }> = {
   moodleFiles: { title: k('settings_downloaded_files_moodle'), icon: sf('folder.fill', 'semibold'), color: 'var(--ios-orange)' },
@@ -39,7 +40,7 @@ function StorageRow({ kind }: { kind: StorageKind }) {
     <Row className="settings-storage">
       <span className="settings-tile" style={{ background: color }}><Icon name={icon} size={15} /></span>
       <span className="list-texts"><span className="lines">{t(title)}</span></span>
-      <span className="list-value digits">{bytes(sizes[kind], locale)}</span>
+      <span className="list-value digits">{fileSize(sizes[kind])}</span>
       <Pressable className="settings-trash" aria-label={t('settings_storage_delete_kind', t(title))} disabled={!sizes[kind]} onClick={remove}><Icon name={sf('trash')} size={17} /></Pressable>
     </Row>
   );
@@ -59,10 +60,10 @@ export function StoragePage() {
       <Section>
         <Row mark={t('settings_storage_total')}>
           <span className="settings-total">
-            <span className="settings-total-texts" role="group" aria-label={joined(t('settings_storage_total'), bytes(total, locale))}>
-              <span>{t('settings_storage_total')}</span><span className="title-2 bold digits">{bytes(total, locale)}</span>
+            <span className="settings-total-texts" role="group" aria-label={joined(t('settings_storage_total'), fileSize(total))}>
+              <span>{t('settings_storage_total')}</span><span className="title-2 bold digits">{fileSize(total)}</span>
             </span>
-            <span className="settings-bar" role={used.length ? 'img' : undefined} aria-hidden={!used.length} aria-label={joined(...used.map((kind) => `${t(KINDS[kind].title)} ${bytes(sizes[kind], locale)}`))}>
+            <span className="settings-bar" role={used.length ? 'img' : undefined} aria-hidden={!used.length} aria-label={joined(...used.map((kind) => `${t(KINDS[kind].title)} ${fileSize(sizes[kind])}`))}>
               {used.map((kind) => <i key={kind} style={{ width: `${(sizes[kind] / total) * 100}%`, background: KINDS[kind].color }} />)}
             </span>
           </span>

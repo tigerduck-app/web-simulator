@@ -1,4 +1,3 @@
-import { fileSize } from '../../lib/fileSize';
 import type { Locale } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
 
@@ -36,5 +35,3 @@ export function useStorage(locale: Locale) {
     clear: (kind: StorageKind) => set((all) => ({ mails: kind === 'mail' ? [] : all.mails, sizes: { ...all.sizes, [kind]: 0 } })),
   };
 }
-
-export const bytes = (size: number, locale: Locale) => (size ? fileSize(size, locale) : locale === 'zh' ? '0 KB' : 'Zero KB');
