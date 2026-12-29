@@ -46,6 +46,9 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
     change(next);
   };
 
+  const free = DAYS.flatMap((_, index) => PERIODS.map(({ id }) => slotOf(index + 1, id))).filter((slot) => !busy.has(slot));
+  const allFree = free.length > 0 && free.every((slot) => picked.has(slot));
+
   return (
     <Page title={t('course_search_periods')} heading="center" leading={<BackButton label={t('course_search_filters')} onClick={pop} />} className="periods" trailing={<BarButton label={t('course_search_clear_periods')} disabled={!picked.size} onClick={() => change(new Set())} />}>
       <div
@@ -106,9 +109,9 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
       </div>
       <Pressable
         className="free-periods bordered"
-        onClick={() => change(new Set(DAYS.flatMap((_, index) => PERIODS.map(({ id }) => slotOf(index + 1, id))).filter((slot) => !busy.has(slot))))}
+        onClick={() => change(new Set(allFree ? [] : free))}
       >
-        {t('course_search_select_free_periods')}
+        {allFree ? t('course_search_clear_periods') : t('course_search_select_free_periods')}
       </Pressable>
     </Page>
   );

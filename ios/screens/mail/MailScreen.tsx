@@ -185,7 +185,7 @@ function swipes(mail: Mail, t: Translate, change: ReturnType<typeof useMailbox>[
       mail.flagged
         ? { label: t('school_mail_unflag'), icon: sf('flag.slash.fill'), color: 'var(--ios-orange)', onSelect: () => change(mail.id, { flagged: false }) }
         : { label: t('school_mail_flag'), icon: sf('flag.fill'), color: 'var(--ios-orange)', onSelect: () => change(mail.id, { flagged: true }) },
-      { label: t('school_mail_message_actions'), icon: sf('ellipsis.circle.fill'), color: 'var(--gray)', onSelect: () => more(mail) },
+      { label: t('school_mail_message_actions'), icon: sf('ellipsis'), color: 'var(--gray)', onSelect: () => more(mail) },
     ],
   };
 }

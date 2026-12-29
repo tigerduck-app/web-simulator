@@ -39,7 +39,8 @@ const SEARCH_MS = 400;
 
 /**
  * The app's AddCourseSheet as the demo account has it: the courses of the term come from the
- * school, which the demo account does not reach, so every search ends in the app's own error.
+ * backend, which the demo account does not reach, so every search ends in the app's own error.
+ * The sheet asks for them as it opens, and once more when Enter tries a failed search again.
  */
 export function AddCourseSheet() {
   const { t } = useLocale();
@@ -48,14 +49,15 @@ export function AddCourseSheet() {
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<Filters>(DEFAULTS);
   const [tries, setTries] = useState(0);
-  const [state, setState] = useState<'idle' | 'searching' | 'failed'>('idle');
-  const asked = query.trim();
+  const [loading, setLoading] = useState(true);
+  const filtered = !isDefault(filters);
+  // The filters alone search too.
+  const searches = filtered || query.trim() !== '';
   useEffect(() => {
-    if (!asked) return setState('idle');
-    setState('searching');
-    const timer = setTimeout(() => setState('failed'), SEARCH_MS);
+    setLoading(true);
+    const timer = setTimeout(() => setLoading(false), SEARCH_MS);
     return () => clearTimeout(timer);
-  }, [asked, tries]);
+  }, [tries]);
 
   // iOS's keyboard lifts the sheet from its half height, and lets it down again.
   const lifted = useRef(false);
@@ -79,7 +81,9 @@ export function AddCourseSheet() {
         trailing={
           <BarButton
             label={t('course_search_filters')}
-            icon={isDefault(filters) ? sf('line.3.horizontal.decrease.circle', 'medium', 'large') : sf('line.3.horizontal.decrease.circle.fill', 'medium', 'large')}
+            icon={sf('line.3.horizontal.decrease', 'medium', 'large')}
+            prominent={filtered}
+            selected={filtered}
             onClick={() => {
               // Under another page the field lets go without a word.
               (document.activeElement as HTMLElement | null)?.blur();
@@ -87,12 +91,12 @@ export function AddCourseSheet() {
             }}
           />
         }
-        search={<BarSearch value={query} prompt={t('add_course_placeholder')} autoFocus keepsFocus onChange={setQuery} onSubmit={() => state === 'failed' && setTries((count) => count + 1)} />}
+        search={<BarSearch value={query} prompt={t('add_course_placeholder')} autoFocus keepsFocus onChange={setQuery} onSubmit={() => searches && !loading && setTries((count) => count + 1)} />}
       >
-        {state === 'idle' ? <NothingFound title={t('add_course_placeholder')} /> : (
+        {!searches ? <NothingFound title={t('add_course_placeholder')} /> : (
           <List>
             <Section>
-              {state === 'searching' ? (
+              {loading ? (
                 <div className="list-row searching"><Spinner />{t('add_course_searching')}</div>
               ) : (
                 <div className="list-row search-failed caption"><Icon name={sf('xmark.circle')} size={12} /><LinesSpan>{t('add_course_search_failed', t('common_auto_sign_in_failed'))}</LinesSpan></div>
