@@ -7,7 +7,7 @@ import { CACHE, HEIGHT, ROOT, SCALE, WIDTH } from './device.mjs';
 
 const NOW = Date.parse('2026-12-15T09:41:00+08:00');
 /** The emulator's own, so that a difference is the page's and not a font's. */
-const FONTS = { Roboto: 'Roboto-Regular.ttf', 'Noto Sans CJK TC': 'NotoSansCJK-TC.otf' };
+const FONTS = { Roboto: 'Roboto-Regular.ttf', 'Noto Sans CJK TC': 'NotoSansCJK-TC.otf', 'Noto Sans CJK SC': 'NotoSansCJK-SC.otf' };
 
 /** Runs in the page before its own scripts. */
 function prepare({ now, fonts }) {

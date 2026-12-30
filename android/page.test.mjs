@@ -1056,7 +1056,7 @@ check("opens an assignment from Home's row, but not by a swipe or a hold of it",
   assert.equal(await phone.locator('.nav-page').count(), 1);
   await row.click();
   await topOf(phone).getByText('14 hr').waitFor();
-  assert.match(await topOf(phone).innerText(), /Data Structures[^]*Homework 3: Balanced Binary Trees/);
+  assert.match(await topOf(phone).innerText(), /Data Structures[^]*Homework 3: Balanced Binary\s+Trees/);
 });
 
 check("names an assignment's course as the student does on the class table, for as long as it is there", async (t) => {
@@ -1233,4 +1233,38 @@ check("says that the push settings were not taken, until they are opened anew", 
   await phone.getByRole('menuitem', { name: 'Settings' }).click();
   await push.waitFor();
   assert.equal(await words.count(), 0);
+});
+
+check('sets a text of several lines as Android does, its links in it', async (t) => {
+  const { page, phone, tell, ready } = await host(t, 'lang=zh&screen=moodle-announcement-list');
+  const errors = errorsOf(page);
+  const linesIn = (selector) => topOf(phone).locator(`${selector} .paragraph-line`).allInnerTexts();
+  // Android breaks no line between a hyphen and a number.
+  assert.deepEqual((await linesIn('.rich > .paragraph:first-child')).map((line) => line.split(' ').at(-1)), ['期中考將於期中考週上課時間舉行，地點', 'TR-313。']);
+  await topOf(phone).getByRole('link', { name: '課程頁面' }).waitFor();
+  await tell({ screen: 'mail-message', lang: 'en' });
+  await ready();
+  const words = await linesIn('.message-text');
+  assert.equal(words[0], 'Hello,');
+  assert.equal(words[1].trim(), '');
+  // The lines have the letters of the mail, and a tap on a link in one asks first.
+  assert.match(words.join(''), /Opening hours change over the National Day.*https:\/\/www\.lib\.ntust\.edu\.tw\. For questions/);
+  await topOf(phone).getByRole('link', { name: 'https://www.lib.ntust.edu.tw' }).click();
+  await phone.getByRole('dialog').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+check("draws the words of a mail's fields as every other text until somebody writes in them", async (t) => {
+  const { page, phone } = await host(t, 'lang=en&screen=mail-draft');
+  const field = topOf(phone).locator('.field.area');
+  const looks = () => field.evaluate((element) => [getComputedStyle(element.querySelector('textarea')).color === 'rgba(0, 0, 0, 0)', getComputedStyle(element.querySelector('.field-words')).visibility]);
+  assert.deepEqual(await looks(), [true, 'visible']);
+  await field.locator('textarea').click();
+  assert.deepEqual(await looks(), [false, 'hidden']);
+  await page.keyboard.press('ControlOrMeta+ArrowDown');
+  await page.keyboard.type('\n\nMore');
+  await topOf(phone).getByLabel('Subject').focus();
+  assert.deepEqual(await looks(), [true, 'visible']);
+  const lines = await field.locator('.paragraph-line').allInnerTexts();
+  assert.deepEqual([lines.at(-1), lines.at(-2).trim()], ['More', '']);
 });

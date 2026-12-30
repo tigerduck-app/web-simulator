@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { copy } from '../../lib/copy';
 import { text } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
@@ -10,8 +10,9 @@ import { Dialog } from '../../ui/Dialog';
 import { icon, Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
 import { PushedPage } from '../../ui/Page';
+import { Paragraph } from '../../ui/Paragraph';
 import { Pressable } from '../../ui/Pressable';
-import { hasHan, Text } from '../../ui/Text';
+import { Text } from '../../ui/Text';
 import { fullDate, linked, placeOf, plainOf, warningsOf, written, type Link } from './body';
 import { cleaned } from '../../lib/clean';
 import { isExternal, useMail, type Draft, type Message } from './mailbox';
@@ -52,7 +53,6 @@ export function MessagePage() {
     change(mail.id, { folder: 'trash' });
     pop();
   };
-  const style = { '--zoom': zoom / 100 } as CSSProperties;
   return (
     <PushedPage
       title=""
@@ -87,7 +87,7 @@ export function MessagePage() {
     >
       <article className="message">
         <header className="message-head">
-          <Text of="headline-small-semibold" className="lines">{text(mail.subject, locale) || t('school_mail_no_subject')}</Text>
+          <Paragraph of="headline-small-semibold">{text(mail.subject, locale) || t('school_mail_no_subject')}</Paragraph>
           <div className="message-from">
             <div><Text of="title-small" className="cut">{mail.from.name}</Text><Text of="body-small" className="message-faint">{mail.from.address}</Text></div>
             {isExternal(mail.from) ? <span className="mail-external"><Text of="label-small">{t('school_mail_external_badge')}</Text></span> : null}
@@ -99,7 +99,7 @@ export function MessagePage() {
           <Warning key={warning} words={warning === 'sender' ? `${t('school_mail_warning_external')}\n${mail.from.address}` : t('school_mail_warning_password')} />
         ))}
         {hasImages || !isFormatted ? null : <Warning words={t('school_mail_remote_images_blocked')} action={t('school_mail_load_images')} onAction={() => setImages(true)} />}
-        {view === 'source' ? <div className="message-source"><Pressable className="text-button" onClick={() => copy(source)}><Text of="label-large">{t('school_mail_copy_all')}</Text></Pressable><pre>{source}</pre></div> : view === 'plain' ? <Plain words={plain} style={style} onLink={setLink} /> : <Formatted html={text(mail.html, locale)} zoom={zoom} withImages={hasImages} onPaper={isDark && onPaper} onLink={setLink} />}
+        {view === 'source' ? <div className="message-source"><Pressable className="text-button" onClick={() => copy(source)}><Text of="label-large">{t('school_mail_copy_all')}</Text></Pressable><pre>{source}</pre></div> : view === 'plain' ? <Plain words={plain} zoom={zoom} onLink={setLink} /> : <Formatted html={text(mail.html, locale)} zoom={zoom} withImages={hasImages} onPaper={isDark && onPaper} onLink={setLink} />}
         {mail.attachments.length ? (
           <section className="attachments">
             <Text of="title-medium" className="section-title">{t('school_mail_attachments')}</Text>
@@ -135,13 +135,17 @@ const Warning = ({ words, action, onAction }: { words: string; action?: string; 
 );
 
 /** A mail's words, as text like any other's: a visitor may select it, and a screen reader reads it on. */
-const Plain = ({ words, style, onLink }: { words: string; style: CSSProperties; onLink: (link: Link) => void }) => (
-  <div className={`message-text ${hasHan(words.split('\n', 1)[0]) ? 'tall' : ''}`} style={style}>
-    {linked(words).map((part, i) => (typeof part === 'string' ? part : <button key={i} type="button" role="link" onClick={() => onLink(part)}>{part.words}</button>))}
+const Plain = ({ words, zoom, onLink }: { words: string; zoom: number; onLink: (link: Link) => void }) => (
+  <div className="message-text">
+    <div style={{ zoom: zoom / 100 }}>
+      <Paragraph key={zoom} of="body-medium" keepsSpaces>
+        {linked(words).map((part, i) => (typeof part === 'string' ? part : <button key={i} type="button" role="link" onClick={() => onLink(part)}>{part.words}</button>))}
+      </Paragraph>
+    </div>
   </div>
 );
 
-const FONT = "Roboto, 'Noto Sans CJK TC', system-ui, sans-serif";
+const FONT = 'var(--font)';
 const EDGES = 'inset 0 12px 12px -12px rgb(0 0 0 / 0.5), inset 0 -12px 12px -12px rgb(0 0 0 / 0.5)';
 /** What the app gives a mail's own page (MailHtmlDocument). */
 const PAGE = `

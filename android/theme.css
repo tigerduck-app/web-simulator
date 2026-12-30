@@ -83,13 +83,17 @@
 :root[data-accent] { --chosen: color-mix(in srgb, var(--primary) 8%, transparent); }
 :root[data-accent][data-theme='dark'] { --chosen: color-mix(in srgb, color-mix(in srgb, var(--primary) 30%, #fff) 22%, transparent); }
 
+/* Android's own, which lib/roboto.ts fetches where the system lacks it. The Chinese letters are each system's own: Android takes the
+   traditional ones for an app in Traditional Chinese, and those that come first among its fonts, the simplified ones, for one in English. */
+:root { --font: Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; }
+:root:lang(en) { --font: Roboto, 'Noto Sans CJK SC', system-ui, sans-serif; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; }
 body {
   background: var(--bg);
   color: var(--text);
-  /* Android's own, which lib/roboto.ts fetches where the system lacks it. The Chinese letters are each system's own. */
-  font-family: Roboto, 'Noto Sans CJK TC', system-ui, sans-serif;
+  font-family: var(--font);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
@@ -117,11 +121,16 @@ svg { display: block; flex: none; }
 :where(.text:not(.han)) { padding-top: calc(var(--over, 0) * 1px / 3); }
 .text.han { line-height: var(--line-han); font-weight: calc(var(--weight) + var(--heavier-han, 0) * var(--ground)); }
 .text > span { position: relative; top: calc(var(--down, 0) * 1px / 3); }
+.text.han .latin { font-weight: calc(var(--weight) + var(--heavier, 0) * var(--ground)); }
 .text.han > span { top: calc(var(--down-han, 0) * 1px / 3); display: inline-block; transform-origin: 0 100%; transform: scaleY(var(--tall-han, 1)); }
 /* Of several lines with Chinese in them, only the first is as tall as the Chinese font. */
 .paragraph.han { line-height: var(--line); padding: calc((var(--line-han) - var(--line)) / 2) 0; }
 .text.paragraph > .paragraph-line { display: block; top: 0; transform: none; white-space: pre; }
 .text.paragraph > .paragraph-probe { display: block; top: 0; transform: none; white-space: pre-line; }
+.paragraph.as-written > .paragraph-probe { white-space: pre-wrap; overflow-wrap: anywhere; }
+.paragraph.han.late { padding: 0; }
+.paragraph.han.late .text > span { top: 0; }
+.paragraph-line { min-height: var(--line); }
 .paragraph.han .text { line-height: var(--line); }
 /* The app's type scale. */
 .headline-large { font-size: 34px; --weight: 700; --heavier: -10; --line: 40px; --over: 4; --line-han: calc(148px / 3); --down: -4; }
@@ -138,6 +147,7 @@ svg { display: block; flex: none; }
 .title-small-bold { font-size: 16px; --weight: 700; --apart: 0.3; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 .title-small-medium { font-size: 16px; --weight: 500; --apart: 0.3; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 .body-large { font-size: 18px; --weight: 500; --apart: 1.5; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; }
+.body-large-bold { font-size: 18px; --weight: 700; --apart: 1.5; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; }
 .body-large-semibold { font-size: 18px; --weight: 600; --apart: 1.5; --line: 24px; --line-han: calc(80px / 3); --down-han: 4; --heavier-han: 40; }
 .body-medium { font-size: 16px; --weight: 500; --apart: 0.6; --heavier: -5; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
 .body-medium-regular { font-size: 16px; --weight: 400; --apart: 0.6; --heavier: -5; --line: 20px; --line-han: calc(70px / 3); --down: -1; --down-han: 2; --heavier-han: 40; }
@@ -218,8 +228,9 @@ svg { display: block; flex: none; }
 .menu-zoom > .text-button { min-width: 72px; }
 .menu-zoom { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
 .menu-blank { width: 24px; }
-/* What is as wide as its text stands two pixels wider in the app. */
+/* What is as wide as its text stands two pixels wider in the app, or by what Android rounds up. */
 :is(.menu-item, .text-button) > .text, .wide-button .text { padding-right: calc(2px / 3); }
+:is(.fab, .bubble-words) > .text { padding-right: calc(var(--rest) * 1px / 3); }
 .menu-of-row { border-radius: 4px; }
 .switch { position: relative; width: 52px; height: 32px; border-radius: 16px; background: var(--switch-off); }
 .switch::after { content: ''; position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
@@ -335,7 +346,7 @@ svg { display: block; flex: none; }
 /* Its text begins where its round end does, and a little. */
 .field { --inset: 32px; position: relative; flex: 1; height: 64px; padding-top: 8px; }
 .field.han { --inset: calc(100px / 3); height: calc(200px / 3); }
-.field input { width: 100%; height: 100%; padding: 0 var(--inset) calc(2px / 3); border: 0; outline: none; background: none; color: inherit; font: 500 18px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
+.field input { width: 100%; height: 100%; padding: 0 var(--inset) calc(2px / 3); border: 0; outline: none; background: none; color: inherit; font: 500 18px var(--font); letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
 .field[data-filled] input { height: calc(100% + 8px); margin-top: -8px; padding-top: 8px; }
 .field label { position: absolute; left: var(--inset); top: 24px; color: var(--on-variant); pointer-events: none; transform-origin: 0 0; transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
 .field:is(:focus-within, [data-filled]) label { transform: translateY(-25px) scale(0.78); }
@@ -632,7 +643,7 @@ svg { display: block; flex: none; }
 /* Android's own field in the pill: its letters are the system's, and it is as large as they are. */
 .field.plain { margin-top: calc(-23px / 3); }
 .field.plain[data-filled] label { transform: translateY(-25px) scale(0.785); }
-.field.plain input { position: absolute; left: var(--inset); top: calc(80px / 3); width: calc(100% - var(--inset) - 52px); height: 19px; margin: 0; padding: 0; font: 400 16px/19px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0; }
+.field.plain input { position: absolute; left: var(--inset); top: calc(80px / 3); width: calc(100% - var(--inset) - 52px); height: 19px; margin: 0; padding: 0; font: 400 16px/19px var(--font); letter-spacing: 0; }
 .field-tools { position: absolute; right: 0; top: 8px; bottom: 0; display: flex; align-items: center; }
 .wide-button:disabled > span:first-child { background: color-mix(in srgb, var(--text) 10%, transparent); color: color-mix(in srgb, var(--on-variant) 38%, transparent); }
 
@@ -683,10 +694,10 @@ svg { display: block; flex: none; }
 .warning { display: flex; align-items: center; gap: 8px; margin: 4px 16px; padding: 12px 16px; border-radius: 12px; background: var(--surface); }
 .warning > svg { color: #ff9500; }
 .warning > .text { flex: 1; }
-.message-text { position: relative; top: calc(-1px / 3); padding: 16px 14px 16px 16px; font-size: calc(16px * var(--zoom)); line-height: calc(20px * var(--zoom)); font-weight: 495; letter-spacing: 0.23px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-/* A first line that holds Chinese is higher, and all of it above the words. */
-.message-text.tall { padding-top: calc(56px / 3); }
-.message-text > button { display: inline; color: var(--primary); text-decoration: underline; text-align: start; font: inherit; letter-spacing: inherit; user-select: text; -webkit-user-select: text; }
+.message-text { padding: 16px; user-select: text; -webkit-user-select: text; }
+.message-text button { display: inline; color: var(--primary); text-align: start; font: inherit; letter-spacing: inherit; user-select: text; -webkit-user-select: text; }
+/* Android's line goes on through the letters that reach below it, two pixels thick. */
+:is(.message-text button, .rich [data-url]) { text-decoration: underline; text-decoration-thickness: calc(2px / 3); text-decoration-skip-ink: none; text-underline-offset: calc(4px / 3); }
 .message-html { margin: 8px 0; }
 .attachments { padding-top: 16px; }
 .attachment { display: flex; align-items: center; height: 56px; padding: 0 16px; }
@@ -701,12 +712,17 @@ svg { display: block; flex: none; }
 .field.plain:has(label .han) input { top: 24px; height: calc(70px / 3); padding-top: 3px; }
 .field.plain.han:not(:focus-within, [data-filled]) label { top: calc(70px / 3); }
 .field.plain.han > .field-tools { bottom: calc(2px / 3); }
-.field.square fieldset { border-radius: 16px; padding: 0 12px; }
+.field.square fieldset { border-radius: 16px; padding: 0 11px; }
+.field.square legend { height: calc(50px / 3); padding: 0 calc(13px / 3) 0 4px; }
+.field-words { position: absolute; inset: 24px 16px 16px; overflow: hidden; pointer-events: none; }
+.field:not(.area) > .field-words { top: 24px; bottom: 0; white-space: pre; }
+.field:focus-within > .field-words { visibility: hidden; }
+.field:not(:focus-within):has(> .field-words) > :is(input, textarea) { color: transparent; }
 .compose { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
 .compose > * { flex: none; }
 .compose-copies { align-self: flex-start; }
 .field.area { height: auto; padding-top: 0; }
-.field textarea { display: block; width: 100%; min-height: 280px; padding: 24px 16px 16px; border: 0; outline: none; resize: none; overflow: hidden; background: none; color: inherit; font: 500 18px/24px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
+.field textarea { display: block; width: 100%; min-height: 280px; padding: 24px 16px 16px; border: 0; outline: none; resize: none; overflow: hidden; background: none; color: inherit; font: 500 18px/24px var(--font); letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
 .field textarea.tall { padding-top: calc(80px / 3); }
 .recipients { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; height: auto; min-height: 64px; padding: 8px 16px 0; }
 .recipients:has(.bubble) { padding-top: calc(49px / 3); }
@@ -758,13 +774,15 @@ svg { display: block; flex: none; }
 .rich { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; user-select: text; -webkit-user-select: text; }
 .rich :is(ul, ol) { list-style: none; padding: 4px 0; }
 .rich li { display: flex; padding: 4px 0; }
-.rich li > .lines { flex: 1; }
+.rich li > .paragraph { flex: 1; }
 .rich li > :first-child { white-space: pre; }
-/* The app's correction of Chinese letters' height leaves these out. */
-.rich .lines.han { position: relative; top: calc(-2px / 3); }
-.rich b { font-weight: 700; }
+/* The app's correction of Chinese letters' height leaves these out, but for an English text with a link in it. */
+.rich .text:not(:where(.paragraph .text)) { position: relative; top: calc(-1px / 3); }
+.rich.compact > .paragraph, .rich .paragraph:not(.han):has([data-url]) { top: 0; }
+.rich.compact > .paragraph.han { top: -1px; }
+.rich b { --weight: 700; font-weight: 700; }
 .rich em { font-style: italic; font-synthesis: style; }
-.rich [data-url] { color: var(--primary); text-decoration: underline; }
+.rich [data-url] { color: var(--primary); text-underline-offset: 1px; }
 /* The app gives a picture's pixels to the screen's, one to one. */
 .rich img { align-self: flex-start; zoom: calc(1 / 3); max-width: 300%; }
 .rich.compact > .text:not(.han) { padding-bottom: calc(4px / 3); }
@@ -788,7 +806,7 @@ svg { display: block; flex: none; }
 .search-list { height: 100%; overflow: hidden auto; scrollbar-width: none; }
 .search { height: 80px; padding: 12px 16px; }
 .search > label { position: relative; display: flex; align-items: center; height: 56px; padding: 0 0 0 13px; border-radius: 28px; box-shadow: inset 0 0 0 1px var(--outline); color: var(--on-variant); }
-.search input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 48px 0 53px; border: 0; outline: none; background: none; color: var(--text); font: 500 18px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
+.search input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 48px 0 53px; border: 0; outline: none; background: none; color: var(--text); font: 500 18px var(--font); letter-spacing: 0.5px; user-select: text; -webkit-user-select: text; }
 /* The Chinese that asks for words is higher than what is typed. */
 :is(.settings-page, .information, .clubs) .search:lang(zh) > label:has(input:placeholder-shown) { height: calc(176px / 3); border-radius: 30px; }
 .search .icon-button { position: relative; margin-left: auto; }
@@ -909,7 +927,8 @@ svg { display: block; flex: none; }
 .no-events { padding: 32px; text-align: center; }
 
 /* The school's bulletins. */
-.bulletin-list { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px; }
+/* The app keeps a pixel over the first of a list, as over the mails, so that newer ones come in below the top (ListTopAnchor.kt). */
+.bulletin-list { display: flex; flex-direction: column; gap: 8px; padding: calc(25px / 3) 16px 8px; }
 .bulletin-card { display: block; padding: 12px; }
 .bulletin-head { display: flex; align-items: center; margin-bottom: 6px; }
 .bulletin-dot { width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--primary); }
@@ -919,7 +938,6 @@ svg { display: block; flex: none; }
 .bulletin-tags { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; color: var(--outline); }
 .bulletin { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .bulletin > * { flex: none; }
-.bulletin > .body-large { margin-top: 2px; }
 .bulletin > hr { height: 1px; margin-top: 8px; border: 0; background: var(--line); }
 .bulletin > .profile-tags { padding-top: 4px; }
 .bulletin .tag { padding: 3px 8px; }

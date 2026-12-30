@@ -89,7 +89,7 @@
 
 .languages-note { margin: 8px 16px; color: var(--on-variant); }
 .small-search { display: flex; align-items: center; gap: 8px; height: 40px; margin: 8px 16px; padding: 0 12px; border-radius: 28px; background: var(--surface); color: var(--text-2); }
-.small-search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--text); font: 500 16px Roboto, 'Noto Sans CJK TC', system-ui, sans-serif; letter-spacing: 0.2px; user-select: text; -webkit-user-select: text; }
+.small-search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--text); font: 500 16px var(--font); letter-spacing: 0.2px; user-select: text; -webkit-user-select: text; }
 .small-search input::placeholder { color: var(--text-2); opacity: 1; }
 .small-search:lang(zh) { height: calc(127px / 3); margin-top: calc(26px / 3); }
 .language { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 14px 16px; color: var(--on-card); }

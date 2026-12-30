@@ -6,6 +6,7 @@ import { icon, Icon } from '../../ui/Icon';
 import { PushedPage } from '../../ui/Page';
 import { Paragraph } from '../../ui/Paragraph';
 import { Pressable } from '../../ui/Pressable';
+import { Rich } from '../../ui/Rich';
 import { Text } from '../../ui/Text';
 import { bulletinsOf, useBulletins } from './bulletins';
 
@@ -22,9 +23,9 @@ export function BulletinPage() {
     <PushedPage title="">
       <article className="bulletin">
         <div className="bulletin-line"><Text of="label-medium">{org}</Text><Text of="label-small" className="message-faint">{day}</Text></div>
-        <Text of="headline-small-semibold" className="lines">{title}</Text>
+        <Paragraph of="headline-small-semibold">{title}</Paragraph>
         <div className="bulletin-failed"><Text of="body-medium" className="message-faint">{t('bulletin_body_load_failed')}</Text><Pressable className="text-button"><Text of="label-large">{t('action_retry')}</Text></Pressable></div>
-        <Text of="body-large" className="lines">{summary}</Text>
+        <Rich html={summary} />
         {tags.length ? <><hr /><div className="profile-tags">{tags.map((tag, i) => <span key={i} className="tag"><Text of="label-small">{`#${tag}`}</Text></span>)}</div></> : null}
       </article>
     </PushedPage>

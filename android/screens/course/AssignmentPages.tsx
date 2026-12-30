@@ -5,6 +5,7 @@ import { useNav, usePlace } from '../../lib/nav';
 import { clock, monthDay, MINUTE_MS, useNow } from '../../lib/time';
 import { icon, Icon } from '../../ui/Icon';
 import { PushedPage } from '../../ui/Page';
+import { Paragraph } from '../../ui/Paragraph';
 import { Pressable } from '../../ui/Pressable';
 import { Rich } from '../../ui/Rich';
 import { Text } from '../../ui/Text';
@@ -61,7 +62,7 @@ export function AssignmentPage() {
       foot={<div className="page-foot"><Pressable className="wide-button filled" onClick={() => openSite(path)}><span><Icon name={icon('automirrored/filled/OpenInNew')} size={18} /><Text of="label-large">{t('assignment_detail_submit_on_moodle')}</Text></span></Pressable></div>}
     >
       <article className="article assignment-page">
-        <header><Text of="body-medium" className="faint lines">{courseName(listed.courseNo, locale)}</Text><Text of="headline-small-semibold" className="lines">{listed.title}</Text></header>
+        <header><Text of="body-medium" className="faint lines">{courseName(listed.courseNo, locale)}</Text><Paragraph of="headline-small-semibold">{listed.title}</Paragraph></header>
         <Summary assignment={listed} now={now} group={text(submission?.group?.name, locale)} isSubmitted={isSubmitted} />
         {words ? <section className="article-part"><Text of="title-small">{t('assignment_detail_description')}</Text><Rich html={words} onLink={openLink} /></section> : null}
         {attachments.length ? <section className="article-part"><Text of="title-small">{t('school_mail_attachments')}</Text><Files files={attachments} path={path} owner={`m${id}`} /></section> : null}

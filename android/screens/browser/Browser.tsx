@@ -8,6 +8,7 @@ import { usePrefs } from '../../lib/prefs';
 import { useTheme } from '../../lib/theme';
 import { icon, Icon } from '../../ui/Icon';
 import { Layer } from '../../ui/layers';
+import { Paragraph } from '../../ui/Paragraph';
 import { Pressable } from '../../ui/Pressable';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
@@ -82,7 +83,7 @@ function Window({ url, isOpen, onGone }: { url: string; isOpen: boolean; onGone:
             <div className="browser-status">
               <span className="browser-mark"><Icon name={icon('ErrorOutline')} size={32} /></span>
               <Text of="title-large" className="lines">{t('browser_error_title')}</Text>
-              <Text of="body-medium" className="lines">{t('browser_error_message', host)}</Text>
+              <Paragraph of="body-medium">{t('browser_error_message', host)}</Paragraph>
               <div>
                 <Pressable className="wide-button filled" onClick={() => setLoading(true)}><span><Text of="label-large">{t('action_retry')}</Text></span></Pressable>
                 <Pressable className="wide-button outlined"><span><Text of="label-large">{t('browser_open_external')}</Text></span></Pressable>
