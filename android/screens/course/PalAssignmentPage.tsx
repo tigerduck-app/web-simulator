@@ -16,7 +16,7 @@ export function PalAssignmentPage() {
   return (
     <PushedPage title="">
       <article className="pal-assignment">
-        <Text of="headline-small-semibold" className="lines">{text(title, locale)}</Text>
+        <Paragraph of="headline-small-semibold">{text(title, locale)}</Paragraph>
         <div><Text of="body-large">{t('assignment_detail_due')}</Text><Text of="body-large">{`${monthDay(due)} ${clock(due)}`}</Text></div>
         <hr />
         <Paragraph of="body-large">{text(description, locale)}</Paragraph>

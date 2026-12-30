@@ -1,5 +1,6 @@
 import { Fragment, useMemo, type ReactNode } from 'react';
 import { cleaned } from '../lib/clean';
+import { Paragraph } from './Paragraph';
 import { Text, type TextStyle } from './Text';
 
 export interface RichLink {
@@ -25,25 +26,25 @@ export function Rich({ html, isCompact, image, onLink }: { html: string; isCompa
       case 'i': case 'em': return [<em key={i}>{inner}</em>];
       // The app sets it off by a space on each side, of which the first goes where a line begins.
       case 'code': case 'tt': return [<code key={i}>{' '}{inner}{'\u00a0'}</code>];
-      case 'a': return element.dataset.url && onLink ? [<span key={i} role="link" tabIndex={0} data-url={element.dataset.url}>{inner}</span>] : inner;
+      case 'a': return element.dataset.url && onLink ? [<span key={i} role="link" tabIndex={0} data-url={element.dataset.url} data-words={element.textContent}>{inner}</span>] : inner;
       default: return inner;
     }
   });
   const blocks = (from: Node): ReactNode[] => [...from.childNodes].flatMap((node, i): ReactNode[] => {
-    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue!.trim() ? [<Text key={i} of={body} className="lines">{node.nodeValue!.trim()}</Text>] : [];
+    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue!.trim() ? [<Paragraph key={i} of={body}>{node.nodeValue!.trim()}</Paragraph>] : [];
     const element = node as HTMLElement;
     if (!element.textContent!.trim()) return [];
-    if (HEADINGS[element.localName]) return [<Text key={i} of={HEADINGS[element.localName]} className="lines rich-heading">{words(element)}</Text>];
+    if (HEADINGS[element.localName]) return [<Paragraph key={i} of={HEADINGS[element.localName]} className="rich-heading">{words(element)}</Paragraph>];
     if (element.localName === 'ul' || element.localName === 'ol') {
       const Tag = element.localName;
-      return [<Tag key={i}>{[...element.children].map((item, n) => <li key={n}><Text of={body}>{Tag === 'ol' ? `${n + 1}. ` : '• '}</Text><Text of={body} className="lines">{words(item)}</Text></li>)}</Tag>];
+      return [<Tag key={i}>{[...element.children].map((item, n) => <li key={n}><Text of={body}>{Tag === 'ol' ? `${n + 1}. ` : '• '}</Text><Paragraph of={body}>{words(item)}</Paragraph></li>)}</Tag>];
     }
     if (element.localName === 'div') return [<Fragment key={i}>{blocks(element)}</Fragment>];
-    return [<Text key={i} of={body} className="lines">{words(element)}</Text>];
+    return [<Paragraph key={i} of={body}>{words(element)}</Paragraph>];
   });
   const open = ({ target }: { target: EventTarget }) => {
     const link = (target as Element).closest<HTMLElement>('[data-url]');
-    if (link) onLink?.({ words: link.textContent!, href: link.dataset.url! });
+    if (link) onLink?.({ words: link.dataset.words!, href: link.dataset.url! });
   };
   return <div className={`rich ${isCompact ? 'compact' : ''}`} onClick={open} onKeyDown={(event) => event.key === 'Enter' && open(event)}>{blocks(room)}{image}</div>;
 }

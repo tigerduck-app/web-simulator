@@ -76,7 +76,7 @@ export function TextPage() {
   const row = section.rows.find((one): one is MaterialRow & { kind: 'text' } => one.kind === 'text' && one.id === (id || SUMMARY))!;
   return (
     <ArticlePage path={`/course/view.php?id=${course.moodleId}#section-${sectionId}`}>
-      {section.name ? <Text of="headline-small-semibold" className="lines">{section.name}</Text> : null}
+      {section.name ? <Paragraph of="headline-small-semibold">{section.name}</Paragraph> : null}
       <hr />
       <Rich html={row.html} image={row.image?.body ? <img src={pictures[row.image.body]} alt="" /> : undefined} onLink={openLink} />
     </ArticlePage>

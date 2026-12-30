@@ -75,7 +75,7 @@ export function AnnouncementPage() {
         <div>{member ? <Pressable className="author" onClick={() => push('course/member', placeIn(courseNo, member.id))}><Text of="label-large">{author}</Text></Pressable> : <Text of="label-large">{author}</Text>}</div>
         <Text of="label-medium" className="faint">{dateTime(created)}</Text>
       </div>
-      <Text of="headline-small-semibold" className="lines">{title}</Text>
+      <Paragraph of="headline-small-semibold">{title}</Paragraph>
       <hr />
       <Rich html={html} onLink={openLink} />
       {files.length ? <section className="article-part spaced"><Text of="title-small">{t('school_mail_attachments')}</Text><Files files={files} path={`/mod/forum/discuss.php?d=${id}`} owner={`p${id}`} posted={created} /></section> : null}
