@@ -45,6 +45,7 @@ App 端 2027-01-01 逐項看過（對照 v4.3.0），修好並發版後才從這
 | 8.20 | 信件的原始碼剛打開時，分頁列後面那一段是空白的，捲動後文字才出現；中文原始碼較長，看得最清楚 | `F/SchoolMail/Components/MailSourceTextView.swift` | 讓文字的可見範圍包含分頁列後面 | `MessagePage` 的原始碼從頭就畫到底 |
 | 8.21 | 空教室的大樓標題離上方的距離不固定：上面有推薦教室時 40 pt，沒有時 32 pt | `F/EmptyClassroom/EmptyClassroomView.swift:184` | `rooms` 的兩段放進 `VStack(spacing: 0)`，不要讓外層補上預設間距 | `emptyclassrooms.css` |
 | 8.22 | 重設課程顏色只替本學期的課重新配色，其他學期的顏色（含使用者自己選的）會一起清掉，沒有提示；正在看舊學期時，兩門課可能變成同色，換學期再回來才分開 | `Stores/CourseColorStore.swift:132`、`UI/Theme/TigerDuckTheme.swift:340`、`Backend/Sync/EditSender.swift:146` | `reassignAll` 只換掉傳入的課程，其餘保留 | `tables.ts` 的 `resetColors` |
+| 8.23 | 信件列的日期用手機的真實時間判斷要不要寫年份，其他畫面用 `AppClock`。示範帳號停在 2026-12-15，但從 2027-01-01 起，信件清單的每個日期都多了年份 | `F/SchoolMail/Components/MailRowView.swift:63,64` | `Date()` 改成 `AppClock.now()` | 無，照示範日期不寫年份 |
 
 ## 已修好
 
