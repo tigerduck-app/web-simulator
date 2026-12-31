@@ -131,7 +131,7 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
         {rows.length ? (
           <div className="card member-details">
             {rows.map((row) => (
-              <div key={row.label} className="detail-fact">
+              <div key={row.label} className="detail-fact body">
                 <span className="secondary">{row.label}</span>
                 {row.email ? <Pressable className="member-email" role="link" data-shown={row.value} onClick={write}>{row.value}</Pressable> : row.cut ? <CutValue cut={row.cut}>{row.value}</CutValue> : <span>{row.value}</span>}
               </div>

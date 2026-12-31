@@ -215,8 +215,22 @@ textarea {
 .footnote { font-size: 13px; line-height: var(--line-height); --pitch: 18px; }
 .caption { font-size: 12px; line-height: var(--line-height); --pitch: 16px; }
 .caption-2 { font-size: 11px; line-height: var(--line-height); --pitch: 13px; }
+/* The line that a text stands on lies on a whole pixel of its box in iOS, and in WebKit where the font's own ascent ends. This much is missing, and a quarter of
+   a pixel more, for what then lies on half a one iOS draws on the next. As a margin it also counts where texts of two sizes share that line. Other
+   browsers put it on whole points. */
+:root { --sink: 0px; }
+@supports (font: -apple-system-body) {
+  :root { --sink: round(round(0.95219em, 1px / 3) - 0.95219em - (var(--line-height) - 1.19336em) / 2 + 0.08px, 1px / 64); }
+}
+/* The places of UIKit's own labels are taken from its frames. */
+.page-bar, .page-large, .bar-search, .menu, .alert, .dialog, .nothing-found { --sink: 0px; }
+:is(.large-title, .title-1, .title-2, .title-3, .headline, .body, .callout, .subheadline, .footnote, .caption, .caption-2, .lines, .one-line) {
+  margin-block: var(--sink) calc(-1 * var(--sink));
+  & & { --sink: 0px; }
+  & .sf { top: calc(0.05px - var(--sink)); }
+}
 /* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. A browser drops what a margin has over a 64th of a point: the lower one takes that too, or each row of a long list would be a trace too high. */
-.lines { --cut: calc((var(--line-height) - var(--pitch)) / 2); line-height: var(--pitch); margin-block: var(--cut) round(down, var(--cut) + 0.001px, 1px / 64); white-space: pre-line; }
+.lines { --cut: calc((var(--line-height) - var(--pitch)) / 2); line-height: var(--pitch); margin-block: calc(var(--cut) + var(--sink)) calc(round(down, var(--cut) + 0.001px, 1px / 64) - var(--sink)); white-space: pre-line; }
 .medium { font-weight: var(--medium); }
 .semibold { font-weight: var(--semibold); }
 .bold { font-weight: 700; }

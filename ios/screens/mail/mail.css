@@ -62,13 +62,11 @@
 [aria-expanded='true'] > .message-chevron { rotate: 180deg; }
 .mail-peek, .nav-page:has(> .message) { --bg: light-dark(#fff, #000); }
 .mail-peek { height: 100%; background: var(--bg); }
-.message-from:has(.tint-badge) ~ * { position: relative; top: 0.36px; }
 /* As a border: WebKit loses a box this low between two pixels. */
 .message-line { border-top: 0.33px solid var(--separator); }
 :root[data-theme='dark'] .message-line[data-light-page] { display: none; }
 /* iOS rounds the height of all its lines up to a pixel: half a one, taken together. */
-.message-plain { position: relative; top: 0.33px; padding-bottom: 0.17px; white-space: pre-wrap; line-height: 1.19336; }
-.mail-peek :has(.message-row-more) > .message-plain { top: 0.1px; }
+.message-plain { padding-bottom: 0.17px; white-space: pre-wrap; line-height: 1.19336; }
 .message-link { color: var(--accent); cursor: pointer; }
 /* The kerning of a w and its full stop, which no browser does across the end of an element. */
 .message-link[data-dot] { margin-right: -0.078em; }

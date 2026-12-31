@@ -109,8 +109,6 @@
 .browser-row .segmented button { padding: 0 9px; }
 .browser-row .segmented button:lang(en) { padding: 0 9.75px; }
 .browser-actions .browser-row { justify-content: flex-start; }
-/* WebKit draws the texts of a shrunk sheet a pixel high. */
-.browser-action-icon + span { position: relative; top: 0.25px; }
 .browser-actions .browser-row + .browser-row::before { left: 52px; }
 .browser-action-icon { width: 24px; display: grid; place-content: center; color: var(--accent); }
 .browser-actions .browser-row:disabled { color: var(--label-3); }

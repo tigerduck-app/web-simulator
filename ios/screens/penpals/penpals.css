@@ -35,7 +35,7 @@
 .shared-due > :last-child { color: var(--label-2); }
 
 /* 19 on both sides, less the trace by which a Chinese header is higher: the menu rounds its button's place up. */
-.request { padding-block: 18.97px 19.03px; display: grid; gap: 12px; }
+.request { padding-block: 19px; display: grid; gap: 12px; }
 .request-who { display: flex; align-items: center; gap: 12px; }
 .request-who > :nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .request-who :is(.subheadline, .footnote), .request-sent .footnote { color: var(--label-2); }

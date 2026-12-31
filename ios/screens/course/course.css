@@ -20,12 +20,10 @@
 .course-assignment { display: flex; align-items: center; gap: 8px; padding: 16px; width: calc(100% - 32px); }
 .course-assignment-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .course-moodle { margin-top: 16px; }
-.course-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 8.15px; }
+.course-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 8px; }
 .course-summary-closed { display: flex; align-items: last baseline; gap: 8px; }
 /* The empty half of a mark at a line's end may stand over the space beside it. */
 .course-summary-closed > :first-child { flex: 1; margin-right: -4px; }
-/* Chinese lines stand a little further apart in iOS; the block is as high as before. */
-.course-summary-closed > :lang(zh) { line-height: 22.11px; margin-bottom: -1.27px; }
 .course-summary-open { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: end; }
 .grade-row { position: relative; }
 .grade-turn { position: absolute; inset: 0; }
@@ -232,7 +230,7 @@
 .grade { min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 .grade-line { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
 .grade-icon { width: 28px; height: 26px; margin-bottom: -4px; flex: none; align-self: flex-start; display: grid; place-content: center; color: var(--accent); }
-.grade-name { flex: 1; min-width: 0; margin-bottom: -0.25px; display: grid; gap: 4px; }
+.grade-name { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .grade-points { flex: none; display: grid; justify-items: end; gap: 2px; }
 .grade-feedback { padding: 0 16px 12px 56px; }
 
@@ -270,7 +268,7 @@
 .assignment-grade { padding: 16px; display: grid; gap: 12px; }
 .assignment-score { display: flex; align-items: baseline; gap: 8px; }
 .assignment-score > :first-child { font-size: 44px; line-height: var(--line-height); font-weight: 700; color: var(--accent); }
-.assignment-feedback { position: relative; top: -0.08px; display: grid; gap: 4px; }
+.assignment-feedback { display: grid; gap: 4px; }
 .assignment-submit { position: absolute; z-index: 11; left: 16px; right: 16px; bottom: 91px; }
 .sheet .assignment-submit { bottom: 42px; }
 .assignment:has(.assignment-submit) .page-scroll { padding-bottom: 149.33px; }

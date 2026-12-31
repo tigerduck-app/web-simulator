@@ -146,7 +146,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
         ) : null}
         {view === 'formatted' ? <i className="message-line" data-light-page={light ? '' : undefined} /> : <i className="message-line" />}
         {view === 'formatted' ? <HtmlBody html={html} light={light} zoom={zoom} onLink={askLink} /> : null}
-        {view === 'plain' ? <p className="message-plain" style={{ zoom }} {...follows(askLink)}>{linkified(bodyText(mail, locale))}</p> : null}
+        {view === 'plain' ? <p className="message-plain body" style={{ zoom }} {...follows(askLink)}>{linkified(bodyText(mail, locale))}</p> : null}
         {view === 'source' ? (
           <div className="message-source">
             <Pressable
@@ -190,7 +190,7 @@ export function MailPeek({ mail }: { mail: Mail }) {
         <Head mail={mail} />
         {warnings(mail, t, locale).map((warning) => <WarningBanner key={warning} text={warning} />)}
         <i className="message-line" data-light-page={html && light ? '' : undefined} />
-        {html ? <HtmlBody html={html} light={light} zoom={zoom} onLink={() => {}} /> : <p className="message-plain" style={{ zoom }}>{linkified(bodyText(mail, locale))}</p>}
+        {html ? <HtmlBody html={html} light={light} zoom={zoom} onLink={() => {}} /> : <p className="message-plain body" style={{ zoom }}>{linkified(bodyText(mail, locale))}</p>}
       </div>
     </div>
   );

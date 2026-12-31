@@ -104,7 +104,7 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
 /** The app's DetailInfoRow. */
 export function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <span className="detail-fact">
+    <span className="detail-fact body">
       <span className="secondary">{label}</span>
       {/* WebKit measures a text that may break after a hyphen without the kerning there, and sets it that much off: this one does not break. */}
       <span>{value.replaceAll('-', '\u2011')}</span>

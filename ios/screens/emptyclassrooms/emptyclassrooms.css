@@ -1,4 +1,4 @@
-.rooms { padding: 12px 0 31.82px; }
+.rooms { padding: 12px 0 32px; }
 [data-preset='iosInspired'] :is(.rooms, .room-day) { --text-2: var(--label-2); }
 .rooms-time { padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rooms-day { position: relative; padding: 8px 12px; display: flex; align-items: center; gap: 4px; }
@@ -38,7 +38,7 @@
 .room-row + .room-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; border-top: 0.33px solid var(--separator); }
 /* As wide as TR-000. */
 /* The tenth makes up for thirds of a point, which WebKit rounds down to its 64ths. */
-.room-name { position: relative; top: 0.1px; flex: none; width: 61.67px; white-space: nowrap; }
+.room-name { flex: none; width: 61.67px; white-space: nowrap; }
 .room-bar { position: relative; flex: 1; height: 14px; }
 .room-bar i { position: absolute; top: 4px; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--green) r g b / 0.32); }
 .room-bar i[data-now] { background: var(--green); }
@@ -51,7 +51,7 @@
 .rooms-building > h2 { padding: 0 16px; }
 .rooms-building > .side-scroll { margin-top: 8px; }
 /* The hundredths make up for thirds of a point, which WebKit rounds down to its 64ths: the page ends a third further. */
-.rooms-floor { padding: 16.05px 16px 0; display: grid; gap: 4px; }
+.rooms-floor { padding: 16px 16px 0; display: grid; gap: 4px; }
 .rooms-floor h3 { padding: 0 4px; color: var(--text-2); }
 /* iOS rounds a text's width up to a pixel. */
 .rooms-code { padding-inline: 12.07px; display: flex; align-items: center; gap: 8px; }

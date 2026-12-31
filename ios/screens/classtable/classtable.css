@@ -19,7 +19,6 @@
    a glyph on the nearest quarter of a pixel and WebKit on the one before, which the last bit makes up for.
    100% is already the nearest whole pixel in WebKit, so the half that rounds it up is room in the box. */
 .tt-period > * { padding-right: 0.16px; translate: calc(round(calc(round(100%, 0.3333px) / -2 + 0.01px), 0.3333px) + 0.04px); }
-.tt-period b { position: relative; top: 0.33px; margin-bottom: 0.33px; }
 .tt-empty { border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--empty-cell); }
 .tt-empty-holiday { opacity: 0.75; }
 .tt-cell { position: relative; min-width: 0; animation: tt-in 0.15s 0.1s ease-out both; }

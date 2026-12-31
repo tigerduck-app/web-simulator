@@ -66,6 +66,7 @@ patched over it from a screen's style.
   colours from the Swift, and write them as they are (`20.33px` lines are iOS's).
 - Text uses the classes of `ios/theme.css` (`.headline`, `.caption` ...). SwiftUI's `.bold()` on `.caption`,
   `.subheadline`, `.footnote` and `.body` is `font-weight: var(--semibold)`. Write no 600 or 500: SF's stand at 590 and 510.
+  They also put a text on the pixel that iOS draws it on (`--sink`): never move a text by a fraction of a point.
 - Colours are the variables of `theme.css`, never a value for one theme only.
 - Icons are `sf('name', 'weight')`, or `sf('name', 'weight', 'large')` in menus and toolbars, at the
   font's point size; `.imageScale(.small)` is `'small'` at the size of the text. Then `npm run icons`, which asks iOS for the picture and

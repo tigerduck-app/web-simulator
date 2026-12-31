@@ -269,10 +269,12 @@ export function paintLine(
   const { ascent, descent } = metricsOf(style);
   const width = line.width / zoom;
   const height = line.height / zoom;
-  const baseline = (height - ascent - descent) / 2 + ascent;
   context.save();
   context.translate(line.x, line.y);
   context.scale(zoom, zoom);
+  // As the browser does, on a whole pixel.
+  const { d, f } = context.getTransform();
+  const baseline = (Math.round(((height - ascent - descent) / 2 + ascent) * d + f) - f) / d;
   useStyle(context, style);
   const gaps = style.justified ? line.text.split(" ").length - 1 : 0;
   if (gaps > 0) {
