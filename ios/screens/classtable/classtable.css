@@ -71,7 +71,7 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .menu-lifted:has([data-state='cancelled']) { translate: -0.15px -0.1px; }
 .menu-lifted .tt-name { translate: 0 0.08px; will-change: transform; }
 .menu-lifted .tt-name:lang(zh) { translate: 0.1px 0.08px; }
-.menu-lifted .tt-club .tt-name { translate: -0.1px -0.17px; }
+.menu-lifted .tt-club .tt-name { translate: -0.08px -0.15px; }
 .menu-lifted [data-state='cancelled'] .tt-name { text-decoration-thickness: 1px; }
 .tt-none { padding: 50.67px 0 32px; }
 
