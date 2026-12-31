@@ -1,6 +1,6 @@
 /** CSS gradients on a canvas, with CSS's own premultiplied (or Oklab) colour blending. */
 
-import { length, split } from "./css";
+import { length, px, split } from "./css";
 import type { Box } from "./css";
 
 export const isGradient = (image: string): boolean => image.includes("gradient(");
@@ -20,12 +20,9 @@ export interface GradientFill {
 }
 
 const { PI, SQRT2, abs, cos, hypot, max, min, sin } = Math;
-const units: Record<string, number> = { deg: PI / 180, grad: PI / 200, rad: 1, turn: 2 * PI };
 const isNumber = (token = "") => /^-?[\d.]/.test(token);
 
-function radians(token: string): number {
-  return Number.parseFloat(token) * (units[token.replace(/^[-\d.e]+/, "")] ?? 1);
-}
+const radians = (degrees: string) => (px(degrees) * PI) / 180;
 
 let probe: OffscreenCanvasRenderingContext2D | undefined;
 const colors = new Map<string, Color>();
@@ -118,15 +115,14 @@ function parseStops(args: string[], size: number, turn: boolean): Stop[] {
   return stops as Stop[];
 }
 
-/** A CSS gradient over `box`, as something to fill with. */
+/** A CSS gradient over `box`, as something to fill with. A repeating one, which no background here is, is left out. */
 export function gradientFill(
   context: OffscreenCanvasRenderingContext2D,
   css: string,
   box: Box,
 ): GradientFill | null {
   const { width, height } = box;
-  const [, repeating, type, body = ""] =
-    /^(repeating-)?(\w+)-gradient\((.*)\)$/s.exec(css.trim()) ?? [];
+  const [, type, body = ""] = /^(\w+)-gradient\((.*)\)$/s.exec(css.trim()) ?? [];
   if (!type || width <= 0 || height <= 0) return null;
   const args = split(body, ",");
   const first = split(args[0] ?? "", " ");
@@ -185,22 +181,10 @@ export function gradientFill(
       context.createRadialGradient(cx, cy, max(0, from) * size, cx, cy, to * size);
   }
 
-  let stops = parseStops(args, size, type === "conic");
+  const stops = parseStops(args, size, type === "conic");
   if (stops.length === 0) return null;
   let from = min(0, stops[0]!.at);
   let to = max(1, stops.at(-1)!.at);
-  if (repeating) {
-    const start = stops[0]!.at;
-    const period = stops.at(-1)!.at - start;
-    if (type === "radial") to = hypot(width, height * squash) / size;
-    [from, to] = [0, max(1, to)];
-    if (period > 1e-4 && to / period < 2000) {
-      const once = stops;
-      stops = [];
-      for (let turn = Math.floor(-start / period); start + turn * period < to; turn++)
-        for (const stop of once) stops.push({ color: stop.color, at: stop.at + turn * period });
-    }
-  }
   if (type === "conic") [from, to] = [0, 1];
   const style = make(from, to);
   const add = (place: number, color: string) => {
