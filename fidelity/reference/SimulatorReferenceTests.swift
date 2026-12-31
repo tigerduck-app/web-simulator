@@ -1,3 +1,4 @@
+import Accelerate
 import XCTest
 
 /// Drives the app through the steps of the JSON plan at `PLAN`. web-simulator's
@@ -35,6 +36,8 @@ final class SimulatorReferenceTests: XCTestCase {
         let waitFor: Target?
         let wait: Double?
         let mark: String?
+        /// It opens something, or waits.
+        var onlyOpens: Bool { tap != nil || hold != nil || press != nil || waitFor != nil || wait != nil }
     }
 
     private struct Target: Decodable {
@@ -105,10 +108,17 @@ final class SimulatorReferenceTests: XCTestCase {
         }
     }
 
-    /// A screen whose steps start with those of the one before it goes on from there.
+    /// A screen shot since the app was opened, on the way to the ones after it.
+    private struct Stop {
+        let steps: [Step]
+        let png: Data
+        func leads(to other: [Step]) -> Bool { other.map(\.source).starts(with: steps.map(\.source)) }
+    }
+
+    /// A screen goes on from the one before it if its steps start with that one's, or else from one further back on the way.
     @MainActor
     func testCapture() {
-        var played: [String]?
+        var way: [Stop] = []
         for screen in plan.screens {
             report(screen.name) {
                 let shot = output("\(screen.name).png"), list = output("\(screen.name).json")
@@ -116,19 +126,20 @@ final class SimulatorReferenceTests: XCTestCase {
                 for file in [shot, list, error] { try? FileManager.default.removeItem(at: file) }
                 do {
                     try FileManager.default.createDirectory(atPath: plan.output, withIntermediateDirectories: true)
-                    let steps = screen.steps.map(\.source), before = played ?? []
-                    let goesOn = played != nil && steps.starts(with: before)
-                    played = nil
-                    if !goesOn { try open() }
-                    for step in screen.steps.dropFirst(goesOn ? before.count : 0) { try perform(step) }
+                    let last = way.last
+                    var before = way.filter { $0.leads(to: screen.steps) }
+                    if let last, before.count < way.count { before = (try? goBack(from: last, to: before)) ?? [] }
+                    way = []
+                    if before.isEmpty { try open() }
+                    for step in screen.steps.dropFirst(before.last?.steps.count ?? 0) { try perform(step) }
                     // iOS's scroll indicator stands still a while before it goes.
                     if let last = screen.steps.last, last.drag != nil || last.swipe != nil || last.scrollTo != nil { Thread.sleep(forTimeInterval: 1.5) }
                     let png = try settledScreen()
-                    let elements = try shownElements()
+                    let elements = try (try? shownElements()) ?? shownElements()
                     try check()
                     try png.write(to: shot)
                     try Self.encoder.encode(elements).write(to: list)
-                    played = steps
+                    way = before + [Stop(steps: screen.steps, png: png)]
                 } catch {
                     let message = Self.message(error)
                     try? Data("\(message)\n\n\(tree())".utf8).write(to: output("\(screen.name).error.txt"))
@@ -145,8 +156,9 @@ final class SimulatorReferenceTests: XCTestCase {
             report(screen.name) {
                 try open()
                 _ = try settledScreen()
-                emit(["ready": true])
                 let go = output("go")
+                try? FileManager.default.removeItem(at: go)
+                emit(["ready": true])
                 guard driver.wait(timeout: 30, until: { FileManager.default.fileExists(atPath: go.path) }) else {
                     throw Failure("the recording did not start")
                 }
@@ -163,25 +175,39 @@ final class SimulatorReferenceTests: XCTestCase {
     // MARK: - Launch
 
     /// `simulator.mjs` puts the signed-in state back and starts the app: XCTest needs twelve seconds
-    /// for a launch that takes simctl one. XCTest's own is there for the arguments: the app does not find
+    /// for a launch that takes simctl one. XCTest's own is there once, for the arguments: the app does not find
     /// the academic calendar among them then, and is started again.
     @MainActor
     private func open() throws {
-        let ready = output("opened")
-        try? FileManager.default.removeItem(at: ready)
-        emit(["open": driver?.app.launchArguments as Any? ?? NSNull()])
-        let end = Date.now.addingTimeInterval(60)
-        while !FileManager.default.fileExists(atPath: ready.path) {
-            guard Date.now < end else { throw Failure("simulator.mjs did not open the app") }
-            usleep(100_000)
-        }
-        try FileManager.default.removeItem(at: ready)
         if driver == nil {
             driver = AppDriver()
             driver.launch(clock: AppDriver.frozenClock(at: Self.instant), offline: true)
-            return try open()
         }
-        guard driver.tabButton("feature_home_short").waitForExistence(timeout: 20) else { throw Failure("the app is not signed in") }
+        let ready = output("opened")
+        try? FileManager.default.removeItem(at: ready)
+        emit(["open": app.launchArguments])
+        let end = Date.now.addingTimeInterval(60)
+        while !FileManager.default.fileExists(atPath: ready.path) {
+            guard Date.now < end else { throw Failure("simulator.mjs did not open the app") }
+            usleep(20_000)
+        }
+        try FileManager.default.removeItem(at: ready)
+        // XCTest asks an app that has only just started once a second. The page shows sooner than that. It hears of the
+        // new process in the run loop, and takes the app for ended until then.
+        let shown = Date.now.addingTimeInterval(20)
+        func pause() { RunLoop.current.run(until: Date.now.addingTimeInterval(0.05)) }
+        while (try? checkLook()) == nil, Date.now < shown { pause() }
+        while true {
+            let problem: any Error
+            do {
+                if try tab("feature_home_short") != nil { break }
+                problem = Failure("the app is not signed in")
+            } catch {
+                problem = error
+            }
+            guard Date.now < shown else { throw problem }
+            pause()
+        }
         try check()
         try checkLook()
     }
@@ -206,15 +232,67 @@ final class SimulatorReferenceTests: XCTestCase {
         }
     }
 
+    // MARK: - Way back
+
+    /// Closes what was opened since one of the screens on the way until the page looks as in its shot, and returns the way
+    /// there. Nothing when it does not, and after a scroll or typed text: the app starts anew then.
+    @MainActor
+    private func goBack(from last: Stop, to way: [Stop]) throws -> [Stop] {
+        func onlyOpened(since stop: Stop) -> Bool { last.steps.dropFirst(stop.steps.count).allSatisfy(\.onlyOpens) }
+        guard let nearest = way.last, onlyOpened(since: nearest) else { return [] }
+        var png = last.png
+        for _ in 0..<3 {
+            guard try close() else { return [] }
+            let next = try settledScreen()
+            if let at = way.lastIndex(where: { onlyOpened(since: $0) && Self.look(next, like: $0.png) }) { return Array(way[...at]) }
+            if Self.look(next, like: png) { return [] }
+            png = next
+        }
+        return []
+    }
+
+    /// Whether two shots show the same. iOS draws glass anew each time, up to two steps of 255 apart.
+    private static func look(_ one: Data, like other: Data) -> Bool {
+        func samples(_ png: Data) -> [Float] {
+            guard let data = UIImage(data: png)?.cgImage?.dataProvider?.data as Data? else { return [] }
+            var floats = [Float](repeating: 0, count: data.count)
+            data.withUnsafeBytes { vDSP_vfltu8($0.bindMemory(to: UInt8.self).baseAddress!, 1, &floats, 1, vDSP_Length(data.count)) }
+            return floats
+        }
+        if one == other { return true }
+        let a = samples(one), b = samples(other)
+        return !a.isEmpty && a.count == b.count && vDSP.maximumMagnitude(vDSP.subtract(a, b)) <= 2
+    }
+
+    /// Closes the alert, sheet, page or menu that lies on top.
+    @MainActor
+    private func close() throws -> Bool {
+        let tree = try snapshot()
+        func button(_ within: any XCUIElementSnapshot, _ passes: (any XCUIElementSnapshot) -> Bool) throws -> CGRect? {
+            try Self.all(in: within) { try $0.elementType == .button && passes($0) && Self.isHittable($0) }.last?.frame
+        }
+        let closing = driver.text("action_close"), cancelling = driver.text("action_cancel")
+        if let alert = Self.all(in: tree, where: { $0.elementType == .alert }).last {
+            guard let cancel = try button(alert, { $0.label == cancelling }) else { return false }
+            point(cancel.midX, cancel.midY).tap()
+        } else if let control = try button(tree, { $0.identifier == "BackButton" }) ?? button(tree, { $0.label == closing }) {
+            point(control.midX, control.midY).tap()
+        } else {
+            // Beside a menu or above a low sheet, where the page has no control.
+            point(3, 300).tap()
+        }
+        try check()
+        return true
+    }
+
     // MARK: - Steps
 
     @MainActor
     private func perform(_ step: Step) throws {
         do {
             if let key = step.tab {
-                let button = driver.tabButton(key)
-                guard button.exists else { throw Failure("no such tab") }
-                point(button.frame.midX, button.frame.midY).tap()
+                guard let tab = try tab(key) else { throw Failure("no such tab") }
+                point(tab.midX, tab.midY).tap()
             } else if let target = step.tap {
                 try middle(of: target).tap()
             } else if let target = step.hold {
@@ -260,7 +338,7 @@ final class SimulatorReferenceTests: XCTestCase {
 
     @MainActor
     private func middle(of target: Target) throws -> XCUICoordinate {
-        let frame = try find(target).frame
+        let frame = try find(target)
         return point(frame.midX, frame.midY)
     }
 
@@ -273,11 +351,12 @@ final class SimulatorReferenceTests: XCTestCase {
     @MainActor
     private func scroll(to target: Target) throws {
         let top = 120.0, bottom = 760.0, x = app.frame.midX
-        let element = query(target).element(boundBy: target.index ?? 0)
+        let index = target.index ?? 0
         for _ in 0..<25 {
             var distance = 400.0
-            if element.exists {
-                let frame = element.frame
+            let there = try frames(of: target, onlyHittable: false)
+            if there.count > index {
+                let frame = there[index]
                 if frame.minY >= top, frame.maxY <= bottom { return }
                 distance = frame.maxY > bottom ? min(frame.maxY - bottom + 20, 400) : max(frame.minY - top - 20, -400)
             }
@@ -289,32 +368,77 @@ final class SimulatorReferenceTests: XCTestCase {
 
     // MARK: - Elements
 
+    /// The elements that pass, in the order of the tree. One snapshot answers for all of them: XCTest takes one
+    /// anew for each element that is asked by itself.
+    private static func all(in tree: any XCUIElementSnapshot, where passes: (any XCUIElementSnapshot) throws -> Bool) rethrows -> [any XCUIElementSnapshot] {
+        try tree.children.flatMap { try (passes($0) ? [$0] : []) + all(in: $0, where: passes) }
+    }
+
+    /// The app's elements at this moment. A snapshot for tests does not know what covers them; with the
+    /// source of XCTest's own snapshot it asks the app when that is needed.
     @MainActor
-    private func query(_ target: Target) -> XCUIElementQuery {
-        var label = target.label ?? ""
+    private func snapshot() throws -> any XCUIElementSnapshot {
+        let tree = try app.snapshot()
+        let source = (app.value(forKey: "lastSnapshot") as? NSObject)?.value(forKey: "dataSource")
+        (tree as? NSObject)?.setValue(source, forKey: "dataSource")
+        return tree
+    }
+
+    /// Where the elements stand that a target names.
+    @MainActor
+    private func frames(of target: Target, onlyHittable: Bool) throws -> [CGRect] {
+        var wanted = target.label ?? ""
         if let key = target.key {
-            label = driver.text(key)
-            if let args = target.args { label = String(format: label, locale: .current, arguments: args.map(\.value)) }
+            wanted = driver.text(key)
+            if let args = target.args { wanted = String(format: wanted, locale: .current, arguments: args.map(\.value)) }
         }
-        let comparison = ["prefix": "BEGINSWITH", "contains": "CONTAINS"][target.match ?? ""] ?? "=="
-        // A field without a label shows its placeholder, and is called that.
-        let named = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label \(comparison) %@ OR placeholderValue \(comparison) %@", label, label))
-        guard let kind = target.kind else { return named }
-        return named.matching(Self.predicate(for: Self.kinds.filter { $0.value == kind }))
+        func matches(_ text: String?) -> Bool {
+            switch target.match {
+            case "prefix": text?.hasPrefix(wanted) ?? false
+            case "contains": text?.contains(wanted) ?? false
+            default: text == wanted
+            }
+        }
+        return try Self.all(in: snapshot()) { element in
+            // A field without a label shows its placeholder, and is called that.
+            try (matches(element.label) || matches(element.placeholderValue))
+                && (target.kind == nil || Self.kinds[element.elementType] == target.kind)
+                && (!onlyHittable || Self.isHittable(element))
+        }.map(\.frame)
     }
 
     @MainActor
-    private func find(_ target: Target) throws -> XCUIElement {
-        let matches = query(target), index = target.index ?? 0
+    private func tab(_ key: String) throws -> CGRect? {
+        let label = driver.text(key)
+        return Self.all(in: try snapshot()) { $0.elementType == .tabBar }
+            .flatMap { Self.all(in: $0) { $0.elementType == .button && $0.label == label } }.first?.frame
+    }
+
+    @MainActor
+    private func find(_ target: Target) throws -> CGRect {
+        let index = target.index ?? 0
         let deadline = Date.now.addingTimeInterval(10)
+        var problem: any Error
         repeat {
-            let shown = matches.allElementsBoundByIndex.filter(\.isHittable)
-            if shown.count > index { return shown[index] }
+            do {
+                let shown = try frames(of: target, onlyHittable: true)
+                if shown.count > index { return shown[index] }
+                problem = Failure("no such element on screen")
+            } catch {
+                problem = error
+            }
             try check()
-            usleep(200_000)
+            usleep(100_000)
         } while Date.now < deadline
-        throw Failure("no such element on screen")
+        throw problem
+    }
+
+    /// What `XCUIElement.isHittable` answers after it has looked for the element again. The app has no answer for one
+    /// that went since the snapshot.
+    private static func isHittable(_ element: any XCUIElementSnapshot) throws -> Bool {
+        let result = (element as? NSObject)?.perform(NSSelectorFromString("hitPoint:"), with: nil)?.takeUnretainedValue() as? NSObject
+        guard let hittable = result?.value(forKey: "isHittable") as? Bool else { throw Failure("the app does not tell whether \"\(element.label)\" can be tapped") }
+        return hittable
     }
 
     private static let kinds: [XCUIElement.ElementType: String] = [
@@ -343,19 +467,13 @@ final class SimulatorReferenceTests: XCTestCase {
 
     private static let controls = kinds.filter { ["button", "link", "field", "switch", "slider", "stepper", "picker"].contains($0.value) }
 
-    /// The elements on screen. A snapshot also has the controls that a sheet, a menu or a bar covers;
-    /// only the live element, the one with the same label and frame, tells whether it can be tapped.
+    /// The elements on screen. A snapshot also has the controls that a sheet, a menu or a bar covers.
     @MainActor
     private func shownElements() throws -> [Element] {
-        let screen = app.frame
-        func isCovered(_ element: any XCUIElementSnapshot) -> Bool {
-            let same = app.descendants(matching: element.elementType).matching(NSPredicate(format: "label == %@", element.label))
-            let live = (0..<same.count).lazy.map { same.element(boundBy: $0) }.first { $0.frame == element.frame }
-            return live.map { !$0.isHittable } ?? false
-        }
-        func shown(_ element: any XCUIElementSnapshot) -> [Element] {
+        let tree = try snapshot(), screen = tree.frame
+        func shown(_ element: any XCUIElementSnapshot) throws -> [Element] {
             let frame = element.frame, onScreen = !frame.isEmpty && frame.intersects(screen)
-            let covered = onScreen && Self.controls[element.elementType] != nil && isCovered(element)
+            let covered = try onScreen && Self.controls[element.elementType] != nil && !Self.isHittable(element)
             var found: [Element] = []
             if onScreen, !covered, let kind = Self.kind(of: element) {
                 found.append(Element(
@@ -364,13 +482,9 @@ final class SimulatorReferenceTests: XCTestCase {
                     enabled: element.isEnabled, selected: element.isSelected
                 ))
             }
-            return found + element.children.flatMap(shown)
+            return try found + element.children.flatMap(shown)
         }
-        return shown(try app.snapshot())
-    }
-
-    private static func predicate(for kinds: [XCUIElement.ElementType: String]) -> NSPredicate {
-        NSPredicate(format: "elementType IN %@", kinds.keys.map { NSNumber(value: $0.rawValue) })
+        return try shown(tree)
     }
 
     @MainActor

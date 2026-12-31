@@ -33,6 +33,16 @@ export function pick(ids, names) {
   return ids.filter((id) => picked.has(id));
 }
 
+/** The order in which one walk leads to the most screens: each comes after the one it goes on from, and what only opens
+ * something before what scrolls or types there, for the driver can close it again and go on. */
+export function inOrder(screens, ids) {
+  const opens = (step) => ['tap', 'hold', 'press', 'waitFor', 'wait'].some((name) => step[name]);
+  const way = (id) => screens[id].steps.map((step) => Number(!opens(step)) + JSON.stringify(step)).join('\n');
+  // What a `last` screen does to the keychain stays until the simulator starts again.
+  const late = (id) => Number(screens[id].last ?? false);
+  return ids.toSorted((a, b) => late(a) - late(b) || (way(a) < way(b) ? -1 : 1));
+}
+
 /** A step as the test runner decodes it: targets as objects, labels in one language. */
 export function plainStep(step, language) {
   const target = (value) => {

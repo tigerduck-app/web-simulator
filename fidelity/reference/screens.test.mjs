@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import demo from '../../demo/demo.json' with { type: 'json' };
-import { pick, plainStep, readScreens } from './screens.mjs';
+import { inOrder, pick, plainStep, readScreens } from './screens.mjs';
 
 const read = (screens) => {
   const folder = mkdtempSync(join(tmpdir(), 'screens-'));
@@ -28,6 +28,17 @@ test('a star stands for a prefix', () => {
   assert.deepEqual(pick(['home', 'home-menu', 'more'], ['more', 'home*']), ['home', 'home-menu', 'more']);
   assert.deepEqual(pick(['home', 'more'], []), ['home', 'more']);
   assert.throws(() => pick(['home'], ['hom']), /no screen hom/);
+});
+
+test('a walk goes on from screen to screen, opens before it scrolls, and signs out at the end', () => {
+  const screens = read({
+    out: { last: true, steps: [{ tap: 'a' }] },
+    end: { from: 'page', steps: [{ drag: [1, 9], to: [1, 1] }] },
+    sheet: { from: 'menu', steps: [{ tap: 'z' }] },
+    menu: { from: 'page', steps: [{ press: 'm', ms: 20 }] },
+    page: { steps: [{ tab: 't' }] },
+  });
+  assert.deepEqual(inOrder(screens, Object.keys(screens)), ['page', 'menu', 'sheet', 'end', 'out']);
 });
 
 test('targets become objects in one language', () => {

@@ -37,6 +37,15 @@ async function deviceOf(variant) {
   return Object.values(devices).flat().find((device) => device.name === `web-simulator ${variant}`);
 }
 
+/** Whether there still was such a process. */
+const signal = (pid, name) => {
+  try {
+    return process.kill(pid, name);
+  } catch {
+    return false;
+  }
+};
+
 const launchdOf = async (udid) => (await run('pgrep', ['-f', `launchd_sim.*${udid}`])).stdout.trim().split('\n');
 
 /** Copies the keychain, where the app keeps its sign-ins, to or from the variant's state. The simulator must be off. */
@@ -52,14 +61,9 @@ function copyKeychain({ dataPath }, variant, save) {
   }
 }
 
-/** Copies the app's containers to or from the variant's state. */
-async function copyState(udid, variant, save) {
-  await simctl('terminate', udid, BUNDLE).catch(() => {});
-  // The preferences service holds what the app set last. Ended this way it writes all of it, also the
-  // switch that lets XCTest read the app, before the files are copied.
+/** Where a simulator that is on keeps the app's files, and what runs its services. */
+async function placesOf(udid) {
   const launchd = (await launchdOf(udid)).join();
-  await run('pkill', ['-TERM', '-P', launchd, '-x', 'cfprefsd']).catch(() => {});
-  await pause(500);
   const data = (await simctl('get_app_container', udid, BUNDLE, 'data')).trim();
   // simctl does not find the app group of a build that is not signed.
   const groups = join(data, '../../../Shared/AppGroup');
@@ -67,6 +71,18 @@ async function copyState(udid, variant, save) {
   const ids = await Promise.all(readdirSync(groups).map(async (folder) => [join(groups, folder), await idOf(folder).catch(() => '')]));
   const group = ids.find(([, id]) => id === `group.${BUNDLE}`)?.[0];
   if (!group) throw new Error('no app group container');
+  return { launchd, data, group };
+}
+
+/** Copies the app's containers to or from the variant's state. */
+async function copyState(udid, variant, { launchd, data, group }, save) {
+  await simctl('terminate', udid, BUNDLE).catch(() => {});
+  // The preferences service holds what the app set last. Ended this way it writes all of it, also the
+  // switch that lets XCTest read the app, before the files are copied.
+  const services = (await run('pgrep', ['-P', launchd, '-x', 'cfprefsd']).catch(() => ({ stdout: '' }))).stdout.split('\n').filter(Boolean).map(Number);
+  for (const pid of services) signal(pid, 'SIGTERM');
+  // It has written after half a second, but may stay for five more.
+  for (const end = Date.now() + 500; services.some((pid) => signal(pid, Date.now() < end ? 0 : 'SIGKILL')); await pause(5));
   for (const [name, live] of [['data', data], ['group', group]]) {
     const kept = join(stateOf(variant), name);
     const [from, to] = save ? [live, kept] : [kept, live];
@@ -115,6 +131,8 @@ export async function withSimulator(variant, work) {
       await simctl('status_bar', device.udid, 'override', ...STATUS_BAR);
       // A test cannot change it: the app hears of a new look only without XCTest attached.
       await simctl('ui', device.udid, 'appearance', variant.split('-')[1]);
+      // Not while a test starts: XCTest's switch for reading the app would be lost with the service that is told of it.
+      await copyState(device.udid, variant, await placesOf(device.udid), false);
       return await work(device.udid);
     } finally {
       await simctl('shutdown', device.udid);
@@ -148,7 +166,7 @@ export async function prepare(variant) {
       if (line.screen) error = line.error;
     });
     if (!error) {
-      await copyState(udid, variant, true);
+      await copyState(udid, variant, await placesOf(udid), true);
       // The app makes this half a second after the mailbox opens and counts it as storage: a sign-in ends before that or after.
       for (const end of ['', '-wal', '-shm', '-journal']) rmSync(join(stateOf(variant), `data/Library/Caches/SchoolMail/search-index.sqlite${end}`), { force: true });
       // Neither iOS's question for the camera nor the keyboard's introduction belongs to a screen.
@@ -174,7 +192,7 @@ export async function runTest(udid, variant, test, plan, onLine) {
   writeFileSync(path, JSON.stringify({ variant, ...plan }));
   const tests = readdirSync(PRODUCTS).find((name) => name.endsWith('.xctestrun'));
   const log = join(folder, 'xcodebuild.log');
-  let started = false;
+  let started = false, places;
   // A simulator that has just started sometimes cannot launch the test runner yet.
   for (let tries = 0; tries < 3 && !started; tries += 1) {
     if (tries) await pause(5000);
@@ -195,8 +213,9 @@ export async function runTest(udid, variant, test, plan, onLine) {
         onLine(said);
         continue;
       }
-      await copyState(udid, variant, false);
-      if (said.open) await run('xcrun', ['simctl', 'launch', udid, BUNDLE, ...said.open], { env: { ...process.env, SIMCTL_CHILD_TZ: 'Asia/Taipei' } });
+      places ??= await placesOf(udid);
+      await copyState(udid, variant, places, false);
+      await run('xcrun', ['simctl', 'launch', udid, BUNDLE, ...said.open], { env: { ...process.env, SIMCTL_CHILD_TZ: 'Asia/Taipei' } });
       writeFileSync(join(plan.output, 'opened'), '');
     }
   }

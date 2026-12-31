@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { pick, plainStep, readScreens } from './screens.mjs';
+import { inOrder, pick, plainStep, readScreens } from './screens.mjs';
 import { CACHE, ROOT, VARIANTS, runTest, version, withSimulator } from './simulator.mjs';
 
 const { values, positionals } = parseArgs({
@@ -18,11 +18,7 @@ const { values, positionals } = parseArgs({
 const variants = values.variant.split(',');
 for (const variant of variants) if (!VARIANTS.includes(variant)) throw new Error(`no variant ${variant}`);
 const screens = readScreens(values.screens);
-// Sorted by their steps, a screen comes after the one it goes on from.
-const order = (id) => screens[id].steps.map((step) => JSON.stringify(step)).join('\n');
-// What a `last` screen does to the keychain stays until the simulator starts again.
-const late = (id) => Number(screens[id].last ?? false);
-const names = pick(Object.keys(screens), positionals).sort((a, b) => late(a) - late(b) || (order(a) < order(b) ? -1 : 1));
+const names = inOrder(screens, pick(Object.keys(screens), positionals));
 if (values.list) {
   for (const name of names) console.log(`${name}  ${screens[name].title}`);
   process.exit();

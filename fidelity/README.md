@@ -72,6 +72,13 @@ with ", ", as iOS does.
 its shot tells whether the control still took it. Compare it with
 `node fidelity/shoot.mjs --simulators 4 --variant en-light --screens fidelity/touches --diff`.
 
+## Reference shots
+
+The driver goes through the screens in the order of their steps. A screen goes on from the one before it where its steps
+begin with that one's. Where only something was opened since a screen further back, the driver closes it, and goes on
+if the page then looks as in that screen's shot. Everywhere else it puts the signed-in state back and starts the app.
+What a tap changes without a trace on that page stays for the screens after it.
+
 ## Files
 
 | Path under `.cache/` | What |
