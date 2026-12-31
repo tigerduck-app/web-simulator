@@ -8,7 +8,8 @@
 /* iOS's Chinese marks are a little wider than its characters: where that shows, `--marks` is 0.0165em. */
 .mark-within, .mark-within > span.han { letter-spacing: var(--marks, 0); }
 /* The empty half of the colon and of this one are one, which Chrome would take away a second time. */
-.title-after-colon { margin-left: calc(-0.49em - var(--marks, 0em)); text-spacing-trim: space-all; }
+.title-after-colon { margin-left: calc(-0.47em - var(--marks, 0em)); text-spacing-trim: space-all; }
+.title-closes { margin-right: -0.03em; }
 :is(.title-1, .title-2, .title-3) .title-after-colon { position: relative; left: 0.02em; margin-left: calc(-0.455em - var(--marks, 0em)); }
 .bracket-opens, .bracket-starts { margin-left: -0.13em; }
 .bracket-closes { margin-right: -0.13em; }

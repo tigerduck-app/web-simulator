@@ -30,8 +30,6 @@ const NAME = 12.32;
 const LEAST = 0.7;
 /** The highest line iOS gives a name, as a share of its size; the lines of a club stand a little further apart. */
 const LINE = 1.204;
-/** How much iOS draws the letters of an English name closer, in points. */
-const TIGHT = 0.022;
 const FADE_OUT_MS = 100;
 const NONE: DemoCourse[] = [];
 
@@ -153,7 +151,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
         press="none"
         className={tiles ? 'tt-course tt-pastel' : 'tt-course'}
         data-state={left ? 'withdrawn' : cancelled ? 'cancelled' : undefined}
-        style={{ ['--size' as string]: size, ['--outline' as string]: outlined ? (tiles ? pastelOutline(meeting.color) : meeting.color) : undefined, background: tiles ? undefined : `linear-gradient(${tint(meeting.color, cancelled ? 0.12 : 0.3)} 0 0), var(--bg)` }}
+        style={{ ['--size' as string]: size, ['--row' as string]: first, ['--outline' as string]: outlined ? (tiles ? pastelOutline(meeting.color) : meeting.color) : undefined, background: tiles ? undefined : `linear-gradient(${tint(meeting.color, cancelled ? 0.12 : 0.3)} 0 0), var(--bg)` }}
         aria-label={t('a11y_timetable_cell', t(WEEKDAYS[weekday - 1]), periods[0], spoken)}
         onClick={() => onCourse(course, meeting)}
       >
@@ -311,7 +309,9 @@ function FittedName({ name, assessment = false, over, under, lines, size, middle
       node.style.setProperty('--aside', `${Math.round((middle - half) * 3) / 3 + half - middle + 0.04}px`);
       return;
     }
-    const start = middle * 3 - Math.ceil(Math.min(room, widest) * 3 - 0.02) / 2;
+    // The columns of the style "TAT" are a hair wider than their pixels, except the fifth of six.
+    const hair = node.closest('.tt-pastel') && Math.round(middle) !== 306 ? 0.1 : 0;
+    const start = middle * 3 - Math.ceil(Math.min(room + hair, widest) * 3 - 0.02) / 2;
     // The fifth of six columns begins a hair before its pixel in the app, and its names half a pixel.
     const early = Math.round(middle) === 310 ? 0.5 : 0;
     node.style.setProperty('--aside', `${(Math.floor(start + 0.55) - start - early) / 3 - 0.02}px`);
@@ -329,10 +329,11 @@ function FittedName({ name, assessment = false, over, under, lines, size, middle
 
 const pen = document.createElement('canvas').getContext('2d')!;
 
-/** The width of a name's widest line in points, as the app's text has it: an English one is tightened, less where it is cut, and
-    counts the space that ends it. WebKit gives the width of a range in whole points only. */
+/** The width of a name's widest line in points, as the app's text has it: an English one counts the space that ends it, and
+    the style's letter-spacing, less where it is cut. WebKit gives the width of a range in whole points only. */
 function widestLine(node: HTMLElement, english: boolean): number {
-  const { fontWeight, fontSize, fontFamily } = getComputedStyle(node);
+  const { fontWeight, fontSize, fontFamily, letterSpacing } = getComputedStyle(node);
+  const spacing = parseFloat(letterSpacing) || 0;
   const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   const lines = new Map<number, string>();
@@ -349,7 +350,7 @@ function widestLine(node: HTMLElement, english: boolean): number {
   pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
   return Math.max(...[...lines.values()].map((line) => {
     if (!english) return pen.measureText(line.trim()).width;
-    return pen.measureText(line).width - (line.endsWith('…') ? 0.13 : TIGHT * (line.trim().length - 1));
+    return pen.measureText(line).width - (line.endsWith('…') && spacing < 0 ? 0.13 : -spacing * (line.trim().length - 1));
   }));
 }
 

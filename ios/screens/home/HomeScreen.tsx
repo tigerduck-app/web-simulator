@@ -204,7 +204,8 @@ function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Ass
       : past
         ? t('assignment_status_overdue')
         : '';
-  const title = <LinesSpan className="home-name" style={{ color: ignored ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>;
+  // Another style leaves the name another width, and its lines are measured once.
+  const title = <LinesSpan key={settings.visualPreset} className="home-name" style={{ color: ignored ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>;
   const opens = settings.visualPreset === 'iosInspired' ? <Disclosure /> : null;
   const row = { 'data-first': first || undefined, 'data-last': last || undefined, onClick };
   // One time stands beside both lines; two go one to each.

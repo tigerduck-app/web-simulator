@@ -39,6 +39,7 @@
 | 8.18 | 課程的成績頁展開評語時，那一列會被壓扁再彈開，整頁位移 10.67 pt | `F/CourseMoodle/MoodleGradesView.swift:200` | 評語不要放進 `ViewThatFits` 量高度的範圍 | `GradesPage.tsx` |
 | 8.19 | 下拉才出現的搜尋欄，搜尋沒有結果再清空後，停在高了 2 到 32 pt 的位置，要再捲一次才歸位 | `UI/SharedUI/PullToRevealSearch.swift:126` | 內容高度改變後再呼叫一次 `settle()` | 無 |
 | 8.20 | 信件的原始碼剛打開時，分頁列後面那一段是空白的，捲動後文字才出現；中文原始碼較長，看得最清楚 | `F/SchoolMail/Components/MailSourceTextView.swift` | 讓文字的可見範圍包含分頁列後面 | `MessagePage` 的原始碼從頭就畫到底 |
+| 8.21 | 空教室的大樓標題離上方的距離不固定：上面有推薦教室時 40 pt，沒有時 32 pt | `F/EmptyClassroom/EmptyClassroomView.swift:184` | `rooms` 的兩段放進 `VStack(spacing: 0)`，不要讓外層補上預設間距 | `emptyclassrooms.css` |
 
 ## 已修好
 

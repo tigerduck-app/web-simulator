@@ -70,7 +70,7 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .tt-now { position: absolute; left: calc(var(--side) + 3px); right: 0; height: 1.5px; background: var(--accent); pointer-events: none; }
 .tt-now::before { content: ''; position: absolute; left: -3.5px; top: -2.75px; width: 7px; height: 7px; border-radius: 50%; background: inherit; }
 .tt-now-held { display: none; }
-.menu-lifted .tt-now-held { display: block; }
+.menu-lifted .tt-now-held { display: block; height: 1.67px; translate: 0 -0.23px; }
 .tt-course, .tt-club { --lift-corner: 8px; --lift-layer: transform; }
 /* There a name stays between two pixels, which only a layer does here. */
 .menu-lifted:has(.tt-course) { translate: 0 0.1px; }
@@ -94,10 +94,13 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .tt-pastel:not([data-state='withdrawn']) { color: var(--text); }
 .tt-course.tt-pastel { border-radius: 0; }
 .tt-tile { position: absolute; left: 0; right: 0; height: 52px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
-.menu-lifted .tt-course.tt-pastel { border-radius: calc(8px * var(--smooth)); background: var(--bg); }
-.menu-lifted .tt-pastel .tt-name { margin-inline: 0.25px -0.25px; }
-.menu-lifted .tt-pastel .tt-name:lang(en) { margin-inline: 0.4px -0.4px; }
+/* Between its tiles a held course shows the bands behind it. */
+.menu-lifted .tt-course.tt-pastel { border-radius: calc(8px * var(--smooth)); background: linear-gradient(rgb(from var(--label) r g b / 0.04) 50%, rgb(from var(--label) r g b / 0.08) 0) 0 calc(-56.5px - 55px * var(--row)) / 100% 110px, var(--bg); }
+.menu-lifted .tt-course.tt-pastel .tt-name:lang(zh) { margin-inline: 0.32px -0.32px; line-height: 1.23; letter-spacing: -0.13px; }
+.menu-lifted .tt-pastel .tt-room { translate: 0.1px -0.17px; letter-spacing: -0.06px; }
+.menu-lifted .tt-course.tt-pastel .tt-name:lang(en) { margin-inline: 0.15px -0.15px; line-height: 1.21; letter-spacing: 0.02px; }
 .tt-pastel .tt-name { font-weight: 500; }
+.tt-pastel .tt-name:lang(en) { letter-spacing: 0.014px; }
 .tt-day[data-shrunk] { font-size: 9px; }
 .tt-club.tt-pastel .tt-name-cut:lang(en) { margin-left: 0.1px; }
 
