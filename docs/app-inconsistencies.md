@@ -38,6 +38,7 @@
 | 8.17 | 課程檔案的 `.txt` 用系統的快速查看開啟，`.md`、`.csv`、程式碼用 App 自己的檢視器，沒有字級與換行可調 | `F/Archive/TextFile.swift:31` | `.txt` 也走 App 的檢視器 | `FilePreview.tsx` |
 | 8.18 | 課程的成績頁展開評語時，那一列會被壓扁再彈開，整頁位移 10.67 pt | `F/CourseMoodle/MoodleGradesView.swift:200` | 評語不要放進 `ViewThatFits` 量高度的範圍 | `GradesPage.tsx` |
 | 8.19 | 下拉才出現的搜尋欄，搜尋沒有結果再清空後，停在高了 2 到 32 pt 的位置，要再捲一次才歸位 | `UI/SharedUI/PullToRevealSearch.swift:126` | 內容高度改變後再呼叫一次 `settle()` | 無 |
+| 8.20 | 信件的原始碼剛打開時，分頁列後面那一段是空白的，捲動後文字才出現；中文原始碼較長，看得最清楚 | `F/SchoolMail/Components/MailSourceTextView.swift` | 讓文字的可見範圍包含分頁列後面 | `MessagePage` 的原始碼從頭就畫到底 |
 
 ## 已修好
 

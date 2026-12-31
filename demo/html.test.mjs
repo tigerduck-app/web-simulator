@@ -44,6 +44,14 @@ test('keeps the looks of mail', () => {
   assert.equal(looks('<img src="https://x.example/a.png" alt="A &quot;b&quot;">'), '<img alt="A &quot;b&quot;">');
 });
 
+test('keeps only a picture that the mail itself carries', () => {
+  const found = { images: 0, looks: true };
+  assert.equal(cleanHtml('<img src="data:image/png;base64,iVBORw0K+/==" alt="A">', 'mail', found), '<img src="data:image/png;base64,iVBORw0K+/==" alt="A">');
+  assert.equal(found.images, 0);
+  for (const src of ['data:image/svg+xml;base64,AAAA', 'data:image/png;base64,AA&quot; onerror=&quot;x', 'data:text/html;base64,AAAA']) assert.equal(cleanHtml(`<img src="${src}">`, 'mail', found), '<img alt="">');
+  assert.equal(found.images, 3);
+});
+
 for (const style of ['background:url(https://x.example/a.png)', 'color:expression(alert(1))', 'position:fixed', 'color:\\75rl(x)', 'color']) {
   test(`refuses the style ${style} in mail`, () => {
     assert.throws(() => cleanHtml(`<p style="${style}">x</p>`, 'mail', { images: 0, looks: true }), /is not allowed/);

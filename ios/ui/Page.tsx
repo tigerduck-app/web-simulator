@@ -75,6 +75,8 @@ const GAP = 12;
 const TIGHTEST = 0.455;
 /** The room of the mark that UIKit cuts a Chinese title with, which is as wide as a character. */
 const HAN_CUT = 31.5;
+/** What it leaves free beside another title that it cuts. */
+const LATIN_CUT = 2.5;
 /** UIKit's large title. The bar has the page's heading. */
 function LargeTitle({ children }: { children: string }) {
   const node = useRef<HTMLDivElement>(null);
@@ -100,6 +102,7 @@ function LargeTitle({ children }: { children: string }) {
     }
     title.style.textOverflow = '';
     if (/\p{Script=Han}/u.test(children[fits - 1])) setEnd(fits);
+    else title.style.marginRight = `${LATIN_CUT}px`;
   }, [children]);
   return <div className="page-large"><div ref={node} className="large-title bold one-line" aria-hidden="true">{han(children.slice(0, end))}{end < children.length ? <span className="han-cut">...</span> : null}</div></div>;
 }

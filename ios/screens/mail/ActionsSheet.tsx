@@ -1,7 +1,8 @@
 import { k, useLocale } from '../../lib/i18n';
 import { BarButton } from '../../ui/bar';
 import { SheetClose } from '../../ui/controls';
-import { sf, StackedIcon } from '../../ui/Icon';
+import { sf, StackedIcon, type Symbol } from '../../ui/Icon';
+import { setLine } from '../../ui/Lines';
 import { List, Row, Section } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -15,6 +16,9 @@ export const REPLIES = [
   { action: 'replyAll', label: k('school_mail_reply_all'), icon: sf('arrowshape.turn.up.left.2'), filled: sf('arrowshape.turn.up.left.2.fill') },
   { action: 'forward', label: k('school_mail_forward'), icon: sf('arrowshape.turn.up.right'), filled: sf('arrowshape.turn.up.right.fill') },
 ] as const;
+
+/** How high the app's rows are with these, less their padding. */
+const ROW_HEIGHTS: Partial<Record<Symbol, number>> = { [sf('flag')]: 23, [sf('flag.slash')]: 26, [sf('envelope.badge')]: 23.67, [sf('envelope.open')]: 26 };
 
 /** What else can be done with a mail of the list, in the app's groups. */
 export const groupsOf = ({ seen, flagged }: Mail) => [
@@ -37,8 +41,8 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
     <Page title={senderOf(mail, t, locale)} heading="none" className="mail-actions glass-sheet">
       <div className="mail-actions-head">
         <span>
-          <b className="headline one-line" lang={langOf(senderOf(mail, t, locale), locale)}>{senderOf(mail, t, locale)}</b>
-          <span className="subheadline secondary one-line">{subjectOf(mail, t, locale)}</span>
+          <b className="headline one-line" lang={langOf(senderOf(mail, t, locale), locale)}>{setLine(senderOf(mail, t, locale))}</b>
+          <span className="subheadline secondary one-line">{setLine(subjectOf(mail, t, locale))}</span>
         </span>
         <SheetClose />
       </div>
@@ -54,7 +58,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
         {groupsOf(mail).map((group) => (
           <Section key={group[0].action}>
             {group.map(({ action, label, icon }) => (
-              <Row key={action} title={t(label)} trailing={<span className="mail-action-icon"><StackedIcon name={icon} size={20} inRow /></span>} onClick={() => choose(action)} />
+              <Row key={action} title={t(label)} trailing={<span className="mail-action-icon"><StackedIcon name={icon} size={20} height={ROW_HEIGHTS[icon]} /></span>} onClick={() => choose(action)} />
             ))}
           </Section>
         ))}

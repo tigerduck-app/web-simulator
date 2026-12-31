@@ -2,13 +2,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { k, useLocale, type Translate } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
-import { listDate, useNow } from '../../lib/time';
+import { listDate, spokenListDate, useNow } from '../../lib/time';
 import { FloatingCircle, HeaderMenu, UnreadDot, TintBadge } from '../../ui/controls';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { EmptyState } from '../../ui/EmptyState';
 import { SearchField } from '../../ui/fields';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
-import { LinesSpan } from '../../ui/Lines';
+import { LinesSpan, setLine } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
 import { useNav, useShows } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
@@ -222,14 +222,14 @@ function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () =>
       className="mail-cell"
       aria-label={joined(
         !mail.seen && t('bulletin_unread_dot_label'), sender, external && t('school_mail_external_badge'), mail.flagged && t('school_mail_flagged'),
-        mail.attachments.length > 0 && t('school_mail_attachments'), date, subject
+        mail.attachments.length > 0 && t('school_mail_attachments'), spokenListDate(mail.date, locale, now), subject
       )}
       onClick={onOpen}
     >
       <span className="mail-card card" data-seen={mail.seen ? '' : undefined}>
         <span className="mail-head">
           {mail.seen ? null : <UnreadDot />}
-          <span className="mail-sender headline one-line" lang={langOf(sender, locale)}>{sender}</span>
+          <span className="mail-sender headline one-line" lang={langOf(sender, locale)}>{setLine(sender)}</span>
           {external ? <TintBadge text={t('school_mail_external_badge')} tint="var(--tint-orange)" /> : null}
           <span className="mail-marks caption">
             {mail.flagged ? <Icon className="mail-flag" name={sf('flag.fill')} size={12} /> : null}
