@@ -56,9 +56,14 @@ export function useHomeEdit() {
   return { editing, turn, root };
 }
 
+/** What a shortcut shows of its feature. */
+function Widget({ id }: { id: Feature }) {
+  const { t } = useLocale();
+  return <><span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span><span className="headline one-line">{t(FEATURES[id].title)}</span></>;
+}
+
 /** The shortcuts of a section, which open their features. */
 export function Shortcuts({ section }: { section: HomeSection }) {
-  const { t } = useLocale();
   const nav = useNav();
   return (
     <div className="more-grid home-widgets">
@@ -67,9 +72,6 @@ export function Shortcuts({ section }: { section: HomeSection }) {
       ))}
     </div>
   );
-  function Widget({ id }: { id: Feature }) {
-    return <><span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span><span className="headline one-line">{t(FEATURES[id].title)}</span></>;
-  }
 }
 
 /** The app's HomeEditPage: each section as an outline to drag, with a button that removes it. */
@@ -163,7 +165,7 @@ function EditedShortcuts({ section, lifted, step, onMove, onRemove }: {
       {section.widgets.map((id) => (
         <div key={id} data-widget={id} data-drag={section.id} data-id={id} className="home-widget" data-lifted={lifted === id ? '' : undefined}>
           <div className="more-card card" role="group" tabIndex={0} aria-label={t(FEATURES[id].title)} onKeyDown={(event) => step(event, section.widgets, id, (over) => onMove(id, over as Feature))}>
-            <span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span><span className="headline one-line">{t(FEATURES[id].title)}</span>
+            <Widget id={id} />
           </div>
           <Remove name={t(FEATURES[id].title)} onClick={() => onRemove(id)} />
         </div>

@@ -96,15 +96,16 @@ export interface AlertOptions {
 export type DialogOptions = Omit<AlertOptions, 'title' | 'field'> & { title?: string };
 
 type MenuSections = MenuSection[] | (() => MenuSection[]);
+/** `picker`: the control stands at a row's end, and its menu covers it from that end. `held`: the finger is still
+    on it, so the menu starts from it as large as the press has made it. `text`: the menu keeps to the outer edge of
+    its control and to the half of the screen that has more room, as that of a header's button does too. `bottom`: a button of the bar at the end of the page, whose glass the menu covers. */
+type MenuFrom = 'picker' | 'held' | 'back' | 'text' | 'bottom';
 /** The held row of a plain list, which VoiceOver still finds at its place while the list's cell is lifted. */
 type HeldRow = { label: string; box: DOMRect };
 export interface Overlays {
   sheet: (content: ReactNode, options?: SheetOptions) => void;
   /** `sections` as a function is called on every render of the menu and may use hooks, for a menu that changes while open. */
-  /** `picker`: the control stands at a row's end, and its menu covers it from that end. `held`: the finger is still
-      on it, so the menu starts from it as large as the press has made it. `text`: the menu keeps to the outer edge of
-      its control and to the half of the screen that has more room, as that of a header's button does too. `bottom`: a button of the bar at the end of the page, whose glass the menu covers. */
-  menu: (anchor: Element, sections: MenuSections, from?: 'picker' | 'held' | 'back' | 'text' | 'bottom') => void;
+  menu: (anchor: Element, sections: MenuSections, from?: MenuFrom) => void;
   /** The menu of a held element, which lifts off the page. `row`: the control in it that is held. Use `ContextMenu`. */
   contextMenu: (element: HTMLElement, sections: MenuSection[], peek?: Peek) => void;
   alert: (options: AlertOptions) => void;
@@ -164,7 +165,7 @@ export const useSheet = () => useContext(SheetContext);
 
 type Layer = { key: number; opener: Element | null; free?: boolean } & (
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
-  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: 'picker' | 'held' | 'back' | 'text' | 'bottom'; grew?: number; glass?: DOMRect }
+  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: MenuFrom; grew?: number; glass?: DOMRect }
   | { kind: 'alert'; options: AlertOptions }
   /** `asked`: the name of the button that asked, for a dialog without a title. */
   | { kind: 'dialog'; options: DialogOptions; anchor: DOMRect | null; source?: HTMLElement; asked?: string }
@@ -752,7 +753,7 @@ function Submenu({ item, row, under, leaving, back, choose }: { item: MenuItem; 
   );
 }
 
-function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 0, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: 'picker' | 'held' | 'back' | 'text' | 'bottom'; grew?: number; glass?: DOMRect }) {
+function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 0, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: MenuFrom; grew?: number; glass?: DOMRect }) {
   const { leaving, leave, leaveBy, done } = useLeave(gone);
   /** The item whose submenu is open, by its label, and how far down the menu its row is. */
   const [opened, setOpened] = useState<{ label: string; row: number }>();

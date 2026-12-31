@@ -35,12 +35,15 @@ interface Sample {
   t: number;
 }
 
+/** A pan's handlers, those of its last render. */
+type Pan = RefObject<PanHandlers>;
+
 interface Tracked {
-  candidates: PanHandlers[];
+  candidates: Pan[];
   samples: Sample[];
   pointerType: string;
   target: EventTarget | null;
-  owner: PanHandlers | null;
+  owner: Pan | null;
   unclaimed: boolean;
 }
 
@@ -95,18 +98,18 @@ function onMove({ tracked }: Gestures, event: PointerEvent) {
     const axis: Axis = Math.abs(now.dx) > Math.abs(now.dy) ? 'x' : 'y';
     // A pan follows one pointer at a time: a second finger on the same row or sheet does not take it too.
     const busy = new Set([...tracked.values()].map((other) => other.owner));
-    const next = entry.candidates.find((c) => c.axis === axis && !busy.has(c) && (c.canStart?.(now) ?? true));
+    const next = entry.candidates.find((c) => c.current.axis === axis && !busy.has(c) && (c.current.canStart?.(now) ?? true));
     if (!next) {
       entry.unclaimed = true;
       return;
     }
-    if (far < (next.slop ?? SLOP_PX)) return;
+    if (far < (next.current.slop ?? SLOP_PX)) return;
     entry.owner = next;
-    entry.owner.onStart?.(now);
+    entry.owner.current.onStart?.(now);
     panClaims.dispatchEvent(new Event('claim'));
   }
   if (event.cancelable) event.preventDefault();
-  entry.owner.onMove(now);
+  entry.owner.current.onMove(now);
 }
 
 function onEnd(gestures: Gestures, event: PointerEvent) {
@@ -117,7 +120,7 @@ function onEnd(gestures: Gestures, event: PointerEvent) {
   // The click that follows a drag must not also tap whatever is under the pointer.
   gestures.swallowClickUntil = event.timeStamp + 400;
   gestures.swallowedAt = event.timeStamp;
-  entry.owner.onEnd(info(entry, event.timeStamp), event.type === 'pointercancel');
+  entry.owner.current.onEnd(info(entry, event.timeStamp), event.type === 'pointercancel');
 }
 
 function onClick(gestures: Gestures, event: MouseEvent) {
@@ -301,18 +304,6 @@ export function usePan(
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element || !enabled) return;
-    const proxy: PanHandlers = {
-      get axis() {
-        return latest.current.axis;
-      },
-      get slop() {
-        return latest.current.slop;
-      },
-      canStart: (i) => latest.current.canStart?.(i) ?? true,
-      onStart: (i) => latest.current.onStart?.(i),
-      onMove: (i) => latest.current.onMove(i),
-      onEnd: (i, c) => latest.current.onEnd(i, c),
-    };
     const down = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       const types = latest.current.pointerTypes;
@@ -329,7 +320,7 @@ export function usePan(
         };
         tracked.set(event.pointerId, entry);
       }
-      entry.candidates.push(proxy);
+      entry.candidates.push(latest);
     };
     element.addEventListener('pointerdown', down, { capture });
     return () => {
@@ -337,8 +328,8 @@ export function usePan(
       // Gone (a sheet closed under a drag) or turned off: the pointers it was offered forget it, and
       // one it was following moves nothing more until it lifts.
       tracked.forEach((entry) => {
-        entry.candidates = entry.candidates.filter((c) => c !== proxy);
-        if (entry.owner === proxy) {
+        entry.candidates = entry.candidates.filter((c) => c !== latest);
+        if (entry.owner === latest) {
           entry.owner = null;
           entry.unclaimed = true;
         }

@@ -1,6 +1,7 @@
-import { createContext, createElement, useContext, useMemo, useState, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import type { Locale } from './i18n';
 import { demo, text } from './demo';
+import { phoneState } from './phoneState';
 import { comingDay, fnv1a, PALETTE } from './schedule';
 import { MINUTE_MS, minutesOf } from './time';
 
@@ -26,8 +27,6 @@ export interface ClubOccurrence {
   ignored: boolean;
 }
 
-const DEFAULT_SUBSCRIBED: readonly number[] = (demo.clubs ?? []).filter((club) => club.subscribed).map((club) => club.id);
-
 export interface ClubSubscriptions {
   /** Club ids in subscription order. */
   ids: readonly number[];
@@ -41,32 +40,24 @@ export interface ClubSubscriptions {
   ignore: (activity: number, on: boolean) => void;
 }
 
-const SubscriptionsContext = createContext<ClubSubscriptions | null>(null);
-
-/** Holds the visitor's club subscriptions for the life of one phone, starting from the demo's. */
-export function ClubSubscriptionsProvider({ children }: { children: ReactNode }) {
-  const [ids, setIds] = useState(DEFAULT_SUBSCRIBED);
-  const [colors, setColors] = useState<Readonly<Record<number, string>>>({});
-  const [ignored, setIgnored] = useState<ReadonlySet<number>>(() => new Set());
-  const value = useMemo<ClubSubscriptions>(
-    () => ({
-      ids,
-      set: (id, on) => setIds((list) => [...list.filter((other) => other !== id), ...(on ? [id] : [])]),
-      move: (id, to) => setIds((list) => list.filter((other) => other !== id).toSpliced(to, 0, id)),
-      color: (id) => colors[id] ?? clubColor(id),
-      setColor: (id, color) => setColors((all) => ({ ...all, [id]: color })),
-      ignored,
-      ignore: (activity, on) => setIgnored((all) => new Set(on ? [...all, activity] : [...all].filter((id) => id !== activity))),
-    }),
-    [ids, colors, ignored]
-  );
-  return createElement(SubscriptionsContext.Provider, { value }, children);
-}
+const store = phoneState('ClubSubscriptions', () => ({
+  ids: (demo.clubs ?? []).filter((club) => club.subscribed).map((club) => club.id),
+  colors: {} as Readonly<Record<number, string>>,
+  ignored: new Set<number>() as ReadonlySet<number>,
+}));
+export const ClubSubscriptionsProvider = store.Provider;
 
 export function useClubSubscriptions(): ClubSubscriptions {
-  const value = useContext(SubscriptionsContext);
-  if (!value) throw new Error('useClubSubscriptions needs a ClubSubscriptionsProvider above it');
-  return value;
+  const [{ ids, colors, ignored }, set] = store.useValue();
+  return useMemo(() => ({
+    ids,
+    set: (id, on) => set((all) => ({ ...all, ids: [...all.ids.filter((other) => other !== id), ...(on ? [id] : [])] })),
+    move: (id, to) => set((all) => ({ ...all, ids: all.ids.filter((other) => other !== id).toSpliced(to, 0, id) })),
+    color: (id) => colors[id] ?? clubColor(id),
+    setColor: (id, color) => set((all) => ({ ...all, colors: { ...all.colors, [id]: color } })),
+    ignored,
+    ignore: (activity, on) => set((all) => ({ ...all, ignored: new Set(on ? [...all.ignored, activity] : [...all.ignored].filter((id) => id !== activity)) })),
+  }), [ids, colors, ignored, set]);
 }
 
 /** The app's ClubSubscriptions.defaultColor. */
