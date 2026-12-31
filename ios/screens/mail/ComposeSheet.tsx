@@ -387,7 +387,8 @@ function Recipients({ item, title, value, focused, onFocus, onBlur, onChange, kn
               }}
             >
               {parseAddress(token) ? null : <Icon name={sf('exclamationmark.circle.fill')} size={13} />}
-              <LinesSpan>{`${shownName(token)}${index === tokens.length - 1 && !focused ? '' : ','}`}</LinesSpan>
+              {/* As in `Fact`: this hyphen keeps its kerning in WebKit. */}
+              <LinesSpan>{`${shownName(token).replaceAll('-', '\u2011')}${index === tokens.length - 1 && !focused ? '' : ','}`}</LinesSpan>
             </Pressable>
           ))}
           <TextField
