@@ -234,6 +234,8 @@ textarea {
 }
 /* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. A browser drops what a margin has over a 64th of a point: the lower one takes that too, or each row of a long list would be a trace too high. */
 .lines { --cut: calc((var(--line-height) - var(--pitch)) / 2); line-height: var(--pitch); margin-block: calc(var(--cut) + var(--sink)) calc(round(down, var(--cut) + 0.001px, 1px / 64) - var(--sink)); white-space: pre-line; }
+/* SwiftUI's `Divider`, one pixel. As a border: WebKit loses a box this low between two pixels. */
+.hairline { display: block; border-top: 0.33px solid var(--separator); }
 .medium { font-weight: var(--medium); }
 .semibold { font-weight: var(--semibold); }
 .bold { font-weight: 700; }

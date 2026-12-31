@@ -50,6 +50,7 @@ patched over it from a screen's style.
 | A person's picture, the app's QR code, a course's cards and facts, its name with an exam | `ui/Avatar`, `ui/RoundedQr`, `ui/detail`, `screens/course/CourseName` |
 | `.minimumScaleFactor`; `.lineLimit` that cuts between letters | `ui/Shrunk`; `Clamped` of `screens/course/parts` |
 | `ProgressView` | `ui/Spinner` |
+| `Divider` | the class `hairline` |
 | The question before a sign-out | `useSignOut()` of `lib/signOut` |
 | `.swipeActions`, `.onMove` | `ui/SwipeRow` (`inList` in a `List`, `tall` for its rows of two lines), `lib/reorder` |
 | `TextField`, `.searchable`, the app's search field | `ui/fields` |
@@ -67,6 +68,7 @@ patched over it from a screen's style.
 - Text uses the classes of `ios/theme.css` (`.headline`, `.caption` ...). SwiftUI's `.bold()` on `.caption`,
   `.subheadline`, `.footnote` and `.body` is `font-weight: var(--semibold)`. Write no 600 or 500: SF's stand at 590 and 510.
   They also put a text on the pixel that iOS draws it on (`--sink`): never move a text by a fraction of a point.
+  `setText` makes it as wide as whole pixels too, so a gap beside it is the app's own. A row or button of one line takes its padding, not its height.
 - Colours are the variables of `theme.css`, never a value for one theme only.
 - Icons are `sf('name', 'weight')`, or `sf('name', 'weight', 'large')` in menus and toolbars, at the
   font's point size; `.imageScale(.small)` is `'small'` at the size of the text. Then `npm run icons`, which asks iOS for the picture and

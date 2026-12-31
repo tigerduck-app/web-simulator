@@ -83,7 +83,7 @@ export function Rows({ children }: { children: { key: string | number; inset: nu
     <div className="card moodle-rows">
       {children.map(({ key, inset, row }, index) => (
         <div key={key}>
-          {index ? <i className="moodle-line" style={{ marginLeft: inset }} /> : null}
+          {index ? <i className="hairline" style={{ marginLeft: inset }} /> : null}
           {row}
         </div>
       ))}

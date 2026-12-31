@@ -144,7 +144,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
           // The demo account loads none either.
           <WarningBanner icon={sf('photo')} text={t('school_mail_remote_images_blocked')} action={{ label: t('school_mail_load_images'), onClick: () => {} }} />
         ) : null}
-        {view === 'formatted' ? <i className="message-line" data-light-page={light ? '' : undefined} /> : <i className="message-line" />}
+        {view === 'formatted' ? <i className="hairline" data-light-page={light ? '' : undefined} /> : <i className="hairline" />}
         {view === 'formatted' ? <HtmlBody html={html} light={light} zoom={zoom} onLink={askLink} /> : null}
         {view === 'plain' ? <p className="message-plain body" style={{ zoom }} {...follows(askLink)}>{linkified(bodyText(mail, locale))}</p> : null}
         {view === 'source' ? (
@@ -189,7 +189,7 @@ export function MailPeek({ mail }: { mail: Mail }) {
       <div className="message-body">
         <Head mail={mail} />
         {warnings(mail, t, locale).map((warning) => <WarningBanner key={warning} text={warning} />)}
-        <i className="message-line" data-light-page={html && light ? '' : undefined} />
+        <i className="hairline" data-light-page={html && light ? '' : undefined} />
         {html ? <HtmlBody html={html} light={light} zoom={zoom} onLink={() => {}} /> : <p className="message-plain body" style={{ zoom }}>{linkified(bodyText(mail, locale))}</p>}
       </div>
     </div>

@@ -50,7 +50,6 @@
 .files-list .search-row:has(> .search-field) { padding: 4px 16px 11.67px; }
 .discussions-list .search-row:has(> .search-field) { padding: 7px 16px; }
 .discussions-list .search-row:lang(en):has(> .search-field) { padding-bottom: 6.67px; }
-.moodle-line { display: block; border-top: 0.33px solid var(--separator); }
 .moodle-rows { overflow: hidden; }
 .moodle-body > .nothing-found { margin: 10.23px -16px 0; }
 .moodle-body > .nothing-found:lang(en) { margin-top: 10.9px; }

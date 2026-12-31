@@ -118,7 +118,7 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
         </div>
         {submission?.group ? (
           <>
-            <i className="moodle-line" />
+            <i className="hairline" />
             <div className="assignment-group">
               <span className="subheadline secondary"><Icon name={sf('person.2')} size={15} />{t('assignment_detail_group')}</span>
               <span className="headline">{text(submission.group.name, locale)}</span>
@@ -132,7 +132,7 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
           <Rows>{fileRows(moodle.attachments, `module-${moodle.cmid}`, page)}</Rows>
         </Part>
       ) : null}
-      {handsIn ? <><i className="moodle-line" />
+      {handsIn ? <><i className="hairline" />
       <Part
         title={t('assignment_detail_submission')}
         trailing={
@@ -147,13 +147,13 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
             <TimeRow inset label={t(submitted ? k('assignment_detail_submitted_at') : k('assignment_detail_draft'))} time={modified} locale={locale} />
             {fileRows(files, `submission-${assignment.id}`, page).map(({ key, inset, row }, index) => (
               <div key={key}>
-                {index ? <i className="moodle-line" style={{ marginLeft: inset }} /> : null}
+                {index ? <i className="hairline" style={{ marginLeft: inset }} /> : null}
                 {row}
               </div>
             ))}
             {draft ? (
               <>
-                {files.length ? <i className="moodle-line" style={{ marginLeft: 56 }} /> : null}
+                {files.length ? <i className="hairline" style={{ marginLeft: 56 }} /> : null}
                 <MoodleText className="assignment-online" html={draft} />
               </>
             ) : null}
@@ -189,7 +189,7 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
             {graded?.gradedAt ? <TimeRow label={t('assignment_detail_graded_at')} time={demoTime(graded.gradedAt)} locale={locale} /> : null}
             {feedback ? (
               <>
-                <i className="moodle-line" />
+                <i className="hairline" />
                 <div className="assignment-feedback">
                   <span className="footnote secondary">{t('assignment_detail_feedback')}</span>
                   <MoodleText html={feedback} />

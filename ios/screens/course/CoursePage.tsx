@@ -108,7 +108,7 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
         </div>
         {meeting && changes.length ? (
           <section className="course-changes">
-            <i className="moodle-line" />
+            <i className="hairline" />
             <h2 className="headline">{t('course_detail_changes')}</h2>
             <div className="course-change-grid subheadline digits">
               {changes.map((row) => (
@@ -142,7 +142,7 @@ function Unfinished({ course, owner }: { course: DemoCourse; owner?: ReturnType<
   if (!list.length) return null;
   return (
     <>
-      <i className="moodle-line course-inset" />
+      <i className="hairline course-inset" />
       <h2 className="headline course-inset">{t('course_detail_incomplete_assignments')}</h2>
       {list.map((item) => (
         <Pressable key={item.id} className="card course-assignment course-inset" aria-label={[item.title, t('course_detail_due_prefix', `${spokenShortDate(item.due, locale)} ${hhmm(item.due)}`)].join(locale === 'zh' ? '、' : ', ')} onClick={() => nav.push(item.page)}>
@@ -177,7 +177,7 @@ function MoodleSection({ course, push }: { course: DemoCourse; push: (page: Reac
   };
   return (
     <div className="course-stack course-moodle">
-      <i className="moodle-line course-inset" />
+      <i className="hairline course-inset" />
       <h2 className="headline course-inset">{t('calendar_source_moodle')}</h2>
       <div className="course-inset">
         <Rows>

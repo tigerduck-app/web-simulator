@@ -162,7 +162,7 @@ export function AnnouncementPage({ discussion, course, from }: { discussion: Dis
         <span className="article-date caption secondary digits" aria-label={spokenDateTime(post.created, locale)}>{fullDateTime(post.created)}</span>
       </div>
       <Title className="title-2 bold">{discussion.title}</Title>
-      <i className="moodle-line" />
+      <i className="hairline" />
       <MoodleText html={post.html} />
       {post.files.length ? (
         <section className="article-files">
@@ -212,7 +212,7 @@ function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title
       </div>
       {post.deleted ? null : post.files.map((file) => (
         <div key={file.name}>
-          <i className="moodle-line" style={{ marginLeft: 56 }} />
+          <i className="hairline" style={{ marginLeft: 56 }} />
           <FileRow item={{ file, owner }} created={post.created} page={page} />
         </div>
       ))}

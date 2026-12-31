@@ -9,7 +9,6 @@
 
 /* The app hides the bar, and the page starts under the status bar. */
 .bulletin-page { margin-top: -54px; padding: 32px 16px 120px; display: grid; gap: 16px; }
-.bulletin-page hr { margin: 0; border: 0; border-top: 0.33px solid var(--separator); }
 .bulletin-page p { --pitch: calc(var(--line-height) + 4px); }
 .bulletin-meta { display: flex; justify-content: space-between; align-items: center; }
 .bulletin-meta .footnote { color: var(--accent); }

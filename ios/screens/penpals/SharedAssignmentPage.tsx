@@ -23,7 +23,7 @@ export function SharedAssignmentPage({ assignment: { title, due, description }, 
         <span>{t('assignment_detail_due')}</span>
         <span className="digits" aria-label={spokenDateTime(due, locale)}>{fullDateTime(due)}</span>
       </p>
-      {description ? <><hr /><Lines className="body">{description}</Lines></> : null}
+      {description ? <><i className="hairline" /><Lines className="body">{description}</Lines></> : null}
     </Page>
   );
 }

@@ -115,7 +115,7 @@ export default function CalendarScreen({ embedded }: { embedded?: boolean }) {
           {(page) => <Month month={page} today={today} selected={selected} byDay={byDay} onSelect={setSelected} />}
         </MonthPager>
         <Motion className="calendar-below" live={{ y: shift }}>
-          <hr />
+          <i className="hairline" />
           <DayEvents day={selected} today={today} events={(byDay.get(selected) ?? []).toSorted((a, b) => a.date - b.date)} />
         </Motion>
       </div>
