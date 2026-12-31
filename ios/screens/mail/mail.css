@@ -59,8 +59,6 @@
 .message-select, .message-plain, .message-source pre { user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
 .message-row { display: flex; align-items: baseline; gap: 4px; width: 100%; }
 .message-row-more { padding: 14px 0; }
-/* The empty half of the colon takes no room at the end. */
-.message-row > :first-child:lang(zh) { margin-right: -2.69px; }
 .message-people { flex: 1; white-space: pre-wrap; }
 .message-people [data-own] { color: var(--accent); }
 .message-chevron { transition: rotate 0.35s cubic-bezier(0.2, 1.1, 0.4, 1); }
@@ -68,7 +66,6 @@
 .mail-peek, .nav-page:has(> .message) { --bg: light-dark(#fff, #000); }
 .mail-peek { height: 100%; background: var(--bg); }
 .message-from:has(.tint-badge) ~ * { position: relative; top: 0.36px; }
-.message-head h1:lang(zh) { word-spacing: -0.12px; }
 /* As a border: WebKit loses a box this low between two pixels. */
 .message-line { border-top: 0.33px solid var(--separator); }
 :root[data-theme='dark'] .message-line[data-light-page] { display: none; }
@@ -126,8 +123,6 @@
 .compose-line::after, .compose-found > button::after, .compose-file::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; border-top: 0.33px solid var(--separator); }
 .compose-file::before { top: 0; bottom: auto; }
 .compose-label { flex: none; padding-block: 14.5px 11.5px; color: var(--text-2); }
-/* The empty part of the mark takes no room. */
-.compose-label:lang(zh) { margin-right: -3.74px; }
 .compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4.33px 4px; padding-bottom: 8px; }
 /* The mark of a wrong one makes its line lower. */
 .compose-flow:has([data-wrong]) { position: relative; top: 1.67px; }

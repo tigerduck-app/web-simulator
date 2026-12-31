@@ -157,7 +157,7 @@ body {
 :root:lang(en) body { text-autospace: no-autospace; }
 /* iOS's medium and semibold: of PingFang at 500 and 600, of SF at 510 and 590, which are as wide as iOS's letters only there. */
 :root { --medium: 500; --semibold: 600; }
-:root:lang(en) { --medium: 510; --semibold: 590; }
+:root:lang(en), .digits { --medium: 510; --semibold: 590; }
 h1,
 h2,
 h3,

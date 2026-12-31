@@ -41,7 +41,7 @@
 /* As wide as TR-000. */
 /* The tenth makes up for thirds of a point, which WebKit rounds down to its 64ths. */
 .room-name { position: relative; top: 0.1px; flex: none; width: 61.67px; white-space: nowrap; }
-.room-name > .one-line { display: block; margin-right: -0.08px; }
+.room-name > .one-line { display: block; }
 .room-bar { position: relative; flex: 1; height: 14px; }
 .room-bar i { position: absolute; top: 4px; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--green) r g b / 0.32); }
 .room-bar i[data-now] { background: var(--green); }

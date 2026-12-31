@@ -10,12 +10,12 @@ export function Shrunk({ children, least, fits, className }: { children: string;
     letters.data = children;
     const fitsAt = (scale: number) => {
       line.style.fontSize = scale === 1 ? '' : `${scale}em`;
-      return text.getBoundingClientRect().width <= line.getBoundingClientRect().width + 0.05;
+      return text.getBoundingClientRect().width <= line.getBoundingClientRect().width + 0.02;
     };
     if (fitsAt(1)) return;
     let [scale, over] = [least, 1];
-    // As near as SwiftUI looks for it.
-    while (over - scale > 1 / 32) {
+    // SwiftUI halves the way five times.
+    for (let i = 0; i < 5; i += 1) {
       const middle = (scale + over) / 2;
       if (fitsAt(middle)) scale = middle;
       else over = middle;
@@ -23,6 +23,6 @@ export function Shrunk({ children, least, fits, className }: { children: string;
     // Cut between two letters, with no space before the dots.
     for (let end = children.length - 1; !fitsAt(scale) && end > 0; end -= 1) letters.data = `${children.slice(0, end).trimEnd()}…`;
   }, [children, least, fits]);
-  // It sets its own dots: the browser would cut a text that is wider by the hair allowed above.
+  // It sets its own dots: the browser would cut a text that is wider by the 64th allowed above.
   return <span ref={node} className={className ? `one-line ${className}` : 'one-line'} style={{ textOverflow: 'clip' }}><span>{children}</span></span>;
 }

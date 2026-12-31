@@ -223,7 +223,7 @@ function People({ label, people }: { label: string; people: string[] }) {
   const others = people.length > shown.length ? `  +${people.length - shown.length}` : '';
   const line = (
     <>
-      <span>{label}</span>
+      <span>{setLine(label)}</span>
       <span className="message-people lines message-select">
         {shown.map((one, index) => (
           <Fragment key={one}>{index ? ',\n' : ''}<span data-own={one.toLowerCase() === OWN.address ? '' : undefined}>{one}</span></Fragment>

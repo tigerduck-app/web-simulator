@@ -29,15 +29,8 @@
 .calendar-events .calendar-event .calendar-title { flex: 1; min-width: 0; margin-right: 20px; }
 /* Beside a long title the question gives way first: it and the switch take at most half of what the two share. */
 .calendar-classes { flex: none; max-width: 60.67px; color: var(--text-2); }
-/* iOS takes the room off a question mark that ends a text. */
-.calendar-classes:lang(zh) { margin-right: -2.59px; }
 .calendar-today > i { position: absolute; inset: -8px 0; }
 .calendar-today { position: relative; height: 28.33px; margin-top: 4px; padding: 0 12px; color: var(--accent); }
-.calendar-date, .calendar-suffix { text-autospace: no-autospace; }
-:lang(zh) .calendar-date > span { margin: 0 0.6px; }
-:lang(zh) .calendar-date > span:first-child { margin-left: 0; }
-:lang(zh) .calendar-date[data-after] { margin-left: 2.13px; }
-:lang(zh) .calendar-suffix { margin-left: -2.4px; }
 .calendar-event .toggle { display: flex; flex: none; margin-right: -2px; padding: 4px 0; }
 /* An English iPhone draws Chinese with the simplified font's marks and strokes. */
 :lang(en) .calendar-title { -webkit-locale: 'zh-Hans'; }

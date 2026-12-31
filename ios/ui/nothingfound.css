@@ -4,9 +4,6 @@
 .nothing-found .sf { margin-bottom: 15.33px; }
 .nothing-found .lines { width: 100%; }
 .nothing-found .title-2 { color: var(--label); }
-.nothing-found .title-2:lang(zh) { translate: 0.2px -0.33px; }
-/* Without a Latin letter or a mark of its size, the line stands higher. */
-.nothing-found .prompt:lang(zh) { translate: 0.28px 0; }
 .nothing-found .subheadline { margin-top: 2px; }
 /* In a sheet that searches the app centers it over iOS's keyboard, which is lower in Chinese. */
 .sheet .searched .nothing-found { height: 354.5px; }
