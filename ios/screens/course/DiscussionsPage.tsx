@@ -3,7 +3,7 @@ import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useCardBody } from '../../lib/look';
 import { useSettings } from '../../lib/settings';
-import { dateTime, fullDateTime, listDate, spokenDateTime } from '../../lib/time';
+import { dateTime, fullDateTime, listDate, spokenDateTime, spokenLong } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { useReadsInbox } from '../inbox/items';
 import { Avatar } from '../../ui/Avatar';
@@ -16,7 +16,7 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { NothingFound } from '../../ui/NothingFound';
 import { MemberPage } from './MembersPage';
-import { announcementsOf, forumsOf, isUnread, memberOf, moodlePage, plainText, ReadDiscussions, spokenLong, threadOf, type Discussion, type Forum, type Post } from './moodle';
+import { announcementsOf, forumsOf, isUnread, memberOf, moodlePage, plainText, ReadDiscussions, threadOf, type Discussion, type Forum, type Post } from './moodle';
 import { Clamped, CountRow, FILE_INSET, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
 
 const discussionPage = (id: number) => moodlePage(`/mod/forum/discuss.php?d=${id}`);

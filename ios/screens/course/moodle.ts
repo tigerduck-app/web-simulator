@@ -4,7 +4,7 @@ import { fileSize } from '../../lib/fileSize';
 import { k, translator, type Locale, type Translate } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
 import type { Settings } from '../../lib/settings';
-import { shortDate } from '../../lib/time';
+import { shortDate, tagOf } from '../../lib/time';
 import { sf, type Symbol } from '../../ui/Icon';
 
 /** The discussions the student has opened here, which are read from then on. */
@@ -51,15 +51,7 @@ export function displayName(fullName: string): string {
 }
 const idIn = (fullName: string) => fullName.match(/^([^@]+)@/)?.[1].trim();
 
-const tag = (locale: Locale) => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
-
-/** The app's `Date.FormatStyle(date: .long, time: .shortened)`, which VoiceOver reads. */
-export function spokenLong(ms: number, locale: Locale): string {
-  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag(locale), { ...options, timeZone: 'Asia/Taipei' }).format(ms);
-  return [part({ dateStyle: 'long' }), part({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })].join(locale === 'en' ? ' at ' : ' ');
-}
-
-export const compareNames = (locale: Locale) => new Intl.Collator(tag(locale), { numeric: true, sensitivity: 'base' }).compare;
+export const compareNames = (locale: Locale) => new Intl.Collator(tagOf(locale), { numeric: true, sensitivity: 'base' }).compare;
 
 const comparable = (words: string) => words.replace(/\s/g, '').toLowerCase();
 

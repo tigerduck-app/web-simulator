@@ -68,9 +68,16 @@ export const dateTime = (ms: number, now = Date.now()) => `${shortDate(ms, now)}
 export const fullDateTime = (ms: number) => `${fullDate(ms)} ${hhmm(ms)}`;
 
 type Tongue = 'zh' | 'en';
-const tagOf = (locale: Tongue) => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
-const part = (ms: number, locale: Tongue, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(tagOf(locale), { ...options, timeZone: 'Asia/Taipei' }).format(ms);
+/** The app's language as Intl knows it. */
+export const tagOf = (locale: Tongue) => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
+/** Making one takes far longer than writing a date with it. */
+const formats = new Map<string, Intl.DateTimeFormat>();
+function part(ms: number, locale: Tongue, options: Intl.DateTimeFormatOptions): string {
+  const key = locale + JSON.stringify(options);
+  let format = formats.get(key);
+  if (!format) formats.set(key, (format = new Intl.DateTimeFormat(tagOf(locale), { ...options, timeZone: 'Asia/Taipei' })));
+  return format.format(ms);
+}
 
 /** The app's dayWeekdayString: 11/23 (Mon), 11/23 (一). One letter would stand for two days in English. */
 export const dayWeekday = (ms: number, locale: Tongue) => `${dayOf(ms)} (${part(ms, locale, { weekday: locale === 'zh' ? 'narrow' : 'short' })})`;
@@ -86,7 +93,10 @@ const LONG = { year: 'numeric', month: 'long', day: 'numeric' } as const;
 /** What VoiceOver says for each, as it reads the slashes out. */
 export const spokenDate = (ms: number, locale: Tongue) => part(ms, locale, LONG);
 export const spokenDateTime = (ms: number, locale: Tongue) => `${spokenDate(ms, locale)} ${hhmm(ms)}`;
+/** The app's `Date.FormatStyle(date: .long, time: .shortened)`. */
+export const spokenLong = (ms: number, locale: Tongue) => [spokenDate(ms, locale), hhmm(ms)].join(locale === 'en' ? ' at ' : ' ');
 export const spokenDay = (ms: number, locale: Tongue) => part(ms, locale, { weekday: 'long', month: 'long', day: 'numeric' }).replace('日 ', '日');
+export const spokenFullDay = (ms: number, locale: Tongue) => part(ms, locale, { dateStyle: 'full' }).replace('日 ', '日');
 /** The app's monthString: 2026/01. */
 export const monthText = (ms: number) => fullDate(ms).slice(0, 7);
 export const spokenMonth = (ms: number, locale: Tongue) => part(ms, locale, { year: 'numeric', month: 'long' });

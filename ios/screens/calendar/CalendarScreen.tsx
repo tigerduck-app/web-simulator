@@ -2,9 +2,9 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMotionValue } from 'motion/react';
 import { calendarEvents, type CalendarEvent } from '../../lib/academicCalendar';
 import { assignments } from '../../lib/assignments';
-import { k, useLocale, type Locale } from '../../lib/i18n';
+import { k, useLocale } from '../../lib/i18n';
 import { animateFrom, spring } from '../../lib/springs';
-import { DAY_MS, dayLabel, hhmm, monthText, spokenDay, spokenMonth, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
+import { DAY_MS, dayLabel, hhmm, monthText, spokenDay, spokenFullDay, spokenMonth, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { Disclosure } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
@@ -38,14 +38,6 @@ const monthOf = (ms: number) => { const { year, month } = taipei(ms); return yea
 const dayAt = (month: number, day: number) => Date.UTC(Math.floor(month / 12), month % 12, day) - 8 * 3600_000;
 const weeksOf = (month: number) => Math.ceil((taipei(dayAt(month, 1)).weekday % 7 + daysIn(month)) / 7);
 const daysIn = (month: number) => Math.round((dayAt(month + 1, 1) - dayAt(month, 1)) / DAY_MS);
-
-const formats = new Map<string, Intl.DateTimeFormat>();
-function format(ms: number, locale: Locale, options: Intl.DateTimeFormatOptions): string {
-  const key = locale + JSON.stringify(options);
-  let made = formats.get(key);
-  if (!made) formats.set(key, made = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-Hant-TW' : 'en-US', { ...options, timeZone: 'Asia/Taipei' }));
-  return made.format(ms);
-}
 
 export default function CalendarScreen({ embedded }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
@@ -141,7 +133,7 @@ function Month({ month, today, selected, byDay, onSelect }: {
           <div key={day} className="calendar-cell" style={i === 0 ? { gridColumnStart: taipei(day).weekday % 7 + 1 } : undefined}>
             <Pressable
               className="calendar-day body"
-              aria-label={t('a11y_calendar_day', format(day, locale, { dateStyle: 'full' }).replace('日 ', '日'), events.length)}
+              aria-label={t('a11y_calendar_day', spokenFullDay(day, locale), events.length)}
               aria-pressed={day === selected}
               data-today={day === today ? '' : undefined}
               onClick={() => onSelect(day)}

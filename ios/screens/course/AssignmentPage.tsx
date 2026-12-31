@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import type { Assignment } from '../../lib/assignments';
 import { demoTime, moodleCourse, text } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
-import { fullDateTime, monthShort, spokenDateTime, taipei, useNow, weekdayTime } from '../../lib/time';
+import { fullDateTime, monthShort, spokenDateTime, tagOf, taipei, useNow, weekdayTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { useCourseName, useOwnCourses } from '../classtable/tables';
 import { useReadsInbox } from '../inbox/items';
@@ -22,7 +22,7 @@ const MINUTE = 60;
 /** The app's `Duration.units(allowed: [.days, .hours, .minutes], width: .abbreviated, maximumUnitCount: 2)`. */
 function duration(ms: number, locale: Locale): string {
   let left = Math.floor(Math.max(ms / 1000, MINUTE));
-  const tag = locale === 'zh' ? 'zh-Hant-TW' : 'en-US';
+  const tag = tagOf(locale);
   const parts: string[] = [];
   for (const [unit, seconds] of [['day', 86_400], ['hour', 3600], ['minute', MINUTE]] as const) {
     const count = Math.floor(left / seconds);
