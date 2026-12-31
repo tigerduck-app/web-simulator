@@ -51,7 +51,7 @@ keeps that until the simulator starts again, so it is shot after all others.
 | `{ "tab": key }` | Taps a tab of the tab bar |
 | `{ "tap": target }` | Taps the middle of an element |
 | `{ "hold": target }` | Presses it for one second |
-| `{ "press": target, "ms": 400 }` | Presses it for that long. The app opens a menu higher the longer its button is held, up to 4 pt: `20` always gives the lowest |
+| `{ "press": target, "ms": 400 }` | Presses it for that long. The app opens a menu higher the longer its button is held, up to 4 pt: `20` gives the lowest, unless the computer is busy. Take such a shot again when its menu stands higher |
 | `{ "swipe": target, "dir": "left", "by": 80 }` | Drags from its middle by points, slowly, then lets go |
 | `{ "at": [x, y], "ms": 700 }` | Touches a point of the screen, to learn which control has it; without `ms` as a tap |
 | `{ "drag": [x, y], "to": [x, y] }` | Drags between two points of the screen, slowly, then holds before letting go |
