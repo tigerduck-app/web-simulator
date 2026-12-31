@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { useMotionValue } from 'motion/react';
 import { chase } from '../lib/chase';
 import { BAR_SWELLS, FIRST_VISIT, LEARNS, rises, TAB_HELD, TAB_HIGHER, TAB_SETTLES, TAB_WIDER, tabBetween, tabEnd, tabHeld, tabLetsGo, tabLook, VISIT, VISIT_RIGHT, type Sides } from '../lib/drop';
-import { secondButton } from '../lib/gesture';
+import { secondButton, useTrack } from '../lib/gesture';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { Icon, pictureOf, type Symbol } from './Icon';
 import { Motion } from './Motion';
@@ -106,6 +106,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
   const byPointer = useRef(false);
   const visited = useRef(new Set<T>());
   useEffect(() => void visited.current.add(selected), [selected]);
+  const track = useTrack();
   const stop = useRef<() => void>(undefined);
   // A frame between the end of the page and that of its effects would draw the drop into nothing.
   useLayoutEffect(() => () => stop.current?.(), []);
@@ -243,7 +244,6 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       else void animateTo(time, until, { duration: (until - lifted) * 1000, ease: 'linear', onComplete: settle });
     };
     const move = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
       const by = inBar(e.clientX) - start;
       hand.move(performance.now() / 1000, by);
       if (!dragged && Math.abs(by) < SLOP) return;
@@ -255,9 +255,9 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       if (!time.isAnimating()) draw(time.get());
       ticking = settling || hand.rests() ? 0 : requestAnimationFrame(tick);
     };
-    const lift = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
-      off();
+    const end = (e?: PointerEvent) => {
+      clearTimeout(holding);
+      if (!e) return;
       setTimeout(() => (byPointer.current = false), 250);
       const near = e.type === 'pointerup' && e.clientY > top - REACH && e.clientY < bottom + REACH;
       to = near ? tabAt(inBar(e.clientX)) : index;
@@ -265,28 +265,15 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       if (near) onSelect(tabs[to].id);
       leave();
     };
-    const off = () => {
-      clearTimeout(holding);
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', lift);
-      removeEventListener('pointercancel', lift);
-    };
     const holding = window.setTimeout(() => {
       if (!holdAt(start)) return;
       off();
       to = index;
       // The finger is still down, and the click that its lift makes chooses no tab.
-      const lifted = () => {
-        ended.abort();
-        setTimeout(() => (byPointer.current = false), 250);
-      };
-      const ended = new AbortController();
-      for (const end of ['pointerup', 'pointercancel']) addEventListener(end, lifted, { signal: ended.signal });
+      track(id, { end: () => setTimeout(() => (byPointer.current = false), 250) });
       leave();
     }, HOLD_MS);
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', lift);
-    addEventListener('pointercancel', lift);
+    const off = track(id, { move, end });
     const unsubscribe = time.on('change', draw);
     stop.current = () => {
       off();

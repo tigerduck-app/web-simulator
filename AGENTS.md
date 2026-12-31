@@ -57,7 +57,7 @@ patched over it from a screen's style.
 | `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
 | Glass | the class `glass`: `glass/` draws it from what the page shows behind (ADR 0003), `theme.css` where WebGL2 is missing; `data-glass-pill` marks the choice in it; on a sheet of its own ground, `--bar-lights` for the bar's symbols ; `glass-tinted` for `.glassProminent` and `.tint`, filled with `--fill` |
 | `.spring`, `.smooth`, `.snappy` | `animateTo(value, to, spring('name'))` of `lib/springs`, drawn by `ui/Motion` |
-| A drag, a long press | `usePan`, `useHold`, `useTakePointers` of `lib/gesture` |
+| A drag, a long press, any other press that follows its finger | `usePan`, `useHold`, `useTakePointers`, `useTrack` of `lib/gesture` |
 | Rows that come, go and close up | `lib/listMotion`, `lib/fold` |
 | `.contentTransition(.numericText())` | `useNumericText` of `lib/numericText`, each figure marked `data-numeric` |
 

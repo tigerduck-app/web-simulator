@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
-import { panClaims, secondButton, useTakePointers } from '../lib/gesture';
+import { secondButton, useTakePointers, useTrack } from '../lib/gesture';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
 import { SCROLL_WAITS_MS } from './Pressable';
 import { useOverlays, type MenuSection, type Peek } from './overlays';
@@ -24,8 +24,7 @@ export function ContextMenu({ sections, peek, part, className, style, children }
   const box = useRef<HTMLDivElement>(null);
   const { contextMenu } = useOverlays();
   const take = useTakePointers();
-  const letGo = useRef<() => void>(undefined);
-  useEffect(() => () => letGo.current?.(), []);
+  const track = useTrack();
   const size = useMotionValue(1);
   const held = () => (part ? box.current?.querySelector<HTMLElement>(part) : (box.current?.firstElementChild as HTMLElement | null | undefined));
   useEffect(() => size.on('change', (now) => {
@@ -49,28 +48,21 @@ export function ContextMenu({ sections, peek, part, className, style, children }
       onPointerDown={(event) => {
         if (event.button !== 0 || event.ctrlKey) return;
         const { pointerId, clientX, clientY } = event;
-        const end = () => {
-          clearTimeout(timer);
-          clearTimeout(grow);
-          if (size.get() !== 1) void animateTo(size, 1, spring('lift'));
-          removeEventListener('pointermove', move);
-          removeEventListener('pointerup', up);
-          removeEventListener('pointercancel', up);
-          panClaims.removeEventListener('claim', end);
-        };
-        const move = (e: PointerEvent) => e.pointerId === pointerId && Math.hypot(e.clientX - clientX, e.clientY - clientY) > SLOP && end();
-        const up = (e: PointerEvent) => e.pointerId === pointerId && end();
         const grow = setTimeout(() => prefersReducedMotion() || void animateTo(size, HELD, { duration: GROWS_MS, ease: grows }), SCROLL_WAITS_MS);
         const timer = setTimeout(() => {
-          end();
+          stop();
           take(pointerId);
           open();
         }, HOLD_MS);
-        addEventListener('pointermove', move);
-        addEventListener('pointerup', up);
-        addEventListener('pointercancel', up);
-        panClaims.addEventListener('claim', end);
-        letGo.current = end;
+        const stop = track(pointerId, {
+          move: (e) => Math.hypot(e.clientX - clientX, e.clientY - clientY) > SLOP && stop(),
+          end: () => {
+            clearTimeout(timer);
+            clearTimeout(grow);
+            if (size.get() !== 1) void animateTo(size, 1, spring('lift'));
+          },
+          yields: true,
+        });
       }}
     >
       {children}

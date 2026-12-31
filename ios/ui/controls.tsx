@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useMotionValue } from 'motion/react';
 import { BEHIND_FOR, between, dragged, dropLetsGo, END, look, UP, type Sides } from '../lib/drop';
-import { panClaims } from '../lib/gesture';
+import { panClaims, useTrack } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { SNAPPY } from '../lib/listMotion';
 import { animateTo, prefersReducedMotion } from '../lib/springs';
@@ -144,6 +144,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   /** Another segment than the chosen one under a finger: only its label answers, until the finger lifts. */
   const [touched, setTouched] = useState<number | null>(null);
   const byPointer = useRef(false);
+  const track = useTrack();
   const stop = useRef<() => void>(undefined);
   useEffect(() => () => stop.current?.(), []);
 
@@ -170,7 +171,6 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     byPointer.current = true;
     const node = box.current!;
     const labels = node.querySelectorAll('button');
-    const id = event.pointerId;
     const down = event.clientX;
     const { left: edge, width: drawn } = node.getBoundingClientRect();
     const zoom = drawn / node.offsetWidth;
@@ -248,7 +248,6 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       });
     };
     const move = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
       const far = (e.clientX - down) / zoom;
       if (!holds) {
         to = segmentAt((e.clientX - edge) / zoom);
@@ -289,8 +288,10 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
         begin();
       } else if (!still && !time.isAnimating()) settle();
     };
-    const lift = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
+    const end = (e?: PointerEvent) => {
+      gone = true;
+      panClaims.removeEventListener('claim', claimed);
+      if (!e) return;
       if (e.type === 'pointercancel') [goes, to] = [0, index];
       letGo();
       if (to !== index) onChange(options[to].value);
@@ -309,13 +310,6 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
         setTouched(null);
       }
     };
-    const off = () => {
-      gone = true;
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', lift);
-      removeEventListener('pointercancel', lift);
-      panClaims.removeEventListener('claim', claimed);
-    };
     setOff.jump(0);
     const unsubscribes = [time.on('change', draw), setOff.on('change', () => !settling && !time.isAnimating() && draw(time.get()))];
     stop.current = () => {
@@ -326,9 +320,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       setOff.stop();
       stop.current = undefined;
     };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', lift);
-    addEventListener('pointercancel', lift);
+    const off = track(event.pointerId, { move, end });
     panClaims.addEventListener('claim', claimed);
     // A page waits to see whether the finger scrolls; a label's fade does so in its style.
     let waits = 0;

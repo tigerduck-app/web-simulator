@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type Ref } from 'react';
-import { panClaims, useTakePointers } from '../lib/gesture';
+import { useTakePointers, useTrack } from '../lib/gesture';
 import { useLatest } from '../lib/latest';
 import { takesNearby } from '../lib/nearby';
 import { busy } from '../lib/springs';
@@ -58,9 +58,8 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Pressable({ press = 'fade', near: takes = press !== 'none' && press !== 'row', className, onPointerDown, ref, ...props }: Props) {
   const [pressed, setPressed] = useState(false);
   const flash = useRef<() => void>(undefined);
-  const letGo = useRef<() => void>(undefined);
   const take = useTakePointers();
-  useEffect(() => () => letGo.current?.(), []);
+  const track = useTrack();
 
   const follow = (button: HTMLButtonElement, { button: key, ctrlKey, pointerId: id, clientX, clientY }: Pick<PointerEvent, 'button' | 'ctrlKey' | 'pointerId' | 'clientX' | 'clientY'>) => {
     if (key !== 0 || ctrlKey || props.disabled) return;
@@ -69,7 +68,7 @@ export function Pressable({ press = 'fade', near: takes = press !== 'none' && pr
     lastPress.on = button;
     lastPress.over = -Infinity;
     const opens = props['aria-haspopup'] !== 'menu' ? undefined : setTimeout(() => {
-      end();
+      stop();
       take(id);
       button.click();
     }, OPENS_MS);
@@ -84,29 +83,19 @@ export function Pressable({ press = 'fade', near: takes = press !== 'none' && pr
       return e.clientX > box.left - REACH && e.clientX < box.right + REACH && e.clientY > box.top - REACH && e.clientY < box.bottom + REACH;
     };
     const move = (e: globalThis.PointerEvent) => {
-      if (e.pointerId !== id) return;
       isNear = near(e);
       if (shows) setPressed(isNear);
       if (!isNear) clearTimeout(opens);
     };
     const end = (e?: globalThis.PointerEvent) => {
-      if (e && e.pointerId !== id) return;
       clearTimeout(opens);
       clearTimeout(waiting);
       setPressed(false);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', end);
-      panClaims.removeEventListener('claim', claimed);
-    };
-    const claimed = () => end();
-    const up = (e: globalThis.PointerEvent) => {
-      if (e.pointerId !== id) return;
+      if (e?.type !== 'pointerup') return;
       // The browser clicks only what the finger lifts on; iOS still presses a control it left by a little.
       const outside = !button.contains(document.elementFromPoint(e.clientX, e.clientY));
       const presses = near(e);
       lastPress.over = performance.now();
-      end();
       if (presses && !shows) {
         setPressed(true);
         busy(1);
@@ -127,13 +116,9 @@ export function Pressable({ press = 'fade', near: takes = press !== 'none' && pr
       // One that moved the way the page scrolls would have scrolled it.
       else if (e.pointerType !== 'mouse' && Math.max(across, down) > SLOP && !(down > SLOP && button.closest('.page-scroll')) && !(across > SLOP && button.closest('.side-scroll'))) clickOnce(button);
     };
-    letGo.current = end;
+    const stop = track(id, { move, end, yields: true });
     flash.current?.();
     setPressed(shows);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', end);
-    panClaims.addEventListener('claim', claimed);
   };
 
   const own = useRef<HTMLButtonElement>(null);

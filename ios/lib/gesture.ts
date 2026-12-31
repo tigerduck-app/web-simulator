@@ -148,6 +148,9 @@ function keepInside(event: PointerEvent) {
 export function GestureScope({ children }: { children: ReactNode }) {
   const [gestures] = useState<Gestures>(() => ({ tracked: new Map(), swallowClickUntil: 0, swallowedAt: 0, downAt: 0, mouse: null }));
   useLayoutEffect(() => {
+    const over = new AbortController();
+    const { signal } = over;
+    const first = { capture: true, signal };
     const move = (event: PointerEvent) => onMove(gestures, event);
     const down = (event: PointerEvent) => {
       gestures.downAt = event.timeStamp;
@@ -163,30 +166,18 @@ export function GestureScope({ children }: { children: ReactNode }) {
     };
     const end = (event: PointerEvent) => onEnd(gestures, event);
     const click = (event: MouseEvent) => onClick(gestures, event);
-    window.addEventListener('pointermove', keepInside, true);
-    window.addEventListener('pointerup', keepInside, true);
-    window.addEventListener('pointerdown', down, true);
-    window.addEventListener('pointermove', lost, true);
-    window.addEventListener('pointerup', up, true);
-    window.addEventListener('pointermove', move, { passive: false });
-    window.addEventListener('pointerup', end);
-    window.addEventListener('pointercancel', end);
-    window.addEventListener('click', click, true);
+    window.addEventListener('pointermove', keepInside, first);
+    window.addEventListener('pointerup', keepInside, first);
+    window.addEventListener('pointerdown', down, first);
+    window.addEventListener('pointermove', lost, first);
+    window.addEventListener('pointerup', up, first);
+    window.addEventListener('pointermove', move, { passive: false, signal });
+    window.addEventListener('pointerup', end, { signal });
+    window.addEventListener('pointercancel', end, { signal });
+    window.addEventListener('click', click, first);
     // The browser's own menu has no place on a phone.
-    const none = (event: MouseEvent) => event.preventDefault();
-    window.addEventListener('contextmenu', none);
-    return () => {
-      window.removeEventListener('pointermove', keepInside, true);
-      window.removeEventListener('pointerup', keepInside, true);
-      window.removeEventListener('pointerdown', down, true);
-      window.removeEventListener('pointermove', lost, true);
-      window.removeEventListener('pointerup', up, true);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', end);
-      window.removeEventListener('pointercancel', end);
-      window.removeEventListener('click', click, true);
-      window.removeEventListener('contextmenu', none);
-    };
+    window.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
+    return () => over.abort();
   }, [gestures]);
   return createElement(GestureContext.Provider, { value: gestures }, children);
 }
@@ -195,6 +186,37 @@ function useGestures(): Gestures {
   const gestures = useContext(GestureContext);
   if (!gestures) throw new Error('usePan needs a GestureScope above it');
   return gestures;
+}
+
+interface Track {
+  move?: (event: PointerEvent) => void;
+  /** Heard once, with the event if the pointer lifted or was cancelled, without one if something else let go of it. */
+  end: (event?: PointerEvent) => void;
+  /** Lets go as soon as a drag, a scroll or a long press takes a pointer. */
+  yields?: boolean;
+}
+
+/** Follows one pointer wherever it goes until it lifts, or the element goes. What it returns lets go of the pointer sooner. */
+export function useTrack() {
+  const gone = useRef<AbortController>(undefined);
+  useEffect(() => () => gone.current?.abort(), []);
+  return (pointerId: number, { move, end, yields }: Track) => {
+    const over = new AbortController();
+    const { signal } = over;
+    const finish = (event?: PointerEvent) => {
+      if (signal.aborted) return;
+      over.abort();
+      end(event);
+    };
+    const stop = () => finish();
+    const its = (then: (event: PointerEvent) => void) => (event: PointerEvent) => event.pointerId === pointerId && then(event);
+    if (move) addEventListener('pointermove', its(move), { signal });
+    addEventListener('pointerup', its(finish), { signal });
+    addEventListener('pointercancel', its(finish), { signal });
+    if (yields) panClaims.addEventListener('claim', stop, { signal });
+    (gone.current ??= new AbortController()).signal.addEventListener('abort', stop, { signal });
+    return stop;
+  };
 }
 
 /** Returns what makes every press, scroll and pan let go of the fingers now down, for a long press that has taken them. */
@@ -232,27 +254,22 @@ export const secondButton = (event: ReactMouseEvent) => (event.nativeEvent as Po
 /** Calls `held` when a finger has stayed on the element for `ms`; the press, a scroll and the click then let go of it. */
 export function useHold(ms: number, held: (element: HTMLElement) => void) {
   const take = useTakePointers();
-  const letGo = useRef<() => void>(undefined);
-  useEffect(() => () => letGo.current?.(), []);
+  const track = useTrack();
   const onContextMenu = (event: ReactMouseEvent<HTMLElement>) => {
     if (secondButton(event)) held(event.currentTarget);
   };
   const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.button !== 0 || event.ctrlKey) return;
     const { pointerId, clientX, clientY, currentTarget: element } = event;
-    const end = (e?: Event) => {
-      if (e instanceof PointerEvent && e.pointerId !== pointerId) return;
-      if (e?.type === 'pointermove' && Math.hypot((e as PointerEvent).clientX - clientX, (e as PointerEvent).clientY - clientY) <= UIKIT_SLOP) return;
-      clearTimeout(timer);
-      for (const type of ['pointermove', 'pointerup', 'pointercancel']) removeEventListener(type, end);
-    };
     const timer = setTimeout(() => {
-      end();
+      stop();
       take(pointerId);
       held(element);
     }, ms);
-    letGo.current = end;
-    for (const type of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(type, end);
+    const stop = track(pointerId, {
+      move: (e) => Math.hypot(e.clientX - clientX, e.clientY - clientY) > UIKIT_SLOP && stop(),
+      end: () => clearTimeout(timer),
+    });
   };
   return { onPointerDown, onContextMenu };
 }

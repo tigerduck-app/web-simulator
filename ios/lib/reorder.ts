@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { useTakePointers } from './gesture';
+import { useTakePointers, useTrack } from './gesture';
 import { useLatest } from './latest';
 import { prefersReducedMotion } from './springs';
 
@@ -20,9 +20,7 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
   const tops = useRef(new Map<string, number>());
   const take = useTakePointers();
   const move = useLatest(onMove);
-  /** Lets go of the finger that is down. */
-  const drop = useRef(() => {});
-  useEffect(() => () => drop.current(), []);
+  const track = useTrack();
 
   const rows = () => [...(list.current?.querySelectorAll<HTMLElement>('[data-reorder]') ?? [])];
   const follow = useCallback(() => {
@@ -73,14 +71,7 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
       setDragged(id);
     };
     const timer = held ? window.setTimeout(lift, HOLD_MS) : 0;
-    const stop = () => {
-      clearTimeout(timer);
-      removeEventListener('pointermove', moved);
-      removeEventListener('pointerup', ended);
-      removeEventListener('pointercancel', ended);
-    };
     const moved = (e: PointerEvent) => {
-      if (e.pointerId !== pointerId) return;
       last = e.clientY;
       if (!lifted) return void (held && Math.hypot(e.clientX - clientX, e.clientY - clientY) > SLOP && stop());
       finger.current.y = e.clientY;
@@ -92,10 +83,9 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
       if (row) row.style.translate = `0 ${finger.current.top + finger.current.y - finger.current.from - row.offsetTop}px`;
       move.current(id, e.clientY, others);
     };
-    const ended = (e: PointerEvent) => {
-      if (e.pointerId !== pointerId) return;
-      stop();
-      if (!lifted) return;
+    const ended = (e?: PointerEvent) => {
+      clearTimeout(timer);
+      if (!e || !lifted) return;
       holds.current = false;
       const row = rows().find((one) => one.dataset.reorder === id);
       if (!row || prefersReducedMotion()) {
@@ -108,10 +98,7 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
       const settles = row.animate([{ translate: from }, { translate: '0 0' }], { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
       void settles.finished.catch(() => {}).then(() => setDragged((now) => (now === id && !holds.current ? null : now)));
     };
-    drop.current = stop;
-    addEventListener('pointermove', moved);
-    addEventListener('pointerup', ended);
-    addEventListener('pointercancel', ended);
+    const stop = track(pointerId, { move: moved, end: ended });
     if (!held) lift();
   };
 

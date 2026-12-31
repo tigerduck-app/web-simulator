@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { useMotionValue, useTransform } from 'motion/react';
-import { panClaims, usePan } from '../lib/gesture';
+import { usePan, useTrack } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { useLatest } from '../lib/latest';
 import { animateTo, spring } from '../lib/springs';
@@ -121,6 +121,7 @@ function Switch({ on, onChange, disabled }: { on: boolean; onChange: (on: boolea
   const [shown, setShown] = useState<boolean | null>(null);
   const from = useRef(0);
   const dragging = useRef(false);
+  const track = useTrack();
   const now = shown ?? on;
   const first = useRef(true);
 
@@ -164,26 +165,16 @@ function Switch({ on, onChange, disabled }: { on: boolean; onChange: (on: boolea
       aria-hidden="true"
       onPointerDown={(event) => {
         if (event.button !== 0 || disabled) return;
-        const { pointerId } = event;
         setHeld(true);
-        const end = (e?: PointerEvent) => {
-          if (e && e.pointerId !== pointerId) return;
-          removeEventListener('pointerup', end);
-          removeEventListener('pointercancel', end);
-          panClaims.removeEventListener('claim', claimed);
-          setHeld(false);
-          if (e?.type === 'pointerup') onChange(!on);
-        };
-        // Its own drag keeps the thumb; the page's scroll takes it away.
-        const claimed = () => {
-          if (!dragging.current) return end();
-          removeEventListener('pointerup', end);
-          removeEventListener('pointercancel', end);
-          panClaims.removeEventListener('claim', claimed);
-        };
-        addEventListener('pointerup', end);
-        addEventListener('pointercancel', end);
-        panClaims.addEventListener('claim', claimed);
+        track(event.pointerId, {
+          end: (e) => {
+            // Its own drag keeps the thumb; the page's scroll takes it away.
+            if (!e && dragging.current) return;
+            setHeld(false);
+            if (e?.type === 'pointerup') onChange(!on);
+          },
+          yields: true,
+        });
       }}
     >
       <span className="switch-track" />

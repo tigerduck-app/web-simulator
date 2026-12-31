@@ -578,6 +578,8 @@ function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean
 /** A finger that opened a menu and stays down chooses the row it lifts on; without a move only a back button's menu, `atOnce`. */
 function useSlideToChoose(panel: RefObject<HTMLElement | null>, atOnce: boolean) {
   useEffect(() => {
+    const gone = new AbortController();
+    const { signal } = gone;
     let over: HTMLElement | null = null;
     let pressedHere = false;
     const mark = (row: HTMLElement | null) => {
@@ -607,18 +609,12 @@ function useSlideToChoose(panel: RefObject<HTMLElement | null>, atOnce: boolean)
       mark(null);
       if (!pressedHere) row?.click();
     };
-    addEventListener('pointerdown', down, true);
-    addEventListener('pointermove', move);
-    addEventListener('touchmove', keep, { passive: false });
-    addEventListener('pointerup', up);
-    addEventListener('pointercancel', up);
-    return () => {
-      removeEventListener('pointerdown', down, true);
-      removeEventListener('touchmove', keep);
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', up);
-      removeEventListener('pointercancel', up);
-    };
+    addEventListener('pointerdown', down, { capture: true, signal });
+    addEventListener('pointermove', move, { signal });
+    addEventListener('touchmove', keep, { passive: false, signal });
+    addEventListener('pointerup', up, { signal });
+    addEventListener('pointercancel', up, { signal });
+    return () => gone.abort();
   }, [panel, atOnce]);
 }
 

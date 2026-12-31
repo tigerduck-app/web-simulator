@@ -195,14 +195,12 @@ function Root() {
       if (!isUsed) tell('touched');
       isUsed = true;
     };
-    addEventListener('message', onMessage);
-    addEventListener('keydown', onKey);
-    uses.forEach((name) => addEventListener(name, onUse, { capture: true, passive: true }));
-    return () => {
-      removeEventListener('message', onMessage);
-      removeEventListener('keydown', onKey);
-      uses.forEach((name) => removeEventListener(name, onUse, { capture: true }));
-    };
+    const gone = new AbortController();
+    const { signal } = gone;
+    addEventListener('message', onMessage, { signal });
+    addEventListener('keydown', onKey, { signal });
+    uses.forEach((name) => addEventListener(name, onUse, { capture: true, passive: true, signal }));
+    return () => gone.abort();
   }, []);
 
   return (

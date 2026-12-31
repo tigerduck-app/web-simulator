@@ -211,6 +211,8 @@ export function Page({ title, name, heading = 'leading', headingWidth = HEADING_
 
   // At the top, a finger's pull moves the sheet the page is in, unless that is at its largest and the page refreshes.
   useEffect(() => {
+    const gone = new AbortController();
+    const { signal } = gone;
     const node = scroller.current!;
     /** The finger that pulls: the first on the screen. Others change nothing. */
     let finger = 0;
@@ -283,18 +285,14 @@ export function Page({ title, name, heading = 'leading', headingWidth = HEADING_
       startY = null;
       held = pulling = false;
     };
-    node.addEventListener('touchstart', start, { passive: true });
-    node.addEventListener('touchmove', move, { passive: false });
-    node.addEventListener('touchend', end);
-    node.addEventListener('touchcancel', end);
-    panClaims.addEventListener('claim', claimed);
+    node.addEventListener('touchstart', start, { passive: true, signal });
+    node.addEventListener('touchmove', move, { passive: false, signal });
+    node.addEventListener('touchend', end, { signal });
+    node.addEventListener('touchcancel', end, { signal });
+    panClaims.addEventListener('claim', claimed, { signal });
     return () => {
       moved?.end(0, true);
-      panClaims.removeEventListener('claim', claimed);
-      node.removeEventListener('touchstart', start);
-      node.removeEventListener('touchmove', move);
-      node.removeEventListener('touchend', end);
-      node.removeEventListener('touchcancel', end);
+      gone.abort();
     };
   }, [sheet]);
 
@@ -380,6 +378,8 @@ const INSET = 3;
 function ScrollIndicator({ scroller, pull }: { scroller: RefObject<HTMLDivElement | null>; pull: MotionValue<number> }) {
   const thumb = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const gone = new AbortController();
+    const { signal } = gone;
     const page = scroller.current!;
     const node = thumb.current!;
     let held = false;
@@ -431,17 +431,14 @@ function ScrollIndicator({ scroller, pull }: { scroller: RefObject<HTMLDivElemen
       rest();
     };
     const stop = pull.on('change', place);
-    page.addEventListener('scroll', place, { passive: true });
-    page.addEventListener('wheel', roll, { passive: true });
-    for (const type of ['touchstart', 'mousedown']) page.addEventListener(type, grab, { passive: true });
-    for (const type of ['touchend', 'touchcancel', 'mouseup', 'blur']) window.addEventListener(type, free);
+    page.addEventListener('scroll', place, { passive: true, signal });
+    page.addEventListener('wheel', roll, { passive: true, signal });
+    for (const type of ['touchstart', 'mousedown']) page.addEventListener(type, grab, { passive: true, signal });
+    for (const type of ['touchend', 'touchcancel', 'mouseup', 'blur']) window.addEventListener(type, free, { signal });
     return () => {
       stop();
       clearTimeout(hiding);
-      page.removeEventListener('scroll', place);
-      page.removeEventListener('wheel', roll);
-      for (const type of ['touchstart', 'mousedown']) page.removeEventListener(type, grab);
-      for (const type of ['touchend', 'touchcancel', 'mouseup', 'blur']) window.removeEventListener(type, free);
+      gone.abort();
     };
   }, [scroller, pull]);
   return <div ref={thumb} className="page-thumb" aria-hidden="true" />;

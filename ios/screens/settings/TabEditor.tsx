@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { FEATURES, type Feature } from '../../features';
-import { useSwallowNextClick } from '../../lib/gesture';
+import { useSwallowNextClick, useTrack } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { SMOOTH, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
@@ -31,6 +31,7 @@ export function TabEditor() {
   const copy = useRef<HTMLDivElement>(null);
   const at = useRef({ x: 0, y: 0 });
   const swallow = useSwallowNextClick();
+  const track = useTrack();
   const body = useRef<HTMLDivElement>(null);
   useListMotion(body, dragged ? 'dragging' : tabs.join());
   useArrival(body);
@@ -48,8 +49,7 @@ export function TabEditor() {
       at.current = { x: box.left - origin.left + e.clientX - clientX, y: box.top - origin.top + e.clientY - clientY };
       if (copy.current) copy.current.style.translate = `${at.current.x}px ${at.current.y}px`;
     };
-    const moved = (e: globalThis.PointerEvent) => {
-      if (e.pointerId !== pointerId) return;
+    const move = (e: globalThis.PointerEvent) => {
       place(e);
       if (!lifted) {
         if (Math.hypot(e.clientX - clientX, e.clientY - clientY) < slop) return;
@@ -67,12 +67,8 @@ export function TabEditor() {
         return rest;
       });
     };
-    const ended = (e: globalThis.PointerEvent) => {
-      if (e.pointerId !== pointerId) return;
-      removeEventListener('pointermove', moved);
-      removeEventListener('pointerup', ended);
-      removeEventListener('pointercancel', ended);
-      if (lifted) {
+    const end = (e?: globalThis.PointerEvent) => {
+      if (e && lifted) {
         swallow(e);
         const ghost = copy.current?.cloneNode(true) as HTMLElement | undefined;
         if (ghost && !prefersReducedMotion()) {
@@ -83,9 +79,7 @@ export function TabEditor() {
       }
       setDragged(null);
     };
-    addEventListener('pointermove', moved);
-    addEventListener('pointerup', ended);
-    addEventListener('pointercancel', ended);
+    track(pointerId, { move, end });
   };
 
   const more = addable(tabs);
