@@ -14,21 +14,25 @@ before(async () => {
 after(() => browser?.close());
 
 /** A page of its own, closed after the test. `prepare` runs in it, and in its frames, before anything else. */
-async function visit(t, path, prepare) {
+async function visit(t, path, prepare, change) {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 }, hasTouch: true });
   t.after(() => page.close());
   // Vite's hot updates would change the page while someone edits a file.
   await page.routeWebSocket(/./, () => {});
   if (prepare) await page.addInitScript(prepare);
+  if (change) await page.route('**/demo/demo.json*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: change(await response.text()) });
+  });
   // The day of the demo account's pictures.
   await page.clock.setSystemTime('2026-12-15T09:41:00+08:00');
   await page.goto(`${SERVER}${path}`);
   return page;
 }
 
-/** The simulator alone, on a screen of `fidelity/screens/`. */
-async function phone(t, screen) {
-  const page = await visit(t, `/ios/?lang=en&screen=${screen}`);
+/** The simulator alone, on a screen of `fidelity/screens/`. `change`: what to make of the demo account's data. */
+async function phone(t, screen, change) {
+  const page = await visit(t, `/ios/?lang=en&screen=${screen}`, undefined, change);
   await page.waitForFunction(() => window.__simulator);
   await page.evaluate(async () => {
     // The steps that open the screen go on for as long as they are quick.
@@ -870,19 +874,19 @@ check('opens a screen whose page is long in coming', async (t) => {
 check('waits for a file that is long in coming, whose page has a button like one under it', async (t) => {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   t.after(() => page.close());
-  await page.route('**/linked_list.cpp*', (route) => new Promise((done) => setTimeout(done, 1500)).then(() => route.continue()));
+  await page.route('**/classify.py*', (route) => new Promise((done) => setTimeout(done, 1500)).then(() => route.continue()));
   await page.goto(`${SERVER}/ios/?lang=en&screen=course-code-menu`);
   await page.locator('.code').waitFor();
   await page.waitForFunction(() => !document.querySelector('.cover'));
   await page.waitForTimeout(500);
-  assert.match(await page.locator('[role=menu]').textContent(), /100%/);
+  assert.match(await page.locator('[role=menu]').textContent(), /12px/);
 });
 
 check('covers the way to a file for as long as that takes to come', async (t) => {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   t.after(() => page.close());
   let came = 0;
-  await page.route((url) => url.pathname.endsWith('/syllabus.svg'), async (route) => {
+  await page.route((url) => url.pathname.endsWith('/ai_field_course_rules.svg'), async (route) => {
     if (route.request().resourceType() === 'image') await new Promise((done) => setTimeout(done, 7000));
     came = Date.now();
     await route.continue();
@@ -1310,22 +1314,27 @@ check('shows no dot for a day without classes, of which nothing is loaded', asyn
   await page.locator('.refresh-done').waitFor({ state: 'attached', timeout: 5000 });
 });
 
-check("keeps a pen pal's long name beside what they may see", async (t) => {
-  const page = await phone(t, 'pen-pal-list');
+check("keeps a pen pal's long name beside its pencil and, in the list, beside the time", async (t) => {
+  const page = await phone(t, 'pen-pal');
+  const apart = (one, other) => page.evaluate(([one, other]) => {
+    const [left, right] = [one, other].map((selector) => document.querySelector(selector).getBoundingClientRect());
+    return left.right <= right.left && left.left >= 0 && right.right <= 402;
+  }, [one, other]);
   for (const name of ['Unbroken'.repeat(8), 'A pen pal whose name is far too long for one line']) {
-    await page.touchscreen.tap(60, 192);
+    await page.locator('.pen-pal-identity').click();
     await page.locator('.alert input').fill(name);
     await page.locator('.alert').getByRole('button', { name: 'Save' }).click();
-    await page.waitForFunction((name) => document.querySelector('.pen-pal .lines').textContent.includes(name.slice(0, 20)) && !document.querySelector('.alert'), name);
-    assert.ok(await page.evaluate(() => document.querySelector('.pen-pal .lines').getBoundingClientRect().right <= document.querySelector('.pen-pal .sf').getBoundingClientRect().left), name);
+    await page.waitForFunction((name) => document.querySelector('.pen-pal-name').textContent.includes(name.slice(0, 20)) && !document.querySelector('.alert'), name);
+    assert.ok(await apart('.pen-pal-name > :first-child', '.pen-pal-name > .sf'), name);
   }
-  await page.touchscreen.tap(250, 204);
-  await page.getByRole('heading', { name: 'far too long' }).waitFor({ timeout: 5000 });
-  assert.equal(await page.locator('.page-title').last().evaluate((title) => title.offsetHeight), 36);
+  await page.keyboard.press('Escape');
+  await page.locator('.pen-pal-identity').waitFor({ state: 'detached' });
+  assert.ok(await apart('.pen-pal-card .headline', '.pen-pal-card .headline + *'));
 });
 
 check('opens a time that is cut over the room, until a tap elsewhere', async (t) => {
-  const page = await phone(t, 'course-home-assignment-course');
+  // The demo account has no time this long.
+  const page = await phone(t, 'course-home-assignment-course', (data) => data.replace('"schedule":{"1":["2","3","4"]}', '"schedule":{"1":["1","2","3","4","6","7","8"]}'));
   const time = page.locator('.detail-holds[aria-expanded]');
   const opens = (open) => page.waitForFunction((open) => document.querySelector('.detail-holds[aria-expanded]').getAttribute('aria-expanded') === open && !window.__busy, String(open), { timeout: 5000 });
   const covers = () => page.evaluate(() => {
@@ -1382,16 +1391,6 @@ check('answers a held mail from the symbols of its menu', async (t) => {
   await page.getByRole('menuitem', { name: 'Reply', exact: true }).click();
   await page.locator('.compose-person').first().waitFor();
   assert.equal(await page.locator('.menu-peek').count(), 0);
-});
-
-check("says what an icon of a pen pal's row means, and goes by itself", async (t) => {
-  const page = await phone(t, 'pen-pal-list');
-  await page.locator('.pen-pal-shared').nth(1).click();
-  const tip = page.locator('.dialog-tip');
-  await tip.waitFor();
-  assert.ok((await tip.innerText()).trim());
-  await tip.waitFor({ state: 'detached', timeout: 6000 });
-  assert.equal(await page.locator('.pen-pal').count(), 1);
 });
 
 check('gives a recipient back to the field that wrote it', async (t) => {

@@ -3,7 +3,7 @@
 照著 App 逐頁重畫時遇到的例外：同一種東西在不同頁面長得不同、名稱不同或行為不同，而看不出原因。
 供 App 統一設計時挑選；統一後，模擬器這邊也能刪掉對應的特例，改用同一個元件。
 
-- 對照 v4.2.18（2026-12-30）。路徑以 `swift/TigerDuck/` 為起點，`F/` 是 `Features/`。
+- 對照 v4.3.0（2026-12-31）。路徑以 `swift/TigerDuck/` 為起點，`F/` 是 `Features/`。
 - 編號沿用第一版清單（v4.2.11），修好的不再列出。沒有檢查 Mac 版、小工具、登入導覽與「新功能」頁。
 
 ## 還在的
@@ -15,8 +15,33 @@
 | 6.13 | 中文介面的新郵件與信件內文，收件者與主旨是中文，副本與密件副本寫 Cc、Bcc。官方「郵件」的中文是「副本」「密件副本」 | `F/SchoolMail/Components/MailComposeFields.swift:24`，字串 `school_mail_cc`、`school_mail_bcc`、`school_mail_details_cc` | 改成中文 | 無 |
 | 6.14 | 信件列的左滑、長按選單與動作面板都能加旗標，打開信件後右上角的選單沒有 | `F/SchoolMail/MailMessageToolbar.swift:47` | 補上旗標 | 無 |
 
+### v4.3.0 新增，或這次才注意到
+
+| # | 現象 | 位置 | 建議 | 模擬器 |
+|---|---|---|---|---|
+| 8.1 | 首頁「置頂今日課程」的卡片不理會停課與改時間：停課的課照常顯示，改過時間的還是原來的時段。旁邊的時光機與課表都會標出來，同一張卡片的教室也會跟著改 | `F/Home/Components/TodayCourseCarousel.swift:161` | `times` 改用 `meetings` 的時間，停課時照時光機的卡片標示 | 無 |
+| 8.2 | 從通知或筆友清單打開筆友頁沒有返回鈕，只能右滑；從課表清單打開同一頁有。通知裡的公告、作業也都有 | `F/PenPals/PenPalsPage.swift:20`、`F/ClassTable/Sharing/ClassTableListView.swift:40`、`F/Inbox/InboxView.swift:58` | 都顯示返回鈕 | `PenPalPage` 的 `from` |
+| 8.3 | 筆友清單與配對請求可以下拉更新，但沒有狀態圓點，看不出有沒有在更新。其他能下拉更新的頁面都有 `SyncStatusDot` | `F/PenPals/PenPalsView.swift:81`、`F/PenPals/PenPalRequestsView.swift:42` | 標題旁加上 `SyncStatusDot` | 無 |
+| 8.4 | 示範帳號檢舉筆友、接受請求、重設連結時，提示都是「示範帳號無法新增筆友」，跟正在做的事對不上 | `F/ClassTable/Sharing/PenPalPrompts.swift:42` | 新增以外的動作另給一句，例如「示範帳號無法使用這項功能」 | 無 |
+| 8.5 | 示範帳號按「移除並封鎖」或「拒絕並封鎖」後，封鎖名單仍是空的 | `Stores/PenPalBlocks.swift` | 示範帳號也把人放進名單 | 無 |
+| 8.6 | 只分享社團的筆友，課表頁左上角的學期選單是空白的，那一列高了 5.7 pt，右邊仍寫「0 學分」 | `F/ClassTable/Components/ClassTableSemesterBar.swift:17` | 沒有學期時不顯示選單與學分 | `classtable.css` |
+| 8.7 | 課表格子裡的英文課名會斷在單字中間再被截掉，例如 Application/s of、Managemen/t、Psychopath/ology | `F/ClassTable/Components/TimetableCourseMenu.swift:41` | 先縮小到最長的單字放得下，再決定行數 | `Timetable.tsx` 的 `FittedName` |
+| 8.8 | 歷年成績列右邊的成績標籤最窄 64 pt 且置中，窄的標籤（A、B+）右緣跟寬的（待評分）不對齊 | `F/Score/Components/ScoreCourseRow.swift:95` | `frame(minWidth: 64, alignment: .trailing)` | `scores.css` |
+| 8.9 | 「待評分」與「停修」在成績列是 `Tint.grey`，點開後的面板是 `textSecondary`，兩個灰不同 | `F/Score/Components/ScoreCourseRow.swift:100`、`ScoreCourseDetailSheet.swift:139` | 都用 `Tint.grey` | `scores.css` |
+| 8.10 | 成績面板的「備註」標題比下面的卡片多縮排一次：`SectionHeader` 自己已有左右間距，外面又加了一次 | `F/Score/Components/ScoreCourseDetailSheet.swift:109` | 刪掉外面的 `.padding(.horizontal)` | `scores.css` |
+| 8.11 | 排名趨勢的分段控制固定寬 140 pt，英文的 Cumulative 放不下而被截掉 | `F/Score/Components/RankingsTrendCard.swift:39` | 改用 `.fixedSize()` 或較短的字 | 無 |
+| 8.12 | 英文的學期排名寫成 Rank 20(11)，括號前少一個空格；GPA 不計的學分英文寫 Skip，看不出意思 | 字串 `score_semester_ranking`、`score_credit_type_not_counted_short` | `Rank %1$s (%2$s)`；`Not counted` | 無 |
+| 8.13 | 切換成課程簡稱後，首頁時光機的卡片仍是全名，要離開再回來才更新 | `Models/Domain/CourseTimeSlot.swift:8` | `==` 除了 `id` 也比 `title` | 無 |
+| 8.14 | 首頁的卡片曾經變高過（例如正在上課）之後，內容變矮時高度縮不回來，下面的區塊低 1.7 pt，離開首頁再回來才恢復 | `UI/SharedUI/EqualHeightCards.swift:25` | 高度跟著內容更新，不只取最大值 | 無 |
+| 8.15 | VoiceOver 念作業時，兩個時間在中文介面用「, 」相連，只有一個時念「、」；時光機改過教室的卡片，教室前多念一個空格 | `F/Home/Components/UpcomingAssignmentRow.swift:93`、`TimeSlider/CourseTimeCard.swift:143` | 都用同一個系統清單格式 | 無 |
+| 8.16 | 課程改動的附註：停課、提早上課、延後下課若帶有說明，課程面板不會列出來，只有「附註」類的會 | `F/ClassTable/Components/CourseDetailChanges.swift:77`、`Models/Domain/CourseTimeSlot.swift:51` | `notes` 收進每一種改動的說明 | 無 |
+| 8.17 | 課程檔案的 `.txt` 用系統的快速查看開啟，`.md`、`.csv`、程式碼用 App 自己的檢視器，沒有字級與換行可調 | `F/Archive/TextFile.swift:31` | `.txt` 也走 App 的檢視器 | `FilePreview.tsx` |
+| 8.18 | 課程的成績頁展開評語時，那一列會被壓扁再彈開，整頁位移 10.67 pt | `F/CourseMoodle/MoodleGradesView.swift:200` | 評語不要放進 `ViewThatFits` 量高度的範圍 | `GradesPage.tsx` |
+| 8.19 | 下拉才出現的搜尋欄，搜尋沒有結果再清空後，停在高了 2 到 32 pt 的位置，要再捲一次才歸位 | `UI/SharedUI/PullToRevealSearch.swift:126` | 內容高度改變後再呼叫一次 `settle()` | 無 |
+
 ## 已修好
 
+- v4.3.0：沒有動到上面的舊項目。
 - v4.2.18：2.11、2.12、3.4、3.9、3.10、5.6、6.8、6.10、6.12，課程時間卡的小字，空教室日期選單的觸控範圍。其中 2.11 的網址列、3.4 的按鈕與圖示、3.10 的短面板、5.6 的加課照下面的決定不改。
 - v4.2.17：沒有動到上面的舊項目。2.12、5.6、6.11、6.12 與動畫是這版新增或這次才注意到的。
 - v4.2.15：沒有動到上面的項目。新增的「顯示退選課程」與旁邊的開關一致。
