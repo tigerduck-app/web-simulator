@@ -17,6 +17,8 @@ after(() => browser?.close());
 async function visit(t, path, prepare) {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 }, hasTouch: true });
   t.after(() => page.close());
+  // Vite's hot updates would change the page while someone edits a file.
+  await page.routeWebSocket(/./, () => {});
   if (prepare) await page.addInitScript(prepare);
   // The day of the demo account's pictures.
   await page.clock.setSystemTime('2026-12-15T09:41:00+08:00');
@@ -1376,7 +1378,7 @@ check('opens the mail whose page a held row shows, and leaves it unread until th
 
 check('answers a held mail from the symbols of its menu', async (t) => {
   const page = await phone(t, 'mail');
-  await page.locator('.mail-cell', { hasText: 'Coursera' }).click({ button: 'right' });
+  await page.locator('.mail-cell', { hasText: 'Chou Cheng-En' }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Reply', exact: true }).click();
   await page.locator('.compose-person').first().waitFor();
   assert.equal(await page.locator('.menu-peek').count(), 0);
