@@ -32,7 +32,7 @@ const pictures = (platform: string) => readdirSync(at(`public/${platform}/poster
 export default defineConfig({
   define: { __PICTURES__: { ios: pictures('ios'), android: pictures('android') } },
   plugins: [react(), board(), licences()],
-  server: { port: 5190, strictPort: true, watch: { ignored: ['**/.cache/**'] } },
+  server: { port: 5190, strictPort: true, watch: { ignored: ['**/.cache/**', '**/.claude/**'] } },
   build: {
     target: 'es2022',
     sourcemap: false,
