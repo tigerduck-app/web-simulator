@@ -40,7 +40,7 @@ function StorageRow({ kind }: { kind: StorageKind }) {
     <Row className="settings-storage">
       <span className="settings-tile" style={{ background: color }}><Icon name={icon} size={15} /></span>
       <span className="list-texts"><span className="lines">{t(title)}</span></span>
-      <span className="list-value digits">{fileSize(sizes[kind])}</span>
+      <span className="list-value body digits">{fileSize(sizes[kind])}</span>
       <Pressable className="settings-trash" aria-label={t('settings_storage_delete_kind', t(title))} disabled={!sizes[kind]} onClick={remove}><Icon name={sf('trash')} size={17} /></Pressable>
     </Row>
   );

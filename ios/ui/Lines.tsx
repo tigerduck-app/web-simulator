@@ -106,22 +106,27 @@ function Words({ text, lines, onCut }: { text: string; lines?: number; onCut?: (
   const [look, setLook] = useState<Look>(PLAIN_TEXT);
   const [at, setAt] = useState<number[]>();
   const [end, setEnd] = useState<number>();
+  const [rest, setRest] = useState(0);
   useLayoutEffect(() => {
     const { weight, title } = lookOf(node.current!);
-    setLook((now) => (now.weight === weight && now.title === title ? now : { weight, title }));
+    // Its marks move with it, and with them how wide the text is.
+    if (weight !== look.weight || title !== look.title) return setLook({ weight, title });
     const starts = breaksOf(text, node.current!);
     const limit = lines ?? (Number(getComputedStyle(node.current!.parentElement!).webkitLineClamp) || Infinity);
     const isCut = starts !== undefined && starts.length >= limit;
     setAt(isCut ? starts.slice(0, limit - 1) : starts);
+    const { drawn: size, inside, styled, fontWeight, fontFamily } = measured(node.current!);
+    // iOS makes a text as wide as whole pixels, and what stands beside it begins there.
+    const short = Math.ceil(inside * 3 - 0.05) / 3 - inside;
+    if (!starts && short > 1 / 64) setRest(short);
     if (isCut) {
-      const { drawn: size, inside, styled, fontWeight, fontFamily } = measured(node.current!);
       const measure = widthsOf(fontWeight, fontFamily);
       setEnd(cut(text, limit > 1 ? starts[limit - 2]! : 0, { room: inside, size, weight, styled, measure: (part) => measure(part, size) })[0]);
     }
     onCut?.(isCut);
-  }, [text]);
+  }, [text, look]);
   return (
-    <span ref={node} className={at ? 'words words-set' : 'words'}>
+    <span ref={node} className={at ? 'words words-set' : 'words'} style={rest ? { paddingRight: rest } : undefined}>
       {useMemo(() => drawn(text, at ?? [], end, look).map((line, i) => <Fragment key={i}>{i && text[at![i - 1]! - 1] !== '\n' ? <br /> : null}{line}</Fragment>), [text, at, end, look])}
     </span>
   );

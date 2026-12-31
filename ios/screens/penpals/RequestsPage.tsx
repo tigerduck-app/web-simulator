@@ -70,9 +70,9 @@ export function RequestsPage() {
                   </div>
                   {request.withdrawn ? null : (
                     <div className="request-answers">
-                      <Pressable className="request-accept semibold" onClick={accept}>{t('pen_pal_accept')}</Pressable>
+                      <Pressable className="request-accept" onClick={accept}><span className="headline">{t('pen_pal_accept')}</span></Pressable>
                       <span className="request-refuse">
-                        <Pressable onClick={() => drop(request.studentId)}>{t('pen_pal_refuse')}</Pressable>
+                        <Pressable onClick={() => drop(request.studentId)}><span className="body">{t('pen_pal_refuse')}</span></Pressable>
                         <i />
                         <Pressable
                           aria-label={more} aria-haspopup="menu"

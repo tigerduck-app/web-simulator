@@ -40,15 +40,16 @@
 .request-who > :nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .request-who :is(.subheadline, .footnote), .request-sent .footnote { color: var(--label-2); }
 .request-answers { display: flex; gap: 8px; }
-.request-accept, .request-refuse { flex: 1; height: 40px; border-radius: 20px; corner-shape: var(--capsule); text-align: center; }
+.request button { display: grid; place-content: center; }
+.request-accept, .request-refuse { flex: 1; height: 40px; border-radius: 20px; corner-shape: var(--capsule); }
 .request-accept { background: var(--accent); color: #fff; }
 .request-refuse { display: flex; align-items: center; background: var(--fill-3); }
-.request-refuse > button { height: 40px; flex: 1; text-align: center; }
-.request-refuse > :last-child { flex: none; width: 40px; display: grid; place-content: center; }
+.request-refuse > button { height: 40px; flex: 1; }
+.request-refuse > :last-child { flex: none; width: 40px; }
 .request-refuse > i { width: 0.33px; height: 20px; background: var(--separator); }
 /* The menu lies over the blue button too, whose hue iOS keeps out of its red. */
 :root[data-theme='dark']:has(.request-accept) .menu:has(> [data-glass-drawn]) .menu-destructive.menu-destructive > :is(.menu-label, .menu-icon) { mix-blend-mode: normal; color: rgb(255 112 119); }
-.request-circle { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-content: center; background: var(--fill-3); }
+.request-circle { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--fill-3); }
 .request-sent { gap: 12px; }
 .request-sent > :nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 

@@ -4,7 +4,7 @@ import { panClaims, usePan } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { useLatest } from '../lib/latest';
 import { animateTo, spring } from '../lib/springs';
-import { Lines, setText } from './Lines';
+import { Lines, LinesSpan, setText } from './Lines';
 import { Icon, sf, type Symbol } from './Icon';
 import { Motion } from './Motion';
 import { useOverlays, type MenuSection } from './overlays';
@@ -261,7 +261,7 @@ export function PickerRow<T extends string>({ title, value, options, onChange, d
     <div className="list-row" data-disabled={disabled ? '' : undefined}>
       <Pressable className="list-picker" aria-label={joined(title, chosen)} aria-haspopup="menu" disabled={disabled} onClick={() => menu(anchor.current!, pickerMenu(options, value, onChange), 'picker')}>
         <span className="list-texts"><span className="lines">{title}</span></span>
-        <span ref={anchor} className="list-picked"><span className="lines">{chosen}</span><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} /></span>
+        <span ref={anchor} className="list-picked"><LinesSpan>{chosen}</LinesSpan><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} /></span>
       </Pressable>
     </div>
   );

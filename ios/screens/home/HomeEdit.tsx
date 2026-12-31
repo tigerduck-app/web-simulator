@@ -8,6 +8,7 @@ import { BarButton, BarButtons } from '../../ui/bar';
 import { RemoveBadge, SectionHeader } from '../../ui/controls';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
+import { setText } from '../../ui/Lines';
 import { List, Row, Section } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, useSheet } from '../../ui/overlays';
@@ -125,7 +126,7 @@ export function HomeEditPage({ title, hidesBack, sections, root, onDone }: { tit
           return (
             <div key={section.id} data-section={section.id} data-item={section.id} data-drag="section" data-id={section.id} className="home-outline" data-lifted={lifted?.id === section.id ? '' : undefined}>
               <div className="home-handle" tabIndex={0} role="group" aria-label={name} onKeyDown={(event) => step(event, sections.map(({ id }) => id), section.id, (over) => move(section.id, over))}>
-                <Icon name={sf('line.3.horizontal', 'bold')} size={12} /><span className="caption-2">{t('home_section_drag_hint')}</span>
+                <Icon name={sf('line.3.horizontal', 'bold')} size={12} /><span className="caption-2">{setText(t('home_section_drag_hint'))}</span>
               </div>
               <SectionHeader title={name} />
               {section.type === 'todayCourses' ? <div className="home-shapes" aria-hidden="true"><Card /><i className="home-track" /></div>

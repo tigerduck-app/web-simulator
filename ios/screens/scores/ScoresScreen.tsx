@@ -72,7 +72,7 @@ function Credits({ label, value, color }: { label: string; value: number; color:
   return (
     <div className="card score-credit">
       <span className="caption">{label}</span>
-      <span><b className="large-title digits" style={{ color }}>{value}</b><span className="caption-2">{t('course_detail_credits_label')}</span></span>
+      <span><b className="large-title digits" style={{ color }}>{setText(String(value))}</b><span className="caption-2">{t('course_detail_credits_label')}</span></span>
     </div>
   );
 }
@@ -178,7 +178,7 @@ function CourseRow({ course }: { course: Grade }) {
             {course.distance ? <Icon name={sf('dot.radiowaves.left.and.right')} size={11} /> : null}
           </span>
           <span className="score-code">
-            <span className="caption">{course.code}</span><span>·</span><span className="caption">{credits}</span>
+            <span className="caption">{setText(course.code)}</span><span>·</span><span className="caption">{credits}</span>
             {badge ? <TintBadge text={badge} tint="var(--tint-grey)" /> : null}
             {course.dimension ? <span className="score-dimension caption-2 semibold">{course.dimension}</span> : null}
           </span>

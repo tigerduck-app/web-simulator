@@ -8,7 +8,7 @@ import { dateTime, dayWeekday, hhmm, spokenDay, spokenShortDate, timeRange } fro
 import { Disclosure } from '../../ui/controls';
 import { CopyValue, EmphasisCards, Fact } from '../../ui/detail';
 import { Icon, sf } from '../../ui/Icon';
-import { setLine } from '../../ui/Lines';
+import { setLine, setText } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { restBefore } from '../../ui/pageEnd';
@@ -113,7 +113,7 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
             <div className="course-change-grid subheadline digits">
               {changes.map((row) => (
                 <div key={row.day}>
-                  <span className="secondary" aria-label={spokenDay(row.day, locale)}>{dayWeekday(row.day, locale)}</span>
+                  <span className="secondary" aria-label={spokenDay(row.day, locale)}>{setText(dayWeekday(row.day, locale))}</span>
                   <span className="one-line" aria-label={row.spoken}>{setLine(row.summary)}</span>
                 </div>
               ))}

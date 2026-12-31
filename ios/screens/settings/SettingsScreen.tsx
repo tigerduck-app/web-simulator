@@ -184,7 +184,7 @@ function AccentRow({ onCustom }: { onCustom: () => void }) {
   return (
     <Row mark={t('settings_accent_color')}>
       <span className="settings-accents">
-        <span>{t('settings_accent_color')}</span>
+        <span className="body">{t('settings_accent_color')}</span>
         <span>
           {COLORS.map(([name, rgb]) => {
             const on = !custom && rgb === stops[0];

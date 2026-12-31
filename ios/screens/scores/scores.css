@@ -4,7 +4,7 @@
 .score-credits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .score-credit { padding: 12px; display: grid; gap: 4px; }
 .score-credit > .caption, .score-credit .caption-2 { color: var(--text-2); }
-.score-credit > span:last-child { display: flex; align-items: baseline; gap: 4.27px; }
+.score-credit > span:last-child { display: flex; align-items: baseline; gap: 4px; }
 .scores .large-title, .score-detail .large-title { font-family: var(--rounded); font-weight: 700; }
 
 .score-trend { padding: 12px; display: grid; gap: 8px; }
@@ -26,14 +26,14 @@
 .gpa-ring { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
 .gpa-rule { stroke: rgb(from var(--text) r g b / 0.21); stroke-dasharray: 3 3; }
 .gpa-picked { fill: var(--text); }
-.gpa-summary { position: relative; display: flex; gap: 16.2px; }
+.gpa-summary { position: relative; display: flex; gap: 16px; }
 .gpa-cell { display: grid; gap: 2px; }
 .gpa-cell .caption-2 { color: var(--text-2); }
 
 .score-terms { display: grid; gap: 12px; }
 .score-term { width: 100%; height: 59.67px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .score-term > .sf { color: var(--text-2); }
-.score-facts { display: flex; gap: 8.22px; color: var(--text-2); }
+.score-facts { display: flex; gap: 8px; color: var(--text-2); }
 .score-facts > span { display: flex; align-items: center; gap: 3px; }
 .score-row { position: relative; margin-top: 0.33px; display: flex; }
 .score-course { flex: 1; min-width: 0; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
@@ -47,7 +47,7 @@
 .score-name > .sf { flex: none; color: var(--tint-sky); }
 .score-dimension { padding: 2px 6px; border-radius: 999px; corner-shape: var(--capsule); background: rgb(from var(--text) r g b / 0.08); }
 .score-course .score-lines { grid-template-columns: minmax(0, auto); gap: 4px; }
-.score-code { display: flex; align-items: center; gap: 4.15px; color: var(--text-2); }
+.score-code { display: flex; align-items: center; gap: 4px; color: var(--text-2); }
 .score-code .caption:first-child { font-family: ui-monospace, 'SF Mono', monospace; }
 .score-grade-place { flex: none; min-width: 64px; display: grid; justify-items: center; }
 .score-grade { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: calc(10px * var(--smooth)); corner-shape: var(--smooth-shape); font-family: var(--rounded); font-weight: 700; font-variant-numeric: tabular-nums; background: rgb(from currentColor r g b / 0.15); }

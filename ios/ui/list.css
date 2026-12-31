@@ -58,7 +58,7 @@
 .switch[data-disabled] { opacity: 0.5; }
 .list-switch { padding-right: 18px; }
 .list-picker { flex: 1; display: flex; align-items: center; min-height: 34.33px; margin: -7px 0; }
-.list-picked { display: flex; align-items: center; gap: 4.33px; color: var(--picked); }
+.list-picked { display: flex; align-items: center; gap: 4px; color: var(--picked); }
 
 .slide { position: relative; height: 24px; touch-action: pan-y; }
 .slide[data-disabled] { opacity: 0.5; }

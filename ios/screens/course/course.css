@@ -16,7 +16,7 @@
 .course-title button { flex: none; margin-top: 1px; color: var(--accent); }
 .course-changes { display: grid; gap: 8px; }
 .course-change-grid { display: grid; gap: 8px; }
-.course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16.33px; }
+.course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16px; }
 .course-assignment { display: flex; align-items: center; gap: 8px; padding: 16px; width: calc(100% - 32px); }
 .course-assignment-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .course-moodle { margin-top: 16px; }

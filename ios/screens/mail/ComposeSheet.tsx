@@ -7,7 +7,7 @@ import { useSettings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
 import { BarButton } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
-import { LinesSpan, setLine } from '../../ui/Lines';
+import { LinesSpan, setText } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
 import { useOverlays, useSheet, type AlertButton } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -288,7 +288,7 @@ function Line({ item, name, title, onClick, children }: { item?: string; name?: 
   const { t } = useLocale();
   return (
     <div className="compose-line" data-item={item} onClick={onClick}>
-      <span key={title} className="compose-label" data-item={name && `${name}: ${title}`}>{setLine(t('school_mail_field_label', title))}</span>
+      <span key={title} className="compose-label" data-item={name && `${name}: ${title}`}>{setText(t('school_mail_field_label', title))}</span>
       {children}
     </div>
   );

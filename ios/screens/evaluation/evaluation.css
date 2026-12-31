@@ -38,7 +38,6 @@
 /* In English iOS counts the space a line breaks at. */
 .evaluation-choice[data-below] .evaluation-question:lang(en):has(.words-set) { padding-right: 0.27em; }
 .evaluation-choice[data-below] .list-picked { margin-right: 0; }
-.evaluation-choice[data-below] .list-picked:lang(en) { position: relative; left: -0.33px; }
 :root:not([data-theme='dark']) .evaluation-by-night, [data-theme='dark'] .evaluation-by-day { display: none; }
 /* A course the student has left. */
 .evaluation-withdrawn .list-texts > * { color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
