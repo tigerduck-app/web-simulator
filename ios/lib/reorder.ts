@@ -20,6 +20,9 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
   const tops = useRef(new Map<string, number>());
   const take = useTakePointers();
   const move = useLatest(onMove);
+  /** Lets go of the finger that is down. */
+  const drop = useRef(() => {});
+  useEffect(() => () => drop.current(), []);
 
   const rows = () => [...(list.current?.querySelectorAll<HTMLElement>('[data-reorder]') ?? [])];
   const follow = useCallback(() => {
@@ -105,6 +108,7 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
       const settles = row.animate([{ translate: from }, { translate: '0 0' }], { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
       void settles.finished.catch(() => {}).then(() => setDragged((now) => (now === id && !holds.current ? null : now)));
     };
+    drop.current = stop;
     addEventListener('pointermove', moved);
     addEventListener('pointerup', ended);
     addEventListener('pointercancel', ended);

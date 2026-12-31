@@ -1581,10 +1581,13 @@ check('opens a broken picture that a visitor attached', async (t) => {
 
 check('gives the keys back to a menu whose submenu closes', async (t) => {
   const page = await phone(t, 'course-code-sizes');
-  for (const left of [1, 0]) {
+  const press = async (left) => {
     await page.keyboard.press('Escape');
     await page.waitForFunction((left) => document.querySelectorAll('[role="menu"]').length === left, left, { timeout: 3000 });
-  }
+  };
+  await press(1);
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /size/i);
+  await press(0);
 });
 
 check('opens no pen pal that was held and let go', async (t) => {
@@ -1601,4 +1604,42 @@ check('opens no pen pal that was held and let go', async (t) => {
   assert.equal(await pages.count(), before);
   await page.mouse.click(x, y);
   await page.waitForFunction((before) => document.querySelectorAll('.nav-page').length > before, before);
+});
+
+check('opens no attachment over another tab', async (t) => {
+  const page = await phone(t, 'mail-attachments');
+  let arrives;
+  const waits = new Promise((done) => (arrives = done));
+  const asked = new Promise((done) => void page.route('**/*.csv*', async (route) => {
+    done();
+    await waits;
+    await route.continue();
+  }));
+  await page.locator('.message-file', { hasText: '.csv' }).getByRole('button', { name: 'Open', exact: true }).click();
+  await asked;
+  await page.getByRole('tab', { name: 'Home' }).click();
+  const read = page.waitForResponse(/\.csv/);
+  arrives();
+  await (await read).finished();
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.preview').count(), 0);
+});
+
+check('moves no club once the list it was held in has closed', async (t) => {
+  const page = await phone(t, 'clubs');
+  const rows = page.locator('.sheet [data-reorder]');
+  const names = await rows.allInnerTexts();
+  const second = await rows.nth(1).boundingBox();
+  const [x, y] = [second.x + 120, second.y + second.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.locator('[data-dragged]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  await page.mouse.move(x, y - 30, { steps: 4 });
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'More actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Subscribe to clubs' }).click();
+  await rows.nth(1).waitFor();
+  assert.deepEqual(await rows.allInnerTexts(), names);
 });

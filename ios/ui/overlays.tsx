@@ -818,9 +818,10 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
       top: Math.min(HEIGHT - (from === 'bottom' ? 27.67 : 34) - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : 0)) : Math.ceil(top * 3 - 0.1) / 3) + (single && !lifts && from !== 'held' ? 1.33 : 0)),
     });
   }, [anchor, lifts, peek, from, grew, source, single]);
+  const opener = useRef<HTMLElement>(null);
   // Before it has its place it is hidden, and takes no focus.
   useLayoutEffect(() => {
-    if (place && !submenu) panel.current!.focus({ preventScroll: true });
+    if (place && !submenu) (opener.current ?? panel.current!).focus({ preventScroll: true });
   }, [place, submenu]);
 
   const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done, { glass });
@@ -856,7 +857,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
         const rows = [...(event.currentTarget.querySelector('.menu-over') ?? panel.current!).querySelectorAll<HTMLElement>('button:not(:disabled)')];
         const at = rows.indexOf(document.activeElement as HTMLElement);
         if (event.key === 'ArrowDown') rows[(at + 1) % rows.length]?.focus();
-        else if (event.key === 'ArrowUp') rows[(at - 1 + rows.length) % rows.length]?.focus();
+        else if (event.key === 'ArrowUp') rows.at(Math.max(at, 0) - 1)?.focus();
         else if (event.key === 'Escape') submenu ? setOpened(undefined) : leave();
         else return;
         event.preventDefault();
@@ -891,7 +892,11 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
       >
         <div ref={shell} className="menu-glass glass" />
         <div ref={content} className="menu-content">
-          <MenuRows sections={sections} choose={(item, row) => (item.items ? setOpened({ label: item.label, row: downOf(panel.current!, row) }) : leave(item.onSelect))} />
+          <MenuRows sections={sections} choose={(item, row) => {
+            if (!item.items) return leave(item.onSelect);
+            opener.current = row;
+            setOpened({ label: item.label, row: downOf(panel.current!, row) });
+          }} />
         </div>
       </div>
       {submenu && place ? <Submenu item={submenu} row={opened!.row} under={place} leaving={leaving} back={() => setOpened(undefined)} choose={(item) => leave(item.onSelect)} /> : null}

@@ -3,6 +3,7 @@ import type { MoodleFile } from '../../lib/demo';
 import { picturesLater } from '../../lib/background';
 import { later } from '../../lib/later';
 import { busy } from '../../lib/springs';
+import { useShows } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
 import { Downloads, fileKey, kindOf, type FileRef } from './moodle';
 
@@ -26,12 +27,13 @@ type Shown = Pick<MoodleFile, 'name' | 'body' | 'entries'> & { picture?: string 
 export function useShowFile(): (file: Shown) => void {
   const { sheet } = useOverlays();
   const reading = useRef(false);
-  // A file that is read after its page has gone opens over nothing.
+  // A file that is read after its page has gone, or behind another tab, opens over nothing.
+  const shows = useShows();
   const isOpen = useRef(true);
   useEffect(() => {
-    isOpen.current = true;
+    isOpen.current = shows;
     return () => void (isOpen.current = false);
-  }, []);
+  }, [shows]);
   const read = async (file: Shown) => {
     if (file.entries) return <ArchiveBrowser name={file.name} entries={file.entries} />;
     if (!file.picture && kindOf(file.name) === 'other') return <CodeViewer name={file.name} source={await loadText(bodyUrl(file.body!))} />;
