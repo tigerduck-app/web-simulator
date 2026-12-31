@@ -527,9 +527,10 @@ function useLeave(gone: LayerProps['gone']) {
   const done = useCallback((draws = false) => {
     if (over.current) return;
     over.current = !draws;
-    gone(draws);
+    // What it opens finds this layer's opener as long as the layer is there.
     after.current?.();
     after.current = undefined;
+    gone(draws);
   }, [gone]);
   const leave = useCallback((then?: () => void) => {
     after.current = then;
