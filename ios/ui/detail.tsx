@@ -51,14 +51,15 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
     const text = line.current!;
     const fits = (scale: number) => {
       text.style.fontSize = `${SIZE * scale}px`;
-      return text.offsetWidth <= text.parentElement!.clientWidth;
+      // iOS measures these letters a hair wider.
+      return text.getBoundingClientRect().width * 1.002 <= text.parentElement!.getBoundingClientRect().width;
     };
     let scale = 1;
     if (!fits(1)) {
       let over = 1;
       scale = SMALLEST;
       // As near as SwiftUI looks for it.
-      while (over - scale > 1 / 32) {
+      while (over - scale > 1 / 128) {
         const middle = (scale + over) / 2;
         if (fits(middle)) scale = middle;
         else over = middle;
@@ -102,7 +103,7 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
       <Motion className="detail-card-line title-2 semibold" aria-hidden={open} live={{ opacity: unshown }}>
         <span ref={line} aria-label={spoken} style={{ fontSize: SIZE * fit.scale }}>{shown ? han(shown) : '—'}</span>
       </Motion>
-      <Motion className="detail-card-whole" aria-hidden="true" live={{ opacity: share }}><span ref={whole}>{shown}</span></Motion>
+      <Motion className="detail-card-whole title-2 semibold" aria-hidden="true" live={{ opacity: share }}><span ref={whole}>{han(shown)}</span></Motion>
     </>
   );
   return (

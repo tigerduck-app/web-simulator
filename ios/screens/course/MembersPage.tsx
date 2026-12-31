@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { Avatar } from '../../ui/Avatar';
@@ -17,6 +17,7 @@ import { formatAddress } from '../mail/addresses';
 import { ComposeSheet } from '../mail/ComposeSheet';
 import '../mail/mail.css';
 import { HoldBar } from '../mail/sendHold';
+import { useKeepMembers } from '../settings/storage';
 import { DEPARTMENT_NAMES, isOwn, memberSections, moodlePage, roleTitle, type Member } from './moodle';
 import { Back, MoodleList } from './parts';
 
@@ -26,6 +27,8 @@ export function MembersPage({ course }: { course: MoodleCourse }) {
   const { settings, set } = useSettings();
   const [query, setQuery] = useState('');
   const sections = memberSections(course, query, settings, locale, t);
+  const keep = useKeepMembers();
+  useEffect(() => keep(course.courseNo), [course.courseNo]);
   return (
     <MoodleList
       className="members-list"

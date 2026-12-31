@@ -28,6 +28,8 @@ const ROOM_CODE = /^([A-Za-z0-9]{2}-[A-Za-z0-9]{3}(-[A-Za-z0-9])?|[A-Za-z0-9]{2}
 /** The size of a block's name, in points. */
 const NAME = 12.32;
 const LEAST = 0.7;
+/** The highest line iOS gives a name, as a share of its size; the lines of a club stand a little further apart. */
+const LINE = 1.204;
 /** How much iOS draws the letters of an English name closer, in points. */
 const TIGHT = 0.022;
 const FADE_OUT_MS = 100;
@@ -267,7 +269,11 @@ function FittedName({ name, assessment = false, over, under, lines, size, middle
       node.style.fontSize = `${Math.min(whole, quarters / 4)}px`;
       const broken = breaksWord(node);
       node.toggleAttribute('data-broken', broken);
-      if (node.scrollHeight <= node.clientHeight && !broken) return;
+      // The scroll height is a whole number, too coarse for a cell that is a fraction of a point too low.
+      const { height, lineHeight } = getComputedStyle(node);
+      const line = parseFloat(lineHeight);
+      const needs = Math.round((node.scrollHeight - 4) / line) * Math.min(line, LINE * parseFloat(node.style.fontSize)) + 4;
+      if (needs <= parseFloat(height) + 0.1 && !broken) return;
     }
     const letters = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;
     const range = document.createRange();

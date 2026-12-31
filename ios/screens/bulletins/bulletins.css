@@ -18,3 +18,5 @@
 .bulletin-page footer div { display: flex; flex-wrap: wrap; gap: 6px; }
 /* These texts are Chinese in the English app too, where iOS draws them with its Simplified Chinese font. */
 :lang(en) .bulletin, :lang(en) .bulletin-page { -webkit-locale: 'zh-Hans'; }
+/* In English iOS does not close up the empty half of a Chinese bracket. */
+:is(.bulletin, .bulletin-page):lang(en) .round-after-han { margin-left: 0; }

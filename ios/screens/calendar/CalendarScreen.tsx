@@ -9,6 +9,7 @@ import { Disclosure } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
+import { LinesSpan } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page, refreshed } from '../../ui/Page';
 import { Toggle, useJoined } from '../../ui/list';
@@ -185,7 +186,7 @@ function EventRow({ event, opens }: { event: CalendarEvent; opens?: boolean }) {
     <>
       <i className="calendar-dot" style={{ background: color }} />
       {event.allDay ? null : <span className="calendar-time">{hhmm(event.date)}</span>}
-      <span className="calendar-title lines">{event.title}</span>
+      <LinesSpan className="calendar-title">{event.title}</LinesSpan>
       {event.holiday === undefined ? <span className="caption" style={{ color }}>{label ? t(label) : 'Moodle'}</span> : (
         <>
           <span className="caption calendar-classes one-line">{t('calendar_holiday_notify_title')}</span>

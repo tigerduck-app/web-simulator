@@ -637,11 +637,13 @@ const PEEK = { left: 16, width: 370, height: (HEIGHT * 0.6 * 370) / 402 };
 /** Its menu stands this far under it, and ends here at the latest. */
 const PEEK_GAP = 16;
 const PEEK_END = 824;
-function grow(box: DOMRect): DOMRect {
+function grow(held: DOMRect): DOMRect {
+  const box = new DOMRect(held.x, held.y, toPixel(held.right) - toPixel(held.left), toPixel(held.bottom) - toPixel(held.top));
   const by = Math.min(LIFT, 1 + LIFT_MOST / Math.max(box.width, box.height), 370 / box.width);
   // Its sides are whole pixels. WebKit keeps lengths in 64ths of a point, a little under the app's.
   const [width, height] = [box.width, box.height].map((side) => Math.ceil(side * by * 3 - 0.05) / 3);
-  return new DOMRect(box.x - (width - box.width) / 2, Math.max(LIFT_TOP, box.y - (height - box.height) / 2), width, height);
+  // It stays 16 pt inside the screen.
+  return new DOMRect(Math.min(386 - width, Math.max(16, box.x - (width - box.width) / 2)), Math.max(LIFT_TOP, box.y - (height - box.height) / 2), width, height);
 }
 
 /** How close to the screen's sides a menu comes. */
