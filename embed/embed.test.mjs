@@ -1695,7 +1695,7 @@ check('sets every text by the rules of the language that was chosen in Settings'
 
 check('cuts a name of one long word at the end of its second line, of a file and of a course', async (t) => {
   const name = `${'Lecture_01_Introduction_to_Generative_AI_'.repeat(4)}final.csv`;
-  for (const [screen, old] of [['course-files', 'reviews.csv'], ['scores', '財務管理']]) {
+  for (const [screen, old] of [['course-files', 'reviews.csv'], ['scores', 'Financial Management']]) {
     const page = await phone(t, screen, (data) => data.replaceAll(old, name));
     const [height, line, over] = await page.evaluate(() => {
       const text = [...document.querySelectorAll('.lines')].find((one) => one.textContent.startsWith('Lecture_01'));
