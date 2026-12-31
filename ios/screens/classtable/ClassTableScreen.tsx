@@ -3,11 +3,11 @@ import { assignments, IgnoredAssignments, IgnoredCourses } from '../../lib/assig
 import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
 import { text, type DemoCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
-import { currentTerm, isAssessment, changedRoom, meetingsOn, tint, type Meeting } from '../../lib/schedule';
+import { currentTerm, isAssessment, changedRoom, meetingsOn, PERIODS, tint, type Meeting } from '../../lib/schedule';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
 import { HolidayClasses } from '../calendar/holidayClasses';
-import { hhmm, timeRange, useNow } from '../../lib/time';
+import { hhmm, MINUTE_MS, minutesOf, startOfTaipeiDay, timeRange, useNow } from '../../lib/time';
 import { HeaderMenu, SectionHeader } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
@@ -159,6 +159,7 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
         <div className="tt-bar">
           <Pressable
             className="tt-term"
+            data-none={hasTerm ? undefined : ''}
             aria-label={hasTerm ? `${t('class_table_semester_picker_label')}${locale === 'zh' ? '、' : ', '}${termLabel(term)}` : t('class_table_semester_picker_label')}
             aria-haspopup="menu"
             onClick={(event) => menu(event.currentTarget, [{
@@ -201,7 +202,11 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
   }, [courses, now, locale]);
   const row = useRef<HTMLDivElement>(null);
   useMouseScroll(row, 'x');
-  const ongoing = (meetings: Meeting[], at: number) => meetings.find((meeting) => meeting.start <= at && at < meeting.end);
+  const ongoing = (meetings: Meeting[], at: number) => meetings.find((meeting) => !meeting.cancelled && meeting.start <= at && at < meeting.end);
+  /** Only the class under way knows of a changed time; the other cards have the periods', a cancelled class's too. */
+  const usual = (meetings: Meeting[]): [string, string] => [
+    PERIODS.find(({ id }) => id === meetings[0].periods[0])!.start, PERIODS.find(({ id }) => id === meetings.at(-1)!.periods.at(-1))!.end,
+  ];
   if (!cards.length) return null;
   return (
     <section className="today">
@@ -219,23 +224,25 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
         {cards.map((meetings) => {
           const meeting = ongoing(meetings, now) ?? meetings[0];
           const live = ongoing(meetings, now);
-          const room = changedRoom(meeting.changes, t);
-          const ended = !live && meetings.at(-1)!.end <= now;
-          const end = (live ?? meetings.at(-1)!).end;
+          const room = meeting.cancelled ? null : changedRoom(meeting.changes, t);
+          const [start, end] = live ? [hhmm(live.start), hhmm(live.end)] : usual(meetings);
+          const minute = (now - startOfTaipeiDay(now)) / MINUTE_MS;
+          const progress = Math.max(0, (minute - minutesOf(start)) / (minutesOf(end) - minutesOf(start)));
+          const opacity = live || !progress ? undefined : progress >= 1 ? 0.35 : 1 - progress * 0.6;
           const isDue = due.has(meeting.course.courseNo);
           return (
             <Pressable
               key={meeting.course.courseNo}
               className={live ? 'card today-card today-now' : 'card today-card'}
-              style={{ ['--tint' as string]: tint(meeting.color, 0.3), opacity: ended ? 0.35 : undefined }}
-              aria-label={[live && t('course_card_current_class'), text(meeting.course.name, locale), room ?? meeting.room, t('a11y_time_range', hhmm(meeting.start), hhmm(end)), isDue && t('a11y_class_table_cell_assignment_indicator')].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
+              style={{ ['--tint' as string]: tint(meeting.color, 0.3), opacity }}
+              aria-label={[live && t('course_card_current_class'), text(meeting.course.name, locale), room ?? meeting.room, t('a11y_time_range', start, end), isDue && t('a11y_class_table_cell_assignment_indicator')].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
               onClick={() => onOpen(meeting.course, meeting)}
             >
               <span className={live ? 'headline lines today-name' : 'headline one-line'}><CourseName name={text(meeting.course.name, locale)} assessment={isAssessment(meeting.changes)} /></span>
               {meeting.room || room ? <span className={room ? 'caption changed-room' : 'caption secondary'}>{room ?? meeting.room}</span> : null}
               <span className="today-space" />
               {live ? <span className="today-progress"><i style={{ width: `${((now - live.start) / (live.end - live.start)) * 100}%`, background: meeting.color }} /></span> : null}
-              <span className="caption secondary">{timeRange(hhmm(meeting.start), hhmm(end))}</span>
+              <span className="caption secondary">{timeRange(start, end)}</span>
               {isDue ? <span className="today-badge"><Icon name={sf('book.fill')} size={14} /></span> : null}
             </Pressable>
           );

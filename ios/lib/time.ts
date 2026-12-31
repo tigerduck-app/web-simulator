@@ -104,6 +104,9 @@ export const weekdayTime = (ms: number, locale: Tongue) => `${part(ms, locale, {
 /** The app's TimeRange.text. Thin spaces, the first a no-break one, so a line breaks only after the dash. */
 export const timeRange = (start: string, end: string) => `${start}\u202f–\u2009${end}`;
 
+/** The app's TimeRange.partial, with only the ends that are given. */
+export const partialRange = (start: string, end: string) => (start && end ? timeRange(start, end) : end ? `–${end}` : start);
+
 /** Minutes after Taipei midnight for `HH:mm`. */
 export function minutesOf(text: string): number {
   const [h, m] = text.split(':').map(Number);

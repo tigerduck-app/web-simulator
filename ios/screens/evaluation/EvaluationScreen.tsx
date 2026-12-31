@@ -25,7 +25,7 @@ export default function EvaluationScreen({ embedded }: { embedded?: boolean }) {
   // As in the app, the demo account forgets what it sent once the page is left.
   const [done, setDone] = useState<ReadonlySet<string>>(() => new Set(all.filter((course) => course.done).map((course) => course.courseNo)));
   const [sending, setSending] = useState<readonly string[]>([]);
-  const pending = all.filter(({ courseNo }) => !done.has(courseNo)).map(({ courseNo }) => courseNo);
+  const pending = all.filter(({ courseNo, withdrawn }) => !withdrawn && !done.has(courseNo)).map(({ courseNo }) => courseNo);
   const finish = (sent: readonly string[]) => setDone((now) => new Set([...now, ...sent]));
 
   useEffect(() => {
@@ -69,10 +69,11 @@ export default function EvaluationScreen({ embedded }: { embedded?: boolean }) {
             return (
               <Row
                 key={course.courseNo}
-                navigates={!isDone && !isSending}
+                navigates={!isDone && !isSending && !entry.withdrawn}
+                className={entry.withdrawn ? 'evaluation-withdrawn' : undefined}
                 label={joined(course.name, about, isDone || isSending ? state : undefined)}
-                disabled={!isDone && !isSending && sending.length > 0}
-                onClick={isDone || isSending ? undefined : () => nav.push(<FormPage course={course} onSent={() => finish([course.courseNo])} />)}
+                disabled={!isDone && !isSending && !entry.withdrawn && sending.length > 0}
+                onClick={isDone || isSending || entry.withdrawn ? undefined : () => nav.push(<FormPage course={course} onSent={() => finish([course.courseNo])} />)}
                 trailing={isDone ? <Icon className="evaluation-done" name={sf('checkmark.circle.fill')} size={17} /> : isSending ? <i className="evaluation-sending" /> : null}
               >
                 <span className="list-texts">

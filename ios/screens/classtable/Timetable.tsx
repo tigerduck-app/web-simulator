@@ -3,15 +3,18 @@ import { isDayOff, TERMS } from '../../lib/academicCalendar';
 import type { ClubOccurrence } from '../../lib/clubs';
 import type { DemoCourse } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
-import { changedRoom, comingDay, isAssessment, meetingsOn, pastel, pastelOutline, PERIODS, tint, type Meeting, type Term } from '../../lib/schedule';
+import { changedRoom, comingDay, currentTerm, isAssessment, meetingsOn, pastel, pastelOutline, PERIODS, tint, type Meeting, type Term } from '../../lib/schedule';
 import { useSettings } from '../../lib/settings';
-import { DAY_MS, hhmm, MINUTE_MS, minutesOf, startOfTaipeiDay, taipei } from '../../lib/time';
+import { words } from '../../lib/words';
+import { DAY_MS, hhmm, MINUTE_MS, minutesOf, partialRange, startOfTaipeiDay, taipei } from '../../lib/time';
 import { text } from '../../lib/demo';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Icon, sf } from '../../ui/Icon';
 import type { MenuSection } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
+import { Shrunk } from '../../ui/Shrunk';
 import { CourseName } from '../course/CourseName';
+import { sameTerm } from './tables';
 
 const WEEKDAYS = [
   k('weekday_mon_short'), k('weekday_tue_short'), k('weekday_wed_short'), k('weekday_thu_short'), k('weekday_fri_short'),
@@ -85,6 +88,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
   const tiles = settings.visualPreset === 'tat';
   const side = tiles ? 20 : 36;
   const today = taipei(now).weekday;
+  const isCurrent = sameTerm(term, currentTerm(now));
 
   const { days, rows, meetings } = useMemo(() => {
     const week = (from: DemoCourse[]) => [1, 2, 3, 4, 5, 6, 7].flatMap((weekday) => meetingsOn(from, comingDay(weekday, now), locale));
@@ -111,7 +115,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
   const holidays = new Set(days.filter((day) => isDayOff(comingDay(day, now), attended)));
   const week = weekOf(term, startOfTaipeiDay(now));
   const minute = minutes(now);
-  const line = minute >= minutesOf(rows[0].start) && minute <= minutesOf(rows.at(-1)!.end) ? offsetOf(minute, rows) : null;
+  const line = isCurrent && minute >= minutesOf(rows[0].start) && minute <= minutesOf(rows.at(-1)!.end) ? offsetOf(minute, rows) : null;
 
   /** The line of the time over a block, for the copy that lifts when the block is held: iOS takes the line with it. */
   const lineOver = (weekday: number, top: number, height: number) =>
@@ -129,7 +133,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
     const moved = settings.showClassroom && !cancelled ? changedRoom(meeting.changes, t) : null;
     const state = left ? t('score_grade_withdrew') : cancelled ? t('course_card_cancelled') : null;
     const room = state ?? (settings.showClassroom ? moved ?? code : null);
-    const newTime = cancelled ? '' : `${meeting.startsAnew ? hhmm(meeting.start) : ''}${meeting.endsAnew ? `\u202f–\u2009${hhmm(meeting.end)}` : ''}`.trim();
+    const newTime = cancelled ? '' : partialRange(meeting.startsAnew ? hhmm(meeting.start) : '', meeting.endsAnew ? hhmm(meeting.end) : '');
     const assessment = isAssessment(meeting.changes);
     const notes = meeting.changes.filter((change) => change.kind === 'note').map((change) => text(change.note, locale)).filter(Boolean);
     const mark = left ? null : due.has(course.courseNo) ? 'due' : ignored.has(course.courseNo) ? 'ignored' : null;
@@ -157,10 +161,10 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
         {room ? (
           <span className={state ? 'tt-room tt-state' : moved ? 'tt-room tt-moved' : 'tt-room'} data-marked={mark ? '' : undefined}>
             {moved ? <Icon name={sf('arrow.left.arrow.right', 'bold')} size={8.38 * size} /> : null}
-            <span className="one-line">{room}</span>
+            <Shrunk least={0.6} fits={`${size} ${wide}`}>{room}</Shrunk>
           </span>
         ) : null}
-        {newTime ? <span className="tt-room tt-moved tt-time"><Icon name={sf('clock.fill', 'bold')} size={8.38 * size} /><span className="one-line digits">{newTime}</span></span> : null}
+        {newTime ? <span className="tt-room tt-moved tt-time"><Icon name={sf('clock.fill', 'bold')} size={8.38 * size} /><Shrunk least={0.6} fits={`${size} ${wide}`} className="digits">{newTime}</Shrunk></span> : null}
         {notes.length ? <span className="tt-note"><Icon name={sf('bubble.left.fill')} size={10} /></span> : null}
         {mark ? <span className="tt-mark">{mark === 'due' ? <Icon name={sf('book.fill')} size={8} /> : <IgnoredMark />}</span> : null}
         {outlined && !tiles ? <i className="tt-outline" /> : null}
@@ -182,7 +186,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
       {tiles ? rows.map(({ id }, index) => <i key={id} className="tt-band" style={{ gridArea: `${index + 2} / 1 / auto / -1` }} />) : null}
       <span className="tt-day secondary" data-shrunk={tiles && week !== null && week > 9 ? '' : undefined} style={{ gridArea: '1 / 1' }} aria-label={week === null ? undefined : t('a11y_class_table_week', week)}>{week === null ? null : `W${week}`}</span>
       {days.map((day, index) => (
-        <span key={day} className={holidays.has(day) ? 'tt-day secondary tt-holiday' : day === today ? 'tt-day tt-today' : 'tt-day secondary'} style={{ gridArea: `1 / ${index + 2}` }}>{t(WEEKDAYS[day - 1])}</span>
+        <span key={day} className={holidays.has(day) ? 'tt-day secondary tt-holiday' : isCurrent && day === today ? 'tt-day tt-today' : 'tt-day secondary'} style={{ gridArea: `1 / ${index + 2}` }}>{t(WEEKDAYS[day - 1])}</span>
       ))}
       {rows.map((row, index) => (
         <div key={row.id} className="tt-period" data-period={row.id} style={{ gridArea: `${index + 2} / 1` }}>
@@ -215,7 +219,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
             onClick={() => onClub(club)}
           >
             <BlockName name={club.clubName} over lines={3} size={size} middle={middleOf(taipei(club.start).weekday) + 1.5} />
-            <span className="tt-room one-line">{club.location}</span>
+            <span className="tt-room"><Shrunk least={0.6} fits={`${size} ${wide}`}>{club.location}</Shrunk></span>
             {lineOver(taipei(club.start).weekday, top, height)}
           </Pressable>
         );
@@ -231,8 +235,8 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
 
 /** A block's name, which shrinks to 0.7 of its size before a word is broken or the name is cut. */
 function BlockName({ name, ...rest }: BlockNameProps) {
-  // iOS leaves no Chinese character alone on the last line.
-  const kept = name.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}$)/u, '\u2060');
+  // iOS leaves no Chinese character alone on the last line that ends a longer word.
+  const kept = [...(words(name, 1).at(-1) ?? '')].length > 1 ? name.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}$)/u, '\u2060') : name;
   return <FittedName key={`${kept} ${rest.size} ${rest.lines} ${rest.over} ${rest.under} ${rest.middle}`} name={kept} {...rest} />;
 }
 
@@ -256,7 +260,7 @@ function FittedName({ name, assessment = false, over, under, lines, size, middle
     const node = block.current!;
     for (const scale of SCALES) {
       // A shrunk size is a whole number of half points, as iOS's, and of quarters near the smallest.
-      const steps = scale < 0.75 ? 4 : 2;
+      const steps = scale < 0.86 ? 4 : 2;
       node.style.fontSize = `${scale === 1 ? NAME * size : Math.floor(NAME * size * scale * steps) / steps}px`;
       if (node.scrollHeight <= node.clientHeight + 1 && !breaksWord(node)) return;
     }

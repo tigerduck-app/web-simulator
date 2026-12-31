@@ -25,6 +25,7 @@
     "settings-mail-notifications": { "title": "信件通知", "from": "settings", "steps": [{ "scrollTo": { "key": "school_mail_settings_notifications", "kind": "button" } }, { "tap": { "key": "school_mail_settings_notifications", "kind": "button" } }] },
     "settings-moodle-notifications": { "title": "Moodle 通知", "from": "settings", "steps": [{ "scrollTo": { "key": "moodle_notification_settings_title", "kind": "button" } }, { "tap": { "key": "moodle_notification_settings_title", "kind": "button" } }] },
     "settings-home": { "title": "首頁設定", "from": "settings-pages", "steps": [{ "tap": { "key": "feature_home", "kind": "text" } }] },
+    "settings-notifications-off": { "title": "關閉通知中心與筆友通知", "from": "settings", "steps": [{ "scrollTo": { "key": "settings_pen_pal_notifications", "kind": "switch" } }, { "tap": { "key": "inbox_notifications_title", "kind": "switch" } }, { "tap": { "key": "settings_pen_pal_notifications", "kind": "switch" } }, { "wait": 2500 }] },
     "settings-class-table": { "title": "課表設定", "from": "settings-pages", "steps": [{ "tap": { "key": "feature_class_table", "kind": "text" } }] },
     "settings-mail": { "title": "信箱設定", "from": "settings-pages", "steps": [{ "tap": { "key": "feature_school_mail", "kind": "text" } }] },
     "settings-sync": { "title": "TigerSync", "from": "settings-pages", "steps": [{ "tap": { "key": "cloud_sync_title", "match": "prefix", "kind": "button" } }] },

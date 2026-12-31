@@ -11,7 +11,7 @@ import { Disclosure } from '../../ui/controls';
 import { SearchField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { NothingFound } from '../../ui/NothingFound';
-import { PickerRow, Row, Section, useJoined } from '../../ui/list';
+import { PickerRow, Row, Section, ToggleRow, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
@@ -106,6 +106,8 @@ export default function SettingsScreen() {
         <Row title={t('bulletin_notifications_title')} navigates onClick={() => nav.push(<BulletinPushPage />)} />
         <Row title={t('school_mail_settings_notifications')} navigates closed={settings.mailSignedIn ? undefined : t('settings_gate_mail_sign_in')} onClick={() => nav.push(<MailNotificationsPage />)} />
         <Row title={t('moodle_notification_settings_title')} navigates onClick={() => nav.push(<MoodleNotificationsPage />)} />
+        <ToggleRow label={t('inbox_notifications_title')} on={settings.schoolSignedIn && settings.inboxNotifications} onChange={(on) => set('inboxNotifications', on)} />
+        <ToggleRow label={t('settings_pen_pal_notifications')} on={settings.schoolSignedIn && settings.penPalNotifications} onChange={(on) => set('penPalNotifications', on)} />
       </Section>
 
       <Section header={t('settings_section_pages')}>
