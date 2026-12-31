@@ -1,6 +1,19 @@
-.clamped { min-width: 0; overflow-wrap: anywhere; }
-/* iOS starts a line it cuts a little further in. */
-.clamped > .one-line { display: block; text-indent: 0.25px; }
+.clamped { --marks: 0.0165em; min-width: 0; overflow-wrap: anywhere; }
+.clamped > .one-line { display: block; }
+/* iOS's Chinese mark of a cut, three full stops as wide as a character. */
+.cut-mark { letter-spacing: 0.054em; }
+:is(.clamped, .moodle-text) .round-before-han { margin-right: -0.19em; }
+.moodle-text .round-after-han { margin-left: -0.19em; }
+.moodle-text .bracket-opens { margin-left: -0.142em; }
+.moodle-text .bracket-closes { margin-right: -0.142em; }
+.title-after-han { margin-left: -0.02em; }
+:is(.clamped, .moodle-text) .round-after-latin { margin-left: -0.275em; }
+.moodle-text .title-starts, .clamped > .title-starts:first-child, .clamped > br + .title-starts { margin-left: -0.54em; }
+.clamped .mark-within { margin-left: 0.02em; }
+h1 .mark-within { margin-left: -0.007em; }
+.clamped.semibold > .title-starts:first-child { margin-left: -0.5em; }
+.wide-mark + .title-starts { margin-left: -0.49em; }
+.title-closes:has(+ .wide-mark) { margin-right: -0.49em; }
 .wide-mark, .wide-mark > span.han { letter-spacing: 0.0165em; }
 .clamped .mark-ends { margin-right: -0.5em; }
 
@@ -12,6 +25,7 @@
 .course-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .course-stack > header, .detail-cards, .detail-facts, .course-changes { margin: 0 16px; }
 .course-inset { margin-left: 16px; margin-right: 16px; }
+.course-withdrawn { margin-top: 4px; color: var(--tint-red); }
 .course-title { display: flex; align-items: flex-start; gap: 12px; }
 .course-title h1 { flex: 1; min-width: 0; }
 :is(h1, h2) > .lines { display: block; }
@@ -20,8 +34,9 @@
 /* On the title's baseline iOS draws it half a pixel higher. */
 .course-title .sf { translate: 0 -0.22px; }
 .course-changes { display: grid; gap: 8px; }
+.course-change-grid, :is(.moodle-article, .course-root) h1 { --marks: 0.0165em; }
 .course-change-grid { display: grid; gap: 8px; }
-.course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16px; }
+.course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16.33px; }
 .course-assignment { display: flex; align-items: center; gap: 8px; padding: 16px; width: calc(100% - 32px); }
 .course-assignment-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .course-moodle { margin-top: 16px; }
@@ -36,6 +51,13 @@
 .grade-turn { position: absolute; inset: 0; }
 .grade-turn[data-pressed] + .grade { opacity: 0.75; }
 .grade-row > .grade { pointer-events: none; }
+/* Once a comment shows, SwiftUI gives the grade over it only its least height, 44 pt, and centres the page, now shorter, in the room for the whole. */
+.grades, .grade-row > .grade { transition: translate 0.25s ease-in-out; }
+.grades:has([data-shifted]) { translate: 0 10.67px; }
+.grade-row[data-shifted] > .grade { translate: 0 -10.67px; }
+.grade-row[data-open] > .grade { margin-bottom: -21.33px; }
+.grades:has([data-open]) { padding-bottom: 21.33px; }
+@media (prefers-reduced-motion: reduce) { .grades, .grade-row > .grade { transition: none; } }
 .grade-feedback { position: relative; animation: fade-in 0.25s ease-in-out; }
 .course-summary-open > :first-child { width: 100%; }
 .course-summary-open button { width: 44px; height: 44px; display: grid; place-content: start end; }
@@ -69,6 +91,7 @@
 .menu-lifted > .moodle-held { --lift-card: inherit; background: var(--card); border-radius: var(--lift-card); corner-shape: var(--smooth-shape); }
 /* As the press left it. */
 .menu-lifted > .moodle-held > * { opacity: 0.75; }
+.menu-lifted:has(> .discussion-card) { translate: 0 -0.4px; }
 .discussion-card { --menu-tint: currentColor; --lift-blur: 0 0 38px; --lift-shade: 0.288; }
 /* iOS leaves more room for the last symbol of two than the symbol's own. */
 .page:has(.moodle-body) .bar-symbol:last-child { width: 38.33px; }
@@ -76,7 +99,7 @@
 .moodle-count { width: 100%; min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 /* iOS measures the tallest symbol a pixel lower than its picture. */
 .moodle-count-icon { width: 28px; max-height: 21.67px; flex: none; display: grid; place-content: center; color: var(--accent); }
-.moodle-count-title { flex: 1; min-width: 0; }
+.moodle-count-title { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .moodle-count-end { flex: none; display: flex; align-items: center; gap: 8px; }
 
 .moodle-file { min-height: 44px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; }
@@ -112,7 +135,8 @@
 /* The rows take a touch from edge to edge; the card lies under them. */
 .members-rows { position: relative; margin: 0 -16px; }
 .members-rows > .card { position: absolute; inset: 0 16px; }
-.member-row { position: relative; width: 100%; padding: 8px 32px; display: flex; align-items: center; gap: 12px; }
+/* The 0.02: a browser counts in 64ths of a point, and in a long list what a row lacks adds up. */
+.member-row { position: relative; width: 100%; padding: 8.02px 32px 8px; display: flex; align-items: center; gap: 12px; }
 .member-row:not(:last-child)::after { content: ''; position: absolute; left: 80px; right: 16px; bottom: 0; border-top: 0.33px solid var(--separator); }
 .member-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .member-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
@@ -120,6 +144,8 @@
 .member-profile { display: grid; justify-items: center; gap: 16px; text-align: center; }
 .member-head { display: grid; justify-items: center; gap: 4px; }
 .member-head .avatar { margin-bottom: 4px; }
+/* WebKit measures a name that may break after its hyphen without the kerning there. */
+.member-head h1 { max-width: 100%; }
 .member-details { width: 100%; display: grid; gap: 12px; padding: 16px; text-align: left; }
 /* The app names a smaller box than it draws the address in: iOS measures the link at the size it may shrink to. */
 .member-cut { display: block; }
@@ -139,6 +165,8 @@
 .discussion-first { display: flex; align-items: baseline; gap: 8px; }
 .discussion-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
 .discussion-title > .clamped { flex: 1; }
+/* In these cells iOS draws the line it cuts a pixel lower. */
+.discussion-card > .clamped > .one-line { position: relative; top: 0.33px; }
 .discussion-title .unread-dot { translate: 0 -2.5px; }
 .discussion-pin { color: #ff9500; }
 /* A symbol's foot is under the line its text stands on. */
@@ -160,7 +188,7 @@
 .post-text { padding: 12px; display: grid; gap: 8px; }
 .post-text[data-first] { padding: 16px; }
 /* SF's semibold is 590 to iOS and 600 to a page. */
-.post .title-3:lang(en) { font-variation-settings: 'wght' 590; }
+:is(.post .title-3, .discussion-title > .semibold, .moodle-article h2.headline):lang(en) { font-variation-settings: 'wght' 590; }
 .post-head { display: flex; align-items: center; gap: 8px; }
 .post-answers { display: flex; align-items: center; gap: 8px; }
 .post-deleted { font-style: italic; font-synthesis: none; color: var(--text-2); }
@@ -169,6 +197,7 @@
 
 .files-section { display: grid; gap: 8px; padding: 4px 0; }
 .files-section h2 { padding: 0 16px; margin-top: 8px; }
+.files-section h2 .round-after-han { position: relative; left: 0.33px; margin-left: calc(-0.2em + 0.5px); }
 .files-section:first-child h2 { margin-top: 0; }
 .archive { padding: 12px 16px; }
 
@@ -182,7 +211,7 @@
 .preview-page[data-loaded] { visibility: visible; }
 .preview-page img { display: block; background: #fff; }
 /* PDFKit shows the page between two pixels; only a layer lies there. */
-.preview-pdf img { box-shadow: 0 0 7px rgb(0 0 0 / 0.09), 0 0 36px rgb(0 0 0 / 0.02); will-change: transform; translate: -0.05px 0; }
+.preview-pdf img { box-shadow: 0 0 7px rgb(0 0 0 / 0.09), 0 0 36px rgb(0 0 0 / 0.02); will-change: transform; translate: -0.05px -0.22px; }
 /* A picture stands in the middle, on the theme's own ground. */
 .sheet:has(> .preview-picture) { --sheet-bg: light-dark(#fff, #000); }
 .preview.preview-picture .preview-page { padding: 0; }
@@ -196,6 +225,12 @@
 .preview.preview-office > .page-edge[data-step='1'] { height: 116px; --fades: 0px; opacity: 1 !important; border-bottom: 0.33px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)); background: var(--band); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .preview-presentation .preview-page { padding: 4px 0 0 5.5px; }
 .preview-spreadsheet .preview-page { padding: 3.8px 0 0 8px; }
+/* WebKit draws no collapsed border as thin as these. */
+.preview-spreadsheet .preview-page:has(table) { padding: 1.56px 0 0 3.28px; }
+.preview-page table { transform-origin: 0 0; border: 0 solid #ddd; border-width: 1px 0 0 1px; border-spacing: 0; font: 10px / 11.57px Verdana, sans-serif; color: #000; }
+.preview-page td { padding: 5px; border: 0 solid #ddd; border-width: 0 1px 1px 0; }
+.preview-plain { padding: 124px 5px 90px; font-size: 14px; line-height: 16.71px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.preview.preview-text .page-content { place-content: start; }
 :root:has(.preview.preview-office) .status { color: #000; }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
 /* Quick Look puts its symbols two pixels lower than the pages do. */
@@ -208,8 +243,7 @@
 .preview-pages:lang(en) { width: 104.33px; }
 @keyframes preview-pages-go { to { opacity: 0; visibility: hidden; } }
 .preview-pages.glass::before { background: rgb(133 133 133); }
-.preview-tools { position: absolute; z-index: 11; left: 28px; right: 28px; bottom: 28px; display: flex; justify-content: space-between; }
-.preview-tools .bar-glass { height: 48px; margin-top: 0; padding: 5px; gap: 14px; border-radius: 24px; }
+.preview-tools .bar-glass { gap: 14px; }
 .preview-tools .bar-glass .bar-item { width: 41.83px; height: 38px; padding: 0.67px 0 0; }
 .preview-tools .bar-glass .bar-item:only-of-type { width: 38px; }
 
@@ -220,10 +254,10 @@
 .grade-total-line { display: flex; align-items: baseline; gap: 8px; }
 .grade-total-line > :first-child { flex: 1; }
 .grade { min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-.grade-line { flex: 1; min-width: 0; margin: -0.1px 0 -0.07px; display: flex; align-items: baseline; gap: 12px; }
+.grade-line { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
 .grade-icon { width: 28px; height: 26px; margin-bottom: -4px; flex: none; align-self: flex-start; display: grid; place-content: center; color: var(--accent); }
-.grade-name { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.grade-name > .sf { margin-block: -0.33px; }
+.grade-name { flex: 1; min-width: 0; margin-bottom: -0.25px; display: grid; gap: 4px; }
+.grade-name > .sf { margin-block: -0.35px; }
 .grade-points { flex: none; display: grid; justify-items: end; gap: 2px; }
 .grade-feedback { padding: 0 16px 12px 56px; }
 
@@ -257,16 +291,15 @@
 .assignment-online { padding: 12px 16px; }
 .assignment-comments { display: grid; gap: 12px; padding-top: 4px; }
 .assignment-comment { padding: 12px 16px; display: grid; gap: 4px; }
-/* Drawn a little higher, for WebKit rounds down; the page keeps its height, on which its end depends. */
-.assignment-graded { position: relative; top: -0.17px; padding-top: 8.27px; }
+.assignment-graded { padding-top: 8px; }
 .assignment-grade { padding: 16px; display: grid; gap: 12px; }
 .assignment-score { display: flex; align-items: baseline; gap: 8px; }
 .assignment-score > :first-child { font-size: 44px; line-height: 52.67px; font-weight: 700; color: var(--accent); }
 .assignment-feedback { position: relative; top: -0.08px; display: grid; gap: 4px; }
 .assignment-submit { position: absolute; z-index: 11; left: 16px; right: 16px; bottom: 91px; }
 .sheet .assignment-submit { bottom: 42px; }
-.assignment .page-scroll { padding-bottom: 149.33px; }
-.sheet .assignment .page-scroll { padding-bottom: 100.33px; }
+.assignment:has(.assignment-submit) .page-scroll { padding-bottom: 149.33px; }
+.sheet .assignment:has(.assignment-submit) .page-scroll { padding-bottom: 100.33px; }
 
 /* ---------- Source code, in a theme of its own ---------- */
 
@@ -274,22 +307,21 @@
 .code[data-theme='dark'] { --bg: #1f1f24; --text: #fff; --text-2: rgb(255 255 255 / 0.6); --label: #fff; --glass: rgb(255 255 255 / 0.122); color: var(--text); }
 .code[data-theme='light'] { --text: #000; --text-2: rgb(0 0 0 / 0.6); --label: #000; --glass: rgb(255 255 255 / 0.45); color: var(--text); }
 .code .page { background: var(--bg); }
-.code-lines { padding: 16px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: var(--row); user-select: text; -webkit-user-select: text; }
+/* TextKit 2: SF Mono's own line, the numbers in the margin of the text. */
+.code-lines { --ascent: 0.952em; padding: 16px 16px 16px calc(16px + var(--gutter)); font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: 1.1934; white-space: pre; tab-size: 4; user-select: text; -webkit-user-select: text; }
+.code-lines[data-wraps] { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-lines:not([data-wraps]) { width: max-content; min-width: 100%; }
 .code .page-scroll:has(.code-lines:not([data-wraps])) { overflow-x: auto; touch-action: pan-x pan-y; }
-.code-line { display: flex; align-items: baseline; gap: 12px; min-height: var(--line); }
-.code-line[data-blank] { height: var(--blank); min-height: 0; }
-.code-number { flex: none; text-align: right; color: var(--text-2); user-select: none; -webkit-user-select: none; }
-.code-text { flex: 1; white-space: pre; }
-[data-wraps] .code-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.code-joined { white-space: nowrap; }
-.code-text [data-kind='doctag'] { font-weight: 700; }
-[data-theme='light'] .code-text { --comment: #007400; --keyword: #aa0d91; --string: #c41a16; --number: #1c00cf; --meta: #643820; --type: #5c2699; --class: #5c2699; }
-[data-theme='dark'] .code-text { --comment: #6c7986; --keyword: #fc5fa3; --string: #fc6a5d; --number: #41a1c0; --meta: #fc5fa3; --type: #d0a8ff; --class: #41a1c0; }
-[data-kind='comment'], [data-kind='doctag'] { color: var(--comment); }
-[data-kind='keyword'], [data-kind='literal'] { color: var(--keyword); }
+.code-line { position: relative; }
+.code-number { position: absolute; right: calc(100% + 12px); color: var(--text-2); user-select: none; -webkit-user-select: none; }
+.code-lines[data-spaces] [data-kind='space'] {
+  --mark: max(1px, var(--ascent) * 0.12);
+  background: radial-gradient(circle at 50% calc(var(--ascent) * 0.7), color-mix(in srgb, var(--text-2) 70%, transparent) calc(var(--mark) / 2 - 0.17px), transparent calc(var(--mark) / 2 + 0.17px)) 0 0 / 1ch 100%;
+}
+[data-theme='light'] .code-lines { --comment: #007400; --keyword: #aa0d91; --string: #c41a16; --title: #1c00cf; --type: #5c2699; }
+[data-theme='dark'] .code-lines { --comment: #6c7986; --keyword: #fc5fa3; --string: #fc6a5d; --title: #41a1c0; --type: #d0a8ff; }
+[data-kind='comment'] { color: var(--comment); }
+[data-kind='keyword'] { color: var(--keyword); }
 [data-kind='string'] { color: var(--string); }
-[data-kind='number'], [data-kind='title'] { color: var(--number); }
-[data-kind='meta'] { color: var(--meta); }
-[data-kind='type'], [data-kind='built_in'], [data-kind='params'] { color: var(--type); }
-[data-kind='class'] { color: var(--class); }
+[data-kind='number'], [data-kind='title'] { color: var(--title); }
+[data-kind='built_in'], [data-kind='params'] { color: var(--type); }

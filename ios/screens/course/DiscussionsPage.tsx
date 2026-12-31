@@ -5,6 +5,7 @@ import { useCardBody } from '../../lib/look';
 import { useSettings } from '../../lib/settings';
 import { dateTime, fullDateTime, listDate, spokenDateTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
+import { useReadsInbox } from '../inbox/items';
 import { Avatar } from '../../ui/Avatar';
 import { UnreadDot } from '../../ui/controls';
 import { ContextMenu } from '../../ui/ContextMenu';
@@ -14,8 +15,8 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { NothingFound } from '../../ui/NothingFound';
 import { MemberPage } from './MembersPage';
-import { announcementsOf, forumOf, memberOf, moodlePage, plainText, ReadDiscussions, spokenLong, threadOf, type Discussion, type Post } from './moodle';
-import { Clamped, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
+import { announcementsOf, forumsOf, isUnread, memberOf, moodlePage, plainText, ReadDiscussions, spokenLong, threadOf, type Discussion, type Forum, type Post } from './moodle';
+import { Clamped, CountRow, FILE_INSET, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
 
 const discussionPage = (id: number) => moodlePage(`/mod/forum/discuss.php?d=${id}`);
 
@@ -24,22 +25,39 @@ export function AnnouncementsPage({ course }: { course: MoodleCourse }) {
   return (
     <DiscussionList
       title={t('feature_announcements')}
-      course={course}
+      page={moodlePage(`/mod/forum/view.php?id=${course.moodleId * 10 + 2}`)}
       discussions={announcementsOf(course, locale)}
-      open={(discussion) => <AnnouncementPage discussion={discussion} course={course} />}
+      open={(discussion) => <AnnouncementPage discussion={discussion} course={course} from={t('feature_announcements')} />}
     />
   );
 }
 
-export function ForumPage({ course }: { course: MoodleCourse }) {
-  const { locale } = useLocale();
-  const { name, discussions } = forumOf(course, locale)!;
-  return <DiscussionList title={name} course={course} discussions={discussions} open={(discussion) => <DiscussionPage discussion={discussion} from={name} />} footer />;
+/** The forums of a course that has more than one. */
+export function ForumsPage({ course }: { course: MoodleCourse }) {
+  const { t, locale } = useLocale();
+  const nav = useNav();
+  const [read] = ReadDiscussions.useValue();
+  return (
+    <MoodleList title={t('course_detail_forums_label')} page={moodlePage(`/mod/forum/index.php?id=${course.moodleId}`)}>
+      <Rows>
+        {forumsOf(course, locale).map((forum) => ({
+          key: forum.id,
+          inset: FILE_INSET,
+          row: <CountRow icon={sf('bubble.left.and.bubble.right')} title={forum.name} subtitle={forum.intro} count={forum.discussions.length} unread={isUnread(forum.discussions, read)} onClick={() => nav.push(<ForumPage forum={forum} from={t('course_detail_forums_label')} />)} />,
+        }))}
+      </Rows>
+    </MoodleList>
+  );
 }
 
-function DiscussionList({ title, course, discussions, open, footer }: {
+export const ForumPage = ({ forum: { id, name, discussions }, from }: { forum: Forum; from?: string }) => (
+  <DiscussionList title={name} from={from} page={moodlePage(`/mod/forum/view.php?id=${id}`)} discussions={discussions} open={(discussion) => <DiscussionPage discussion={discussion} from={name} />} footer />
+);
+
+function DiscussionList({ title, from, page, discussions, open, footer }: {
   title: string;
-  course: MoodleCourse;
+  from?: string;
+  page: string;
   discussions: Discussion[];
   open: (discussion: Discussion) => React.ReactNode;
   footer?: boolean;
@@ -52,7 +70,7 @@ function DiscussionList({ title, course, discussions, open, footer }: {
   const needle = query.trim().toLowerCase();
   const shown = discussions.filter((discussion) => [discussion.title, plainText(discussion.posts[0].html), discussion.posts[0].author].some((field) => field.toLowerCase().includes(needle)));
   return (
-    <MoodleList className="discussions-list" title={title} page={moodlePage(`/mod/forum/index.php?id=${course.moodleId}`)} search={{ query, onChange: setQuery }}>
+    <MoodleList className="discussions-list" title={title} from={from} page={page} search={{ query, onChange: setQuery }}>
       {needle && !shown.length ? <NothingFound query={query.trim()} /> : null}
       {shown.map((discussion) => (
         <div key={discussion.id} className="discussion-cell">
@@ -122,7 +140,7 @@ function useReading(discussion: Discussion): boolean {
   return unread;
 }
 
-function AnnouncementPage({ discussion, course }: { discussion: Discussion; course: MoodleCourse }) {
+export function AnnouncementPage({ discussion, course, from }: { discussion: Discussion; course: MoodleCourse; from: string }) {
   const { t, locale } = useLocale();
   const nav = useNav();
   const { settings } = useSettings();
@@ -130,8 +148,9 @@ function AnnouncementPage({ discussion, course }: { discussion: Discussion; cour
   const author = course.members?.find((member) => member.id === post.authorId);
   const page = discussionPage(discussion.id);
   useReading(discussion);
+  useReadsInbox(['announcement'], discussion.id);
   return (
-    <MoodleArticle page={page} from={t('feature_announcements')}>
+    <MoodleArticle page={page} from={from}>
       <div className="article-author">
         <Avatar name={post.author} studentId={post.studentId} size={24} />
         {author ? (
@@ -158,7 +177,7 @@ function DiscussionPage({ discussion, from }: { discussion: Discussion; from: st
   const unread = useReading(discussion);
   const page = discussionPage(discussion.id);
   return (
-    <MoodleArticle page={page} from={from} className="discussion" onRefresh={refreshed}>
+    <MoodleArticle page={page} from={from} className="lazy discussion" onRefresh={refreshed}>
       {threadOf(discussion.posts).map(({ post, depth, replyingTo }) => (
         <div key={post.id} className="post-slot" style={{ paddingLeft: depth * 16 }}>
           {Array.from({ length: depth }, (_, level) => <i key={level} className="post-guide" style={{ left: 7.5 + level * 16 }} />)}

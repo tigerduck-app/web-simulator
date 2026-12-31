@@ -11,6 +11,7 @@ import { sf, StackedIcon } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
 import type { MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
+import { RoundedQr } from '../../ui/RoundedQr';
 import './library.css';
 
 /** The app's LibraryView: the pass that opens the library's gate. */
@@ -40,23 +41,13 @@ function Pass() {
         <span className="pass-bar">|</span>
         <span className="pass-user">{demo.studentId}</span>
       </div>
-      <Code label={t('library_qr_content_description')} />
+      <RoundedQr className="pass-code" cells={CELLS} label={t('library_qr_content_description')} />
       <Countdown />
     </div>
   );
 }
 
-/** One path of all dark modules, so that the browser draws one shape. */
-function Code({ label }: { label: string }) {
-  const rows = demo.libraryQr?.modules ?? [];
-  const path = rows.flatMap((row, y) => [...row.matchAll(/1+/g)].map((run) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`)).join('');
-  return (
-    <svg className="pass-code" role="img" aria-label={label} viewBox={`-1 -1 ${rows.length + 2} ${rows.length + 2}`} shapeRendering="crispEdges">
-      <rect x="-1" y="-1" width="100%" height="100%" fill="#fff" />
-      <path d={path} />
-    </svg>
-  );
-}
+const CELLS = (demo.libraryQr?.modules ?? []).map((row) => [...row].map((cell) => cell === '1'));
 
 /** The app asks for a new code every 30 seconds. The demo account's is always the same one. */
 function Countdown() {

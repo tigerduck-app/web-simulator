@@ -5,11 +5,10 @@ import { useBrowser } from '../browser/Browser';
 import { usePageSettings } from '../settings/pageSettings';
 import { BackButton, BarButtons } from '../../ui/bar';
 import { ContextMenu } from '../../ui/ContextMenu';
-import { FloatingCapsule } from '../../ui/controls';
+import { Disclosure, FloatingCapsule, UnreadDot } from '../../ui/controls';
 import { SearchField } from '../../ui/fields';
-import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
-import breaks from '../../lines.json';
-import { han, setText, settingOf, useWrap } from '../../ui/Lines';
+import { Icon, iconHeight, sf, StackedIcon, type Symbol } from '../../ui/Icon';
+import { breaksOf, setLine, setText, useWrap } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -21,9 +20,11 @@ import './course.css';
 export const OPEN_ICON = sf('arrow.up.right.square');
 
 /** A Moodle page with a title: `moodleListChrome`. `search` gets the field a pull reveals. */
-export function MoodleList({ title, className, page, menu = [], search, children }: {
+export function MoodleList({ title, className, from, page, menu = [], search, children }: {
   className?: string;
   title: string;
+  /** The title of the page below. */
+  from?: string;
   page: string;
   menu?: MenuSection[];
   search?: { query: string; onChange: (query: string) => void };
@@ -36,9 +37,9 @@ export function MoodleList({ title, className, page, menu = [], search, children
   return (
     <Page
       title={title}
-      className={className}
+      className={className ? `lazy ${className}` : 'lazy'}
       heading="center"
-      leading={<Back />}
+      leading={<Back to={from} />}
       onRefresh={() => new Promise((done) => setTimeout(done, 300))}
       hiddenSearch={search && <SearchField prompt={t('action_search')} value={search.query} onChange={search.onChange} />}
       trailing={
@@ -63,8 +64,9 @@ export function MoodleList({ title, className, page, menu = [], search, children
 /* ---------- Rows ---------- */
 
 const HAN = /\p{Script=Han}/u;
-/** iOS leaves a quarter of an em more after a full stop that a space follows, ends no line at a hyphen before a figure, and keeps 佇列 whole where it breaks other words. */
-const spaced = (text: string) => text.replace(/。 /g, '。\u2005 ').replace(/(-(?=\d)|佇(?=列))(?![^<>]*>)/g, '$1\u2060');
+/** iOS leaves a quarter of an em more after a mark that ends a sentence and has a space after it, ends no line at a hyphen before a figure, and keeps 佇列 whole where it breaks other words. */
+const ADDED = /[\u2005\u2060]/;
+const spaced = (text: string) => text.replace(/([。？！：]) /g, '$1\u2005 ').replace(/(-(?=\d)|佇(?=列))(?![^<>]*>)/g, '$1\u2060');
 const wrapping = (text: string, shortest?: number) => setText(spaced(text), shortest);
 
 /** iOS's Chinese marks are a little wider than its characters. */
@@ -76,7 +78,7 @@ export const Wrapped = ({ children, className = '' }: { children: string; classN
 
 /** The title of a page or a post, of 20 points or more. */
 export const Title = ({ children, className }: { children: string; className: string }) => (
-  <h1 className={className}>{HAN.test(children) ? <span className="lines">{marked(children, han)}</span> : <Wrapped>{children}</Wrapped>}</h1>
+  <h1 className={className}>{HAN.test(children) ? <span className="lines">{setText(children, undefined, true)}</span> : <Wrapped>{children}</Wrapped>}</h1>
 );
 
 /** What stays whole up to a mark, whose space after it takes no room at the end of a line. */
@@ -109,17 +111,64 @@ function lastLine(text: Text, lines: number): number | null {
   return null;
 }
 
+/** The room of the mark that iOS cuts a Chinese text with, for its size. */
+const HAN_CUT = 0.975;
+
+/** How many letters of a line find room with that mark after them, if a Chinese one is the last. */
+function hanEnd(line: HTMLElement): number | null {
+  const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  const edge = line.getBoundingClientRect().right - HAN_CUT * parseFloat(getComputedStyle(line).fontSize);
+  // WebKit gives what is cut away no width.
+  line.style.textOverflow = 'clip';
+  let [read, fits, last] = [0, 0, ''];
+  measure: while (texts.nextNode()) {
+    const { data } = texts.currentNode as Text;
+    for (let i = 0; i < data.length; i++) {
+      range.setStart(texts.currentNode, i);
+      range.setEnd(texts.currentNode, i + 1);
+      if (range.getBoundingClientRect().right > edge) break measure;
+      read += 1;
+      if (/\s/.test(data[i])) continue;
+      fits = read;
+      last = data[i];
+    }
+  }
+  line.style.textOverflow = '';
+  return /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u.test(last) ? fits : null;
+}
+
+/** `ends`: the mark of a cut follows, and the empty half of a bracket before it goes. */
+const drawn = (text: string, ends = false): ReactNode => (ends && text.endsWith('）') ? <>{drawn(text.slice(0, -1))}{setLine('）', true)}</> : marked(text, (part) => part.split(/(）)(?=\p{Script=Han})/u).map((piece, i) => (i % 2 ? <span key={i} className="round-before-han">{piece}</span> : <Fragment key={i}>{setLine(piece)}</Fragment>))));
+
 function Cut({ text, lines, className, onCut }: { text: string; lines: number; className: string; onCut?: (cut: boolean) => void }) {
   const node = useWrap<HTMLSpanElement>(text);
-  const [start, setStart] = useState<number | null>();
+  const [shape, setShape] = useState<{ starts: number[]; cut: boolean } | null>();
+  const [end, setEnd] = useState<number | null>(null);
   useLayoutEffect(() => {
-    const found = lastLine(node.current!.firstChild as Text, lines);
-    setStart(found);
-    onCut?.(found !== null);
+    const box = node.current!;
+    const single = box.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(box).lineHeight);
+    const known = single ? [] : breaksOf(text, box);
+    const last = known ? null : lastLine(box.firstChild as Text, lines);
+    const cut = known ? known.length >= lines : last !== null;
+    setShape(known ? { starts: known.slice(0, lines - 1), cut } : last === null ? null : { starts: [last], cut });
+    onCut?.(cut);
   }, []);
+  useLayoutEffect(() => {
+    if (shape?.cut) setEnd(hanEnd(node.current!.querySelector<HTMLElement>('.one-line')!));
+  }, [shape]);
+  const line = (from: number, to?: number) => spaced(text.slice(from, to));
+  const last = line(shape?.starts.at(-1) ?? 0);
   return (
-    <span ref={node} className={`lines clamped ${className}`}>
-      {start === undefined ? spaced(text) : start === null ? wrapping(text, 3) : <>{marked(spaced(text).slice(0, start).trimEnd())}<span className="one-line">{marked(spaced(text).slice(start))}</span></>}
+    <span ref={node} className={`lines clamped ${className}`} data-text={text}>
+      {shape === undefined ? line(0) : shape === null ? wrapping(text, 3) : (
+        <>
+          {[0, ...shape.starts].slice(0, -1).map((start, i) => <Fragment key={start}>{drawn(line(start, shape.starts[i]).trimEnd())}{shape.cut && i === shape.starts.length - 1 ? null : <br />}</Fragment>)}
+          {shape.cut ? (
+            <span className="one-line">{end === null ? drawn(last) : <>{drawn(last.slice(0, end), true)}<span className="cut-mark">...</span></>}</span>
+          ) : drawn(last)}
+        </>
+      )}
     </span>
   );
 }
@@ -141,6 +190,30 @@ export function Rows({ children }: { children: { key: string | number; inset: nu
         </div>
       ))}
     </div>
+  );
+}
+
+/** The app's MoodleCountRow. */
+export function CountRow({ icon, title, subtitle, count, unread, onClick }: { icon: Symbol; title: string; subtitle?: string; count: number; unread: boolean; onClick: () => void }) {
+  const { t } = useLocale();
+  return (
+    <Pressable
+      className="moodle-count"
+      aria-label={[title, subtitle].filter(Boolean).join(', ')}
+      aria-description={unread ? `${count}, ${t('bulletin_unread_dot_label')}` : String(count)}
+      onClick={onClick}
+    >
+      <span className="moodle-count-icon" style={{ height: iconHeight(icon, 17) }}><Icon name={icon} size={17} /></span>
+      <span className="moodle-count-title">
+        <Wrapped>{title}</Wrapped>
+        {subtitle ? <span className="caption secondary one-line">{subtitle}</span> : null}
+      </span>
+      <span className="moodle-count-end">
+        {unread ? <UnreadDot /> : null}
+        <span className="secondary digits">{count}</span>
+        <Disclosure />
+      </span>
+    </Pressable>
   );
 }
 
@@ -207,32 +280,49 @@ export function fileRows(files: MoodleFile[], owner: string, page: string, creat
 
 /* ---------- Text ---------- */
 
-const BREAKS: Record<string, Record<string, number[]>> = breaks;
+/** Starts a line at each of these letters. What `spaced` adds is none of iOS's. */
+function breakAt(block: HTMLElement, starts: number[]) {
+  const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  let at = 0;
+  for (const start of starts) {
+    while (texts.nextNode()) {
+      const node = texts.currentNode as Text;
+      const own = node.data.split('').findIndex((letter) => !ADDED.test(letter) && at++ === start);
+      if (own < 0) continue;
+      at = start;
+      const line = own ? node.splitText(own) : node;
+      const mark = document.createElement('br');
+      mark.dataset.break = '';
+      line.before(mark);
+      const before = mark.previousElementSibling;
+      if (before?.matches('.wide-mark') && before.nextSibling === mark) before.classList.add('mark-ends');
+      texts.currentNode = mark;
+      break;
+    }
+  }
+}
 
 /** HTML of the demo account, which sync-demo has cleaned, as the app's Markdown view draws it. */
 export function MoodleText({ html, className }: { html: string; className?: string }) {
-  const { locale } = useLocale();
   const open = useBrowser();
   const node = useRef<HTMLDivElement>(null);
-  // Plain English paragraphs break where iOS answered that they do, as in Lines; `npm run lines` asks about the ones named here.
+  // Paragraphs in one font break where iOS answered that they do, as in Lines; `npm run lines` asks about the ones named here.
   useLayoutEffect(() => {
-    if (locale !== 'en') return;
+    for (const mark of node.current!.querySelectorAll('[data-break]')) mark.remove();
     for (const block of node.current!.querySelectorAll<HTMLElement>('p, div, li')) {
-      if (block.childElementCount) continue;
-      const text = block.textContent!.trim();
+      if (block.querySelector('p, div, li, br, strong, b, em, code')) continue;
+      const text = block.textContent!.replace(new RegExp(ADDED, 'g'), '');
       block.dataset.text = text;
-      const [, font, width] = settingOf(block).match(/^(.*) (\S+)$/)!;
-      const starts = Object.entries(BREAKS[text] ?? {}).find(([setting]) => setting.startsWith(`${font} `) && Math.abs(Number(setting.slice(font.length)) - Number(width)) < 1)?.[1];
-      if (starts) block.replaceChildren(...[0, ...starts].flatMap((start, i) => [...(i ? [document.createElement('br')] : []), text.slice(start, starts[i])]));
+      breakAt(block, breaksOf(text, block) ?? []);
     }
-  }, [html, locale]);
+  }, [html]);
   const follow = (event: MouseEvent | KeyboardEvent) => {
     const url = (event.target as Element).closest<HTMLElement>('[data-url]')?.dataset.url;
     if (!url || ('key' in event && event.key !== 'Enter')) return;
     event.stopPropagation();
     open(url);
   };
-  const content = useMemo(() => ({ __html: spaced(html).replace(/C\+(?=\+)/g, 'C+<wbr>').replace(/<\/a>(?=。)/g, '<span class="link-tail">\u2005</span></a>').replace(MARK, '<span class="wide-mark">$1</span>') }), [html]);
+  const content = useMemo(() => ({ __html: spaced(html.startsWith('<') ? html : `<p>${html}</p>`).replace(/C\+(?=\+)/g, 'C+<wbr>').replace(/<\/a>(?=。)/g, '<span class="link-tail">\u2005</span></a>').replace(MARK, '<span class="wide-mark">$1</span>').replace(/(<(?:p|div|li)>|<\/span>)《/g, '$1<span class="title-starts">《</span>').replace(/([》）])(?=<span class="wide-mark">)/g, '<span class="title-closes">$1</span>').replace(/(?<=\p{Script=Han})《/gu, '<span class="title-after-han">《</span>').replace(/(?<=\p{Script=Han})（/gu, '<span class="round-after-han">（</span>').replace(/(?<=\p{Script=Latin}(?:<\/\w+>)?)（/gu, '<span class="round-after-latin">（</span>').replace(/）(?=\p{Script=Han})/gu, '<span class="round-before-han">）</span>').replace(/(?<=\p{Script=Han})「/gu, '<span class="bracket-opens">「</span>').replace(/」(?=\p{Script=Han})/gu, '<span class="bracket-closes">」</span>') }), [html]);
   return <div ref={node} className={className ? `moodle-text ${className}` : 'moodle-text'} onClick={follow} onKeyDown={follow} dangerouslySetInnerHTML={content} />;
 }
 

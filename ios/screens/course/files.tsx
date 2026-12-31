@@ -15,7 +15,9 @@ picturesLater(Object.entries(BODIES).flatMap(([path, url]) => (/\.(svg|png)$/.te
 /** Where a file of demo/files is. */
 export const bodyUrl = (body: string) => BODIES[`../../../demo/files/${body}`];
 
-const loadText = async (body: string) => (await fetch(bodyUrl(body))).text();
+const loadText = async (src: string) => (await fetch(src)).text();
+/** What Quick Look draws from its text. */
+const READS = /\.(csv|txt)$/i;
 const loadPicture = (src: string) => Object.assign(new Image(), { src }).decode();
 
 /** Opens a file over the whole screen, once it is read: source code as text, an archive as its list, any other as its picture. */
@@ -26,8 +28,9 @@ export function useShowFile(): (file: Shown) => void {
   const reading = useRef(false);
   const read = async (file: Shown) => {
     if (file.entries) return <ArchiveBrowser name={file.name} entries={file.entries} />;
-    if (!file.picture && kindOf(file.name) === 'other') return <CodeViewer name={file.name} source={await loadText(file.body!)} />;
+    if (!file.picture && kindOf(file.name) === 'other') return <CodeViewer name={file.name} source={await loadText(bodyUrl(file.body!))} />;
     const src = file.picture ?? bodyUrl(file.body!);
+    if (READS.test(file.name)) return <FilePreview name={file.name} src={src} source={await loadText(src)} />;
     // Quick Look opens a broken file that the visitor picked, too, and shows its name.
     await (file.picture ? loadPicture(src).catch(() => {}) : loadPicture(src));
     return <FilePreview name={file.name} src={src} />;

@@ -6,7 +6,7 @@ import { BarButtons } from '../../ui/bar';
 import { Disclosure, FloatingCircle, TintBadge } from '../../ui/controls';
 import { useSettings } from '../../lib/settings';
 import { sf } from '../../ui/Icon';
-import { Lines } from '../../ui/Lines';
+import { han, Lines } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { useOverlays } from '../../ui/overlays';
@@ -18,7 +18,7 @@ import { ComposeSheet } from '../mail/ComposeSheet';
 import '../mail/mail.css';
 import { HoldBar } from '../mail/sendHold';
 import { DEPARTMENT_NAMES, isOwn, memberSections, moodlePage, roleTitle, type Member } from './moodle';
-import { Back, MoodleList, Title } from './parts';
+import { Back, MoodleList } from './parts';
 
 export function MembersPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
@@ -114,7 +114,7 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
         <>
           <div className="mail-bottom member-hold"><HoldBar /></div>
           {own ? (
-            <div className="member-edit"><FloatingCircle icon={sf('pencil')} label={t('course_member_edit_on_moodle')} onClick={() => open(moodlePage('/user/edit.php'))} /></div>
+            <div className="member-edit"><FloatingCircle icon={sf('pencil', 'black')} label={t('course_member_edit_on_moodle')} onClick={() => open(moodlePage('/user/edit.php'))} /></div>
           ) : null}
         </>
       }
@@ -122,7 +122,7 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
       <div className="member-profile" data-own={own ? '' : undefined}>
         <div className="member-head">
           <Avatar name={member.name} studentId={member.studentId} size={88} />
-          <Title className="title-2 bold">{member.name}</Title>
+          <h1 className="title-2 bold one-line">{han(member.name)}</h1>
           <p className="subheadline secondary">{t(roleTitle(member.role))}</p>
         </div>
         {rows.length ? (
