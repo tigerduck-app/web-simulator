@@ -149,10 +149,15 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-touch-callout: none;
   user-select: none;
-  /* As Core Text: a little space between Chinese and Latin. */
+  /* As Core Text: a little space between Chinese and Latin, in the Chinese app only. Marks are lib/marks's. */
   text-autospace: normal;
+  text-spacing-trim: space-all;
   -webkit-user-select: none;
 }
+:root:lang(en) body { text-autospace: no-autospace; }
+/* iOS's medium and semibold: of PingFang at 500 and 600, of SF at 510 and 590, which are as wide as iOS's letters only there. */
+:root { --medium: 500; --semibold: 600; }
+:root:lang(en) { --medium: 510; --semibold: 590; }
 h1,
 h2,
 h3,
@@ -183,6 +188,8 @@ textarea {
   user-select: text;
   -webkit-user-select: text;
   caret-color: var(--accent);
+  /* A field's text is one node, in which the browser alone can set the marks closer. */
+  text-spacing-trim: normal;
 }
 :focus {
   outline: none;
@@ -199,7 +206,7 @@ textarea {
 .title-1 { font-size: 28px; line-height: 33.67px; --pitch: 34px; --cut: -0.16px; }
 .title-2 { font-size: 22px; line-height: 26.33px; --pitch: 28px; --cut: -0.84px; }
 .title-3 { font-size: 20px; line-height: 24px; --pitch: 25px; --cut: -0.5px; }
-.headline { font-size: 17px; line-height: 20.33px; --pitch: 22px; --cut: -0.84px; font-weight: 600; }
+.headline { font-size: 17px; line-height: 20.33px; --pitch: 22px; --cut: -0.84px; font-weight: var(--semibold); }
 .body { font-size: 17px; line-height: 20.33px; --pitch: 22px; }
 .callout { font-size: 16px; line-height: 19.33px; --pitch: 21px; --cut: -0.84px; }
 .subheadline { font-size: 15px; line-height: 18px; --pitch: 20px; --cut: -1.0px; }
@@ -208,12 +215,14 @@ textarea {
 .caption-2 { font-size: 11px; line-height: 13.33px; --pitch: 13.33px; --cut: 0.0px; }
 /* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. */
 .lines { line-height: var(--pitch, 22px); margin-block: var(--cut, -0.83px); }
-.medium { font-weight: 500; }
-.semibold { font-weight: 600; }
+.medium { font-weight: var(--medium); }
+.semibold { font-weight: var(--semibold); }
 .bold { font-weight: 700; }
 /* From 20 pt up iOS has PingFang UI Display, and a page only its Text, whose characters are the same at this size and weight. */
 :is(.large-title, .title-1, .title-2, .title-3) .han { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 0.9662em; font-weight: 416; letter-spacing: 0; line-height: 0; }
-:is(.large-title, .title-1, .title-2, .title-3) .han-comma { font-size: 0.986em; line-height: 0; }
+:is(.large-title, .title-1, .title-2, .title-3) .han-mark { font-size: 0.997em; line-height: 0; }
+/* The system's spacing for the smaller size is a hair more than iOS's for this one. */
+.title-2 .han { letter-spacing: -0.042px; }
 :is(.large-title, .title-1, .title-2, .title-3).semibold .han { font-weight: 620; }
 :is(.large-title, .title-1, .title-2, .title-3).bold .han { font-weight: 717; }
 .rounded { font-family: var(--rounded); }

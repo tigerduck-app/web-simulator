@@ -65,14 +65,17 @@ patched over it from a screen's style.
 - One point is one CSS pixel on a 402 x 874 page. Take sizes from the reference frames, spacing and
   colours from the Swift, and write them as they are (`20.33px` lines are iOS's).
 - Text uses the classes of `ios/theme.css` (`.headline`, `.caption` ...). SwiftUI's `.bold()` on `.caption`,
-  `.subheadline`, `.footnote` and `.body` is `font-weight: 600`.
+  `.subheadline`, `.footnote` and `.body` is `font-weight: var(--semibold)`. Write no 600 or 500: SF's stand at 590 and 510.
 - Colours are the variables of `theme.css`, never a value for one theme only.
 - Icons are `sf('name', 'weight')`, or `sf('name', 'weight', 'large')` in menus and toolbars, at the
   font's point size; then `npm run icons`. SwiftUI centres a symbol that is wider than its frame: use
   `place-content: center`, not `place-items`.
 - Every text is a key of the app: `t('key')`, or `k('key')` where a key is only named; then
   `npm run sync-demo`. Never write a text of your own.
-- A text of several lines goes into `Lines`; after a shot of it, `npm run lines` asks iOS where it breaks.
+- A text of several lines goes into `Lines`, one of a single line that may hold Chinese marks through `setLine`: names and titles must be
+  replaceable. After texts change, `npm run texts` asks iOS where each breaks; one it was not asked about breaks by `lib/lineBreaks`.
+- How close marks stand is `lib/marks`, measured in iOS for every kind of neighbour. Never fit a margin, a spacing or a width to
+  one text: a rule that is not right for a text the app does not have is none.
 - Every control is a `Pressable` or a real `button`, `input` or `a` with the app's accessibility label.
 - Motion uses `lib/springs.ts` with the app's own durations and only `transform` and `opacity`. It answers a
   finger that takes hold halfway, and does nothing under `data-instant` or reduced motion.

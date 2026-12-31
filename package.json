@@ -10,7 +10,7 @@
     "test": "node --test '**/*.test.mjs' '**/*.test.ts'",
     "sync-demo": "node demo/sync.mjs",
     "icons": "node ios/icons/render.mjs",
-    "lines": "node fidelity/lines.mjs"
+    "texts": "node demo/sync.mjs && node fidelity/texts.mjs"
   },
   "dependencies": {
     "motion": "14.14.0",

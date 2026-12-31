@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes, type Ref } from 'react';
 import { k, useLocale } from '../lib/i18n';
 import { Icon, sf } from './Icon';
+import { setLine } from './Lines';
 import { useSheet } from './overlays';
 import { Pressable } from './Pressable';
 import './fields.css';
@@ -91,7 +92,7 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldP
       <label className={isGlass ? 'bar-search-field glass' : 'bar-search-field'}>
         <Icon name={sf('magnifyingglass', 'medium')} size={17} />
         {/* A focused field cuts its own placeholder off without the dots. */}
-        {props.value ? null : <span className="bar-search-prompt one-line" aria-hidden="true">{prompt}</span>}
+        {props.value ? null : <span className="bar-search-prompt one-line" aria-hidden="true">{setLine(prompt)}</span>}
         <TextField
           {...props} ref={field} placeholder={prompt} enterKeyHint="search"
           onFocus={() => {

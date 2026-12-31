@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { listDate, spokenListDate } from '../../lib/time';
 import { useListMotion, DEFAULT } from '../../lib/listMotion';
@@ -20,6 +20,16 @@ export function RequestsPage() {
   const { alert, menu, sheet } = useOverlays();
   const { received, sent, drop } = usePenPalRequests();
   const box = useRef<HTMLDivElement>(null);
+  // iOS begins the line under a row where its first text does, and the letters in a picture are one.
+  useLayoutEffect(() => {
+    const text = document.createRange();
+    for (const row of box.current!.querySelectorAll<HTMLElement>('.list-row')) {
+      const avatar = row.querySelector('.avatar')!;
+      text.selectNodeContents(avatar.querySelector('.sf') ? avatar.nextElementSibling! : avatar);
+      const { left, width } = row.getBoundingClientRect();
+      row.style.setProperty('--line', `${((text.getBoundingClientRect().left - left) * row.offsetWidth) / width}px`);
+    }
+  }, [received, sent, locale]);
   useListMotion(box, [...received, ...sent].map(({ studentId }) => studentId).join(), 'data-item', DEFAULT);
 
   const accept = () => alert({ title: t('pen_pal_unavailable_demo'), buttons: [{ label: t('action_got_it'), role: 'cancel' }] });

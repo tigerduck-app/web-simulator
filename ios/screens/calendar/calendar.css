@@ -41,4 +41,3 @@
 .calendar-event .toggle { display: flex; flex: none; margin-right: -2px; padding: 4px 0; }
 /* An English iPhone draws Chinese with the simplified font's marks and strokes. */
 :lang(en) .calendar-title { -webkit-locale: 'zh-Hans'; }
-.calendar-title { --marks: 0.0165em; }

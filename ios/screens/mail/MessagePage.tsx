@@ -7,7 +7,7 @@ import { useKeepMail } from '../settings/storage';
 import { BackButton, BarButton, BarButtons } from '../../ui/bar';
 import { TintBadge, WarningBanner } from '../../ui/controls';
 import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
-import { LinesSpan, setText, useWrap } from '../../ui/Lines';
+import { LinesSpan, setLine, setText } from '../../ui/Lines';
 import { List, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, useSheet, type MenuSection } from '../../ui/overlays';
@@ -207,7 +207,7 @@ function Head({ mail }: { mail: Mail }) {
         <span className="message-date caption secondary" aria-label={spokenDateTime(mail.date, locale)}>{fullDateTime(mail.date)}</span>
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
-      <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 bold lines">{setText(subject, undefined, true)}</h1>
+      <h1 className="title-2 bold lines">{setText(subject, true)}</h1>
       <People label={t('school_mail_details_to', '').trim()} people={mail.to} />
       <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />
     </div>
@@ -286,8 +286,6 @@ function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean;
 }
 
 const LINKS = /https?:\/\/[^\s<>"，。、；：（）「」]+[^\s<>"，。、；：（）「」.,;:!?)]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
-/** iOS's Chinese marks are a little wider than its characters. */
-const marked = (words: string) => words.split(/([，。、：；？！])(?=\S)/).map((part, i) => (i % 2 ? <span key={i} className="mark-within">{part}</span> : part));
 
 /** The links Apple's data detector finds in the demo's plain bodies: web and mail addresses. A button could not go on in the next line. */
 function linkified(body: string): ReactNode[] {
@@ -296,12 +294,12 @@ function linkified(body: string): ReactNode[] {
   for (const match of body.matchAll(LINKS)) {
     const [found] = match;
     const [scheme, rest] = found.split('://');
-    parts.push(<Fragment key={-from - 1}>{marked(body.slice(from, match.index))}</Fragment>, (
+    parts.push(<Fragment key={-from - 1}>{setLine(body.slice(from, match.index), undefined, false, found)}</Fragment>, (
       <a key={match.index} role="link" tabIndex={0} className="message-link" data-url={rest ? found : `mailto:${found}`} data-dot={/w\.$/.test(body.slice(0, match.index + found.length + 1)) ? '' : undefined}>{rest ? <>{scheme}://<wbr />{rest}</> : found}</a>
     ));
     from = match.index + found.length;
   }
-  return [...parts, <Fragment key={-from - 1}>{marked(body.slice(from))}</Fragment>];
+  return [...parts, <Fragment key={-from - 1}>{setLine(body.slice(from))}</Fragment>];
 }
 
 function Attachments({ mail }: { mail: Mail }) {
@@ -316,7 +314,7 @@ function Attachments({ mail }: { mail: Mail }) {
           <div key={index} className="message-file card">
             <Icon name={sf('doc')} size={17} />
             <span className="message-file-name">
-              <span className="one-line">{name}</span>
+              <span className="one-line">{setLine(name)}</span>
               {file.size === undefined ? null : <span className="caption secondary">{fileSize(file.size)}</span>}
             </span>
             <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}><StackedIcon name={sf('eye')} size={17} /></Pressable>

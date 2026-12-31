@@ -50,6 +50,7 @@ npm install
 npm run dev     # http://localhost:5190/, the board of every screen
 npm test
 npm run build   # dist/
+npm run texts   # after a text of the app or its demo account changed
 ```
 
 `AGENTS.md` says how a screen is built, `fidelity/README.md` how it is compared with the app. On Apple's

@@ -12,7 +12,7 @@
 .settings-second { color: rgb(from var(--label) r g b / 0.5); }
 .settings-out { flex: none; color: rgb(from var(--accent) r g b / 0.5); }
 .settings-badged { display: flex; align-items: center; gap: 6px; }
-.settings-badged b { padding: 1.67px 6px 2px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--accent); color: #fff; font-weight: 600; }
+.settings-badged b { padding: 1.67px 6px 2px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--accent); color: #fff; font-weight: var(--semibold); }
 .settings-status { display: flex; align-items: center; gap: 6px; flex: none; color: var(--label-2); }
 .settings-allowed { color: rgb(from var(--accent) r g b / 0.5); }
 .settings-stack { display: grid; gap: 4px; min-width: 0; }

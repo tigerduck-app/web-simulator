@@ -10,6 +10,7 @@ steps, and compare what each shows. Everything they write goes to `.cache/`, whi
 | `node fidelity/shoot.mjs [--variant ...] [--diff] [--steps] [screen...]` | Shoots the simulator, compares, and prints each screen's result |
 | `node fidelity/shoot.mjs --stop` | Shuts down the Xcode simulators that `shoot.mjs` leaves running |
 | `node fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
+| `npm run texts` | After a text changed: copies the app's texts, opens every screen in Chrome, asks iOS where it breaks each text and writes `ios/lines.json`, in some ten minutes. `node fidelity/texts.mjs [screen...]` asks for some screens only. Needs `npm run dev` and an Xcode simulator that `shoot.mjs` made |
 | `node fidelity/motion.mjs [--again] [--frames] [motion...]` | Compares how the app and the simulator move. `--frames` prints every moment, `--again` measures the movie anew |
 | `uv run --quiet fidelity/align.py <variant> <screen>` | How many points each text and icon is off |
 | `uv run --quiet fidelity/symbols.py [symbol...]` | Finds where the app draws its symbols between the pixels, from the last shots, for `npm run icons` |

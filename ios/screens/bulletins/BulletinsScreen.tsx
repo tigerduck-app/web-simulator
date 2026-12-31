@@ -130,7 +130,7 @@ function BulletinPage({ bulletin }: { bulletin: Bulletin }) {
           <span className="footnote semibold">{bulletin.org}</span>
           <span className="caption digits" aria-label={spokenDate(bulletin.posted, locale)}>{fullDate(bulletin.posted)}</span>
         </div>
-        <h1 className="title-2 bold lines">{setText(bulletin.title, undefined, true)}</h1>
+        <h1 className="title-2 bold lines">{setText(bulletin.title, true)}</h1>
         <hr />
         <p className="body lines">{setText(bulletin.summary)}</p>
         <footer>

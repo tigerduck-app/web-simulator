@@ -5,6 +5,7 @@ import { meetingsOn } from '../../lib/schedule';
 import { useReorder } from '../../lib/reorder';
 import { hhmm, startOfTaipeiDay, timeRange, useNow } from '../../lib/time';
 import { Avatar } from '../../ui/Avatar';
+import { HEADLINE, setLine } from '../../ui/Lines';
 import { HeaderIcon, HeaderMenu } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
@@ -119,13 +120,13 @@ function PenPalCard({ person, hold, onOpen }: { person: ShownPerson; hold: objec
       <Avatar name={person.fallback} studentId={person.id} size={48} />
       <span className="pen-pal-texts">
         <span className="pen-pal-line">
-          <span className="headline one-line">{person.name}</span>
+          <span className="headline one-line">{setLine(person.name, HEADLINE)}</span>
           {time ? <span className="subheadline digits">{time}</span> : null}
         </span>
         {shown ? (
           <span className="pen-pal-line subheadline">
-            <span className="one-line" data-now={shown.start <= now ? '' : undefined}>{shown.title}</span>
-            <span className="one-line">{room}</span>
+            <span className="one-line" data-now={shown.start <= now ? '' : undefined}>{setLine(shown.title)}</span>
+            <span className="one-line">{room && setLine(room)}</span>
           </span>
         ) : person.isPaused ? (
           <span className="pen-pal-paused subheadline"><Icon name={sf('pause.circle')} size={15} />{t('a11y_pen_pal_paused')}</span>

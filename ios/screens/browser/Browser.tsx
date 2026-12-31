@@ -7,7 +7,7 @@ import { useSettings } from '../../lib/settings';
 import { animateTo, prefersReducedMotion, rubberBand, spring, unband } from '../../lib/springs';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
-import { han } from '../../ui/Lines';
+import { han, setLine } from '../../ui/Lines';
 import { Motion } from '../../ui/Motion';
 import { useOverlays, useSheet } from '../../ui/overlays';
 import { useJoined } from '../../ui/list';
@@ -180,7 +180,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
         </ContextMenu>
         {tools}
       </div>
-      {top && usable ? <span className="browser-title one-line" aria-hidden="true">{name}</span> : null}
+      {top && usable ? <span className="browser-title one-line" aria-hidden="true">{setLine(name)}</span> : null}
     </div>
   );
   const close = (

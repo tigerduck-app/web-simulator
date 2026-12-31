@@ -73,7 +73,7 @@ function placed({ left, width }: Place, { icon, label }: Tab<string>, chosen: bo
   const within = (counts: number, more = 0) => `${edge + (Math.round((width * 3 - counts) / 2) + more) / 3}px`;
   const [wide, high] = iconSize(icon, ICON);
   const [counts, right] = COUNTS[icon.split('@')[0]] ?? [Math.round(wide * 3), 0];
-  const text = labelWidth(label, chosen ? 600 : 500);
+  const text = labelWidth(label, chosen ? 590 : 510);
   return {
     left: start,
     width,

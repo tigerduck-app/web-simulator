@@ -1,6 +1,7 @@
-import { Fragment, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
+import { asides, type Look } from '../../lib/marks';
 import { useBrowser } from '../browser/Browser';
 import { usePageSettings } from '../settings/pageSettings';
 import { BackButton, BarButtons } from '../../ui/bar';
@@ -8,7 +9,7 @@ import { ContextMenu } from '../../ui/ContextMenu';
 import { Disclosure, FloatingCapsule, UnreadDot } from '../../ui/controls';
 import { SearchField } from '../../ui/fields';
 import { Icon, iconHeight, sf, StackedIcon, type Symbol } from '../../ui/Icon';
-import { breaksOf, setLine, setText, useWrap } from '../../ui/Lines';
+import { breaksOf, lookOf, setLine, setText } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -63,53 +64,13 @@ export function MoodleList({ title, className, from, page, menu = [], search, ch
 
 /* ---------- Rows ---------- */
 
-const HAN = /\p{Script=Han}/u;
-/** iOS leaves a quarter of an em more after a mark that ends a sentence and has a space after it, ends no line at a hyphen before a figure, and keeps 佇列 whole where it breaks other words. */
-const ADDED = /[\u2005\u2060]/;
-const spaced = (text: string) => text.replace(/([。？！：]) /g, '$1\u2005 ').replace(/(-(?=\d)|佇(?=列))(?![^<>]*>)/g, '$1\u2060');
-const wrapping = (text: string, shortest?: number) => setText(spaced(text), shortest);
-
-/** iOS's Chinese marks are a little wider than its characters. */
-const MARK = /([，。：？、！；]\u2005?)(?![^<>]*>)/g;
-const marked = (text: string, draw = (part: string): ReactNode => part) => text.split(MARK).map((part, i) => <Fragment key={i}>{i % 2 ? <span className="wide-mark">{draw(part)}</span> : draw(part)}</Fragment>);
-
 /** A text that can wrap, inside a row, a card or a heading. */
-export const Wrapped = ({ children, className = '' }: { children: string; className?: string }) => <span ref={useWrap<HTMLSpanElement>(children)} className={`lines ${className}`}>{wrapping(children)}</span>;
+export const Wrapped = ({ children, className = '' }: { children: string; className?: string }) => <span className={`lines ${className}`}>{setText(children)}</span>;
 
 /** The title of a page or a post, of 20 points or more. */
 export const Title = ({ children, className }: { children: string; className: string }) => (
-  <h1 className={className}>{HAN.test(children) ? <span className="lines">{setText(children, undefined, true)}</span> : <Wrapped>{children}</Wrapped>}</h1>
+  <h1 className={className}><span className="lines">{setText(children, true)}</span></h1>
 );
-
-/** What stays whole up to a mark, whose space after it takes no room at the end of a line. */
-const HANGS = /^(?:[\w\-\u2060]+|\p{Script=Han})[，。：？、！；][\u2005 ]*/u;
-
-/** Where the last of `lines` lines of a text begins, if more would follow it. Before a long name that finds no room on it, iOS ends the line above early. */
-function lastLine(text: Text, lines: number): number | null {
-  const range = document.createRange();
-  const parent = text.parentElement!;
-  const edge = parent.getBoundingClientRect().right;
-  const wider = parseFloat(getComputedStyle(parent).fontSize) * 0.06;
-  let start = 0;
-  let right = 0;
-  let line = 1;
-  let top: number | undefined;
-  for (let i = 0; i < text.length; i++) {
-    range.setStart(text, i);
-    range.setEnd(text, i + 1);
-    const box = range.getClientRects()[0];
-    if (!box?.width) continue;
-    if (top !== undefined && box.top > top + box.height / 2) {
-      if (++line > lines) return /^\w{8}/.test(text.data.slice(i)) ? text.data.lastIndexOf('。', start) + 1 || start : start;
-      const [hangs] = text.data.slice(i).match(HANGS) ?? [''];
-      range.setEnd(text, i + hangs.trimEnd().length);
-      start = hangs && right + range.getBoundingClientRect().width + wider <= edge ? i + hangs.length : i;
-    }
-    top = box.top;
-    right = box.right;
-  }
-  return null;
-}
 
 /** The room of the mark that iOS cuts a Chinese text with, for its size. */
 const HAN_CUT = 0.975;
@@ -138,36 +99,31 @@ function hanEnd(line: HTMLElement): number | null {
   return /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u.test(last) ? fits : null;
 }
 
-/** `ends`: the mark of a cut follows, and the empty half of a bracket before it goes. */
-const drawn = (text: string, ends = false): ReactNode => (ends && text.endsWith('）') ? <>{drawn(text.slice(0, -1))}{setLine('）', true)}</> : marked(text, (part) => part.split(/(）)(?=\p{Script=Han})/u).map((piece, i) => (i % 2 ? <span key={i} className="round-before-han">{piece}</span> : <Fragment key={i}>{setLine(piece)}</Fragment>))));
-
 function Cut({ text, lines, className, onCut }: { text: string; lines: number; className: string; onCut?: (cut: boolean) => void }) {
-  const node = useWrap<HTMLSpanElement>(text);
-  const [shape, setShape] = useState<{ starts: number[]; cut: boolean; measured?: boolean } | null>();
+  const node = useRef<HTMLSpanElement>(null);
+  const [shape, setShape] = useState<{ starts: number[]; cut: boolean; look: Look }>();
   const [end, setEnd] = useState<number | null>(null);
   useLayoutEffect(() => {
     const box = node.current!;
     const single = box.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(box).lineHeight);
-    const known = single ? [] : breaksOf(text, box);
-    const last = known ? null : lastLine(box.firstChild as Text, lines);
-    const cut = known ? known.length >= lines : last !== null;
-    setShape(known ? { starts: known.slice(0, lines - 1), cut } : last === null ? null : { starts: [last], cut, measured: true });
+    const starts = single ? [] : breaksOf(text, box) ?? [];
+    const cut = starts.length >= lines;
+    setShape({ starts: starts.slice(0, lines - 1), cut, look: lookOf(box) });
     onCut?.(cut);
   }, []);
   useLayoutEffect(() => {
     if (shape?.cut) setEnd(hanEnd(node.current!.querySelector<HTMLElement>('.one-line')!));
   }, [shape]);
-  // What was measured here was the text as it is drawn, with what `spaced` adds.
-  const line = (from: number, to?: number) => (shape?.measured ? spaced(text).slice(from, to) : spaced(text.slice(from, to)));
-  const last = line(shape?.starts.at(-1) ?? 0);
+  const line = (from: number, to?: number) => setLine(text.slice(from, to), shape?.look);
+  const last = shape?.starts.at(-1) ?? 0;
   return (
-    <span ref={node} className={`lines clamped ${className}`} data-text={text}>
-      {shape === undefined ? line(0) : shape === null ? wrapping(text, 3) : (
+    <span ref={node} className={`lines clamped${shape?.starts.length ? ' words-set' : ''} ${className}`}>
+      {!shape ? line(0) : (
         <>
-          {[0, ...shape.starts].slice(0, -1).map((start, i) => <Fragment key={start}>{drawn(line(start, shape.starts[i]).trimEnd())}{shape.cut && i === shape.starts.length - 1 ? null : <br />}</Fragment>)}
+          {[0, ...shape.starts].slice(0, -1).map((start, i) => <Fragment key={start}>{line(start, shape.starts[i])}{shape.cut && i === shape.starts.length - 1 ? null : <br />}</Fragment>)}
           {shape.cut ? (
-            <span className="one-line">{end === null ? drawn(last) : <>{drawn(last.slice(0, end), true)}<span className="cut-mark">...</span></>}</span>
-          ) : drawn(last)}
+            <span className="one-line">{end === null ? line(last) : <>{line(last, last + end)}<span className="cut-mark">...</span></>}</span>
+          ) : line(last)}
         </>
       )}
     </span>
@@ -207,7 +163,7 @@ export function CountRow({ icon, title, subtitle, count, unread, onClick }: { ic
       <span className="moodle-count-icon" style={{ height: iconHeight(icon, 17) }}><Icon name={icon} size={17} /></span>
       <span className="moodle-count-title">
         <Wrapped>{title}</Wrapped>
-        {subtitle ? <span className="caption secondary one-line">{subtitle}</span> : null}
+        {subtitle ? <span className="caption secondary one-line">{setLine(subtitle)}</span> : null}
       </span>
       <span className="moodle-count-end">
         {unread ? <UnreadDot /> : null}
@@ -281,24 +237,61 @@ export function fileRows(files: MoodleFile[], owner: string, page: string, creat
 
 /* ---------- Text ---------- */
 
-/** Starts a line at each of these letters. What `spaced` adds is none of iOS's. */
+/** Starts a line at each of these letters. */
 function breakAt(block: HTMLElement, starts: number[]) {
   const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
   let at = 0;
   for (const start of starts) {
     while (texts.nextNode()) {
       const node = texts.currentNode as Text;
-      const own = node.data.split('').findIndex((letter) => !ADDED.test(letter) && at++ === start);
-      if (own < 0) continue;
-      at = start;
-      const line = own ? node.splitText(own) : node;
+      if (start >= at + node.length) {
+        at += node.length;
+        continue;
+      }
+      const line = start > at ? node.splitText(start - at) : node;
       const mark = document.createElement('br');
-      mark.dataset.break = '';
       line.before(mark);
-      const before = mark.previousElementSibling;
-      if (before?.matches('.wide-mark') && before.nextSibling === mark) before.classList.add('mark-ends');
       texts.currentNode = mark;
+      at = start;
       break;
+    }
+  }
+}
+
+/** Sets the marks in HTML as `setLine` does in a text. */
+function setMarks(root: HTMLElement) {
+  const lines: Text[][] = [];
+  const nodes = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  let block: Element | null | undefined;
+  while (nodes.nextNode()) {
+    const node = nodes.currentNode;
+    if (!(node instanceof Text)) {
+      if (node.nodeName === 'BR') block = undefined;
+      continue;
+    }
+    const own = node.parentElement!.closest('p, div, li, pre');
+    if (own !== block) lines.push([]);
+    block = own;
+    lines.at(-1)!.push(node);
+  }
+  for (const texts of lines) {
+    const line = texts.map(({ data }) => data).join('').trimEnd();
+    let at = 0;
+    for (let text of texts) {
+      const look = lookOf(text.parentElement!);
+      for (let i = 0, { length } = text; i < length; i += 1, at += 1) {
+        const [left, right] = at < line.length ? asides(line, at, look) : [0, 0];
+        if (!left && !right) continue;
+        // The text goes on behind the letter.
+        const letter = text.splitText(text.length - (length - i));
+        text = letter.splitText(1);
+        const mark = document.createElement('span');
+        mark.style.cssText = `margin:0 ${right}em 0 ${left}em`;
+        letter.replaceWith(mark);
+        mark.append(letter);
+        const before = mark.previousElementSibling;
+        if (letter.data === '。' && before?.matches('[data-url]') && !mark.previousSibling?.textContent) before.classList.add('link-before-stop');
+      }
     }
   }
 }
@@ -307,15 +300,19 @@ function breakAt(block: HTMLElement, starts: number[]) {
 export function MoodleText({ html, className }: { html: string; className?: string }) {
   const open = useBrowser();
   const node = useRef<HTMLDivElement>(null);
-  // Paragraphs in one font break where iOS answered that they do, as in Lines; `npm run lines` asks about the ones named here.
+  // Paragraphs in one font break where iOS breaks them, as in Lines; `npm run texts` asks about the ones named here.
   useLayoutEffect(() => {
-    for (const mark of node.current!.querySelectorAll('[data-break]')) mark.remove();
-    for (const block of node.current!.querySelectorAll<HTMLElement>('p, div, li')) {
+    const root = node.current!;
+    root.innerHTML = html.startsWith('<') ? html : `<p>${html}</p>`;
+    for (const block of root.querySelectorAll<HTMLElement>('p, div, li')) {
       if (block.querySelector('p, div, li, br, strong, b, em, code')) continue;
-      const text = block.textContent!.replace(new RegExp(ADDED, 'g'), '');
-      block.dataset.text = text;
-      breakAt(block, breaksOf(text, block) ?? []);
+      const text = block.textContent!;
+      const starts = breaksOf(text, block);
+      if (!starts) continue;
+      breakAt(block, starts);
+      block.classList.add('words-set');
     }
+    setMarks(root);
   }, [html]);
   const follow = (event: MouseEvent | KeyboardEvent) => {
     const url = (event.target as Element).closest<HTMLElement>('[data-url]')?.dataset.url;
@@ -323,8 +320,7 @@ export function MoodleText({ html, className }: { html: string; className?: stri
     event.stopPropagation();
     open(url);
   };
-  const content = useMemo(() => ({ __html: spaced(html.startsWith('<') ? html : `<p>${html}</p>`).replace(/C\+(?=\+)/g, 'C+<wbr>').replace(/<\/a>(?=。)/g, '<span class="link-tail">\u2005</span></a>').replace(MARK, '<span class="wide-mark">$1</span>').replace(/(<(?:p|div|li)>|<\/span>)《/g, '$1<span class="title-starts">《</span>').replace(/([》）])(?=<span class="wide-mark">)/g, '<span class="title-closes">$1</span>').replace(/(?<=\p{Script=Han})《/gu, '<span class="title-after-han">《</span>').replace(/(?<=\p{Script=Han})（/gu, '<span class="round-after-han">（</span>').replace(/(?<=\p{Script=Latin}(?:<\/\w+>)?)（/gu, '<span class="round-after-latin">（</span>').replace(/）(?=\p{Script=Han})/gu, '<span class="round-before-han">）</span>').replace(/(?<=\p{Script=Han})「/gu, '<span class="bracket-opens">「</span>').replace(/」(?=\p{Script=Han})/gu, '<span class="bracket-closes">」</span>') }), [html]);
-  return <div ref={node} className={className ? `moodle-text ${className}` : 'moodle-text'} onClick={follow} onKeyDown={follow} dangerouslySetInnerHTML={content} />;
+  return <div ref={node} className={className ? `moodle-text ${className}` : 'moodle-text'} onClick={follow} onKeyDown={follow} />;
 }
 
 /** The way back, which iOS names after the title of the page below. */

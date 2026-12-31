@@ -1,21 +1,7 @@
-.clamped { --marks: 0.0165em; min-width: 0; overflow-wrap: anywhere; }
+.clamped { min-width: 0; overflow-wrap: anywhere; }
 .clamped > .one-line { display: block; }
 /* iOS's Chinese mark of a cut, three full stops as wide as a character. */
 .cut-mark { letter-spacing: 0.054em; }
-:is(.clamped, .moodle-text) .round-before-han { margin-right: -0.19em; }
-.moodle-text .round-after-han { margin-left: -0.19em; }
-.moodle-text .bracket-opens { margin-left: -0.142em; }
-.moodle-text .bracket-closes { margin-right: -0.142em; }
-.title-after-han { margin-left: -0.02em; }
-:is(.clamped, .moodle-text) .round-after-latin { margin-left: -0.275em; }
-.moodle-text .title-starts, .clamped > .title-starts:first-child, .clamped > br + .title-starts { margin-left: -0.54em; }
-.clamped .mark-within { margin-left: 0.02em; }
-h1 .mark-within { margin-left: -0.007em; }
-.clamped.semibold > .title-starts:first-child { margin-left: -0.5em; }
-.wide-mark + .title-starts { margin-left: -0.49em; }
-.title-closes:has(+ .wide-mark) { margin-right: -0.49em; }
-.wide-mark, .wide-mark > span.han { letter-spacing: 0.0165em; }
-.clamped .mark-ends { margin-right: -0.5em; }
 
 /* ---------- The course sheet ---------- */
 
@@ -34,7 +20,6 @@ h1 .mark-within { margin-left: -0.007em; }
 /* On the title's baseline iOS draws it half a pixel higher. */
 .course-title .sf { translate: 0 -0.22px; }
 .course-changes { display: grid; gap: 8px; }
-.course-change-grid, :is(.moodle-article, .course-root) h1 { --marks: 0.0165em; }
 .course-change-grid { display: grid; gap: 8px; }
 .course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16.33px; }
 .course-assignment { display: flex; align-items: center; gap: 8px; padding: 16px; width: calc(100% - 32px); }
@@ -46,7 +31,7 @@ h1 .mark-within { margin-left: -0.007em; }
 .course-summary-closed > :first-child { flex: 1; margin-right: -4px; }
 /* Chinese lines stand a little further apart in iOS; the block is as high as before. */
 .course-summary-closed > :lang(zh) { line-height: 22.11px; margin-bottom: -1.27px; }
-.course-summary-open { display: grid; justify-items: end; }
+.course-summary-open { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: end; }
 .grade-row { position: relative; }
 .grade-turn { position: absolute; inset: 0; }
 .grade-turn[data-pressed] + .grade { opacity: 0.75; }
@@ -122,7 +107,7 @@ h1 .mark-within { margin-left: -0.007em; }
 .moodle-text em { font-style: italic; font-synthesis: none; }
 .moodle-text [data-url] { color: var(--accent); text-decoration: underline; }
 /* iOS draws the line on under the empty part of the full stop that follows. */
-[data-url]:has(> .link-tail) { margin-right: -0.25em; }
+.link-before-stop::after { content: '\2005'; margin-right: -0.25em; }
 .moodle-text pre, .moodle-text code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
 .moodle-article .page-content { padding: 32px 16px 120px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -197,7 +182,6 @@ h1 .mark-within { margin-left: -0.007em; }
 
 .files-section { display: grid; gap: 8px; padding: 4px 0; }
 .files-section h2 { padding: 0 16px; margin-top: 8px; }
-.files-section h2 .round-after-han { position: relative; left: 0.33px; margin-left: calc(-0.2em + 0.5px); }
 .files-section:first-child h2 { margin-top: 0; }
 .archive { padding: 12px 16px; }
 
@@ -235,7 +219,7 @@ h1 .mark-within { margin-left: -0.007em; }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
 /* Quick Look puts its symbols two pixels lower than the pages do. */
 .preview-title { position: absolute; top: 11.67px; left: 72px; right: 98px; display: grid; justify-content: center; }
-.preview-title button { position: relative; min-width: 0; height: 20.67px; font-weight: 600; line-height: 22px; }
+.preview-title button { position: relative; min-width: 0; height: 20.67px; font-weight: var(--semibold); line-height: 22px; }
 .preview-title .one-line { display: block; margin-top: -0.33px; }
 .preview-more { position: absolute; left: calc(100% + 7.33px); top: 2px; width: 17.33px; height: 17.33px; display: grid; place-content: center; border-radius: 50%; color: var(--label-2); background: var(--fill-2); }
 /* The number of the page goes after a while. */

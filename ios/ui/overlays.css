@@ -92,13 +92,13 @@
 .menu-back + .menu-section { padding-top: 20px; position: relative; }
 :is(.menu-section, .menu-back) + .menu-section::before { content: ''; position: absolute; top: 10px; left: 24px; right: 24px; height: 1px; background: rgb(0 0 0 / 0.08); }
 :root[data-theme='dark'] :is(.menu-section, .menu-back) + .menu-section::before { background: rgb(255 255 255 / 0.08); }
-.menu-title { padding: 2.67px 24px 10.67px 28.33px; font-weight: 500; color: var(--label-2); }
+.menu-title { padding: 2.67px 24px 10.67px 28.33px; font-weight: var(--medium); color: var(--label-2); }
 :root[data-theme='dark'] .menu-title { color: rgb(from var(--label-2) r g b / 0.42); }
 /* Every row leaves room for a check mark when one of the menu can have it. */
 .menu-with-checks { --check: 15px; }
 .menu-row { position: relative; width: 100%; min-height: 42px; padding: 11px 24px 11px calc(28px + var(--check, 0px)); display: flex; align-items: center; line-height: 20px; }
 .menu-row:disabled { color: var(--off-on-glass); }
-.menu-back { --check: 0px; font-weight: 600; text-align: left; }
+.menu-back { --check: 0px; font-weight: var(--semibold); text-align: left; }
 .menu-more { margin-right: 2.5px; }
 .menu-back > .menu-more { transform: rotate(90deg); }
 .menu-row:disabled small { color: rgb(from var(--label) r g b / 0.42); }
@@ -112,7 +112,7 @@
 .menu-control { position: relative; flex: 1; height: 77px; margin: -10px 0; display: grid; place-items: center; color: var(--label); font-size: 12px; }
 /* It takes touches from the menu's edge down to the line under the row. */
 .menu-control .sf { margin-bottom: 20.4px; color: var(--accent); }
-.menu-control .caption { font-weight: 500; position: absolute; top: 44.6px; left: 0; right: 0; text-align: center; }
+.menu-control .caption { font-weight: var(--medium); position: absolute; top: 44.6px; left: 0; right: 0; text-align: center; }
 .menu-control:disabled, .menu-control:disabled .sf { color: var(--off-on-glass); }
 .menu-destructive { color: var(--red-on-glass); }
 :root[data-theme='dark'] .menu:has(> [data-glass-drawn]:not(.menu-pouring, [data-lifting])) .menu-destructive > :is(.menu-label, .menu-icon) { mix-blend-mode: screen; color: rgb(255 58 62); }
@@ -155,7 +155,7 @@
 .alert-message { margin-top: 6px; font-size: 15px; line-height: 20px; color: var(--label-2); white-space: pre-line; }
 .alert-buttons { margin-top: 20px; display: grid; gap: 8px; }
 .alert-buttons-row { grid-template-columns: 1fr 1fr; }
-.alert-button { height: 48px; border-radius: 24px; corner-shape: var(--capsule); background: var(--fill-3); text-align: center; font-weight: 500; }
+.alert-button { height: 48px; border-radius: 24px; corner-shape: var(--capsule); background: var(--fill-3); text-align: center; font-weight: var(--medium); }
 .alert .alert-button:lang(zh) { padding-top: 0.35px; }
 .dialog:not(:has(h2, .alert-message)) .alert-button:lang(zh) { padding: 0.67px 0 0 0.67px; }
 /* The middle one of three stands a pixel low. */

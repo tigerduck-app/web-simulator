@@ -8,8 +8,8 @@
 .tabbar-edge { position: absolute; top: -0.67px; left: 0; right: 0; height: 0; --lift-shade: 0; }
 .tabbar-tab { position: absolute; top: 4px; height: 54px; display: block; text-align: center; }
 .tabbar-icon { position: absolute; top: 4px; left: 0; right: 0; height: 32px; display: grid; place-items: center; }
-.tabbar-label { position: absolute; top: 35px; left: 0; right: 0; font-size: 10px; line-height: 12px; font-weight: 500; }
-:is(.tabbar-tab[aria-selected='true'], .tabbar-grey, .tabbar-dim) .tabbar-label { font-weight: 600; letter-spacing: -0.01px; }
+.tabbar-label { position: absolute; top: 35px; left: 0; right: 0; font-size: 10px; line-height: 12px; font-weight: var(--medium); }
+:is(.tabbar-tab[aria-selected='true'], .tabbar-grey, .tabbar-dim) .tabbar-label { font-weight: var(--semibold); }
 /* Some lie between two pixels and are a little soft. WebKit rounds a place, but not a layer's transform. */
 @media (min-resolution: 3dppx) {
   .tabbar-icon { display: block; }
@@ -51,7 +51,7 @@
 :root[data-theme='dark'] .tabbar-seen::before { background: linear-gradient(rgb(0 0 0 / calc(0.81 * var(--fill))) 0 0) #303030; }
 :root .tabbar-seen .tabbar-tab.tabbar-tab { color: var(--accent); scale: var(--nearer); }
 :root[data-theme='dark'] .tabbar-seen .tabbar-tab.tabbar-tab { --lift: calc(30 * (1 - var(--fill))); color: rgb(from var(--accent) calc(r + var(--lift)) calc(g + var(--lift)) b); }
-.tabbar-seen .tabbar-label { font-weight: 600; }
+.tabbar-seen .tabbar-label { font-weight: var(--semibold); }
 .tabbar-drop { top: 0; left: 0; border-radius: 50vh; corner-shape: superellipse(1.03); opacity: calc(1 - var(--fill)); box-shadow: inset 0 0 0 0.67px rgb(70 60 80 / 0.28), inset 0 0 2px 1.2px rgb(255 255 255 / 0.7), inset 0 7px 6px -3px rgb(0 0 0 / 0.045), inset 0 -7px 6px -4px rgb(0 0 0 / 0.03), 0 5px 14px rgb(0 0 0 / 0.07); }
 :root[data-theme='dark'] .tabbar-drop { box-shadow: inset 0 0 0 0.67px rgb(36 38 38), inset 0 0 3px rgb(255 255 255 / 0.05); }
 .tabbar-wet > :is(.tabbar-seen, .tabbar-drop) { visibility: visible; }
@@ -61,4 +61,4 @@
 :root[data-theme='light'] .tabbar-tint > * { display: none; }
 :root[data-theme='dark'] .tabbar-wet > .tabbar-tint { background: radial-gradient(circle 150px at var(--at) 50%, rgb(255 255 255 / calc(0.036 * var(--lit))), transparent), rgb(255 255 255 / calc(0.05 * var(--lit))); }
 :root[data-theme] .tabbar.tabbar-wet > .tabbar-tab.tabbar-tab { color: rgb(from var(--text) r g b / 0.94); }
-.tabbar-wet > .tabbar-tab .tabbar-label { font-weight: 500; }
+.tabbar-wet > .tabbar-tab .tabbar-label { font-weight: var(--medium); }

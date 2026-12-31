@@ -115,6 +115,8 @@ function Root() {
     const pauses = pausesOf(mine.interval);
     if (!goesOn) {
       startDay();
+      // The new screens read it as they are drawn.
+      root.lang = mine.lang === 'en' ? 'en' : 'zh-Hant';
       setLocale(mine.lang);
     }
     // One who asks again before this is drawn starts from what is on its way.

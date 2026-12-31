@@ -69,15 +69,10 @@
 .mail-peek { height: 100%; background: var(--bg); }
 .message-from:has(.tint-badge) ~ * { position: relative; top: 0.36px; }
 .message-head h1:lang(zh) { word-spacing: -0.12px; }
-/* Their glyphs stand closer in a title than in a line of text. */
-.message-head h1 .words:has(> br) { --marks: 0.03em; }
-.message-head h1 .words:has(> br) > .han { letter-spacing: -0.02px; }
-.message-head h1 .words > .lens-opens:first-child { margin-left: -0.443em; }
-.message-head h1 .lens-closes { margin-right: -0.36em; }
 /* As a border: WebKit loses a box this low between two pixels. */
 .message-line { border-top: 0.33px solid var(--separator); }
 :root[data-theme='dark'] .message-line[data-light-page] { display: none; }
-.message-plain { --marks: 0.0165em; position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
+.message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
 .mail-peek :has(.message-row-more) > .message-plain { top: 0.1px; }
 .message-link { color: var(--accent); cursor: pointer; }
 /* The kerning of a w and its full stop, which no browser does across the end of an element. */

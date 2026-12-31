@@ -9,21 +9,13 @@ import { useLocale } from '../lib/i18n';
 import { useLatest } from '../lib/latest';
 import { useMouseScroll } from '../lib/mouseScroll';
 import { animateTo, busy, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
-import { words } from '../lib/words';
 import { Icon, MenuIcon, sf, type Symbol } from './Icon';
-import { setText, useWrap } from './Lines';
+import { setText } from './Lines';
 import { Motion } from './Motion';
 import { lastPress, Pressable } from './Pressable';
 import './overlays.css';
 
 const HEIGHT = 874;
-/** UIKit's alerts break Chinese anywhere, but leave no fewer than two words on a paragraph's last line. */
-const inAlert = (message: string) => (/\p{Script=Han}/u.test(message)
-  ? message.split('\n').map((line) => {
-      const last = words(line, 3).at(-1)!;
-      return line.slice(0, line.length - last.length) + [...last].join('\u2060');
-    }).join('\n')
-  : setText(message));
 /** A menu pours out of its button this long after the finger lifted, once the glass has sprung back. The app takes 105 ms or more, which feels stuck under a mouse. */
 const LIFTED_MS = 40;
 /** The page takes touches again this long after a menu began to close, while its glass still goes back. */
@@ -712,7 +704,7 @@ function MenuRows({ sections, choose }: { sections: MenuSection[]; choose: (item
               {item.checked ? <Icon className="menu-check" name={sf('checkmark', 'semibold')} size={12} /> : null}
               {item.icon ? <MenuIcon name={item.icon} /> : null}
               {section.icons ? null : <span className="menu-label">
-                <span>{setText(item.label, 2, false, true)}</span>
+                <span>{setText(item.label)}</span>
                 {item.subtitle ? <small>{item.subtitle}</small> : null}
               </span>}
               {item.items ? <Icon className="menu-more" name={sf('chevron.right', 'semibold')} size={12} /> : null}
@@ -763,7 +755,7 @@ function Submenu({ item, row, under, leaving, back, choose }: { item: MenuItem; 
       <div ref={content} className="menu-content">
         <button type="button" className="menu-row menu-back" role="menuitem" onClick={back}>
           {item.icon ? <MenuIcon name={item.openIcon ?? item.icon} /> : null}
-          <span className="menu-label"><span>{setText(item.label, 2, false, true)}</span></span>
+          <span className="menu-label"><span>{setText(item.label)}</span></span>
           <Icon className="menu-more" name={sf('chevron.right', 'semibold')} size={12} />
         </button>
         <MenuRows sections={sections} choose={choose} />
@@ -916,8 +908,6 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
   const id = useId();
   const node = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  // UIKit leaves a word alone that SwiftUI does not.
-  const said = useWrap<HTMLDivElement>(message, 0.15);
   useLayoutEffect(() => {
     (input.current ?? node.current)?.focus({ preventScroll: true });
     input.current?.setSelectionRange(input.current.value.length, input.current.value.length);
@@ -952,8 +942,8 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
           }}
         >
           <div className="menu-glass glass" />
-          <h2 id={id} className={message ? 'headline' : 'alert-title'}>{setText(title, 3, false, true)}</h2>
-          {message ? <div ref={said} className="alert-message">{typeof message === 'string' ? inAlert(message) : message}</div> : null}
+          <h2 id={id} className={message ? 'headline' : 'alert-title'}>{setText(title)}</h2>
+          {message ? <div className="alert-message">{typeof message === 'string' ? setText(message) : message}</div> : null}
           {field ? (
             <label className="alert-field">
               <input
@@ -1000,7 +990,6 @@ interface Placed { left: number; top: number; tail?: number; down?: boolean; fro
 /** iOS's popover for a confirmation: it grows out of a bar's button as a menu does, points at another control that asked, or stands in the middle of a whole sheet that did. */
 function Dialog({ title, message, buttons, anchor, source, asked, gone, inert }: DialogOptions & LayerProps & { anchor: DOMRect | null; source?: HTMLElement; asked?: string }) {
   const { t } = useLocale();
-  const said = useWrap<HTMLDivElement>(message);
   const { leaving, leave, leaveBy, done } = useLeave(gone);
   const id = useId();
   const node = useRef<HTMLDivElement>(null);
@@ -1052,7 +1041,7 @@ function Dialog({ title, message, buttons, anchor, source, asked, gone, inert }:
         </div>
         <div ref={content} className="menu-content">
         {title ? <h2 id={id} className="headline lines">{setText(title)}</h2> : null}
-        {message ? <div ref={said} className="alert-message lines">{typeof message === 'string' ? setText(message, 2) : message}</div> : null}
+        {message ? <div className="alert-message lines">{typeof message === 'string' ? setText(message) : message}</div> : null}
         <div className="alert-buttons">
           {choices.map((button) => <AlertChoice key={button.label} {...button} leave={leave} />)}
         </div>

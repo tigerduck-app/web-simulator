@@ -6,7 +6,6 @@
 .inbox-first { display: flex; align-items: baseline; gap: 8px; }
 .inbox-title { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 [data-read] .inbox-title { font-weight: 400; }
-:not([data-read]) > .inbox-first > .inbox-title:lang(en) { letter-spacing: -0.022px; }
 .inbox-second { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 /* The app keeps the room beside the place of the dot. */
 [data-read] > .inbox-second { padding-right: 8px; }

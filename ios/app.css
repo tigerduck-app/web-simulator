@@ -8,7 +8,7 @@
 /* Lies over the way to a screen until that stands. The steps reach through it. */
 .cover { position: absolute; z-index: 80; inset: 0; background: var(--bg); pointer-events: none; }
 .status { position: absolute; z-index: 90; inset: 0 0 auto; height: 62px; pointer-events: none; }
-.status-time { position: absolute; top: 21.33px; left: 0; width: 163.58px; text-align: center; font-size: 18px; line-height: 22px; font-weight: 600; }
+.status-time { position: absolute; top: 21.33px; left: 0; width: 163.58px; text-align: center; font-size: 18px; line-height: 22px; font-weight: var(--semibold); }
 .status-icons { position: absolute; top: 24px; left: 276px; }
 
 .card { border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--card); box-shadow: var(--card-shadow); }

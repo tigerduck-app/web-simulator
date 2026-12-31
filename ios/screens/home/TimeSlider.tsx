@@ -14,6 +14,7 @@ import { DAY_MS, dayWeekday, hhmm, spokenDay, startOfTaipeiDay, timeRange } from
 import { timeFor, timelineAnchors, timelineLanes, timelineMarks, xFor } from '../../lib/timeline';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
+import { HEADLINE, setLine } from '../../ui/Lines';
 import { useShows } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { HolidayClasses } from '../calendar/holidayClasses';
@@ -229,7 +230,7 @@ function TimeCard({ id, item, now, dim, onOpen }: { id: string; item: TimeItem; 
         <b className={anew ? 'changed-room' : undefined}>{anew ? <Icon name={sf('clock.fill')} size={11} /> : null}<span>{timeRange(hhmm(item.start), hhmm(item.end))}</span></b>
         {otherDay ? <small>{day}<span>{weekday}</span></small> : null}
       </span>
-      <span className="headline one-line">{isClub(item) ? title : <CourseName name={title} assessment={isAssessment(item.changes)} />}</span>
+      <span className="headline one-line">{isClub(item) ? setLine(title, HEADLINE) : <CourseName name={title} assessment={isAssessment(item.changes)} />}</span>
       <span className="slider-card-place caption one-line">
         {moved ? <b className="changed-room"><Icon name={sf('arrow.left.arrow.right')} size={12} />{moved}</b> : null}
         <span className="one-line">{moved ? '' : places[0]}{places[0] && places[1] ? ' · ' : ''}{places[1]}</span>

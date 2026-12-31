@@ -6,7 +6,7 @@ import { BarSearch } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { List, Section, useJoined } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
-import { LinesSpan } from '../../ui/Lines';
+import { LinesSpan, setLine } from '../../ui/Lines';
 import { NothingFound } from '../../ui/NothingFound';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -39,7 +39,7 @@ export function SubscribeSheet() {
   const label = (club: DemoClub) => (
     <span className="club-name">
       <LinesSpan>{nameOf(club)}</LinesSpan>
-      {text(club.tagline ?? undefined, locale) ? <span className="subheadline secondary one-line">{text(club.tagline ?? undefined, locale)}</span> : null}
+      {text(club.tagline ?? undefined, locale) ? <span className="subheadline secondary one-line">{setLine(text(club.tagline ?? undefined, locale))}</span> : null}
     </span>
   );
   const choice = (club: DemoClub) => {

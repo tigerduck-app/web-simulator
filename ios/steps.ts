@@ -3,7 +3,6 @@ import table from '../demo/strings.json';
 import { demo as data, text as textIn, type DemoText } from './lib/demo';
 import { format, type Locale } from './lib/i18n';
 import { seen } from './lib/seen';
-import { settingOf } from './ui/Lines';
 import { restAt, restSharp } from './ui/pageEnd';
 
 /** What a step acts on: a localization key, a text's place in demo.json, or a label, and how to match it. See fidelity/README.md. */
@@ -224,9 +223,9 @@ export function elements(): ScreenElement[] {
     const { x, y, width, height } = icon.closest('[data-away], [inert]') ? new DOMRect() : icon.getBoundingClientRect();
     return { kind: 'symbol', label: icon.dataset.symbol!, value: '', frame: [round(x), round(y), round(width), round(height)], enabled: true, selected: false };
   });
-  // The texts `npm run lines` asks iOS about.
-  const lines = [...document.querySelectorAll<HTMLElement>('[data-text]:not(.one-line *)')].map((node): ScreenElement => (
-    { kind: 'lines', label: node.dataset.text!, value: settingOf(node), frame: [0, 0, 0, 0], enabled: true, selected: false }
+  // The texts `npm run texts` asks iOS about.
+  const lines = [...document.querySelectorAll<HTMLElement>('[data-setting]')].map((node): ScreenElement => (
+    { kind: 'lines', label: node.dataset.text!, value: node.dataset.setting!, frame: [0, 0, 0, 0], enabled: true, selected: false }
   ));
   return [...accessible(document.body)].filter(({ element }) => shows(element)).map(({ element, kind }): ScreenElement => {
     const { x, y, width, height } = areaOf(element);

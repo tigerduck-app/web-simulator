@@ -5,11 +5,13 @@ import type { DemoCourse } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { changedRoom, comingDay, currentTerm, isAssessment, meetingsOn, pastel, pastelOutline, PERIODS, tint, type Meeting, type Term } from '../../lib/schedule';
 import { useSettings } from '../../lib/settings';
-import { words } from '../../lib/words';
+import { wordStarts } from '../../lib/lineBreaks';
+import { asidesOf } from '../../lib/marks';
 import { DAY_MS, hhmm, MINUTE_MS, minutesOf, partialRange, startOfTaipeiDay, taipei } from '../../lib/time';
 import { text } from '../../lib/demo';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Icon, sf } from '../../ui/Icon';
+import { HEADLINE } from '../../ui/Lines';
 import type { MenuSection } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
 import { Shrunk } from '../../ui/Shrunk';
@@ -238,7 +240,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
 /** A block's name, which shrinks to 0.7 of its size before a word is broken or the name is cut. */
 function BlockName({ name, ...rest }: BlockNameProps) {
   // iOS leaves no Chinese character alone on the last line that ends a longer word.
-  const kept = [...(words(name, 1).at(-1) ?? '')].length > 1 ? name.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}$)/u, '\u2060') : name;
+  const kept = wordStarts(name).at(-1)! < name.length - 1 ? name.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}$)/u, '\u2060') : name;
   return <FittedName key={`${kept} ${rest.size} ${rest.lines} ${rest.over} ${rest.under} ${rest.middle}`} name={kept} {...rest} />;
 }
 
@@ -332,11 +334,9 @@ function FittedName({ name, assessment = false, over, under, lines, size, middle
 
 const pen = document.createElement('canvas').getContext('2d')!;
 
-/** The width of a name's widest line in points, as the app's text has it: an English one counts the space that ends it, and
-    the style's letter-spacing, less where it is cut. WebKit gives the width of a range in whole points only. */
+/** The width of a name's widest line in points, as the app's text has it: an English one counts the space that ends it. WebKit gives the width of a range in whole points only. */
 function widestLine(node: HTMLElement, english: boolean): number {
-  const { fontWeight, fontSize, fontFamily, letterSpacing } = getComputedStyle(node);
-  const spacing = parseFloat(letterSpacing) || 0;
+  const { fontWeight, fontSize, fontFamily } = getComputedStyle(node);
   const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   const lines = new Map<number, string>();
@@ -352,8 +352,8 @@ function widestLine(node: HTMLElement, english: boolean): number {
   }
   pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
   return Math.max(...[...lines.values()].map((line) => {
-    if (!english) return pen.measureText(line.trim()).width;
-    return pen.measureText(line).width - (line.endsWith('…') && spacing < 0 ? 0.13 : -spacing * (line.trim().length - 1));
+    const text = english ? line : line.trim();
+    return pen.measureText(text).width + asidesOf(text, HEADLINE) * parseFloat(fontSize);
   }));
 }
 

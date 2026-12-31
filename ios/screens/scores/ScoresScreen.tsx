@@ -296,7 +296,7 @@ function CourseScore({ course }: { course: Grade }) {
       <div className="score-detail">
         <div ref={head} className="card score-detail-head">
           <span className="score-lines">
-            <span key={shared} className="title-2 bold lines">{setText(course.name, undefined, true)}</span>
+            <span key={shared} className="title-2 bold lines">{setText(course.name, true)}</span>
             <span className="caption">{course.term.year} {course.term.semester === 1 ? t('score_semester_first') : t('score_semester_second')}</span>
           </span>
           {course.status === 'pending' ? <GradeMenu course={course}>{grade}<Icon name={sf('chevron.up.chevron.down', 'semibold')} size={12} /></GradeMenu> : grade}

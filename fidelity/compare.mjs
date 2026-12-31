@@ -39,7 +39,7 @@ function parse(options = {}) {
   /** The screen and those it comes from. */
   const chain = (id) => [id, ...[screens[id]?.from ?? []].flat().flatMap(chain)];
   const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, chain: chain(id), ignore: screens[id].ignore ?? [], steps: screens[id].steps }));
-  return { values, jobs: variants.flatMap((variant) => chosen.map((screen) => ({ ...screen, variant }))) };
+  return { values, positionals, jobs: variants.flatMap((variant) => chosen.map((screen) => ({ ...screen, variant }))) };
 }
 
 /** A running compare.py, which answers what it is asked in order. */

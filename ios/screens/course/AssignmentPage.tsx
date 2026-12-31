@@ -113,7 +113,7 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
           <span className="assignment-due-text">
             <span className="caption secondary">{t('assignment_detail_due')}</span>
             <span className="title-3 semibold digits">{han(weekdayTime(due, locale))}</span>
-            <span className="footnote digits" style={{ color: left.color, fontWeight: left.strong ? 600 : 400 }}>{left.text}</span>
+            <span className="footnote digits" style={{ color: left.color, fontWeight: left.strong ? 'var(--semibold)' : 400 }}>{left.text}</span>
           </span>
         </div>
         {submission?.group ? (

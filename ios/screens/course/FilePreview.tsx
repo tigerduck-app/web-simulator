@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLocale } from '../../lib/i18n';
+import { HEADLINE, setLine } from '../../ui/Lines';
 import { BarButton, BarButtons } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
@@ -40,7 +41,7 @@ export default function FilePreview({ name, src, source }: { name: string; src: 
       leading={<>
         <BarButton label={say('關閉', 'close')} icon={sf('xmark', 'medium', 'large')} onClick={sheet.dismiss} />
         <div className="preview-title"><Pressable aria-label={say(`${title}, 「動作」選單`, `${title}, Actions Menu`)} onClick={system}>
-          <span className="one-line">{title}</span>
+          <span className="one-line">{setLine(title, HEADLINE)}</span>
           <span className="preview-more"><Icon name={sf('chevron.down', 'bold')} size={9} /></span>
         </Pressable></div>
       </>}

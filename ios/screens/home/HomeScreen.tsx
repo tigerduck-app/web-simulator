@@ -11,7 +11,7 @@ import { ContextMenu } from '../../ui/ContextMenu';
 import { Disclosure, HeaderIcon, HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { sf } from '../../ui/Icon';
-import { LinesSpan } from '../../ui/Lines';
+import { LinesSpan, setLine } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import type { MenuSection } from '../../ui/overlays';
 import { Page, refreshed } from '../../ui/Page';
@@ -214,7 +214,7 @@ function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Ass
       <Pressable press="card" className="home-assignment home-single card" {...row} aria-label={[item.title, courseName, `${spoken}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
         <span>
           {title}
-          <span className="caption secondary one-line">{courseName}</span>
+          <span className="caption secondary one-line">{setLine(courseName)}</span>
         </span>
         <span className="caption" style={{ color }}>{absolute}{star}</span>
         {opens}
@@ -229,7 +229,7 @@ function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Ass
         <span className="caption" style={{ color }}>{left}{star}</span>
       </span>
       <span className="home-line caption secondary">
-        <span className="one-line">{courseName}</span>
+        <span className="one-line">{setLine(courseName)}</span>
         <span>{absolute}{star}</span>
       </span>
       {opens}
