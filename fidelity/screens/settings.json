@@ -45,8 +45,6 @@
     "settings-live-activity": { "title": "即時動態（TigerSync 關閉）", "from": "settings", "steps": [{ "scrollTo": { "key": "moodle_notification_settings_title", "kind": "button" } }, { "wait": 1500 }, { "tap": { "key": "live_activity_settings_nav_title", "kind": "button" } }] },
     "settings-assignment-reminders": { "title": "作業到期提醒（TigerSync 關閉）", "from": "settings", "steps": [{ "scrollTo": { "key": "moodle_notification_settings_title", "kind": "button" } }, { "wait": 1500 }, { "tap": { "key": "settings_assignment_due_reminder", "kind": "button" } }] },
     "settings-sync-end": { "title": "TigerSync（底部）", "from": "settings-sync", "steps": [{ "drag": [201, 650], "to": [201, 100] }] },
-    "settings-pen-pals": { "title": "從設定開啟筆友清單", "from": "settings-class-table", "steps": [{ "tap": "pen_pal_list_title" }] },
-    "settings-pen-pals-empty": { "title": "從設定移除最後一位筆友", "from": "settings-pen-pals", "steps": [{ "drag": [300, 177], "to": [200, 177] }, { "tap": "pen_pal_end" }, { "tap": "action_remove" }] },
     "settings-class-table-size": { "title": "課名字體大小", "from": "settings-class-table", "steps": [{ "tap": { "key": "settings_font_size_title", "match": "prefix", "kind": "button" } }] },
     "settings-class-table-colors": { "title": "重新分配課程顏色", "from": "settings-class-table", "steps": [{ "drag": [201, 650], "to": [201, 250] }, { "drag": [201, 650], "to": [201, 250] }, { "wait": 1500 }, { "tap": { "key": "settings_reset_course_colors", "kind": "button" } }] },
     "settings-mail-quiet": { "title": "勿擾時段", "from": "settings-mail-notifications", "steps": [{ "drag": [336, 359], "to": [337, 359] }] },
