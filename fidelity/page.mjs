@@ -72,7 +72,7 @@ export async function perform(steps, lang, app, last) {
   if (simulator) {
     try {
       await simulator.settled();
-      await simulator.play(steps, { lang, instant: true, app });
+      await simulator.play(steps, { lang, instant: true, brisk: true, app });
     } catch (reason) {
       error = reason.message;
     }
