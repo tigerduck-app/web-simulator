@@ -8,11 +8,16 @@
 
 ## 還在的
 
-App 端 2027-01-01 逐項看過（對照 v4.3.0），修好並發版後才從這裡移走：
+App 端 2027-01-01 逐項看過（對照 v4.3.0），發版後才從這裡移走：
 
-- 會修：5.7、6.14、8.1、8.5 到 8.11、8.13 到 8.18、8.21（標題上方固定 32 pt）、8.22。
-- 會試，做得好才合併：8.3、8.19、8.20。
+- 已進 App 的 dev，等下一版：5.7、6.14、8.1、8.5、8.6、8.8 到 8.11、8.13 到 8.23。8.3 只有請求頁加了圓點，筆友清單在 320 pt 寬放不下。
 - 等文字審過：2.13、8.4、8.12。
+
+下一版重拍時對照的數值：
+
+- 8.6 頂列恢復一般高度，只剩名字。8.8 標籤靠右。8.9 都是 `Tint.grey`。8.10 標題離左緣 16 pt。8.11 切換鈕貼合文字，英文排名 176 pt，中文比 140 窄。
+- 8.14 字卡跟著縮回。8.18 整頁不位移。8.20 文字區下緣 812 pt。8.21 固定 32 pt。
+- 新行為：空教室的大樓順序是 TR、IB、T4、T3、EE、E1、E2，可長按拖曳，預設選離下一堂課最近且有空教室的那棟（示範帳號是 EE）；新通知、信件、作業 0.6 秒 ease-out 淡入，其他列 0.28 秒 snappy 讓位，第一次載入與換篩選直接顯示。
 
 | # | 現象 | 位置 | 建議 | 模擬器 |
 |---|---|---|---|---|
@@ -29,7 +34,6 @@ App 端 2027-01-01 逐項看過（對照 v4.3.0），修好並發版後才從這
 | 8.4 | 示範帳號檢舉筆友、接受請求、重設連結時，提示都是「示範帳號無法新增筆友」，跟正在做的事對不上 | `F/ClassTable/Sharing/PenPalPrompts.swift:42` | 新增以外的動作另給一句，例如「示範帳號無法使用這項功能」 | 無 |
 | 8.5 | 示範帳號按「移除並封鎖」或「拒絕並封鎖」後，封鎖名單仍是空的 | `Stores/PenPalBlocks.swift` | 示範帳號也把人放進名單 | 無 |
 | 8.6 | 只分享社團的筆友，課表頁左上角的學期選單是空白的，那一列高了 5.7 pt，右邊仍寫「0 學分」 | `F/ClassTable/Components/ClassTableSemesterBar.swift:17` | 沒有學期時不顯示選單與學分 | `classtable.css` |
-| 8.7 | 課表格子裡的英文課名會斷在單字中間再被截掉，例如 Application/s of、Managemen/t、Psychopath/ology | `F/ClassTable/Components/TimetableCourseMenu.swift:41` | 先縮小到最長的單字放得下，再決定行數 | `Timetable.tsx` 的 `FittedName` |
 | 8.8 | 歷年成績列右邊的成績標籤最窄 64 pt 且置中，窄的標籤（A、B+）右緣跟寬的（待評分）不對齊 | `F/Score/Components/ScoreCourseRow.swift:95` | `frame(minWidth: 64, alignment: .trailing)` | `scores.css` |
 | 8.9 | 「待評分」與「停修」在成績列是 `Tint.grey`，點開後的面板是 `textSecondary`，兩個灰不同 | `F/Score/Components/ScoreCourseRow.swift:100`、`ScoreCourseDetailSheet.swift:139` | 都用 `Tint.grey` | `scores.css` |
 | 8.10 | 成績面板的「備註」標題比下面的卡片多縮排一次：`SectionHeader` 自己已有左右間距，外面又加了一次 | `F/Score/Components/ScoreCourseDetailSheet.swift:109` | 刪掉外面的 `.padding(.horizontal)` | `scores.css` |
@@ -39,7 +43,7 @@ App 端 2027-01-01 逐項看過（對照 v4.3.0），修好並發版後才從這
 | 8.14 | 首頁的卡片曾經變高過（例如正在上課）之後，內容變矮時高度縮不回來，下面的區塊低 1.7 pt，離開首頁再回來才恢復 | `UI/SharedUI/EqualHeightCards.swift:25` | 高度跟著內容更新，不只取最大值 | 無 |
 | 8.15 | VoiceOver 念作業時，兩個時間在中文介面用「, 」相連，只有一個時念「、」；時光機改過教室的卡片，教室前多念一個空格 | `F/Home/Components/UpcomingAssignmentRow.swift:93`、`TimeSlider/CourseTimeCard.swift:143` | 都用同一個系統清單格式 | 無 |
 | 8.16 | 課程改動的附註：停課、提早上課、延後下課若帶有說明，課程面板不會列出來，只有「附註」類的會 | `F/ClassTable/Components/CourseDetailChanges.swift:77`、`Models/Domain/CourseTimeSlot.swift:51` | `notes` 收進每一種改動的說明 | 無 |
-| 8.17 | 課程檔案的 `.txt` 用系統的快速查看開啟，`.md`、`.csv`、程式碼用 App 自己的檢視器，沒有字級與換行可調 | `F/Archive/TextFile.swift:31` | `.txt` 也走 App 的檢視器 | `FilePreview.tsx` |
+| 8.17 | 課程檔案的 `.txt` 用系統的快速查看開啟，`.md`、程式碼用 App 自己的檢視器，沒有字級與換行可調 | `F/Archive/TextFile.swift:31` | `.txt` 也走 App 的檢視器 | `FilePreview.tsx` |
 | 8.18 | 課程的成績頁展開評語時，那一列會被壓扁再彈開，整頁位移 10.67 pt | `F/CourseMoodle/MoodleGradesView.swift:200` | 評語不要放進 `ViewThatFits` 量高度的範圍 | `GradesPage.tsx` |
 | 8.19 | 下拉才出現的搜尋欄，搜尋沒有結果再清空後，停在高了 2 到 32 pt 的位置，要再捲一次才歸位 | `UI/SharedUI/PullToRevealSearch.swift:126` | 內容高度改變後再呼叫一次 `settle()` | 無 |
 | 8.20 | 信件的原始碼剛打開時，分頁列後面那一段是空白的，捲動後文字才出現；中文原始碼較長，看得最清楚 | `F/SchoolMail/Components/MailSourceTextView.swift` | 讓文字的可見範圍包含分頁列後面 | `MessagePage` 的原始碼從頭就畫到底 |
@@ -61,7 +65,7 @@ App 端 2027-01-01 逐項看過（對照 v4.3.0），修好並發版後才從這
 看起來像例外，其實是 iOS 的行為：導覽列按鈕寬度隨圖示不同、面板半開時按鈕縮成 34.6、只有一列的清單變成膠囊形、
 同一個開關或分段控制在中英文差零點幾 pt。
 
-以下是逐項看過後決定維持現狀的（2026-12-29；6.13 與 8.2 是 2027-01-01）：
+以下是逐項看過後決定維持現狀的（2026-12-29；6.13、8.2 與 8.7 是 2027-01-01）：
 
 | # | 現象 | 為什麼不改 |
 |---|---|---|
@@ -72,6 +76,7 @@ App 端 2027-01-01 逐項看過（對照 v4.3.0），修好並發版後才從這
 | 4.8 | 教學評量用系統的 `insetGrouped` 清單，瀏覽器選單與空教室列表自己畫列 | 教學評量是整頁的清單，跟設定同一類；瀏覽器選單的面板要貼齊內容高度，空教室列表是頁面裡的卡片，都不是整頁清單，分隔線也已是系統的 `Divider()` |
 | 5.3 | 瀏覽器的憑證錯誤不用 `LoadFailureView` | `LoadFailureView` 的主要動作是重試，憑證錯誤重試沒有用 |
 | 5.6 的加課 | 加課沒有結果時是系統的 `ContentUnavailableView` | 那是搜尋的狀態，系統搜尋頁就是這個樣子 |
+| 8.7 | 課表格子裡的英文課名會斷在單字中間再被截掉，例如 Managemen/t | `Text` 本來就會先縮字，只有調低最小字級才會改變斷行，字會太小 |
 | 6.13 | 中文介面的新郵件與信件內文，副本與密件副本寫 Cc、Bcc | 中文會讓那一列折行 |
 | 8.2 | 從通知或筆友清單打開筆友頁沒有返回鈕，從課表清單打開有 | 從別頁進到的同類頁面都不放返回鈕 |
 | 6.11 | 加課的節次頁全選空堂後，會同時有兩個「清除」 | 下方按鈕在選取與清除之間切換；右上角的要留著，只選了部分節次時才清得掉 |
