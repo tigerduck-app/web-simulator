@@ -13,3 +13,5 @@
 :root[data-theme='dark'] .sheet:has(> .sheet-over-dim):has(.club-name) .glass::after { box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.27), 0 0 0 0.67px rgb(0 0 0 / 0.25); }
 /* An English iPhone draws Chinese with the simplified font's marks and strokes. */
 :lang(en) .club-name > .secondary { -webkit-locale: 'zh-Hans'; }
+/* iOS puts a glyph on the nearest quarter of a pixel, WebKit on the one before. */
+.club-name > .secondary:lang(zh) { text-indent: 0.04px; }

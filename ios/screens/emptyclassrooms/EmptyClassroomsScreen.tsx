@@ -11,6 +11,7 @@ import { useOverlays } from '../../ui/overlays';
 import { han } from '../../ui/Lines';
 import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
+import { Shrunk } from '../../ui/Shrunk';
 import { SideScroll } from '../../ui/SideScroll';
 import { useOwnCourses } from '../classtable/tables';
 import { PickedBuilding } from './picked';
@@ -22,7 +23,7 @@ const DAYS = 14;
 
 const NAMES: Record<string, string> = {
   TR: k('empty_classroom_building_tr'), IB: k('empty_classroom_building_ib'), EE: k('empty_classroom_building_ee'),
-  T4: k('empty_classroom_building_t4'), E1: k('empty_classroom_building_e1'),
+  T4: k('empty_classroom_building_t4'), E1: k('empty_classroom_building_e1'), MA: k('empty_classroom_building_ma'),
 };
 
 /** Why a day has no rooms to show, by the name it goes by; null on a day with classes. */
@@ -125,7 +126,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
             aria-haspopup="menu"
             onClick={(event) => menu(event.currentTarget, [{
               items: Array.from({ length: DAYS }, (_, i) => today + i * DAY_MS).map((which) => ({
-                label: dayLabel(which, today, t, locale), checked: which === day, onSelect: () => setAt((now) => ({ ...now, day: which })),
+                label: dayLabel(which, today, t, locale), spoken: dayLabel(which, today, t, locale, spokenDay), checked: which === day, onSelect: () => setAt((now) => ({ ...now, day: which })),
               })),
             }])}
           >
@@ -225,7 +226,7 @@ function RoomRow({ room, period, ended, onOpen }: { room: Room; period: number; 
   const share = (periods: number) => `${(periods / PERIODS.length) * 100}%`;
   return (
     <Pressable press="none" className="room-row" aria-label={joined(room.room, t('a11y_empty_classroom_free_span', PERIODS[period].start, until))} onClick={onOpen}>
-      <span className="room-name headline digits">{room.room}</span>
+      <span className="room-name headline digits"><Shrunk least={0.6}>{room.room}</Shrunk></span>
       <span className="room-bar">
         <i className="room-track" />
         {runs.map(([from, to]) => <i key={from} data-now={from <= period && period <= to ? '' : undefined} style={{ left: share(from), width: share(to - from + 1) }} />)}

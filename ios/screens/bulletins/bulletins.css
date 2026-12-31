@@ -20,3 +20,5 @@
 :lang(en) .bulletin, :lang(en) .bulletin-page { -webkit-locale: 'zh-Hans'; }
 /* In English iOS does not close up the empty half of a Chinese bracket. */
 :is(.bulletin, .bulletin-page):lang(en) .round-after-han { margin-left: 0; }
+.bulletin:lang(zh), .bulletin-page:lang(zh) { --marks: 0.0165em; }
+.bulletin .headline:lang(zh) .round-after-han { margin-left: -0.155em; }

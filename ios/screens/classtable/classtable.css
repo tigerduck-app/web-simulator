@@ -75,12 +75,13 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 /* There a name stays between two pixels, which only a layer does here. */
 .menu-lifted:has(.tt-course) { translate: 0 0.1px; }
 .menu-lifted:has(.tt-club) { translate: -0.25px -0.2px; }
+.menu-lifted:has([data-state='cancelled']) { translate: -0.15px -0.1px; }
 .menu-lifted .tt-name { translate: 0.1px 0.08px; will-change: transform; }
 .menu-lifted .tt-course .tt-name:lang(en) { translate: var(--aside) calc(var(--raise) - 0.14px); }
 .menu-lifted .tt-course .tt-name:lang(zh) { line-height: 1.215; }
 .menu-lifted .tt-course .tt-name:lang(en) { line-height: 1.2; }
 .menu-lifted .tt-course[data-state='cancelled'] .tt-name:is(:lang(zh), :lang(en)) { translate: -0.15px 0.06px; line-height: 1.193; text-decoration-thickness: 1px; }
-.menu-lifted .tt-club .tt-name:lang(zh) { translate: -0.01px 0.21px; }
+.menu-lifted .tt-club .tt-name:lang(zh) { translate: -0.08px 0.21px; }
 .menu-lifted .tt-club .tt-name:lang(en) { translate: -0.05px -0.17px; line-height: 1.212; }
 .tt-none { padding: 50.67px 0 32px; }
 

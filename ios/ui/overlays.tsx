@@ -58,6 +58,8 @@ export interface SheetOptions {
 
 export interface MenuItem {
   label: string;
+  /** What VoiceOver says in its place. */
+  spoken?: string;
   icon?: Symbol;
   checked?: boolean;
   destructive?: boolean;
@@ -636,7 +638,7 @@ const LIFT_TOP = 78;
 const PEEK = { left: 16, width: 370, height: (HEIGHT * 0.6 * 370) / 402 };
 /** Its menu stands this far under it, and ends here at the latest. */
 const PEEK_GAP = 16;
-const PEEK_END = 824;
+const PEEK_END = 824.33;
 function grow(held: DOMRect): DOMRect {
   const box = new DOMRect(held.x, held.y, toPixel(held.right) - toPixel(held.left), toPixel(held.bottom) - toPixel(held.top));
   const by = Math.min(LIFT, 1 + LIFT_MOST / Math.max(box.width, box.height), 370 / box.width);
@@ -700,7 +702,7 @@ function MenuRows({ sections, choose }: { sections: MenuSection[]; choose: (item
               key={at}
               press="none"
               className={item.destructive ? 'menu-row menu-destructive' : 'menu-row'}
-              aria-label={section.icons ? item.label : undefined}
+              aria-label={item.spoken ?? (section.icons ? item.label : undefined)}
               role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
               aria-checked={item.checked}
               aria-haspopup={item.items ? 'menu' : undefined}
@@ -790,8 +792,10 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
     if (peek) {
       // `offsetHeight` is a whole number, and a row of symbols is not.
       const high = parseFloat(getComputedStyle(node).height);
-      const top = toPixel(Math.min(PEEK_END - high - PEEK_GAP - PEEK.height, Math.max(LIFT_TOP, anchor.top + anchor.height / 2 - PEEK.height / 2)));
-      return setPlace({ left: (402 - width) / 2, top: top + PEEK.height + PEEK_GAP, peek: new DOMRect(PEEK.left, top + 1 / 3, PEEK.width, PEEK.height) });
+      const wanted = Math.max(LIFT_TOP, anchor.top + anchor.height / 2 - PEEK.height / 2);
+      const lowest = PEEK_END - high - PEEK_GAP - PEEK.height;
+      const top = toPixel(Math.min(lowest, wanted));
+      return setPlace({ left: (402 - width) / 2, top: top + PEEK.height + PEEK_GAP, peek: new DOMRect(PEEK.left, lowest < wanted ? top : top + 1 / 3, PEEK.width, PEEK.height) });
     }
     const grown = lifts ? grow(anchor) : anchor;
     // A narrow held element has the menu at its own edge, on the side it is nearer to.
