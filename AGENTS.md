@@ -100,6 +100,7 @@ most four at a time for each tool, one for each variant. Never stop another sess
 
 ## Checks
 
-`npm run typecheck`, `npm test` (with `npm run dev` up, for `embed/embed.test.mjs` tries fingers, keys and hosts in Chrome),
-`npm run build`, and the board. `node fidelity/changed.mjs` names the screens a change can have altered, to be shot again. Commits are signed (`git commit -S`),
-in English, `feat(Scope): short description` with bullets, and `git add` names each path.
+`npm run typecheck`, `npm test`, `npm run build`, and the board. `npm test` tries fingers, keys and hosts in Chrome too, on a build of the tree it
+lies in, so it needs no server and works in any worktree; `node --test --test-name-pattern 'part of a name' embed/phone.test.mjs` runs one check.
+A new one takes `fidelity/chrome.mjs`. The Android phone's, `npm run test:android`, try what `npm run dev` serves. `node fidelity/changed.mjs` names the screens a change can have
+altered, to be shot again. Commits are signed (`git commit -S`), in English, `feat(Scope): short description` with bullets, and `git add` names each path.

@@ -48,7 +48,8 @@ The pictures are in `public/ios/posters/`. After a shot of it in all four varian
 ```sh
 npm install
 npm run dev     # http://localhost:5190/, the board of every screen
-npm test
+npm test        # in Chrome too, on a build of its own: it needs no server
+npm run test:android   # the Android phone, in Chrome too; needs npm run dev
 npm run build   # dist/
 npm run texts   # after a text of the app or its demo account changed
 ```

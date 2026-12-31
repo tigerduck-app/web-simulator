@@ -164,7 +164,7 @@ does more often, and `unlike` of a motion lists the takes that show the other wa
 
 `browser.mjs` opens every screen for `texts.mjs`, in Chrome, and for `changed.mjs`, in Playwright's WebKit
 (`npx playwright-core install webkit`). It builds the page and serves it itself, so it needs no dev server and sees no edit
-made meanwhile. Screens that lie on the way to another are taken in passing. Time goes by with the frames and stands still
+made meanwhile. `chrome.mjs` gives the same build to the tests of `embed/` and of the glass. Screens that lie on the way to another are taken in passing. Time goes by with the frames and stands still
 while something is fetched, what a step waits for comes as soon as nothing moves, and a countdown stands: two drawings of the
 same files are then the same but for WebKit's rounding, by 2 of 255 at most. The caret is not drawn.
 
