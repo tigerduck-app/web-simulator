@@ -1,12 +1,12 @@
-// Goes through the simulator's screens in headless browsers on the Mac, for texts.mjs and changed.mjs.
+// Goes through the simulator's screens in headless browsers on the Mac, for texts.mjs and changed.mjs. chrome.mjs tests the same build.
 import { extname } from 'node:path';
 import { build } from 'vite';
 import { NOW, perform, prepare } from './page.mjs';
 
 /** Nothing is there: the browser gets the build from here and all else is missing. Some of what a page may do, it may only at a safe address. */
-const ORIGIN = 'https://simulator.invalid';
+export const ORIGIN = 'https://simulator.invalid';
 const PAGE = '/ios/index.html';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.avif': 'image/avif', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.avif': 'image/avif', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 /** The pages of one browser share a process for the network and one for the graphics. */
 const BROWSERS = 6;
 const PAGES = 4;
@@ -129,13 +129,24 @@ function keepTime(pictures) {
   };
 }
 
-/** The page as a tree of this repo has it, by the path of each file. This takes two seconds, and a dev server minutes to bring its modules to so many pages. */
-async function filesOf(root) {
-  const { output } = await build({ root, logLevel: 'warn', build: { write: false, copyPublicDir: false, reportCompressedSize: false, chunkSizeWarningLimit: Infinity } });
+/**
+ * The page as a tree of this repo has it, by the path of each file. This takes two seconds, and a dev server minutes to bring its modules
+ * to so many pages. `configFile`: that of another platform.
+ */
+export async function filesOf(root, configFile) {
+  const { output } = await build({ root, configFile, logLevel: 'warn', build: { write: false, copyPublicDir: false, reportCompressedSize: false, chunkSizeWarningLimit: Infinity } });
   const files = new Map(output.map(({ fileName, code, source }) => [`/${fileName}`, code ?? source]));
   // WebKit does not wait for a style before it runs a module, and the lines of a text are measured once.
-  files.set(PAGE, String(files.get(PAGE)).replace(/<link rel="stylesheet"[^>]* href="([^"]+)">/g, (_, path) => `<style>${files.get(path)}</style>`));
+  for (const [path, page] of files) if (path.endsWith('.html')) files.set(path, String(page).replace(/<link rel="stylesheet"[^>]* href="([^"]+)">/g, (_, path) => `<style>${files.get(path)}</style>`));
   return files;
+}
+
+/** Gives a page the file it asks for. `change`: what to make of a text first. */
+export function answer(route, files, change = (text) => text) {
+  const path = decodeURIComponent(new URL(route.request().url()).pathname).replace(/\/$/, '/index.html');
+  const file = files.get(path);
+  if (file === undefined) return route.fulfill({ status: 404 });
+  return route.fulfill({ contentType: TYPES[extname(path)] ?? 'text/plain', body: typeof file === 'string' ? change(file, path) : Buffer.from(file) });
 }
 
 const isBeginOf = (some, all) => some.length <= all.length && some.every((step, i) => step === all[i]);
@@ -164,13 +175,7 @@ export async function visit(launch, root, jobs, arrive, { pictures = false } = {
     const context = await browsers[i % BROWSERS].newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: pictures ? 3 : 1 });
     // For half a second after one image changed its size, WebKit draws all of them worse, unless they ask for the best.
     const head = `<head><script>(${prepare})(${NOW});(${keepTime})(${pictures})</script>${pictures ? '<style>:root { image-rendering: optimizeQuality }</style>' : ''}`;
-    await context.route(/./, (route) => {
-      const path = decodeURIComponent(new URL(route.request().url()).pathname);
-      const file = files.get(path);
-      if (file === undefined) return route.fulfill({ status: 404 });
-      const type = TYPES[extname(path)] ?? 'text/plain';
-      return route.fulfill({ contentType: type, body: type === 'text/html' ? String(file).replace('<head>', () => head) : Buffer.from(file) });
-    });
+    await context.route(/./, (route) => answer(route, files, (text, path) => (path === PAGE ? text.replace('<head>', () => head) : text)));
     // A new page for each way would start a process each time.
     let page = await context.newPage();
     const open = async ({ steps, variant, app = [] }, done) => {
