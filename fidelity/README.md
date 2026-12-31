@@ -150,6 +150,8 @@ does more often, and `unlike` of a motion lists the takes that show the other wa
 `ios/steps.ts` plays the steps in the page and `install()` puts it at `window.__simulator`. While
 `data-instant` is on the root the app skips its animations. A step ends when nothing has moved for two
 frames; an app that moves something without CSS or the Web Animations API raises `window.__busy`
-meanwhile. `shoot.mjs` loads the page anew for each screen, with empty storage and a frozen `Date`.
+meanwhile. `shoot.mjs` has six pages in each Xcode simulator play at the same time, with empty storage and a frozen `Date`.
+A page that has shown one screen starts its phone anew for the next, as for a host that asks for another language. What
+misses there is shot again at the end, on a page loaded for it with no other beside it, and only that result counts. An edit has every page loaded anew.
 `node fidelity/shoot.mjs --page /fidelity/host/test/ --screens fidelity/host/test` tries every step on a
 page of its own; the last three fail on purpose.

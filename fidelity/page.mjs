@@ -30,13 +30,37 @@ export function prepare(now) {
     report.apply(console, args);
   };
 
-  // An edit made during a shot must not change the page under it.
+  // An edit made during a shot must not change the page under it, and the next shot takes a new page.
   window.WebSocket = class extends WebSocket {
     constructor(url, protocols) {
       super(url, protocols);
-      if (protocols === 'vite-hmr') this.addEventListener('message', (event) => JSON.parse(event.data).type !== 'connected' && event.stopImmediatePropagation());
+      if (protocols === 'vite-hmr') this.addEventListener('message', (event) => {
+        if (JSON.parse(event.data).type === 'connected') return;
+        event.stopImmediatePropagation();
+        window.__edited = true;
+      });
     }
   };
+}
+
+/**
+ * Runs in a page that showed another screen: starts the phone anew, as for a host that asks for another language. The page
+ * may keep a phone that is already in the one it is asked for, so that one gets the other language first.
+ */
+export async function restart(lang, theme) {
+  const look = () => document.querySelector('.look');
+  if (!look()) throw new Error('there is no phone');
+  const ask = async (more) => {
+    const phone = look();
+    postMessage({ type: 'tigerduck-simulator', screen: 'home', ...more }, '*');
+    for (const end = performance.now() + 2000; !look() || look() === phone;) {
+      if (performance.now() > end) throw new Error('the phone did not start anew');
+      await new Promise((done) => setTimeout(done, 5));
+    }
+  };
+  if ((document.documentElement.lang === 'en') === (lang === 'en')) await ask({ lang: lang === 'en' ? 'zh' : 'en' });
+  await ask({ lang, theme });
+  return '{}';
 }
 
 /** Runs in the page: plays steps and tells what the screen then holds. */
@@ -53,7 +77,9 @@ export async function perform(steps, lang, app, last) {
       error = reason.message;
     }
     await document.fonts.ready;
-    await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
+    const icons = new Set([...document.querySelectorAll('.sf')].map(({ style }) => style.maskImage.slice(5, -2)));
+    const images = [...document.images, ...[...icons].map((src) => Object.assign(new Image(), { crossOrigin: '', src }))];
+    await Promise.all(images.map((image) => image.decode().catch(() => {})));
     await simulator.settled();
     // What leaves by itself, as a toast does, stays for the picture.
     if (last) for (let timer = setTimeout(() => {}); timer > 0; timer -= 1) clearTimeout(timer);
@@ -68,5 +94,5 @@ export async function perform(steps, lang, app, last) {
       if (response && !response.ok) errors.push((await response.text()).match(/"message":"(.*?)","stack"/)?.[1] ?? `${name}: ${response.status}`);
     }));
   }
-  return JSON.stringify({ error, absent: !simulator, errors: errors.splice(0), elements: simulator?.elements() ?? [] });
+  return JSON.stringify({ error, absent: !simulator, edited: window.__edited, errors: errors.splice(0), elements: simulator?.elements() ?? [] });
 }
