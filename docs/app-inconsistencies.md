@@ -12,7 +12,6 @@
 |---|---|---|---|---|
 | 5.7 | 「下載的檔案」沒有項目時，整頁底色從清單的灰變成白（亮色才看得出來）。筆友清單在 v4.2.18 用 `.scrollContentBackground(.hidden)` 固定了底色，這頁沒有 | `F/Browser/BrowserDownloadsView.swift:32` | 照筆友清單加上 `.scrollContentBackground(.hidden)` 與底色 | `browser.css` 的 `.browser-downloads` |
 | 2.13 | 下載項目的「移除」會刪掉檔案，圖示是垃圾桶；同樣刪檔案，課程檔案寫的是「刪除下載快取」。v4.2.18 起別處的「移除」都是 `minus.circle`，表示只從清單拿掉 | `F/Browser/BrowserDownloadsView.swift:111,116` | 文字改成「刪除」 | 無 |
-| 6.13 | 中文介面的新郵件與信件內文，收件者與主旨是中文，副本與密件副本寫 Cc、Bcc。官方「郵件」的中文是「副本」「密件副本」 | `F/SchoolMail/Components/MailComposeFields.swift:24`，字串 `school_mail_cc`、`school_mail_bcc`、`school_mail_details_cc` | 改成中文 | 無 |
 | 6.14 | 信件列的左滑、長按選單與動作面板都能加旗標，打開信件後右上角的選單沒有 | `F/SchoolMail/MailMessageToolbar.swift:47` | 補上旗標 | 無 |
 
 ### v4.3.0 新增，或這次才注意到
@@ -20,7 +19,6 @@
 | # | 現象 | 位置 | 建議 | 模擬器 |
 |---|---|---|---|---|
 | 8.1 | 首頁「置頂今日課程」的卡片不理會停課與改時間：停課的課照常顯示，改過時間的還是原來的時段。旁邊的時光機與課表都會標出來，同一張卡片的教室也會跟著改 | `F/Home/Components/TodayCourseCarousel.swift:161` | `times` 改用 `meetings` 的時間，停課時照時光機的卡片標示 | 無 |
-| 8.2 | 從通知或筆友清單打開筆友頁沒有返回鈕，只能右滑；從課表清單打開同一頁有。通知裡的公告、作業也都有 | `F/PenPals/PenPalsPage.swift:20`、`F/ClassTable/Sharing/ClassTableListView.swift:40`、`F/Inbox/InboxView.swift:58` | 都顯示返回鈕 | `PenPalPage` 的 `from` |
 | 8.3 | 筆友清單與配對請求可以下拉更新，但沒有狀態圓點，看不出有沒有在更新。其他能下拉更新的頁面都有 `SyncStatusDot` | `F/PenPals/PenPalsView.swift:81`、`F/PenPals/PenPalRequestsView.swift:42` | 標題旁加上 `SyncStatusDot` | 無 |
 | 8.4 | 示範帳號檢舉筆友、接受請求、重設連結時，提示都是「示範帳號無法新增筆友」，跟正在做的事對不上 | `F/ClassTable/Sharing/PenPalPrompts.swift:42` | 新增以外的動作另給一句，例如「示範帳號無法使用這項功能」 | 無 |
 | 8.5 | 示範帳號按「移除並封鎖」或「拒絕並封鎖」後，封鎖名單仍是空的 | `Stores/PenPalBlocks.swift` | 示範帳號也把人放進名單 | 無 |
@@ -56,7 +54,7 @@
 看起來像例外，其實是 iOS 的行為：導覽列按鈕寬度隨圖示不同、面板半開時按鈕縮成 34.6、只有一列的清單變成膠囊形、
 同一個開關或分段控制在中英文差零點幾 pt。
 
-以下是 2026-12-29 逐項看過後決定維持現狀的：
+以下是逐項看過後決定維持現狀的（2026-12-29；6.13 與 8.2 是 2027-01-01）：
 
 | # | 現象 | 為什麼不改 |
 |---|---|---|
@@ -67,4 +65,6 @@
 | 4.8 | 教學評量用系統的 `insetGrouped` 清單，瀏覽器選單與空教室列表自己畫列 | 教學評量是整頁的清單，跟設定同一類；瀏覽器選單的面板要貼齊內容高度，空教室列表是頁面裡的卡片，都不是整頁清單，分隔線也已是系統的 `Divider()` |
 | 5.3 | 瀏覽器的憑證錯誤不用 `LoadFailureView` | `LoadFailureView` 的主要動作是重試，憑證錯誤重試沒有用 |
 | 5.6 的加課 | 加課沒有結果時是系統的 `ContentUnavailableView` | 那是搜尋的狀態，系統搜尋頁就是這個樣子 |
+| 6.13 | 中文介面的新郵件與信件內文，副本與密件副本寫 Cc、Bcc | 中文會讓那一列折行 |
+| 8.2 | 從通知或筆友清單打開筆友頁沒有返回鈕，從課表清單打開有 | 從別頁進到的同類頁面都不放返回鈕 |
 | 6.11 | 加課的節次頁全選空堂後，會同時有兩個「清除」 | 下方按鈕在選取與清除之間切換；右上角的要留著，只選了部分節次時才清得掉 |
