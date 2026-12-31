@@ -370,8 +370,8 @@ function useLeaving<Cell extends { key: string; node: ReactNode }>(cells: Cell[]
   useEffect(() => {
     const gone = before.current.filter(({ key }) => !keys.split('\n').includes(key));
     before.current = cells;
+    setLeaving((all) => (gone.length || all.length ? gone : all));
     if (!gone.length) return;
-    setLeaving(gone);
     const timer = setTimeout(() => setLeaving([]), FADE_OUT_MS);
     return () => clearTimeout(timer);
   }, [keys]);

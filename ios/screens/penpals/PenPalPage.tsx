@@ -40,11 +40,11 @@ export function PenPalPage({ id, from }: { id: string; from?: string }) {
   const person = people.find((one) => one.id === id);
   const penPal = penPalData(id);
   const gone = !person;
-  const { pop } = nav;
+  const { pop, popTo, depth } = nav;
   useEffect(() => {
-    // React cannot draw the way back at once from inside an effect.
-    if (gone) queueMicrotask(pop);
-  }, [gone, pop]);
+    // With what lies over it; React cannot draw the way back at once from inside an effect.
+    if (gone) queueMicrotask(() => popTo(depth - 1));
+  }, [gone, popTo, depth]);
   const assignments = useMemo((): SharedAssignment[] | null => penPal && mayRead(penPal, 'assignments')
     ? (penPal.assignments ?? []).map((one) => ({
         id: String(one.id),

@@ -265,13 +265,13 @@ function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean;
   const page = useRef<HTMLDivElement>(null);
   // The app gives the page a whole number of points.
   useLayoutEffect(() => {
-    const { style } = page.current!;
+    const body = page.current!;
     const round = () => {
-      style.height = '';
-      style.height = `${Math.ceil(parseFloat(getComputedStyle(page.current!).height) - 0.01)}px`;
+      body.style.height = '';
+      body.style.height = `${Math.ceil(parseFloat(getComputedStyle(body).height) - 0.01)}px`;
     };
     round();
-    for (const picture of page.current!.querySelectorAll('img')) picture.onload = round;
+    for (const picture of body.querySelectorAll('img')) picture.onload = round;
   }, [shown, zoom]);
   return (
     <div

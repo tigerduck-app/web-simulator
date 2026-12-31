@@ -162,9 +162,9 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
             className="tt-term"
             data-none={hasTerm ? undefined : ''}
             aria-label={hasTerm ? `${t('class_table_semester_picker_label')}${locale === 'zh' ? '、' : ', '}${termLabel(term)}` : t('class_table_semester_picker_label')}
-            aria-haspopup="menu"
-            onClick={(event) => menu(event.currentTarget, [{
-              items: (!hasTerm ? [] : person ? [current] : termsUntil(now)).map((one) => ({ label: termLabel(one), checked: sameTerm(one, term), onSelect: () => pickTerm(sameTerm(one, current) ? null : one) })),
+            aria-haspopup={hasTerm ? 'menu' : undefined}
+            onClick={(event) => hasTerm && menu(event.currentTarget, [{
+              items: (person ? [current] : termsUntil(now)).map((one) => ({ label: termLabel(one), checked: sameTerm(one, term), onSelect: () => person || pickTerm(sameTerm(one, current) ? null : one) })),
             }])}
           >
             {hasTerm ? termLabel(term) : null}<Icon name={sf('chevron.up.chevron.down')} size={13.3} />

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { picturesLater } from '../../lib/background';
 import { later } from '../../lib/later';
@@ -26,6 +26,12 @@ type Shown = Pick<MoodleFile, 'name' | 'body' | 'entries'> & { picture?: string 
 export function useShowFile(): (file: Shown) => void {
   const { sheet } = useOverlays();
   const reading = useRef(false);
+  // A file that is read after its page has gone opens over nothing.
+  const isOpen = useRef(true);
+  useEffect(() => {
+    isOpen.current = true;
+    return () => void (isOpen.current = false);
+  }, []);
   const read = async (file: Shown) => {
     if (file.entries) return <ArchiveBrowser name={file.name} entries={file.entries} />;
     if (!file.picture && kindOf(file.name) === 'other') return <CodeViewer name={file.name} source={await loadText(bodyUrl(file.body!))} />;
@@ -39,7 +45,7 @@ export function useShowFile(): (file: Shown) => void {
     if (reading.current) return;
     reading.current = true;
     busy(1);
-    void read(file).then((page) => sheet(page, { full: true })).finally(() => {
+    void read(file).then((page) => isOpen.current && sheet(page, { full: true }), () => {}).finally(() => {
       reading.current = false;
       busy(-1);
     });

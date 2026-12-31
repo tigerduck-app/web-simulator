@@ -1578,3 +1578,27 @@ check('opens a broken picture that a visitor attached', async (t) => {
   await page.locator('.sheet').getByRole('button', { name: /^broken\.png/ }).first().click();
   await page.locator('.preview').waitFor({ timeout: 5000 });
 });
+
+check('gives the keys back to a menu whose submenu closes', async (t) => {
+  const page = await phone(t, 'course-code-sizes');
+  for (const left of [1, 0]) {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction((left) => document.querySelectorAll('[role="menu"]').length === left, left, { timeout: 3000 });
+  }
+});
+
+check('opens no pen pal that was held and let go', async (t) => {
+  const page = await phone(t, 'pen-pals');
+  const card = await page.locator('.pen-pal-card').first().boundingBox();
+  const [x, y] = [card.x + 100, card.y + card.height / 2];
+  const pages = page.locator('.nav-page');
+  const before = await pages.count();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.locator('[data-dragged]').waitFor();
+  await page.mouse.up();
+  await page.locator('[data-dragged]').waitFor({ state: 'detached' });
+  assert.equal(await pages.count(), before);
+  await page.mouse.click(x, y);
+  await page.waitForFunction((before) => document.querySelectorAll('.nav-page').length > before, before);
+});

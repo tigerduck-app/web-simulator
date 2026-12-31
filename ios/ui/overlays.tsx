@@ -820,8 +820,8 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
   }, [anchor, lifts, peek, from, grew, source, single]);
   // Before it has its place it is hidden, and takes no focus.
   useLayoutEffect(() => {
-    if (place) panel.current!.focus({ preventScroll: true });
-  }, [place]);
+    if (place && !submenu) panel.current!.focus({ preventScroll: true });
+  }, [place, submenu]);
 
   const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done, { glass });
   useMouseScroll(content, 'y');
