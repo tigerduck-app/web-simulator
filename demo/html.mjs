@@ -21,7 +21,7 @@ function linkAttributes(node) {
 }
 
 // Mail keeps its sender's looks: these styles, with values that can name nothing to load.
-const STYLES = new Set(['border', 'border-collapse', 'color', 'font-family', 'padding']);
+const STYLES = new Set(['border', 'border-collapse', 'color', 'font-family', 'padding', 'text-align']);
 const STYLE_VALUE = /^[#\w .,%-]+$/;
 
 function styleAttribute(node, where) {
@@ -68,6 +68,7 @@ const HTML_FIELDS = new Set([
   'moodle.courses[].materials[].items[].html',
   'moodle.courses[].materials[].summary',
   'moodle.courses[].announcements[].message',
+  'moodle.courses[].forums[].intro',
   'moodle.courses[].forums[].discussions[].posts[].message',
   'moodle.courses[].grades[].feedback',
   'moodle.courses[].members[].description',
@@ -102,7 +103,7 @@ export function stripDemo(value, where = '') {
       .map(([key, inner]) => {
         const at = where ? `${where}.${key}` : key;
         const field = at.replace(/\[\d+\]/g, '[]');
-        if (!HTML_FIELDS.has(field)) return [key, stripDemo(inner, at)];
+        if (!HTML_FIELDS.has(field) || inner === null) return [key, stripDemo(inner, at)];
         found.looks = FIELDS_WITH_LOOKS.has(field);
         // An HTML field is one string or a localized object of them.
         if (typeof inner === 'string') return [key, cleanHtml(inner, at, found)];
