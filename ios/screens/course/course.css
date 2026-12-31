@@ -1,7 +1,4 @@
 .clamped { min-width: 0; overflow-wrap: anywhere; }
-.clamped > .one-line { display: block; }
-/* iOS's Chinese mark of a cut, three full stops as wide as a character. */
-.cut-mark { letter-spacing: 0.054em; }
 
 /* ---------- The course sheet ---------- */
 
@@ -151,7 +148,7 @@
 .discussion-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
 .discussion-title > .clamped { flex: 1; }
 /* In these cells iOS draws the line it cuts a pixel lower. */
-.discussion-card > .clamped > .one-line { position: relative; top: 0.33px; }
+.discussion-card > .clamped .dots { position: relative; top: 0.33px; }
 .discussion-title .unread-dot { translate: 0 -2.5px; }
 .discussion-pin { color: #ff9500; }
 /* A symbol's foot is under the line its text stands on. */

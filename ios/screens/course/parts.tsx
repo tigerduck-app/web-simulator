@@ -1,7 +1,7 @@
-import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
-import { asides, type Look } from '../../lib/marks';
+import { asides } from '../../lib/marks';
 import { useBrowser } from '../browser/Browser';
 import { usePageSettings } from '../settings/pageSettings';
 import { BackButton, BarButtons } from '../../ui/bar';
@@ -72,69 +72,10 @@ export const Title = ({ children, className }: { children: string; className: st
   <h1 className={className}><span className="lines">{setText(children, true)}</span></h1>
 );
 
-/** The room of the mark that iOS cuts a Chinese text with, for its size. */
-const HAN_CUT = 0.975;
-
-/** How many letters of a line find room with that mark after them, if a Chinese one is the last. */
-function hanEnd(line: HTMLElement): number | null {
-  const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
-  const edge = line.getBoundingClientRect().right - HAN_CUT * parseFloat(getComputedStyle(line).fontSize);
-  // WebKit gives what is cut away no width.
-  line.style.textOverflow = 'clip';
-  let [read, fits, last] = [0, 0, ''];
-  measure: while (texts.nextNode()) {
-    const { data } = texts.currentNode as Text;
-    for (let i = 0; i < data.length; i++) {
-      range.setStart(texts.currentNode, i);
-      range.setEnd(texts.currentNode, i + 1);
-      if (range.getBoundingClientRect().right > edge) break measure;
-      read += 1;
-      if (/\s/.test(data[i])) continue;
-      fits = read;
-      last = data[i];
-    }
-  }
-  line.style.textOverflow = '';
-  return /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u.test(last) ? fits : null;
-}
-
-function Cut({ text, lines, className, onCut }: { text: string; lines: number; className: string; onCut?: (cut: boolean) => void }) {
-  const node = useRef<HTMLSpanElement>(null);
-  const [shape, setShape] = useState<{ starts: number[]; cut: boolean; look: Look }>();
-  const [end, setEnd] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const box = node.current!;
-    const single = box.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(box).lineHeight);
-    const starts = single ? [] : breaksOf(text, box) ?? [];
-    const cut = starts.length >= lines;
-    setShape({ starts: starts.slice(0, lines - 1), cut, look: lookOf(box) });
-    onCut?.(cut);
-  }, []);
-  useLayoutEffect(() => {
-    if (shape?.cut) setEnd(hanEnd(node.current!.querySelector<HTMLElement>('.one-line')!));
-  }, [shape]);
-  const line = (from: number, to?: number) => setLine(text.slice(from, to), shape?.look);
-  const last = shape?.starts.at(-1) ?? 0;
-  return (
-    <span ref={node} className={`lines clamped${shape?.starts.length ? ' words-set' : ''} ${className}`}>
-      {!shape ? line(0) : (
-        <>
-          {[0, ...shape.starts].slice(0, -1).map((start, i) => <Fragment key={start}>{line(start, shape.starts[i])}{shape.cut && i === shape.starts.length - 1 ? null : <br />}</Fragment>)}
-          {shape.cut ? (
-            <span className="one-line">{end === null ? line(last) : <>{line(last, last + end)}<span className="cut-mark">...</span></>}</span>
-          ) : line(last)}
-        </>
-      )}
-    </span>
-  );
-}
-
-/** A text of two lines at most. One that iOS cuts breaks between any two Chinese characters, and its last line is full to the letter, where CSS would stop at a word. */
+/** A text of two lines at most. */
 export const Clamped = ({ children, lines = 2, className = '', onCut }: { children: string; lines?: number; className?: string; onCut?: (cut: boolean) => void }) => (
-  <Cut key={children} text={children} lines={lines} className={className} onCut={onCut} />
+  <span className={`lines clamped ${className}`}>{setText(children, false, lines, onCut)}</span>
 );
-
 
 /** Rows on one card, with lines between them that start at each row's `inset`. */
 export function Rows({ children }: { children: { key: string | number; inset: number; row: ReactNode }[] }) {

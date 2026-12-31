@@ -1,6 +1,7 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { cut } from '../lib/fit';
 import { lineBreaks } from '../lib/lineBreaks';
-import { asides, MARK, WIDER_IN_TITLE, type Look } from '../lib/marks';
+import { asides, isWide, MARK, WIDER_IN_TITLE, type Look } from '../lib/marks';
 import breaks from '../lines.json';
 import './lines.css';
 
@@ -33,6 +34,14 @@ export function setLine(line: string, look: Look = PLAIN_TEXT, big = false, afte
   return from ? [...pieces, <Fragment key="end">{drawn(line.slice(from))}</Fragment>] : drawn(line);
 }
 
+/** The lines of a text that begin at these letters, the last one cut before `end`. */
+export const drawn = (text: string, starts: number[], end?: number, look?: Look, big?: boolean): ReactNode[] => [0, ...starts].map((start, i) => {
+  if (i < starts.length || end === undefined) return setLine(text.slice(start, starts[i]), look, big);
+  const line = text.slice(start, end).trimEnd();
+  // The dots are of the font of the letter whose place they take: PingFang's are as wide as a character.
+  return isWide(text[end]) ? <Fragment key="cut">{setLine(line, look, big)}<span className="dots">…</span></Fragment> : setLine(`${line}…`, look, big);
+});
+
 const toEm = (aside: number) => (aside ? `${aside.toFixed(3)}em` : undefined);
 
 /** What iOS answered, by text and then by language, size, weight and the width it has: where its lines after the first begin (`npm run texts`). */
@@ -43,7 +52,7 @@ const BREAKS: Record<string, Record<string, number[]>> = breaks;
 const PLAIN = 1.02;
 
 /** SF's medium and semibold stand at 510 and 590, which iOS calls 500 and 600. */
-const styleOf = (fontWeight: string) => Math.round(Number(fontWeight) / 100) * 100;
+export const styleOf = (fontWeight: string) => Math.round(Number(fontWeight) / 100) * 100;
 
 function measured(node: Element) {
   let box = node;
@@ -55,7 +64,7 @@ function measured(node: Element) {
   const drawn = parseFloat(fontSize);
   const styled = lang !== 'zh' || !node.closest('.moodle-text, .menu:not(.dialog)');
   const [size, width] = styled ? [drawn, room] : [drawn * PLAIN, Math.floor(room * PLAIN * 3) / 3];
-  return { lang, drawn, size: Math.round(size * 100) / 100, weight: styleOf(fontWeight), hugs: Math.abs(room - (node as HTMLElement).offsetWidth) < 1, room: Math.round(width * 100) / 100 || 0, styled, fontWeight, fontFamily };
+  return { lang, drawn, size: Math.round(size * 100) / 100, weight: styleOf(fontWeight), hugs: Math.abs(room - (node as HTMLElement).offsetWidth) < 1, room: Math.round(width * 100) / 100 || 0, inside: room, styled, fontWeight, fontFamily };
 }
 
 /** What `setLine` needs to know of a text's place. */
@@ -64,7 +73,13 @@ export function lookOf(node: Element): Look {
   return { weight: styleOf(fontWeight), title: parseFloat(fontSize) > 19 };
 }
 
-const pen = document.createElement('canvas').getContext('2d')!;
+// In the page, for its language: WebKit's brackets are narrower in Chinese.
+const pen = document.head.appendChild(document.createElement('canvas')).getContext('2d')!;
+/** Tells how wide letters are in a font, at any size. */
+export const widthsOf = (fontWeight: string, fontFamily: string) => (text: string, size: number): number => {
+  pen.font = `${fontWeight} ${size}px ${fontFamily}`;
+  return pen.measureText(text).width;
+};
 
 /** Where iOS begins the lines of a text after the first, with the room it has in `node`; nothing where the browser may decide. */
 export function breaksOf(text: string, node: HTMLElement): number[] | undefined {
@@ -80,40 +95,42 @@ export function breaksOf(text: string, node: HTMLElement): number[] | undefined 
   const answer = Object.entries(BREAKS[text] ?? {}).find(([setting]) => setting.startsWith(font) && Math.abs(Number(setting.slice(font.length)) - room) < 1);
   if (answer) return answer[1];
   if (!node.offsetHeight || isOneLine) return;
-  pen.font = `${fontWeight} ${size}px ${fontFamily}`;
-  const starts = lineBreaks(text, { room, size, weight, styled, measure: (part) => pen.measureText(part).width });
+  const measure = widthsOf(fontWeight, fontFamily);
+  const starts = lineBreaks(text, { room, size, weight, styled, measure: (part) => measure(part, size) });
   return starts.length ? starts : undefined;
 }
 
-function Words({ text, big }: { text: string; big?: boolean }) {
+function Words({ text, big, lines, onCut }: { text: string; big?: boolean; lines?: number; onCut?: (cut: boolean) => void }) {
   const node = useRef<HTMLSpanElement>(null);
   const [look, setLook] = useState<Look>(PLAIN_TEXT);
   const [at, setAt] = useState<number[]>();
-  const [limit, setLimit] = useState(Infinity);
+  const [end, setEnd] = useState<number>();
   useLayoutEffect(() => {
     const { weight, title } = lookOf(node.current!);
     setLook((now) => (now.weight === weight && now.title === title ? now : { weight, title }));
-    setAt(breaksOf(text, node.current!));
-    setLimit(Number(getComputedStyle(node.current!.parentElement!).webkitLineClamp) || Infinity);
+    const starts = breaksOf(text, node.current!);
+    const limit = lines ?? (Number(getComputedStyle(node.current!.parentElement!).webkitLineClamp) || Infinity);
+    const isCut = starts !== undefined && starts.length >= limit;
+    setAt(isCut ? starts.slice(0, limit - 1) : starts);
+    if (isCut) {
+      const { drawn: size, inside, styled, fontWeight, fontFamily } = measured(node.current!);
+      const measure = widthsOf(fontWeight, fontFamily);
+      setEnd(cut(text, limit > 1 ? starts[limit - 2]! : 0, { room: inside, size, weight, styled, measure: (part) => measure(part, size) })[0]);
+    }
+    onCut?.(isCut);
   }, [text]);
   return (
     <span ref={node} className={at ? 'words words-set' : 'words'}>
-      {useMemo(() => at
-        ? [0, ...at].slice(0, limit).map((start, i) => {
-            // The last line that may show is filled to its end, however the rest would break.
-            if (i === limit - 1 && at.length > i) return <span key={i} className="one-line">{setLine(text.slice(start), look, big)}</span>;
-            return <Fragment key={i}>{i && text[start - 1] !== '\n' ? <br /> : null}{setLine(text.slice(start, at[i]), look, big)}</Fragment>;
-          })
-        : setLine(text, look, big), [text, big, at, limit, look])}
+      {useMemo(() => drawn(text, at ?? [], end, look, big).map((line, i) => <Fragment key={i}>{i && text[at![i - 1]! - 1] !== '\n' ? <br /> : null}{line}</Fragment>), [text, big, at, end, look])}
     </span>
   );
 }
 
 /**
  * A text for a `.lines` element, set as iOS sets it: lines break where iOS breaks them, and marks stand as close.
- * `big`: a title of 20 pt or more.
+ * `big`: a title of 20 pt or more. `lines`: how many it has at most, where the style does not say it.
  */
-export const setText = (text: string, big?: boolean): ReactNode => <Words key={text} text={text} big={big} />;
+export const setText = (text: string, big?: boolean, lines?: number, onCut?: (cut: boolean) => void): ReactNode => <Words key={text} text={text} big={big} lines={lines} onCut={onCut} />;
 
 const isTitle = (className = '') => /\b(large-title|title-[123])\b/.test(className);
 

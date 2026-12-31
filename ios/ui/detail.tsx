@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useMotionValue, useTransform } from 'motion/react';
 import { useHold } from '../lib/gesture';
+import { fit, type Fit } from '../lib/fit';
 import { useLocale } from '../lib/i18n';
 import { animateTo, spring } from '../lib/springs';
-import { han } from './Lines';
+import { drawn, han, widthsOf } from './Lines';
 import { useJoined } from './list';
 import { Motion } from './Motion';
 import { useOverlays } from './overlays';
@@ -30,8 +31,6 @@ export function EmphasisCards({ place, time }: { place: Emphasis; time: Emphasis
 }
 
 const HOLD_MS = 450;
-/** SwiftUI's `minimumScaleFactor`. */
-const SMALLEST = 0.5;
 /** A line of the value, in points. */
 const LINE = 26.33;
 const SIZE = 22;
@@ -41,32 +40,15 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
   const { toast } = useOverlays();
   const joined = useJoined();
   const slot = useRef<HTMLDivElement>(null);
-  const line = useRef<HTMLSpanElement>(null);
+  const line = useRef<HTMLDivElement>(null);
   const whole = useRef<HTMLSpanElement>(null);
   const shown = value.trim();
-  /** How large the value fits on one line, and how much higher the card is that shows all of it. */
-  const [fit, setFit] = useState({ scale: 1, more: 0 });
-  const cut = fit.scale < 1;
+  /** How the value stands on one line, and how much higher the card is that shows all of it. */
+  const [set, setSet] = useState<Fit & { more: number }>();
+  const cut = set !== undefined && (set.size < SIZE || set.end !== undefined);
   useLayoutEffect(() => {
-    const text = line.current!;
-    const fits = (scale: number) => {
-      text.style.fontSize = `${SIZE * scale}px`;
-      // iOS measures these letters a hair wider.
-      return text.getBoundingClientRect().width * 1.002 <= text.parentElement!.getBoundingClientRect().width;
-    };
-    let scale = 1;
-    if (!fits(1)) {
-      let over = 1;
-      scale = SMALLEST;
-      // As near as SwiftUI looks for it.
-      while (over - scale > 1 / 128) {
-        const middle = (scale + over) / 2;
-        if (fits(middle)) scale = middle;
-        else over = middle;
-      }
-      fits(scale);
-    }
-    setFit({ scale, more: whole.current!.offsetHeight - LINE });
+    const { width, fontWeight, fontFamily } = getComputedStyle(line.current!);
+    setSet({ ...fit(shown, { lines: 1, least: 0.5, room: parseFloat(width), size: SIZE, weight: 600, styled: false, measure: widthsOf(fontWeight, fontFamily) }), more: whole.current!.offsetHeight - LINE });
   }, [shown]);
 
   const share = useMotionValue(0);
@@ -79,7 +61,7 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
   }, [open, share]);
   useLayoutEffect(() => void animateTo(opacity, covered ? 0 : 1, spring('covered')), [covered, opacity]);
   const width = useTransform(share, (now) => `calc(100% + (100% + 12px) * ${now})`);
-  const height = useTransform(share, (now) => `calc(100% + ${fit.more * now}px)`);
+  const height = useTransform(share, (now) => `calc(100% + ${(set?.more ?? 0) * now}px)`);
   const unshown = useTransform(share, (now) => 1 - now);
 
   useEffect(() => {
@@ -100,8 +82,8 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
   const inside = (
     <>
       <span className="caption secondary">{label}</span>
-      <Motion className="detail-card-line title-2 semibold" aria-hidden={open} live={{ opacity: unshown }}>
-        <span ref={line} aria-label={spoken} style={{ fontSize: SIZE * fit.scale }}>{shown ? han(shown) : '—'}</span>
+      <Motion ref={line} className="detail-card-line title-2 semibold" aria-hidden={open} live={{ opacity: unshown }}>
+        <span aria-label={spoken} style={{ fontSize: set?.size }}>{shown ? drawn(shown, [], set?.end, undefined, true) : '—'}</span>
       </Motion>
       <Motion className="detail-card-whole title-2 semibold" aria-hidden="true" live={{ opacity: share }}><span ref={whole}>{han(shown)}</span></Motion>
     </>

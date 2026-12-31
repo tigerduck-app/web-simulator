@@ -71,7 +71,6 @@
 
 .settings-icons { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 4px; margin: 12px 0; }
 .settings-icons button { display: grid; justify-items: center; gap: 8px; }
-.settings-icons .one-line { max-width: 100%; }
 .settings-icon { position: relative; width: 90px; height: 90px; padding: 7px; border-radius: calc(24px * var(--smooth)); corner-shape: var(--smooth-shape); }
 .settings-icon[data-on]::before { content: ''; position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: inherit; corner-shape: inherit; }
 .settings-icon img { width: 76px; height: 76px; display: block; }

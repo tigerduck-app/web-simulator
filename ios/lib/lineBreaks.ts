@@ -1,19 +1,23 @@
 /**
  * Where iOS begins the lines of a text, for one it was never asked about (ios/lines.json holds those it was). Found from its
- * answers to 1500 texts at eight settings: 97 of 100 come out the same, also of texts that were not among them.
+ * answers to 1500 texts at eight settings: 97 of 100 come out the same, also of texts that were not among them; of names in the narrow
+ * cells of the class table 99.
  *
  * A Chinese text of a SwiftUI text style is set as a whole: what its lines leave empty is least when squared, a last line shorter than a
  * fifth of the room and 1.3 letters counts as if it left the rest empty, and the last break splits no word. UIKit and a plain size
  * fill line after line, and so does English; there a text of two lines leaves no word alone on the second.
  */
-import { asides, HAN, isHan, isWide, type Look } from './marks.ts';
+import { asides, HAN, isHan, isWide } from './marks.ts';
 
 const OPENS = /[「『（《【〈([{“‘]/;
 const CLOSES = /[」』）》】〉…·%)\]}.,!?:;”’，。、：；？！]/;
 const WORDY = /[\w./@'’-]/;
 
-/** A Chinese character's width at each size of iOS's text styles, in em. */
-const WIDTHS: [size: number, width: number][] = [[11, 0.9942], [12, 0.9932], [13, 0.9922], [17, 0.9912], [20, 0.9577], [22, 0.9521], [34, 0.9474]];
+/** A Chinese character's width in em, up to each size. */
+const WIDTHS: [size: number, width: number][] = [[11, 0.9942], [12, 0.9932], [16, 0.9922], [19.99, 0.9912], [20, 0.9577], [21, 0.9549], [28, 0.9521], [31, 0.9492], [Infinity, 0.9474]];
+/** Latin or a figure. */
+const LETTER = /^(?!\p{Script=Han})[\p{L}\d]/u;
+export const hanWidth = (size: number) => WIDTHS.find(([to]) => size <= to)![1];
 /** What `text-autospace` puts between Chinese and a letter or a figure. */
 const APART = 0.125;
 
@@ -28,33 +32,44 @@ export interface Setting {
   measure: (text: string) => number;
 }
 
-/** Where each letter ends on one endless line, in em. */
-function endsOf(text: string, look: Look, { size, measure }: Setting): number[] {
-  const [, han] = WIDTHS.findLast(([from]) => size >= from) ?? WIDTHS[0]!;
-  const ends: number[] = [];
-  let at = 0;
-  for (let i = 0; i < text.length;) {
-    const start = i;
-    if (isWide(text[i])) i += 1;
-    else while (i < text.length && !isWide(text[i])) i += 1;
-    const run = text.slice(start, i);
-    at += asides(text, start, look)[0] + (isHan(text[start - 1]) && /[\p{L}\d]/u.test(run[0]!) && !isHan(run) ? APART : 0);
-    for (let n = 1; n < run.length; n += 1) ends.push(at + measure(run.slice(0, n)) / size);
-    at += (isWide(run) ? han : measure(run) / size) + asides(text, i - 1, look)[1] + (isHan(text[i]) && /[\p{L}\d]/u.test(run.at(-1)!) && !isHan(run) ? APART : 0);
-    ends.push(at);
+/** Tells how wide a line is that holds the letters from one to another, in points. A space at its end counts for nothing; `behind` is what else stands in it. */
+export function rulerOf(text: string, { size, weight, measure }: Setting): (from: number, to: number, behind?: string) => number {
+  const look = { weight, title: size > 19 };
+  const before = (line: string, i: number) => size * (asides(line, i, look)[0] + (isHan(line[i - 1]) && LETTER.test(line[i]!) ? APART : 0));
+  const after = (line: string, i: number) => size * (asides(line, i, look)[1] + (isHan(line[i + 1]) && LETTER.test(line[i]!) ? APART : 0));
+  // On one endless line: with which letter the run of each letter begins, and where; and where each letter ends.
+  const runs: [first: number, left: number][] = [];
+  const rights: number[] = [];
+  const rightOf = (i: number) => (rights[i] ??= runs[i]![1] + (isWide(text[i]) ? hanWidth(size) * size : measure(text.slice(runs[i]![0], i + 1))));
+  for (let i = 0, at = 0; i < text.length;) {
+    const first = i;
+    at += before(text, first);
+    do runs.push([first, at]); while (++i < text.length && !isWide(text[first]) && !isWide(text[i]));
+    at = rightOf(i - 1) + after(text, i - 1);
   }
-  return ends;
+  return (from, to, behind = '') => {
+    const line = text.slice(from, to).trimEnd();
+    if (!line) return 0;
+    const [first, left] = runs[from]!;
+    return before(line, 0) + rightOf(from + line.length - 1) - (first === from ? left : rightOf(from - 1)) + after(line + behind, line.length - 1);
+  };
 }
 
 const segmenterOf = (granularity: 'word' | 'grapheme') => (typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-Hant', { granularity }) : null);
 const [WORDS, LETTERS] = [segmenterOf('word'), segmenterOf('grapheme')];
 const startsOf = (segmenter: Intl.Segmenter | null, text: string): number[] => (segmenter ? [...segmenter.segment(text)].map(({ index }) => index) : [...text].map((_, i) => i));
 
-/** Where the words of a Chinese text begin. */
-export const wordStarts = (text: string): number[] => startsOf(WORDS, text);
+/** Where each letter begins. */
+export const letterStarts = (text: string): number[] => startsOf(LETTERS, text);
+
+/** Where the words of a Chinese text begin. A word of four characters is two words for iOS, as in 線性代數. */
+export const wordStarts = (text: string): number[] => {
+  const starts = startsOf(WORDS, text);
+  return starts.flatMap((start, i) => ((starts[i + 1] ?? text.length) - start === 4 && isHan(text[start]) ? [start, start + 2] : [start]));
+};
 
 /** Between which letters a line may break at all. An emoji of several parts is one letter. */
-function placesOf(text: string, letters: number[]): number[] {
+export function placesOf(text: string, letters = letterStarts(text)): number[] {
   const places: number[] = [];
   const isChinese = HAN.test(text);
   for (const i of letters) {
@@ -84,7 +99,7 @@ function withLongWords(places: number[], letters: number[], width: (from: number
 }
 
 export function lineBreaks(text: string, setting: Setting): number[] {
-  const { room, size, weight, styled } = setting;
+  const { room, size, styled } = setting;
   // Each paragraph on its own.
   if (text.includes('\n')) {
     let from = 0;
@@ -94,19 +109,9 @@ export function lineBreaks(text: string, setting: Setting): number[] {
       return starts;
     });
   }
-  const look = { weight, title: size > 19 };
-  const ends = endsOf(text, look, setting);
-  const width = (from: number, to: number) => {
-    let last = to;
-    while (last > from && /\s/.test(text[last - 1]!)) last -= 1;
-    if (last === from) return 0;
-    // A mark has less room at the start or the end of a line than within it.
-    const start = isWide(text[from]) ? asides(text.slice(from, from + 2), 0, look)[0] - asides(text, from, look)[0] : 0;
-    const end = isWide(text[last - 1]) ? asides(text.slice(from, last), last - 1 - from, look)[1] - asides(text, last - 1, look)[1] : 0;
-    return (ends[last - 1]! - (from ? ends[from - 1]! : 0) + start + end) * size;
-  };
+  const width = rulerOf(text, setting);
   if (!(room > 0) || width(0, text.length) <= room) return [];
-  const letters = startsOf(LETTERS, text);
+  const letters = letterStarts(text);
   const places = withLongWords(placesOf(text, letters), letters, width, room, text.length);
   const isChinese = HAN.test(text);
   const words = new Set(isChinese ? wordStarts(text) : places);
@@ -124,8 +129,8 @@ export function lineBreaks(text: string, setting: Setting): number[] {
   if (!before || width(before, text.length) > room) return starts;
   const rest = text.slice(at);
   // The last word goes down whole; where a mark follows it, the word before it goes along.
-  const alone = isChinese ? !places.some((place) => place > at && words.has(place)) && (!words.has(at) || CLOSES.test(rest.at(-1)!))
-    : rest.length <= 10 && /^[\p{L}\d][^\s–—-]*$/u.test(rest) && width(before, text.length) <= 1.5 * width(0, before);
+  const alone = width(before, text.length) <= 1.8 * width(0, before) && (isChinese ? !places.some((place) => place > at && words.has(place)) && (!words.has(at) || CLOSES.test(rest.at(-1)!))
+    : rest.length <= 10 && /^[\p{L}\d][^\s–—-]*$/u.test(rest));
   return alone ? [before] : starts;
 }
 

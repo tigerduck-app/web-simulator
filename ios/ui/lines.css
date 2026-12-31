@@ -1,3 +1,3 @@
 /* What `setText` sets. Lines that iOS broke are not broken again by a browser whose Chinese is a hair wider. */
 .words-set { text-wrap: nowrap; }
-.words > .one-line { display: block; }
+.dots { font-family: 'PingFang TC', -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif; line-height: 0; }
