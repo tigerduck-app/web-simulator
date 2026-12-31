@@ -1,3 +1,3 @@
 /* What `setText` sets. Lines that iOS broke are not broken again by a browser whose Chinese is a hair wider. */
-.words-set { white-space: nowrap; }
+.words-set { text-wrap: nowrap; }
 .words > .one-line { display: block; }

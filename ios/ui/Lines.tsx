@@ -102,7 +102,7 @@ function Words({ text, big }: { text: string; big?: boolean }) {
         ? [0, ...at].slice(0, limit).map((start, i) => {
             // The last line that may show is filled to its end, however the rest would break.
             if (i === limit - 1 && at.length > i) return <span key={i} className="one-line">{setLine(text.slice(start), look, big)}</span>;
-            return <Fragment key={i}>{i ? <br /> : null}{setLine(text.slice(start, at[i]), look, big)}</Fragment>;
+            return <Fragment key={i}>{i && text[start - 1] !== '\n' ? <br /> : null}{setLine(text.slice(start, at[i]), look, big)}</Fragment>;
           })
         : setLine(text, look, big), [text, big, at, limit, look])}
     </span>

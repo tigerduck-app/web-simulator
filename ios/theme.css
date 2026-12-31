@@ -214,7 +214,7 @@ textarea {
 .caption { font-size: 12px; line-height: 14.33px; --pitch: 16px; --cut: -0.83px; }
 .caption-2 { font-size: 11px; line-height: 13.33px; --pitch: 13.33px; --cut: 0.0px; }
 /* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. */
-.lines { line-height: var(--pitch, 22px); margin-block: var(--cut, -0.83px); }
+.lines { line-height: var(--pitch, 22px); margin-block: var(--cut, -0.83px); white-space: pre-line; }
 .medium { font-weight: var(--medium); }
 .semibold { font-weight: var(--semibold); }
 .bold { font-weight: 700; }
