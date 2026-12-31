@@ -7,6 +7,7 @@ steps, and compare what each shows. Everything they write goes to `.cache/`, whi
 |---|---|
 | `fidelity/reference/setup.sh` | Clones the app at its newest release tag, builds it and makes the reference devices |
 | `node fidelity/reference/capture.mjs [--variant zh-light,...] [--missing] [--since tag] [screen...]` | Takes reference shots. `--missing` leaves out those there are, `--since` those that a release did not change |
+| `node fidelity/reference/record.mjs [--variant en-light] [--take 2] [motion...]` | Records how the app moves |
 | `node fidelity/shoot.mjs [--variant ...] [--diff] [--steps] [screen...]` | Shoots the simulator, compares, and prints each screen's result |
 | `node fidelity/shoot.mjs --stop` | Shuts down the Xcode simulators that `shoot.mjs` leaves running |
 | `node fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
@@ -138,8 +139,7 @@ a press lasts, so large the glass grows and so high its menu stands, up to some 
 200 ms, which is always the same. When a menu closes, its button grows out of the glass, and the two are measured as one.
 
 `fidelity/reference/motions.json` lists the motions, recorded with
-`node fidelity/reference/record.mjs <motion> --variant en-light`. `--take 2` records it once more, and every take
-is compared. `follow` names what to compare in one:
+`record.mjs`, without a name all of them. `--take 2` records one once more, and every take is compared. `follow` names what to compare in one:
 
 | Key | What |
 |---|---|
