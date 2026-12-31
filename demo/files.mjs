@@ -23,13 +23,17 @@ export function pdfToSvg(data) {
   const color = (values) => `rgb(${values.map((value) => Math.round(value * 255)).join()})`;
   let [stroke, fill, line, path, size, leading, at, out] = ['#000', '#000', 1, '', 0, 0, [0, 0], ''];
   let stack = [];
-  /** What stands on the line so far: `[text, whether it is Chinese]`. */
+  /** What stands on the line so far: each text with whether it is Chinese, its colour and its size. */
   let runs = [];
   const write = () => {
     if (!runs.length) return;
-    const more = `${fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`} style="font-kerning:none;text-rendering:geometricPrecision"`;
-    out += runs.length === 1 && !runs[0][1] ? label(...pixelOf(at[0], height - at[1]), size, runs[0][0], more, font)
-      : label(...pixelOf(at[0], height - at[1]), size, '', more, font).replace('></text>', `>${runs.map(([text, chinese]) => (chinese ? `<tspan font-family="${CHINESE}">${escape(text)}</tspan>` : escape(text))).join('')}</text>`);
+    const [first] = runs;
+    const more = `${first.fill === 'rgb(0,0,0)' ? '' : ` fill="${first.fill}"`} style="font-kerning:none;text-rendering:geometricPrecision"`;
+    const body = runs.map((run) => {
+      const own = `${run.chinese ? ` font-family="${CHINESE}"` : ''}${run.fill === first.fill ? '' : ` fill="${run.fill}"`}${run.size === first.size ? '' : ` font-size="${run.size}"`}`;
+      return own ? `<tspan${own}>${escape(run.text)}</tspan>` : escape(run.text);
+    }).join('');
+    out += label(...pixelOf(at[0], height - at[1]), first.size, '', more, font).replace('></text>', () => `>${body}</text>`);
     runs = [];
   };
   const points = () => stack.map((value, index) => +(index % 2 ? height - value : value).toFixed(2)).join(' ');
@@ -60,7 +64,7 @@ export function pdfToSvg(data) {
       write();
       at = [at[0], at[1] - leading];
     },
-    Tj: () => { runs.push(stack[0]); },
+    Tj: () => { runs.push({ text: stack[0][0], chinese: stack[0][1], fill, size }); },
   };
   for (const [token, text, codes] of content.matchAll(/\(((?:\\.|[^()\\]|\([^()]*\))*)\)|<([\da-f]+)>|[^\s()<>]+/g)) {
     if (text !== undefined) stack.push([unescaped(text), false]);

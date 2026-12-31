@@ -30,6 +30,11 @@ test('draws a PDF page upside up', () => {
   assert.match(pdfToSvg(pdf('BT /F1 9 Tf 18 TL 40 95 Td (a) Tj T* (b) Tj ET')), /x="40\.06" y="75\.045".*x="40\.06" y="93\.045"/);
 });
 
+test('draws each text of a line in its own colour and size', () => {
+  const page = pdfToSvg(pdf('0 0 0 rg BT /F1 11 Tf 40 95 Td (a $&) Tj 1 0 0 rg (b) Tj /F1 9 Tf (c) Tj ET'));
+  assert.match(page, /<text x="40\.06" [^>]*font-size="11"[^>]*>a \$&amp;<tspan fill="rgb\(255,0,0\)">b<\/tspan><tspan fill="rgb\(255,0,0\)" font-size="9">c<\/tspan><\/text>/);
+});
+
 test('keeps the font of a PDF', () => {
   const text = pdf('BT /F1 14 Tf 40 95 Td (a) Tj ET');
   assert.match(pdfToSvg(text), /font-family="Helvetica/);
