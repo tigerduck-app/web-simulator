@@ -48,7 +48,7 @@ function prefill({ mode, mail, to = '' }: ComposeContext, t: Translate, locale: 
   if (!mail || mode === 'new') return empty;
   const subject = text(mail.subject, locale);
   const body = bodyText(mail, locale);
-  const from = formatAddress(mail.from);
+  const from = formatAddress({ address: mail.from.address, name: text(mail.from.name, locale) });
   if (mode === 'draft') return { ...empty, to: mail.to.join(', '), cc: mail.cc.join(', '), bcc: mail.bcc?.join(', ') ?? '', subject, body, attachments: mail.attachments };
   if (mode === 'forward') {
     const head = [
@@ -63,7 +63,7 @@ function prefill({ mode, mail, to = '' }: ComposeContext, t: Translate, locale: 
   return {
     ...empty, to: from, cc: cc.join(', '),
     subject: startsWith(subject, ['re:']) ? subject : `Re: ${subject}`,
-    body: `\n\n${t('school_mail_quote_header', fullDateTime(mail.date), senderOf(mail, t))}\n${quote}`,
+    body: `\n\n${t('school_mail_quote_header', fullDateTime(mail.date), senderOf(mail, t, locale))}\n${quote}`,
   };
 }
 
@@ -115,7 +115,7 @@ export function ComposeSheet(context: ComposeContext) {
     for (const file of files) if (file.picture && !start.attachments.includes(file)) URL.revokeObjectURL(file.picture);
   };
   const change = (now: Partial<Draft>) => setDraft((all) => ({ ...all, ...now }));
-  const known = useMemo(() => contacts(box.mails, Date.now()), [box.mails]);
+  const known = useMemo(() => contacts(box.mails, Date.now(), locale), [box.mails, locale]);
 
   useEffect(() => sheet?.keep(changed), [sheet, changed]);
   // The app starts where there is something to write.

@@ -215,7 +215,7 @@ function swipes(mail: Mail, t: Translate, change: ReturnType<typeof useMailbox>[
 function MailRow({ mail, now, onOpen }: { mail: Mail; now: number; onOpen: () => void }) {
   const { t, locale } = useLocale();
   const joined = useJoined();
-  const [sender, subject, date] = [senderOf(mail, t), subjectOf(mail, t, locale), listDate(mail.date, now)];
+  const [sender, subject, date] = [senderOf(mail, t, locale), subjectOf(mail, t, locale), listDate(mail.date, now)];
   const external = isExternal(mail.from.address);
   return (
     <Pressable

@@ -58,6 +58,8 @@ test('takes bodies out and names them', () => {
     c: { name: 'plain' },
   });
   assert.deepEqual([...bodies].map(([name, body]) => [name, String(body)]), [['x.cpp', 'x'], ['z.c', 'z']]);
-  assert.throws(() => takeBodies(file('x.cpp', 'other'), bodies), /two files called x\.cpp differ/);
+  const more = [file('x.cpp', 'other'), file('x.cpp', 'x')];
+  takeBodies(more, bodies);
+  assert.deepEqual(more, [{ name: 'x.cpp', body: 'x-2.cpp' }, { name: 'x.cpp', body: 'x.cpp' }]);
   assert.throws(() => takeBodies(file('x.exe', ''), bodies), /cannot be shown/);
 });

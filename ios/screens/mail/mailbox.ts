@@ -114,7 +114,7 @@ export function inFolder(mails: Mail[], folder: Folder): Mail[] {
 
 /** The app's search index: sender, address, subject and body hold the words as they are typed. */
 export function matches(mail: Mail, query: string, locale: Locale): boolean {
-  const words = [mail.from.name ?? '', mail.from.address, text(mail.subject, locale), bodyText(mail, locale)].join(' ');
+  const words = [text(mail.from.name, locale), mail.from.address, text(mail.subject, locale), bodyText(mail, locale)].join(' ');
   return words.normalize('NFC').toLowerCase().includes(query.normalize('NFC').toLowerCase());
 }
 
@@ -124,7 +124,7 @@ export function isExternal(address: string): boolean {
   return domain !== 'ntust.edu.tw' && !domain.endsWith('.ntust.edu.tw');
 }
 
-export const senderOf = (mail: Mail, t: Translate) => mail.from.name?.trim() || mail.from.address || t('school_mail_no_sender');
+export const senderOf = (mail: Mail, t: Translate, locale: Locale) => text(mail.from.name, locale).trim() || mail.from.address || t('school_mail_no_sender');
 /** The language of a Chinese name in the English app, where iOS takes it from its font for simplified Chinese. */
 export const langOf = (name: string, locale: Locale) => (locale === 'en' && /\p{Script=Han}/u.test(name) ? 'zh-Hans' : undefined);
 export const subjectOf = (mail: Mail, t: Translate, locale: Locale) => text(mail.subject, locale).trim() || t('school_mail_no_subject');
@@ -194,13 +194,13 @@ export function linkIssues(shown: string, href: string, t: Translate): string[] 
 const HALF_LIFE = 30 * DAY_MS;
 
 /** The app's MailRecipientSuggestions: people written to count twice, and both fade over a month. */
-export function contacts(mails: Mail[], now: number): Address[] {
+export function contacts(mails: Mail[], now: number, locale: Locale): Address[] {
   const people = new Map<string, Address & { score: number }>();
   for (const mail of mails) {
     if (mail.folder !== 'inbox' && mail.folder !== 'sent') continue;
     const written = mail.from.address.toLowerCase() === OWN.address;
     const weight = (written ? 2 : 1) * 0.5 ** (Math.max(0, now - mail.date) / HALF_LIFE);
-    for (const person of written ? [...mail.to, ...mail.cc].map((address): Address => ({ address })) : [mail.from]) {
+    for (const person of written ? [...mail.to, ...mail.cc].map((address): Address => ({ address })) : [{ address: mail.from.address, name: text(mail.from.name, locale) }]) {
       const key = person.address.toLowerCase();
       if (key === OWN.address || /^(no|do[-_.]?not)[-_.]?reply/i.test(person.address)) continue;
       const known = people.get(key);

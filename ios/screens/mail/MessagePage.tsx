@@ -203,7 +203,7 @@ function Head({ mail, brief }: { mail: Mail; brief?: boolean }) {
   return (
     <div className="message-head">
       <div className="message-from">
-        <span className="headline lines" lang={langOf(senderOf(mail, t), locale)}>{senderOf(mail, t)}</span>
+        <span className="headline lines" lang={langOf(senderOf(mail, t, locale), locale)}>{senderOf(mail, t, locale)}</span>
         {isExternal(mail.from.address) ? <TintBadge text={t('school_mail_external_badge')} tint="var(--tint-orange)" /> : null}
         <span className="message-date caption secondary" aria-label={spokenDateTime(mail.date, locale)}>{fullDateTime(mail.date)}</span>
       </div>

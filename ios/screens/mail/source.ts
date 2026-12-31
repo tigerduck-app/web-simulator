@@ -44,7 +44,8 @@ function mailDate(date: number): string {
 
 /** The app's MailMessageBuilder. A file's bytes are not in the demo's data here, so its part has only its head. */
 export function sourceOf(mail: Mail, locale: Locale): string {
-  const { name, address } = mail.from;
+  const { address } = mail.from;
+  const name = text(mail.from.name, locale);
   const from = !name ? address : `${plain(name) ? `"${name.replace(/[\\"]/g, '\\$&')}"` : encodedWords(name)} <${address}>`;
   const body = ['Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: quoted-printable', '', quotedPrintable(bodyText(mail, locale))];
   const boundary = `demo-${mail.uid}`;

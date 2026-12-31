@@ -89,7 +89,7 @@ export interface DemoCalendarEntry {
 }
 
 export interface DemoAddress {
-  name?: string;
+  name?: DemoText;
   address: string;
 }
 

@@ -34,10 +34,10 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
     sheet?.dismiss();
   };
   return (
-    <Page title={senderOf(mail, t)} heading="none" className="mail-actions glass-sheet">
+    <Page title={senderOf(mail, t, locale)} heading="none" className="mail-actions glass-sheet">
       <div className="mail-actions-head">
         <span>
-          <b className="headline one-line" lang={langOf(senderOf(mail, t), locale)}>{senderOf(mail, t)}</b>
+          <b className="headline one-line" lang={langOf(senderOf(mail, t, locale), locale)}>{senderOf(mail, t, locale)}</b>
           <span className="subheadline secondary one-line">{subjectOf(mail, t, locale)}</span>
         </span>
         <SheetClose />
