@@ -90,12 +90,10 @@ export interface AlertOptions {
   field?: { placeholder: string; value?: string; link?: boolean; ascii?: boolean };
   message?: ReactNode;
   buttons: AlertButton[];
-  /** Fields and the like, between the message and the buttons. */
-  content?: ReactNode;
 }
 
 /** A confirmation may have no title. */
-export type DialogOptions = Omit<AlertOptions, 'title' | 'field' | 'content'> & { title?: string };
+export type DialogOptions = Omit<AlertOptions, 'title' | 'field'> & { title?: string };
 
 type MenuSections = MenuSection[] | (() => MenuSection[]);
 /** The held row of a plain list, which VoiceOver still finds at its place while the list's cell is lifted. */
@@ -897,7 +895,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
 /** What iOS's keyboard covers, which an alert with a field stays above: Zhuyin's has its bar of words always. */
 const KEYBOARD = { zh: 334, en: 328, link: 301 };
 
-function Alert({ title, message, field, buttons, content, gone, inert }: AlertOptions & LayerProps) {
+function Alert({ title, message, field, buttons, gone, inert }: AlertOptions & LayerProps) {
   const { locale } = useLocale();
   const { leaving, leave, done } = useLeave(gone);
   const [typed, setTyped] = useState(field?.value ?? '');
@@ -949,7 +947,6 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
               />
             </label>
           ) : null}
-          {content}
           <div className={buttons.length === 2 ? 'alert-buttons alert-buttons-row' : 'alert-buttons'}>
             {ordered.map((button) => <AlertChoice key={button.label} {...button} disabled={!isOpen(button)} text={typed} leave={leave} />)}
           </div>

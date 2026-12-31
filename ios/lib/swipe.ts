@@ -13,8 +13,8 @@ const FORESEES = 0.05;
 /** A finger that leaves slower than this throws nothing: the row settles from rest. */
 const THROWS = 300;
 
-/** What the buttons of a side have: `room` for all of them, and `full`, the row's width where a full swipe is allowed. */
-export interface Side { room: number; full?: number }
+/** What the buttons of a side have: `room` for all of them, and in a `full` swipe the row's width. */
+export interface Side { room: number; full: number }
 
 /** `own`: within the room of its buttons, `beyond` it, or in a `full` swipe, which the first button takes for itself. */
 export type Reach = 'own' | 'beyond' | 'full';
@@ -29,14 +29,14 @@ export function pulledOut(gone: number, moving: boolean): number {
 /** Where a row stands that is pulled `out` so far. */
 export function resisted(out: number, { room, full }: Side): number {
   if (!room) return 0;
-  const free = full ? full * FULL : room;
+  const free = full * FULL;
   const over = out - free;
-  return over <= 0 ? out : free + (full ? 60 * (1 - 1 / ((over * 0.34) / 60 + 1)) : over * 0.2);
+  return over <= 0 ? out : free + 60 * (1 - 1 / ((over * 0.34) / 60 + 1));
 }
 
 /** `speed`: the finger's, away from the edge, in points per second, and 0 for one that rests. */
 export function reachOf(out: number, { room, full }: Side, speed: number): Reach {
-  if (full && out + speed * FORESEES > full * FULL) return 'full';
+  if (out + speed * FORESEES > full * FULL) return 'full';
   return out + (speed ? CLOSER : 0) > room ? 'beyond' : 'own';
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useMotionValue } from 'motion/react';
 import { BEHIND_FOR, between, dragged, dropLetsGo, END, look, UP, type Sides } from '../lib/drop';
 import { panClaims, useTrack } from '../lib/gesture';
@@ -347,13 +347,6 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 }
 
 /** The app's SectionHeader. */
-export function SectionHeader({ title, trailing }: { title: string; trailing?: ReactNode }) {
-  return (
-    <div className="section-header">
-      <h2 className="headline">{title}</h2>
-      {trailing}
-    </div>
-  );
-}
+export const SectionHeader = ({ title }: { title: string }) => <div className="section-header"><h2 className="headline">{title}</h2></div>;
 
 export { BackButton, BarButton, BarButtons } from './bar';

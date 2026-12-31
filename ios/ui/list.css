@@ -60,7 +60,6 @@
 .list-picked { display: flex; align-items: center; gap: 4px; color: var(--picked); }
 
 .slide { position: relative; height: 24px; touch-action: pan-y; }
-.slide[data-disabled] { opacity: 0.5; }
 .slide-track { position: absolute; top: 9px; left: 0; right: 0; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--label) r g b / 0.1); overflow: hidden; }
 .slide-fill { height: 100%; background: var(--accent); }
 .slide-thumb { position: absolute; top: 0; width: 37px; height: 24px; border-radius: 12px; corner-shape: var(--capsule); background: #fff; box-shadow: 0 1px 12px rgb(0 0 0 / 0.11); }

@@ -213,21 +213,12 @@ export function Toggle(props: ToggleProps) {
 }
 
 /** SwiftUI's Toggle in a list: only the switch takes touches, not the row. */
-export function ToggleRow({ closed, icon, children, ...props }: Omit<ToggleProps, 'label'> & { label: string; closed?: string; icon?: Symbol; children?: ReactNode }) {
-  const { toast } = useOverlays();
-  const disabled = props.disabled || closed !== undefined;
-  const switching = switchProps({ ...props, disabled });
+export function ToggleRow({ icon, ...props }: ToggleProps & { icon?: Symbol }) {
   return (
-    <div
-      className="list-row list-switch"
-      data-disabled={disabled ? '' : undefined}
-      data-icon={icon ? '' : undefined}
-      {...switching}
-      onClick={(event) => (closed !== undefined ? toast(closed) : switching.onClick(event))}
-    >
+    <div className="list-row list-switch" data-disabled={props.disabled ? '' : undefined} data-icon={icon ? '' : undefined} {...switchProps(props)}>
       {icon ? <span className="list-icon"><Icon name={icon} size={17} /></span> : null}
-      <span className="list-texts"><span className="lines">{children ?? setText(props.label)}</span></span>
-      <Switch {...props} disabled={disabled} />
+      <span className="list-texts"><span className="lines">{setText(props.label)}</span></span>
+      <Switch {...props} />
     </div>
   );
 }
@@ -237,20 +228,19 @@ export const pickerMenu = <T extends string>(options: { value: T; label: string 
   [{ items: options.map((option) => ({ label: option.label, checked: option.value === value, onSelect: () => onChange(option.value) })) }];
 
 /** SwiftUI's Picker in a list, in its menu style. */
-export function PickerRow<T extends string>({ title, value, options, onChange, disabled }: {
+export function PickerRow<T extends string>({ title, value, options, onChange }: {
   title: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
-  disabled?: boolean;
 }) {
   const joined = useJoined();
   const { menu } = useOverlays();
   const anchor = useRef<HTMLSpanElement>(null);
   const chosen = options.find((option) => option.value === value)?.label ?? '';
   return (
-    <div className="list-row" data-disabled={disabled ? '' : undefined}>
-      <Pressable className="list-picker" aria-label={joined(title, chosen)} aria-haspopup="menu" disabled={disabled} onClick={() => menu(anchor.current!, pickerMenu(options, value, onChange), 'picker')}>
+    <div className="list-row">
+      <Pressable className="list-picker" aria-label={joined(title, chosen)} aria-haspopup="menu" onClick={() => menu(anchor.current!, pickerMenu(options, value, onChange), 'picker')}>
         <span className="list-texts"><span className="lines">{title}</span></span>
         <span ref={anchor} className="list-picked"><LinesSpan>{chosen}</LinesSpan><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} /></span>
       </Pressable>
@@ -259,7 +249,7 @@ export function PickerRow<T extends string>({ title, value, options, onChange, d
 }
 
 /** UISlider. `step` snaps the value; the thumb goes with the finger. */
-export function Slider({ value, min, max, step, onChange, label, valueText, disabled }: {
+export function Slider({ value, min, max, step, onChange, label, valueText }: {
   value: number;
   min: number;
   max: number;
@@ -267,7 +257,6 @@ export function Slider({ value, min, max, step, onChange, label, valueText, disa
   onChange: (value: number) => void;
   label: string;
   valueText?: string;
-  disabled?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const share = useMotionValue((value - min) / (max - min));
@@ -287,7 +276,7 @@ export function Slider({ value, min, max, step, onChange, label, valueText, disa
   };
   usePan(box, {
     axis: 'x',
-    canStart: (info) => !disabled && info.target instanceof Element && info.target.closest('.slide-thumb') !== null,
+    canStart: (info) => info.target instanceof Element && info.target.closest('.slide-thumb') !== null,
     onStart: () => {
       share.stop();
       from.current = share.get();
@@ -307,18 +296,16 @@ export function Slider({ value, min, max, step, onChange, label, valueText, disa
       ref={box}
       className="slide"
       role="slider"
-      tabIndex={disabled ? -1 : 0}
+      tabIndex={0}
       aria-label={label}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}
       aria-valuetext={valueText}
-      aria-disabled={disabled || undefined}
-      data-disabled={disabled ? '' : undefined}
       data-held={held ? '' : undefined}
       onKeyDown={(event) => {
         const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
-        if (!by || disabled) return;
+        if (!by) return;
         event.preventDefault();
         set(value + by * step);
       }}

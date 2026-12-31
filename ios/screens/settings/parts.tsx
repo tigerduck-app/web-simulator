@@ -30,10 +30,10 @@ export function SettingsPage({ title, back, search, children }: { title: string;
 }
 
 /** What stands at the end of a row that leaves the app. */
-export const Out = ({ name = sf('arrow.up.right.square') }: { name?: Symbol }) => <Icon className="settings-out" name={name} size={12} />;
+export const Out = () => <Icon className="settings-out" name={sf('arrow.up.right.square')} size={12} />;
 
 /** A row that opens a web page outside the app, which nothing in the simulator does. */
-export function LinkRow({ title, label, subtitle, symbol, badge, arrow }: { title: ReactNode; label?: string; subtitle?: string; symbol?: Symbol; badge?: string; arrow?: Symbol }) {
+export function LinkRow({ title, label, subtitle, symbol, badge }: { title: ReactNode; label?: string; subtitle?: string; symbol?: Symbol; badge?: string }) {
   const joined = useJoined();
   return (
     <Row
@@ -43,7 +43,7 @@ export function LinkRow({ title, label, subtitle, symbol, badge, arrow }: { titl
       subtitle={subtitle}
       icon={symbol}
       tint="accent"
-      trailing={symbol ? null : <Out name={arrow} />}
+      trailing={symbol ? null : <Out />}
       onClick={() => {}}
     />
   );

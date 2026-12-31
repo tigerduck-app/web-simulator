@@ -83,11 +83,8 @@ export function SearchField({ prompt, ...props }: FieldProps & { prompt: string 
   );
 }
 
-/**
- * SwiftUI's `searchable` in a bar's drawer. Focused, it has a button beside it that ends the search.
- * `onActive` hears both, for a page that hides its title meanwhile.
- */
-export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldProps, 'ref' | 'onFocus' | 'onBlur'> & { prompt: string; onActive?: (active: boolean) => void }) {
+/** SwiftUI's `searchable` in a bar's drawer. Focused, it has a button beside it that ends the search. */
+export function BarSearch({ prompt, autoFocus, ...props }: Omit<FieldProps, 'ref' | 'onFocus' | 'onBlur'> & { prompt: string }) {
   const { t } = useLocale();
   const [focused, setFocused] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -106,16 +103,9 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldP
         {props.value ? null : <span className="bar-search-prompt one-line" aria-hidden="true">{setLine(prompt)}</span>}
         <TextField
           {...props} ref={field} placeholder={prompt} enterKeyHint="search"
-          onFocus={() => {
-            setFocused(true);
-            onActive?.(true);
-          }}
-          onBlur={() => {
-            // Such a field loses its focus only to another page, and its search goes on.
-            if (props.keepsFocus) return;
-            setFocused(false);
-            if (!props.value) onActive?.(false);
-          }}
+          onFocus={() => setFocused(true)}
+          // Such a field loses its focus only to another page, and its search goes on.
+          onBlur={() => props.keepsFocus || setFocused(false)}
         />
         {props.value ? (
           <Pressable aria-label={t('action_clear_text')} onMouseDown={keepFocus} onClick={() => props.onChange('')}><Icon name={sf('xmark.circle.fill')} size={17} /></Pressable>
@@ -127,7 +117,6 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldP
           props.onChange('');
           field.current!.blur();
           setFocused(false);
-          onActive?.(false);
         }}
       >
         <Icon name={sf('xmark', 'medium', 'large')} size={17} />
