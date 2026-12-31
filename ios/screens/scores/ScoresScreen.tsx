@@ -17,6 +17,7 @@ import { pickerMenu, useJoined } from '../../ui/list';
 import { Page, refreshed } from '../../ui/Page';
 import { restBefore } from '../../ui/pageEnd';
 import { Pressable } from '../../ui/Pressable';
+import { Shrunk } from '../../ui/Shrunk';
 import { useSchoolCourses, useWithdrawnCourses } from '../classtable/tables';
 import { useReadsInbox } from '../inbox/items';
 import { langOf } from '../mail/mailbox';
@@ -156,34 +157,6 @@ function TermCard({ entry, startsOpen, fold, above }: { entry: TermScores; start
   );
 }
 
-/** A name of two lines at most. iOS fills the second to the letter where it cuts it, which CSS does only with a line of its own. */
-function CourseName({ children }: { children: string }) {
-  const node = useRef<HTMLSpanElement>(null);
-  const [second, setSecond] = useState(0);
-  useLayoutEffect(() => {
-    const range = document.createRange();
-    const walk = document.createTreeWalker(node.current!, NodeFilter.SHOW_TEXT);
-    const starts: number[] = [];
-    let last = -Infinity;
-    let at = 0;
-    for (let text = walk.nextNode() as Text | null; text; text = walk.nextNode() as Text | null) {
-      for (let i = 0; i < text.length; i += 1, at += 1) {
-        range.setStart(text, i);
-        range.setEnd(text, i + 1);
-        const { top, height } = range.getBoundingClientRect();
-        if (top > last + height / 2) starts.push(at);
-        if (height) last = top;
-      }
-    }
-    if (starts.length > 2) setSecond(starts[1]);
-  }, []);
-  return (
-    <span ref={node} className="body semibold lines">
-      {second ? <>{children.slice(0, second)}<span className="one-line">{children.slice(second)}</span></> : setText(children)}
-    </span>
-  );
-}
-
 function CourseRow({ course }: { course: Grade }) {
   const { t } = useLocale();
   const [manual] = ManualGrades.useValue();
@@ -201,7 +174,7 @@ function CourseRow({ course }: { course: Grade }) {
       >
         <span className="score-lines">
           <span className="score-name">
-            <CourseName key={pending ? shownGrade(course, manual, t).label : ''}>{course.name}</CourseName>
+            <span key={pending ? shownGrade(course, manual, t).label : ''} className="body semibold lines">{setText(course.name, false, 2)}</span>
             {course.distance ? <Icon name={sf('dot.radiowaves.left.and.right')} size={11} /> : null}
           </span>
           <span className="score-code">
@@ -265,16 +238,8 @@ function useShared(head: RefObject<HTMLElement | null>, label: string): string {
   const [shared, setShared] = useState('');
   useLayoutEffect(() => {
     const card = head.current!;
-    const grade = card.querySelector<HTMLElement>('.large-title')!;
     delete card.dataset.wide;
-    grade.style.fontSize = '';
-    if ((card.lastElementChild as HTMLElement).offsetWidth > HALF) {
-      card.dataset.wide = '';
-      const range = document.createRange();
-      range.selectNodeContents(grade);
-      const share = grade.getBoundingClientRect().width / range.getBoundingClientRect().width;
-      if (share < 0.999) grade.style.fontSize = `${parseFloat(getComputedStyle(grade).fontSize) * share}px`;
-    }
+    if ((card.lastElementChild as HTMLElement).offsetWidth > HALF) card.dataset.wide = '';
     setShared(label);
   }, [head, label]);
   return shared;
@@ -287,7 +252,7 @@ function CourseScore({ course }: { course: Grade }) {
   const { label, color } = shownGrade(course, manual, t);
   const head = useRef<HTMLDivElement>(null);
   const shared = useShared(head, label);
-  const grade = <b className="large-title bold digits" style={{ color: course.status === 'withdrew' || (course.status === 'pending' && !manual[course.code]) ? 'var(--text-2)' : color }}>{han(label)}</b>;
+  const grade = <b className="large-title bold digits" style={{ color: course.status === 'withdrew' || (course.status === 'pending' && !manual[course.code]) ? 'var(--text-2)' : color }}><Shrunk big least={0.6} fits={shared}>{label}</Shrunk></b>;
   const instructor = text(roster?.instructor, locale);
   const room = [...new Set(roster?.classroom?.split(', '))].join(', ');
   const periods = Object.entries(roster?.schedule ?? {}).flatMap(([day, ids]) => ids.toSorted((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map((id) => DAYS[Number(day)] + id)).join(', ');
