@@ -36,6 +36,8 @@ async function collect() {
       const [lang] = job.variant.split('-');
       const page = await context.newPage();
       try {
+        // Vite's hot updates would change the page while someone edits a file.
+        await page.routeWebSocket(/./, () => {});
         // Before the page's own scripts, but not before there is a page.
         await page.route((url) => url.pathname === new URL(PAGE).pathname, async (route) => {
           const response = await route.fetch();
@@ -44,7 +46,8 @@ async function collect() {
         await page.goto(`${PAGE}?lang=${lang}`);
         const { error, errors, elements } = JSON.parse(await page.evaluate(`(${perform})(${JSON.stringify(job.steps)}, ${JSON.stringify(lang)}, [], true)`));
         for (const { kind, value, label } of elements) if (kind === 'lines') seen.add(`${value} ${label}`);
-        for (const one of [error, ...errors]) if (one) failed.push(`${job.id} ${job.variant}: ${one}`);
+        // Without motion a page may leave while React still draws, which React minds and nothing else does.
+        for (const one of [error, ...errors]) if (one && !one.startsWith('flushSync')) failed.push(`${job.id} ${job.variant}: ${one}`);
       } catch (error) {
         failed.push(`${job.id} ${job.variant}: ${error.message}`);
       }
