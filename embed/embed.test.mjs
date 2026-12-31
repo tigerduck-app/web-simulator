@@ -357,18 +357,18 @@ check('opens a menu soon after a short tap', async (t) => {
 check('rolls the figures of the GPA that change, one after another, and no others', async (t) => {
   const page = await phone(t, 'scores');
   const { x, y, width } = await page.locator('.gpa-chart').boundingBox();
-  // The first two terms: 3.85, 8 and 15, then 3.59, 14 and 27.
+  // The first two terms: 3.68, 14 and 27, then 3.52, 21 and 41.
   const pick = (share) => page.mouse.click(x + width * share, y + 60);
   await pick(0.1);
   await page.waitForFunction(() => !document.querySelector('[data-glyph]'));
   await pick(0.35);
   const rolls = await page.evaluate(() => [...document.querySelectorAll('.gpa-cell')].map((cell) => [...cell.querySelectorAll('.headline[data-glyph] > span')].reverse()
     .flatMap((glyph) => glyph.getAnimations().map((one) => [glyph.textContent, one.effect.getKeyframes().at(-1).opacity === '0' ? 'out' : 'in', Math.round(one.effect.getTiming().delay)].join(' '))).sort()));
-  assert.deepEqual(rolls, [['5 in 0', '5 out 117', '8 out 0', '9 in 117'], ['1 in 0', '4 in 117', '8 out 0'], ['1 out 0', '2 in 0', '5 out 117', '7 in 117']]);
+  assert.deepEqual(rolls, [['2 in 117', '5 in 0', '6 out 0', '8 out 117'], ['1 in 117', '1 out 0', '2 in 0', '4 out 117'], ['1 in 117', '2 out 0', '4 in 0', '7 out 117']]);
   // Several more before the last one is over leave nothing behind.
   for (const share of [0.9, 0.1, 0.6]) await pick(share);
   await page.waitForFunction(() => !document.querySelector('[data-glyph]'), undefined, { timeout: 3000 });
-  assert.equal(await page.locator('.gpa-summary').textContent(), 'Semester GPA (114-Fall)3.89Class rank6Dept rank11');
+  assert.equal(await page.locator('.gpa-summary').textContent(), 'Semester GPA (114-Fall)3.77Class rank11Dept rank20');
 });
 
 check('changes the cards of the time machine without moving one', async (t) => {
@@ -392,7 +392,7 @@ check('changes the cards of the time machine without moving one', async (t) => {
   const { fades, moves } = await page.evaluate(() => window.changes);
   assert.ok(fades > 2, `${fades} cards faded`);
   assert.equal(moves, 0);
-  assert.equal(await page.locator('.slider-card').count(), 2);
+  assert.equal(await page.locator('.slider-card').count(), 1);
 });
 
 check('shows the last of two screens asked for in a row', async (t) => {
