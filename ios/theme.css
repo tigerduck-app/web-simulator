@@ -159,6 +159,9 @@ body {
 :root { --medium: 500; --semibold: 600; }
 /* How high iOS makes one line of a text, for the size of the element that uses it: SF's own height, up to the next pixel. */
 :root { --line-height: round(up, 1.19336em, 1px / 3); --pitch: 22px; }
+/* The least room for a line of body text in UIKit's rows and controls: PingFang's is a trace higher, and iOS rounds up to a pixel. */
+:root { --control-line: calc(67px / 3); }
+:root:lang(en) { --control-line: 22px; }
 :root:lang(en), .digits { --medium: 510; --semibold: 590; }
 h1,
 h2,

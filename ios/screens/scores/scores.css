@@ -31,7 +31,7 @@
 .gpa-cell .caption-2 { color: var(--text-2); }
 
 .score-terms { display: grid; gap: 12px; }
-.score-term { width: 100%; height: 59.67px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.score-term { width: 100%; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .score-term > .sf { color: var(--text-2); }
 .score-facts { display: flex; gap: 8px; color: var(--text-2); }
 .score-facts > span { display: flex; align-items: center; gap: 3px; }

@@ -1,4 +1,4 @@
-/* iOS 27's inset grouped list. Rows measure themselves, 52.33 pt at least; Chinese lines are the higher ones. */
+/* iOS 27's inset grouped list. Rows measure themselves, and are a line high at least. */
 .list { padding-bottom: 32px; }
 /* iOS raises its own colors in a sheet. */
 :root[data-theme='dark'] :is(.sheet .nav-page:has(.list, .page-empty), .sheet:has(> .page .list)) { --bg: #1c1c1e; --grouped: #2c2c2e; }
@@ -18,8 +18,7 @@
 /* A segmented control's row is a trace lower, and its corners keep their width. */
 .list-card:has(> .list-row:only-child .segmented) { border-radius: 27.8px / 50%; corner-shape: round; }
 
-.list-row { position: relative; isolation: isolate; width: 100%; min-height: 52.33px; padding: 15px 20px; display: flex; align-items: center; gap: 8px; }
-:where(:lang(en)) .list-row { min-height: 52px; }
+.list-row { position: relative; isolation: isolate; width: 100%; min-height: calc(30px + var(--control-line)); padding: 15px 20px; display: flex; align-items: center; gap: 8px; }
 /* The line under a row starts where its text does. */
 .list-row:not(:last-child)::after, .swipe-row:not(:last-child) .list-row::after { content: ''; position: absolute; left: var(--line, 20px); right: 20px; bottom: 0; height: 1px; background: var(--row-line); }
 .list-row[data-icon] { --line: 60.67px; }
@@ -57,7 +56,7 @@
 [data-instant] .switch-thumb::before, [data-instant] .switch-thumb::after { transition: none; }
 .switch[data-disabled] { opacity: 0.5; }
 .list-switch { padding-right: 18px; }
-.list-picker { flex: 1; display: flex; align-items: center; min-height: 34.33px; margin: -7px 0; }
+.list-picker { flex: 1; display: flex; align-items: center; margin: -7px 0; padding: 7px 0; }
 .list-picked { display: flex; align-items: center; gap: 4px; color: var(--picked); }
 
 .slide { position: relative; height: 24px; touch-action: pan-y; }

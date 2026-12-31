@@ -91,12 +91,11 @@
 .settings-rule-picker { padding: 7px 0 7px 12px; }
 .settings-rule-pickers { flex: 1; display: flex; justify-content: space-between; }
 .settings-time { position: relative; }
-.settings-time-button { height: 36.33px; padding: 0 12px; border-radius: 18.17px; corner-shape: var(--capsule); background: var(--fill-3); }
+.settings-time-button { height: calc(14px + var(--control-line)); padding: 0 12px; border-radius: 18.17px; corner-shape: var(--capsule); background: var(--fill-3); }
 .settings-time-button[aria-expanded='true'] { color: var(--accent); }
 .settings-time-row { z-index: 1; min-height: 66.67px; overflow: visible; }
 .settings-time-row:has(.settings-wheels) { z-index: 2; }
 .settings-time-row:lang(en) { min-height: 66px; }
-.settings-time-button:lang(en) { height: 36px; }
 .list-row:has(> .settings-rule-pickers) { min-height: 64.67px; }
 .list-card:has(.settings-wheels) { overflow: visible; }
 .settings-wheels { position: absolute; z-index: 5; right: 0; top: 36px; width: 200px; height: 216px; padding: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); display: grid; grid-template-columns: 1fr 1fr; }
