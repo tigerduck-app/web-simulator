@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
+import { cut } from '../lib/fit';
 import { useLocale } from '../lib/i18n';
 import { UIKIT_SLOP, panClaims, past, usePan } from '../lib/gesture';
 import { useLatest } from '../lib/latest';
@@ -7,7 +8,7 @@ import { decay, prefersReducedMotion, rubberBand } from '../lib/springs';
 import { BackButton } from './bar';
 import { Motion } from './Motion';
 import { useNav, useShows } from './NavStack';
-import { han, setText } from './Lines';
+import { drawn, han, setText, widthsOf } from './Lines';
 import { useSheet } from './overlays';
 import { endAsInIOS, restAt, restSharp } from './pageEnd';
 import { useReveal } from './reveal';
@@ -71,40 +72,24 @@ function Heading({ width, children }: { width: number; children: string }) {
 const SIDE = 16;
 const GAP = 12;
 
-/** UIKit draws the letters of a large title this much closer, at most, before it cuts one that is too long. */
+/** UIKit draws the letters of a large title this much closer, at most, before it cuts one that is too long, but not the dots. */
 const TIGHTEST = 0.455;
-/** The room of the mark that UIKit cuts a Chinese title with, which is as wide as a character. */
-const HAN_CUT = 31.5;
-/** What it leaves free beside another title that it cuts. */
-const LATIN_CUT = 2.5;
 /** UIKit's large title. The bar has the page's heading. */
 function LargeTitle({ children }: { children: string }) {
   const node = useRef<HTMLDivElement>(null);
-  const [end, setEnd] = useState(children.length);
+  const [set, setSet] = useState<{ tight: number; end?: number }>({ tight: 0 });
   useLayoutEffect(() => {
     const title = node.current!;
-    const over = title.scrollWidth - title.clientWidth;
-    if (over <= 0) return;
-    title.style.letterSpacing = `${(parseFloat(getComputedStyle(title).letterSpacing) || 0) - Math.min(TIGHTEST, over / children.length)}px`;
-    if (title.scrollWidth <= title.clientWidth) return;
-    const room = document.createRange();
-    room.setStart(title, 0);
-    const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-    // WebKit gives what is cut away no width.
-    title.style.textOverflow = 'clip';
-    let fits = 0;
-    measure: while (texts.nextNode()) {
-      for (let at = 1; at <= (texts.currentNode as Text).length; at += 1) {
-        room.setEnd(texts.currentNode, at);
-        if (room.getBoundingClientRect().width > title.getBoundingClientRect().width * (1 - HAN_CUT / title.clientWidth)) break measure;
-        fits += 1;
-      }
-    }
-    title.style.textOverflow = '';
-    if (/\p{Script=Han}/u.test(children[fits - 1])) setEnd(fits);
-    else title.style.marginRight = `${LATIN_CUT}px`;
+    const room = title.clientWidth;
+    const tight = Math.min(TIGHTEST, (title.scrollWidth - room) / children.length);
+    if (tight <= 0) return;
+    const { fontWeight, fontFamily, fontSize } = getComputedStyle(title);
+    const width = widthsOf(fontWeight, fontFamily);
+    const size = parseFloat(fontSize);
+    const [end] = cut(children, 0, { room, size, weight: 700, styled: false, measure: (part) => width(part, size) - (part === '…' ? 0 : tight * part.length) });
+    setSet({ tight, end: tight === TIGHTEST ? end : undefined });
   }, [children]);
-  return <div className="page-large"><div ref={node} className="large-title bold one-line" aria-hidden="true">{han(children.slice(0, end))}{end < children.length ? <span className="han-cut">...</span> : null}</div></div>;
+  return <div className="page-large"><div ref={node} className="large-title bold one-line" style={{ letterSpacing: -set.tight, textOverflow: 'clip' }} aria-hidden="true">{drawn(children, [], set.end, undefined, true)}</div></div>;
 }
 
 /** UIKit's inline title: in the middle of the bar if it fits there, or else right after the leading button. */
