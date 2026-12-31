@@ -7,12 +7,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
+import { visit } from './browser.mjs';
 import { readArguments } from './compare.mjs';
-import { NOW, perform, prepare } from './page.mjs';
 
-const PAGE = 'http://localhost:5190/ios/';
-/** With more the dev server is what they wait for. */
-const PAGES = 6;
 const root = join(import.meta.dirname, '..');
 const target = join(root, 'ios/lines.json');
 /** Its own, for two may run at once. */
@@ -28,33 +25,11 @@ async function collect() {
   const languages = new Set(jobs.map(({ variant }) => variant.slice(0, 2)));
   const seen = new Set();
   const failed = [];
-  const browser = await chromium.launch({ channel: 'chrome' });
-  // One for all, so that each page finds the last one's files in the cache.
-  const context = await browser.newContext({ viewport: { width: 402, height: 874 } });
-  await Promise.all(Array.from({ length: PAGES }, async () => {
-    for (let job; (job = jobs.shift());) {
-      const [lang] = job.variant.split('-');
-      const page = await context.newPage();
-      try {
-        // Vite's hot updates would change the page while someone edits a file.
-        await page.routeWebSocket(/./, () => {});
-        // Before the page's own scripts, but not before there is a page.
-        await page.route((url) => url.pathname === new URL(PAGE).pathname, async (route) => {
-          const response = await route.fetch();
-          await route.fulfill({ response, body: (await response.text()).replace('<head>', () => `<head><script>(${prepare})(${NOW})</script>`) });
-        });
-        await page.goto(`${PAGE}?lang=${lang}`);
-        const { error, errors, elements } = JSON.parse(await page.evaluate(`(${perform})(${JSON.stringify(job.steps)}, ${JSON.stringify(lang)}, [], true)`));
-        for (const { kind, value, label } of elements) if (kind === 'lines') seen.add(`${value} ${label}`);
-        // Without motion a page may leave while React still draws, which React minds and nothing else does.
-        for (const one of [error, ...errors]) if (one && !one.startsWith('flushSync')) failed.push(`${job.id} ${job.variant}: ${one}`);
-      } catch (error) {
-        failed.push(`${job.id} ${job.variant}: ${error.message}`);
-      }
-      await page.close();
-    }
-  }));
-  await browser.close();
+  await visit(() => chromium.launch({ channel: 'chrome' }), root, jobs, ({ id, variant }, { error, errors, elements }) => {
+    for (const { kind, value, label } of elements) if (kind === 'lines') seen.add(`${value} ${label}`);
+    // Without motion a page may leave while React still draws, which React minds and nothing else does.
+    for (const one of [error, ...errors]) if (one && !one.startsWith('flushSync')) failed.push(`${id} ${variant}: ${one}`);
+  });
   return { seen, failed, isPart: positionals.length > 0 || languages.size < 2 };
 }
 

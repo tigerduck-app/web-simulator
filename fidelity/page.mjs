@@ -1,4 +1,4 @@
-// What shoot.mjs and texts.mjs run in the simulator's page.
+// What shoot.mjs and browser.mjs run in the simulator's page.
 
 /** The moment at which every shot is taken. */
 export const NOW = Date.parse('2026-12-15T09:41:00+08:00');
