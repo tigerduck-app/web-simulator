@@ -14,7 +14,7 @@ const CATEGORIES: { title: string; features: Feature[] }[] = [
   { title: k('more_section_pages'), features: ['home', 'classTable', 'calendar', 'schoolMail'] },
   { title: k('feature_category_academic'), features: ['gpa', 'courseEvaluation', 'informationSystem'] },
   { title: k('feature_category_library'), features: ['library'] },
-  { title: k('feature_category_life'), features: ['announcements', 'emptyClassroom'] },
+  { title: k('feature_category_life'), features: ['announcements', 'emptyClassroom', 'penPals'] },
 ];
 
 export function MoreScreen() {

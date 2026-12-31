@@ -18,6 +18,7 @@ import { Pressable } from '../../ui/Pressable';
 import { useOpenClub } from '../clubs/ClubSheet';
 import { SubscribeSheet } from '../clubs/SubscribeSheet';
 import { CourseName } from '../course/CourseName';
+import { Clamped } from '../course/parts';
 import { useOpenCourse } from '../course/CourseSheet';
 import { usePageSettings } from '../settings/pageSettings';
 import { AddCourseSheet } from './AddCourseSheet';
@@ -235,10 +236,12 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
               key={meeting.course.courseNo}
               className={live ? 'card today-card today-now' : 'card today-card'}
               style={{ ['--tint' as string]: tint(meeting.color, 0.3), opacity }}
-              aria-label={[live && t('course_card_current_class'), text(meeting.course.name, locale), room ?? meeting.room, t('a11y_time_range', start, end), isDue && t('a11y_class_table_cell_assignment_indicator')].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
+              aria-label={[text(meeting.course.name, locale), room ?? meeting.room, live && t('course_card_current_class'), t('a11y_time_range', start, end), isDue && t('a11y_class_table_cell_assignment_indicator')].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
               onClick={() => onOpen(meeting.course, meeting)}
             >
-              <span className={live ? 'headline lines today-name' : 'headline one-line'}><CourseName name={text(meeting.course.name, locale)} assessment={isAssessment(meeting.changes)} /></span>
+              {live && !isAssessment(meeting.changes)
+                ? <Clamped className="headline today-name">{text(meeting.course.name, locale)}</Clamped>
+                : <span className={live ? 'headline lines today-name' : 'headline one-line'}><CourseName name={text(meeting.course.name, locale)} assessment={isAssessment(meeting.changes)} /></span>}
               {meeting.room || room ? <span className={room ? 'caption changed-room' : 'caption secondary'}>{room ?? meeting.room}</span> : null}
               <span className="today-space" />
               {live ? <span className="today-progress"><i style={{ width: `${((now - live.start) / (live.end - live.start)) * 100}%`, background: meeting.color }} /></span> : null}

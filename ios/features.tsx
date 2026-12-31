@@ -8,7 +8,7 @@ import { MoreScreen } from './screens/more/MoreScreen';
 export type Feature =
   | 'home' | 'classTable' | 'calendar' | 'schoolMail'
   | 'gpa' | 'courseEvaluation' | 'informationSystem'
-  | 'library' | 'announcements' | 'emptyClassroom' | 'more' | 'settings';
+  | 'library' | 'announcements' | 'emptyClassroom' | 'penPals' | 'more' | 'settings';
 
 interface Entry {
   title: string;
@@ -32,6 +32,7 @@ const EvaluationScreen = later(() => import('./screens/evaluation/EvaluationScre
 const InformationSystemScreen = later(() => import('./screens/informationsystem/InformationSystemScreen').then((module) => module.default));
 const BulletinsScreen = later(() => import('./screens/bulletins/BulletinsScreen').then((module) => module.default));
 const EmptyClassroomsScreen = later(() => import('./screens/emptyclassrooms/EmptyClassroomsScreen').then((module) => module.default));
+const PenPalsScreen = later(() => import('./screens/penpals/PenPalsScreen').then((module) => module.default));
 
 /** The app's AppFeature: what a tab or a card of More opens. */
 export const FEATURES: Record<Feature, Entry> = {
@@ -45,6 +46,7 @@ export const FEATURES: Record<Feature, Entry> = {
   library: { title: k('feature_library'), short: k('feature_library_short'), icon: sf('books.vertical.fill'), tab: sf('books.vertical.fill', 'medium', 'large'), page: (embedded) => <LibraryScreen embedded={embedded} /> },
   announcements: { title: k('feature_announcements'), short: k('feature_announcements_short'), icon: sf('megaphone.fill'), tab: sf('megaphone.fill', 'medium', 'large'), page: (embedded) => <BulletinsScreen embedded={embedded} /> },
   emptyClassroom: { title: k('feature_empty_classroom'), short: k('feature_empty_classroom_short'), icon: sf('building.2.fill'), tab: sf('building.2.fill', 'medium', 'large'), page: (embedded) => <EmptyClassroomsScreen embedded={embedded} /> },
+  penPals: { title: k('feature_pen_pals'), short: k('feature_pen_pals'), icon: sf('person.2.fill'), tab: sf('person.2.fill', 'medium', 'large'), page: (embedded) => <PenPalsScreen embedded={embedded} /> },
   more: { title: k('feature_more'), short: k('feature_more_short'), icon: sf('ellipsis.circle.fill'), tab: sf('ellipsis.circle.fill', 'medium', 'large'), page: () => <MoreScreen /> },
   settings: { title: k('feature_settings'), short: k('feature_settings'), icon: sf('gearshape.fill', 'medium', 'large'), tab: sf('gearshape.fill', 'medium', 'large'), page: () => <SettingsScreen /> },
 };

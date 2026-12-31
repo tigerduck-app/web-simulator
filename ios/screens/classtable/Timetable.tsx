@@ -27,7 +27,9 @@ const PITCH = 55;
 const ROOM_CODE = /^([A-Za-z0-9]{2}-[A-Za-z0-9]{3}(-[A-Za-z0-9])?|[A-Za-z0-9]{2} [A-Za-z0-9] [A-Za-z0-9]{3}|\p{Script=Han}{1,3}[A-Za-z]?\d{2,4}(-\d)?)$/u;
 /** The size of a block's name, in points. */
 const NAME = 12.32;
-const SCALES = [1, 0.975, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7125, 0.7];
+const LEAST = 0.7;
+/** How much iOS draws the letters of an English name closer, in points. */
+const TIGHT = 0.022;
 const FADE_OUT_MS = 100;
 const NONE: DemoCourse[] = [];
 
@@ -253,16 +255,19 @@ interface BlockNameProps {
 }
 
 function FittedName({ name, assessment = false, over, under, lines, size, middle }: BlockNameProps) {
+  const { locale } = useLocale();
   const block = useRef<HTMLSpanElement>(null);
   /** Where the last line of a name that is cut begins and ends: iOS cuts it between two letters and centers it with its dots. */
   const [[last, end], setCut] = useState([name.length, name.length]);
   useLayoutEffect(() => {
     const node = block.current!;
-    for (const scale of SCALES) {
-      // A shrunk size is a whole number of half points, as iOS's, and of quarters near the smallest.
-      const steps = scale < 0.86 ? 4 : 2;
-      node.style.fontSize = `${scale === 1 ? NAME * size : Math.floor(NAME * size * scale * steps) / steps}px`;
-      if (node.scrollHeight <= node.clientHeight + 1 && !breaksWord(node)) return;
+    const whole = NAME * size;
+    // A shrunk size is a whole number of quarter points, as iOS's.
+    for (let quarters = Math.ceil(whole * 4); quarters >= Math.floor(whole * LEAST * 4); quarters -= 1) {
+      node.style.fontSize = `${Math.min(whole, quarters / 4)}px`;
+      const broken = breaksWord(node);
+      node.toggleAttribute('data-broken', broken);
+      if (node.scrollHeight <= node.clientHeight && !broken) return;
     }
     const letters = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;
     const range = document.createRange();
@@ -273,33 +278,41 @@ function FittedName({ name, assessment = false, over, under, lines, size, middle
       if (/\S/.test(name[i])) tops.add(Math.round(range.getBoundingClientRect().top));
       if (tops.size < lines) continue;
       node.style.whiteSpace = 'nowrap';
-      const dots = node.appendChild(document.createElement('span'));
-      dots.textContent = '…';
-      // Its padding, less the space after the last dot, which iOS does not count.
-      const room = node.getBoundingClientRect().width * (1 - 2.6 / node.offsetWidth) - dots.getBoundingClientRect().width;
-      range.setStart(letters, i);
-      while (range.endOffset < name.length && range.getBoundingClientRect().width <= room) range.setEnd(letters, range.endOffset + 1);
-      dots.remove();
+      // WebKit gives a range's width in whole points only, and an element's as it is.
+      const line = node.appendChild(document.createElement('span'));
+      const fits = (text: string) => {
+        line.textContent = text;
+        return line.getBoundingClientRect().width <= node.getBoundingClientRect().width * (1 - 4.1 / parseFloat(getComputedStyle(node).width));
+      };
+      let end = name.length;
+      if (!fits(name.slice(i))) while (end > i + 1 && !fits(`${name.slice(i, end).trimEnd()}…`)) end -= 1;
+      line.remove();
       node.style.whiteSpace = '';
-      return setCut([i, range.endOffset - 1]);
+      return end < name.length ? setCut([i, end]) : undefined;
     }
   }, [name, lines, size]);
   const cut = last < name.length;
   useLayoutEffect(() => {
     const node = block.current!;
-    const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-    const range = document.createRange();
-    let [left, right] = [Infinity, 0];
-    while (texts.nextNode()) {
-      range.selectNodeContents(texts.currentNode);
-      const line = range.getBoundingClientRect();
-      [left, right] = [Math.min(left, line.left), Math.max(right, line.right)];
+    const { width, height } = getComputedStyle(node);
+    const room = parseFloat(width) - 4;
+    const widest = widestLine(node, locale === 'en');
+    node.style.setProperty('--dashes', `${Math.max(0, room - widest) / 2}px`);
+    // iOS begins a text on a whole pixel, WebKit between two.
+    if (locale === 'zh') {
+      const half = Math.ceil(Math.min(room, widest) * 3 - 0.1) / 6;
+      // A glyph iOS puts on the nearest quarter of a pixel, WebKit on the one before.
+      node.style.setProperty('--aside', `${Math.round((middle - half) * 3) / 3 + half - middle + 0.04}px`);
+      return;
     }
-    const zoom = node.getBoundingClientRect().width / parseFloat(getComputedStyle(node).width);
-    const half = Math.ceil(((right - left) / zoom) * 3 - 0.1) / 6;
-    // iOS begins a text on a whole pixel, WebKit between two. A glyph iOS puts on the nearest quarter of one, WebKit on the one before.
-    node.style.setProperty('--aside', `${Math.round((middle - half) * 3) / 3 + half - middle + 0.04}px`);
-  }, [name, lines, size, middle, cut]);
+    const start = middle * 3 - Math.ceil(Math.min(room, widest) * 3 - 0.02) / 2;
+    // The fifth of six columns begins a hair before its pixel in the app, and its names half a pixel.
+    const early = Math.round(middle) === 310 ? 0.5 : 0;
+    node.style.setProperty('--aside', `${(Math.floor(start + 0.55) - start - early) / 3 - 0.02}px`);
+    // iOS makes a text a whole number of pixels high, the rest of the last one under it.
+    const tall = (parseFloat(height) - 4) * 3;
+    node.style.setProperty('--raise', `${(tall - Math.ceil(tall - 0.01)) / 6}px`);
+  }, [name, lines, size, middle, cut, locale]);
   return (
     <span ref={block} className={`tt-name${over ? ' tt-name-over' : ''}${under ? ' tt-name-under' : ''}${cut ? ' tt-name-cut' : ''}`} style={{ WebkitLineClamp: lines }}>
       <CourseName name={name.slice(0, last)} assessment={assessment} />
@@ -308,12 +321,39 @@ function FittedName({ name, assessment = false, over, under, lines, size, middle
   );
 }
 
+const pen = document.createElement('canvas').getContext('2d')!;
+
+/** The width of a name's widest line in points, as the app's text has it: an English one is tightened, less where it is cut, and
+    counts the space that ends it. WebKit gives the width of a range in whole points only. */
+function widestLine(node: HTMLElement, english: boolean): number {
+  const { fontWeight, fontSize, fontFamily } = getComputedStyle(node);
+  const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  const lines = new Map<number, string>();
+  while (texts.nextNode()) {
+    const letters = texts.currentNode as Text;
+    if (letters.parentElement!.closest('.assessment-line')) continue;
+    for (let i = 0; i < letters.length; i += 1) {
+      range.setStart(letters, i);
+      range.setEnd(letters, i + 1);
+      const top = Math.round(range.getBoundingClientRect().top / 4);
+      lines.set(top, (lines.get(top) ?? '') + letters.data[i]);
+    }
+  }
+  pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+  return Math.max(...[...lines.values()].map((line) => {
+    if (!english) return pen.measureText(line.trim()).width;
+    return pen.measureText(line).width - (line.endsWith('…') ? 0.13 : TIGHT * (line.trim().length - 1));
+  }));
+}
+
 function breaksWord(node: HTMLElement): boolean {
   const room = parseFloat(getComputedStyle(node).width);
   Object.assign(node.style, { overflowWrap: 'normal', width: 'min-content' });
   const longest = parseFloat(getComputedStyle(node).width);
   Object.assign(node.style, { overflowWrap: '', width: '' });
-  return longest > room;
+  // iOS looks for the size before it rounds it, so that a word may be a little wider than its room.
+  return longest > room + 0.15;
 }
 
 /** The cells that were there before the last change, for as long as they fade. */

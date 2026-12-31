@@ -54,39 +54,60 @@ function tailBits(tail: string, level: number | null): { code: string; level: nu
   return { code: `1111${bits(tail.length - 6, 1)}${[...tail].map((char) => bits(digit36(char), 6)).join('')}`, level };
 }
 
-/** The code for one term's courses. `term` is written 1151. */
-// shortcut: one term, as the demo account has courses in one; more need PackedShareCode's writeTerms gaps and the heads' terms.
-export function encodeClassTable(studentId: string, sharedAt: number, term: string, courseNos: string[]): string {
-  const year = +term.slice(0, 3);
+/** The courses of a term, which is written 1151. */
+export interface SharedTerm {
+  semester: string;
+  courses: DemoCourse[];
+}
+
+const KINDS = '12H';
+const yearOf = (semester: string) => +semester.slice(0, 3);
+const slotOf = (semester: string) => yearOf(semester) * 3 + KINDS.indexOf(semester[3]);
+
+/** The code for the courses of `terms`, the newest first. */
+// shortcut: only terms that end in 1, 2 or H and begin no later than the next school year, which the demo account's all do; others need PackedShareCode's explicit list.
+export function encodeClassTable(studentId: string, sharedAt: number, terms: SharedTerm[]): string {
+  const semesters = terms.map(({ semester }) => semester);
+  const year = yearOf(semesters[0]);
+  const oldest = yearOf(semesters.at(-1)!);
   const shared = new Date(sharedAt + 8 * 3_600_000);
   const distance = shared.getUTCFullYear() - 1911 - (shared.getUTCMonth() < 7 ? 1 : 0) - year;
   const student = studentId.match(/^([A-Z])(\d{3})(\d{5})$/);
 
   let data = bits(Math.floor((sharedAt - EPOCH) / 60_000), 24);
-  data += `0${gamma(1)}${gamma(distance === 0 ? 1 : distance === -1 ? 2 : distance + 2)}${bits('12H'.indexOf(term[3]), 2)}`;
-  if (student && year >= +student[2]) {
+  data += `0${gamma(terms.length)}${gamma(distance === 0 ? 1 : distance === -1 ? 2 : distance + 2)}${bits(KINDS.indexOf(semesters[0][3]), 2)}`;
+  data += semesters.slice(1).map((semester, i) => gamma(slotOf(semesters[i]) - slotOf(semester))).join('');
+  if (student && oldest >= +student[2]) {
     const letter = 'BMD'.indexOf(student[1]);
-    data += `0${letter < 0 ? `111${bits(student[1].charCodeAt(0) - 65, 5)}` : `${'1'.repeat(letter)}0`}${gamma(year - +student[2] + 1)}${bits(+student[3], 17)}`;
+    data += `0${letter < 0 ? `111${bits(student[1].charCodeAt(0) - 65, 5)}` : `${'1'.repeat(letter)}0`}${gamma(oldest - +student[2] + 1)}${bits(+student[3], 17)}`;
   } else {
     data += `1${gamma(studentId.length)}${[...studentId].map((char) => bits(digit36(char), 6)).join('')}`;
   }
 
-  const tails = new Map<string, string[]>();
-  for (const courseNo of [...new Set(courseNos)].sort()) {
-    const m = courseNo.match(/^(3[A-Z]{2}|[A-Z]{2}|3[A-Z])([A-Z0-9]{6,7})$/);
-    if (m) tails.set(m[1], [...(tails.get(m[1]) ?? []), m[2]]);
-  }
-  const known = HEADS.filter((head) => tails.has(head));
-  const unknown = [...tails.keys()].filter((head) => !HEADS.includes(head)).sort((a, b) => headValue(a) - headValue(b));
+  const byTerm = terms.map(({ courses }) => {
+    const tails = new Map<string, string[]>();
+    for (const courseNo of [...new Set(courses.map((course) => course.courseNo))].sort()) {
+      const m = courseNo.match(/^(3[A-Z]{2}|[A-Z]{2}|3[A-Z])([A-Z0-9]{6,7})$/);
+      if (m) tails.set(m[1], [...(tails.get(m[1]) ?? []), m[2]]);
+    }
+    return tails;
+  });
+  const used = new Set(byTerm.flatMap((tails) => [...tails.keys()]));
+  const known = HEADS.filter((head) => used.has(head));
+  const unknown = [...used].filter((head) => !HEADS.includes(head)).sort((a, b) => headValue(a) - headValue(b));
   data += rank(known.map((head) => HEADS.indexOf(head)), HEADS.length, false) + gamma(unknown.length + 1) + unknown.map((head) => bits(headValue(head), 11)).join('');
-  const heads = [...known, ...unknown].map((head) => tails.get(head)!);
-  data += heads.map((all) => gamma(all.length)).join('');
-  for (const all of heads) {
-    let level: number | null = null;
-    for (const tail of all) {
-      const written = tailBits(tail, level);
-      data += written.code;
-      level = written.level;
+  const heads = [...known, ...unknown];
+  if (terms.length > 1 && heads.length > 1) data += heads.map((head) => rank(byTerm.flatMap((tails, i) => (tails.has(head) ? [i] : [])), terms.length, true)).join('');
+  for (const tails of byTerm) {
+    const present = heads.flatMap((head) => (tails.has(head) ? [tails.get(head)!] : []));
+    data += present.map((all) => gamma(all.length)).join('');
+    for (const all of present) {
+      let level: number | null = null;
+      for (const tail of all) {
+        const written = tailBits(tail, level);
+        data += written.code;
+        level = written.level;
+      }
     }
   }
 
@@ -100,19 +121,18 @@ export function encodeClassTable(studentId: string, sharedAt: number, term: stri
 
 const TAT_PERIODS: Record<string, string> = { 5: 'N', 6: '5', 7: '6', 8: '7', 9: '8', 10: '9' };
 
-export function encodeTat(studentId: string, term: string, courses: DemoCourse[]): string {
+export function encodeTat(studentId: string, { semester, courses }: SharedTerm): string {
   const written = courses.filter(({ courseNo }) => courseNo.length === 9).map(({ courseNo, schedule = {} }) =>
     courseNo + Object.keys(schedule).sort().map((day) => `.${day}${schedule[day].map((period) => TAT_PERIODS[period] ?? period).join('')}`).join(''));
-  return `${TAT_PREFIX}${term}${studentId.padEnd(9)}${written.join('-')}`;
+  return `${TAT_PREFIX}${semester}${studentId.padEnd(9)}${written.join('-')}`;
 }
 
 /** Whether `link` is a code this phone made for the student's own courses. */
-export function isOwnCode(link: string, studentId: string, courses: DemoCourse[], terms: string[]): boolean {
+export function isOwnCode(link: string, studentId: string, terms: SharedTerm[]): boolean {
   const code = decodeURIComponent(link.trim()).toUpperCase().replace(/^HTTP:/, 'HTTPS:');
   if (code.startsWith(TAT_PREFIX)) return code.slice(TAT_PREFIX.length + 4, TAT_PREFIX.length + 13).trim() === studentId;
   // The checksum's 32 bits, then 24 of the minute it was made in.
   const groups = code.slice(PREFIX.length + 1, PREFIX.length + 13).match(/.{6}/g) ?? [];
   const minute = parseInt(groups.map((group) => bits(parseInt(group, 36), 31)).join('').slice(32, 56), 2);
-  const courseNos = courses.map(({ courseNo }) => courseNo);
-  return terms.some((term) => encodeClassTable(studentId, EPOCH + minute * 60_000, term, courseNos) === code);
+  return terms.length > 0 && [terms, ...terms.map((term) => [term])].some((shared) => encodeClassTable(studentId, EPOCH + minute * 60_000, shared) === code);
 }

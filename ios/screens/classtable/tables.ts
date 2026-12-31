@@ -6,6 +6,7 @@ import { demo, moodleCourse, text, type Allows, type DemoCourse, type DemoPenPal
 import { useLocale, type Locale } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
 import { currentTerm, PALETTE, termsBefore, type Term } from '../../lib/schedule';
+import type { SharedTerm } from './shareCode';
 
 /** Where the switcher lists someone: in the double tap's rotation, in the long press's menu on their own, or under Other. */
 export type Placement = 'rotation' | 'longPress' | 'other';
@@ -238,3 +239,14 @@ export function coursesOf(id: string, colors: Readonly<Record<string, string>>):
 
 const TERMS_LISTED = 4;
 export const termsUntil = (now: number): Term[] => Array.from({ length: TERMS_LISTED }, (_, count) => termsBefore(currentTerm(now), count));
+
+/** What the student can share: the courses of each term listed, the newest first. */
+export function useSharedTerms(now: number): (SharedTerm & { term: Term })[] {
+  const [{ deleted }] = store.useValue();
+  return useMemo(
+    () => termsUntil(now).map((term) => ({
+      term, semester: `${term.year}${term.semester}`, courses: taken(term, now).filter(({ courseNo, withdrawn }) => !withdrawn && !deleted.has(courseNo)),
+    })).filter(({ courses }) => courses.length),
+    [deleted, now]
+  );
+}

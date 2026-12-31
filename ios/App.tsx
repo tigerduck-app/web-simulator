@@ -16,8 +16,12 @@ import { SendHoldProvider } from './screens/mail/sendHold';
 import { ReadBulletins } from './screens/bulletins/read';
 import { HomeFilter, HomeLayoutProvider } from './screens/home/layout';
 import { HolidayClasses } from './screens/calendar/holidayClasses';
+import { InboxMarks } from './screens/inbox/items';
+import { PenPalsOrderProvider } from './screens/penpals/order';
+import { PenPalRequestsProvider } from './screens/penpals/requests';
 import { StorageProvider } from './screens/settings/storage';
 import { PickedBuilding } from './screens/emptyclassrooms/picked';
+import { ManualGrades } from './screens/scores/manual';
 import { NavStack, type Stack } from './ui/NavStack';
 import { sf } from './ui/Icon';
 import { OverlayHost, useOverlays } from './ui/overlays';
@@ -48,7 +52,7 @@ export function App({ locale, setLocale, theme }: { locale: Locale; setLocale: (
 }
 
 /** What the app keeps for as long as it runs. */
-const STORES = [ClubSubscriptionsProvider, ClassTablesProvider, IgnoredAssignments.Provider, IgnoredCourses.Provider, ReadDiscussions.Provider, Downloads.Provider, SettingsProvider, StorageProvider, HomeLayoutProvider, HomeFilter.Provider, MailboxProvider, SendHoldProvider, ReadBulletins.Provider, HolidayClasses.Provider, PickedBuilding.Provider, SwipeScope];
+const STORES = [ClubSubscriptionsProvider, ClassTablesProvider, IgnoredAssignments.Provider, IgnoredCourses.Provider, ReadDiscussions.Provider, Downloads.Provider, SettingsProvider, StorageProvider, HomeLayoutProvider, HomeFilter.Provider, MailboxProvider, SendHoldProvider, ReadBulletins.Provider, PenPalRequestsProvider, PenPalsOrderProvider, InboxMarks.Provider, HolidayClasses.Provider, PickedBuilding.Provider, ManualGrades.Provider, SwipeScope];
 function Stores({ children }: { children: ReactNode }) {
   return STORES.reduceRight<ReactNode>((inside, Store) => <Store>{inside}</Store>, children);
 }

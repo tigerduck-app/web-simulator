@@ -3,19 +3,23 @@
 .slider-now { transform-origin: 100% 50%; transition: opacity 0.2s ease-in-out, scale 0.2s ease-in-out, visibility 0.2s; }
 .slider-now[inert] { opacity: 0; scale: 0.85; visibility: hidden; }
 .slider-now { position: absolute; right: 0; top: -4px; height: 28px; padding: 0 12px; color: var(--accent); }
-.slider-cards { position: relative; display: flex; gap: 8px; margin: 8px 0 12px; }
+.slider-cards { position: relative; display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 12px; }
 .slider-card { position: relative; isolation: isolate; flex: 1; min-width: 0; min-height: 85px; padding: 16px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); display: flex; flex-direction: column; gap: 4px; }
 .slider-card::before, .slider-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; pointer-events: none; }
 .slider-card::before { background: var(--glass); box-shadow: var(--glass-shadow), var(--glass-line); }
-/* The course's colour lies over the glass and its rim, the hairline outside included. */
-.slider-card::after { background: var(--course); box-shadow: 0 0 0 var(--tint-spread) var(--course); opacity: 0.6; }
+/* The course's colour lies over the glass and its rim, the hairline outside included, and the edges light it up. */
+.slider-card { --lit: rgb(from var(--course) calc(r * 1.35) calc(g * 1.35) calc(b * 1.35)); --lit-2: rgb(from var(--course) calc(r * 1.25) calc(g * 1.25) calc(b * 1.25)); --lit-3: rgb(from var(--course) calc(r * 1.16) calc(g * 1.16) calc(b * 1.16)); }
+.slider-card::after { background: var(--course); box-shadow: inset 0 0.34px var(--lit), inset 0 0.67px var(--lit-2), inset 0 1px var(--lit-3), inset 0 -0.34px var(--lit), inset 0 -0.67px var(--lit-2), inset 0 -1px var(--lit-3), 0 0 0 var(--tint-spread) var(--course); opacity: 0.6; }
 .slider-card > * { position: relative; z-index: 1; }
 /* The app fades the glass and each text on it, not the card as one. */
 .slider-card[data-dim]::before, .slider-card[data-dim] > * { opacity: 0.5; }
 .slider-card[data-dim]::after { opacity: 0.3; }
-.slider-card-top { display: flex; justify-content: space-between; gap: 4px; }
+.slider-card > .headline:lang(en) { letter-spacing: -0.022px; }
+.slider-card-top { display: flex; justify-content: space-between; gap: 4px; white-space: pre; }
+.slider-card-top > * { flex: none; }
+.slider-card-top[data-short] > small > span { display: none; }
 .slider-card-top b { opacity: 0.7; font-weight: 600; }
-.slider-card-top .changed-room { opacity: 1; }
+.slider-card-top .changed-room { height: auto; opacity: 1; }
 .slider-card[data-cancelled] :is(b > span, .headline) { text-decoration: line-through; }
 .slider-card[data-cancelled] .slider-card-place { font-weight: 600; }
 .slider-card-top small { font-size: 11px; opacity: 0.5; }
@@ -24,16 +28,19 @@
 .slider-card-place { display: flex; align-items: center; white-space: pre; color: rgb(from var(--text) r g b / 0.6); }
 .slider-card-place > .one-line { white-space: pre; }
 .slider-time { position: relative; opacity: 0.9; margin-bottom: 6px; }
-.slider-track { height: 36px; touch-action: pan-y; }
+/* The app cuts the track's glass at its shape, and its hairline with it. */
+.slider-track { height: 36px; overflow: hidden; touch-action: pan-y; }
 .slider-clip { position: absolute; inset: 0; border-radius: 18px; corner-shape: var(--capsule); overflow: hidden; }
 .slider-clip i { position: absolute; }
 .slider-quarter { top: 16.5px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: var(--text); opacity: 0.1; }
 .slider-hour { top: 11px; width: 1px; height: 14px; margin-left: -0.5px; background: var(--text); opacity: 0.15; }
-.slider-item { top: 8px; height: 20px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.slider-item { top: 8px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
+.slider-item > svg { display: block; }
+.slider-item:is([data-lane='first'], [data-lane='inner']) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.slider-item:is([data-lane='last'], [data-lane='inner']) { border-top-left-radius: 0; border-top-right-radius: 0; }
 .slider-hand { position: absolute; left: 184px; top: 4px; width: 2px; height: 28px; border-radius: 1px; background: var(--text); opacity: 0.7; }
-.slider-knob { position: absolute; left: 181px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+.slider-knob { position: absolute; left: 181px; top: 14px; width: 8px; height: 8px; border-radius: 50%; color: var(--text); background: currentColor; box-shadow: 0 0 12px rgb(from currentColor r g b / 0.6); }
 .changed-room { height: 16px; display: inline-flex; gap: 3px; align-items: center; color: var(--change-ink); font-weight: 600; }
-.assessment-name { background: repeating-linear-gradient(90deg, var(--assessment) 0 4px, transparent 4px 6px) 0 calc(100% - 0.33px) / 100% 2px no-repeat; }
 .home-list, .home-section { position: relative; }
 .home-filter { padding: 8px 16px 0; }
 .slider + .section-header { padding-top: 28px; }
@@ -45,14 +52,14 @@
 .home-assignment::after { content: ''; position: absolute; inset: -3.4px -16px -4px; }
 .home-filter + .home-row .home-assignment::after { top: -7.4px; }
 .home-row:last-child .home-assignment::after { bottom: 0; }
-.home-assignment { --lift-blur: 0 0 38px; --lift-shade: 0.288; position: relative; width: 370px; padding: 16px; display: grid; gap: 2px; }
+.home-assignment { --lift-blur: 0 0 38px; --lift-shade: 0.288; position: relative; width: 370px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 /* A Spacer of 4 pt at least, and as much again on each of its sides. */
 .home-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .home-line > :last-child { flex: none; }
 .home-single { display: flex; justify-content: space-between; align-items: center; gap: 28.5px; }
 .home-single > :first-child { min-width: 0; display: grid; gap: 2px; }
 .home-single > .caption { flex: none; }
-.home-name { min-width: 0; overflow-wrap: anywhere; }
+.home-name { --marks: 0.0165em; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 /* Drawn out, an action keeps further from the row. */
 .home-row .swipe-action > button { width: calc(100% - max(0px, (100% - 50px) * 0.027)); }
 .home-row .swipe-trailing button { margin-left: auto; }

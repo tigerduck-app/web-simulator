@@ -6,10 +6,10 @@ import { NavStack } from '../../ui/NavStack';
 import { useOverlays, type MenuItem, type MenuSection } from '../../ui/overlays';
 import { OWN_ID, useClassTables, type ShownPerson } from './tables';
 
-const CodeSheet = later(() => import('./CodeSheet').then((module) => module.CodeSheet));
+const CodePage = later(() => import('../penpals/CodePage').then((module) => module.CodePage));
 const Scanner = later(() => import('./Scanner').then((module) => module.Scanner));
 
-/** The sheets that the class table's menus, the tab bar's and each other open. */
+/** What the menus of the class table, the pen pals and the tab bar open, and each other. */
 export function useCodes() {
   const { sheet } = useOverlays();
   /** Opens one that may ask for the other, which comes once this one has closed. */
@@ -19,7 +19,7 @@ export function useCodes() {
   };
   const share = () => {
     let next = false;
-    sheet(<NavStack root={<CodeSheet onScan={() => (next = true)} />} />, { detents: [460, 'large'], solid: true, onDismiss: () => next && scan() });
+    sheet(<NavStack root={<CodePage onScan={() => (next = true)} />} />, { full: true, onDismiss: () => next && scan() });
   };
   return { scan, share };
 }

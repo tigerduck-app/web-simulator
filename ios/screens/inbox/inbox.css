@@ -1,0 +1,15 @@
+.inbox-row { padding: 4px 16px; }
+/* The whole row takes the touch, as in the app. */
+.inbox-item::after { content: ''; position: absolute; inset: -4px -16px; }
+.inbox-item { position: relative; width: 100%; padding: 16px; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; }
+.inbox-icon { grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 50%; display: grid; place-content: center; }
+.inbox-first { display: flex; align-items: baseline; gap: 8px; }
+.inbox-title { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+[data-read] .inbox-title { font-weight: 400; }
+:not([data-read]) > .inbox-first > .inbox-title:lang(en) { letter-spacing: -0.022px; }
+.inbox-second { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+/* The app keeps the room beside the place of the dot. */
+[data-read] > .inbox-second { padding-right: 8px; }
+.inbox-second > .unread-dot { width: 9px; height: 9px; }
+/* The way to Moodle stands above the tab bar; in the sheet of a course there is none. */
+.tab-page .moodle-capsule { bottom: 115px; }
