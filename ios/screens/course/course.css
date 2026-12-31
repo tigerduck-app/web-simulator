@@ -89,11 +89,11 @@
 .moodle-file-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .moodle-file-mark { min-width: 30px; min-height: 30px; flex: none; display: grid; place-content: center; color: var(--text-2); }
 
-/* Lines 24.33 pt apart at 17 pt, 10 pt between paragraphs and between the items of a list. */
+/* Lines 4 pt further apart than they are high, 10 pt between paragraphs and between the items of a list. */
 .moodle-text { display: flow-root; min-width: 0; overflow-wrap: anywhere; }
-.moodle-text :is(p, div, pre, li, h2, h4) { margin: 0.4706em 0 -0.1176em; line-height: 1.4312em; }
-.moodle-text :is(h2, h4) { margin-top: 0.8235em; font-weight: 400; }
-.moodle-text > :first-child, .moodle-text > :first-child > li:first-child { margin-top: -0.1176em; }
+.moodle-text :is(p, div, pre, li, h2, h4) { margin: 8px 0 -2px; line-height: calc(var(--line-height) + 4px); }
+.moodle-text :is(h2, h4) { margin-top: 14px; font-weight: 400; }
+.moodle-text > :first-child, .moodle-text > :first-child > li:first-child { margin-top: -2px; }
 .moodle-text li { position: relative; padding-left: 2em; }
 .moodle-text ol { counter-reset: item; }
 .moodle-text ol > li { counter-increment: item; }
@@ -132,7 +132,7 @@
 /* The app names a smaller box than it draws the address in: iOS measures the link at the size it may shrink to. */
 .member-cut { display: block; }
 .member-email { position: relative; align-self: flex-start; font-size: 10.34px; line-height: 12.33px; color: transparent; white-space: nowrap; }
-.member-email::after { content: attr(data-shown); position: absolute; top: 0; right: 0; color: var(--accent); font-size: 17px; line-height: 20.33px; }
+.member-email::after { content: attr(data-shown); position: absolute; top: 0; right: 0; color: var(--accent); font-size: 17px; line-height: var(--line-height); }
 .member-hold { bottom: 34px; }
 .member-about { width: 100%; text-align: left; }
 .member-interests { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -208,7 +208,7 @@
 .preview-spreadsheet .preview-page:has(table) { padding: 1.56px 0 0 3.28px; }
 .preview-page table { transform-origin: 0 0; border: 0 solid #ddd; border-width: 1px 0 0 1px; border-spacing: 0; font: 10px / 11.57px Verdana, sans-serif; color: #000; }
 .preview-page td { padding: 5px; border: 0 solid #ddd; border-width: 0 1px 1px 0; }
-.preview-plain { padding: 124px 5px 90px; font-size: 14px; line-height: 16.71px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.preview-plain { padding: 124px 5px 90px; font-size: 14px; line-height: 1.19336; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .preview.preview-text .page-content { place-content: start; }
 :root:has(.preview.preview-office) .status { color: #000; }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
@@ -273,7 +273,7 @@
 .assignment-graded { padding-top: 8px; }
 .assignment-grade { padding: 16px; display: grid; gap: 12px; }
 .assignment-score { display: flex; align-items: baseline; gap: 8px; }
-.assignment-score > :first-child { font-size: 44px; line-height: 52.67px; font-weight: 700; color: var(--accent); }
+.assignment-score > :first-child { font-size: 44px; line-height: var(--line-height); font-weight: 700; color: var(--accent); }
 .assignment-feedback { position: relative; top: -0.08px; display: grid; gap: 4px; }
 .assignment-submit { position: absolute; z-index: 11; left: 16px; right: 16px; bottom: 91px; }
 .sheet .assignment-submit { bottom: 42px; }
@@ -287,7 +287,7 @@
 .code[data-theme='light'] { --text: #000; --text-2: rgb(0 0 0 / 0.6); --label: #000; --glass: rgb(255 255 255 / 0.45); color: var(--text); }
 .code .page { background: var(--bg); }
 /* TextKit 2: SF Mono's own line, the numbers in the margin of the text. */
-.code-lines { --ascent: 0.952em; padding: 16px 16px 16px calc(16px + var(--gutter)); font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: 1.1934; white-space: pre; tab-size: 4; user-select: text; -webkit-user-select: text; }
+.code-lines { --ascent: 0.952em; padding: 16px 16px 16px calc(16px + var(--gutter)); font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: 1.19336; white-space: pre; tab-size: 4; user-select: text; -webkit-user-select: text; }
 .code-lines[data-wraps] { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-lines:not([data-wraps]) { width: max-content; min-width: 100%; }
 .code .page-scroll:has(.code-lines:not([data-wraps])) { overflow-x: auto; touch-action: pan-x pan-y; }

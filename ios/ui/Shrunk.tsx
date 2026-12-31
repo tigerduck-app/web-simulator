@@ -42,5 +42,5 @@ function Line({ children: text, least, big, className = '' }: ShrunkProps) {
     setSet(fit(text, { lines: 1, least, room, size: parseFloat(fontSize), weight: styleOf(fontWeight), styled: false, measure }));
     probe.remove();
   }, []);
-  return <span ref={node} className={`one-line ${className}`} style={{ display: 'block', fontSize: set?.size, textOverflow: 'clip' }}><span>{drawn(text, [], set?.end, undefined, big)}</span></span>;
+  return <span ref={node} className={`one-line ${className}`} style={{ display: 'block', fontSize: set?.size, lineHeight: 'var(--line-height)', textOverflow: 'clip' }}><span>{drawn(text, [], set?.end, undefined, big)}</span></span>;
 }

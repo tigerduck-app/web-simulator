@@ -195,14 +195,14 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
   return (
     <div className={tiles ? 'tt tt-tiles' : 'tt'} style={{ ['--side' as string]: `${side}px`, gridTemplateColumns: `${side}px repeat(${days.length}, minmax(0, 1fr))` }}>
       {tiles ? rows.map(({ id }, index) => <i key={id} className="tt-band" style={{ gridArea: `${index + 2} / 1 / auto / -1` }} />) : null}
-      <span className="tt-day secondary" style={{ gridArea: '1 / 1' }} aria-label={week === null ? undefined : t('a11y_class_table_week', week)}>{week === null ? null : <Shrunk least={0.35} fits={side}>{`W${week}`}</Shrunk>}</span>
+      <span className="tt-day caption semibold secondary" style={{ gridArea: '1 / 1' }} aria-label={week === null ? undefined : t('a11y_class_table_week', week)}>{week === null ? null : <Shrunk least={0.35} fits={side}>{`W${week}`}</Shrunk>}</span>
       {days.map((day, index) => (
-        <span key={day} className={holidays.has(day) ? 'tt-day secondary tt-holiday' : isCurrent && day === today ? 'tt-day tt-today' : 'tt-day secondary'} style={{ gridArea: `1 / ${index + 2}` }}>{t(WEEKDAYS[day - 1])}</span>
+        <span key={day} className={`tt-day caption semibold ${holidays.has(day) ? 'secondary tt-holiday' : isCurrent && day === today ? 'tt-today' : 'secondary'}`} style={{ gridArea: `1 / ${index + 2}` }}>{t(WEEKDAYS[day - 1])}</span>
       ))}
       {rows.map((row, index) => (
         <div key={row.id} className="tt-period" data-period={row.id} style={{ gridArea: `${index + 2} / 1` }}>
           {tiles ? null : <span className="secondary">{row.start}</span>}
-          <b>{row.id}</b>
+          <b className="caption">{row.id}</b>
           {tiles ? null : <span className="secondary">{row.end}</span>}
         </div>
       ))}

@@ -69,7 +69,7 @@
 /* As a border: WebKit loses a box this low between two pixels. */
 .message-line { border-top: 0.33px solid var(--separator); }
 :root[data-theme='dark'] .message-line[data-light-page] { display: none; }
-.message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
+.message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 1.19336; }
 .mail-peek :has(.message-row-more) > .message-plain { top: 0.1px; }
 .message-link { color: var(--accent); cursor: pointer; }
 /* The kerning of a w and its full stop, which no browser does across the end of an element. */

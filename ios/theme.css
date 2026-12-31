@@ -140,7 +140,7 @@ body,
 button,
 input,
 textarea {
-  font: 17px / 20.33px -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif;
+  font: 17px / var(--line-height) -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif;
   color: var(--text);
 }
 body {

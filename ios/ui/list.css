@@ -10,7 +10,7 @@
 .list-header { padding: 10.02px 36px 10px; color: var(--label-2); }
 .list-header:lang(zh) { padding-top: 10.05px; }
 .list-footer { padding: 8px 36px 6px; color: var(--label-2); }
-.list-footer > .lines + .lines { margin-top: 3.83px; }
+.list-footer > .lines + .lines { margin-top: calc(4px + var(--cut)); }
 /* A footer's lines stand closer than the same text elsewhere. */
 .list-footer .lines { --pitch: 16px; }
 .list-card { margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
@@ -31,7 +31,7 @@
 .list-subtitle { color: rgb(from var(--label) r g b / 0.5); }
 .list-tinted .list-subtitle { color: rgb(from var(--accent) r g b / 0.5); }
 .list-value { flex: none; max-width: 70%; color: var(--label-2); text-align: right; }
-.list-icon { width: 24px; margin-right: 8px; height: 20.33px; display: grid; place-content: center; flex: none; color: var(--accent); }
+.list-icon { width: 24px; margin-right: 8px; height: var(--line-height); display: grid; place-content: center; flex: none; color: var(--accent); }
 .list-chevron { color: var(--label-3); margin: 0 1.67px 0 0; }
 .list-value + .list-chevron { margin-left: 2.67px; }
 .list-tinted { color: var(--accent); }

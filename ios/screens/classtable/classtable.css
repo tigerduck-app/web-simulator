@@ -11,16 +11,16 @@
 
 /* The timetable: 52 pt rows, 3 pt apart. */
 .tt { position: relative; margin: 0 4px; display: grid; gap: 3px; grid-auto-rows: 52px; grid-template-rows: 30px; }
-.tt-day { translate: 0.3px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; font-size: 12px; line-height: 14.33px; font-weight: var(--semibold); }
+.tt-day { translate: 0.3px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
 .tt-day:first-child { translate: 0.12px; }
 .tt-today { color: var(--accent); }
 .tt-holiday { opacity: 0.45; }
-.tt-period { padding-left: calc(var(--side) / 2); display: grid; align-content: center; justify-items: start; font-size: 9px; line-height: 10.67px; }
+.tt-period { padding-left: calc(var(--side) / 2); display: grid; align-content: center; justify-items: start; font-size: 9px; line-height: var(--line-height); }
 /* iOS begins a text on a whole pixel, WebKit between two: a width is rounded up, and half of it to the nearest. iOS puts
    a glyph on the nearest quarter of a pixel and WebKit on the one before, which the last bit makes up for.
    100% is already the nearest whole pixel in WebKit, so the half that rounds it up is room in the box. */
 .tt-period > * { padding-right: 0.16px; translate: calc(round(calc(round(100%, 0.3333px) / -2 + 0.01px), 0.3333px) + 0.04px); }
-.tt-period b { position: relative; top: 0.33px; margin-bottom: 0.33px; font-size: 12px; line-height: 14.33px; }
+.tt-period b { position: relative; top: 0.33px; margin-bottom: 0.33px; }
 .tt-empty { border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--empty-cell); }
 .tt-empty-holiday { opacity: 0.75; }
 .tt-cell { position: relative; min-width: 0; animation: tt-in 0.15s 0.1s ease-out both; }
@@ -35,7 +35,7 @@
 .tt-line { display: block; line-height: 0; }
 .tt-line::before { content: ''; display: inline-block; height: var(--foot); }
 .assessment-line > .tt-line::before { height: var(--dashes); }
-.tt-room { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: calc(10.47px * var(--size)); line-height: 1.21; color: var(--text-2); display: flex; align-items: center; gap: 2px; }
+.tt-room { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: calc(10.47px * var(--size)); color: var(--text-2); display: flex; align-items: center; gap: 2px; }
 .tt-room[data-marked] { right: 14px; }
 /* The line under the last name is within it. */
 .tt-name .assessment-name { display: block; padding-bottom: 0.3em; }

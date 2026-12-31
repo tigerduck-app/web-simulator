@@ -21,7 +21,7 @@
 .evaluation-send { min-width: 58px; height: 34.33px; padding: 0 11px; font-weight: var(--semibold); text-align: center; }
 .evaluation-send:lang(en) { min-width: 65px; }
 .evaluation-text { flex: 1; min-width: 0; display: grid; gap: 8px; }
-.evaluation-text textarea { width: 100%; min-height: 66px; max-height: 176px; resize: none; line-height: 22px; margin-bottom: -1.67px; display: block; }
+.evaluation-text textarea { width: 100%; min-height: 66px; max-height: 176px; resize: none; line-height: var(--pitch); margin-bottom: calc(var(--line-height) - var(--pitch)); display: block; }
 /* UIActivityIndicatorView: eight spokes that light up in turn. */
 .evaluation-sending { flex: none; width: 20px; height: 20px; border-radius: 50%; animation: evaluation-sending 0.8s steps(8) infinite;
   background: conic-gradient(rgb(from var(--label-2) r g b / 0.2), var(--label-2));
