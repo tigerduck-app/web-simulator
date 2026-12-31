@@ -225,7 +225,7 @@ function RoomRow({ room, period, ended, onOpen }: { room: Room; period: number; 
   }
   const share = (periods: number) => `${(periods / PERIODS.length) * 100}%`;
   return (
-    <Pressable press="none" className="room-row" aria-label={joined(room.room, t('a11y_empty_classroom_free_span', PERIODS[period].start, until))} onClick={onOpen}>
+    <Pressable press="none" near className="room-row" aria-label={joined(room.room, t('a11y_empty_classroom_free_span', PERIODS[period].start, until))} onClick={onOpen}>
       <span className="room-name headline digits"><Shrunk least={0.6}>{room.room}</Shrunk></span>
       <span className="room-bar">
         <i className="room-track" />
@@ -251,7 +251,7 @@ function Best({ suggestion, period, onOpen, row }: { suggestion: Suggestion; per
   const label = joined(best.room.room, t('a11y_empty_classroom_free_span', PERIODS[period].start, PERIODS[until].end), way);
   return (
     <div className="rooms-best">
-      <Pressable press="none" className="card best" aria-label={label} onClick={() => onOpen(best.room)}>
+      <Pressable press="none" near className="card best" aria-label={label} onClick={() => onOpen(best.room)}>
         <span className="best-top">
           <span className="large-title bold digits">{best.room.room}</span>
           <span className="best-free headline digits">{timesOf(period, until)}</span>
