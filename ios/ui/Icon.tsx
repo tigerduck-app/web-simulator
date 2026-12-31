@@ -4,15 +4,15 @@ import sizes from '../icons/sizes.json';
 import { useLocale } from '../lib/i18n';
 import { picturesLater } from '../lib/background';
 
-type Weight = 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy';
+type Weight = 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy' | 'black';
 /** `layers` is SwiftUI's hierarchical rendering: the symbol's lesser layers are paler. */
-type Drawn = 'large' | 'layers' | 'large+layers';
+type Drawn = 'large' | 'small' | 'layers' | 'large+layers';
 export type Symbol = `${string}@${Weight}${'' | `+${Drawn}`}`;
 
 const masks = import.meta.glob('../icons/*.png', { eager: true, query: '?no-inline', import: 'default' }) as Record<string, string>;
 picturesLater(Object.values(masks));
 
-/** Names an SF Symbol. `npm run icons` renders every one named this way. Menus and toolbars draw theirs at the large scale. */
+/** Names an SF Symbol. `npm run icons` renders every one named this way. Menus and toolbars draw theirs at the large scale; `small` is `.imageScale(.small)`. */
 export function sf(name: string, weight: Weight = 'regular', drawn?: Drawn): Symbol {
   return `${name}@${weight}${drawn ? `+${drawn}` as const : ''}`;
 }

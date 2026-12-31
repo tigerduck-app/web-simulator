@@ -1,0 +1,5 @@
+customerID,tenure,MonthlyCharges,TotalCharges,Contract,Churn
+0001,1,29.85,29.85,Month-to-month,No
+0002,34,56.95,1889.5,One year,No
+0003,2,53.85,108.15,Month-to-month,Yes
+0004,0,52.55, ,Two year,No

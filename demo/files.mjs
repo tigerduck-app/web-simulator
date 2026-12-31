@@ -169,7 +169,6 @@ function shown(name, data, bodies) {
   if (kind === 'pptx') return keep(`${stem}.svg`, slideToSvg(unzip(data)));
   if (kind === 'xlsx') return keep(`${stem}.svg`, sheetToSvg(unzip(data)));
   if (kind === 'zip') return { entries: unzip(data).map(({ data: inner, ...entry }) => ({ ...entry, ...shown(entry.name, inner, bodies) })) };
-  if (kind === 'csv') return keep(`${stem}.csv.svg`, gridToSvg(String(data).replace(/^\ufeff/, '').trim().split(/\r?\n/).map((row) => row.split(','))));
-  if (['png', 'cpp', 'c', 'h', 'py', 'txt'].includes(kind)) return keep(name, data);
+  if (['png', 'csv', 'cpp', 'c', 'h', 'py', 'txt'].includes(kind)) return keep(name, data);
   throw new Error(`the body of ${name} cannot be shown: teach demo/files.mjs its kind`);
 }

@@ -192,7 +192,7 @@ export function NavStack({ root, expands = true, shows = true, ref }: { root: Re
 
   const count = entries.length;
   const apis = useMemo(() => {
-    const titles = (depth: number) => [...frame.current!.querySelectorAll<HTMLElement>(':scope > .nav-page')].slice(0, depth).reverse().map((page) => page.querySelector('h1')?.textContent ?? '');
+    const titles = (depth: number) => [...frame.current!.querySelectorAll<HTMLElement>(':scope > .nav-page')].slice(0, depth).reverse().map((page) => page.querySelector<HTMLElement>('.page')?.dataset.name ?? page.querySelector('h1')?.textContent ?? '');
     return entries.map((_, depth): Nav => ({ push, pop: () => pop(), popToRoot: () => popTo(0), popTo, titles: () => titles(depth), depth }));
   }, [entries, push, pop, popTo]);
 

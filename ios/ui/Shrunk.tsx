@@ -4,12 +4,13 @@ import { useLayoutEffect, useRef } from 'react';
 export function Shrunk({ children, least, fits, className }: { children: string; least: number; fits?: unknown; className?: string }) {
   const node = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const text = node.current!;
-    const range = document.createRange();
-    range.selectNodeContents(text);
+    const line = node.current!;
+    const text = line.firstElementChild as HTMLElement;
+    const letters = text.firstChild as Text;
+    letters.data = children;
     const fitsAt = (scale: number) => {
-      text.style.fontSize = scale === 1 ? '' : `${scale}em`;
-      return range.getBoundingClientRect().width <= text.getBoundingClientRect().width + 0.05;
+      line.style.fontSize = scale === 1 ? '' : `${scale}em`;
+      return text.getBoundingClientRect().width <= line.getBoundingClientRect().width + 0.05;
     };
     if (fitsAt(1)) return;
     let [scale, over] = [least, 1];
@@ -19,7 +20,8 @@ export function Shrunk({ children, least, fits, className }: { children: string;
       if (fitsAt(middle)) scale = middle;
       else over = middle;
     }
-    fitsAt(scale);
+    // Cut between two letters, with no space before the dots.
+    for (let end = children.length - 1; !fitsAt(scale) && end > 0; end -= 1) letters.data = `${children.slice(0, end).trimEnd()}…`;
   }, [children, least, fits]);
-  return <span ref={node} className={className ? `one-line ${className}` : 'one-line'}>{children}</span>;
+  return <span ref={node} className={className ? `one-line ${className}` : 'one-line'}><span>{children}</span></span>;
 }

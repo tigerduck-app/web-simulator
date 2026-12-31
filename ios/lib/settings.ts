@@ -21,11 +21,12 @@ const DEFAULTS = {
   inboxNotifications: true,
   penPalNotifications: true,
   mailTextZoom: 100,
-  /** How source code is shown, its size in percent. */
+  /** How source code is shown. */
   codeWraps: true,
   codeNumbers: true,
   codeDark: true,
-  codeZoom: 100,
+  codeSpaces: false,
+  codeSize: 12,
   pinTodayCourses: false,
   showClassroom: true,
   outlineRequiredCourses: false,

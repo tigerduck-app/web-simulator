@@ -35,7 +35,8 @@ export function fnv1a(value: string): number {
   return hash;
 }
 
-export function courseColor(course: Pick<DemoCourse, 'courseNo' | 'colorHex'>): string {
+export function courseColor(course: Pick<DemoCourse, 'courseNo' | 'colorHex' | 'withdrawn'>): string {
+  if (course.withdrawn) return '#8e8e93';
   return course.colorHex ?? PALETTE[fnv1a(course.courseNo) % PALETTE.length];
 }
 

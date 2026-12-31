@@ -1,10 +1,10 @@
 const contentOf = (node: HTMLElement) => node.querySelector<HTMLElement>(':scope > .page-content')!;
 
-/** Where iOS ends a page: at a third of a point. */
+/** Where iOS ends a page: at a third of a point, and one that is a LazyVStack, of the class `lazy`, at the next whole one. */
 function endOf(node: HTMLElement) {
   const { paddingTop, paddingBottom } = getComputedStyle(node);
   const exact = parseFloat(paddingTop) + parseFloat(getComputedStyle(contentOf(node)).height) + parseFloat(paddingBottom) - node.clientHeight;
-  return Math.round(exact * 3) / 3;
+  return node.closest('.page.lazy') ? Math.ceil(exact - 0.05) : Math.round(exact * 3) / 3;
 }
 
 /** The browser ends a page at a whole point: at its end the content moves by what is between them. */
@@ -13,7 +13,7 @@ export function endAsInIOS(node: HTMLElement) {
   rests.delete(node);
   const most = node.scrollHeight - node.clientHeight;
   const by = most > 0 && node.scrollTop >= most - 0.5 ? most - endOf(node) : 0;
-  contentOf(node).style.translate = Math.abs(by) > 0.1 && Math.abs(by) < 1 ? `0 ${by}px` : '';
+  contentOf(node).style.translate = Math.abs(by) > 0.1 && Math.abs(by) < 1.1 ? `0 ${by}px` : '';
 }
 
 /** Where a page was put by `restAt`, until it scrolls on. */

@@ -3,6 +3,7 @@ import { useMotionValue, useTransform } from 'motion/react';
 import { useHold } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { animateTo, spring } from '../lib/springs';
+import { han } from './Lines';
 import { useJoined } from './list';
 import { Motion } from './Motion';
 import { useOverlays } from './overlays';
@@ -98,8 +99,8 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
   const inside = (
     <>
       <span className="caption secondary">{label}</span>
-      <Motion className="detail-card-line" aria-hidden={open} live={{ opacity: unshown }}>
-        <span ref={line} aria-label={spoken} style={{ fontSize: SIZE * fit.scale }}>{shown || '—'}</span>
+      <Motion className="detail-card-line title-2 semibold" aria-hidden={open} live={{ opacity: unshown }}>
+        <span ref={line} aria-label={spoken} style={{ fontSize: SIZE * fit.scale }}>{shown ? han(shown) : '—'}</span>
       </Motion>
       <Motion className="detail-card-whole" aria-hidden="true" live={{ opacity: share }}><span ref={whole}>{shown}</span></Motion>
     </>
@@ -122,7 +123,8 @@ export function Fact({ label, value }: { label: string; value: string }) {
   return (
     <span className="detail-fact">
       <span className="secondary">{label}</span>
-      <span>{value}</span>
+      {/* WebKit measures a text that may break after a hyphen without the kerning there, and sets it that much off: this one does not break. */}
+      <span>{value.replaceAll('-', '\u2011')}</span>
     </span>
   );
 }

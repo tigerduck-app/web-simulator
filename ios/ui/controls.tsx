@@ -12,7 +12,7 @@ import { Pressable } from './Pressable';
 import './controls.css';
 
 /** A 36 pt circle of glass, as the app's header controls and UIKit's bar buttons. */
-export function GlassCircle({ icon, label, size = 17, color, wide, menu, onClick }: {
+export function GlassCircle({ icon, label, size = 17, color, wide, menu, dot, onClick }: {
   icon: Symbol;
   label: string;
   size?: number;
@@ -21,27 +21,34 @@ export function GlassCircle({ icon, label, size = 17, color, wide, menu, onClick
   wide?: boolean;
   /** Opens a menu, also under a finger that stays. */
   menu?: boolean;
+  /** A red dot on the symbol for what the student has not seen, with what VoiceOver says of it. */
+  dot?: string;
   onClick: (button: HTMLButtonElement) => void;
 }) {
+  const drawn = <Icon name={icon} size={size} style={{ top: iconDrop(icon, size) }} />;
+  const symbol = dot === undefined ? drawn : <span className="header-dotted">{drawn}<i /></span>;
   if (wide) {
     return (
-      <Pressable press="glass" className="header-wide" aria-haspopup={menu ? 'menu' : undefined} aria-label={label} onClick={(event) => onClick(event.currentTarget)}>
-        <span className="header-circle glass" style={{ color }}><Icon name={icon} size={size} /></span>
+      <Pressable press="glass" className="header-wide" aria-haspopup={menu ? 'menu' : undefined} aria-label={label} aria-description={dot} onClick={(event) => onClick(event.currentTarget)}>
+        <span className="header-circle glass" style={{ color }}>{symbol}</span>
       </Pressable>
     );
   }
   return (
-    <Pressable press="glass" className="header-circle glass" style={{ color }} aria-haspopup={menu ? 'menu' : undefined} aria-label={label} onClick={(event) => onClick(event.currentTarget)}>
-      <Icon name={icon} size={size} />
+    <Pressable press="glass" className="header-circle glass" style={{ color }} aria-haspopup={menu ? 'menu' : undefined} aria-label={label} aria-description={dot} onClick={(event) => onClick(event.currentTarget)}>
+      {symbol}
     </Pressable>
   );
 }
 
+/** The app's HeaderIconButton. `icon` is `sf(name, 'medium', 'large')`. */
+export const HeaderIcon = (props: Pick<ComponentProps<typeof GlassCircle>, 'icon' | 'label' | 'dot' | 'onClick'>) => <GlassCircle size={15} {...props} />;
+
 /** The app's HeaderMenuButton. */
-export function HeaderMenu({ label, sections }: { label?: string; sections: MenuSection[] }) {
+export function HeaderMenu({ icon = sf('ellipsis', 'medium', 'large'), label, sections }: { icon?: Symbol; label?: string; sections: MenuSection[] }) {
   const { t } = useLocale();
   const { menu } = useOverlays();
-  return <GlassCircle icon={sf('ellipsis', 'medium', 'large')} size={15} menu label={label ?? t('action_more_actions')} onClick={(button) => menu(button, sections)} />;
+  return <GlassCircle icon={icon} size={15} menu label={label ?? t('action_more_actions')} onClick={(button) => menu(button, sections, 'text')} />;
 }
 
 /** The app's UnreadDot. */

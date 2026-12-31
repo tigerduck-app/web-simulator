@@ -154,7 +154,7 @@
       },
       "type": "text/csv",
       "size": 999,
-      "body": "survey-responses.csv.svg"
+      "body": "survey-responses.csv"
      },
      {
       "name": {
@@ -377,7 +377,7 @@
       },
       "type": "text/csv",
       "size": 255,
-      "body": "work-split.csv.svg"
+      "body": "work-split.csv"
      }
     ]
    },
@@ -4107,7 +4107,7 @@
           "name": "transactions_sample.csv",
           "size": 725,
           "mime": "text/csv",
-          "body": "transactions_sample.csv.svg"
+          "body": "transactions_sample.csv"
          },
          {
           "name": "eda_demo.py",
@@ -4427,7 +4427,7 @@
         "name": "churn.csv",
         "size": 197,
         "mime": "text/csv",
-        "body": "churn.csv.svg"
+        "body": "churn.csv"
        }
       ],
       "submission": {
@@ -5178,7 +5178,7 @@
           "name": "reviews.csv",
           "size": 138,
           "mime": "text/csv",
-          "body": "reviews.csv.svg"
+          "body": "reviews.csv"
          },
          {
           "name": "requirements.txt",
@@ -5269,7 +5269,7 @@
           "name": "eval_cases.csv",
           "size": 139,
           "mime": "text/csv",
-          "body": "eval_cases.csv.svg"
+          "body": "eval_cases.csv"
          }
         ]
        }
@@ -5473,7 +5473,7 @@
            "name": "results.csv",
            "size": 23,
            "modified": "2026-09-01T00:00",
-           "body": "results.csv.svg"
+           "body": "results.csv"
           }
          ]
         }
@@ -7002,7 +7002,7 @@
           "name": "loan_schedule.csv",
           "size": 109,
           "mime": "text/csv",
-          "body": "loan_schedule.csv.svg"
+          "body": "loan_schedule.csv"
          }
         ]
        }
@@ -7297,7 +7297,7 @@
         "name": "returns.csv",
         "size": 108,
         "mime": "text/csv",
-        "body": "returns.csv.svg"
+        "body": "returns.csv"
        }
       ]
      }
@@ -7986,7 +7986,7 @@
          "name": "HW2_draft_B11308964.csv",
          "size": 88,
          "mime": "text/csv",
-         "body": "HW2_draft_B11308964.csv.svg"
+         "body": "HW2_draft_B11308964.csv"
         }
        ]
       }
@@ -8290,7 +8290,7 @@
           "size": 172,
           "mime": "text/csv",
           "modified": "2026-09-16T08:05",
-          "body": "tea_sales.csv.svg"
+          "body": "tea_sales.csv"
          },
          {
           "name": "readme.txt",
@@ -8337,7 +8337,7 @@
          "size": 94,
          "mime": "text/csv",
          "modified": "2026-09-23T18:30",
-         "body": "beer_game.csv.svg"
+         "body": "beer_game.csv"
         }
        },
        {
@@ -9301,7 +9301,7 @@
           "size": 64,
           "mime": "text/csv",
           "modified": "2026-09-24T08:00",
-          "body": "survey_sample.csv.svg"
+          "body": "survey_sample.csv"
          }
         ]
        }

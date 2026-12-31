@@ -18,7 +18,10 @@
 .sheet-grabber { touch-action: none; position: absolute; z-index: 12; top: -4px; left: 151px; width: 100px; height: 24px; transition: opacity 0.25s; }
 /* A sheet under another one shows none. */
 .sheet:has(> .sheet-over-dim) > .sheet-grabber { opacity: 0; }
-.sheet-grabber::after { content: ''; position: absolute; top: 10px; left: 20px; width: 60px; height: 4px; border-radius: 2px; background: var(--label-3); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+/* It is 0.21 darker than what lies blurred under it, in the dark 0.27 lighter: a contrast around the middle, of what is first made darker or lighter. WebKit also sees what lies around it, for Chromium cuts no round corner out of a filter. */
+.sheet-grabber::after { content: ''; position: absolute; inset: 10px 20px; border-radius: 2px; -webkit-backdrop-filter: blur(6px) brightness(0.705) contrast(1.419); backdrop-filter: blur(6px) brightness(0.705) contrast(1.419); }
+:root[data-theme='dark'] .sheet-grabber::after { -webkit-backdrop-filter: blur(6px) brightness(2.217) contrast(0.451); backdrop-filter: blur(6px) brightness(2.217) contrast(0.451); }
+@supports (font: -apple-system-body) { .sheet-grabber::after { inset: -10px 0; -webkit-clip-path: inset(20px round 2px); clip-path: inset(20px round 2px); } }
 
 /* A list in a sheet of half the height lies on glass, on its own background once the sheet is large. */
 .sheet:has(> .glass-sheet) { --sheet-bg: transparent; }
@@ -43,11 +46,19 @@
 /* UIKit makes no menu higher, and lets the rest scroll. */
 .menu-content { position: relative; max-height: 519.67px; margin: -10px 0; padding: 10px 0; border-radius: inherit; corner-shape: inherit; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
 .menu-content::-webkit-scrollbar { display: none; }
+/* A submenu lies over its menu, which draws back behind it, its rows half gone: towards the button of a bar that opened it, else its own middle. */
+.menu:not(.menu-over) { transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.menu:not(.menu-over) > .menu-content { transition: opacity 0.35s; }
+.menu-under > .menu-content { opacity: 0.5; will-change: transform; }
+.menu-over { z-index: 2; animation: menu-over 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.menu-over[data-leaving] { animation: fade-out 0.2s forwards; }
+.menu-over .menu-content { max-height: 507.67px; }
+@keyframes menu-over { from { opacity: 0; transform: scale(0.97, 0.6); transform-origin: 50% 0; } }
 .dialog .menu-content { margin: -22px -16px -16px; padding: 22px 16px 16px; }
 /* Where ios/glass does not draw it, a menu's glass hides more of the page than a button's. */
 .menu-glass { --glass: light-dark(rgb(250 250 252 / 0.72), rgb(38 38 40 / 0.78)); }
 :root[data-theme='dark']:has([data-light-page]) .glass-sheet::before { -webkit-backdrop-filter: blur(12px) brightness(2.6) brightness(0.385); backdrop-filter: blur(12px) brightness(2.6) brightness(0.385); }
-:root[data-theme='dark']:has([data-light-page]) .sheet:has(> .glass-sheet) > .sheet-grabber::after { background: rgb(235 235 245 / 0.6); }
+:root[data-theme='dark']:has([data-light-page]) .sheet:has(> .glass-sheet) > .sheet-grabber::after { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(235 235 245 / 0.6); }
 /* WebKit has no white to run into between two filters, but unlike Chromium it blends with what a filter drew. It clips nothing around a blended layer, so each has its corners itself. */
 @supports (font: -apple-system-body) {
   :root[data-theme='dark']:has([data-light-page]) .glass-sheet { border-radius: inherit; corner-shape: inherit; }
@@ -65,8 +76,8 @@
 /* A held element says in its own style how it is lifted: `--lift-corner`, `--lift-blur` and `--lift-shade` for its shadow, `--lift-layer: transform` for one that grows
    as a picture, its texts not set anew, `--lift-card` for the corners of the card it is a row of, and `--menu-tint` for the symbols of its menu. */
 .menu-lifted { position: absolute; border-radius: calc(var(--lift-corner, 18px) * var(--smooth)); corner-shape: var(--smooth-shape); box-shadow: var(--lift-blur, 0 3px 47px) rgb(0 0 0 / calc(var(--lift-shade, 0.316) * var(--up, 1))); will-change: var(--lift-layer, auto); }
-/* The app lifts a card as the press left it, a quarter of the page showing through; only one that is ignored it lifts whole. */
-.menu-lifted:has(> .card:not([data-ignored]))::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; background: rgb(from var(--bg) r g b / 0.25); }
+/* The app lifts a card as the press left it, a quarter of the page showing through. */
+.menu-lifted:has(> .card)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; background: rgb(from var(--bg) r g b / 0.25); }
 .menu-lifted > * { margin: 0; }
 .menu-peek { --lift-corner: 30px; --lift-blur: 0 0 38px; --lift-shade: 0.288; }
 /* iOS draws the page at its own size and makes the picture smaller: with the hint the browser does so too. */
@@ -78,15 +89,22 @@
 .menu-peek ~ .menu { will-change: transform; }
 .menu-lifted > .card { box-shadow: none; }
 .menu-section + .menu-section { padding-top: 21px; position: relative; }
-.menu-section + .menu-section::before { content: ''; position: absolute; top: 10px; left: 24px; right: 24px; height: 1px; background: rgb(0 0 0 / 0.08); }
-:root[data-theme='dark'] .menu-section + .menu-section::before { background: rgb(255 255 255 / 0.08); }
+.menu-back + .menu-section { padding-top: 20px; position: relative; }
+:is(.menu-section, .menu-back) + .menu-section::before { content: ''; position: absolute; top: 10px; left: 24px; right: 24px; height: 1px; background: rgb(0 0 0 / 0.08); }
+:root[data-theme='dark'] :is(.menu-section, .menu-back) + .menu-section::before { background: rgb(255 255 255 / 0.08); }
 .menu-title { padding: 2.67px 24px 10.67px 28.33px; font-weight: 500; color: var(--label-2); }
 :root[data-theme='dark'] .menu-title { color: rgb(from var(--label-2) r g b / 0.42); }
 /* Every row leaves room for a check mark when one of the menu can have it. */
 .menu-with-checks { --check: 15px; }
 .menu-row { position: relative; width: 100%; min-height: 42px; padding: 11px 24px 11px calc(28px + var(--check, 0px)); display: flex; align-items: center; line-height: 20px; }
 .menu-row:disabled { color: var(--off-on-glass); }
+.menu-back { --check: 0px; font-weight: 600; text-align: left; }
+.menu-more { margin-right: 2.5px; }
+.menu-back > .menu-more { transform: rotate(90deg); }
 .menu-row:disabled small { color: rgb(from var(--label) r g b / 0.42); }
+/* In the dark iOS adds the grey of these to the glass. */
+:root[data-theme='dark'] .menu:has(> [data-glass-drawn]:not(.menu-pouring, [data-lifting])) .menu-row:disabled > :is(.menu-label, .menu-check) { mix-blend-mode: plus-lighter; color: rgb(51 51 51); }
+:root[data-theme='dark'] .menu:has(> [data-glass-drawn]:not(.menu-pouring, [data-lifting])) .menu-row:disabled small { color: rgb(78 78 78); }
 .menu-icons { display: flex; height: 51.67px; margin: -10px 8px -9.67px; }
 .menu-icons .menu-row { flex: 1; justify-content: center; padding: 0; }
 .menu-icons .menu-icon { margin: 0; }
@@ -103,7 +121,8 @@
 /* UIKit keeps this much for the text beside a symbol. */
 .menu-icon + .menu-label { max-width: 157px; }
 .menu-label > span { display: block; }
-.menu-label:lang(en) > span { text-wrap: pretty; }
+/* `keep-all`: as in `.one-line`. */
+.menu-label:lang(en) > span { text-wrap: pretty; word-break: keep-all; }
 .menu-label small { display: block; position: relative; top: 1.33px; font-size: 13px; line-height: 18px; color: var(--label-2); }
 .menu-icon { position: relative; width: 38px; margin: 0 5px 0 -7px; height: 20px; display: grid; place-content: center; color: var(--menu-tint, var(--accent)); }
 .menu-beside .menu-icon { color: var(--menu-tint, currentColor); }
@@ -128,6 +147,8 @@
 .alert h2, .alert .alert-message { padding: 0 14px; }
 .alert .alert-message { margin: 6.33px 0 -0.67px; }
 .alert-title { margin-top: -0.33px; text-align: center; }
+/* One of several lines begins where a message does. */
+.alert-title:has(br) { text-align: start; margin-block: -1.16px -0.83px; line-height: 22px; }
 .alert-field { width: 290px; height: 48px; margin: 16px -1px 0; padding: 7px 15px; display: block; border-radius: 24px; background: var(--alert-fill); }
 .alert-field input { width: 100%; height: 35px; display: block; outline: 0; }
 .alert-field input::placeholder { color: var(--label-3); }
@@ -151,8 +172,6 @@
 .dialog:not(:has(h2, .alert-message)) { padding-top: 16px; }
 .dialog:not(:has(h2, .alert-message)) .menu-content { margin-top: -16px; padding-top: 16px; }
 /* UIKit's popover is no lower than this. */
-.dialog-tip.dialog-tip { width: auto; height: 68px; margin: 0.2px 0 0; padding: 0; }
-.dialog-tip.dialog-tip .menu-content { height: 100%; margin: 0; padding: 0 16px; display: grid; align-content: center; white-space: nowrap; }
 .dialog .alert-buttons:first-child { margin-top: 0; }
 .dialog h2, .dialog .alert-message { padding: 0 14px; }
 .dialog h2.lines { text-wrap: wrap; }

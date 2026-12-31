@@ -41,6 +41,8 @@ export function useNavBars(frame: RefObject<HTMLDivElement | null>, progress: Mo
     const still = prefersReducedMotion();
     awaited.current = way === 'push' && !still ? performance.now() : null;
     hold();
+    // It goes from now on, before its first step: what waits to open over it asks.
+    if (way === 'pop') frame.current!.toggleAttribute('data-moving', true);
     if (still) return;
     const below = bar('below');
     // One whose code is on its way has no page yet.
@@ -55,7 +57,7 @@ export function useNavBars(frame: RefObject<HTMLDivElement | null>, progress: Mo
       if (way === 'push') run.onfinish = () => page.remove();
     }
     if (way === 'pop') play(bar('top'), GOES);
-  }, [bar, hold]);
+  }, [bar, frame, hold]);
   /** Once the page below is the top one, its own bar shows. */
   const clear = useCallback(() => copies.current!.replaceChildren(), []);
   return { copies, fade, clear };

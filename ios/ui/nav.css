@@ -34,7 +34,7 @@
 .page-bar-space { flex: 1; pointer-events: none; }
 /* It shrinks until it fits, to a fraction of a point. */
 .page-bar > .page-heading { pointer-events: none; }
-.page-heading { width: 180px; padding-top: 4.7px; text-overflow: clip; }
+.page-heading { padding-top: 4.7px; text-overflow: clip; }
 .page-heading-small { padding-top: 7.83px; }
 .page-title { position: absolute; top: 4.33px; line-height: 36px; font-weight: 600; pointer-events: none; }
 /* Chrome breaks a line at a `<wbr>` whatever the text's own rule. */
@@ -61,14 +61,14 @@
 :root[data-theme='dark'] [data-bar='material'] { background: rgb(45 45 45 / 0.72); }
 :root[data-theme='dark'] [data-bar='edge'][data-step='5'] { background: rgb(15 15 15 / 0.53); border-color: rgb(255 255 255 / 0.1); }
 .page-edge:is([data-bar='soft'], [data-step='2'], [data-step='3']) { -webkit-mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--fades)), transparent); }
-.page-edge[data-bar='soft'][data-step='1'] { height: 60px; --fades: 6px; --edge-blur: 0.5px; }
-.page-edge[data-bar='soft'][data-step='2'] { height: 48.5px; --fades: 6px; --edge-blur: 0.9px; }
+.page-edge[data-bar='soft'][data-step='1'] { height: 61.67px; --fades: 0px; --edge-blur: 0.36px; }
+.page-edge[data-bar='soft'][data-step='2'] { height: 52px; --fades: 9px; --edge-blur: 0.9px; }
 .page-edge[data-bar='soft'][data-step='3'] { height: 39.5px; --fades: 4.8px; --edge-blur: 2.4px; }
 .page-edge[data-bar='soft'][data-step='4'] { height: 35px; --fades: 13px; --edge-blur: 4.8px; }
-/* Over them lies a haze, a little darker than a light page and lighter than a dark one. */
-.page-edge[data-bar='soft'][data-step='5'] { height: 55px; --fades: 0px; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(light-dark(rgb(231 231 235 / 0.32), rgb(4 4 4 / 0.6)) 41px, light-dark(rgb(231 231 235 / 0.22), rgb(4 4 4 / 0.25)) 45px, transparent); }
+/* Over them lies a wide one, half of which shows, in the dark mostly black. It is higher than that for what it blurs. */
+.page-edge[data-bar='soft'][data-step='5'] { height: 115px; background: light-dark(transparent, rgb(4 4 4 / 0.8)); -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.62) 14px, rgb(0 0 0 / 0.54) 26px, rgb(0 0 0 / 0.3) 39px, transparent 57px); mask-image: linear-gradient(rgb(0 0 0 / 0.62) 14px, rgb(0 0 0 / 0.54) 26px, rgb(0 0 0 / 0.3) 39px, transparent 57px); --edge-blur: 25px; }
 .sheet:not(.sheet-full) [data-bar='soft'] { display: none; }
-[data-scrolled] > [data-bar]:not([data-step='5']) { -webkit-backdrop-filter: blur(var(--edge-blur, 30px)); backdrop-filter: blur(var(--edge-blur, 30px)); }
+[data-scrolled] > [data-bar]:not([data-bar='edge'][data-step='5']) { -webkit-backdrop-filter: blur(var(--edge-blur, 30px)); backdrop-filter: blur(var(--edge-blur, 30px)); }
 .page-thumb { position: absolute; z-index: 8; top: 0; right: 3px; width: 3px; border-radius: 1.5px; background: rgb(0 0 0 / 0.35); opacity: 0; transform-origin: top; transition: opacity 0.3s ease-out; pointer-events: none; }
 .page-thumb[data-shown] { opacity: 1; transition-duration: 0s; }
 :root[data-theme='dark'] .page-thumb { background: rgb(255 255 255 / 0.5); }

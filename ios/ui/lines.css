@@ -1,7 +1,15 @@
 /* What `setText` sets. */
 .words { word-break: keep-all; }
+.words > .one-line { display: block; }
 /* The character keeps WebKit from drawing the space, which it leaves out of the width, beside this one. */
 .apart::before { content: '\200b'; margin-left: 0.125em; }
+/* iOS sets this one apart from Chinese as it does a letter, which `text-autospace` does not. */
+.paren-after-han { margin-left: 0.125em; }
+/* iOS's Chinese marks are a little wider than its characters: where that shows, `--marks` is 0.0165em. */
+.mark-within, .mark-within > span.han { letter-spacing: var(--marks, 0); }
+/* The empty half of the colon and of this one are one, which Chrome would take away a second time. */
+.title-after-colon { margin-left: calc(-0.49em - var(--marks, 0em)); text-spacing-trim: space-all; }
+:is(.title-1, .title-2, .title-3) .title-after-colon { position: relative; left: 0.02em; margin-left: calc(-0.455em - var(--marks, 0em)); }
 .bracket-opens, .bracket-starts { margin-left: -0.13em; }
 .bracket-closes { margin-right: -0.13em; }
 .bracket-meets { margin-right: -0.46em; }
@@ -10,6 +18,11 @@
 /* The empty half of the glyph goes at the start of a line. */
 .words > .lens-opens:first-child { margin-left: -0.47em; }
 .words > .bracket-starts:first-child { margin-left: -0.47em; }
+.words > .title-starts:first-child { margin-left: -0.54em; }
+/* Two marks beside each other have one empty half between them. */
+.mark-meets { margin-right: -0.49em; text-spacing-trim: space-all; }
+:is(.title-1, .title-2, .title-3) .title-closes { margin-right: -0.24em; }
+:is(.title-1, .title-2, .title-3) .words > .title-starts:first-child { margin-left: -0.48em; }
 .lens-closes { margin-right: -0.157em; }
 .round-opens { margin-left: -0.27em; }
 .round-after-han { margin-left: -0.2em; }
