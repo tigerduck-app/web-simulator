@@ -61,16 +61,8 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .tt-now { position: absolute; left: calc(var(--side) + 3px); right: 0; height: 1.5px; background: var(--accent); pointer-events: none; }
 .tt-now::before { content: ''; position: absolute; left: -3.5px; top: -2.75px; width: 7px; height: 7px; border-radius: 50%; background: inherit; }
 .tt-now-held { display: none; }
-.menu-lifted .tt-now-held { display: block; height: 1.67px; translate: 0 -0.23px; }
+.menu-lifted .tt-now-held { display: block; }
 .tt-course, .tt-club { --lift-corner: 8px; --lift-layer: transform; }
-/* There a name stays between two pixels, which only a layer does here. */
-.menu-lifted:has(.tt-course) { translate: 0 0.1px; }
-.menu-lifted:has(.tt-club) { translate: -0.25px -0.2px; }
-.menu-lifted:has([data-state='cancelled']) { translate: -0.15px -0.1px; }
-.menu-lifted .tt-name { translate: 0 0.08px; will-change: transform; }
-.menu-lifted .tt-name:lang(zh) { translate: 0.1px 0.08px; }
-.menu-lifted .tt-club .tt-name { translate: -0.08px -0.15px; }
-.menu-lifted [data-state='cancelled'] .tt-name { text-decoration-thickness: 1px; }
 .tt-none { padding: 50.67px 0 32px; }
 
 /* The visual style "TAT". */

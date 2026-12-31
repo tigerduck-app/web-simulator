@@ -632,13 +632,19 @@ const PEEK = { left: 16, width: 370, height: (HEIGHT * 0.6 * 370) / 402 };
 /** Its menu stands this far under it, and ends here at the latest. */
 const PEEK_GAP = 16;
 const PEEK_END = 824.33;
+/** iOS puts views on whole pixels, three to a point. */
+const toPixel = (points: number) => Math.round(points * 3) / 3;
+/** How long the picture of a side is that iOS lifts. It takes the side's end less its start, which in doubles can come out a hair under whole pixels, and then the last pixel is missing. */
+const pictured = (start: number, side: number) => Math.floor((start + side - start) * 3) / 3;
+/** Where the held element's picture stands over the dimmed page, around the element's middle. */
 function grow(held: DOMRect): DOMRect {
-  const box = new DOMRect(held.x, held.y, toPixel(held.right) - toPixel(held.left), toPixel(held.bottom) - toPixel(held.top));
-  const by = Math.min(LIFT, 1 + LIFT_MOST / Math.max(box.width, box.height), 370 / box.width);
-  // Its sides are whole pixels. WebKit keeps lengths in 64ths of a point, a little under the app's.
-  const [width, height] = [box.width, box.height].map((side) => Math.ceil(side * by * 3 - 0.05) / 3);
+  // WebKit keeps lengths in 64ths of a point, a little under the app's thirds.
+  const [left, top, width, whole] = [held.left, held.top, held.width, held.height].map(toPixel);
+  const height = pictured(top, whole);
+  const by = Math.min(LIFT, 1 + LIFT_MOST / Math.max(width, height), 370 / width);
+  const [wide, high] = [width, height].map((side) => Math.ceil(side * by * 3 - 0.05) / 3);
   // It stays 16 pt inside the screen.
-  return new DOMRect(Math.min(386 - width, Math.max(16, box.x - (width - box.width) / 2)), Math.max(LIFT_TOP, box.y - (height - box.height) / 2), width, height);
+  return new DOMRect(Math.min(386 - wide, Math.max(16, toPixel(left + width / 2 - wide / 2))), Math.max(LIFT_TOP, toPixel(top + whole / 2 - high / 2)), wide, high);
 }
 
 /** How close to the screen's sides a menu comes. */
@@ -647,19 +653,6 @@ const MENU_EDGE = 27;
 const HELD_REACH = 8;
 /** Half the height of a list's picker, whose edge its menu shares. */
 const PICKER = 17.2;
-/** iOS puts views on whole pixels, three to a point. */
-const toPixel = (points: number) => Math.round(points * 3) / 3;
-/** What stands beside a lifted element, and the element, go to the left when they are between two. */
-const toLeftPixel = (points: number) => Math.floor(points * 3 + 0.3) / 3;
-/** What iOS makes larger is a picture of the element, which lacks the last pixel of a side that is not whole points. */
-function pictured({ width, height }: DOMRect): [number, number] {
-  const whole = (side: number) => Math.round(side * 3) % 3 === 0 ? side : (Math.round(side * 3) - 1) / 3;
-  return [whole(width), whole(height)];
-}
-
-/** What does not grow as it is lifted stands a pixel lower. */
-const SUNK = 1 / 3;
-
 /** What a held element says in its style of how it is lifted, as in SwiftUI its content shape and tint do. */
 const HELD_STYLES = ['--lift-corner', '--lift-blur', '--lift-shade', '--lift-layer', '--lift-card', '--menu-tint'];
 const heldStyle = (element: Element): CSSProperties => {
@@ -806,7 +799,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
       return;
     }
     setPlace({
-      left: lifts ? toLeftPixel(left) : left,
+      left,
       // One row stands where the first of several does.
       top: Math.min(HEIGHT - (from === 'bottom' ? 27.67 : 34) - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : 0)) : Math.ceil(top * 3 - 0.1) / 3) + (single && !lifts && from !== 'held' ? 1.33 : 0)),
     });
@@ -821,8 +814,14 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
   useMouseScroll(content, 'y');
   // The held element's copy above the dimmed page.
   const up = grow(anchor);
-  const [wide, high] = up.width > anchor.width ? pictured(anchor) : [anchor.width, anchor.height];
-  const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, wider: up.width / wide, higher: up.height / high, anchor, page: place?.peek, leaving, done }, panel, shell, content);
+  const grows = up.width > anchor.width;
+  const at = [toPixel(anchor.left), toPixel(anchor.top)];
+  // The app's columns are sums of thirds, whose error a float has too.
+  const [wide, high] = [pictured(Math.fround(at[0]), toPixel(anchor.width)), pictured(at[1], toPixel(anchor.height))];
+  const [wider, higher] = [up.width / wide, up.height / high];
+  // It lies where the element does, and grows from the point that brings its corner to its place.
+  const [left, top] = grows ? at : [up.left, up.top];
+  const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, wider, higher, anchor, page: place?.peek, leaving, done }, panel, shell, content);
   useLayoutEffect(() => {
     if (!lifts) return;
     const copy = source.cloneNode(true) as HTMLElement;
@@ -868,7 +867,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
           ) : <div
             ref={lifted}
             className="menu-lifted"
-            style={{ left: toLeftPixel(up.left) + (up.width - wide) / 2, top: toPixel(up.top) + (up.height - high) / 2 + (up.width <= anchor.width ? SUNK : 0), width: wide, height: high }}
+            style={{ left, top, width: wide, height: high, transformOrigin: grows ? `${(left - up.left) / (wider - 1)}px ${(top - up.top) / (higher - 1)}px` : undefined }}
             aria-hidden="true"
             inert
           />}

@@ -68,7 +68,6 @@
 .menu-lifted > .moodle-held { --lift-card: inherit; background: var(--card); border-radius: var(--lift-card); corner-shape: var(--smooth-shape); }
 /* As the press left it. */
 .menu-lifted > .moodle-held > * { opacity: 0.75; }
-.menu-lifted:has(> .discussion-card) { translate: 0 -0.4px; }
 .discussion-card { --menu-tint: currentColor; --lift-blur: 0 0 38px; --lift-shade: 0.288; }
 /* iOS leaves more room for the last symbol of two than the symbol's own. */
 .page:has(.moodle-body) .bar-symbol:last-child { width: 38.33px; }
