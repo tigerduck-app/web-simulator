@@ -52,7 +52,7 @@ function ActionButton({ action, open, appears, onClick }: { action: SwipeAction;
   return (
     <Motion className="swipe-action" live={{ scale: size, opacity }}>
       <button type="button" style={{ background: action.color }} aria-label={action.label} onClick={onClick}>
-        <Icon name={action.icon} size={18} />
+        <Icon name={action.icon} size={18} inBar />
       </button>
     </Motion>
   );

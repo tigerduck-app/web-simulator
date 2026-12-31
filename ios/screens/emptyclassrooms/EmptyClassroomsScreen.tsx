@@ -5,7 +5,7 @@ import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { meetingsOn, PERIODS, roomFor } from '../../lib/schedule';
 import { DAY_MS, dayLabel, dayWeekday, minutesOf, spokenDay, startOfTaipeiDay, taipei, timeRange, useNow } from '../../lib/time';
 import { EmptyState } from '../../ui/EmptyState';
-import { Icon, StackedIcon, sf } from '../../ui/Icon';
+import { Icon, sf } from '../../ui/Icon';
 import { useJoined } from '../../ui/list';
 import { useOverlays } from '../../ui/overlays';
 import { han } from '../../ui/Lines';
@@ -179,7 +179,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
                   </div>
                 )) : (
                   <div className="card rooms-state">
-                    <StackedIcon name={sf('building.2')} size={34} />
+                    <Icon name={sf('building.2')} size={34} />
                     <span className="headline lines">{t('empty_classroom_no_free_rooms')}</span>
                     <div className="rooms-ways">
                       {nearby(buildings, shown.code).map((building) => <BuildingChip key={building.code} building={building} name={nameOf(building.code)} onPick={() => setPicked(building.code)} />)}
@@ -279,7 +279,7 @@ function Leg({ move }: { move: Move | null | undefined }) {
       {move && move.kind !== 'same' ? (
         <>
           <span className="route-move footnote semibold digits">
-            <Icon name={move.kind === 'walk' ? sf('figure.walk', 'medium') : sf('figure.stairs', 'medium')} size={10.5} />
+            <Icon name={move.kind === 'walk' ? sf('figure.walk', 'semibold', 'small') : sf('figure.stairs', 'semibold', 'small')} size={13} />
             {move.kind === 'walk' ? t('empty_classroom_walk_minutes', move.minutes) : `${move.floors > 0 ? '↑' : '↓'}${Math.abs(move.floors)}`}
           </span>
           {track}

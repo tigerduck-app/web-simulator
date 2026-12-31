@@ -233,10 +233,9 @@ textarea {
 .digits { font-variant-numeric: tabular-nums; }
 /* `keep-all`: WebKit leaves the kerning after a hyphen out of the width of a text that may break there. */
 .one-line { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: keep-all; }
-/* WebKit rounds each side of a box to a pixel. From half a pixel to a twentieth more, where whatever is centred comes to lie, the two sides go
-   different ways and the picture is squeezed by a pixel; so all symbols stand a seventh of a pixel further up and left. They are moved by
-   `left` and `top`, for a transform is not rounded at all. */
-.sf { position: relative; left: -0.05px; top: -0.05px; display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
+/* What is centred lies on half a pixel, where iOS puts both its sides on the next and WebKit, whose lengths are cut to 64ths of a point, each on another.
+   A seventh of a pixel more puts both where iOS has them; a transform would not be rounded at all. */
+.sf { position: relative; left: 0.05px; top: 0.05px; display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
 
 /* ios/glass draws iOS's glass on a canvas of its own. Before it does, and in a browser without WebGL2, there is this one,
    in two layers around the content so that its blur never takes the content in:

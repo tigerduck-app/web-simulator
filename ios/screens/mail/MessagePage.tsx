@@ -6,7 +6,7 @@ import { useSettings } from '../../lib/settings';
 import { useKeepMail } from '../settings/storage';
 import { BackButton, BarButton, BarButtons } from '../../ui/bar';
 import { TintBadge, WarningBanner } from '../../ui/controls';
-import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { LinesSpan, setLine, setText } from '../../ui/Lines';
 import { List, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
@@ -317,9 +317,9 @@ function Attachments({ mail }: { mail: Mail }) {
               <span className="one-line">{setLine(name)}</span>
               {file.size === undefined ? null : <span className="caption secondary">{fileSize(file.size)}</span>}
             </span>
-            <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}><StackedIcon name={sf('eye')} size={17} /></Pressable>
+            <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}><Icon name={sf('eye')} size={17} /></Pressable>
             {/* iOS's own share sheet, which this phone does not have. */}
-            <Pressable className="touch-area" aria-label={t('school_mail_attachment_share')} onClick={() => {}}><StackedIcon name={sf('square.and.arrow.up')} size={17} /></Pressable>
+            <Pressable className="touch-area" aria-label={t('school_mail_attachment_share')} onClick={() => {}}><Icon name={sf('square.and.arrow.up')} size={17} /></Pressable>
           </div>
         );
       })}

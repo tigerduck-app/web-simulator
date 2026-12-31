@@ -2,21 +2,15 @@
 // Opens every screen, notes each text with its size and room, asks iOS where it breaks the lines of each, and writes the
 // answers to ios/lines.json: texts.mjs [screen...]. `npm run texts` copies the app's newest texts first. A text without an answer breaks by
 // ios/lib/lineBreaks.ts, which is right for nine of ten.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { visit } from './browser.mjs';
 import { readArguments } from './compare.mjs';
+import { inSimulator } from './reference/swift.mjs';
 
 const root = join(import.meta.dirname, '..');
 const target = join(root, 'ios/lines.json');
-/** Its own, for two may run at once. */
-const folder = mkdtempSync(join(tmpdir(), 'web-simulator-texts-'));
-process.on('exit', () => rmSync(folder, { recursive: true, force: true }));
-const file = (name) => join(folder, name);
-const run = (...command) => execFileSync('xcrun', command, { encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'pipe'] });
 
 /** Every text of several words on the screens, as `<language> <size> <weight> <room> <text>`. */
 async function collect() {
@@ -31,15 +25,6 @@ async function collect() {
     for (const one of [error, ...errors]) if (one && !one.startsWith('flushSync')) failed.push(`${id} ${variant}: ${one}`);
   });
   return { seen, failed, isPart: positionals.length > 0 || languages.size < 2 };
-}
-
-/** A simulator of this project that runs, started if none does. */
-function simulator() {
-  const devices = Object.values(JSON.parse(run('simctl', 'list', 'devices', 'available', '--json')).devices).flat().filter(({ name }) => name.startsWith('web-simulator'));
-  const device = devices.find(({ state }) => state === 'Booted') ?? devices[0];
-  if (!device) throw new Error('this project has no Xcode simulator yet; node fidelity/shoot.mjs makes one');
-  if (device.state !== 'Booted') run('simctl', 'bootstatus', device.udid, '-b');
-  return { udid: device.udid, free: () => device.state !== 'Booted' && run('simctl', 'shutdown', device.udid) };
 }
 
 /** iOS counts from 0 again in each paragraph. */
@@ -63,19 +48,14 @@ const asks = [...seen].sort().map((one) => {
   return { text, lang, size: +size, weight: +weight, width: +width };
 }).filter(({ width }) => width > 0);
 
-writeFileSync(file('lines.plist'), `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>app.tigerduck.texts</string>
-<key>CFBundleLocalizations</key><array><string>zh-Hant</string><string>en</string></array></dict></plist>`);
-run('--sdk', 'iphonesimulator', 'swiftc', '-O', '-target', `arm64-apple-ios${run('--sdk', 'iphonesimulator', '--show-sdk-version').trim()}-simulator`, join(root, 'fidelity/reference/texts.swift'),
-  '-o', file('lines'), '-Xlinker', '-sectcreate', '-Xlinker', '__TEXT', '-Xlinker', '__info_plist', '-Xlinker', file('lines.plist'));
-
-const { udid, free } = simulator();
-process.on('exit', free);
+const swift = inSimulator(join(root, 'fidelity/reference/texts.swift'));
+const asked = join(swift.folder, 'asked.json');
 const answers = {};
 for (const [lang, language] of [['zh', 'zh-Hant-TW'], ['en', 'en']]) {
   const some = asks.filter((ask) => ask.lang === lang);
   const ask = (more) => {
-    writeFileSync(file('lines-asked.json'), JSON.stringify(some.map((one) => ({ ...one, room: one.width + more }))));
-    return JSON.parse(run('simctl', 'spawn', udid, file('lines'), file('lines-asked.json'), '-AppleLanguages', `(${language})`));
+    writeFileSync(asked, JSON.stringify(some.map((one) => ({ ...one, room: one.width + more }))));
+    return JSON.parse(swift.run(language, asked));
   };
   // A text that its box hugs must fit iOS's width of it too. Any other box stands on whole pixels, and there half a
   // point more would let a word onto a line that the app puts on the next: one of whole points hugs nothing.

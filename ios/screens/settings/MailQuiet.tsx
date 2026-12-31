@@ -130,7 +130,7 @@ export function MuteRuleSheet({ rule, onSave }: { rule?: MuteRule; onSave: (rule
       aria-haspopup="menu"
       onClick={(event) => menu(event.currentTarget, pickerMenu((Object.keys(names) as MuteRule[K][]).map((value) => ({ value, label: t(names[value]) })), draft[key], (value) => setDraft((now) => ({ ...now, [key]: value }))), 'picker')}
     >
-      <span className="lines">{t(names[draft[key] as MuteRule[K]])}</span><Icon name={sf('chevron.up.chevron.down')} size={13.36} />
+      <span className="lines">{t(names[draft[key] as MuteRule[K]])}</span><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} />
     </Pressable>
   );
   return (

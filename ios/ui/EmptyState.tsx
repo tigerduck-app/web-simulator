@@ -1,4 +1,4 @@
-import { StackedIcon, type Symbol } from './Icon';
+import { Icon, type Symbol } from './Icon';
 import { LinesSpan } from './Lines';
 import './emptystate.css';
 
@@ -13,7 +13,7 @@ export function EmptyState({ icon, title, message, height, compact }: {
 }) {
   return (
     <div className="empty-state" style={{ height }}>
-      <span className="empty-state-icon"><StackedIcon name={icon} size={compact ? 34 : 48} /></span>
+      <span className="empty-state-icon"><Icon name={icon} size={compact ? 34 : 48} /></span>
       <LinesSpan className="headline">{title}</LinesSpan>
       {message ? <LinesSpan className="body">{message}</LinesSpan> : null}
     </div>

@@ -193,7 +193,7 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
         onClick={() => menu(answer.current!, pickerMenu(options, value, onChange), 'picker')}
       >
         <span className="evaluation-question"><LinesSpan>{title}</LinesSpan></span>
-        <span ref={answer} className="list-picked"><span>{chosen}</span><Icon name={sf('chevron.up.chevron.down')} size={13.36} /></span>
+        <span ref={answer} className="list-picked"><span>{chosen}</span><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} /></span>
       </Pressable>
     </div>
   );

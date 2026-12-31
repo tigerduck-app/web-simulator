@@ -7,7 +7,7 @@ import { useSignOut } from '../../lib/signOut';
 import { prefersReducedMotion } from '../../lib/springs';
 import { HeaderMenu, PrimaryButton } from '../../ui/controls';
 import { PasswordField, TextField } from '../../ui/fields';
-import { sf, StackedIcon } from '../../ui/Icon';
+import { Icon, sf } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
 import type { MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -92,7 +92,7 @@ function LoginForm({ onSignIn }: { onSignIn: () => void }) {
   };
   return (
     <div className="login-card card">
-      <StackedIcon name={sf('qrcode')} size={56} />
+      <Icon name={sf('qrcode')} size={56} />
       <h2 className="library-prompt title-2 bold lines">{han(t('library_sign_in_qr_prompt'))}</h2>
       <p className="caption secondary lines">{t('library_password_hint')}</p>
       <div className="login-fields">

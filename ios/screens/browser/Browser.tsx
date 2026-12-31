@@ -6,7 +6,7 @@ import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { animateTo, prefersReducedMotion, rubberBand, spring, unband } from '../../lib/springs';
 import { ContextMenu } from '../../ui/ContextMenu';
-import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { han, setLine } from '../../ui/Lines';
 import { Motion } from '../../ui/Motion';
 import { useOverlays, useSheet } from '../../ui/overlays';
@@ -213,7 +213,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
         <div className="browser-top">
           {close}
           {address()}
-          <Pressable press="glass" className="browser-circle glass" inert={small} aria-label={t('browser_share')}><StackedIcon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
+          <Pressable press="glass" className="browser-circle glass" inert={small} aria-label={t('browser_share')}><Icon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
         </div>
       ) : null}
       {refused ? (
@@ -256,7 +256,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
 }
 
 function Tool({ icon, size, label, disabled, onClick }: { icon: Symbol; size: number; label: string; disabled?: boolean; onClick?: () => void }) {
-  return <Pressable className="browser-tool" aria-label={label} disabled={disabled} onClick={onClick}><StackedIcon name={icon} size={size} /></Pressable>;
+  return <Pressable className="browser-tool" aria-label={label} disabled={disabled} onClick={onClick}><Icon name={icon} size={size} /></Pressable>;
 }
 
 /** One of the page's texts, with what the find bar found in it. */

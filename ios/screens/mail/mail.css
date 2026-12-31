@@ -45,9 +45,6 @@
 .mail-actions .list-card { background: var(--fill-3); }
 @container (max-height: 780px) { .mail-actions * { --fill-3: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.1375)); } .mail-tile { --ios-red: light-dark(#e7272b, #ff6b6e); } }
 .mail-action-icon { min-width: 28px; display: grid; place-content: center; }
-/* The room beside a symbol's picture, which iOS does not count. */
-.mail-action-icon .sf { margin: 0 -1.33px; }
-/* Wider than its frame, WebKit rounds it the other way. */
 
 /* A mail */
 .message-body { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 32px; }
@@ -69,7 +66,8 @@
 /* As a border: WebKit loses a box this low between two pixels. */
 .message-line { border-top: 0.33px solid var(--separator); }
 :root[data-theme='dark'] .message-line[data-light-page] { display: none; }
-.message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 1.19336; }
+/* iOS rounds the height of all its lines up to a pixel: half a one, taken together. */
+.message-plain { position: relative; top: 0.33px; padding-bottom: 0.17px; white-space: pre-wrap; line-height: 1.19336; }
 .mail-peek :has(.message-row-more) > .message-plain { top: 0.1px; }
 .message-link { color: var(--accent); cursor: pointer; }
 /* The kerning of a w and its full stop, which no browser does across the end of an element. */
@@ -103,9 +101,7 @@
 .message-html > div :first-child:not(.message-html > div :not(:first-child) *) { margin-top: 0 !important; }
 
 .message-files { display: grid; gap: 8px; }
-.message-file { display: flex; align-items: center; gap: 8px; padding: 16.33px 16px 15.67px; color: var(--text-2); }
-/* iOS counts the width of these symbols down to a pixel. */
-.message-file > .sf { margin-right: -0.33px; }
+.message-file { display: flex; align-items: center; gap: 8px; padding: 16px; color: var(--text-2); }
 .message-file-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .message-file-name > :first-child { color: var(--text); }
 .message-file button { min-width: 44px; display: grid; justify-content: center; color: var(--accent); }
@@ -149,7 +145,6 @@
 .compose-error { display: flex; align-items: center; gap: 8px; padding-block: 12px; color: var(--tint-red); }
 .compose-attach { position: absolute; z-index: 11; right: 12px; bottom: 46px; }
 .compose-attach > button { width: 48px; height: 48px; display: grid; place-content: center; border-radius: 50%; }
-.compose-attach .sf { left: 0.67px; }
 .compose-attach[data-away] { visibility: hidden; }
 /* The end of the page comes to lie above the button. */
 .compose.compose:has(.compose-attach:not([data-away])) .page-scroll { padding-bottom: 106px; }

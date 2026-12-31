@@ -13,9 +13,7 @@
 .course-title h1 { flex: 1; min-width: 0; }
 :is(h1, h2) > .lines { display: block; }
 /* On the first line's baseline. */
-.course-title button { flex: none; margin: 1.5px -0.08px 0 0; color: var(--accent); }
-/* On the title's baseline iOS draws it half a pixel higher. */
-.course-title .sf { translate: 0 -0.22px; }
+.course-title button { flex: none; margin-top: 1px; color: var(--accent); }
 .course-changes { display: grid; gap: 8px; }
 .course-change-grid { display: grid; gap: 8px; }
 .course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16.33px; }
@@ -79,8 +77,7 @@
 .page:has(.moodle-body) .bar-symbol:last-child { width: 38.33px; }
 
 .moodle-count { width: 100%; min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-/* iOS measures the tallest symbol a pixel lower than its picture. */
-.moodle-count-icon { width: 28px; max-height: 21.67px; flex: none; display: grid; place-content: center; color: var(--accent); }
+.moodle-count-icon { width: 28px; flex: none; display: grid; place-content: center; color: var(--accent); }
 .moodle-count-title { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .moodle-count-end { flex: none; display: flex; align-items: center; gap: 8px; }
 
@@ -236,7 +233,6 @@
 .grade-line { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
 .grade-icon { width: 28px; height: 26px; margin-bottom: -4px; flex: none; align-self: flex-start; display: grid; place-content: center; color: var(--accent); }
 .grade-name { flex: 1; min-width: 0; margin-bottom: -0.25px; display: grid; gap: 4px; }
-.grade-name > .sf { margin-block: -0.35px; }
 .grade-points { flex: none; display: grid; justify-items: end; gap: 2px; }
 .grade-feedback { padding: 0 16px 12px 56px; }
 
@@ -257,7 +253,7 @@
 .assignment-due-text { min-width: 0; display: grid; gap: 2px; }
 /* The label is the smaller text: ending together puts both on one baseline. */
 .assignment-group { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.assignment-group > :first-child { display: flex; align-items: center; gap: 8.33px; }
+.assignment-group > :first-child { display: flex; align-items: center; gap: 8px; }
 .assignment-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .assignment-part-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 /* Outside a date Safari's own gap is iOS's. */

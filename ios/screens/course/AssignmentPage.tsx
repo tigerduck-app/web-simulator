@@ -7,7 +7,7 @@ import { useBrowser } from '../browser/Browser';
 import { useCourseName, useOwnCourses } from '../classtable/tables';
 import { useReadsInbox } from '../inbox/items';
 import { PrimaryButton } from '../../ui/controls';
-import { Icon, sf, StackedIcon } from '../../ui/Icon';
+import { Icon, sf } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { useSheet } from '../../ui/overlays';
@@ -120,7 +120,7 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
           <>
             <i className="moodle-line" />
             <div className="assignment-group">
-              <span className="subheadline secondary"><StackedIcon name={sf('person.2')} size={15} />{t('assignment_detail_group')}</span>
+              <span className="subheadline secondary"><Icon name={sf('person.2')} size={15} />{t('assignment_detail_group')}</span>
               <span className="headline">{text(submission.group.name, locale)}</span>
             </div>
           </>

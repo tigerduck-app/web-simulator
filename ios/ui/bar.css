@@ -25,5 +25,3 @@
 .sheet .bar-glass:not(.bar-prominent) .bar-symbol:not(:disabled, [data-plain]) { color: rgb(from var(--accent) calc(r + var(--bar-lights, 0)) calc(g + var(--bar-lights, 0)) calc(b + var(--bar-lights, 0))); }
 :root[data-theme='light'] .bar-item:disabled { color: rgb(from var(--label-3) r g b / 0.445); }
 .bar-prominent .bar-item { color: #fff; }
-/* iOS draws the symbol a trace lower once its button is filled. */
-.bar-prominent .bar-symbol .sf { translate: 0 0.17px; }

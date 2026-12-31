@@ -232,7 +232,7 @@ function TimeCard({ id, item, now, dim, onOpen }: { id: string; item: TimeItem; 
       </span>
       <span className="headline one-line">{isClub(item) ? setLine(title, HEADLINE) : <CourseName name={title} assessment={isAssessment(item.changes)} />}</span>
       <span className="slider-card-place caption one-line">
-        {moved ? <b className="changed-room"><Icon name={sf('arrow.left.arrow.right')} size={12} />{moved}</b> : null}
+        {moved ? <b className="changed-room"><Icon name={sf('arrow.left.arrow.right')} size={12} />{` ${moved}`}</b> : null}
         <span className="one-line">{moved ? '' : places[0]}{places[0] && places[1] ? ' · ' : ''}{places[1]}</span>
       </span>
     </Pressable>

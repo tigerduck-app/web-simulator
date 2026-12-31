@@ -51,7 +51,7 @@
 
 .settings-storage { --line: 62px; gap: 12px; }
 .settings-tile { width: 30px; height: 30px; flex: none; display: grid; place-content: center; border-radius: calc(7px * var(--smooth)); corner-shape: var(--smooth-shape); color: #fff; }
-.settings-trash { width: 44px; height: 44px; margin: -6.17px 0 -7.83px; flex: none; display: grid; place-content: center end; color: var(--accent); }
+.settings-trash { width: 44px; height: 44px; margin: -7px 0; flex: none; display: grid; place-content: center end; color: var(--accent); }
 .settings-trash:disabled { color: var(--label-3); }
 .settings-total { flex: 1; display: grid; gap: 12px; margin: 4px 0; }
 .settings-total-texts { display: flex; justify-content: space-between; align-items: baseline; }
@@ -73,7 +73,7 @@
 .settings-icon[data-on]::before { content: ''; position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: inherit; corner-shape: inherit; }
 .settings-icon img { width: 76px; height: 76px; display: block; }
 :root[data-theme='light'] .only-dark, :root[data-theme='dark'] .only-light { display: none; }
-.settings-icon .sf { position: absolute; inset: auto -4.2px -4.17px auto; color: var(--accent); }
+.settings-icon .sf { position: absolute; inset: auto -4px -4px auto; color: var(--accent); }
 .settings-icon[data-on]::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(closest-side, #fff 55%, var(--grouped) 56%); }
 .settings-icon .sf { z-index: 1; }
 
@@ -112,9 +112,6 @@
 .accent-preview > div { height: 44px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; }
 .accent-circle { width: 44px; height: 44px; display: grid; place-content: center; border-radius: 50%; color: #fff; }
 .accent-capsule { width: 64px; height: 44px; display: grid; place-content: center; border-radius: 22px; corner-shape: var(--capsule); background: var(--quaternary); color: var(--accent); }
-/* A symbol with a part that hangs over, as the pencil does, is centred with it. */
-.accent-circle .sf { top: 1.5px; }
-.accent-preview div > .sf { left: -0.33px; top: 0.33px; }
 .accent-preview .switch { margin-right: -2px; }
 .accent-thumb { transform: translateX(22px); }
 .accent-choices { flex: 1; display: flex; justify-content: space-around; margin: 4px 0; }
@@ -158,9 +155,6 @@
 [data-instant] .news-items > div { animation: none; }
 @media (prefers-reduced-motion: reduce) { .news-items > div { animation: none; } }
 .news-icon { width: 44px; flex: none; display: grid; place-content: center; color: var(--accent); }
-.news-icon .sf { translate: 0 0.07px; }
-/* iOS puts one that is an odd number of pixels wide on the pixel after the middle. */
-.news-icon[data-odd] .sf { translate: 0.17px 0.07px; }
 .news-texts { display: grid; gap: 2px; }
 .news-go { position: absolute; z-index: 11; left: 24px; right: 24px; bottom: 58px; height: 58.33px; border-radius: 30px; corner-shape: var(--capsule); background: var(--accent); color: #fff; text-align: center; }
 

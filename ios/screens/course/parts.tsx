@@ -8,7 +8,7 @@ import { BackButton, BarButtons } from '../../ui/bar';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Disclosure, FloatingCapsule, UnreadDot } from '../../ui/controls';
 import { SearchField } from '../../ui/fields';
-import { Icon, iconHeight, sf, StackedIcon, type Symbol } from '../../ui/Icon';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { breaksOf, lookOf, setLine, setText } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
@@ -101,7 +101,7 @@ export function CountRow({ icon, title, subtitle, count, unread, onClick }: { ic
       aria-description={unread ? `${count}, ${t('bulletin_unread_dot_label')}` : String(count)}
       onClick={onClick}
     >
-      <span className="moodle-count-icon" style={{ height: iconHeight(icon, 17) }}><Icon name={icon} size={17} /></span>
+      <span className="moodle-count-icon"><Icon name={icon} size={17} /></span>
       <span className="moodle-count-title">
         <Wrapped>{title}</Wrapped>
         {subtitle ? <span className="caption secondary one-line">{setLine(subtitle)}</span> : null}
@@ -131,7 +131,7 @@ export function ListRow({ icon, color, title, titleClass = 'body', subline, trai
 }) {
   return (
     <span className="moodle-file" style={{ paddingLeft: 16 + indent }}>
-      <span className="moodle-file-icon" style={{ color }}><StackedIcon name={icon} size={22} /></span>
+      <span className="moodle-file-icon" style={{ color }}><Icon name={icon} size={22} /></span>
       <span className="moodle-file-text">
         <Clamped className={titleClass}>{title}</Clamped>
         {subline ? <span className="caption secondary digits">{subline}</span> : null}

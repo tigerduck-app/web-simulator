@@ -5,7 +5,7 @@ import { useLocale } from '../lib/i18n';
 import { useLatest } from '../lib/latest';
 import { animateTo, spring } from '../lib/springs';
 import { Lines, setText } from './Lines';
-import { Icon, iconDrop, sf, type Symbol } from './Icon';
+import { Icon, sf, type Symbol } from './Icon';
 import { Motion } from './Motion';
 import { useOverlays, type MenuSection } from './overlays';
 import { Pressable } from './Pressable';
@@ -75,7 +75,7 @@ export function Row({ title, subtitle, icon, iconColor, value, navigates, tint, 
   };
   const inside = (
     <>
-      {icon ? <span className="list-icon" style={{ color: iconColor }}><Icon name={icon} size={17} style={{ top: iconDrop(icon, 17) }} /></span> : null}
+      {icon ? <span className="list-icon" style={{ color: iconColor }}><Icon name={icon} size={17} /></span> : null}
       {children ?? (
         <span className={tint ? `list-texts list-${tint === 'accent' ? 'tinted' : tint}` : 'list-texts'}>
           <span className="lines">{typeof title === 'string' ? setText(title) : title}</span>
@@ -234,7 +234,7 @@ export function ToggleRow({ closed, icon, children, ...props }: Omit<ToggleProps
       {...switching}
       onClick={(event) => (closed !== undefined ? toast(closed) : switching.onClick(event))}
     >
-      {icon ? <span className="list-icon"><Icon name={icon} size={17} style={{ top: iconDrop(icon, 17) }} /></span> : null}
+      {icon ? <span className="list-icon"><Icon name={icon} size={17} /></span> : null}
       <span className="list-texts"><span className="lines">{children ?? setText(props.label)}</span></span>
       <Switch {...props} disabled={disabled} />
     </div>
@@ -261,7 +261,7 @@ export function PickerRow<T extends string>({ title, value, options, onChange, d
     <div className="list-row" data-disabled={disabled ? '' : undefined}>
       <Pressable className="list-picker" aria-label={joined(title, chosen)} aria-haspopup="menu" disabled={disabled} onClick={() => menu(anchor.current!, pickerMenu(options, value, onChange), 'picker')}>
         <span className="list-texts"><span className="lines">{title}</span></span>
-        <span ref={anchor} className="list-picked"><span className="lines">{chosen}</span><Icon name={sf('chevron.up.chevron.down')} size={13.36} /></span>
+        <span ref={anchor} className="list-picked"><span className="lines">{chosen}</span><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} /></span>
       </Pressable>
     </div>
   );

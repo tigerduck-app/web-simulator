@@ -5,9 +5,8 @@
 .tt-bar button { color: var(--accent); }
 /* iOS's picker loses its color under a sheet or an alert, the app's own menu beside it does not. */
 :root:has(.alert, .dialog) .tt-bar .tt-term, [data-under-sheet] .tt-bar .tt-term { color: var(--label-3); }
-.tt-term { height: 34.33px; padding: 0 12px 0 11.67px; display: flex; align-items: center; gap: 4.67px; }
-.tt-term[data-none] { width: 40.33px; height: 28.67px; padding: 0.67px 0 0 16px; }
-.tt-switcher { min-width: 0; padding-right: 0.33px; display: flex; align-items: center; gap: 4.15px; }
+.tt-term { padding: 7px 12px; display: flex; align-items: center; gap: 4px; }
+.tt-switcher { min-width: 0; display: flex; align-items: center; gap: 4px; }
 
 /* The timetable: 52 pt rows, 3 pt apart. */
 .tt { position: relative; margin: 0 4px; display: grid; gap: 3px; grid-auto-rows: 52px; grid-template-rows: 30px; }
@@ -153,7 +152,7 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .people-line .list-row { flex: 1; min-width: 0; padding-right: 0; }
 .people-place + .people-place .list-section { margin-top: 17.5px; }
 .people-place .list-row { min-height: 52px; }
-.people-info { position: relative; flex: none; width: 19.67px; height: 19.67px; display: grid; place-content: center; color: var(--accent); }
+.people-info { position: relative; flex: none; color: var(--accent); }
 .people-paused { display: inline-block; margin-left: 3.6px; vertical-align: -2.67px; color: var(--label-2); }
 .people-line .reorder-handle { margin: 4px 18.5px 4px 8.67px; }
 .people-info::after { content: ''; position: absolute; inset: -12px -8px; }

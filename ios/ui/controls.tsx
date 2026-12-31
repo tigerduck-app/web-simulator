@@ -5,7 +5,7 @@ import { panClaims } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { SNAPPY } from '../lib/listMotion';
 import { animateTo, prefersReducedMotion } from '../lib/springs';
-import { Icon, iconDrop, sf, type Symbol } from './Icon';
+import { Icon, sf, type Symbol } from './Icon';
 import { Lines } from './Lines';
 import { useOverlays, useSheet, type MenuSection } from './overlays';
 import { Pressable } from './Pressable';
@@ -25,7 +25,7 @@ export function GlassCircle({ icon, label, size = 17, color, wide, menu, dot, on
   dot?: string;
   onClick: (button: HTMLButtonElement) => void;
 }) {
-  const drawn = <Icon name={icon} size={size} style={{ top: iconDrop(icon, size) }} />;
+  const drawn = <Icon name={icon} size={size} />;
   const symbol = dot === undefined ? drawn : <span className="header-dotted">{drawn}<i /></span>;
   if (wide) {
     return (
@@ -79,10 +79,10 @@ export const PrimaryButton = ({ title, ...props }: { title: string } & Component
   <Pressable press="glass" className="primary-button glass glass-tinted semibold" {...props}>{title}</Pressable>
 );
 
-/** The app's FloatingCircleButton. `lift` raises a symbol that hangs low in its box. */
+/** The app's FloatingCircleButton, whose `glyphLift` is `lift`. */
 export const FloatingCircle = ({ icon, label, lift = 0, ...props }: { icon: Symbol; label: string; lift?: number } & ComponentProps<typeof Pressable>) => (
   <Pressable press="glass" className="floating-circle glass glass-tinted" aria-label={label} {...props}>
-    <Icon name={icon} size={22} style={lift ? { top: iconDrop(icon, 22) - lift } : undefined} />
+    <Icon name={icon} size={22} style={{ marginBottom: 2 * lift }} />
   </Pressable>
 );
 

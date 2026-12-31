@@ -62,8 +62,7 @@
 .score-detail-head > :last-child { flex: none; }
 .score-detail-head[data-wide] > :first-child { flex: none; max-width: 157px; }
 .score-detail-head[data-wide] > :last-child { flex: 0 1 auto; min-width: 0; }
-/* Its picture is a pixel wider than iOS's symbol. */
-.score-detail-head > .score-pick > .sf { margin: 0 -0.17px; color: var(--label-2); }
+.score-detail-head > .score-pick > .sf { color: var(--label-2); }
 .score-detail-head .large-title { min-width: 0; overflow: hidden; white-space: nowrap; }
 .score-detail-head .score-lines { gap: 4px; }
 .score-detail > .detail-facts { margin: 0; }

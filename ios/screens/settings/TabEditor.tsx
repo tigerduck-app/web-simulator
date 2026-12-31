@@ -7,7 +7,7 @@ import { useSettings } from '../../lib/settings';
 import { prefersReducedMotion } from '../../lib/springs';
 import { RemoveBadge } from '../../ui/controls';
 import { BarButton } from '../../ui/bar';
-import { Icon, iconHeight, sf, type Symbol } from '../../ui/Icon';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -140,4 +140,4 @@ export function TabEditor() {
   );
 }
 
-const TabIcon = ({ name, size }: { name: Symbol; size: number }) => <span className="tab-icon" style={{ height: iconHeight(name, size) }}><Icon name={name} size={size} /></span>;
+const TabIcon = ({ name, size }: { name: Symbol; size: number }) => <span className="tab-icon"><Icon name={name} size={size} /></span>;

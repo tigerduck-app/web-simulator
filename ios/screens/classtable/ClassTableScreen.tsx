@@ -160,20 +160,19 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
         <div className="tt-bar">
           <Pressable
             className="tt-term"
-            data-none={hasTerm ? undefined : ''}
             aria-label={hasTerm ? `${t('class_table_semester_picker_label')}${locale === 'zh' ? '、' : ', '}${termLabel(term)}` : t('class_table_semester_picker_label')}
             aria-haspopup={hasTerm ? 'menu' : undefined}
             onClick={(event) => hasTerm && menu(event.currentTarget, [{
               items: (person ? [current] : termsUntil(now)).map((one) => ({ label: termLabel(one), checked: sameTerm(one, term), onSelect: () => person || pickTerm(sameTerm(one, current) ? null : one) })),
             }])}
           >
-            {hasTerm ? termLabel(term) : null}<Icon name={sf('chevron.up.chevron.down')} size={13.3} />
+            <span>{hasTerm && termLabel(term)}</span><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} />
           </Pressable>
           {people.length ? <Pressable ref={switcherButton} className="tt-switcher" aria-label={t('a11y_class_table_switch')} aria-description={`${owner} · ${person?.isPaused ? t('a11y_pen_pal_paused') : sum}`} aria-haspopup="menu" onClick={() => menu(switcherButton.current!, switcher)}>
             {person?.isPaused
-              ? <><span className="one-line">{`${owner} ·`}</span><Icon name={sf('pause.circle')} size={13.3} /></>
+              ? <><span className="one-line">{`${owner} ·`}</span><Icon name={sf('pause.circle', 'regular', 'small')} size={17} /></>
               : <span className="one-line">{`${owner} · ${sum}`}</span>}
-            <Icon name={sf('chevron.up.chevron.down')} size={13.3} />
+            <Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} />
           </Pressable> : <span className="tt-switcher secondary one-line">{`${owner} · ${sum}`}</span>}
         </div>
         {empty ? (

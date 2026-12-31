@@ -68,8 +68,9 @@ patched over it from a screen's style.
   `.subheadline`, `.footnote` and `.body` is `font-weight: var(--semibold)`. Write no 600 or 500: SF's stand at 590 and 510.
 - Colours are the variables of `theme.css`, never a value for one theme only.
 - Icons are `sf('name', 'weight')`, or `sf('name', 'weight', 'large')` in menus and toolbars, at the
-  font's point size; then `npm run icons`. SwiftUI centres a symbol that is wider than its frame: use
-  `place-content: center`, not `place-items`.
+  font's point size; `.imageScale(.small)` is `'small'` at the size of the text. Then `npm run icons`, which asks iOS for the picture and
+  the frame of each: an `Icon` is as large as the `Image`, so give it the app's own spacing. `inBar` is for what UIKit lays out. SwiftUI
+  centres a symbol that is wider than its frame: use `place-content: center`, not `place-items`.
 - Every text is a key of the app: `t('key')`, or `k('key')` where a key is only named; then
   `npm run sync-demo`. Never write a text of your own.
 - A text of several lines goes into `Lines`, one of a single line that may hold Chinese marks through `setLine`: names and titles must be

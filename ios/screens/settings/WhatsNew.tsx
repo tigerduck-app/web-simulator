@@ -1,6 +1,6 @@
 import about from '../../../demo/about.json';
 import { useLocale } from '../../lib/i18n';
-import { iconSize, StackedIcon, sf } from '../../ui/Icon';
+import { Icon, sf } from '../../ui/Icon';
 import { han, LinesSpan } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
@@ -20,9 +20,8 @@ export function WhatsNew() {
         {items.map((item, index) => {
           // npm run icons draws the symbols that about.json names.
           const symbol = sf(item.symbol, 'regular', 'layers');
-          const odd = Math.floor(iconSize(symbol, 30)[0] * 3) % 2 === 1;
           return <div key={item.title} role="group" aria-label={joined(item.title, item.body)} style={{ animationDelay: `${0.1 + index * 0.07}s` }}>
-            <span className="news-icon" data-odd={odd ? '' : undefined}><StackedIcon name={symbol} size={30} /></span>
+            <span className="news-icon"><Icon name={symbol} size={30} /></span>
             <span className="news-texts"><span className="headline">{han(item.title)}</span><LinesSpan className="subheadline settings-second">{item.body}</LinesSpan></span>
           </div>;
         })}
