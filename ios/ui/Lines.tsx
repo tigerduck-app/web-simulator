@@ -55,7 +55,7 @@ function measured(node: Element) {
   const drawn = parseFloat(fontSize);
   const styled = lang !== 'zh' || !node.closest('.moodle-text, .menu:not(.dialog)');
   const [size, width] = styled ? [drawn, room] : [drawn * PLAIN, Math.floor(room * PLAIN * 3) / 3];
-  return { lang, drawn, size: Math.round(size * 100) / 100, weight: styleOf(fontWeight), room: Math.round(width * 100) / 100 || 0, styled, fontWeight, fontFamily };
+  return { lang, drawn, size: Math.round(size * 100) / 100, weight: styleOf(fontWeight), hugs: Math.abs(room - (node as HTMLElement).offsetWidth) < 1, room: Math.round(width * 100) / 100 || 0, styled, fontWeight, fontFamily };
 }
 
 /** What `setLine` needs to know of a text's place. */
@@ -70,14 +70,16 @@ const pen = document.createElement('canvas').getContext('2d')!;
 export function breaksOf(text: string, node: HTMLElement): number[] | undefined {
   // A text of one line is cut where its room ends.
   if (node.closest('.one-line')) return;
-  const { lang, drawn, size, weight, room, styled, fontWeight, fontFamily } = measured(node);
+  const { lang, drawn, size, weight, hugs, room, styled, fontWeight, fontFamily } = measured(node);
+  const isOneLine = node.offsetHeight < 1.9 * drawn && !text.includes('\n');
+  // A box as wide as its one line has room for it, whichever of iOS and the browser sets it a hair wider.
+  if (isOneLine && hugs) return;
   const font = `${lang} ${size} ${weight} `;
   // `npm run texts` reads these, and asks iOS.
   Object.assign(node.dataset, { text, setting: font + room });
   const answer = Object.entries(BREAKS[text] ?? {}).find(([setting]) => setting.startsWith(font) && Math.abs(Number(setting.slice(font.length)) - room) < 1);
   if (answer) return answer[1];
-  // Hidden, or in one line: its box may be no wider than itself.
-  if (!node.offsetHeight || (node.offsetHeight < 1.9 * drawn && !text.includes('\n'))) return;
+  if (!node.offsetHeight || isOneLine) return;
   pen.font = `${fontWeight} ${size}px ${fontFamily}`;
   const starts = lineBreaks(text, { room, size, weight, styled, measure: (part) => pen.measureText(part).width });
   return starts.length ? starts : undefined;

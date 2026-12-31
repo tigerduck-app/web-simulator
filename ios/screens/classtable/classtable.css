@@ -34,8 +34,7 @@
   position: absolute; inset: -0.4px 0 0; margin: auto; height: fit-content; max-height: calc(100% - var(--over, 0px) - var(--under, 0px)); padding: 2px; text-align: center; line-height: 1.191; font-weight: var(--semibold);
   display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; translate: var(--aside);
 }
-.tt-name:lang(en) { padding-inline: 2.05px; line-height: 1.193; translate: var(--aside) var(--raise); }
-.tt-name:lang(en):not([data-broken]) { padding-inline: 2.085px; }
+.tt-name:lang(en) { line-height: 1.193; translate: var(--aside) var(--raise); }
 .tt-name:not([data-broken]) { overflow-wrap: normal; }
 .tt-name:lang(en):not(.tt-name-under) { top: -0.04px; }
 .tt-name-cut { display: block; }
