@@ -38,7 +38,7 @@ export function useShowFile(): (file: Shown) => void {
     if (file.entries) return <ArchiveBrowser name={file.name} entries={file.entries} />;
     if (!file.picture && kindOf(file.name) === 'other') return <CodeViewer name={file.name} source={await loadText(bodyUrl(file.body!))} />;
     const src = file.picture ?? bodyUrl(file.body!);
-    if (READS.test(file.name)) return <FilePreview name={file.name} src={src} source={await loadText(src)} />;
+    if (!file.picture && READS.test(file.name)) return <FilePreview name={file.name} src={src} source={await loadText(src)} />;
     // Quick Look opens a broken file that the visitor picked, too, and shows its name.
     await (file.picture ? loadPicture(src).catch(() => {}) : loadPicture(src));
     return <FilePreview name={file.name} src={src} />;

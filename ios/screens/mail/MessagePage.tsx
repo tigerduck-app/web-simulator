@@ -272,7 +272,7 @@ function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean;
     };
     round();
     for (const picture of body.querySelectorAll('img')) picture.onload = round;
-  }, [shown, zoom]);
+  }, [shown, zoom, light]);
   return (
     <div
       ref={page}

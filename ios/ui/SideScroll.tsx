@@ -39,7 +39,8 @@ export function SideScroll({ at = 0, starts = 'center', follows = 'center', clas
     const child = row.current!.firstElementChild!.children[at] as HTMLElement;
     const [box, frame] = [child.getBoundingClientRect(), row.current!.getBoundingClientRect()];
     const now = scrolled();
-    const [left, right] = [box.left, box.right].map((side) => ((side - frame.left) * WIDTH) / frame.width + now);
+    // The row may still be on its way back from beyond its end.
+    const [left, right] = [box.left, box.right].map((side) => ((side - frame.left) * WIDTH) / frame.width + row.current!.scrollLeft - over.get());
     const way = first.current ? starts : follows;
     const to = way === 'center' ? (left + right - WIDTH) / 2 : Math.max(right + MARGIN - WIDTH, Math.min(left - MARGIN, now));
     const within = Math.min(most(), Math.max(0, to));

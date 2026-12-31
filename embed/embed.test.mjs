@@ -1332,6 +1332,46 @@ check("keeps a pen pal's long name beside its pencil and, in the list, beside th
   assert.ok(await apart('.pen-pal-card .headline', '.pen-pal-card .headline + *'));
 });
 
+check('cuts a course name with a bracket after Chinese', async (t) => {
+  const page = await phone(t, 'class-table', (data) => data.replace('"en":"Leadership"', `"en":"\u4e2d(${'W'.repeat(100)})"`));
+  const name = page.locator('.tt-name-cut', { hasText: 'WWW' }).first();
+  await name.waitFor({ timeout: 5000 });
+  assert.match(await name.textContent(), /^\u4e2d\(W+\u2026$/);
+});
+
+check('fits the box of a mail to it when its page turns dark or light', async (t) => {
+  const page = await phone(t, 'mail-message&theme=dark');
+  const body = page.locator('.message-html');
+  const spare = () => body.evaluate((node) => node.getBoundingClientRect().bottom - parseFloat(getComputedStyle(node).paddingBottom) - node.firstElementChild.getBoundingClientRect().bottom);
+  const before = await spare();
+  for (const isLight of [false, true]) {
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByText('View in light mode').click();
+    await page.waitForFunction((isLight) => document.querySelector('.message-html').matches('[data-light-page]') === isLight && !window.__busy, isLight);
+    assert.ok(Math.abs((await spare()) - before) < 1.5, `${await spare()} instead of ${before}`);
+  }
+});
+
+check('centers a building picked while the row still springs back', async (t) => {
+  const page = await phone(t, 'empty-classrooms');
+  const row = page.locator('.side-scroll').last();
+  const { y, height } = await row.boundingBox();
+  const at = y + height / 2;
+  await page.evaluate(async ([y]) => {
+    const frame = () => new Promise(requestAnimationFrame);
+    for (const [type, x] of [['pointerdown', 330], ['pointermove', 310], ['pointermove', 200], ['pointermove', 20], ['pointerup', 20]]) {
+      window.point(type, 1, x, y);
+      await frame();
+    }
+  }, [at]);
+  const chips = row.locator('.chip');
+  await chips.nth((await chips.count()) - 3).evaluate((chip) => chip.click());
+  await page.waitForFunction(() => !window.__busy);
+  await page.waitForTimeout(900);
+  const chosen = await row.locator('.chip[aria-pressed="true"]').boundingBox();
+  assert.ok(Math.abs(chosen.x + chosen.width / 2 - 201) < 2, `its middle is at ${chosen.x + chosen.width / 2}`);
+});
+
 check('opens a time that is cut over the room, until a tap elsewhere', async (t) => {
   // The demo account has no time this long.
   const page = await phone(t, 'course-home-assignment-course', (data) => data.replace('"schedule":{"1":["2","3","4"]}', '"schedule":{"1":["1","2","3","4","6","7","8"]}'));

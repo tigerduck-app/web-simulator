@@ -205,6 +205,7 @@
 :root[data-instant] *, :root[data-instant] *::before, :root[data-instant] *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 @media (prefers-reduced-motion: reduce) {
   .menu { animation-name: fade-in; }
+  .menu:not(.menu-over), .menu:not(.menu-over) > .menu-content { transition: none; }
   .alert { animation-name: glass-in; }
 }
 /* Glass lies flat and gray under a sheet. */

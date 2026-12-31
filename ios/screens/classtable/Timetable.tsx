@@ -273,12 +273,15 @@ function FittedName({ name, assessment = false, over, under, lines, size, middle
       const needs = Math.round((node.scrollHeight - 4) / line) * Math.min(line, LINE * parseFloat(node.style.fontSize)) + 4;
       if (needs <= parseFloat(height) + 0.1 && !broken) return;
     }
-    const letters = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;
+    // A name with a bracket after Chinese stands in several pieces.
+    const pieces = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    let [letters, before] = [pieces.nextNode() as Text, 0];
     const range = document.createRange();
     const tops = new Set<number>();
     for (let i = 0; i < name.length; i += 1) {
-      range.setStart(letters, i);
-      range.setEnd(letters, i + 1);
+      if (i - before >= letters.length) [letters, before] = [pieces.nextNode() as Text, i];
+      range.setStart(letters, i - before);
+      range.setEnd(letters, i - before + 1);
       if (/\S/.test(name[i])) tops.add(Math.round(range.getBoundingClientRect().top));
       if (tops.size < lines) continue;
       node.style.whiteSpace = 'nowrap';

@@ -143,7 +143,7 @@ const drawn = (text: string, ends = false): ReactNode => (ends && text.endsWith(
 
 function Cut({ text, lines, className, onCut }: { text: string; lines: number; className: string; onCut?: (cut: boolean) => void }) {
   const node = useWrap<HTMLSpanElement>(text);
-  const [shape, setShape] = useState<{ starts: number[]; cut: boolean } | null>();
+  const [shape, setShape] = useState<{ starts: number[]; cut: boolean; measured?: boolean } | null>();
   const [end, setEnd] = useState<number | null>(null);
   useLayoutEffect(() => {
     const box = node.current!;
@@ -151,13 +151,14 @@ function Cut({ text, lines, className, onCut }: { text: string; lines: number; c
     const known = single ? [] : breaksOf(text, box);
     const last = known ? null : lastLine(box.firstChild as Text, lines);
     const cut = known ? known.length >= lines : last !== null;
-    setShape(known ? { starts: known.slice(0, lines - 1), cut } : last === null ? null : { starts: [last], cut });
+    setShape(known ? { starts: known.slice(0, lines - 1), cut } : last === null ? null : { starts: [last], cut, measured: true });
     onCut?.(cut);
   }, []);
   useLayoutEffect(() => {
     if (shape?.cut) setEnd(hanEnd(node.current!.querySelector<HTMLElement>('.one-line')!));
   }, [shape]);
-  const line = (from: number, to?: number) => spaced(text.slice(from, to));
+  // What was measured here was the text as it is drawn, with what `spaced` adds.
+  const line = (from: number, to?: number) => (shape?.measured ? spaced(text).slice(from, to) : spaced(text.slice(from, to)));
   const last = line(shape?.starts.at(-1) ?? 0);
   return (
     <span ref={node} className={`lines clamped ${className}`} data-text={text}>

@@ -40,6 +40,7 @@
 | 8.19 | 下拉才出現的搜尋欄，搜尋沒有結果再清空後，停在高了 2 到 32 pt 的位置，要再捲一次才歸位 | `UI/SharedUI/PullToRevealSearch.swift:126` | 內容高度改變後再呼叫一次 `settle()` | 無 |
 | 8.20 | 信件的原始碼剛打開時，分頁列後面那一段是空白的，捲動後文字才出現；中文原始碼較長，看得最清楚 | `F/SchoolMail/Components/MailSourceTextView.swift` | 讓文字的可見範圍包含分頁列後面 | `MessagePage` 的原始碼從頭就畫到底 |
 | 8.21 | 空教室的大樓標題離上方的距離不固定：上面有推薦教室時 40 pt，沒有時 32 pt | `F/EmptyClassroom/EmptyClassroomView.swift:184` | `rooms` 的兩段放進 `VStack(spacing: 0)`，不要讓外層補上預設間距 | `emptyclassrooms.css` |
+| 8.22 | 重設課程顏色只替本學期的課重新配色，其他學期的顏色（含使用者自己選的）會一起清掉，沒有提示；正在看舊學期時，兩門課可能變成同色，換學期再回來才分開 | `Stores/CourseColorStore.swift:132`、`UI/Theme/TigerDuckTheme.swift:340`、`Backend/Sync/EditSender.swift:146` | `reassignAll` 只換掉傳入的課程，其餘保留 | `tables.ts` 的 `resetColors` |
 
 ## 已修好
 
