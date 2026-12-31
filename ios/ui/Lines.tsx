@@ -1,6 +1,6 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cut } from '../lib/fit';
-import { lineBreaks } from '../lib/lineBreaks';
+import { lineBreaks, rulerOf } from '../lib/lineBreaks';
 import { asides, isWide, MARK, WIDER_IN_TITLE, type Look } from '../lib/marks';
 import breaks from '../lines.json';
 import './lines.css';
@@ -116,17 +116,19 @@ function Words({ text, lines, onCut }: { text: string; lines?: number; onCut?: (
     const isCut = starts !== undefined && starts.length >= limit;
     setAt(isCut ? starts.slice(0, limit - 1) : starts);
     const { drawn: size, inside, styled, fontWeight, fontFamily } = measured(node.current!);
-    // iOS makes a text as wide as whole pixels, and what stands beside it begins there.
-    const short = Math.ceil(inside * 3 - 0.05) / 3 - inside;
-    if (!starts && short > 1 / 64) setRest(short);
-    if (isCut) {
-      const measure = widthsOf(fontWeight, fontFamily);
-      setEnd(cut(text, limit > 1 ? starts[limit - 2]! : 0, { room: inside, size, weight, styled, measure: (part) => measure(part, size) })[0]);
-    }
+    const measure = widthsOf(fontWeight, fontFamily);
+    const setting = { room: inside, size, weight, styled, measure: (part: string) => measure(part, size) };
+    // iOS makes a text as wide as whole pixels, and what stands beside it begins there. It centers one by the width it measures, which can be another than it draws.
+    const { width, height } = node.current!.getBoundingClientRect();
+    const isCentred = getComputedStyle(node.current!).textAlign === 'center' && Math.abs(height - node.current!.offsetHeight) < 1 && height < 1.9 * size;
+    const [wide, has] = isCentred ? [rulerOf(text, setting)(0, text.length), width] : [inside, inside];
+    const short = Math.ceil(wide * 3 - 0.05) / 3 - has;
+    if (!starts && Math.abs(short) > 1 / 64) setRest(short);
+    if (isCut) setEnd(cut(text, limit > 1 ? starts[limit - 2]! : 0, setting)[0]);
     onCut?.(isCut);
   }, [text, look]);
   return (
-    <span ref={node} className={at ? 'words words-set' : 'words'} style={rest ? { paddingRight: rest } : undefined}>
+    <span ref={node} className={at ? 'words words-set' : 'words'} style={rest ? { marginRight: rest } : undefined}>
       {useMemo(() => drawn(text, at ?? [], end, look).map((line, i) => <Fragment key={i}>{i && text[at![i - 1]! - 1] !== '\n' ? <br /> : null}{line}</Fragment>), [text, at, end, look])}
     </span>
   );
