@@ -6,7 +6,7 @@ steps, and compare what each shows. Everything they write goes to `.cache/`, whi
 | Command | What |
 |---|---|
 | `fidelity/reference/setup.sh` | Clones the app at its newest release tag, builds it and makes the reference devices |
-| `node fidelity/reference/capture.mjs [--variant zh-light,...] [screen...]` | Takes reference shots |
+| `node fidelity/reference/capture.mjs [--variant zh-light,...] [--missing] [--since tag] [screen...]` | Takes reference shots. `--missing` leaves out those there are, `--since` those that a release did not change |
 | `node fidelity/shoot.mjs [--variant ...] [--diff] [--steps] [screen...]` | Shoots the simulator, compares, and prints each screen's result |
 | `node fidelity/shoot.mjs --stop` | Shuts down the Xcode simulators that `shoot.mjs` leaves running |
 | `node fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
@@ -78,6 +78,12 @@ The driver goes through the screens in the order of their steps. A screen goes o
 begin with that one's. Where only something was opened since a screen further back, the driver closes it, and goes on
 if the page then looks as in that screen's shot. Everywhere else it puts the signed-in state back and starts the app.
 What a tap changes without a trace on that page stays for the screens after it.
+
+`--since v4.3.0` is for a new release. A picture hangs on the language and on the look, so a change shows in one of two
+variants that differ in both: `zh-light` and `en-dark` take one half of the screens, `zh-dark` and `en-light` the
+other. Then each takes of the other half what changed there, in a pixel or in an element, and copies the rest from that
+tag. A change that only one language has and only in one look is not seen. The files that a release changed do not tell
+which screens it changed: v4.2.18 and v4.3.0 both changed some that every screen uses.
 
 ## Files
 

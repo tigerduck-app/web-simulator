@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// node capture.mjs [--variant zh-light,...] [--screens folder] [--missing] [--list] [screen...]
-import { existsSync } from 'node:fs';
+// node capture.mjs [--variant zh-light,...] [--screens folder] [--missing] [--since tag] [--list] [screen...]
+import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { INDICATOR, startPixels } from '../compare.mjs';
 import { inOrder, pick, plainStep, readScreens } from './screens.mjs';
 import { CACHE, ROOT, VARIANTS, runTest, version, withSimulator } from './simulator.mjs';
 
@@ -12,6 +13,7 @@ const { values, positionals } = parseArgs({
     variant: { type: 'string', default: VARIANTS.join() },
     screens: { type: 'string', default: join(ROOT, 'fidelity/screens') },
     missing: { type: 'boolean' },
+    since: { type: 'string' },
     list: { type: 'boolean' },
   },
 });
@@ -24,28 +26,29 @@ if (values.list) {
   process.exit();
 }
 
-const failures = await Promise.all(variants.map(async (variant) => {
-  const output = join(CACHE, 'reference', version(), variant);
-  const wanted = values.missing ? names.filter((name) => !existsSync(join(output, `${name}.png`))) : names;
-  if (!wanted.length) return 0;
+const pathOf = (tag, variant, name) => join(CACHE, 'reference', tag, variant, name);
+
+/** Takes the screens in a simulator that is on, and returns how many failed. */
+async function take(udid, variant, wanted) {
   const left = new Set(wanted);
-  let note = '';
+  let note = '', failed = 0;
   const report = (name, result) => {
     left.delete(name);
     console.log(`${variant} ${name} ${result}${note}`);
     note = '';
   };
-  let failed = 0;
   try {
-    await withSimulator(variant, (udid) => runTest(udid, variant, 'testCapture', {
-      output,
-      screens: wanted.map((name) => ({ name, steps: screens[name].steps.map((step) => plainStep(step, variant.slice(0, 2))) })),
-    }, (line) => {
-      if (line.note) note = `, ${line.note}`;
-      if (!line.screen) return;
-      if (line.error) failed += 1;
-      report(line.screen, line.error ? `FAILED: ${line.error}` : `${line.seconds.toFixed(1)} s`);
-    }));
+    if (wanted.length) {
+      await runTest(udid, variant, 'testCapture', {
+        output: pathOf(version(), variant, ''),
+        screens: wanted.map((name) => ({ name, steps: screens[name].steps.map((step) => plainStep(step, variant.slice(0, 2))) })),
+      }, (line) => {
+        if (line.note) note = `, ${line.note}`;
+        if (!line.screen) return;
+        if (line.error) failed += 1;
+        report(line.screen, line.error ? `FAILED: ${line.error}` : `${line.seconds.toFixed(1)} s`);
+      });
+    }
   } catch (error) {
     note = `: ${error.message}`;
   }
@@ -56,5 +59,65 @@ const failures = await Promise.all(variants.map(async (variant) => {
     report(name, 'FAILED, not run');
   }
   return failed;
+}
+
+/**
+ * With --since, a picture that the release did not change is copied from that tag. A picture hangs on the language and on
+ * the look, so a change shows in one of two variants that differ in both. Each pair takes half of the screens, then the
+ * other half where the pair that took it saw a change.
+ */
+const PAIRS = [['zh-light', 'en-dark'], ['zh-dark', 'en-light']];
+const pairOf = (name) => PAIRS[Number(names.indexOf(name) >= names.length / 2)];
+const leads = (variant, name) => !screens[name].last && pairOf(name).includes(variant);
+if (values.since) {
+  if (variants.length < VARIANTS.length) throw new Error('--since needs all variants');
+  if (values.since === version() || !existsSync(join(CACHE, 'reference', values.since))) throw new Error(`no earlier pictures of ${values.since}`);
+}
+const pixels = values.since && startPixels();
+const led = Object.fromEntries(VARIANTS.map((variant) => [variant, Promise.withResolvers()]));
+
+async function hasChanged(variant, name) {
+  await led[variant].promise;
+  const [before, after] = [values.since, version()].map((tag) => pathOf(tag, variant, name));
+  if (![before, after].every((path) => existsSync(`${path}.png`) && existsSync(`${path}.json`))) return true;
+  if (readFileSync(`${before}.json`, 'utf8') !== readFileSync(`${after}.json`, 'utf8')) return true;
+  // iOS draws glass anew each time, up to two steps of 255 apart.
+  const { most = 255 } = await pixels.ask({ app: `${before}.png`, web: `${after}.png`, ignore: [INDICATOR] });
+  return most > 2;
+}
+
+/** Copies the pictures that did not change, and returns the screens that are left to take. */
+async function keep(variant, wanted) {
+  const left = [];
+  for (const name of wanted) {
+    const [before, after] = [values.since, version()].map((tag) => pathOf(tag, variant, name));
+    const same = !screens[name].last && existsSync(`${before}.png`) && existsSync(`${before}.json`)
+      && (await Promise.all(pairOf(name).map((leader) => hasChanged(leader, name)))).every((changed) => !changed);
+    if (same) for (const end of ['png', 'json']) cpSync(`${before}.${end}`, `${after}.${end}`);
+    else left.push(name);
+  }
+  console.log(`${variant} keeps ${wanted.length - left.length} pictures of ${values.since}`);
+  return left;
+}
+
+const failures = await Promise.all(variants.map(async (variant) => {
+  const wanted = values.missing ? names.filter((name) => !existsSync(`${pathOf(version(), variant, name)}.png`)) : names;
+  let failed = 0;
+  try {
+    if (!wanted.length) return 0;
+    await withSimulator(variant, async (udid) => {
+      const first = values.since ? wanted.filter((name) => leads(variant, name)) : wanted;
+      failed += await take(udid, variant, first);
+      led[variant].resolve();
+      if (values.since) failed += await take(udid, variant, await keep(variant, wanted.filter((name) => !leads(variant, name))));
+    });
+  } catch (error) {
+    console.log(`${variant} FAILED: ${error.message}`);
+    failed += 1;
+  } finally {
+    led[variant].resolve();
+  }
+  return failed;
 }));
+pixels?.end();
 process.exit(failures.some(Boolean) ? 1 : 0);

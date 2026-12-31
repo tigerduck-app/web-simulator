@@ -27,16 +27,20 @@ def lonely(a, b, ys, xs):
     return left
 
 
+def without(image, ignore):
+    for x, y, w, h in ignore:
+        # A negative end of a slice would count from the other side.
+        top, bottom, left, right = (max(0, round(at * SCALE)) for at in (y, y + h, x, x + w))
+        image[top:bottom, left:right] = 0
+    return image
+
+
 def differing(a, b, ignore):
     ys, xs = np.nonzero((np.abs(a - b) > LIMIT).any(2))
     mask = np.zeros(a.shape[:2], bool)
     for left in (lonely(a, b, ys, xs), lonely(b, a, ys, xs)):
         mask[ys[left], xs[left]] = True
-    for x, y, w, h in ignore:
-        # A negative end of a slice would count from the other side.
-        top, bottom, left, right = (max(0, round(at * SCALE)) for at in (y, y + h, x, x + w))
-        mask[top:bottom, left:right] = False
-    return mask
+    return without(mask, ignore)
 
 
 def starts(begin, end):
@@ -69,6 +73,7 @@ def compare(job):
         "whole": float(mask.mean()),
         "worst": {"share": share, "x": x // SCALE, "y": y // SCALE},
         "over": sum(share > BLOCK_LIMIT for share in shares.values()),
+        "most": int(without(np.abs(app - web), job.get("ignore", [])).max()),
     }
     if job.get("diff"):
         picture(app, web, mask, result["worst"], job["diff"])

@@ -112,7 +112,7 @@ function floatersOf(app, web) {
 }
 
 /** iOS shows its home indicator in some shots. The simulator has none, for there is no Home Screen to go to. */
-const INDICATOR = [128, 860, 146, 7];
+export const INDICATOR = [128, 860, 146, 7];
 
 /** The app's controls that the simulator lacks or has elsewhere. */
 export function compareControls(all, web) {
