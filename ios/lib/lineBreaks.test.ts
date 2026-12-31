@@ -46,6 +46,26 @@ test('English breaks between words, and leaves none alone on the second of two l
   assert.deepEqual(linesOf('Tool calling and other agents', { room: 230 }), ['Tool calling and ', 'other agents']);
 });
 
+test('a word wider than the room begins a line and fills it, and goes on with what follows', () => {
+  const file = 'Lecture_01_Introduction_to_Generative_AI.pdf';
+  for (const styled of [true, false]) {
+    assert.deepEqual(linesOf(file, { room: 180, styled }), ['Lecture_01_Introduct', 'ion_to_Generative_AI', '.pdf']);
+    assert.deepEqual(linesOf(`請見 ${file} 說明`, { room: 180, styled }), ['請見 ', 'Lecture_01_Introduct', 'ion_to_Generative_AI', '.pdf 說明']);
+  }
+});
+
+test('an emoji of several parts and a letter with its accent stay whole', () => {
+  const parts = ['👨‍👩‍👧‍👦', '👩🏽‍💻', '🇹🇼', 'é'];
+  const text = `大家辛苦了${parts.join('')}期末成果`;
+  for (let room = 20; room < 200; room += 5) for (const styled of [true, false]) {
+    for (const part of parts) assert.ok(linesOf(text, { room, styled }).some((line) => line.includes(part)), `${room} ${part}`);
+  }
+});
+
+test('a line of spaces alone is none', () => {
+  assert.equal(linesOf('   線性代數期中考範圍：第一章到第四章').join(''), '   線性代數期中考範圍：第一章到第四章');
+});
+
 test('each paragraph begins a line', () => {
   assert.deepEqual(linesOf('不含附錄\n\n第四章'), ['不含附錄\n', '\n', '第四章']);
 });

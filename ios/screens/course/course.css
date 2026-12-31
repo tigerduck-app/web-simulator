@@ -93,7 +93,7 @@
 .moodle-file-mark { min-width: 30px; min-height: 30px; flex: none; display: grid; place-content: center; color: var(--text-2); }
 
 /* Lines 24.33 pt apart at 17 pt, 10 pt between paragraphs and between the items of a list. */
-.moodle-text { display: flow-root; overflow-wrap: anywhere; }
+.moodle-text { display: flow-root; min-width: 0; overflow-wrap: anywhere; }
 .moodle-text :is(p, div, pre, li, h2, h4) { margin: 0.4706em 0 -0.1176em; line-height: 1.4312em; }
 .moodle-text :is(h2, h4) { margin-top: 0.8235em; font-weight: 400; }
 .moodle-text > :first-child, .moodle-text > :first-child > li:first-child { margin-top: -0.1176em; }
@@ -170,10 +170,8 @@
 .post-slot { position: relative; padding-bottom: 8px; }
 .post-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: rgb(from var(--text-2) r g b / calc(alpha * 0.2)); }
 .post { overflow: hidden; }
-.post-text { padding: 12px; display: grid; gap: 8px; }
+.post-text { padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .post-text[data-first] { padding: 16px; }
-/* SF's semibold is 590 to iOS and 600 to a page. */
-:is(.post .title-3, .discussion-title > .semibold, .moodle-article h2.headline):lang(en) { font-variation-settings: 'wght' 590; }
 .post-head { display: flex; align-items: center; gap: 8px; }
 .post-answers { display: flex; align-items: center; gap: 8px; }
 .post-deleted { font-style: italic; font-synthesis: none; color: var(--text-2); }

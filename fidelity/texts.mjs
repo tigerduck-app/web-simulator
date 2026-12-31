@@ -3,7 +3,8 @@
 // answers to ios/lines.json: texts.mjs [screen...]. `npm run texts` copies the app's newest texts first. A text without an answer breaks by
 // ios/lib/lineBreaks.ts, which is right for nine of ten.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { readArguments } from './compare.mjs';
@@ -14,12 +15,17 @@ const PAGE = 'http://localhost:5190/ios/';
 const PAGES = 6;
 const root = join(import.meta.dirname, '..');
 const target = join(root, 'ios/lines.json');
-const file = (name) => join(root, '.cache', name);
-const run = (...command) => execFileSync('xcrun', command, { encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] });
+/** Its own, for two may run at once. */
+const folder = mkdtempSync(join(tmpdir(), 'web-simulator-texts-'));
+process.on('exit', () => rmSync(folder, { recursive: true, force: true }));
+const file = (name) => join(folder, name);
+const run = (...command) => execFileSync('xcrun', command, { encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'pipe'] });
 
 /** Every text of several words on the screens, as `<language> <size> <weight> <room> <text>`. */
 async function collect() {
+  // How a text breaks is the same in the dark.
   const { jobs, positionals } = readArguments({ variant: { type: 'string', default: 'zh-light,en-light' } });
+  const languages = new Set(jobs.map(({ variant }) => variant.slice(0, 2)));
   const seen = new Set();
   const failed = [];
   const browser = await chromium.launch({ channel: 'chrome' });
@@ -36,9 +42,9 @@ async function collect() {
           await route.fulfill({ response, body: (await response.text()).replace('<head>', () => `<head><script>(${prepare})(${NOW})</script>`) });
         });
         await page.goto(`${PAGE}?lang=${lang}`);
-        const { error, elements } = JSON.parse(await page.evaluate(`(${perform})(${JSON.stringify(job.steps)}, ${JSON.stringify(lang)}, [], true)`));
+        const { error, errors, elements } = JSON.parse(await page.evaluate(`(${perform})(${JSON.stringify(job.steps)}, ${JSON.stringify(lang)}, [], true)`));
         for (const { kind, value, label } of elements) if (kind === 'lines') seen.add(`${value} ${label}`);
-        if (error) failed.push(`${job.id} ${job.variant}: ${error}`);
+        for (const one of [error, ...errors]) if (one) failed.push(`${job.id} ${job.variant}: ${one}`);
       } catch (error) {
         failed.push(`${job.id} ${job.variant}: ${error.message}`);
       }
@@ -46,7 +52,7 @@ async function collect() {
     }
   }));
   await browser.close();
-  return { seen, failed, isPart: positionals.length > 0 };
+  return { seen, failed, isPart: positionals.length > 0 || languages.size < 2 };
 }
 
 /** A simulator of this project that runs, started if none does. */
@@ -85,6 +91,7 @@ run('--sdk', 'iphonesimulator', 'swiftc', '-O', '-target', `arm64-apple-ios${run
   '-o', file('lines'), '-Xlinker', '-sectcreate', '-Xlinker', '__TEXT', '-Xlinker', '__info_plist', '-Xlinker', file('lines.plist'));
 
 const { udid, free } = simulator();
+process.on('exit', free);
 const answers = {};
 for (const [lang, language] of [['zh', 'zh-Hant-TW'], ['en', 'en']]) {
   const some = asks.filter((ask) => ask.lang === lang);
@@ -100,6 +107,5 @@ for (const [lang, language] of [['zh', 'zh-Hant-TW'], ['en', 'en']]) {
     if (starts[i].length) (answers[text] ??= {})[`${lang} ${size} ${weight} ${width}`] = inWhole(text, starts[i]);
   });
 }
-free();
 writeFileSync(target, `{\n${Object.entries(answers).map(([text, settings]) => `${JSON.stringify(text)}: ${JSON.stringify(settings)}`).join(',\n')}\n}\n`);
 console.log(`${asks.length} texts asked, ${Object.keys(answers).length} have several lines`);

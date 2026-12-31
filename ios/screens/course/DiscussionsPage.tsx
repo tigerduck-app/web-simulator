@@ -111,7 +111,7 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
           <span className="discussion-title">
             {discussion.unread ? <UnreadDot /> : null}
             {discussion.pinned ? <Icon className="discussion-pin" name={sf('pin.fill')} size={12} /> : null}
-            <Clamped className={discussion.unread ? 'semibold' : ''}>{discussion.title}</Clamped>
+            <Clamped key={String(discussion.unread)} className={discussion.unread ? 'semibold' : ''}>{discussion.title}</Clamped>
           </span>
           <span className="discussion-time caption secondary digits">
             {first.files.length ? <Icon name={sf('paperclip')} size={12} /> : null}

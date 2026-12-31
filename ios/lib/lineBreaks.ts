@@ -46,24 +46,42 @@ function endsOf(text: string, look: Look, { size, measure }: Setting): number[] 
   return ends;
 }
 
-/** Between which letters a line may break at all. */
-function placesOf(text: string): number[] {
+const segmenterOf = (granularity: 'word' | 'grapheme') => (typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-Hant', { granularity }) : null);
+const [WORDS, LETTERS] = [segmenterOf('word'), segmenterOf('grapheme')];
+const startsOf = (segmenter: Intl.Segmenter | null, text: string): number[] => (segmenter ? [...segmenter.segment(text)].map(({ index }) => index) : [...text].map((_, i) => i));
+
+/** Where the words of a Chinese text begin. */
+export const wordStarts = (text: string): number[] => startsOf(WORDS, text);
+
+/** Between which letters a line may break at all. An emoji of several parts is one letter. */
+function placesOf(text: string, letters: number[]): number[] {
   const places: number[] = [];
   const isChinese = HAN.test(text);
-  for (let i = 1; i < text.length; i += 1) {
+  for (const i of letters) {
+    if (!i) continue;
     const [last, next] = [text[i - 1]!, text[i]!];
-    if (/\s/.test(next) || /[\udc00-\udfff]/.test(next)) continue;
+    if (/\s/.test(next)) continue;
     if (/\s/.test(last) || (/[-–—]/.test(last) && /\w/.test(text[i - 2] ?? '') && /\p{L}/u.test(next))) places.push(i);
-    else if (last === '/' && (text[i - 2] === '/' || /[a-z]/i.test(text[i - 2] ?? '')) && /[a-z]/i.test(next)) places.push(i);
+    else if (/[/?]/.test(last) && (text[i - 2] === '/' || /[a-z]/i.test(text[i - 2] ?? '')) && /[a-z]/i.test(next)) places.push(i);
     else if (isChinese && !CLOSES.test(next) && !OPENS.test(last) && !(WORDY.test(last) && WORDY.test(next))) places.push(i);
   }
   return places;
 }
 
-const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : null;
-
-/** Where the words of a Chinese text begin. */
-export const wordStarts = (text: string): number[] => (segmenter ? [...segmenter.segment(text)].map(({ index }) => index) : [...text].map((_, i) => i));
+/** The places, and in a word that is wider than the room those where it fills line after line. */
+function withLongWords(places: number[], letters: number[], width: (from: number, to: number) => number, room: number, length: number): number[] {
+  return [0, ...places].flatMap((from, i) => {
+    const to = places[i] ?? length;
+    const starts = from ? [from] : [];
+    if (width(from, to) <= room) return starts;
+    let [line, last] = [from, from];
+    for (const letter of [...letters.filter((at) => at > from && at < to), to]) {
+      if (last > line && width(line, letter) > room) starts.push((line = last));
+      last = letter;
+    }
+    return starts;
+  });
+}
 
 export function lineBreaks(text: string, setting: Setting): number[] {
   const { room, size, weight, styled } = setting;
@@ -81,13 +99,15 @@ export function lineBreaks(text: string, setting: Setting): number[] {
   const width = (from: number, to: number) => {
     let last = to;
     while (last > from && /\s/.test(text[last - 1]!)) last -= 1;
+    if (last === from) return 0;
     // A mark has less room at the start or the end of a line than within it.
     const start = isWide(text[from]) ? asides(text.slice(from, from + 2), 0, look)[0] - asides(text, from, look)[0] : 0;
     const end = isWide(text[last - 1]) ? asides(text.slice(from, last), last - 1 - from, look)[1] - asides(text, last - 1, look)[1] : 0;
     return (ends[last - 1]! - (from ? ends[from - 1]! : 0) + start + end) * size;
   };
   if (!(room > 0) || width(0, text.length) <= room) return [];
-  const places = placesOf(text);
+  const letters = startsOf(LETTERS, text);
+  const places = withLongWords(placesOf(text, letters), letters, width, room, text.length);
   const isChinese = HAN.test(text);
   const words = new Set(isChinese ? wordStarts(text) : places);
   if (isChinese && styled) return balanced(text.length, places, words, width, room, size);

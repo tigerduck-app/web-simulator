@@ -3,7 +3,7 @@ import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { BackButton } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
-import { LinesSpan } from '../../ui/Lines';
+import { breaksOf, LinesSpan } from '../../ui/Lines';
 import { List, pickerMenu, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
@@ -181,7 +181,7 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
     const row = button.current!.parentElement!;
     const question = row.querySelector<HTMLElement>('.lines')!;
     row.removeAttribute('data-below');
-    row.toggleAttribute('data-below', answer.current!.offsetTop > question.offsetTop || !!question.querySelector('.words-set'));
+    row.toggleAttribute('data-below', answer.current!.offsetTop > question.offsetTop || !!question.querySelector('.words-set') || !!breaksOf(title, question));
   }, [title, chosen]);
   return (
     <div className="evaluation-choice list-row">

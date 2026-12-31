@@ -77,7 +77,7 @@ export function breaksOf(text: string, node: HTMLElement): number[] | undefined 
   const answer = Object.entries(BREAKS[text] ?? {}).find(([setting]) => setting.startsWith(font) && Math.abs(Number(setting.slice(font.length)) - room) < 1);
   if (answer) return answer[1];
   // Hidden, or in one line: its box may be no wider than itself.
-  if (node.offsetHeight < 1.9 * drawn) return;
+  if (!node.offsetHeight || (node.offsetHeight < 1.9 * drawn && !text.includes('\n'))) return;
   pen.font = `${fontWeight} ${size}px ${fontFamily}`;
   const starts = lineBreaks(text, { room, size, weight, styled, measure: (part) => pen.measureText(part).width });
   return starts.length ? starts : undefined;
@@ -100,7 +100,7 @@ function Words({ text, big }: { text: string; big?: boolean }) {
         ? [0, ...at].slice(0, limit).map((start, i) => {
             // The last line that may show is filled to its end, however the rest would break.
             if (i === limit - 1 && at.length > i) return <span key={i} className="one-line">{setLine(text.slice(start), look, big)}</span>;
-            return <Fragment key={i}>{i ? <br /> : null}{setLine(text.slice(start, at[i]).replace(/\n$/, ''), look, big)}</Fragment>;
+            return <Fragment key={i}>{i ? <br /> : null}{setLine(text.slice(start, at[i]), look, big)}</Fragment>;
           })
         : setLine(text, look, big), [text, big, at, limit, look])}
     </span>

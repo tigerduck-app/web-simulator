@@ -1683,3 +1683,23 @@ check('moves no club once the list it was held in has closed', async (t) => {
   await rows.nth(1).waitFor();
   assert.deepEqual(await rows.allInnerTexts(), names);
 });
+
+check('sets every text by the rules of the language that was chosen in Settings', async (t) => {
+  const page = await phone(t, 'settings');
+  const languages = () => page.evaluate(() => [document.documentElement.lang.slice(0, 2), ...new Set([...document.querySelectorAll('[data-setting]')].map((text) => text.dataset.setting.slice(0, 2)))]);
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((button) => button.textContent.includes('Language')).click());
+  await page.waitForFunction(() => document.documentElement.lang.startsWith('zh'));
+  await page.waitForTimeout(500);
+  assert.deepEqual(await languages(), ['zh', 'zh']);
+});
+
+check('cuts a file name of one long word at the end of its second line', async (t) => {
+  const name = `${'Lecture_01_Introduction_to_Generative_AI_'.repeat(4)}final.csv`;
+  const page = await phone(t, 'course-files', (data) => data.replaceAll('reviews.csv', name));
+  const [height, line, over] = await page.evaluate(() => {
+    const text = [...document.querySelectorAll('.clamped')].find((one) => one.textContent.startsWith('Lecture_01'));
+    return [text.offsetHeight, parseFloat(getComputedStyle(text).lineHeight), text.scrollWidth - text.clientWidth];
+  });
+  assert.ok(height > 1.5 * line && height < 2.5 * line, `${height} high in lines of ${line}`);
+  assert.ok(over < 2, `${over} too wide`);
+});

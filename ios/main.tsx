@@ -2,7 +2,7 @@
 import { startDay } from './lib/demoDay';
 import { version } from '../demo/about.json';
 import './theme.css';
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage, type Theme } from '../embed/messages';
 import { App } from './App';
@@ -81,7 +81,12 @@ interface Run {
 }
 
 function Root() {
-  const [locale, setLocale] = useState<Locale>(asked.get('lang') === 'en' ? 'en' : 'zh');
+  const [locale, drawIn] = useState<Locale>(asked.get('lang') === 'en' ? 'en' : 'zh');
+  // The new screens read the page's language as they are drawn.
+  const setLocale = useCallback((lang: Locale) => {
+    root.lang = lang === 'en' ? 'en' : 'zh-Hant';
+    drawIn(lang);
+  }, []);
   // index.html shows the asked theme before the first paint.
   const [theme, setTheme] = useState<Theme>(root.dataset.theme === 'dark' ? 'dark' : 'light');
   /** What the host asked for last. */
@@ -115,8 +120,6 @@ function Root() {
     const pauses = pausesOf(mine.interval);
     if (!goesOn) {
       startDay();
-      // The new screens read it as they are drawn.
-      root.lang = mine.lang === 'en' ? 'en' : 'zh-Hant';
       setLocale(mine.lang);
     }
     // One who asks again before this is drawn starts from what is on its way.
@@ -128,7 +131,6 @@ function Root() {
 
   useEffect(() => {
     wanted.current.lang = locale;
-    root.lang = locale === 'en' ? 'en' : 'zh-Hant';
   }, [locale]);
 
   useEffect(() => {
