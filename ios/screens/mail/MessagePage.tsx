@@ -15,7 +15,7 @@ import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { useBrowser } from '../browser/Browser';
 import { useShowFile } from '../course/files';
-import { MoveSheet, REPLIES } from './ActionsSheet';
+import { MoveSheet, REPLIES, useDeleteMail } from './ActionsSheet';
 import { ComposeSheet, type ComposeContext } from './ComposeSheet';
 import { fullDateTime, spokenDateTime } from '../../lib/time';
 import { bodyText, isExternal, langOf, linkIssues, OWN, senderOf, subjectOf, useMailbox, warnings, type Mail } from './mailbox';
@@ -66,27 +66,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
     let open = false;
     overlays.sheet(<LinkSheet url={url} issues={linkIssues(shown, url, t)} onOpen={() => (open = true)} />, { detents: ['medium'], onDismiss: () => open && follow(url) });
   };
-  const askDelete = () => {
-    if (mail.folder !== 'trash') {
-      box.move(mail.id, 'trash');
-      return nav.pop();
-    }
-    overlays.dialog({
-      title: t('school_mail_delete_forever_title'),
-      message: t('school_mail_delete_forever_message'),
-      buttons: [
-        {
-          label: t('school_mail_delete'),
-          role: 'destructive',
-          onSelect: () => {
-            box.remove(mail.id);
-            nav.pop();
-          },
-        },
-        { label: t('action_cancel'), role: 'cancel' },
-      ],
-    });
-  };
+  const remove = useDeleteMail();
   const move = () =>
     overlays.sheet(
       <MoveSheet
@@ -113,7 +93,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
         { label: t('school_mail_move_to'), icon: sf('folder'), onSelect: move },
       ],
     },
-    { items: [{ label: t('school_mail_delete'), icon: sf('trash'), destructive: true, onSelect: askDelete }] },
+    { items: [{ label: t('school_mail_delete'), icon: sf('trash'), destructive: true, onSelect: () => remove(mail, nav.pop) }] },
   ];
 
   const zoom = settings.mailTextZoom / 100;

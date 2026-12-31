@@ -4,10 +4,10 @@ import { SheetClose } from '../../ui/controls';
 import { Icon, pictureOf, sf, type Symbol } from '../../ui/Icon';
 import { setLine } from '../../ui/Lines';
 import { List, Row, Section } from '../../ui/list';
-import { useSheet } from '../../ui/overlays';
+import { useOverlays, useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
-import { langOf, ROLES, senderOf, subjectOf, type Mail, type Role } from './mailbox';
+import { langOf, ROLES, senderOf, subjectOf, useMailbox, type Mail, type Role } from './mailbox';
 
 export type RowAction = 'reply' | 'replyAll' | 'forward' | 'read' | 'flag' | 'move' | 'trash';
 
@@ -31,6 +31,26 @@ export const groupsOf = ({ seen, flagged }: Mail) => [
   ],
   [{ action: 'move', label: k('school_mail_move_to'), icon: sf('folder') }],
 ] as const;
+
+/** Moves a mail to the trash, and one that is there goes for good once the student confirms. `then` runs when it has gone. */
+export function useDeleteMail() {
+  const { t } = useLocale();
+  const { dialog } = useOverlays();
+  const box = useMailbox();
+  return ({ id, folder }: Mail, then?: () => void) => {
+    const leave = () => {
+      if (folder === 'trash') box.remove(id);
+      else box.move(id, 'trash');
+      then?.();
+    };
+    if (folder !== 'trash') return leave();
+    dialog({
+      title: t('school_mail_delete_forever_title'),
+      message: t('school_mail_delete_forever_message'),
+      buttons: [{ label: t('school_mail_delete'), role: 'destructive', onSelect: leave }, { label: t('action_cancel'), role: 'cancel' }],
+    });
+  };
+}
 
 /** The app's MailRowActionsSheet: what can be done with a mail of the list. */
 export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action: RowAction) => void }) {
