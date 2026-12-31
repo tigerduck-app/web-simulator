@@ -25,16 +25,6 @@ function swiftSpring(response: number, dampingFraction: number): Spring {
 export const SPRINGS = {
   /** The app's `Animation.smoothSpring` (UI/Theme/Animation+Spring.swift): spring(response: 0.35, dampingFraction: 0.8). */
   smooth: swiftSpring(0.35, 0.8),
-  /** The app's `Animation.quickSpring`: spring(response: 0.25, dampingFraction: 0.7). */
-  quick: swiftSpring(0.25, 0.7),
-  /**
-   * A marked, ignored or archived assignment leaving the list: the app's
-   * `.snappy(duration: 0.28, extraBounce: 0)` (HomeViewModel, UpcomingAssignmentsView), a spring of
-   * response 0.28 with SwiftUI's snappy bounce of 0.15.
-   */
-  listChange: swiftSpring(0.28, 0.85),
-  /** SwiftUI's `.snappy`: a spring of half a second with a bounce of 0.15. */
-  snappy: swiftSpring(0.5, 0.85),
   /** The calendar's month turn: the app's `Animation.pageTurn`, `.smooth(duration: 0.4)` (no bounce). */
   pageTurn: swiftSpring(0.4, 1),
   /** The browser's bars as they shrink: the app's `.smooth(duration: 0.35)` (TigerDuckBrowserView). */

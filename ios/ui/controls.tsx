@@ -348,5 +348,3 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 
 /** The app's SectionHeader. */
 export const SectionHeader = ({ title }: { title: string }) => <div className="section-header"><h2 className="headline">{title}</h2></div>;
-
-export { BackButton, BarButton, BarButtons } from './bar';

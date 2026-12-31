@@ -9,6 +9,7 @@ import { Disclosure } from '../../ui/controls';
 import { CopyValue, EmphasisCards, Fact } from '../../ui/detail';
 import { Icon, sf } from '../../ui/Icon';
 import { setLine, setText } from '../../ui/Lines';
+import { useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { restBefore } from '../../ui/pageEnd';
@@ -130,6 +131,7 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
 /** The course's assignments still to hand in, or those that a pen pal shares. */
 function Unfinished({ course, owner }: { course: DemoCourse; owner?: ReturnType<typeof ownerOf> }) {
   const { t, locale } = useLocale();
+  const joined = useJoined();
   const nav = useNav();
   const [marked] = IgnoredAssignments.useValue();
   const [ignored] = IgnoredCourses.useValue();
@@ -145,7 +147,7 @@ function Unfinished({ course, owner }: { course: DemoCourse; owner?: ReturnType<
       <i className="hairline course-inset" />
       <h2 className="headline course-inset">{t('course_detail_incomplete_assignments')}</h2>
       {list.map((item) => (
-        <Pressable key={item.id} className="card course-assignment course-inset" aria-label={[item.title, t('course_detail_due_prefix', `${spokenShortDate(item.due, locale)} ${hhmm(item.due)}`)].join(locale === 'zh' ? '、' : ', ')} onClick={() => nav.push(item.page)}>
+        <Pressable key={item.id} className="card course-assignment course-inset" aria-label={joined(item.title, t('course_detail_due_prefix', `${spokenShortDate(item.due, locale)} ${hhmm(item.due)}`))} onClick={() => nav.push(item.page)}>
           <Icon className="accent" name={sf('doc.text')} size={17} />
           <span className="course-assignment-text">
             <Wrapped>{item.title}</Wrapped>

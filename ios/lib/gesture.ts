@@ -337,8 +337,3 @@ export function usePan(
     };
   }, [ref, capture, enabled, tracked]);
 }
-
-/** Screen pixels per phone point: the device is drawn at 402 points wide and scaled to fit. */
-export function phoneScale(element: HTMLElement): number {
-  return element.offsetWidth ? element.getBoundingClientRect().width / element.offsetWidth : 1;
-}

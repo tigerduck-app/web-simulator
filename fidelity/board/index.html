@@ -26,7 +26,6 @@ dialog{border:0;border-radius:16px;padding:18px;background:var(--card);color:inh
 <header>
   <h1>TigerDuck 模擬器</h1><span id="version" class="dim"></span>
   <div class="bar"><i id="bar"></i></div><span id="count"></span>
-  <span id="now" class="dim"></span>
   <span style="flex:1"></span>
   <select id="variant" aria-label="語言與外觀"><option value="zh-light">中文 淺色</option><option value="zh-dark">中文 深色</option><option value="en-light">英文 淺色</option><option value="en-dark">英文 深色</option></select>
 </header>
@@ -51,7 +50,6 @@ function draw() {
   $('version').textContent = data.version ? `對照 iOS ${data.version}` : '';
   $('bar').style.width = all.length ? `${(done / all.length) * 100}%` : 0;
   $('count').textContent = `達標 ${done} / ${all.length}`;
-  $('now').textContent = data.now ? `進行中：${data.now.text}` : '';
   $('list').innerHTML = data.features.map((f) => `<h2>${f.title}</h2><table><tr><th>畫面</th><th>整頁差異</th><th>最差區塊</th><th>按鈕範圍不符</th><th>基準圖</th></tr>${f.screens.map((s) => {
     const { reference, result: r } = s.variants[v];
     return `<tr data-id="${s.id}"><td>${s.title} <span class="dim">${s.id}</span></td>${cell(r && pct(r.whole), r?.whole <= 0.004)}${cell(r && pct(r.worst.share), r?.worst.share <= 0.03)}${cell(r?.controls ? r.controls.length : null, !r?.controls?.length)}<td class="${reference ? 'ok' : 'none'}">${reference ? '已拍' : '未拍'}</td></tr>`;

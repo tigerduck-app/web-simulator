@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { wait } from '../../lib/background';
 import { k, useLocale, type Translate } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
@@ -125,7 +126,8 @@ function MailList({ embedded }: { embedded?: boolean }) {
       className="mail"
       onRefresh={() => {
         keepLists();
-        return REFRESH();
+        // The demo's mailbox is on the phone, so a refresh takes no longer than its ring needs to show.
+        return wait(300);
       }}
       load={loads + deliveries}
       hiddenSearch={
@@ -183,9 +185,6 @@ function MailList({ embedded }: { embedded?: boolean }) {
     </Page>
   );
 }
-
-/** The demo's mailbox is on the phone, so a refresh takes no longer than its ring needs to show. */
-const REFRESH = () => new Promise<void>((done) => setTimeout(done, 300));
 
 function swipes(mail: Mail, t: Translate, change: ReturnType<typeof useMailbox>['change'], remove: (mail: Mail) => void, more: (mail: Mail) => void): { leading: SwipeAction[]; trailing: SwipeAction[] } {
   return {

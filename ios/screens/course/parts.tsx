@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { wait } from '../../lib/background';
 import type { MoodleFile } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { asides } from '../../lib/marks';
@@ -41,7 +42,7 @@ export function MoodleList({ title, className, from, page, menu = [], search, ch
       className={className ? `lazy ${className}` : 'lazy'}
       heading="center"
       leading={<Back to={from} />}
-      onRefresh={() => new Promise((done) => setTimeout(done, 300))}
+      onRefresh={() => wait(300)}
       hiddenSearch={search && <SearchField prompt={t('action_search')} value={search.query} onChange={search.onChange} />}
       trailing={
         <BarButtons

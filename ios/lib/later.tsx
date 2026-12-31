@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ComponentType, type Ref } from 'react';
-import { BackButton, SheetClose } from '../ui/controls';
+import { BackButton } from '../ui/bar';
+import { SheetClose } from '../ui/controls';
 import { useNav } from '../ui/NavStack';
 import { useSheet } from '../ui/overlays';
 import { partLater, wait } from './background';

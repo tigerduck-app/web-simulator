@@ -31,7 +31,7 @@ function state() {
     }));
     return { id: name.replace(/\.json$/, ''), title: file.title, order: file.order ?? 99, screens };
   }).sort((a, b) => a.order - b.order);
-  return { version, now: json(join(CACHE, 'now.json')), features };
+  return { version, features };
 }
 
 /** Serves the progress board at the dev server's root, with the pictures and results in `.cache/`. */

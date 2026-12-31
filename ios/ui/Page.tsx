@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
+import { wait } from '../lib/background';
 import { cut } from '../lib/fit';
 import { useLocale } from '../lib/i18n';
 import { UIKIT_SLOP, panClaims, past, usePan } from '../lib/gesture';
@@ -118,7 +119,7 @@ function InlineTitle({ children }: { children: string }) {
 }
 
 /** What stands in for asking the school again. */
-export const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
+export const refreshed = () => wait(600);
 
 /** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
 export function Page({ title, name, heading = 'leading', headingWidth = HEADING_WIDTH, bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, load, scrollRef, onOffset, rowsSwipeRight, className, children }: PageProps) {

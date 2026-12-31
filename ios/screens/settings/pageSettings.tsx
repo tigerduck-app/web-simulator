@@ -6,7 +6,7 @@ import { later } from '../../lib/later';
 import { useSettings, type Settings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
-import { Row, Section, Slider, ToggleRow } from '../../ui/list';
+import { Row, Section, Slider, ToggleRow, useJoined } from '../../ui/list';
 import { setText } from '../../ui/Lines';
 import { NavStack, useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
@@ -64,6 +64,7 @@ const times = (scale: number) => `${scale.toFixed(2)}×`;
 
 function ClassTableSettings() {
   const { t, locale } = useLocale();
+  const joined = useJoined();
   const { settings } = useSettings();
   const { alert } = useOverlays();
   const nav = useNav();
@@ -77,7 +78,7 @@ function ClassTableSettings() {
       </Section>
       <Section><Switches rows={TABLE_ROWS} /></Section>
       <Section footer={t('settings_font_size_summary')}>
-        <Row title={t('settings_font_size_title')} value={<span className="digits">{times(settings.courseNameSize)}</span>} label={`${t('settings_font_size_title')}${locale === 'zh' ? '、' : ', '}${times(settings.courseNameSize)}`} navigates onClick={() => nav.push(<CourseNameSizePage />)} />
+        <Row title={t('settings_font_size_title')} value={<span className="digits">{times(settings.courseNameSize)}</span>} label={joined(t('settings_font_size_title'), times(settings.courseNameSize))} navigates onClick={() => nav.push(<CourseNameSizePage />)} />
       </Section>
       {locale === 'en' ? (
         <Section header={t('settings_section_abbreviation')}>
