@@ -42,7 +42,7 @@ const page = [...word(100, 600), ...word(400, 1500)];
 
 test('identical shots do not differ', async () => {
   const app = shot('same', page);
-  assert.deepEqual(await pixels.ask({ app, web: app }), { whole: 0, worst: { share: 0, x: 0, y: 0 }, over: 0 });
+  assert.deepEqual(await pixels.ask({ app, web: app }), { whole: 0, worst: { share: 0, x: 0, y: 0 }, over: 0, most: 0 });
 });
 
 test('a missing word is found where it is, whichever shot lacks it', async () => {
@@ -74,7 +74,8 @@ test('one block differs, up to the edges of the screen, unless it is ignored', a
   const { worst, over } = await pixels.ask({ app, web });
   // The blocks before the last overlap it by all but 6 points across and 38 points down.
   assert.deepEqual([worst, over], [{ share: 1, x: 358, y: 830 }, 4]);
-  assert.equal((await pixels.ask({ app, web, ignore: [[358, 830, 44, 44]] })).worst.share, 0);
+  const { worst: left, most } = await pixels.ask({ app, web, ignore: [[358, 830, 44, 44]] });
+  assert.deepEqual([left.share, most], [0, 0]);
 });
 
 test('the status bar counts', async () => {
