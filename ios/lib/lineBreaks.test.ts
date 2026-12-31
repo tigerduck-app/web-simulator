@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import breaks from '../lines.json' with { type: 'json' };
-import { lineBreaks, type Setting } from './lineBreaks.ts';
+import { lineBreaks, rulerOf, type Setting } from './lineBreaks.ts';
 import { asides } from './marks.ts';
 
 /** As wide as SF's letters are on average. */
@@ -64,6 +64,18 @@ test('an emoji of several parts and a letter with its accent stay whole', () => 
 
 test('a line of spaces alone is none', () => {
   assert.equal(linesOf('   線性代數期中考範圍：第一章到第四章').join(''), '   線性代數期中考範圍：第一章到第四章');
+});
+
+test('Chinese stands apart from letters in the Chinese app only', () => {
+  // iOS needs 136.5 points for it in Chinese and 128 in English, at 17 points.
+  const width = () => rulerOf('資訊3班ABC課程', setting())(0, 9);
+  const chinese = width();
+  Object.assign(globalThis, { document: { documentElement: { lang: 'en' } } });
+  try {
+    assert.ok(Math.abs(chinese - width() - 4 * 0.125 * 17) < 1e-6);
+  } finally {
+    Reflect.deleteProperty(globalThis, 'document');
+  }
 });
 
 test('each paragraph begins a line', () => {

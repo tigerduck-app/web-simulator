@@ -69,12 +69,12 @@ export const Wrapped = ({ children, className = '' }: { children: string; classN
 
 /** The title of a page or a post, of 20 points or more. */
 export const Title = ({ children, className }: { children: string; className: string }) => (
-  <h1 className={className}><span className="lines">{setText(children, true)}</span></h1>
+  <h1 className={className}><span className="lines">{setText(children)}</span></h1>
 );
 
 /** A text of two lines at most. */
 export const Clamped = ({ children, lines = 2, className = '', onCut }: { children: string; lines?: number; className?: string; onCut?: (cut: boolean) => void }) => (
-  <span className={`lines clamped ${className}`}>{setText(children, false, lines, onCut)}</span>
+  <span className={`lines clamped ${className}`}>{setText(children, lines, onCut)}</span>
 );
 
 /** Rows on one card, with lines between them that start at each row's `inset`. */

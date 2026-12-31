@@ -1,20 +1,20 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { fit, type Fit } from '../lib/fit';
+import type { Look } from '../lib/marks';
 import { drawn, styleOf, widthsOf } from './Lines';
 
 interface ShrunkProps {
   children: string;
   /** The share of its size that it may shrink to. */
   least?: number;
-  /** A title of 20 pt or more, as in `setLine`. */
-  big?: boolean;
+  look?: Look;
   className?: string;
 }
 
 /** One line of text that shrinks before it is cut: SwiftUI's `minimumScaleFactor` and `lineLimit(1)`. `fits` changes with whatever changes its room. */
 export const Shrunk = ({ fits, ...line }: ShrunkProps & { fits?: unknown }) => <Line key={`${line.children} ${fits}`} {...line} />;
 
-function Line({ children: text, least, big, className = '' }: ShrunkProps) {
+function Line({ children: text, least, look, className = '' }: ShrunkProps) {
   const node = useRef<HTMLSpanElement>(null);
   const [set, setSet] = useState<Fit>();
   useLayoutEffect(() => {
@@ -42,5 +42,5 @@ function Line({ children: text, least, big, className = '' }: ShrunkProps) {
     setSet(fit(text, { lines: 1, least, room, size: parseFloat(fontSize), weight: styleOf(fontWeight), styled: false, measure }));
     probe.remove();
   }, []);
-  return <span ref={node} className={`one-line ${className}`} style={{ display: 'block', fontSize: set?.size, lineHeight: 'var(--line-height)', textOverflow: 'clip' }}><span>{drawn(text, [], set?.end, undefined, big)}</span></span>;
+  return <span ref={node} className={`one-line ${className}`} style={{ display: 'block', fontSize: set?.size, lineHeight: 'var(--line-height)', textOverflow: 'clip' }}><span>{drawn(text, [], set?.end, look)}</span></span>;
 }

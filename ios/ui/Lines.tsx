@@ -12,18 +12,19 @@ export const han = (text: string): ReactNode => text.split(HAN_RUN).map((part, i
 
 const PLAIN_TEXT: Look = { weight: 400, title: false };
 export const HEADLINE: Look = { weight: 600, title: false };
+export const TITLE: Look = { weight: 700, title: true };
 
-/** One line with its marks as far apart as iOS sets them. `big`: in a title of 20 pt or more, as `han`. `after`: what stands in the same line behind it. */
-export function setLine(line: string, look: Look = PLAIN_TEXT, big = false, after = ''): ReactNode {
+/** One line with its marks as far apart as iOS sets them, and in a title as `han`. `after`: what stands in the same line behind it. */
+export function setLine(line: string, look: Look = PLAIN_TEXT, after = ''): ReactNode {
   // The space a line ends with takes no room.
   const all = (line + after).trimEnd();
-  const drawn = (part: string) => (big ? han(part) : part);
+  const drawn = (part: string) => (look.title ? han(part) : part);
   const pieces: ReactNode[] = [];
   let from = 0;
   for (let i = 0; i < Math.min(line.length, all.length); i += 1) {
     const [left, more] = asides(all, i, look);
     // As large as the text, a title's mark is as wide as iOS's.
-    const right = big && MARK.test(line[i]!) ? more - WIDER_IN_TITLE : more;
+    const right = look.title && MARK.test(line[i]!) ? more - WIDER_IN_TITLE : more;
     if (!left && !right) continue;
     if (i > from) pieces.push(<Fragment key={-i}>{drawn(line.slice(from, i))}</Fragment>);
     // WebKit takes a negative margin at the end off a box's own width only from an inline block.
@@ -35,11 +36,11 @@ export function setLine(line: string, look: Look = PLAIN_TEXT, big = false, afte
 }
 
 /** The lines of a text that begin at these letters, the last one cut before `end`. */
-export const drawn = (text: string, starts: number[], end?: number, look?: Look, big?: boolean): ReactNode[] => [0, ...starts].map((start, i) => {
-  if (i < starts.length || end === undefined) return setLine(text.slice(start, starts[i]), look, big);
+export const drawn = (text: string, starts: number[], end?: number, look?: Look): ReactNode[] => [0, ...starts].map((start, i) => {
+  if (i < starts.length || end === undefined) return setLine(text.slice(start, starts[i]), look);
   const line = text.slice(start, end).trimEnd();
   // The dots are of the font of the letter whose place they take: PingFang's are as wide as a character.
-  return isWide(text[end]) ? <Fragment key="cut">{setLine(line, look, big)}<span className="dots">…</span></Fragment> : setLine(`${line}…`, look, big);
+  return isWide(text[end]) ? <Fragment key="cut">{setLine(line, look)}<span className="dots">…</span></Fragment> : setLine(`${line}…`, look);
 });
 
 const toEm = (aside: number) => (aside ? `${aside.toFixed(3)}em` : undefined);
@@ -86,7 +87,7 @@ export function breaksOf(text: string, node: HTMLElement): number[] | undefined 
   // A text of one line is cut where its room ends.
   if (node.closest('.one-line')) return;
   const { lang, drawn, size, weight, hugs, room, styled, fontWeight, fontFamily } = measured(node);
-  const isOneLine = node.offsetHeight < 1.9 * drawn && !text.includes('\n');
+  const isOneLine = node.offsetHeight < 1.9 * drawn && node.offsetWidth < room + 1 && !text.includes('\n');
   // A box as wide as its one line has room for it, whichever of iOS and the browser sets it a hair wider.
   if (isOneLine && hugs) return;
   const font = `${lang} ${size} ${weight} `;
@@ -100,7 +101,7 @@ export function breaksOf(text: string, node: HTMLElement): number[] | undefined 
   return starts.length ? starts : undefined;
 }
 
-function Words({ text, big, lines, onCut }: { text: string; big?: boolean; lines?: number; onCut?: (cut: boolean) => void }) {
+function Words({ text, lines, onCut }: { text: string; lines?: number; onCut?: (cut: boolean) => void }) {
   const node = useRef<HTMLSpanElement>(null);
   const [look, setLook] = useState<Look>(PLAIN_TEXT);
   const [at, setAt] = useState<number[]>();
@@ -121,23 +122,21 @@ function Words({ text, big, lines, onCut }: { text: string; big?: boolean; lines
   }, [text]);
   return (
     <span ref={node} className={at ? 'words words-set' : 'words'}>
-      {useMemo(() => drawn(text, at ?? [], end, look, big).map((line, i) => <Fragment key={i}>{i && text[at![i - 1]! - 1] !== '\n' ? <br /> : null}{line}</Fragment>), [text, big, at, end, look])}
+      {useMemo(() => drawn(text, at ?? [], end, look).map((line, i) => <Fragment key={i}>{i && text[at![i - 1]! - 1] !== '\n' ? <br /> : null}{line}</Fragment>), [text, at, end, look])}
     </span>
   );
 }
 
 /**
  * A text for a `.lines` element, set as iOS sets it: lines break where iOS breaks them, and marks stand as close.
- * `big`: a title of 20 pt or more. `lines`: how many it has at most, where the style does not say it.
+ * `lines`: how many it has at most, where the style does not say it.
  */
-export const setText = (text: string, big?: boolean, lines?: number, onCut?: (cut: boolean) => void): ReactNode => <Words key={text} text={text} big={big} lines={lines} onCut={onCut} />;
-
-const isTitle = (className = '') => /\b(large-title|title-[123])\b/.test(className);
+export const setText = (text: string, lines?: number, onCut?: (cut: boolean) => void): ReactNode => <Words key={text} text={text} lines={lines} onCut={onCut} />;
 
 type LinesProps = { children: string; className?: string; style?: CSSProperties };
 
 /** A paragraph that can wrap. */
-export const Lines = ({ children, className, style }: LinesProps) => <p className={className ? `lines ${className}` : 'lines'} style={style}>{setText(children, isTitle(className))}</p>;
+export const Lines = ({ children, className, style }: LinesProps) => <p className={className ? `lines ${className}` : 'lines'} style={style}>{setText(children)}</p>;
 
 /** The same inside a button or another text. */
-export const LinesSpan = ({ children, className, style }: LinesProps) => <span className={className ? `lines ${className}` : 'lines'} style={style}>{setText(children, isTitle(className))}</span>;
+export const LinesSpan = ({ children, className, style }: LinesProps) => <span className={className ? `lines ${className}` : 'lines'} style={style}>{setText(children)}</span>;

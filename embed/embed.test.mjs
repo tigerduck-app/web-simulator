@@ -1693,13 +1693,15 @@ check('sets every text by the rules of the language that was chosen in Settings'
   assert.deepEqual(await languages(), ['zh', 'zh']);
 });
 
-check('cuts a file name of one long word at the end of its second line', async (t) => {
+check('cuts a name of one long word at the end of its second line, of a file and of a course', async (t) => {
   const name = `${'Lecture_01_Introduction_to_Generative_AI_'.repeat(4)}final.csv`;
-  const page = await phone(t, 'course-files', (data) => data.replaceAll('reviews.csv', name));
-  const [height, line, over] = await page.evaluate(() => {
-    const text = [...document.querySelectorAll('.clamped')].find((one) => one.textContent.startsWith('Lecture_01'));
-    return [text.offsetHeight, parseFloat(getComputedStyle(text).lineHeight), text.scrollWidth - text.clientWidth];
-  });
-  assert.ok(height > 1.5 * line && height < 2.5 * line, `${height} high in lines of ${line}`);
-  assert.ok(over < 2, `${over} too wide`);
+  for (const [screen, old] of [['course-files', 'reviews.csv'], ['scores', '財務管理']]) {
+    const page = await phone(t, screen, (data) => data.replaceAll(old, name));
+    const [height, line, over] = await page.evaluate(() => {
+      const text = [...document.querySelectorAll('.lines')].find((one) => one.textContent.startsWith('Lecture_01'));
+      return [text.offsetHeight, parseFloat(getComputedStyle(text).lineHeight), text.scrollWidth - text.clientWidth];
+    });
+    assert.ok(height > 1.5 * line && height < 2.5 * line, `${screen}: ${height} high in lines of ${line}`);
+    assert.ok(over < 2, `${screen}: ${over} too wide`);
+  }
 });

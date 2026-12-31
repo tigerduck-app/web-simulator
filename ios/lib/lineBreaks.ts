@@ -7,7 +7,7 @@
  * fifth of the room and 1.3 letters counts as if it left the rest empty, and the last break splits no word. UIKit and a plain size
  * fill line after line, and so does English; there a text of two lines leaves no word alone on the second.
  */
-import { asides, HAN, isHan, isWide } from './marks.ts';
+import { APART, asides, HAN, isChineseApp, isHan, isWide } from './marks.ts';
 
 const OPENS = /[「『（《【〈([{“‘]/;
 const CLOSES = /[」』）》】〉…·%)\]}.,!?:;”’，。、：；？！]/;
@@ -18,8 +18,6 @@ const WIDTHS: [size: number, width: number][] = [[11, 0.9942], [12, 0.9932], [16
 /** Latin or a figure. */
 const LETTER = /^(?!\p{Script=Han})[\p{L}\d]/u;
 export const hanWidth = (size: number) => WIDTHS.find(([to]) => size <= to)![1];
-/** What `text-autospace` puts between Chinese and a letter or a figure. */
-const APART = 0.125;
 
 export interface Setting {
   /** The room of a line, in points. */
@@ -35,8 +33,10 @@ export interface Setting {
 /** Tells how wide a line is that holds the letters from one to another, in points. A space at its end counts for nothing; `behind` is what else stands in it. */
 export function rulerOf(text: string, { size, weight, measure }: Setting): (from: number, to: number, behind?: string) => number {
   const look = { weight, title: size > 19 };
-  const before = (line: string, i: number) => size * (asides(line, i, look)[0] + (isHan(line[i - 1]) && LETTER.test(line[i]!) ? APART : 0));
-  const after = (line: string, i: number) => size * (asides(line, i, look)[1] + (isHan(line[i + 1]) && LETTER.test(line[i]!) ? APART : 0));
+  // `text-autospace`, which theme.css has for Chinese only.
+  const apart = isChineseApp() ? APART : 0;
+  const before = (line: string, i: number) => size * (asides(line, i, look)[0] + (isHan(line[i - 1]) && LETTER.test(line[i]!) ? apart : 0));
+  const after = (line: string, i: number) => size * (asides(line, i, look)[1] + (isHan(line[i + 1]) && LETTER.test(line[i]!) ? apart : 0));
   // On one endless line: with which letter the run of each letter begins, and where; and where each letter ends.
   const runs: [first: number, left: number][] = [];
   const rights: number[] = [];

@@ -4,11 +4,12 @@ import { cut } from '../lib/fit';
 import { useLocale } from '../lib/i18n';
 import { UIKIT_SLOP, panClaims, past, usePan } from '../lib/gesture';
 import { useLatest } from '../lib/latest';
+import { isWide } from '../lib/marks';
 import { decay, prefersReducedMotion, rubberBand } from '../lib/springs';
 import { BackButton } from './bar';
 import { Motion } from './Motion';
 import { useNav, useShows } from './NavStack';
-import { drawn, han, setText, widthsOf } from './Lines';
+import { drawn, han, setText, TITLE, widthsOf } from './Lines';
 import { useSheet } from './overlays';
 import { endAsInIOS, restAt, restSharp } from './pageEnd';
 import { useReveal } from './reveal';
@@ -81,15 +82,17 @@ function LargeTitle({ children }: { children: string }) {
   useLayoutEffect(() => {
     const title = node.current!;
     const room = title.clientWidth;
-    const tight = Math.min(TIGHTEST, (title.scrollWidth - room) / children.length);
-    if (tight <= 0) return;
+    const over = title.scrollWidth - room;
+    if (over <= 0) return;
+    // Chinese keeps its room.
+    const tight = Math.min(TIGHTEST, over / [...children].filter((letter) => !isWide(letter)).length);
     const { fontWeight, fontFamily, fontSize } = getComputedStyle(title);
     const width = widthsOf(fontWeight, fontFamily);
     const size = parseFloat(fontSize);
     const [end] = cut(children, 0, { room, size, weight: 700, styled: false, measure: (part) => width(part, size) - (part === '…' ? 0 : tight * part.length) });
     setSet({ tight, end: tight === TIGHTEST ? end : undefined });
   }, [children]);
-  return <div className="page-large"><div ref={node} className="large-title bold one-line" style={{ letterSpacing: -set.tight, textOverflow: 'clip' }} aria-hidden="true">{drawn(children, [], set.end, undefined, true)}</div></div>;
+  return <div className="page-large"><div ref={node} className="large-title bold one-line" style={{ letterSpacing: -set.tight, textOverflow: 'clip' }} aria-hidden="true">{drawn(children, [], set.end, TITLE)}</div></div>;
 }
 
 /** UIKit's inline title: in the middle of the bar if it fits there, or else right after the leading button. */

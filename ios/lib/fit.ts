@@ -34,7 +34,10 @@ export function cut(text: string, start: number, setting: Setting): [end: number
   const line = text.slice(start).split('\n', 1)[0]!;
   const width = rulerOf(line, setting);
   const wide = (end: number) => width(0, end, '…') + (isWide(line[end]) ? hanWidth(size) * size : measure('…'));
-  const end = [...letterStarts(line), line.length].findLast((at) => !at || wide(at) + measure(/\s*$/.exec(line.slice(0, at))![0]) <= room) ?? 0;
+  // Nothing is tried far behind the room.
+  const places = [...letterStarts(line), line.length];
+  const behind = places.findIndex((at) => width(0, at) > room);
+  const end = places.slice(0, behind < 0 ? undefined : behind).findLast((at) => !at || wide(at) + measure(/\s*$/.exec(line.slice(0, at))![0]) <= room) ?? 0;
   return [start + end, wide(end)];
 }
 
@@ -45,8 +48,8 @@ export function fit(text: string, { lines, height = Infinity, least = 1, measure
     const setting: Setting = { ...rest, size, measure: (part) => measure(part, size) };
     return { size, setting, starts: lineBreaks(text, setting), most: Math.min(lines, Math.floor(height / ((UP + DOWN) * size))) };
   };
-  // A word that is broken does not fit, however many lines there are.
-  const fits = ({ starts, most }: ReturnType<typeof at>) => starts.length < most && starts.every((start) => places.has(start) || text[start - 1] === '\n');
+  // A word that is broken does not fit, however many lines there are, nor does a single letter that is too wide.
+  const fits = ({ starts, most, setting }: ReturnType<typeof at>) => starts.length < most && rulerOf(text, setting)(0, starts[0] ?? text.length) <= rest.room && starts.every((start) => places.has(start) || text[start - 1] === '\n');
   let set = at(1);
   if (least < 1 && !fits(set)) {
     let found: typeof set | undefined;

@@ -63,7 +63,7 @@ function TextRow({ row, section }: { row: Extract<Material, { kind: 'text' }>; s
   const text = row.text || `[${t('moodle_materials_image_label')}]`;
   const content = (
     <span className="material-text subheadline secondary">
-      <Clamped onCut={setCut}>{text}</Clamped>
+      <Clamped key={String(opens)} onCut={setCut}>{text}</Clamped>
       {opens ? <Disclosure /> : null}
     </span>
   );

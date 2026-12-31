@@ -9,7 +9,7 @@ export interface Look {
 }
 
 /** The English app gives each mark its full room and sets no Chinese apart. */
-const isChineseApp = () => typeof document === 'undefined' || document.documentElement.lang.startsWith('zh');
+export const isChineseApp = () => typeof document === 'undefined' || document.documentElement.lang.startsWith('zh');
 
 export const HAN = /\p{Script=Han}/u;
 export const MARK = /[，。、：；？！]/;
@@ -33,7 +33,7 @@ const MEETS = 0.487;
 const BEFORE_CLOSE: Record<string, number> = { '，': 0.216, '？': 0.067, '！': 0.067 };
 const BEFORE_MARK: Record<string, number> = { '？': 0.433, '！': 0.433 };
 /** Between Chinese and these after it or before it, as between it and a letter, and between a letter and these wide ones. */
-const APART = 0.125;
+export const APART = 0.125;
 const APART_AFTER = /[(@%/+·{}|~×→]/;
 const APART_BEFORE = /[)@%/+·{}|~×→]/;
 const APART_FROM_LETTERS = /[／～％＋]/;

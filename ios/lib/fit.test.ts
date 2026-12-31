@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DOWN, fit, UP, type Limits } from './fit.ts';
+import { cut, DOWN, fit, UP, type Limits } from './fit.ts';
 
 /** SF's letters at 10.5 points and a weight of 600, in em. They stand further apart the smaller they are. */
 const LETTERS: Record<string, number> = {
@@ -41,6 +41,20 @@ test('breaks a word or cuts the last line only at the least size', () => {
   assert.equal(set('人工智慧應用實作', { height: 20, lines: 2 }).lines, '人工智慧應…');
   assert.equal(set('人工智慧應用實作', { least: 1, lines: 1 }).lines, '人工智…');
   assert.equal(set('第一段\n第二段', { least: 1, lines: 1, room: 200 }).lines, '第一段…');
+});
+
+test('a single letter shrinks too', () => {
+  assert.equal(set('M', { room: 9, lines: 1 }).size, 9.75);
+});
+
+test('cuts a long text as soon as a short one', () => {
+  let asked = 0;
+  const counted = (text: string, size: number) => ((asked += text.length), measure(text, size));
+  const { end } = fit('Marketing Data Science '.repeat(400), { room: 60, lines: 1, size: 12.32, weight: 600, styled: false, measure: counted, least: 1 });
+  assert.ok(end! < 12);
+  asked = 0;
+  cut('Marketing'.repeat(1000), 0, { room: 60, size: 12.32, weight: 600, styled: false, measure: (text) => counted(text, 12.32) });
+  assert.ok(asked < 20_000, `${asked} letters measured`);
 });
 
 test('a text keeps to its room, however little there is', () => {

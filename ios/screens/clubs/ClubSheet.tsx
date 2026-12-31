@@ -20,7 +20,7 @@ function ClubSheet({ club }: { club: ClubOccurrence }) {
   const kind = { 社課或會議: t('class_table_club_activity_type_meeting'), 活動: t('class_table_club_activity_type_event') }[club.type ?? ''] ?? club.type ?? '';
   return (
     <Page title={club.clubName} heading="none" className="club-sheet">
-      <h1 className="title-2 bold lines">{setText(club.clubName, true)}</h1>
+      <h1 className="title-2 bold lines">{setText(club.clubName)}</h1>
       {club.name ? <p className="club-activity secondary">{club.name}</p> : null}
       <i className="detail-color" style={{ background: club.color }} />
       <EmphasisCards

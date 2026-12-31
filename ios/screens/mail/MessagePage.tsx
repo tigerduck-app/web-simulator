@@ -207,7 +207,7 @@ function Head({ mail }: { mail: Mail }) {
         <span className="message-date caption secondary" aria-label={spokenDateTime(mail.date, locale)}>{fullDateTime(mail.date)}</span>
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
-      <h1 className="title-2 bold lines">{setText(subject, true)}</h1>
+      <h1 className="title-2 bold lines">{setText(subject)}</h1>
       <People label={t('school_mail_details_to', '').trim()} people={mail.to} />
       <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />
     </div>
@@ -294,7 +294,7 @@ function linkified(body: string): ReactNode[] {
   for (const match of body.matchAll(LINKS)) {
     const [found] = match;
     const [scheme, rest] = found.split('://');
-    parts.push(<Fragment key={-from - 1}>{setLine(body.slice(from, match.index), undefined, false, found)}</Fragment>, (
+    parts.push(<Fragment key={-from - 1}>{setLine(body.slice(from, match.index), undefined, found)}</Fragment>, (
       <a key={match.index} role="link" tabIndex={0} className="message-link" data-url={rest ? found : `mailto:${found}`} data-dot={/w\.$/.test(body.slice(0, match.index + found.length + 1)) ? '' : undefined}>{rest ? <>{scheme}://<wbr />{rest}</> : found}</a>
     ));
     from = match.index + found.length;

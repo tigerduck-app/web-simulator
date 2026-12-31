@@ -172,10 +172,10 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
         {room ? (
           <span className={state ? 'tt-room tt-state' : moved ? 'tt-room tt-moved' : 'tt-room'} data-marked={mark ? '' : undefined}>
             {moved ? <Icon name={sf('arrow.left.arrow.right', 'bold')} size={8.38 * size} /> : null}
-            <Shrunk least={0.6} fits={`${size} ${days.length}`}>{room}</Shrunk>
+            <Shrunk least={0.6} fits={`${size} ${columnOf(weekday).width}`}>{room}</Shrunk>
           </span>
         ) : null}
-        {newTime ? <span className="tt-room tt-moved tt-time"><Icon name={sf('clock.fill', 'bold')} size={8.38 * size} /><Shrunk least={0.6} fits={`${size} ${days.length}`} className="digits">{newTime}</Shrunk></span> : null}
+        {newTime ? <span className="tt-room tt-moved tt-time"><Icon name={sf('clock.fill', 'bold')} size={8.38 * size} /><Shrunk least={0.6} fits={`${size} ${columnOf(weekday).width}`} className="digits">{newTime}</Shrunk></span> : null}
         {notes.length ? <span className="tt-note"><Icon name={sf('bubble.left.fill')} size={10} /></span> : null}
         {mark ? <span className="tt-mark">{mark === 'due' ? <Icon name={sf('book.fill')} size={8} /> : <IgnoredMark />}</span> : null}
         {outlined && !tiles ? <i className="tt-outline" /> : null}
@@ -231,7 +231,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
             onClick={() => onClub(club)}
           >
             <BlockName name={club.clubName} bottom lines={3} size={size} middle={column.middle + 1.5} from={top} width={column.width - 3} height={height} />
-            <span className="tt-room"><Shrunk least={0.6} fits={`${size} ${days.length}`}>{club.location}</Shrunk></span>
+            <span className="tt-room"><Shrunk least={0.6} fits={`${size} ${column.width}`}>{club.location}</Shrunk></span>
             {lineOver(taipei(club.start).weekday, top, height)}
           </Pressable>
         );
