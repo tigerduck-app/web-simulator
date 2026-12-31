@@ -10,7 +10,8 @@ steps, and compare what each shows. Everything they write goes to `.cache/`, whi
 | `node fidelity/shoot.mjs [--variant ...] [--diff] [--steps] [screen...]` | Shoots the simulator, compares, and prints each screen's result |
 | `node fidelity/shoot.mjs --stop` | Shuts down the Xcode simulators that `shoot.mjs` leaves running |
 | `node fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
-| `npm run texts` | After a text changed: copies the app's texts, opens every screen in Chrome, asks iOS where it breaks each text and writes `ios/lines.json`, in some ten minutes. `node fidelity/texts.mjs [screen...]` asks for some screens only. Needs `npm run dev` and an Xcode simulator that `shoot.mjs` made |
+| `npm run texts` | After a text changed: copies the app's texts, opens every screen in Chrome, asks iOS where it breaks each text and writes `ios/lines.json`, in a minute or two. `node fidelity/texts.mjs [screen...]` asks for some screens only. Needs an Xcode simulator that `shoot.mjs` made |
+| `node fidelity/changed.mjs [--base main] [--variant ...]` | Tells which screens what was changed since a commit can have altered, in some four minutes and without Xcode, as `shoot.mjs` takes them: `node fidelity/changed.mjs \| xargs node fidelity/shoot.mjs --simulators 4 --diff` |
 | `node fidelity/motion.mjs [--again] [--frames] [motion...]` | Compares how the app and the simulator move. `--frames` prints every moment, `--again` measures the movie anew |
 | `uv run --quiet fidelity/align.py <variant> <screen>` | How many points each text and icon is off |
 | `uv run --quiet fidelity/symbols.py [symbol...]` | Finds where the app draws its symbols between the pixels, from the last shots, for `npm run icons` |
@@ -81,6 +82,7 @@ its shot tells whether the control still took it. Compare it with
 | `reference/<version>/motion/<motion>.curves.json` | What `motion.mjs` measured in it |
 | `shots/<variant>/<screen>.png`, `.json` | The same for the simulator |
 | `results/<variant>/<screen>.json` | `{ "whole", "worst": { "share", "x", "y" }, "over", "controls": [...], "error", "at" }`. `over` counts the blocks above 3%, `controls` lists those missing or moved, and `error` is there when a step failed, which fails the screen |
+| `drawn/<commit>/<variant>-<tools>/<screen>.png`, `.json` | What `changed.mjs` drew of a commit, 180 MB for each variant. `drawn/now/` holds the files as they are |
 | `diff/<variant>/<screen>.png` | The app, the simulator, and what differs in red with the worst block outlined |
 | `steps/<variant>/<screen>-<n>.png` | The simulator after `n` steps |
 | `reference/version` | The reference version's tag |
@@ -144,6 +146,18 @@ is compared. `follow` names what to compare in one:
 
 The app pours a low menu in one of two ways, by chance: the glass falls far, or hardly. The simulator does what the app
 does more often, and `unlike` of a motion lists the takes that show the other way, which are not compared.
+
+## The page on the Mac
+
+`browser.mjs` opens every screen for `texts.mjs`, in Chrome, and for `changed.mjs`, in Playwright's WebKit
+(`npx playwright-core install webkit`). It builds the page and serves it itself, so it needs no dev server and sees no edit
+made meanwhile. Screens that lie on the way to another are taken in passing. Time goes by with the frames and stands still
+while something is fetched, what a step waits for comes as soon as nothing moves, and a countdown stands: two drawings of the
+same files are then the same but for WebKit's rounding, by 2 of 255 at most. The caret is not drawn.
+
+`changed.mjs` compares with its own drawing of the base commit, made once and kept under `.cache/drawn/<commit>/`, beside
+the last one of the files as they are in `.cache/drawn/now/`. A screen counts as changed when a pixel is further off than that
+or an element has another label, value or frame. What only iOS draws differently from WebKit on the Mac, it cannot see.
 
 ## The simulator's page
 

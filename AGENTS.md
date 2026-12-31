@@ -97,5 +97,5 @@ most four at a time for each tool, one for each variant. Never stop another sess
 ## Checks
 
 `npm run typecheck`, `npm test` (with `npm run dev` up, for `embed/embed.test.mjs` tries fingers, keys and hosts in Chrome),
-`npm run build`, and the board. Commits are signed (`git commit -S`),
+`npm run build`, and the board. `node fidelity/changed.mjs` names the screens a change can have altered, to be shot again. Commits are signed (`git commit -S`),
 in English, `feat(Scope): short description` with bullets, and `git add` names each path.
