@@ -64,7 +64,7 @@ def compare(job):
         size = "{1} x {0}".format
         return {"error": f"the app's shot is {size(*app.shape)}, the simulator's {size(*web.shape)}"}
     if job.get("most"):
-        return {"most": int(np.abs(app - web).max())}
+        return {"most": int(without(np.abs(app - web), job.get("ignore", [])).max())}
     mask = differing(app, web, job.get("ignore", []))
     height, width = mask.shape
     shares = {(x, y): float(mask[y:y + BLOCK, x:x + BLOCK].mean()) for y in starts(0, height) for x in starts(0, width)}
@@ -73,7 +73,6 @@ def compare(job):
         "whole": float(mask.mean()),
         "worst": {"share": share, "x": x // SCALE, "y": y // SCALE},
         "over": sum(share > BLOCK_LIMIT for share in shares.values()),
-        "most": int(without(np.abs(app - web), job.get("ignore", [])).max()),
     }
     if job.get("diff"):
         picture(app, web, mask, result["worst"], job["diff"])

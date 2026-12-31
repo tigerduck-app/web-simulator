@@ -82,7 +82,7 @@ async function hasChanged(variant, name) {
   if (![before, after].every((path) => existsSync(`${path}.png`) && existsSync(`${path}.json`))) return true;
   if (readFileSync(`${before}.json`, 'utf8') !== readFileSync(`${after}.json`, 'utf8')) return true;
   // iOS draws glass anew each time, up to two steps of 255 apart.
-  const { most = 255 } = await pixels.ask({ app: `${before}.png`, web: `${after}.png`, ignore: [INDICATOR] });
+  const { most = 255 } = await pixels.ask({ app: `${before}.png`, web: `${after}.png`, ignore: [INDICATOR], most: true });
   return most > 2;
 }
 
