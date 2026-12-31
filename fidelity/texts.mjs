@@ -21,8 +21,7 @@ async function collect() {
   const failed = [];
   await visit(() => chromium.launch({ channel: 'chrome' }), root, jobs, ({ id, variant }, { error, errors, elements }) => {
     for (const { kind, value, label } of elements) if (kind === 'lines') seen.add(`${value} ${label}`);
-    // Without motion a page may leave while React still draws, which React minds and nothing else does.
-    for (const one of [error, ...errors]) if (one && !one.startsWith('flushSync')) failed.push(`${id} ${variant}: ${one}`);
+    for (const one of [error, ...errors]) if (one) failed.push(`${id} ${variant}: ${one}`);
   });
   return { seen, failed, isPart: positionals.length > 0 || languages.size < 2 };
 }

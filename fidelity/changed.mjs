@@ -2,7 +2,8 @@
 // Which screens a change can have altered, as shoot.mjs takes them: changed.mjs [--base main] [--variant a,b]
 //   node fidelity/changed.mjs | xargs node fidelity/shoot.mjs --simulators 4 --diff
 // It draws every screen in WebKit on the Mac and compares it with its own drawing of the base commit. That one is kept under
-// .cache/drawn/<commit>/, and the last one of the files as they are in .cache/drawn/now/.
+// .cache/drawn/<commit>/, and the last one of the files as they are in .cache/drawn/now/. Both are built with the packages that are
+// installed: an update of one shows nothing.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';

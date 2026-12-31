@@ -26,7 +26,8 @@ export function prepare(now) {
   const report = console.error;
   console.error = (...args) => {
     const [text, ...rest] = args;
-    errors.push([String(text).replace(/%[sdioO]/g, () => rest.shift()), ...rest].join(' '));
+    // Without motion a page can be left while it is drawn, which React does a little later.
+    if (!String(text).startsWith('flushSync')) errors.push([String(text).replace(/%[sdioO]/g, () => rest.shift()), ...rest].join(' '));
     report.apply(console, args);
   };
 

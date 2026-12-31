@@ -239,7 +239,7 @@ async function shootAll(phone) {
       if (!pass && !job.again && (shot.isKept || jobs.length > most * PAGES)) return void again.push({ ...job, again: true });
       const [line, ...rest] = text.split('\n');
       console.log([`${line}  ${time}`, ...rest, ...new Set(shot.errors.map((error) => `    page: ${error}`))].join('\n'));
-      if (!pass) process.exitCode = 1;
+      if (!pass || shot.errors.length) process.exitCode = 1;
     }));
   }
 }
