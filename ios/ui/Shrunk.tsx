@@ -23,5 +23,6 @@ export function Shrunk({ children, least, fits, className }: { children: string;
     // Cut between two letters, with no space before the dots.
     for (let end = children.length - 1; !fitsAt(scale) && end > 0; end -= 1) letters.data = `${children.slice(0, end).trimEnd()}…`;
   }, [children, least, fits]);
-  return <span ref={node} className={className ? `one-line ${className}` : 'one-line'}><span>{children}</span></span>;
+  // It sets its own dots: the browser would cut a text that is wider by the hair allowed above.
+  return <span ref={node} className={className ? `one-line ${className}` : 'one-line'} style={{ textOverflow: 'clip' }}><span>{children}</span></span>;
 }

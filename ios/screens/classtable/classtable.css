@@ -100,7 +100,7 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .menu-lifted .tt-pastel .tt-room { translate: 0.1px -0.17px; letter-spacing: -0.06px; }
 .menu-lifted .tt-course.tt-pastel .tt-name:lang(en) { margin-inline: 0.15px -0.15px; line-height: 1.21; letter-spacing: 0.02px; }
 .tt-pastel .tt-name { font-weight: 500; }
-.tt-pastel .tt-name:lang(en) { letter-spacing: 0.014px; }
+.tt-pastel .tt-name:lang(en) { letter-spacing: 0.013px; }
 .tt-day[data-shrunk] { font-size: 9px; }
 .tt-club.tt-pastel .tt-name-cut:lang(en) { margin-left: 0.1px; }
 
