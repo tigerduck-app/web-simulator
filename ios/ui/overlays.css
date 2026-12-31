@@ -182,7 +182,7 @@
 :root[data-theme='dark'] :is(.alert, .dialog):not(.alert-leaving):has(> [data-glass-drawn]:not(.menu-pouring)) .alert-button-destructive { mix-blend-mode: screen; color: rgb(255 73 76); text-shadow: 0 0 0.3px currentColor; }
 :root[data-theme='dark'] .alert .alert-button-destructive { animation: red-alone 0.35s; }
 @keyframes red-alone { from, to { mix-blend-mode: normal; color: #ff696c; } }
-.dialog .alert-message { --pitch: 20px; --cut: -1px; margin: 6.67px 0 -1px; }
+.dialog .alert-message { --pitch: 20px; margin: 6.67px 0 -1px; }
 .dialog .alert-buttons { margin-top: 20.33px; }
 .dialog h2 + .alert-buttons { margin-top: 18.33px; }
 /* A question without a message under it is set like one. */

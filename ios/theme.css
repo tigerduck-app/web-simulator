@@ -157,6 +157,8 @@ body {
 :root:lang(en) body { text-autospace: no-autospace; }
 /* iOS's medium and semibold: of PingFang at 500 and 600, of SF at 510 and 590, which are as wide as iOS's letters only there. */
 :root { --medium: 500; --semibold: 600; }
+/* How high iOS makes one line of a text, for the size of the element that uses it: SF's own height, up to the next pixel. */
+:root { --line-height: round(up, 1.19336em, 1px / 3); --pitch: 22px; }
 :root:lang(en), .digits { --medium: 510; --semibold: 590; }
 h1,
 h2,
@@ -202,19 +204,19 @@ textarea {
   display: none !important;
 }
 
-.large-title { font-size: 34px; line-height: 40.67px; --pitch: 41px; --cut: -0.16px; }
-.title-1 { font-size: 28px; line-height: 33.67px; --pitch: 34px; --cut: -0.16px; }
-.title-2 { font-size: 22px; line-height: 26.33px; --pitch: 28px; --cut: -0.84px; }
-.title-3 { font-size: 20px; line-height: 24px; --pitch: 25px; --cut: -0.5px; }
-.headline { font-size: 17px; line-height: 20.33px; --pitch: 22px; --cut: -0.84px; font-weight: var(--semibold); }
-.body { font-size: 17px; line-height: 20.33px; --pitch: 22px; }
-.callout { font-size: 16px; line-height: 19.33px; --pitch: 21px; --cut: -0.84px; }
-.subheadline { font-size: 15px; line-height: 18px; --pitch: 20px; --cut: -1.0px; }
-.footnote { font-size: 13px; line-height: 15.67px; --pitch: 18px; --cut: -1.17px; }
-.caption { font-size: 12px; line-height: 14.33px; --pitch: 16px; --cut: -0.83px; }
-.caption-2 { font-size: 11px; line-height: 13.33px; --pitch: 13.33px; --cut: 0.0px; }
+.large-title { font-size: 34px; line-height: var(--line-height); --pitch: 41px; }
+.title-1 { font-size: 28px; line-height: var(--line-height); --pitch: 34px; }
+.title-2 { font-size: 22px; line-height: var(--line-height); --pitch: 28px; }
+.title-3 { font-size: 20px; line-height: var(--line-height); --pitch: 25px; }
+.headline { font-size: 17px; line-height: var(--line-height); --pitch: 22px; font-weight: var(--semibold); }
+.body { font-size: 17px; line-height: var(--line-height); --pitch: 22px; }
+.callout { font-size: 16px; line-height: var(--line-height); --pitch: 21px; }
+.subheadline { font-size: 15px; line-height: var(--line-height); --pitch: 20px; }
+.footnote { font-size: 13px; line-height: var(--line-height); --pitch: 18px; }
+.caption { font-size: 12px; line-height: var(--line-height); --pitch: 16px; }
+.caption-2 { font-size: 11px; line-height: var(--line-height); --pitch: 13px; }
 /* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. */
-.lines { line-height: var(--pitch, 22px); margin-block: var(--cut, -0.83px); white-space: pre-line; }
+.lines { line-height: var(--pitch); margin-block: calc((var(--line-height) - var(--pitch)) / 2); white-space: pre-line; }
 .medium { font-weight: var(--medium); }
 .semibold { font-weight: var(--semibold); }
 .bold { font-weight: 700; }

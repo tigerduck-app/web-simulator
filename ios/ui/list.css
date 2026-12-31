@@ -12,7 +12,7 @@
 .list-footer { padding: 8px 36px 6px; color: var(--label-2); }
 .list-footer > .lines + .lines { margin-top: 3.83px; }
 /* A footer's lines stand closer than the same text elsewhere. */
-.list-footer .lines { --pitch: 16px; --cut: -0.17px; }
+.list-footer .lines { --pitch: 16px; }
 .list-card { margin: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); overflow: hidden; }
 /* A single row is no higher than its two corners, which iOS then rounds like a capsule's. */
 .list-card:has(> .list-row:only-child > :is(.list-texts, .list-picker, .text-field), > .people-row:only-child, > .search-failed) { border-radius: 26.17px; corner-shape: var(--capsule); }

@@ -3,8 +3,6 @@
 /* What stands around a search's rows. */
 .settings-page .nothing-found { margin-top: 49.33px; }
 .settings-page .nothing-found:lang(en) { margin-top: 50px; }
-/* The licences are many rows of two lines, so that a 32nd of a point too much in each would show. */
-.settings-page .list-subtitle { --cut: -0.85px; }
 /* There the list leaves no room of its own under the field's row. */
 .search-row:has(> .search-field):has(+ .settings-page) { padding: 11.67px 16px 8px; }
 /* They come right under the search field's row, without the room of a section with a header. */
@@ -26,7 +24,7 @@
 .settings-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* The card of a single row is a capsule, here too. */
 .list-card:has(> .list-row:only-child > .settings-mono) { border-radius: 26.17px; corner-shape: var(--capsule); }
-.settings-license { line-height: var(--pitch); margin-block: var(--cut); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.settings-license { line-height: var(--pitch); margin-block: calc((var(--line-height) - var(--pitch)) / 2); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .settings-license > * { min-height: var(--pitch); margin-block: 0; white-space: pre-wrap; }
 .settings-markdown { white-space: pre-wrap; overflow-wrap: anywhere; }
 .settings-pair { flex: 1; display: flex; justify-content: space-between; }

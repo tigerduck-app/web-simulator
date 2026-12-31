@@ -126,7 +126,7 @@
 .compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4.33px 4px; padding-bottom: 8px; }
 /* The mark of a wrong one makes its line lower. */
 .compose-flow:has([data-wrong]) { position: relative; top: 1.67px; }
-.compose-person { max-width: 100%; line-height: 20.33px; color: var(--accent); word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
+.compose-person { max-width: 100%; line-height: var(--line-height); color: var(--accent); word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
 .compose-person[data-wrong] { display: flex; align-items: center; gap: 2px; color: var(--tint-red); }
 .compose-person[data-wrong] > * { position: relative; top: 1.33px; }
 /* As wide as what is typed, so that a long address takes a line of its own. */
