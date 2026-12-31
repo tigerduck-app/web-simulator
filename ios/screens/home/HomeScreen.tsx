@@ -6,7 +6,7 @@ import { k, useLocale } from '../../lib/i18n';
 import { later } from '../../lib/later';
 import { SNAPPY, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
-import { hhmm, monthDay, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
+import { dateTime, hhmm, spokenShortDate, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Disclosure, HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
@@ -186,7 +186,8 @@ function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Ass
   const courseName = useCourseName(item);
   const star = ignored ? '*' : '';
   const past = item.due <= now;
-  const absolute = `${monthDay(item.due)} ${hhmm(item.due)}`;
+  const absolute = dateTime(item.due, now);
+  const spoken = `${spokenShortDate(item.due, locale, now)} ${hhmm(item.due)}`;
   const color = item.submitted ? 'var(--tint-green)' : ignored ? 'var(--text-2)' : past ? 'var(--red-text)' : 'var(--text)';
   const status = item.submitted
     ? t('assignment_status_submitted')
@@ -201,7 +202,7 @@ function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Ass
   // One time stands beside both lines; two go one to each.
   if (past) {
     return (
-      <Pressable press="card" className="home-assignment home-single card" {...row} aria-label={[item.title, courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
+      <Pressable press="card" className="home-assignment home-single card" {...row} aria-label={[item.title, courseName, `${spoken}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
         <span>
           {title}
           <span className="caption secondary one-line">{courseName}</span>
@@ -213,7 +214,7 @@ function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Ass
   }
   const left = relative(t, item.due - now);
   return (
-    <Pressable press="card" className="home-assignment card" {...row} aria-label={[item.title, courseName, left, absolute, status].filter(Boolean).join(', ')}>
+    <Pressable press="card" className="home-assignment card" {...row} aria-label={[item.title, courseName, left, spoken, status].filter(Boolean).join(', ')}>
       <span className="home-line">
         {title}
         <span className="caption" style={{ color }}>{left}{star}</span>

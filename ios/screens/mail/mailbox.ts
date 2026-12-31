@@ -1,7 +1,7 @@
 import { demo, demoTime, text, type DemoAddress, type DemoMail, type DemoText } from '../../lib/demo';
 import { k, type Locale, type Translate } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
-import { DAY_MS, hhmm, monthDay, startOfTaipeiDay, taipei } from '../../lib/time';
+import { DAY_MS } from '../../lib/time';
 import type { Address } from './addresses';
 
 /** The app's MailFolderRole. */
@@ -128,14 +128,6 @@ export const senderOf = (mail: Mail, t: Translate) => mail.from.name?.trim() || 
 /** The language of a Chinese name in the English app, where iOS takes it from its font for simplified Chinese. */
 export const langOf = (name: string, locale: Locale) => (locale === 'en' && /\p{Script=Han}/u.test(name) ? 'zh-Hans' : undefined);
 export const subjectOf = (mail: Mail, t: Translate, locale: Locale) => text(mail.subject, locale).trim() || t('school_mail_no_subject');
-
-/** The app's MailDateFormatter: the time of a mail of today, else its day. */
-export const listDate = (date: number, now: number) =>
-  startOfTaipeiDay(date) === startOfTaipeiDay(now) ? hhmm(date) : monthDay(date);
-export function detailDate(date: number): string {
-  const { year, month, day } = taipei(date);
-  return `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')} ${hhmm(date)}`;
-}
 
 const BLOCKS = new Set(['P', 'DIV', 'LI', 'TR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'TABLE', 'UL', 'OL', 'DL', 'DT', 'DD', 'HR', 'CENTER']);
 

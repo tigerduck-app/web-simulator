@@ -1,0 +1,2 @@
+/* SwiftUI's `color.gradient`. */
+.avatar { flex: none; display: grid; place-content: center; border-radius: 50%; background: linear-gradient(color-mix(in srgb, var(--of), #fff 16%), var(--of)); color: #fff; font-family: var(--rounded); font-weight: 600; line-height: 1; white-space: nowrap; }

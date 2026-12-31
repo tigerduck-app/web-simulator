@@ -4,7 +4,7 @@ import { fileSize } from '../../lib/fileSize';
 import { k, translator, type Locale, type Translate } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
 import type { Settings } from '../../lib/settings';
-import { taipei } from '../../lib/time';
+import { shortDate } from '../../lib/time';
 import { sf, type Symbol } from '../../ui/Icon';
 
 /** The discussions the student has opened here, which are read from then on. */
@@ -31,17 +31,12 @@ export function displayName(fullName: string): string {
   const at = fullName.indexOf('@');
   return (at < 0 ? '' : fullName.slice(at + 1).trim()) || fullName.trim();
 }
-
-/** `M/d`, or `yyyy/MM/dd` for another year. */
-export function moodleDate(ms: number, now: number): string {
-  const { year, month, day } = taipei(ms);
-  return year === taipei(now).year ? `${month}/${day}` : [year, month, day].map((part) => String(part).padStart(2, '0')).join('/');
-}
+const idIn = (fullName: string) => fullName.match(/^([^@]+)@/)?.[1].trim();
 
 const tag = (locale: Locale) => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
 
 /** The app's `Date.FormatStyle(date: .long, time: .shortened)`, which VoiceOver reads. */
-export function spokenDate(ms: number, locale: Locale): string {
+export function spokenLong(ms: number, locale: Locale): string {
   const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag(locale), { ...options, timeZone: 'Asia/Taipei' }).format(ms);
   return [part({ dateStyle: 'long' }), part({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })].join(locale === 'en' ? ' at ' : ' ');
 }
@@ -86,7 +81,7 @@ export const symbolOf = (kind: FileKind) => ({ name: KINDS[kind][0], color: KIND
 
 export function fileSubline(file: { name: string; size?: number; modified?: string }, created: number | null, now: number): string {
   const modified = demoTime(file.modified) ?? created;
-  return [modified === null ? '' : moodleDate(modified, now), fileSize(file.size ?? 0), extensionOf(file.name).toUpperCase()].filter(Boolean).join(' · ');
+  return [modified === null ? '' : shortDate(modified, now), fileSize(file.size ?? 0), extensionOf(file.name).toUpperCase()].filter(Boolean).join(' · ');
 }
 
 /* ---------- Members ---------- */
@@ -162,6 +157,8 @@ export interface Post {
   parent?: number;
   created: number;
   author: string;
+  /** The student ID in the author's name. */
+  studentId?: string;
   authorId?: number;
   html: string;
   files: MoodleFile[];
@@ -185,6 +182,7 @@ function postOf(post: Omit<MoodlePost, 'id'> & { id: number }, locale: Locale): 
     parent: post.parent,
     created: demoTime(post.created) ?? 0,
     author: displayName(text(post.author, locale)),
+    studentId: idIn(text(post.author, locale)),
     authorId: post.authorId,
     html: text(post.message, locale),
     files: post.attachments ?? [],

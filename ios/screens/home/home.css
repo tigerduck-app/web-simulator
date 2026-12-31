@@ -15,6 +15,9 @@
 .slider-card[data-dim]::after { opacity: 0.3; }
 .slider-card-top { display: flex; justify-content: space-between; gap: 4px; }
 .slider-card-top b { opacity: 0.7; font-weight: 600; }
+.slider-card-top .changed-room { opacity: 1; }
+.slider-card[data-cancelled] :is(b > span, .headline) { text-decoration: line-through; }
+.slider-card[data-cancelled] .slider-card-place { font-weight: 600; }
 .slider-card-top small { font-size: 11px; opacity: 0.5; }
 /* Room for the line under an assessment's name, which `one-line` would cut. */
 .slider-card .headline { padding-bottom: 3px; margin-bottom: -3px; }

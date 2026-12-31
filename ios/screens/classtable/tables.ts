@@ -2,15 +2,13 @@ import { useCallback, useMemo } from 'react';
 import shortNames from '../../../demo/short-names.json';
 import { hex, readable } from '../../lib/accent';
 import type { Assignment } from '../../lib/assignments';
-import { demo, moodleCourse, text, type DemoCourse, type DemoPenPal } from '../../lib/demo';
+import { demo, moodleCourse, text, type Allows, type DemoCourse, type DemoPenPal, type Shared } from '../../lib/demo';
 import { useLocale, type Locale } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
 import { currentTerm, PALETTE, termsBefore, type Term } from '../../lib/schedule';
 
 /** Where the switcher lists someone: in the double tap's rotation, in the long press's menu on their own, or under Other. */
 export type Placement = 'rotation' | 'longPress' | 'other';
-/** What a pen pal lets another see. */
-export type Shared = 'classTable' | 'clubs' | 'assignments';
 
 /** Someone else's class table: a classmate's, imported once, or a pen pal's, which stays current. */
 export interface Person {
@@ -19,7 +17,7 @@ export interface Person {
   nickname?: string;
   placement: Placement;
   /** What this pen pal may see of the student; absent on a classmate. */
-  allows?: Record<Shared, boolean>;
+  allows?: Allows;
 }
 
 interface Tables {
@@ -28,7 +26,7 @@ interface Tables {
   shown: string | null;
   previous?: string | null;
   ownNickname: string;
-  /** The term picked, whoever's table it was picked on, until it is the current one. The others' tables have only the current one. */
+  /** The term picked on the student's own table, until it is the current one. The others' tables have only the current one. */
   term: Term | null;
   names: Record<string, Partial<Record<Locale, string>>>;
   colors: Record<string, string>;
@@ -38,16 +36,24 @@ interface Tables {
 }
 
 export const OWN_ID = demo.studentId;
-const penPal = demo.penPal;
+const EVERYTHING: Allows = { latest_class_table: true, past_class_tables: true, clubs: true, assignments: true };
+const PLACEMENTS: Record<NonNullable<DemoPenPal['placement']>, Placement> = { rotation: 'rotation', longPressMenu: 'longPress', other: 'other' };
+export const penPalData = (id: string | null) => demo.penPals?.find(({ studentId }) => studentId === id);
+/** The app's PenPalRecord.mayRead. */
+export function mayRead(penPal: DemoPenPal, shared: 'clubs' | 'assignments' | 'classTable'): boolean {
+  const allows = penPal.allowsMe ?? EVERYTHING;
+  const tables = allows.latest_class_table || allows.past_class_tables;
+  return !penPal.pausedBy && (shared === 'clubs' ? allows.clubs : tables && (shared === 'classTable' || allows.assignments));
+}
 const store = phoneState<Tables>('ClassTables', () => ({
   people: [
     ...(demo.classmates ?? []).map(({ studentId }): Person => ({ id: studentId, placement: 'rotation' })),
-    ...(penPal ? [{ id: penPal.studentId, placement: 'rotation', allows: { classTable: true, clubs: true, assignments: true } } as Person] : []),
+    ...(demo.penPals ?? []).map(({ studentId, placement = 'rotation', iAllow = EVERYTHING }): Person => ({ id: studentId, placement: PLACEMENTS[placement], allows: iAllow })),
   ],
   shown: null,
   ownNickname: '',
   term: null,
-  names: {},
+  names: Object.fromEntries((demo.courses ?? []).flatMap(({ courseNo, customName }) => (customName ? [[courseNo, { zh: text(customName, 'zh'), en: text(customName, 'en') }]] : []))),
   colors: Object.fromEntries((demo.courses ?? []).flatMap((course) => (course.colorHex ? [[course.courseNo, course.colorHex]] : []))),
   deleted: new Set(),
 }));
@@ -85,20 +91,26 @@ function freshColors(courseNos: string[]): Record<string, string> {
   return colors;
 }
 
+/** The school's courses of the student's own in `term`, by the current one's `now`; of the current term with the one they left at the end. */
+function taken(term: Term | null, now = Date.now()): DemoCourse[] {
+  if (!term || sameTerm(term, currentTerm(now))) return [...(demo.courses ?? []), ...(demo.withdrawnCourses ?? []).map((course) => ({ ...course, withdrawn: true }))];
+  return demo.pastTerms?.find(({ termsAgo }) => sameTerm(termsBefore(currentTerm(now), termsAgo), term))?.courses ?? [];
+}
+
 export const termLabel = (term: Term) => `${term.year}-${term.semester}`;
 export const sameTerm = (a: Term, b: Term) => a.year === b.year && a.semester === b.semester;
 
-const defaultNickname = (id: string, locale: Locale) => (id === penPal?.studentId ? text(penPal.name, locale) : id);
-const firstNickname = (id: string, locale: Locale) => {
-  const classmate = demo.classmates?.find((one) => one.studentId === id);
-  return classmate ? text(classmate.nickname, locale) : defaultNickname(id, locale);
-};
+const defaultNickname = (id: string, locale: Locale) => text(penPalData(id)?.name, locale) || id;
+const firstNickname = (id: string, locale: Locale) =>
+  text((demo.classmates?.find((one) => one.studentId === id) ?? penPalData(id))?.nickname, locale) || defaultNickname(id, locale);
 
 export interface ShownPerson extends Person {
   name: string;
   /** The name an empty nickname stands for. */
   fallback: string;
   isPenPal: boolean;
+  /** Shares nothing for now. */
+  isPaused: boolean;
 }
 
 export function useClassTables() {
@@ -111,6 +123,7 @@ export function useClassTables() {
       name: person.nickname ?? firstNickname(person.id, locale),
       fallback: defaultNickname(person.id, locale),
       isPenPal: person.allows !== undefined,
+      isPaused: penPalData(person.id)?.pausedBy !== undefined,
     })),
     [tables.people, locale]
   );
@@ -138,7 +151,12 @@ export function useClassTables() {
       }),
       allow: (id: string, shared: Shared, on: boolean) =>
         update((all) => ({ people: all.people.map((one) => (one.id === id && one.allows ? { ...one, allows: { ...one.allows, [shared]: on } } : one)) })),
-      pickTerm: (term: Term | null) => update(() => ({ term })),
+      /** A course without a color takes a free one when its term first shows. */
+      pickTerm: (term: Term | null) => update((all) => {
+        const colors = { ...all.colors };
+        for (const { courseNo } of taken(term).toSorted((a, b) => (a.courseNo < b.courseNo ? -1 : 1))) colors[courseNo] ??= unusedColor(courseNo, new Set(Object.values(colors)));
+        return { term, colors };
+      }),
       renameCourse: (courseNo: string, locale: Locale, name: string | undefined) => update((all) => ({ names: { ...all.names, [courseNo]: { ...all.names[courseNo], [locale]: name } } })),
       setColor: (courseNo: string, color: string) => update((all) => ({ colors: assignColor(all.colors, courseNo, color) })),
       resetColors: () => update((all) => ({ colors: freshColors((demo.courses ?? []).map(({ courseNo }) => courseNo).filter((courseNo) => !all.deleted.has(courseNo))) })),
@@ -146,7 +164,10 @@ export function useClassTables() {
       relabel: (names: boolean) => update((all) => ({ relabeled: names ? 'names' : all.relabeled ?? 'rooms' })),
       deleteCourse: (courseNo: string) => update((all) => ({ deleted: new Set([...all.deleted, courseNo]) })),
       /** The app clears the term and asks the school for it again, which never answers the demo account. */
-      reset: () => update(() => ({ deleted: new Set((demo.courses ?? []).map(({ courseNo }) => courseNo)), names: {} })),
+      reset: (term: Term | null) => update((all) => {
+        const gone = taken(term).map(({ courseNo }) => courseNo);
+        return { deleted: new Set([...all.deleted, ...gone]), names: Object.fromEntries(Object.entries(all.names).filter(([courseNo]) => !gone.includes(courseNo))) };
+      }),
     };
   }, [update]);
 
@@ -165,22 +186,22 @@ function relabel(course: DemoCourse, names: boolean): DemoCourse {
   };
 }
 
-/** The student's courses this term under the names the school gives them. */
-export function useSchoolCourses(): DemoCourse[] {
+/** The student's courses of a term, this one without any, under the names the school gives them. */
+export function useSchoolCourses(term: Term | null = null): DemoCourse[] {
   const [{ deleted, relabeled }] = store.useValue();
   const { locale } = useLocale();
   return useMemo(() => {
-    const courses = (demo.courses ?? []).filter(({ courseNo }) => !deleted.has(courseNo));
+    const courses = taken(term).filter(({ courseNo, withdrawn }) => !withdrawn && !deleted.has(courseNo));
     // The app keeps the courses of each language apart, and only the English ones have these settings.
     return relabeled && locale === 'en' ? courses.map((course) => relabel(course, relabeled === 'names')) : courses;
-  }, [deleted, relabeled, locale]);
+  }, [deleted, relabeled, locale, term]);
 }
 
 /** The same courses, as renamed and recolored here. */
-export function useOwnCourses(): DemoCourse[] {
+export function useOwnCourses(term: Term | null = null): DemoCourse[] {
   const [{ names, colors }] = store.useValue();
   const { locale } = useLocale();
-  const courses = useSchoolCourses();
+  const courses = useSchoolCourses(term);
   return useMemo(
     () => courses.map((course) => ({
       ...course,
@@ -188,6 +209,15 @@ export function useOwnCourses(): DemoCourse[] {
       colorHex: colors[course.courseNo] ?? unusedColor(course.courseNo, new Set()),
     })),
     [courses, names, colors, locale]
+  );
+}
+
+/** The courses the student has left, which a setting brings back to the table. */
+export function useWithdrawnCourses(term: Term | null): DemoCourse[] {
+  const [{ deleted, colors }] = store.useValue();
+  return useMemo(
+    () => taken(term).filter(({ courseNo, withdrawn }) => withdrawn && !deleted.has(courseNo)).map((course) => ({ ...course, colorHex: colors[course.courseNo] ?? unusedColor(course.courseNo, new Set()) })),
+    [term, deleted, colors]
   );
 }
 
@@ -200,12 +230,11 @@ export function useCourseName({ courseNo, courseName }: Assignment): string {
 
 /** Someone else's courses: a pen pal's in the colors they gave them, a classmate's in the student's own. */
 export function coursesOf(id: string, colors: Readonly<Record<string, string>>): DemoCourse[] {
-  if (id === penPal?.studentId) return (penPal.courses ?? []).map((course) => ({ ...course, colorHex: course.colorHex ?? unusedColor(course.courseNo, new Set()) }));
+  const penPal = penPalData(id);
+  if (penPal) return (penPal.courses ?? []).map((course) => ({ ...course, colorHex: course.colorHex ?? unusedColor(course.courseNo, new Set()) }));
   const courses = demo.classmates?.find(({ studentId }) => studentId === id)?.courses ?? [];
   return courses.map((course) => ({ ...course, colorHex: colors[course.courseNo] ?? unusedColor(course.courseNo, new Set()) }));
 }
-
-export const penPalData = (id: string | null): DemoPenPal | undefined => (id !== null && id === penPal?.studentId ? penPal : undefined);
 
 const TERMS_LISTED = 4;
 export const termsUntil = (now: number): Term[] => Array.from({ length: TERMS_LISTED }, (_, count) => termsBefore(currentTerm(now), count));

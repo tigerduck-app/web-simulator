@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
+import { Avatar } from '../../ui/Avatar';
 import { BarButtons } from '../../ui/bar';
 import { Disclosure, FloatingCircle, TintBadge } from '../../ui/controls';
 import { useSettings } from '../../lib/settings';
@@ -17,7 +18,7 @@ import { ComposeSheet } from '../mail/ComposeSheet';
 import '../mail/mail.css';
 import { HoldBar } from '../mail/sendHold';
 import { DEPARTMENT_NAMES, isOwn, memberSections, moodlePage, roleTitle, type Member } from './moodle';
-import { Avatar, Back, MoodleList, Title } from './parts';
+import { Back, MoodleList, Title } from './parts';
 
 export function MembersPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
@@ -64,7 +65,7 @@ function MemberRow({ member, open }: { member: Member; open: () => void }) {
   const subline = [member.studentId, department].filter(Boolean).join(' · ');
   return (
     <Pressable className="member-row" aria-label={own ? `${member.name}, ${t('course_member_me')}` : member.name} aria-description={subline} onClick={open}>
-      <Avatar name={member.name} size={36} />
+      <Avatar name={member.name} studentId={member.studentId} size={36} />
       <span className="member-text">
         <span className="member-name">
           <span className="one-line">{member.name}</span>
@@ -120,7 +121,7 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
     >
       <div className="member-profile" data-own={own ? '' : undefined}>
         <div className="member-head">
-          <Avatar name={member.name} size={88} />
+          <Avatar name={member.name} studentId={member.studentId} size={88} />
           <Title className="title-2 bold">{member.name}</Title>
           <p className="subheadline secondary">{t(roleTitle(member.role))}</p>
         </div>

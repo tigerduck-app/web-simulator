@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/schedule';
+import { dayWeekday, spokenDay } from '../../lib/time';
 import { SheetClose } from '../../ui/controls';
 import { Icon, sf } from '../../ui/Icon';
 import { setText } from '../../ui/Lines';
@@ -25,8 +26,8 @@ function ClassName({ children: name }: { children: string }) {
 }
 
 /** A room's whole day: free and booked in the lane, classes by name. */
-export function RoomSheet({ room, place, day, period, ended, current }: { room: Room; place: string; day: string; period: number; ended: number; current: number | null }) {
-  const { t } = useLocale();
+export function RoomSheet({ room, place, day, period, ended, current }: { room: Room; place: string; day: number; period: number; ended: number; current: number | null }) {
+  const { t, locale } = useLocale();
   const laneOf = (index: number) => (typeof room.slots[index] === 'string' ? room.slots[index] : undefined);
   return (
     <Page title={room.room} heading="none">
@@ -34,7 +35,7 @@ export function RoomSheet({ room, place, day, period, ended, current }: { room: 
         <div className="room-day-top">
           <div>
             <h1 className="title-2 bold digits">{room.room}</h1>
-            <span className="room-day-place subheadline"><Icon name={sf('building.2')} size={15} />{setText(`${place} · ${day}`)}</span>
+            <span className="room-day-place subheadline" aria-label={`${place}, ${spokenDay(day, locale)}`}><Icon name={sf('building.2')} size={15} />{setText(`${place} · ${dayWeekday(day, locale)}`)}</span>
           </div>
           <SheetClose />
         </div>

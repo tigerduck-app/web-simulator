@@ -3,7 +3,7 @@ import { isDayOff, TERMS } from '../../lib/academicCalendar';
 import type { ClubOccurrence } from '../../lib/clubs';
 import type { DemoCourse } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
-import { changedRoom, comingDay, isAssessment, meetingsOn, pastel, PERIODS, tint, type Meeting, type Term } from '../../lib/schedule';
+import { changedRoom, comingDay, isAssessment, meetingsOn, pastel, pastelOutline, PERIODS, tint, type Meeting, type Term } from '../../lib/schedule';
 import { useSettings } from '../../lib/settings';
 import { DAY_MS, hhmm, MINUTE_MS, minutesOf, startOfTaipeiDay, taipei } from '../../lib/time';
 import { text } from '../../lib/demo';
@@ -26,6 +26,7 @@ const ROOM_CODE = /^([A-Za-z0-9]{2}-[A-Za-z0-9]{3}(-[A-Za-z0-9])?|[A-Za-z0-9]{2}
 const NAME = 12.32;
 const SCALES = [1, 0.975, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7125, 0.7];
 const FADE_OUT_MS = 100;
+const NONE: DemoCourse[] = [];
 
 const minutes = (ms: number) => (ms - startOfTaipeiDay(ms)) / MINUTE_MS;
 
@@ -59,6 +60,8 @@ function IgnoredMark() {
 
 interface TimetableProps {
   courses: DemoCourse[];
+  /** Courses the student has left, in the periods nothing else takes. */
+  withdrawn?: DemoCourse[];
   clubs: ClubOccurrence[];
   term: Term;
   now: number;
@@ -75,7 +78,7 @@ interface TimetableProps {
 }
 
 /** The app's TimetableGridView, whose visual style "TAT" draws a tile for each period on banded rows. The demo account has no two classes at once, so there is no cell for a conflict. */
-export function Timetable({ courses, clubs, term, now, due, ignored, attended, onCourse, onClub, courseMenu, clubMenu }: TimetableProps) {
+export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ignored, attended, onCourse, onClub, courseMenu, clubMenu }: TimetableProps) {
   const { t, locale } = useLocale();
   const { settings } = useSettings();
   const size = settings.courseNameSize;
@@ -84,14 +87,26 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
   const today = taipei(now).weekday;
 
   const { days, rows, meetings } = useMemo(() => {
-    const meetings = [1, 2, 3, 4, 5, 6, 7].flatMap((weekday) => meetingsOn(courses, comingDay(weekday, now), locale));
-    const busy = new Set([...meetings, ...clubs].map((item) => taipei(item.start).weekday));
-    const used = new Set([...ALWAYS, ...(settings.showAllPeriods ? PERIODS.map(({ id }) => id) : []), ...meetings.flatMap((meeting) => meeting.periods)]);
+    const week = (from: DemoCourse[]) => [1, 2, 3, 4, 5, 6, 7].flatMap((weekday) => meetingsOn(from, comingDay(weekday, now), locale));
+    const own = week(courses);
+    const met = (weekday: number, id: string) => {
+      const period = PERIODS.find((one) => one.id === id)!;
+      return clubs.some((club) => taipei(club.start).weekday === weekday && minutes(club.start) < minutesOf(period.end) && minutesOf(period.start) < minutes(club.end));
+    };
+    const free = withdrawn.map((course) => ({
+      ...course,
+      schedule: Object.fromEntries(Object.entries(course.schedule ?? {}).map(([day, periods]) => [
+        day, periods.filter((id) => !met(+day, id) && !own.some((meeting) => meeting.weekday === +day && meeting.periods.includes(id))),
+      ])),
+    }));
+    const meetings = [...own, ...week(free)];
+    const busy = new Set([...own, ...week(withdrawn), ...clubs].map((item) => taipei(item.start).weekday));
+    const used = new Set([...ALWAYS, ...(settings.showAllPeriods ? PERIODS.map(({ id }) => id) : []), ...[...own, ...week(withdrawn)].flatMap((meeting) => meeting.periods)]);
     for (const club of clubs) {
       for (const period of PERIODS) if (minutes(club.start) < minutesOf(period.end) && minutesOf(period.start) < minutes(club.end)) used.add(period.id);
     }
     return { days: [1, 2, 3, 4, 5, 6, 7].filter((day) => day < 6 || busy.has(day)), rows: PERIODS.filter(({ id }) => used.has(id)), meetings };
-  }, [courses, clubs, now, locale, settings.showAllPeriods]);
+  }, [courses, withdrawn, clubs, now, locale, settings.showAllPeriods]);
 
   const holidays = new Set(days.filter((day) => isDayOff(comingDay(day, now), attended)));
   const week = weekOf(term, startOfTaipeiDay(now));
@@ -106,17 +121,22 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
   const middleOf = (weekday: number) => 7 + side + (wide + 3) * days.indexOf(weekday) + wide / 2;
 
   const cells = meetings.map((meeting) => {
-    const { course, weekday, periods } = meeting;
+    const { course, weekday, periods, cancelled } = meeting;
+    const left = course.withdrawn ?? false;
     // The app shows the course's one room only when it has no list of rooms by period.
     const place = Object.keys(course.classroomMap ?? {}).length ? course.classroomMap![`${weekday}-${periods[0]}`] ?? '' : meeting.room;
     const code = ROOM_CODE.test(place) ? place : null;
-    const moved = settings.showClassroom ? changedRoom(meeting.changes, t) : null;
-    const room = settings.showClassroom ? moved ?? code : null;
+    const moved = settings.showClassroom && !cancelled ? changedRoom(meeting.changes, t) : null;
+    const state = left ? t('score_grade_withdrew') : cancelled ? t('course_card_cancelled') : null;
+    const room = state ?? (settings.showClassroom ? moved ?? code : null);
+    const newTime = cancelled ? '' : `${meeting.startsAnew ? hhmm(meeting.start) : ''}${meeting.endsAnew ? `\u202f–\u2009${hhmm(meeting.end)}` : ''}`.trim();
     const assessment = isAssessment(meeting.changes);
     const notes = meeting.changes.filter((change) => change.kind === 'note').map((change) => text(change.note, locale)).filter(Boolean);
-    const mark = due.has(course.courseNo) ? 'due' : ignored.has(course.courseNo) ? 'ignored' : null;
+    const mark = left ? null : due.has(course.courseNo) ? 'due' : ignored.has(course.courseNo) ? 'ignored' : null;
+    const outlined = settings.outlineRequiredCourses && course.requireOption?.toUpperCase() === 'R';
     const spoken = [
-      meeting.title, assessment && t('course_change_assessment'), room, ...notes,
+      meeting.title, assessment && t('course_change_assessment'), left && state, moved ?? (left || !settings.showClassroom ? null : code),
+      cancelled ? state : newTime && t('a11y_time_range', hhmm(meeting.start), hhmm(meeting.end)), ...notes,
       mark && t(mark === 'due' ? k('a11y_class_table_cell_assignment_indicator') : k('a11y_class_table_cell_assignments_ignored')),
     ].filter(Boolean).join(', ');
     const first = rows.findIndex(({ id }) => id === periods[0]);
@@ -124,28 +144,31 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
       <Pressable
         press="none"
         className={tiles ? 'tt-course tt-pastel' : 'tt-course'}
-        style={{ ['--size' as string]: size, background: tiles ? undefined : `linear-gradient(${tint(meeting.color, 0.3)} 0 0), var(--bg)` }}
+        data-state={left ? 'withdrawn' : cancelled ? 'cancelled' : undefined}
+        style={{ ['--size' as string]: size, ['--outline' as string]: outlined ? (tiles ? pastelOutline(meeting.color) : meeting.color) : undefined, background: tiles ? undefined : `linear-gradient(${tint(meeting.color, cancelled ? 0.12 : 0.3)} 0 0), var(--bg)` }}
         aria-label={t('a11y_timetable_cell', t(WEEKDAYS[weekday - 1]), periods[0], spoken)}
         onClick={() => onCourse(course, meeting)}
       >
         {tiles ? periods.map((period, index) => (
-          <span key={period} className="tt-tile" style={{ top: index * PITCH, background: pastel(meeting.color) }}>
-            <BlockName name={meeting.title} assessment={assessment} over={(room !== null || mark !== null) && index === periods.length - 1} lines={3} size={size} middle={middleOf(weekday)} />
+          <span key={period} className={outlined ? 'tt-tile tt-outline' : 'tt-tile'} style={{ top: index * PITCH, background: pastel(meeting.color, cancelled ? 0.4 : 1) }}>
+            <BlockName name={meeting.title} assessment={assessment} over={(room !== null || mark !== null) && index === periods.length - 1} under={newTime !== '' && index === 0} lines={3} size={size} middle={middleOf(weekday)} />
           </span>
-        )) : <BlockName name={meeting.title} assessment={assessment} over={room !== null} lines={periods.length > 1 ? 3 : 2} size={size} middle={middleOf(weekday)} />}
+        )) : <BlockName name={meeting.title} assessment={assessment} over={room !== null} under={newTime !== ''} lines={periods.length > 1 ? 3 : 2} size={size} middle={middleOf(weekday)} />}
         {room ? (
-          <span className={moved ? 'tt-room tt-moved' : 'tt-room'} data-marked={mark ? '' : undefined}>
+          <span className={state ? 'tt-room tt-state' : moved ? 'tt-room tt-moved' : 'tt-room'} data-marked={mark ? '' : undefined}>
             {moved ? <Icon name={sf('arrow.left.arrow.right', 'bold')} size={8.38 * size} /> : null}
             <span className="one-line">{room}</span>
           </span>
         ) : null}
+        {newTime ? <span className="tt-room tt-moved tt-time"><Icon name={sf('clock.fill', 'bold')} size={8.38 * size} /><span className="one-line digits">{newTime}</span></span> : null}
         {notes.length ? <span className="tt-note"><Icon name={sf('bubble.left.fill')} size={10} /></span> : null}
         {mark ? <span className="tt-mark">{mark === 'due' ? <Icon name={sf('book.fill')} size={8} /> : <IgnoredMark />}</span> : null}
+        {outlined && !tiles ? <i className="tt-outline" /> : null}
         {lineOver(weekday, first * PITCH, periods.length * PITCH - (PITCH - CELL))}
       </Pressable>
     );
     return {
-      key: `${course.courseNo} ${weekday}-${periods[0]} ${periods.length} ${meeting.title} ${room}`,
+      key: `${course.courseNo} ${weekday}-${periods[0]} ${periods.length} ${meeting.title} ${room} ${newTime}`,
       weekday, period: periods[0], span: periods.length,
       node: courseMenu ? <ContextMenu className="tt-hold" sections={() => courseMenu(course)}>{button}</ContextMenu> : button,
       first,
@@ -210,21 +233,22 @@ export function Timetable({ courses, clubs, term, now, due, ignored, attended, o
 function BlockName({ name, ...rest }: BlockNameProps) {
   // iOS leaves no Chinese character alone on the last line.
   const kept = name.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}$)/u, '\u2060');
-  return <FittedName key={`${kept} ${rest.size} ${rest.lines} ${rest.over} ${rest.middle}`} name={kept} {...rest} />;
+  return <FittedName key={`${kept} ${rest.size} ${rest.lines} ${rest.over} ${rest.under} ${rest.middle}`} name={kept} {...rest} />;
 }
 
 interface BlockNameProps {
   name: string;
   assessment?: boolean;
-  /** Whether a room stands under it. */
+  /** Whether a room stands under it, and a new time over it. */
   over: boolean;
+  under?: boolean;
   lines: number;
   size: number;
   /** Where it is centered on the page, from the left. */
   middle: number;
 }
 
-function FittedName({ name, assessment = false, over, lines, size, middle }: BlockNameProps) {
+function FittedName({ name, assessment = false, over, under, lines, size, middle }: BlockNameProps) {
   const block = useRef<HTMLSpanElement>(null);
   /** Where the last line of a name that is cut begins and ends: iOS cuts it between two letters and centers it with its dots. */
   const [[last, end], setCut] = useState([name.length, name.length]);
@@ -273,7 +297,7 @@ function FittedName({ name, assessment = false, over, lines, size, middle }: Blo
     node.style.setProperty('--aside', `${Math.round((middle - half) * 3) / 3 + half - middle + 0.04}px`);
   }, [name, lines, size, middle, cut]);
   return (
-    <span ref={block} className={`tt-name${over ? ' tt-name-over' : ''}${cut ? ' tt-name-cut' : ''}`} style={{ WebkitLineClamp: lines }}>
+    <span ref={block} className={`tt-name${over ? ' tt-name-over' : ''}${under ? ' tt-name-under' : ''}${cut ? ' tt-name-cut' : ''}`} style={{ WebkitLineClamp: lines }}>
       <CourseName name={name.slice(0, last)} assessment={assessment} />
       {cut ? <span className="tt-last"><CourseName name={`${name.slice(last, end).trimEnd()}…`} assessment={assessment} /></span> : null}
     </span>

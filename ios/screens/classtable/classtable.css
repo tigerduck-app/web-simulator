@@ -37,10 +37,18 @@
 .tt-name-cut { display: block; }
 .tt-last { display: block; white-space: nowrap; }
 .tt-name-over { bottom: calc(10.47px * var(--size) + 1.93px); }
+.tt-course .tt-name-under { top: calc(10.47px * var(--size) + 2px); }
 .tt-room { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: calc(10.47px * var(--size)); line-height: 1.21; color: var(--text-2); display: flex; align-items: center; gap: 2px; }
 .tt-room[data-marked] { right: 14px; }
 .tt-name .assessment-name { padding-bottom: 1px; background-position-y: calc(100% - 1px); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .tt-moved { bottom: 2.1px; color: var(--change-ink); font-weight: 600; }
+.tt-room.tt-time { top: 3px; bottom: auto; }
+.tt-state { font-weight: 600; }
+[data-state='withdrawn'] { color: var(--text-2); }
+[data-state='withdrawn'] .tt-state { color: var(--tint-red); }
+[data-state='cancelled'] .tt-name { color: rgb(from var(--text) r g b / 0.45); text-decoration: line-through; }
+.tt-outline::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--outline); border-radius: inherit; corner-shape: inherit; }
+i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; }
 .tt-note { position: absolute; top: 4px; right: 4px; color: var(--change-ink); }
 .tt-mark { position: absolute; right: 4px; bottom: 4px; color: rgb(from var(--text-2) r g b / calc(alpha * 0.5)); }
 .tt-struck { position: relative; display: block; }
@@ -70,7 +78,9 @@
 .tt-band { margin: -1.5px -4px; background: rgb(from var(--label) r g b / 0.08); }
 .tt-band:nth-child(even) { background: rgb(from var(--label) r g b / 0.04); }
 .tt-tiles .tt-empty { background: none; }
-.tt-pastel { --text: #1a1a1a; --text-2: rgb(26 26 26 / 0.8); --change-ink: #7c2d12; --assessment: #a8473f; color: var(--text); border-radius: calc(4px * var(--smooth)); }
+.tt-pastel { border-radius: calc(4px * var(--smooth)); }
+.tt-pastel:not([data-state='cancelled']) { --text: #1a1a1a; --text-2: rgb(26 26 26 / 0.8); --change-ink: #7c2d12; --assessment: #a8473f; --tint-red: #af3427; }
+.tt-pastel:not([data-state='withdrawn']) { color: var(--text); }
 .tt-course.tt-pastel { border-radius: 0; }
 .tt-tile { position: absolute; left: 0; right: 0; height: 52px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
 .menu-lifted .tt-course.tt-pastel { border-radius: calc(8px * var(--smooth)); background: var(--bg); }

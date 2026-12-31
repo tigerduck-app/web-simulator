@@ -17,7 +17,8 @@ import { useBrowser } from '../browser/Browser';
 import { useShowFile } from '../course/files';
 import { MoveSheet, REPLIES } from './ActionsSheet';
 import { ComposeSheet, type ComposeContext } from './ComposeSheet';
-import { bodyText, detailDate, isExternal, langOf, linkIssues, OWN, senderOf, subjectOf, useMailbox, warnings, type Mail } from './mailbox';
+import { fullDateTime, spokenDateTime } from '../../lib/time';
+import { bodyText, isExternal, langOf, linkIssues, OWN, senderOf, subjectOf, useMailbox, warnings, type Mail } from './mailbox';
 import { readableOnBlack } from './readable';
 import { HoldBar } from './sendHold';
 import { sourceOf } from './source';
@@ -204,7 +205,7 @@ function Head({ mail, brief }: { mail: Mail; brief?: boolean }) {
       <div className="message-from">
         <span className="headline lines" lang={langOf(senderOf(mail, t), locale)}>{senderOf(mail, t)}</span>
         {isExternal(mail.from.address) ? <TintBadge text={t('school_mail_external_badge')} tint="var(--tint-orange)" /> : null}
-        <span className="message-date caption secondary">{detailDate(mail.date)}</span>
+        <span className="message-date caption secondary" aria-label={spokenDateTime(mail.date, locale)}>{fullDateTime(mail.date)}</span>
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
       <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 bold lines">{setText(subject, undefined, true)}</h1>

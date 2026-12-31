@@ -1,4 +1,10 @@
 {
+  "applewatch@regular+layers" : [
+    1,
+    1.22619,
+    1.22619,
+    -0
+  ],
   "archivebox@regular" : [
     1.22619,
     1.08333,
@@ -310,6 +316,12 @@
     1.66667,
     1.58824,
     0.03922
+  ],
+  "bell.fill@regular+layers" : [
+    1.13095,
+    1.21429,
+    1.21429,
+    -0
   ],
   "bell@regular" : [
     1.13095,
@@ -1049,6 +1061,12 @@
     1.16667,
     0
   ],
+  "clock.fill@bold" : [
+    1.21429,
+    1.21429,
+    1.21429,
+    -0
+  ],
   "clock@regular" : [
     1.17857,
     1.17857,
@@ -1158,6 +1176,12 @@
     0
   ],
   "doc.text@regular" : [
+    1.07143,
+    1.22619,
+    1.22619,
+    0
+  ],
+  "doc.text@regular+layers" : [
     1.07143,
     1.22619,
     1.22619,
@@ -2039,18 +2063,6 @@
     1.13725,
     -0
   ],
-  "paintbrush@regular+layers" : [
-    1.2619,
-    1.39286,
-    1.39286,
-    0
-  ],
-  "paintbrush@regular+layers~30" : [
-    1.26667,
-    1.38889,
-    1.38889,
-    0
-  ],
   "paintpalette@regular" : [
     1.35714,
     1.17857,
@@ -2111,6 +2123,12 @@
     1.22222,
     -0.02778
   ],
+  "pause.circle@regular" : [
+    1.17857,
+    1.17857,
+    1.17857,
+    0
+  ],
   "pencil.tip.crop.circle@medium+large" : [
     1.52381,
     1.52381,
@@ -2140,6 +2158,12 @@
     0.98039,
     0.98039,
     0
+  ],
+  "person.2.fill@regular+layers" : [
+    1.58333,
+    1.20238,
+    1.13095,
+    -0.03571
   ],
   "person.2@regular" : [
     1.61905,
@@ -2177,18 +2201,6 @@
     1.17647,
     0
   ],
-  "person.3.fill@regular" : [
-    2.09524,
-    1.20238,
-    1.13095,
-    -0.03571
-  ],
-  "person.3.fill@regular~17" : [
-    2.09804,
-    1.21569,
-    1.13725,
-    -0.03922
-  ],
   "person.crop.circle.fill@semibold" : [
     1.20238,
     1.20238,
@@ -2199,6 +2211,12 @@
     1.2,
     1.2,
     1.2,
+    0
+  ],
+  "person.fill@regular" : [
+    1.08333,
+    1.05952,
+    1.05952,
     0
   ],
   "photo.on.rectangle@regular" : [
@@ -2519,18 +2537,6 @@
     1.22619,
     0.07143
   ],
-  "square.and.pencil@regular+layers" : [
-    1.22619,
-    1.36905,
-    1.22619,
-    0.07143
-  ],
-  "square.and.pencil@regular+layers~30" : [
-    1.22222,
-    1.36667,
-    1.22222,
-    0.07222
-  ],
   "square.and.pencil@regular~20" : [
     1.23333,
     1.36667,
@@ -2800,6 +2806,12 @@
     1.23529,
     1.23529,
     0
+  ],
+  "waveform@regular+layers" : [
+    1.15476,
+    1.20238,
+    1.20238,
+    -0
   ],
   "xmark.circle.fill@regular" : [
     1.17857,

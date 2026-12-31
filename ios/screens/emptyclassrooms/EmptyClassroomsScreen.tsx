@@ -3,12 +3,12 @@ import { holidayName, holidaysOn, isInSession } from '../../lib/academicCalendar
 import { demo, text, type DemoCourse } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { meetingsOn, PERIODS, roomFor } from '../../lib/schedule';
-import { DAY_MS, minutesOf, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
+import { DAY_MS, dayLabel, dayWeekday, minutesOf, spokenDay, startOfTaipeiDay, taipei, timeRange, useNow } from '../../lib/time';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, StackedIcon, sf } from '../../ui/Icon';
 import { useJoined } from '../../ui/list';
 import { useOverlays } from '../../ui/overlays';
-import { han, setText } from '../../ui/Lines';
+import { han } from '../../ui/Lines';
 import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SideScroll } from '../../ui/SideScroll';
@@ -71,9 +71,7 @@ function stopsOn(courses: DemoCourse[], day: number, locale: Locale): Stop[] {
   });
 }
 
-const weekdayText = (day: number, locale: Locale) =>
-  new Intl.DateTimeFormat(locale === 'zh' ? 'zh-Hant-TW' : 'en-US', { month: 'numeric', day: 'numeric', weekday: locale === 'zh' ? 'narrow' : 'short', timeZone: 'Asia/Taipei' }).format(day);
-export const timesOf = (from: number, to = from) => `${PERIODS[from].start}–${PERIODS[to].end}`;
+export const timesOf = (from: number, to = from) => timeRange(PERIODS[from].start, PERIODS[to].end);
 
 export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
@@ -96,10 +94,6 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
   const { period } = at;
   const over = day === today ? ended : 0;
   const current = day === today ? upcoming : null;
-  const label = (which: number) => {
-    const date = weekdayText(which, locale);
-    return which === today ? `${t('calendar_today')} ${date}` : which === today + DAY_MS ? `${t('widget_tomorrow')} ${date}` : date;
-  };
 
   const [picked, setPicked] = PickedBuilding.useValue();
   const off = dayOff(day, locale, t);
@@ -115,7 +109,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
   const openRoom = (room: Room) => {
     const place = placeOf(room.room);
     sheet(
-      <RoomSheet room={room} place={place ? `${nameOf(place.building)} ${floorLabel(place.level)}` : room.room} day={weekdayText(day, locale)} period={period} ended={over} current={current} />,
+      <RoomSheet room={room} place={place ? `${nameOf(place.building)} ${floorLabel(place.level)}` : room.room} day={day} period={period} ended={over} current={current} />,
       { detents: ['medium', 'large'], solid: true }
     );
   };
@@ -131,11 +125,11 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
             aria-haspopup="menu"
             onClick={(event) => menu(event.currentTarget, [{
               items: Array.from({ length: DAYS }, (_, i) => today + i * DAY_MS).map((which) => ({
-                label: label(which), checked: which === day, onSelect: () => setAt((now) => ({ ...now, day: which })),
+                label: dayLabel(which, today, t, locale), checked: which === day, onSelect: () => setAt((now) => ({ ...now, day: which })),
               })),
             }])}
           >
-            <span className="subheadline semibold">{setText(label(day))}</span>
+            <span className="subheadline semibold" aria-label={dayLabel(day, today, t, locale, spokenDay)}>{dayLabel(day, today, t, locale)}</span>
             <Icon name={sf('chevron.down', 'bold')} size={12} />
           </Pressable>
           <span className="rooms-hours subheadline semibold digits">{timesOf(period)}</span>
@@ -164,7 +158,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
             <EmptyState icon={sf('calendar')} title={off} compact />
             {next === null ? null : (
               <Pressable className="rooms-next-day subheadline semibold" onClick={() => setAt((was) => ({ ...was, day: next }))}>
-                <span>{setText(weekdayText(next, locale))}</span><Icon name={sf('chevron.right', 'bold')} size={13} />
+                <span aria-label={spokenDay(next, locale)}>{dayWeekday(next, locale)}</span><Icon name={sf('chevron.right', 'bold')} size={13} />
               </Pressable>
             )}
           </div>

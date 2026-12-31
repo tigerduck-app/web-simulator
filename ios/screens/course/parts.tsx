@@ -62,10 +62,6 @@ export function MoodleList({ title, className, page, menu = [], search, children
 
 /* ---------- Rows ---------- */
 
-export function Avatar({ name, size }: { name: string; size: number }) {
-  return <span className="moodle-avatar" data-large={size > 40 && HAN.test(name[0]) ? '' : undefined} style={{ width: size, height: size, fontSize: size / 2 }} aria-hidden="true"><span>{[...name][0]}</span></span>;
-}
-
 const HAN = /\p{Script=Han}/u;
 /** iOS leaves a quarter of an em more after a full stop that a space follows, ends no line at a hyphen before a figure, and keeps 佇列 whole where it breaks other words. */
 const spaced = (text: string) => text.replace(/。 /g, '。\u2005 ').replace(/(-(?=\d)|佇(?=列))(?![^<>]*>)/g, '$1\u2060');

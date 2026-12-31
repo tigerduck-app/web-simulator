@@ -5,12 +5,14 @@ import { List, Row, Section, ToggleRow } from '../../ui/list';
 import { han } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
-import { usePersonDialogs } from './menus';
-import { useClassTables, type Shared } from './tables';
-import './classtable.css';
+import type { Shared } from '../../lib/demo';
+import { usePersonDialogs } from '../classtable/menus';
+import { useClassTables } from '../classtable/tables';
+import '../classtable/classtable.css';
 
-export const SHARED: [Shared, string][] = [
-  ['classTable', k('pen_pal_switch_live')],
+const SHARED: [Shared, string][] = [
+  ['latest_class_table', k('pen_pal_switch_latest')],
+  ['past_class_tables', k('pen_pal_switch_past')],
   ['clubs', k('pen_pal_switch_clubs')],
   ['assignments', k('pen_pal_switch_assignments')],
 ];

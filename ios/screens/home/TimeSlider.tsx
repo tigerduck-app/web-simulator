@@ -10,7 +10,7 @@ import { useNumericText } from '../../lib/numericText';
 import { changedRoom, isAssessment, meetingsAround, tint, type Meeting } from '../../lib/schedule';
 import { prefersReducedMotion, spring } from '../../lib/springs';
 import { useSettings } from '../../lib/settings';
-import { DAY_MS, dayWeekday, hhmm, monthDay, startOfTaipeiDay } from '../../lib/time';
+import { DAY_MS, dayWeekday, hhmm, spokenDay, startOfTaipeiDay, timeRange } from '../../lib/time';
 import { timeFor, timelineAnchors, timelineMarks, xFor } from '../../lib/timeline';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
@@ -141,7 +141,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
             aria-valuemin={anchors[0]?.t}
             aria-valuemax={anchors.at(-1)?.t}
             aria-valuenow={selected}
-            aria-valuetext={label}
+            aria-valuetext={today ? label : `${spokenDay(selected, locale)} ${hhmm(selected)}`}
             onClick={({ timeStamp }) => {
               if (timeStamp - tapped.current < DOUBLE_TAP_MS) returnToNow();
               tapped.current = timeStamp;
@@ -177,15 +177,17 @@ function TimeCard({ id, item, now, dim, onOpen }: { id: string; item: TimeItem; 
   const { t, locale } = useLocale();
   const otherDay = startOfTaipeiDay(item.start) !== startOfTaipeiDay(now);
   const date = otherDay ? dayWeekday(item.start, locale) : '';
-  const moved = isClub(item) ? null : changedRoom(item.changes, t);
-  const places = isClub(item) ? [item.name ? item.clubName : '', item.location] : [moved ?? item.room, item.instructor];
+  const cancelled = !isClub(item) && item.cancelled;
+  const anew = !isClub(item) && !cancelled && (item.startsAnew || item.endsAnew);
+  const moved = isClub(item) || cancelled ? null : changedRoom(item.changes, t);
+  const places = isClub(item) ? [item.name ? item.clubName : '', item.location] : cancelled ? [t('course_card_cancelled')] : [moved ?? item.room, item.instructor];
   const title = isClub(item) ? item.name || item.clubName : item.title;
-  const spoken = [t('a11y_time_range', hhmm(item.start), hhmm(item.end)), date, title, places.filter(Boolean).join(' · ')].filter(Boolean).join(locale === 'zh' ? '、' : ', ');
+  const spoken = [t('a11y_time_range', hhmm(item.start), hhmm(item.end)), otherDay && spokenDay(item.start, locale), title, places.filter(Boolean).join(' · ')].filter(Boolean).join(locale === 'zh' ? '、' : ', ');
   return (
-    <Pressable press="card" data-card={id} className="slider-card" aria-label={spoken} data-dim={dim ? '' : undefined} style={{ ['--course' as string]: item.color }} onClick={onOpen}>
+    <Pressable press="card" data-card={id} data-cancelled={cancelled ? '' : undefined} className="slider-card" aria-label={spoken} data-dim={dim ? '' : undefined} style={{ ['--course' as string]: item.color }} onClick={onOpen}>
       <span className="slider-card-top caption">
-        <b>{hhmm(item.start)}–{hhmm(item.end)}</b>
-        {otherDay ? <small>{monthDay(item.start)} {date.split(' ')[1]}</small> : null}
+        <b className={anew ? 'changed-room' : undefined}>{anew ? <Icon name={sf('clock.fill', 'bold')} size={11} /> : null}<span>{timeRange(hhmm(item.start), hhmm(item.end))}</span></b>
+        {otherDay ? <small>{date}</small> : null}
       </span>
       <span className="headline one-line">{isClub(item) ? title : <CourseName name={title} assessment={isAssessment(item.changes)} />}</span>
       <span className="slider-card-place caption one-line">

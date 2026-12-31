@@ -4,7 +4,7 @@ import { moodleCourse, text, type DemoCourse } from '../../lib/demo';
 import { useFold } from '../../lib/fold';
 import { useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { changeDays, changedRoom, courseColor, meetingsOn, roomFor, weekCode, type CourseChange, type Meeting } from '../../lib/schedule';
-import { dayWeekday, hhmm, monthDayTime } from '../../lib/time';
+import { dateTime, dayWeekday, hhmm, spokenShortDate } from '../../lib/time';
 import { Disclosure, UnreadDot } from '../../ui/controls';
 import { CopyValue, EmphasisCards, Fact } from '../../ui/detail';
 import { Icon, iconHeight, sf } from '../../ui/Icon';
@@ -122,11 +122,11 @@ function Unfinished({ course }: { course: DemoCourse }) {
       <i className="moodle-line course-inset" />
       <h2 className="headline course-inset">{t('course_detail_incomplete_assignments')}</h2>
       {list.map((item) => (
-        <Pressable key={item.id} className="card course-assignment course-inset" aria-label={[item.title, t('course_detail_due_prefix', monthDayTime(item.due))].join(locale === 'zh' ? '、' : ', ')} onClick={() => nav.push(<AssignmentPage assignment={item} />)}>
+        <Pressable key={item.id} className="card course-assignment course-inset" aria-label={[item.title, t('course_detail_due_prefix', `${spokenShortDate(item.due, locale)} ${hhmm(item.due)}`)].join(locale === 'zh' ? '、' : ', ')} onClick={() => nav.push(<AssignmentPage assignment={item} />)}>
           <Icon className="accent" name={sf('doc.text')} size={17} />
           <span className="course-assignment-text">
             <Wrapped>{item.title}</Wrapped>
-            <span className="caption" style={{ color: item.due <= Date.now() ? 'var(--red-text)' : 'var(--text-2)' }}>{t('course_detail_due_prefix', monthDayTime(item.due))}</span>
+            <span className="caption" style={{ color: item.due <= Date.now() ? 'var(--red-text)' : 'var(--text-2)' }}>{t('course_detail_due_prefix', dateTime(item.due))}</span>
           </span>
           <Disclosure />
         </Pressable>

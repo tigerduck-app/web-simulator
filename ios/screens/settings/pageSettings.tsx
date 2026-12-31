@@ -16,7 +16,6 @@ import { SettingsPage } from './parts';
 import { StorageSection } from './StoragePage';
 
 const ListPage = later(() => import('../classtable/ListPage').then((module) => module.ListPage));
-const PenPalListPage = later(() => import('../classtable/PenPalListPage').then((module) => module.PenPalListPage));
 const ExportPage = later(() => import('../classtable/ExportPage').then((module) => module.ExportPage));
 
 /** The app's PageSettings: the pages whose own settings a menu can open. */
@@ -74,7 +73,6 @@ function ClassTableSettings() {
     <>
       <Section>
         <Row title={t('class_table_list_title')} navigates onClick={() => nav.push(<ListPage />)} />
-        <Row title={t('pen_pal_list_title')} navigates onClick={() => nav.push(<PenPalListPage />)} />
         <Row title={t('class_table_export')} navigates disabled={!courses.length} onClick={() => nav.push(<ExportPage />)} />
       </Section>
       <Section><Switches rows={TABLE_ROWS} /></Section>

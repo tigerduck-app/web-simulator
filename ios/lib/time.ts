@@ -49,44 +49,60 @@ export function hhmm(ms: number): string {
   return `${pad(c.hour)}:${pad(c.minute)}`;
 }
 
-/** `M/d`, as the app's lists show dates. */
-export function monthDay(ms: number): string {
-  const c = taipei(ms);
-  return `${c.month}/${c.day}`;
+const dayOf = (ms: number) => {
+  const { month, day } = taipei(ms);
+  return `${month}/${day}`;
+};
+/** The app's fullDateString: 2026/01/02. */
+export function fullDate(ms: number): string {
+  const { year, month, day } = taipei(ms);
+  return `${year}/${pad(month)}/${pad(day)}`;
 }
+/** The app's shortDateString: 1/2, and 2025/01/02 in another year. */
+export const shortDate = (ms: number, now = Date.now()) => (taipei(ms).year === taipei(now).year ? dayOf(ms) : fullDate(ms));
+/** The app's listDateString: the time today, else the short date. */
+export const listDate = (ms: number, now = Date.now()) => (startOfTaipeiDay(ms) === startOfTaipeiDay(now) ? hhmm(ms) : shortDate(ms, now));
+/** The app's dateTimeString. */
+export const dateTime = (ms: number, now = Date.now()) => `${shortDate(ms, now)} ${hhmm(ms)}`;
+/** The app's fullDateTimeString. */
+export const fullDateTime = (ms: number) => `${fullDate(ms)} ${hhmm(ms)}`;
 
-/** The app's `M/d (EEEEE)`: the day and its one-letter weekday in the phone's language (11/23 (M), 11/23 (一)). */
-export function dayWeekday(ms: number, locale: 'zh' | 'en'): string {
-  const weekday = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-Hant-TW' : 'en-US', { weekday: 'narrow', timeZone: 'Asia/Taipei' }).format(ms);
-  return `${monthDay(ms)} (${weekday})`;
-}
-
-const tagOf = (locale: 'zh' | 'en') => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
-const part = (ms: number, locale: 'zh' | 'en', options: Intl.DateTimeFormatOptions) =>
+type Tongue = 'zh' | 'en';
+const tagOf = (locale: Tongue) => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
+const part = (ms: number, locale: Tongue, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(tagOf(locale), { ...options, timeZone: 'Asia/Taipei' }).format(ms);
 
-/** The app's `MMM`: Nov, 11月. */
-export function monthShort(ms: number, locale: 'zh' | 'en'): string {
-  return part(ms, locale, { month: 'short' });
+/** The app's dayWeekdayString: 11/23 (Mon), 11/23 (一). One letter would stand for two days in English. */
+export const dayWeekday = (ms: number, locale: Tongue) => `${dayOf(ms)} (${part(ms, locale, { weekday: locale === 'zh' ? 'narrow' : 'short' })})`;
+
+/** The app's dayLabel: the day with its weekday, led by today's or tomorrow's name. */
+export function dayLabel(ms: number, today: number, t: (key: string) => string, locale: Tongue, write = dayWeekday): string {
+  const ahead = (startOfTaipeiDay(ms) - startOfTaipeiDay(today)) / DAY_MS;
+  const name = ahead === 0 ? t('calendar_today') : ahead === 1 ? t('widget_tomorrow') : '';
+  return `${name}${name && ' '}${write(ms, locale)}`;
 }
+
+const LONG = { year: 'numeric', month: 'long', day: 'numeric' } as const;
+/** What VoiceOver says for each, as it reads the slashes out. */
+export const spokenDate = (ms: number, locale: Tongue) => part(ms, locale, LONG);
+export const spokenDateTime = (ms: number, locale: Tongue) => `${spokenDate(ms, locale)} ${hhmm(ms)}`;
+export const spokenDay = (ms: number, locale: Tongue) => part(ms, locale, { weekday: 'long', month: 'long', day: 'numeric' }).replace('日 ', '日');
+/** The app's monthString: 2026/01. */
+export const monthText = (ms: number) => fullDate(ms).slice(0, 7);
+export const spokenMonth = (ms: number, locale: Tongue) => part(ms, locale, { year: 'numeric', month: 'long' });
+export const spokenShortDate = (ms: number, locale: Tongue, now = Date.now()) =>
+  taipei(ms).year === taipei(now).year ? part(ms, locale, { month: 'long', day: 'numeric' }) : spokenDate(ms, locale);
+export const spokenListDate = (ms: number, locale: Tongue, now = Date.now()) =>
+  startOfTaipeiDay(ms) === startOfTaipeiDay(now) ? hhmm(ms) : spokenShortDate(ms, locale, now);
+
+/** The app's `MMM`: Nov, 11月. */
+export const monthShort = (ms: number, locale: Tongue) => part(ms, locale, { month: 'short' });
 
 /** The app's weekday caption and `HH:mm` (MoodleAssignmentDetails.weekdayTimeText): Tue 23:59, 週二 23:59. */
-export function weekdayTime(ms: number, locale: 'zh' | 'en'): string {
-  return `${part(ms, locale, { weekday: 'short' })} ${hhmm(ms)}`;
-}
+export const weekdayTime = (ms: number, locale: Tongue) => `${part(ms, locale, { weekday: 'short' })} ${hhmm(ms)}`;
 
-/** The app's `MMMdEEEHHmm` (MoodleAssignmentDetails.timeText): Fri, Nov 20 at 21:40, 11月20日週五 21:40. */
-export function fullDayTime(ms: number, locale: 'zh' | 'en'): string {
-  const c = taipei(ms);
-  const weekday = part(ms, locale, { weekday: 'short' });
-  return locale === 'zh'
-    ? `${c.month}月${c.day}日${weekday} ${hhmm(ms)}`
-    : `${weekday}, ${monthShort(ms, locale)} ${c.day} at ${hhmm(ms)}`;
-}
-
-export function monthDayTime(ms: number): string {
-  return `${monthDay(ms)} ${hhmm(ms)}`;
-}
+/** The app's TimeRange.text. Thin spaces, the first a no-break one, so a line breaks only after the dash. */
+export const timeRange = (start: string, end: string) => `${start}\u202f–\u2009${end}`;
 
 /** Minutes after Taipei midnight for `HH:mm`. */
 export function minutesOf(text: string): number {

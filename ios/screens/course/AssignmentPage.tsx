@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { Assignment } from '../../lib/assignments';
 import { demoTime, moodleCourse, text } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
-import { fullDayTime, monthShort, taipei, useNow, weekdayTime } from '../../lib/time';
+import { fullDateTime, monthShort, spokenDateTime, taipei, useNow, weekdayTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { useCourseName, useOwnCourses } from '../classtable/tables';
 import { PrimaryButton } from '../../ui/controls';
@@ -160,7 +160,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
                 inset: 16,
                 row: (
                   <div className="assignment-comment">
-                    <span className="caption secondary digits lines">{displayName(text(comment.author, locale))} · <Dated>{fullDayTime(demoTime(comment.time) ?? 0, locale)}</Dated></span>
+                    <span className="caption secondary digits lines">{displayName(text(comment.author, locale))} · {fullDateTime(demoTime(comment.time) ?? 0)}</span>
                     <MoodleText html={text(comment.content, locale)} />
                   </div>
                 ),
@@ -211,7 +211,7 @@ function TimeRow({ label, time, locale, inset }: { label: string; time: number |
   return (
     <div className="assignment-time footnote secondary" data-inset={inset ? '' : undefined}>
       <span>{label}</span>
-      {time === null ? null : <span className="digits"><Dated>{fullDayTime(time, locale)}</Dated></span>}
+      {time === null ? null : <span className="digits" aria-label={spokenDateTime(time, locale)}>{fullDateTime(time)}</span>}
     </div>
   );
 }

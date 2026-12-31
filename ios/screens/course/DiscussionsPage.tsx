@@ -3,8 +3,9 @@ import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useCardBody } from '../../lib/look';
 import { useSettings } from '../../lib/settings';
-import { hhmm, startOfTaipeiDay, taipei } from '../../lib/time';
+import { dateTime, fullDateTime, listDate, spokenDateTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
+import { Avatar } from '../../ui/Avatar';
 import { UnreadDot } from '../../ui/controls';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { refreshed } from '../../ui/Page';
@@ -13,12 +14,10 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { NothingFound } from '../../ui/NothingFound';
 import { MemberPage } from './MembersPage';
-import { announcementsOf, forumOf, memberOf, moodleDate, moodlePage, plainText, ReadDiscussions, spokenDate, threadOf, type Discussion, type Post } from './moodle';
-import { Avatar, Clamped, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
+import { announcementsOf, forumOf, memberOf, moodlePage, plainText, ReadDiscussions, spokenLong, threadOf, type Discussion, type Post } from './moodle';
+import { Clamped, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
 
 const discussionPage = (id: number) => moodlePage(`/mod/forum/discuss.php?d=${id}`);
-
-const listDate = (ms: number, now: number) => (startOfTaipeiDay(ms) === startOfTaipeiDay(now) ? hhmm(ms) : moodleDate(ms, now));
 
 export function AnnouncementsPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
@@ -80,7 +79,7 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
     discussion.unread && t('bulletin_unread_dot_label'),
     discussion.pinned && t('course_forum_pinned'),
     discussion.title,
-    spokenDate(footer ? discussion.modified : first.created, locale),
+    spokenLong(footer ? discussion.modified : first.created, locale),
     preview,
     first.files.length > 0 && t('school_mail_attachments'),
     footer && first.author,
@@ -97,13 +96,13 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
           </span>
           <span className="discussion-time caption secondary digits">
             {first.files.length ? <Icon name={sf('paperclip')} size={12} /> : null}
-            {listDate(footer ? discussion.modified : first.created, Date.now())}
+            {listDate(footer ? discussion.modified : first.created)}
           </span>
         </span>
         {preview ? <Clamped key={body} className={`secondary ${body}`}>{preview}</Clamped> : null}
         {footer ? (
           <span className="discussion-footer caption secondary">
-            <Avatar name={first.author} size={18} />
+            <Avatar name={first.author} studentId={first.studentId} size={18} />
             <span className="one-line">{first.author}</span>
             {replies > 0 ? (
               <span className="discussion-replies digits"><Icon name={sf('bubble.left')} size={12} />{replies}</span>
@@ -123,8 +122,6 @@ function useReading(discussion: Discussion): boolean {
   return unread;
 }
 
-const dateTime = (ms: number) => `${taipei(ms).year}/${moodleDate(ms, ms)} ${hhmm(ms)}`;
-
 function AnnouncementPage({ discussion, course }: { discussion: Discussion; course: MoodleCourse }) {
   const { t, locale } = useLocale();
   const nav = useNav();
@@ -136,13 +133,13 @@ function AnnouncementPage({ discussion, course }: { discussion: Discussion; cour
   return (
     <MoodleArticle page={page} from={t('feature_announcements')}>
       <div className="article-author">
-        <Avatar name={post.author} size={24} />
+        <Avatar name={post.author} studentId={post.studentId} size={24} />
         {author ? (
           <Pressable className="footnote semibold accent one-line" onClick={() => nav.push(<MemberPage member={memberOf(author, locale, settings.guessDepartments)} course={course} />)}>{post.author}</Pressable>
         ) : (
           <span className="footnote semibold accent one-line">{post.author}</span>
         )}
-        <span className="article-date caption secondary digits">{dateTime(post.created)}</span>
+        <span className="article-date caption secondary digits" aria-label={spokenDateTime(post.created, locale)}>{fullDateTime(post.created)}</span>
       </div>
       <Title className="title-2 bold">{discussion.title}</Title>
       <i className="moodle-line" />
@@ -179,10 +176,10 @@ function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title
     <article className="card post">
       <div className="post-text" data-first={title === undefined ? undefined : ''}>
         <div className="post-head">
-          <Avatar name={post.author} size={32} />
+          <Avatar name={post.author} studentId={post.studentId} size={32} />
           <span className="subheadline semibold one-line">{post.author}</span>
           {unread ? <UnreadDot /> : null}
-          <span className="article-date caption secondary digits">{`${moodleDate(post.created, Date.now())} ${hhmm(post.created)}`}</span>
+          <span className="article-date caption secondary digits">{dateTime(post.created)}</span>
         </div>
         {title === undefined ? null : <Title className="title-3 semibold">{title}</Title>}
         {replyingTo ? (
