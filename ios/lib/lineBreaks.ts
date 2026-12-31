@@ -63,7 +63,7 @@ const startsOf = (segmenter: Intl.Segmenter | null, text: string): number[] => (
 export const letterStarts = (text: string): number[] => startsOf(LETTERS, text);
 
 /** Where the words of a Chinese text begin. A word of four characters is two words for iOS, as in 線性代數. */
-export const wordStarts = (text: string): number[] => {
+const wordStarts = (text: string): number[] => {
   const starts = startsOf(WORDS, text);
   return starts.flatMap((start, i) => ((starts[i + 1] ?? text.length) - start === 4 && isHan(text[start]) ? [start, start + 2] : [start]));
 };

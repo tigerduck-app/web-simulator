@@ -73,5 +73,3 @@ export function asides(line: string, i: number, { weight, title }: Look): [left:
   return opens ? [-gone, 0] : [0, -gone];
 }
 
-/** All that iOS adds in a line. */
-export const asidesOf = (line: string, look: Look): number => line.split('').reduce((sum, _, i) => sum + asides(line, i, look)[0] + asides(line, i, look)[1], 0);

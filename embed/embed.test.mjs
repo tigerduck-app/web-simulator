@@ -1334,7 +1334,7 @@ check("keeps a pen pal's long name beside its pencil and, in the list, beside th
 
 check('cuts a course name with a bracket after Chinese', async (t) => {
   const page = await phone(t, 'class-table', (data) => data.replace('"en":"Leadership"', `"en":"\u4e2d(${'W'.repeat(100)})"`));
-  const name = page.locator('.tt-name-cut', { hasText: 'WWW' }).first();
+  const name = page.locator('.tt-name', { hasText: 'WWW' }).first();
   await name.waitFor({ timeout: 5000 });
   assert.match(await name.textContent(), /^\u4e2d\(W+\u2026$/);
 });

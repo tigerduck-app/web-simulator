@@ -11,8 +11,8 @@
 
 /* The timetable: 52 pt rows, 3 pt apart. */
 .tt { position: relative; margin: 0 4px; display: grid; gap: 3px; grid-auto-rows: 52px; grid-template-rows: 30px; }
-.tt-day { padding-left: 0.6px; display: grid; place-items: center; font-size: 12px; line-height: 14.33px; font-weight: var(--semibold); }
-.tt-day:first-child { padding-left: 0.25px; }
+.tt-day { translate: 0.3px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; font-size: 12px; line-height: 14.33px; font-weight: var(--semibold); }
+.tt-day:first-child { translate: 0.12px; }
 .tt-today { color: var(--accent); }
 .tt-holiday { opacity: 0.45; }
 .tt-period { padding-left: calc(var(--side) / 2); display: grid; align-content: center; justify-items: start; font-size: 9px; line-height: 10.67px; }
@@ -30,20 +30,15 @@
 @keyframes tt-out { to { opacity: 0; } }
 .tt-hold { height: 100%; }
 .tt-course, .tt-club { position: relative; display: block; width: 100%; height: 100%; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: hidden; color: var(--text); }
-.tt-name {
-  position: absolute; inset: -0.4px 0 0; margin: auto; height: fit-content; max-height: calc(100% - var(--over, 0px) - var(--under, 0px)); padding: 2px; text-align: center; line-height: 1.191; font-weight: var(--semibold);
-  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; translate: var(--aside);
-}
-.tt-name:lang(en) { line-height: 1.193; translate: var(--aside) var(--raise); }
-.tt-name:not([data-broken]) { overflow-wrap: normal; }
-.tt-name:lang(en):not(.tt-name-under) { top: -0.04px; }
-.tt-name-cut { display: block; }
-.tt-last { display: block; white-space: nowrap; }
-.tt-name-over { --over: calc(10.47px * var(--size) + 1.93px); bottom: var(--over); }
-.tt-course .tt-name-under { --under: calc(10.47px * var(--size) + 2px); top: var(--under); }
+.tt-name { position: absolute; top: 0; text-align: center; font-weight: var(--semibold); white-space: nowrap; }
+/* As high as its letters' foot is under the one before, whatever a browser takes for the height of the font. */
+.tt-line { display: block; line-height: 0; }
+.tt-line::before { content: ''; display: inline-block; height: var(--foot); }
+.assessment-line > .tt-line::before { height: var(--dashes); }
 .tt-room { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: calc(10.47px * var(--size)); line-height: 1.21; color: var(--text-2); display: flex; align-items: center; gap: 2px; }
 .tt-room[data-marked] { right: 14px; }
-.tt-name .assessment-name { display: block; }
+/* The line under the last name is within it. */
+.tt-name .assessment-name { display: block; padding-bottom: 0.3em; }
 .tt-moved { bottom: 2.1px; color: var(--change-ink); font-weight: var(--semibold); }
 .tt-room.tt-time { top: 3px; bottom: auto; }
 .tt-state { font-weight: var(--semibold); }
@@ -60,8 +55,7 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 /* Clubs lie over the grid by the minute. */
 .tt-club-place { grid-row: 2; align-self: start; min-width: 0; position: relative; }
 .tt-club::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--club); }
-.tt-club .tt-name { left: 3px; }
-.tt-club .tt-name:lang(zh) { line-height: 1.215; }
+.tt-club .tt-name { margin-left: 3px; }
 .tt-club .tt-room { left: 6px; bottom: 2.3px; }
 .tt-club[data-ignored]::before { opacity: 0.4; }
 .tt-club[data-ignored] > span { opacity: 0.45; }
@@ -75,13 +69,10 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .menu-lifted:has(.tt-course) { translate: 0 0.1px; }
 .menu-lifted:has(.tt-club) { translate: -0.25px -0.2px; }
 .menu-lifted:has([data-state='cancelled']) { translate: -0.15px -0.1px; }
-.menu-lifted .tt-name { translate: 0.1px 0.08px; will-change: transform; }
-.menu-lifted .tt-course .tt-name:lang(en) { translate: var(--aside) calc(var(--raise) - 0.14px); }
-.menu-lifted .tt-course .tt-name:lang(zh) { line-height: 1.215; }
-.menu-lifted .tt-course .tt-name:lang(en) { line-height: 1.2; }
-.menu-lifted .tt-course[data-state='cancelled'] .tt-name:is(:lang(zh), :lang(en)) { translate: -0.15px 0.06px; line-height: 1.193; text-decoration-thickness: 1px; }
-.menu-lifted .tt-club .tt-name:lang(zh) { translate: -0.08px 0.21px; }
-.menu-lifted .tt-club .tt-name:lang(en) { translate: -0.05px -0.17px; line-height: 1.212; }
+.menu-lifted .tt-name { translate: 0 0.08px; will-change: transform; }
+.menu-lifted .tt-name:lang(zh) { translate: 0.1px 0.08px; }
+.menu-lifted .tt-club .tt-name { translate: -0.1px -0.17px; }
+.menu-lifted [data-state='cancelled'] .tt-name { text-decoration-thickness: 1px; }
 .tt-none { padding: 50.67px 0 32px; }
 
 /* The visual style "TAT". */
@@ -96,7 +87,6 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 /* Between its tiles a held course shows the bands behind it. */
 .menu-lifted .tt-course.tt-pastel { border-radius: calc(8px * var(--smooth)); background: linear-gradient(rgb(from var(--label) r g b / 0.04) 50%, rgb(from var(--label) r g b / 0.08) 0) 0 calc(-56.5px - 55px * var(--row)) / 100% 110px, var(--bg); }
 .tt-pastel .tt-name { font-weight: var(--medium); }
-.tt-day[data-shrunk] { font-size: 9px; }
 
 /* Today's courses, pinned to the top. */
 .today { display: grid; gap: 8px; }

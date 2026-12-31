@@ -1,6 +1,6 @@
 .assessment-name { position: relative; }
 .assessment-line {
   position: absolute; inset: 0 0 -2px; color: transparent; pointer-events: none;
-  text-decoration: underline var(--assessment) calc(5px / 3); text-underline-offset: 0.11em; text-decoration-skip-ink: auto;
-  -webkit-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px) var(--dashes, 0) 0; mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px) var(--dashes, 0) 0;
+  text-decoration: underline var(--assessment) calc(5px / 3); text-underline-offset: round(0.094em, 0.3333px); text-decoration-skip-ink: auto;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px); mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
 }
