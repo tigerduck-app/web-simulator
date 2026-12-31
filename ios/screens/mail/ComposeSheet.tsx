@@ -14,7 +14,8 @@ import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { useShowFile } from '../course/files';
 import { formatAddress, parseAddress, shownName, splitTopLevel, takeTokens, type Address } from './addresses';
-import { bodyText, contacts, detailDate, OWN, senderOf, suggestions, useMailbox, type Attachment, type Mail } from './mailbox';
+import { fullDateTime } from '../../lib/time';
+import { bodyText, contacts, OWN, senderOf, suggestions, useMailbox, type Attachment, type Mail } from './mailbox';
 import { useSendHold } from './sendHold';
 
 type Mode = 'new' | 'reply' | 'replyAll' | 'forward' | 'draft';
@@ -47,11 +48,11 @@ function prefill({ mode, mail, to = '' }: ComposeContext, t: Translate, locale: 
   if (!mail || mode === 'new') return empty;
   const subject = text(mail.subject, locale);
   const body = bodyText(mail, locale);
-  const from = formatAddress(mail.from);
+  const from = formatAddress({ address: mail.from.address, name: text(mail.from.name, locale) });
   if (mode === 'draft') return { ...empty, to: mail.to.join(', '), cc: mail.cc.join(', '), bcc: mail.bcc?.join(', ') ?? '', subject, body, attachments: mail.attachments };
   if (mode === 'forward') {
     const head = [
-      t('school_mail_forwarded_header'), t('school_mail_forward_from', from), t('school_mail_forward_date', detailDate(mail.date)),
+      t('school_mail_forwarded_header'), t('school_mail_forward_from', from), t('school_mail_forward_date', fullDateTime(mail.date)),
       t('school_mail_forward_subject', subject), t('school_mail_details_to', mail.to.join(', ')),
     ];
     return { ...empty, subject: startsWith(subject, ['fwd:', 'fw:']) ? subject : `Fwd: ${subject}`, body: `\n\n${head.join('\n')}\n\n${body}`, attachments: mail.attachments };
@@ -62,7 +63,7 @@ function prefill({ mode, mail, to = '' }: ComposeContext, t: Translate, locale: 
   return {
     ...empty, to: from, cc: cc.join(', '),
     subject: startsWith(subject, ['re:']) ? subject : `Re: ${subject}`,
-    body: `\n\n${t('school_mail_quote_header', detailDate(mail.date), senderOf(mail, t))}\n${quote}`,
+    body: `\n\n${t('school_mail_quote_header', fullDateTime(mail.date), senderOf(mail, t, locale))}\n${quote}`,
   };
 }
 
@@ -114,7 +115,7 @@ export function ComposeSheet(context: ComposeContext) {
     for (const file of files) if (file.picture && !start.attachments.includes(file)) URL.revokeObjectURL(file.picture);
   };
   const change = (now: Partial<Draft>) => setDraft((all) => ({ ...all, ...now }));
-  const known = useMemo(() => contacts(box.mails, Date.now()), [box.mails]);
+  const known = useMemo(() => contacts(box.mails, Date.now(), locale), [box.mails, locale]);
 
   useEffect(() => sheet?.keep(changed), [sheet, changed]);
   // The app starts where there is something to write.
@@ -386,7 +387,8 @@ function Recipients({ item, title, value, focused, onFocus, onBlur, onChange, kn
               }}
             >
               {parseAddress(token) ? null : <Icon name={sf('exclamationmark.circle.fill')} size={13} />}
-              <LinesSpan>{`${shownName(token)}${index === tokens.length - 1 && !focused ? '' : ','}`}</LinesSpan>
+              {/* As in `Fact`: this hyphen keeps its kerning in WebKit. */}
+              <LinesSpan>{`${shownName(token).replaceAll('-', '\u2011')}${index === tokens.length - 1 && !focused ? '' : ','}`}</LinesSpan>
             </Pressable>
           ))}
           <TextField

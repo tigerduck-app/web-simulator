@@ -40,12 +40,15 @@ patched over it from a screen's style.
 | `NavigationStack`, back button and swipe | `ui/NavStack`, `useNav()` |
 | `onAppear`, `onDisappear`; the dot of a load | `useShows()` of `ui/NavStack`; `load` of `ui/Page` |
 | A page with its toolbar, a large title, pull to refresh, a sheet's search field, the app's `SearchReveal` | `ui/Page` (`leading`, `trailing`, `heading`, `onRefresh`, `search`, `hiddenSearch`), `ui/bar` |
-| `.sheet`, `.alert`, `.confirmationDialog`, `Menu`, the app's toast, a popover that names an icon | `useOverlays()` of `ui/overlays` |
+| `.sheet`, `.alert`, `.confirmationDialog`, `Menu`, the app's toast | `useOverlays()` of `ui/overlays` |
 | `.contextMenu`, the app's `appContextMenu` | `ui/ContextMenu`: `peek` is the page over the menu, `icons` of a section its row of symbols, `part` what of the child lifts; the held element sets `--lift-corner`, `--lift-blur`, `--lift-shade`, `--lift-layer`, `--lift-card`, `--menu-tint` |
 | `Button` with its press, a glass button | `ui/Pressable` (`press`), `GlassCircle` |
 | `List`, `Section`, `Toggle`, `Picker`, `Slider` | `ui/list` |
 | Segmented control | `Segmented` of `ui/controls` |
 | The app's `ButtonDisclosureIndicator`, `PrimaryButton`, `FloatingButton`, `WarningBanner`, `RemoveBadge`, tinted badge, a sheet's close button | `Disclosure`, `PrimaryButton`, `FloatingCircle` and `FloatingCapsule`, `WarningBanner`, `RemoveBadge`, `TintBadge`, `SheetClose` of `ui/controls` |
+| The app's `HeaderIconButton`, a menu in the header, the unread filter | `HeaderIcon` (`dot`), `HeaderMenu` of `ui/controls`, `ui/UnreadFilter` |
+| A person's picture, the app's QR code, a course's cards and facts, its name with an exam | `ui/Avatar`, `ui/RoundedQr`, `ui/detail`, `screens/course/CourseName` |
+| `.minimumScaleFactor`; `.lineLimit` that cuts between letters | `ui/Shrunk`; `Clamped` of `screens/course/parts` |
 | `ProgressView` | `ui/Spinner` |
 | The question before a sign-out | `useSignOut()` of `lib/signOut` |
 | `.swipeActions`, `.onMove` | `ui/SwipeRow` (`inList` in a `List`, `tall` for its rows of two lines), `lib/reorder` |

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { useClaimPointers } from './gesture';
+import { useTakePointers } from './gesture';
 import { useLatest } from './latest';
 import { prefersReducedMotion } from './springs';
 
@@ -18,8 +18,11 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
   const [dragged, setDragged] = useState<string | null>(null);
   const finger = useRef({ y: 0, from: 0, top: 0 });
   const tops = useRef(new Map<string, number>());
-  const claim = useClaimPointers();
+  const take = useTakePointers();
   const move = useLatest(onMove);
+  /** Lets go of the finger that is down. */
+  const drop = useRef(() => {});
+  useEffect(() => () => drop.current(), []);
 
   const rows = () => [...(list.current?.querySelectorAll<HTMLElement>('[data-reorder]') ?? [])];
   const follow = useCallback(() => {
@@ -64,7 +67,7 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
       const row = rows().find((one) => one.dataset.reorder === id);
       if (!row) return stop();
       lifted = holds.current = true;
-      claim();
+      take(pointerId);
       tops.current = new Map(rows().map((one) => [one.dataset.reorder!, one.getBoundingClientRect().top]));
       finger.current = { y: last, from: clientY, top: row.offsetTop };
       setDragged(id);
@@ -105,6 +108,7 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
       const settles = row.animate([{ translate: from }, { translate: '0 0' }], { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
       void settles.finished.catch(() => {}).then(() => setDragged((now) => (now === id && !holds.current ? null : now)));
     };
+    drop.current = stop;
     addEventListener('pointermove', moved);
     addEventListener('pointerup', ended);
     addEventListener('pointercancel', ended);

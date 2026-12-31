@@ -9,7 +9,7 @@ import ImageIO
 let anySize = 84.0
 let folder = URL(fileURLWithPath: CommandLine.arguments[1])
 let weights: [String: NSFont.Weight] = [
-  "light": .light, "regular": .regular, "medium": .medium, "semibold": .semibold, "bold": .bold, "heavy": .heavy,
+  "light": .light, "regular": .regular, "medium": .medium, "semibold": .semibold, "bold": .bold, "heavy": .heavy, "black": .black,
 ]
 var sizes: [String: [Double]] = [:]
 
@@ -20,7 +20,7 @@ func mask(_ name: String, _ language: String) -> (image: CGImage, height: Double
   let parts = named[0].split(whereSeparator: { "@+".contains($0) }).map(String.init)
   let layers = parts.contains("layers")
   let drawn = { (points: Double) -> NSImage in
-    var config = NSImage.SymbolConfiguration(pointSize: points, weight: weights[parts[1]]!, scale: parts.contains("large") ? .large : .medium)
+    var config = NSImage.SymbolConfiguration(pointSize: points, weight: weights[parts[1]]!, scale: parts.contains("large") ? .large : parts.contains("small") ? .small : .medium)
     if layers { config = config.applying(NSImage.SymbolConfiguration(hierarchicalColor: .white)) }
     guard let image = NSImage(systemSymbolName: parts[0], accessibilityDescription: nil)?.withSymbolConfiguration(config)?.withLocale(Locale(identifier: language)) else {
       print("no symbol \(parts[0])")

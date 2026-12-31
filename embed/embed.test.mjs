@@ -14,19 +14,25 @@ before(async () => {
 after(() => browser?.close());
 
 /** A page of its own, closed after the test. `prepare` runs in it, and in its frames, before anything else. */
-async function visit(t, path, prepare) {
+async function visit(t, path, prepare, change) {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 }, hasTouch: true });
   t.after(() => page.close());
+  // Vite's hot updates would change the page while someone edits a file.
+  await page.routeWebSocket(/./, () => {});
   if (prepare) await page.addInitScript(prepare);
+  if (change) await page.route('**/demo/demo.json*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: change(await response.text()) });
+  });
   // The day of the demo account's pictures.
   await page.clock.setSystemTime('2026-12-15T09:41:00+08:00');
   await page.goto(`${SERVER}${path}`);
   return page;
 }
 
-/** The simulator alone, on a screen of `fidelity/screens/`. */
-async function phone(t, screen) {
-  const page = await visit(t, `/ios/?lang=en&screen=${screen}`);
+/** The simulator alone, on a screen of `fidelity/screens/`. `change`: what to make of the demo account's data. */
+async function phone(t, screen, change) {
+  const page = await visit(t, `/ios/?lang=en&screen=${screen}`, undefined, change);
   await page.waitForFunction(() => window.__simulator);
   await page.evaluate(async () => {
     // The steps that open the screen go on for as long as they are quick.
@@ -355,18 +361,18 @@ check('opens a menu soon after a short tap', async (t) => {
 check('rolls the figures of the GPA that change, one after another, and no others', async (t) => {
   const page = await phone(t, 'scores');
   const { x, y, width } = await page.locator('.gpa-chart').boundingBox();
-  // The first two terms: 3.85, 8 and 15, then 3.59, 14 and 27.
+  // The first two terms: 3.68, 14 and 27, then 3.52, 21 and 41.
   const pick = (share) => page.mouse.click(x + width * share, y + 60);
   await pick(0.1);
   await page.waitForFunction(() => !document.querySelector('[data-glyph]'));
   await pick(0.35);
   const rolls = await page.evaluate(() => [...document.querySelectorAll('.gpa-cell')].map((cell) => [...cell.querySelectorAll('.headline[data-glyph] > span')].reverse()
     .flatMap((glyph) => glyph.getAnimations().map((one) => [glyph.textContent, one.effect.getKeyframes().at(-1).opacity === '0' ? 'out' : 'in', Math.round(one.effect.getTiming().delay)].join(' '))).sort()));
-  assert.deepEqual(rolls, [['5 in 0', '5 out 117', '8 out 0', '9 in 117'], ['1 in 0', '4 in 117', '8 out 0'], ['1 out 0', '2 in 0', '5 out 117', '7 in 117']]);
+  assert.deepEqual(rolls, [['2 in 117', '5 in 0', '6 out 0', '8 out 117'], ['1 in 117', '1 out 0', '2 in 0', '4 out 117'], ['1 in 117', '2 out 0', '4 in 0', '7 out 117']]);
   // Several more before the last one is over leave nothing behind.
   for (const share of [0.9, 0.1, 0.6]) await pick(share);
   await page.waitForFunction(() => !document.querySelector('[data-glyph]'), undefined, { timeout: 3000 });
-  assert.equal(await page.locator('.gpa-summary').textContent(), 'Semester GPA (114-Fall)3.89Class rank6Dept rank11');
+  assert.equal(await page.locator('.gpa-summary').textContent(), 'Semester GPA (114-Fall)3.77Class rank11Dept rank20');
 });
 
 check('changes the cards of the time machine without moving one', async (t) => {
@@ -390,7 +396,7 @@ check('changes the cards of the time machine without moving one', async (t) => {
   const { fades, moves } = await page.evaluate(() => window.changes);
   assert.ok(fades > 2, `${fades} cards faded`);
   assert.equal(moves, 0);
-  assert.equal(await page.locator('.slider-card').count(), 2);
+  assert.equal(await page.locator('.slider-card').count(), 1);
 });
 
 check('shows the last of two screens asked for in a row', async (t) => {
@@ -868,19 +874,19 @@ check('opens a screen whose page is long in coming', async (t) => {
 check('waits for a file that is long in coming, whose page has a button like one under it', async (t) => {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   t.after(() => page.close());
-  await page.route('**/linked_list.cpp*', (route) => new Promise((done) => setTimeout(done, 1500)).then(() => route.continue()));
+  await page.route('**/classify.py*', (route) => new Promise((done) => setTimeout(done, 1500)).then(() => route.continue()));
   await page.goto(`${SERVER}/ios/?lang=en&screen=course-code-menu`);
   await page.locator('.code').waitFor();
   await page.waitForFunction(() => !document.querySelector('.cover'));
   await page.waitForTimeout(500);
-  assert.match(await page.locator('[role=menu]').textContent(), /100%/);
+  assert.match(await page.locator('[role=menu]').textContent(), /12px/);
 });
 
 check('covers the way to a file for as long as that takes to come', async (t) => {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   t.after(() => page.close());
   let came = 0;
-  await page.route((url) => url.pathname.endsWith('/syllabus.svg'), async (route) => {
+  await page.route((url) => url.pathname.endsWith('/ai_field_course_rules.svg'), async (route) => {
     if (route.request().resourceType() === 'image') await new Promise((done) => setTimeout(done, 7000));
     came = Date.now();
     await route.continue();
@@ -1308,22 +1314,67 @@ check('shows no dot for a day without classes, of which nothing is loaded', asyn
   await page.locator('.refresh-done').waitFor({ state: 'attached', timeout: 5000 });
 });
 
-check("keeps a pen pal's long name beside what they may see", async (t) => {
-  const page = await phone(t, 'pen-pal-list');
+check("keeps a pen pal's long name beside its pencil and, in the list, beside the time", async (t) => {
+  const page = await phone(t, 'pen-pal');
+  const apart = (one, other) => page.evaluate(([one, other]) => {
+    const [left, right] = [one, other].map((selector) => document.querySelector(selector).getBoundingClientRect());
+    return left.right <= right.left && left.left >= 0 && right.right <= 402;
+  }, [one, other]);
   for (const name of ['Unbroken'.repeat(8), 'A pen pal whose name is far too long for one line']) {
-    await page.touchscreen.tap(60, 192);
+    await page.locator('.pen-pal-identity').click();
     await page.locator('.alert input').fill(name);
     await page.locator('.alert').getByRole('button', { name: 'Save' }).click();
-    await page.waitForFunction((name) => document.querySelector('.pen-pal .lines').textContent.includes(name.slice(0, 20)) && !document.querySelector('.alert'), name);
-    assert.ok(await page.evaluate(() => document.querySelector('.pen-pal .lines').getBoundingClientRect().right <= document.querySelector('.pen-pal .sf').getBoundingClientRect().left), name);
+    await page.waitForFunction((name) => document.querySelector('.pen-pal-name').textContent.includes(name.slice(0, 20)) && !document.querySelector('.alert'), name);
+    assert.ok(await apart('.pen-pal-name > :first-child', '.pen-pal-name > .sf'), name);
   }
-  await page.touchscreen.tap(250, 204);
-  await page.getByRole('heading', { name: 'far too long' }).waitFor({ timeout: 5000 });
-  assert.equal(await page.locator('.page-title').last().evaluate((title) => title.offsetHeight), 36);
+  await page.keyboard.press('Escape');
+  await page.locator('.pen-pal-identity').waitFor({ state: 'detached' });
+  assert.ok(await apart('.pen-pal-card .headline', '.pen-pal-card .headline + *'));
+});
+
+check('cuts a course name with a bracket after Chinese', async (t) => {
+  const page = await phone(t, 'class-table', (data) => data.replace('"en":"Leadership"', `"en":"\u4e2d(${'W'.repeat(100)})"`));
+  const name = page.locator('.tt-name-cut', { hasText: 'WWW' }).first();
+  await name.waitFor({ timeout: 5000 });
+  assert.match(await name.textContent(), /^\u4e2d\(W+\u2026$/);
+});
+
+check('fits the box of a mail to it when its page turns dark or light', async (t) => {
+  const page = await phone(t, 'mail-message&theme=dark');
+  const body = page.locator('.message-html');
+  const spare = () => body.evaluate((node) => node.getBoundingClientRect().bottom - parseFloat(getComputedStyle(node).paddingBottom) - node.firstElementChild.getBoundingClientRect().bottom);
+  const before = await spare();
+  for (const isLight of [false, true]) {
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByText('View in light mode').click();
+    await page.waitForFunction((isLight) => document.querySelector('.message-html').matches('[data-light-page]') === isLight && !window.__busy, isLight);
+    assert.ok(Math.abs((await spare()) - before) < 1.5, `${await spare()} instead of ${before}`);
+  }
+});
+
+check('centers a building picked while the row still springs back', async (t) => {
+  const page = await phone(t, 'empty-classrooms');
+  const row = page.locator('.side-scroll').last();
+  const { y, height } = await row.boundingBox();
+  const at = y + height / 2;
+  await page.evaluate(async ([y]) => {
+    const frame = () => new Promise(requestAnimationFrame);
+    for (const [type, x] of [['pointerdown', 330], ['pointermove', 310], ['pointermove', 200], ['pointermove', 20], ['pointerup', 20]]) {
+      window.point(type, 1, x, y);
+      await frame();
+    }
+  }, [at]);
+  const chips = row.locator('.chip');
+  await chips.nth((await chips.count()) - 3).evaluate((chip) => chip.click());
+  await page.waitForFunction(() => !window.__busy);
+  await page.waitForTimeout(900);
+  const chosen = await row.locator('.chip[aria-pressed="true"]').boundingBox();
+  assert.ok(Math.abs(chosen.x + chosen.width / 2 - 201) < 2, `its middle is at ${chosen.x + chosen.width / 2}`);
 });
 
 check('opens a time that is cut over the room, until a tap elsewhere', async (t) => {
-  const page = await phone(t, 'course-home-assignment-course');
+  // The demo account has no time this long.
+  const page = await phone(t, 'course-home-assignment-course', (data) => data.replace('"schedule":{"1":["2","3","4"]}', '"schedule":{"1":["1","2","3","4","6","7","8"]}'));
   const time = page.locator('.detail-holds[aria-expanded]');
   const opens = (open) => page.waitForFunction((open) => document.querySelector('.detail-holds[aria-expanded]').getAttribute('aria-expanded') === open && !window.__busy, String(open), { timeout: 5000 });
   const covers = () => page.evaluate(() => {
@@ -1376,20 +1427,10 @@ check('opens the mail whose page a held row shows, and leaves it unread until th
 
 check('answers a held mail from the symbols of its menu', async (t) => {
   const page = await phone(t, 'mail');
-  await page.locator('.mail-cell', { hasText: 'Coursera' }).click({ button: 'right' });
+  await page.locator('.mail-cell', { hasText: 'Chou Cheng-En' }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Reply', exact: true }).click();
   await page.locator('.compose-person').first().waitFor();
   assert.equal(await page.locator('.menu-peek').count(), 0);
-});
-
-check("says what an icon of a pen pal's row means, and goes by itself", async (t) => {
-  const page = await phone(t, 'pen-pal-list');
-  await page.locator('.pen-pal-shared').nth(1).click();
-  const tip = page.locator('.dialog-tip');
-  await tip.waitFor();
-  assert.ok((await tip.innerText()).trim());
-  await tip.waitFor({ state: 'detached', timeout: 6000 });
-  assert.equal(await page.locator('.pen-pal').count(), 1);
 });
 
 check('gives a recipient back to the field that wrote it', async (t) => {
@@ -1576,4 +1617,69 @@ check('opens a broken picture that a visitor attached', async (t) => {
   await page.locator('.sheet input[type=file]').setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
   await page.locator('.sheet').getByRole('button', { name: /^broken\.png/ }).first().click();
   await page.locator('.preview').waitFor({ timeout: 5000 });
+});
+
+check('gives the keys back to a menu whose submenu closes', async (t) => {
+  const page = await phone(t, 'course-code-sizes');
+  const press = async (left) => {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction((left) => document.querySelectorAll('[role="menu"]').length === left, left, { timeout: 3000 });
+  };
+  await press(1);
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /size/i);
+  await press(0);
+});
+
+check('opens no pen pal that was held and let go', async (t) => {
+  const page = await phone(t, 'pen-pals');
+  const card = await page.locator('.pen-pal-card').first().boundingBox();
+  const [x, y] = [card.x + 100, card.y + card.height / 2];
+  const pages = page.locator('.nav-page');
+  const before = await pages.count();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.locator('[data-dragged]').waitFor();
+  await page.mouse.up();
+  await page.locator('[data-dragged]').waitFor({ state: 'detached' });
+  assert.equal(await pages.count(), before);
+  await page.mouse.click(x, y);
+  await page.waitForFunction((before) => document.querySelectorAll('.nav-page').length > before, before);
+});
+
+check('opens no attachment over another tab', async (t) => {
+  const page = await phone(t, 'mail-attachments');
+  let arrives;
+  const waits = new Promise((done) => (arrives = done));
+  const asked = new Promise((done) => void page.route('**/*.csv*', async (route) => {
+    done();
+    await waits;
+    await route.continue();
+  }));
+  await page.locator('.message-file', { hasText: '.csv' }).getByRole('button', { name: 'Open', exact: true }).click();
+  await asked;
+  await page.getByRole('tab', { name: 'Home' }).click();
+  const read = page.waitForResponse(/\.csv/);
+  arrives();
+  await (await read).finished();
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.preview').count(), 0);
+});
+
+check('moves no club once the list it was held in has closed', async (t) => {
+  const page = await phone(t, 'clubs');
+  const rows = page.locator('.sheet [data-reorder]');
+  const names = await rows.allInnerTexts();
+  const second = await rows.nth(1).boundingBox();
+  const [x, y] = [second.x + 120, second.y + second.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.locator('[data-dragged]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  await page.mouse.move(x, y - 30, { steps: 4 });
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'More actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Subscribe to clubs' }).click();
+  await rows.nth(1).waitFor();
+  assert.deepEqual(await rows.allInnerTexts(), names);
 });

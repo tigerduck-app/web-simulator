@@ -41,6 +41,7 @@
 /* As wide as TR-000. */
 /* The tenth makes up for thirds of a point, which WebKit rounds down to its 64ths. */
 .room-name { position: relative; top: 0.1px; flex: none; width: 61.67px; white-space: nowrap; }
+.room-name > .one-line { display: block; margin-right: -0.08px; }
 .room-bar { position: relative; flex: 1; height: 14px; }
 .room-bar i { position: absolute; top: 4px; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--green) r g b / 0.32); }
 .room-bar i[data-now] { background: var(--green); }
@@ -48,7 +49,8 @@
 .room-bar .room-needle { top: 0; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--text); }
 .room-until { flex: none; min-width: 44px; text-align: right; color: var(--tint-green); }
 
-.rooms-building { margin-top: 40px; }
+.rooms-building { margin-top: 31.17px; }
+.rooms-best + .rooms-building { margin-top: 40px; }
 .rooms-building > h2 { padding: 0 16px; }
 .rooms-building > .side-scroll { margin-top: 8px; }
 /* The hundredths make up for thirds of a point, which WebKit rounds down to its 64ths: the page ends a third further. */

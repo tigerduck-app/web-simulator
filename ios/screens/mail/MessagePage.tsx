@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { text } from '../../lib/demo';
 import { fileSize } from '../../lib/fileSize';
 import { k, useLocale } from '../../lib/i18n';
@@ -7,8 +7,8 @@ import { useKeepMail } from '../settings/storage';
 import { BackButton, BarButton, BarButtons } from '../../ui/bar';
 import { TintBadge, WarningBanner } from '../../ui/controls';
 import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
-import { setText, useWrap } from '../../ui/Lines';
-import { List, Row, Section } from '../../ui/list';
+import { LinesSpan, setText, useWrap } from '../../ui/Lines';
+import { List, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, useSheet, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -17,7 +17,8 @@ import { useBrowser } from '../browser/Browser';
 import { useShowFile } from '../course/files';
 import { MoveSheet, REPLIES } from './ActionsSheet';
 import { ComposeSheet, type ComposeContext } from './ComposeSheet';
-import { bodyText, detailDate, isExternal, langOf, linkIssues, OWN, senderOf, subjectOf, useMailbox, warnings, type Mail } from './mailbox';
+import { fullDateTime, spokenDateTime } from '../../lib/time';
+import { bodyText, isExternal, langOf, linkIssues, OWN, senderOf, subjectOf, useMailbox, warnings, type Mail } from './mailbox';
 import { readableOnBlack } from './readable';
 import { HoldBar } from './sendHold';
 import { sourceOf } from './source';
@@ -186,7 +187,7 @@ export function MailPeek({ mail }: { mail: Mail }) {
   return (
     <div className="message mail-peek">
       <div className="message-body">
-        <Head mail={mail} brief />
+        <Head mail={mail} />
         {warnings(mail, t, locale).map((warning) => <WarningBanner key={warning} text={warning} />)}
         <i className="message-line" data-light-page={html && light ? '' : undefined} />
         {html ? <HtmlBody html={html} light={light} zoom={zoom} onLink={() => {}} /> : <p className="message-plain" style={{ zoom }}>{linkified(bodyText(mail, locale))}</p>}
@@ -195,21 +196,20 @@ export function MailPeek({ mail }: { mail: Mail }) {
   );
 }
 
-/** `brief`: without its recipients. */
-function Head({ mail, brief }: { mail: Mail; brief?: boolean }) {
+function Head({ mail }: { mail: Mail }) {
   const { t, locale } = useLocale();
   const subject = subjectOf(mail, t, locale);
   return (
     <div className="message-head">
       <div className="message-from">
-        <span className="headline lines" lang={langOf(senderOf(mail, t), locale)}>{senderOf(mail, t)}</span>
+        <span className="headline lines" lang={langOf(senderOf(mail, t, locale), locale)}>{senderOf(mail, t, locale)}</span>
         {isExternal(mail.from.address) ? <TintBadge text={t('school_mail_external_badge')} tint="var(--tint-orange)" /> : null}
-        <span className="message-date caption secondary">{detailDate(mail.date)}</span>
+        <span className="message-date caption secondary" aria-label={spokenDateTime(mail.date, locale)}>{fullDateTime(mail.date)}</span>
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
       <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 bold lines">{setText(subject, undefined, true)}</h1>
-      {brief ? null : <People label={t('school_mail_details_to', '').trim()} people={mail.to} />}
-      {brief ? null : <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />}
+      <People label={t('school_mail_details_to', '').trim()} people={mail.to} />
+      <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />
     </div>
   );
 }
@@ -217,8 +217,10 @@ function Head({ mail, brief }: { mail: Mail; brief?: boolean }) {
 /** The app's MailRecipientRow: one name, and a tap shows the others. */
 function People({ label, people }: { label: string; people: string[] }) {
   const [open, setOpen] = useState(false);
+  const joined = useJoined();
   if (!people.length) return null;
   const shown = open ? people : people.slice(0, 1);
+  const others = people.length > shown.length ? `  +${people.length - shown.length}` : '';
   const line = (
     <>
       <span>{label}</span>
@@ -226,13 +228,13 @@ function People({ label, people }: { label: string; people: string[] }) {
         {shown.map((one, index) => (
           <Fragment key={one}>{index ? ',\n' : ''}<span data-own={one.toLowerCase() === OWN.address ? '' : undefined}>{one}</span></Fragment>
         ))}
-        {people.length > shown.length ? `  +${people.length - shown.length}` : ''}
+        {others}
       </span>
     </>
   );
   if (people.length === 1) return <div className="message-row caption secondary">{line}</div>;
   return (
-    <Pressable className="message-row message-row-more caption secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <Pressable className="message-row message-row-more caption secondary" aria-label={joined(label, shown.join(', ') + others)} aria-expanded={open} onClick={() => setOpen(!open)}>
       {line}
       <Icon name={sf('chevron.down', 'semibold')} size={11} className="message-chevron" />
     </Pressable>
@@ -260,8 +262,20 @@ function follows(onLink: FollowLink) {
 function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean; zoom: number; onLink: FollowLink }) {
   // A colour too dark for the dark page is lifted there, as the app does. A picture that is not loaded is a box with its name, which other browsers draw otherwise.
   const shown = useMemo(() => ({ __html: html.replace(/<img alt="([^"]*)">/g, '<span role="img" aria-label="$1" class="unloaded">$1</span>').replace(/(style="(?:[^"]*; )?color: )(#[0-9a-f]{6})\b/gi, (_, before, color) => `${before}light-dark(${color}, ${readableOnBlack(color)})`) }), [html]);
+  const page = useRef<HTMLDivElement>(null);
+  // The app gives the page a whole number of points.
+  useLayoutEffect(() => {
+    const body = page.current!;
+    const round = () => {
+      body.style.height = '';
+      body.style.height = `${Math.ceil(parseFloat(getComputedStyle(body).height) - 0.01)}px`;
+    };
+    round();
+    for (const picture of body.querySelectorAll('img')) picture.onload = round;
+  }, [shown, zoom, light]);
   return (
     <div
+      ref={page}
       className="message-html"
       data-light-page={light ? '' : undefined}
       {...follows(onLink)}
@@ -272,6 +286,9 @@ function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean;
 }
 
 const LINKS = /https?:\/\/[^\s<>"，。、；：（）「」]+[^\s<>"，。、；：（）「」.,;:!?)]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+/** iOS's Chinese marks are a little wider than its characters. */
+const marked = (words: string) => words.split(/([，。、：；？！])(?=\S)/).map((part, i) => (i % 2 ? <span key={i} className="mark-within">{part}</span> : part));
+
 /** The links Apple's data detector finds in the demo's plain bodies: web and mail addresses. A button could not go on in the next line. */
 function linkified(body: string): ReactNode[] {
   const parts: ReactNode[] = [];
@@ -279,12 +296,12 @@ function linkified(body: string): ReactNode[] {
   for (const match of body.matchAll(LINKS)) {
     const [found] = match;
     const [scheme, rest] = found.split('://');
-    parts.push(body.slice(from, match.index), (
+    parts.push(<Fragment key={-from - 1}>{marked(body.slice(from, match.index))}</Fragment>, (
       <a key={match.index} role="link" tabIndex={0} className="message-link" data-url={rest ? found : `mailto:${found}`} data-dot={/w\.$/.test(body.slice(0, match.index + found.length + 1)) ? '' : undefined}>{rest ? <>{scheme}://<wbr />{rest}</> : found}</a>
     ));
     from = match.index + found.length;
   }
-  return [...parts, body.slice(from)];
+  return [...parts, <Fragment key={-from - 1}>{marked(body.slice(from))}</Fragment>];
 }
 
 function Attachments({ mail }: { mail: Mail }) {
@@ -320,7 +337,7 @@ function LinkSheet({ url, issues, onOpen }: { url: string; issues: string[]; onO
     <Page title={t('school_mail_link_title')} heading="center" className="mail-link glass-sheet" leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}>
       <List className="link-sheet">
         <Section>
-          <Row title={<span className="message-select" style={issues.length ? { color: 'var(--tint-red)' } : undefined}>{t('school_mail_link_host', url)}</span>} />
+          <Row title={<LinesSpan className="message-select" style={issues.length ? { color: 'var(--tint-red)' } : undefined}>{t('school_mail_link_host', url)}</LinesSpan>} />
           {issues.map((issue) => <Row key={issue} className="message-issue" icon={sf('exclamationmark.triangle.fill', 'regular', 'large')} iconColor="var(--tint-red)" title={issue} />)}
         </Section>
         <Section>

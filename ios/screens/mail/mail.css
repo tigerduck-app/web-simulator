@@ -1,6 +1,7 @@
 /* The list. A row of iOS's lists is 52.33 pt high at least, with what it holds in its middle. */
 .mail-chips { display: flex; gap: 8px; padding: 9px 16px 9.33px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .mail-chips::-webkit-scrollbar { display: none; }
+.mail-chips:lang(en) { padding-bottom: 9px; }
 /* The whole row takes the touch, not only its card. */
 .mail-cell { display: block; width: 100%; padding: 4px 16px; }
 .mail-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; padding: 16px; }
@@ -12,6 +13,8 @@
 .mail-subject { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 [data-seen] > .mail-subject { color: var(--text-2); }
 
+/* The list ends over the button that floats there. */
+.mail .page-content { padding-bottom: 64px; }
 .mail-bottom { position: absolute; z-index: 11; left: 0; right: 0; bottom: 83px; display: flex; align-items: center; pointer-events: none; }
 .mail-bottom > * { pointer-events: auto; }
 .mail-compose { margin: 0 16px 8px auto; flex: none; }
@@ -56,26 +59,29 @@
 .message-select, .message-plain, .message-source pre { user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
 .message-row { display: flex; align-items: baseline; gap: 4px; width: 100%; }
 .message-row-more { padding: 14px 0; }
+/* The empty half of the colon takes no room at the end. */
+.message-row > :first-child:lang(zh) { margin-right: -2.69px; }
 .message-people { flex: 1; white-space: pre-wrap; }
 .message-people [data-own] { color: var(--accent); }
 .message-chevron { transition: rotate 0.35s cubic-bezier(0.2, 1.1, 0.4, 1); }
 [aria-expanded='true'] > .message-chevron { rotate: 180deg; }
-.message { --bg: light-dark(#fff, #000); }
+.mail-peek, .nav-page:has(> .message) { --bg: light-dark(#fff, #000); }
 .mail-peek { height: 100%; background: var(--bg); }
 .message-from:has(.tint-badge) ~ * { position: relative; top: 0.36px; }
 .message-head h1:lang(zh) { word-spacing: -0.12px; }
 /* Their glyphs stand closer in a title than in a line of text. */
+.message-head h1 .words:has(> br) { --marks: 0.03em; }
+.message-head h1 .words:has(> br) > .han { letter-spacing: -0.02px; }
 .message-head h1 .words > .lens-opens:first-child { margin-left: -0.443em; }
 .message-head h1 .lens-closes { margin-right: -0.36em; }
 /* As a border: WebKit loses a box this low between two pixels. */
 .message-line { border-top: 0.33px solid var(--separator); }
 :root[data-theme='dark'] .message-line[data-light-page] { display: none; }
-.message-plain { position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
-/* A link takes touches a little past its end. */
+.message-plain { --marks: 0.0165em; position: relative; top: 0.33px; white-space: pre-wrap; line-height: 20.29px; }
+.mail-peek :has(.message-row-more) > .message-plain { top: 0.1px; }
 .message-link { color: var(--accent); cursor: pointer; }
 /* The kerning of a w and its full stop, which no browser does across the end of an element. */
 .message-link[data-dot] { margin-right: -0.078em; }
-.message-link:lang(zh) { padding-right: 4.24px; margin-right: -4.24px; }
 
 .message-source { display: grid; gap: 8px; justify-items: start; }
 .message-source > button { color: var(--accent); }
@@ -97,6 +103,7 @@
 .message-html table { max-width: 100%; border-spacing: 2px; }
 .message-html :is(td, th) { padding: 1px; }
 .message-html [data-url] { color: var(--mail-link); text-decoration: underline; cursor: pointer; }
+.message-html img { display: inline; max-width: 100%; height: auto; vertical-align: baseline; }
 .message-html .unloaded { display: inline-block; max-width: 100%; overflow: hidden; padding: 1.67px 2.67px 2.33px 1.67px; box-shadow: inset 0 0 0 0.33px #c1c1c1; }
 /* Another text size leaves that box as it was, and a larger name no longer fits into it. */
 .message-html .unloaded { zoom: calc(1 / var(--zoom)); }
@@ -129,7 +136,7 @@
 .compose-flow { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4.33px 4px; padding-bottom: 8px; }
 /* The mark of a wrong one makes its line lower. */
 .compose-flow:has([data-wrong]) { position: relative; top: 1.67px; }
-.compose-person { max-width: 100%; line-height: 20.33px; color: var(--accent); overflow-wrap: anywhere; text-align: left; }
+.compose-person { max-width: 100%; line-height: 20.33px; color: var(--accent); word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
 .compose-person[data-wrong] { display: flex; align-items: center; gap: 2px; color: var(--tint-red); }
 .compose-person[data-wrong] > * { position: relative; top: 1.33px; }
 /* As wide as what is typed, so that a long address takes a line of its own. */

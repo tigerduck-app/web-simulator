@@ -35,7 +35,8 @@ export function fnv1a(value: string): number {
   return hash;
 }
 
-export function courseColor(course: Pick<DemoCourse, 'courseNo' | 'colorHex'>): string {
+export function courseColor(course: Pick<DemoCourse, 'courseNo' | 'colorHex' | 'withdrawn'>): string {
+  if (course.withdrawn) return '#8e8e93';
   return course.colorHex ?? PALETTE[fnv1a(course.courseNo) % PALETTE.length];
 }
 
@@ -50,6 +51,12 @@ export function pastel(hex: string, alpha = 1): string {
   const n = parseInt(hex.slice(1), 16);
   const [r, g, b] = [16, 8, 0].map((shift) => Math.round(((n >> shift) & 255) * 0.35 + 255 * 0.65));
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/** The app's `Color.pastelOutline`: halfway to black. */
+export function pastelOutline(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgb(${[16, 8, 0].map((shift) => Math.round(((n >> shift) & 255) / 2)).join(' ')})`;
 }
 
 /** A regular term: the ROC school year and its semester. */
@@ -95,7 +102,8 @@ export function changeDays(courseNo: string, from: number): number[] {
   return [...new Set(days)].sort((a, b) => a - b);
 }
 
-export const isAssessment = (changes: CourseChange[]) => changes.some((c) => c.kind === 'assessment');
+export const isAssessment = (changes: CourseChange[]) => changes.some((c) => c.kind === 'assessment') && !isCancelled(changes);
+const isCancelled = (changes: CourseChange[]) => changes.some((c) => c.kind === 'cancelled');
 
 /** The app's CourseChange.changedRoom: a room change's room, or Online for a class held online. */
 export function changedRoom(changes: CourseChange[], t: Translate): string | null {
@@ -113,9 +121,12 @@ export interface Meeting {
   color: string;
   weekday: number;
   periods: string[];
-  /** Epoch milliseconds. */
+  /** Epoch milliseconds, as a change moved them. */
   start: number;
   end: number;
+  startsAnew: boolean;
+  endsAnew: boolean;
+  cancelled: boolean;
   changes: CourseChange[];
 }
 
@@ -148,6 +159,8 @@ export function meetingsOn(courses: DemoCourse[], dayMs: number, locale: Locale)
       periodRuns(course.schedule?.[String(weekday)] ?? []).map((run): Meeting => {
         const first = PERIODS[PERIOD_INDEX.get(run[0])!];
         const last = PERIODS[PERIOD_INDEX.get(run[run.length - 1])!];
+        const changes = changesOn(course.courseNo, midnight, run);
+        const [newStart, newEnd] = [changes.find((c) => c.kind === 'start')?.start, changes.find((c) => c.kind === 'end')?.end];
         return {
           id: `${course.courseNo}-${midnight}-${run[0]}`,
           course,
@@ -157,9 +170,12 @@ export function meetingsOn(courses: DemoCourse[], dayMs: number, locale: Locale)
           color: courseColor(course),
           weekday,
           periods: run,
-          start: midnight + minutesOf(first.start) * MINUTE_MS,
-          end: midnight + minutesOf(last.end) * MINUTE_MS,
-          changes: changesOn(course.courseNo, midnight, run),
+          start: midnight + minutesOf(newStart ?? first.start) * MINUTE_MS,
+          end: midnight + minutesOf(newEnd ?? last.end) * MINUTE_MS,
+          startsAnew: newStart !== undefined,
+          endsAnew: newEnd !== undefined,
+          cancelled: isCancelled(changes),
+          changes,
         };
       })
     )

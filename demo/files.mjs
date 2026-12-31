@@ -8,15 +8,34 @@ const svg = (width, height, body) => `<svg xmlns="http://www.w3.org/2000/svg" vi
 const pixelOf = (x, y) => [x + 0.06, y + 0.045].map((at) => +at.toFixed(3));
 const label = (x, y, size, text, more = '', font = 'Helvetica, Arial, sans-serif') => `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" xml:space="preserve"${more}>${escape(text)}</text>`;
 
-/** The one page of a PDF as simple as the demo's: lines, curves, boxes and one font, Helvetica or Courier, not compressed. */
+/** A PDF's string: in its brackets with escapes, or as the two-byte codes of a Chinese font. */
+const unescaped = (text) => text.replace(/\\(.)/g, '$1');
+const decoded = (codes) => codes.replace(/.{4}/g, (code) => String.fromCharCode(parseInt(code, 16)));
+/** iOS has no MSung and takes this for it. */
+const CHINESE = 'PingFang TC, sans-serif';
+
+/** The one page of a PDF as simple as the demo's: lines, curves, boxes, Helvetica or Courier and Chinese, not compressed. */
 export function pdfToSvg(data) {
   const source = data.toString('latin1');
-  const [, width, height] = source.match(/\/MediaBox \[0 0 (\d+) (\d+)\]/).map(Number);
+  const [, width, height] = source.match(/\/MediaBox ?\[0 0 (\d+) (\d+)\]/).map(Number);
   const content = source.match(/stream\r?\n([\s\S]*?)\r?\nendstream/)[1];
   const font = source.includes('/BaseFont /Courier') ? 'Courier, monospace' : undefined;
   const color = (values) => `rgb(${values.map((value) => Math.round(value * 255)).join()})`;
   let [stroke, fill, line, path, size, leading, at, out] = ['#000', '#000', 1, '', 0, 0, [0, 0], ''];
   let stack = [];
+  /** What stands on the line so far: each text with whether it is Chinese, its colour and its size. */
+  let runs = [];
+  const write = () => {
+    if (!runs.length) return;
+    const [first] = runs;
+    const more = `${first.fill === 'rgb(0,0,0)' ? '' : ` fill="${first.fill}"`} style="font-kerning:none;text-rendering:geometricPrecision"`;
+    const body = runs.map((run) => {
+      const own = `${run.chinese ? ` font-family="${CHINESE}"` : ''}${run.fill === first.fill ? '' : ` fill="${run.fill}"`}${run.size === first.size ? '' : ` font-size="${run.size}"`}`;
+      return own ? `<tspan${own}>${escape(run.text)}</tspan>` : escape(run.text);
+    }).join('');
+    out += label(...pixelOf(at[0], height - at[1]), first.size, '', more, font).replace('></text>', () => `>${body}</text>`);
+    runs = [];
+  };
   const points = () => stack.map((value, index) => +(index % 2 ? height - value : value).toFixed(2)).join(' ');
   const paint = (fills, strokes) => {
     out += `<path d="${path}" fill="${fills ? fill : 'none'}"${strokes ? ` stroke="${stroke}" stroke-width="${line}"` : ''}/>`;
@@ -34,15 +53,22 @@ export function pdfToSvg(data) {
     f: () => paint(true, false),
     B: () => paint(true, true),
     BT: () => { at = [0, 0]; },
-    ET: () => {},
+    ET: () => write(),
     Tf: () => { size = stack[1]; },
     TL: () => { [leading] = stack; },
-    Td: () => { at = [at[0] + stack[0], at[1] + stack[1]]; },
-    'T*': () => { at = [at[0], at[1] - leading]; },
-    Tj: () => { out += label(...pixelOf(at[0], height - at[1]), size, stack[0], `${fill === 'rgb(0,0,0)' ? '' : ` fill="${fill}"`} style="font-kerning:none;text-rendering:geometricPrecision"`, font); },
+    Td: () => {
+      write();
+      at = [at[0] + stack[0], at[1] + stack[1]];
+    },
+    'T*': () => {
+      write();
+      at = [at[0], at[1] - leading];
+    },
+    Tj: () => { runs.push({ text: stack[0][0], chinese: stack[0][1], fill, size }); },
   };
-  for (const [token, text] of content.matchAll(/\(((?:[^()]|\([^()]*\))*)\)|[^\s()]+/g)) {
-    if (text !== undefined) stack.push(text);
+  for (const [token, text, codes] of content.matchAll(/\(((?:\\.|[^()\\]|\([^()]*\))*)\)|<([\da-f]+)>|[^\s()<>]+/g)) {
+    if (text !== undefined) stack.push([unescaped(text), false]);
+    else if (codes) stack.push([decoded(codes), true]);
     else if (/^[-\d.]+$/.test(token)) stack.push(Number(token));
     else if (token.startsWith('/')) stack.push(token);
     else if (operators[token]) {
@@ -85,6 +111,10 @@ export function slideToSvg(entries) {
 export function sheetToSvg(entries) {
   const sheet = entries.find(({ name }) => name === 'xl/worksheets/sheet1.xml').data.toString();
   const rows = [...sheet.matchAll(/<row [^>]*>(.*?)<\/row>/gs)].map(([, row]) => [...row.matchAll(/<v>([^<]*)<\/v>/g)].map(([, value]) => value));
+  return gridToSvg(rows);
+}
+
+function gridToSvg(rows) {
   const [wide, high] = [64, 17.6];
   const cells = rows.flatMap((row, y) => row.map((value, x) =>
     `<rect x="${x * wide + 0.75}" y="${(y * high + 0.75).toFixed(2)}" width="${wide}" height="${high}" fill="none" stroke="#d0d0de" stroke-width="1.5"/>${label((x + 1) * wide - 2, ((y + 1) * high - 3.6).toFixed(2), 12.6, value, ' text-anchor="end"', 'Verdana, sans-serif')}`));
@@ -128,10 +158,14 @@ export function takeBodies(value, bodies) {
 function shown(name, data, bodies) {
   const keep = (as, body) => {
     if (!/^[\w.-]+$/.test(as) || as.startsWith('.')) throw new Error(`${as} is no name for a file`);
-    const known = bodies.get(as);
-    if (known && !Buffer.from(known).equals(Buffer.from(body))) throw new Error(`two files called ${as} differ`);
-    bodies.set(as, body);
-    return { body: as };
+    // Another file of the same name gets a number.
+    for (let count = 1; ; count += 1) {
+      const free = count === 1 ? as : as.replace(/(?=\.\w+$)/, `-${count}`);
+      const known = bodies.get(free);
+      if (known && !Buffer.from(known).equals(Buffer.from(body))) continue;
+      bodies.set(free, body);
+      return { body: free };
+    }
   };
   const kind = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
   const stem = name.slice(0, name.lastIndexOf('.'));
@@ -139,6 +173,6 @@ function shown(name, data, bodies) {
   if (kind === 'pptx') return keep(`${stem}.svg`, slideToSvg(unzip(data)));
   if (kind === 'xlsx') return keep(`${stem}.svg`, sheetToSvg(unzip(data)));
   if (kind === 'zip') return { entries: unzip(data).map(({ data: inner, ...entry }) => ({ ...entry, ...shown(entry.name, inner, bodies) })) };
-  if (['png', 'cpp', 'c', 'h', 'txt'].includes(kind)) return keep(name, data);
+  if (['png', 'csv', 'cpp', 'c', 'h', 'py', 'txt'].includes(kind)) return keep(name, data);
   throw new Error(`the body of ${name} cannot be shown: teach demo/files.mjs its kind`);
 }

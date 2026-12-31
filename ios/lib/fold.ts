@@ -23,8 +23,8 @@ function fold(part: HTMLElement, by: number, opens: boolean, done: () => void) {
   });
 }
 
-/** Whether what `part` can unfold shows, and what turns that around. */
-export function useFold(part: RefObject<HTMLElement | null>): [boolean, () => void] {
+/** Whether what `part` can unfold shows, and what turns that around, which says whether it does: it waits for the last turn to end. */
+export function useFold(part: RefObject<HTMLElement | null>): [boolean, () => boolean] {
   const [open, setOpen] = useState(false);
   const closed = useRef(0);
   const moving = useRef(false);
@@ -34,14 +34,18 @@ export function useFold(part: RefObject<HTMLElement | null>): [boolean, () => vo
     fold(part.current!, part.current!.offsetHeight - closed.current, true, () => (moving.current = false));
   }, [open, part]);
   const turn = () => {
-    if (moving.current) return;
+    if (moving.current) return false;
     if (!open) closed.current = part.current!.offsetHeight;
-    if (!open || prefersReducedMotion()) return setOpen(!open);
+    if (!open || prefersReducedMotion()) {
+      setOpen(!open);
+      return true;
+    }
     moving.current = true;
     fold(part.current!, part.current!.offsetHeight - closed.current, false, () => {
       moving.current = false;
       flushSync(() => setOpen(false));
     });
+    return true;
   };
   return [open, turn];
 }

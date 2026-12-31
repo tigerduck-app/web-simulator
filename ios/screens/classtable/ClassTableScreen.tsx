@@ -3,11 +3,11 @@ import { assignments, IgnoredAssignments, IgnoredCourses } from '../../lib/assig
 import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
 import { text, type DemoCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
-import { currentTerm, isAssessment, changedRoom, meetingsOn, tint, type Meeting } from '../../lib/schedule';
+import { currentTerm, isAssessment, changedRoom, meetingsOn, PERIODS, tint, type Meeting } from '../../lib/schedule';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
 import { HolidayClasses } from '../calendar/holidayClasses';
-import { hhmm, useNow } from '../../lib/time';
+import { hhmm, MINUTE_MS, minutesOf, startOfTaipeiDay, timeRange, useNow } from '../../lib/time';
 import { HeaderMenu, SectionHeader } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
@@ -18,12 +18,13 @@ import { Pressable } from '../../ui/Pressable';
 import { useOpenClub } from '../clubs/ClubSheet';
 import { SubscribeSheet } from '../clubs/SubscribeSheet';
 import { CourseName } from '../course/CourseName';
+import { Clamped } from '../course/parts';
 import { useOpenCourse } from '../course/CourseSheet';
 import { usePageSettings } from '../settings/pageSettings';
 import { AddCourseSheet } from './AddCourseSheet';
 import { useClubMenu, useCourseMenu, usePersonDialogs } from './menus';
 import { useCodes, useSwitcher } from './switcher';
-import { coursesOf, OWN_ID, penPalData, sameTerm, termLabel, termsUntil, useClassTables, useOwnCourses } from './tables';
+import { coursesOf, mayRead, OWN_ID, penPalData, sameTerm, termLabel, termsUntil, useClassTables, useOwnCourses, useWithdrawnCourses } from './tables';
 import { Timetable } from './Timetable';
 import './classtable.css';
 
@@ -38,7 +39,8 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
   const { settings } = useSettings();
   const { alert, menu, sheet } = useOverlays();
   const { people, person, term: picked, colors, ownNickname, pickTerm, reset } = useClassTables();
-  const own = useOwnCourses();
+  const own = useOwnCourses(picked);
+  const left = useWithdrawnCourses(picked);
   const subscriptions = useClubSubscriptions();
   const [marked] = IgnoredAssignments.useValue();
   const [ignored, setIgnored] = IgnoredCourses.useValue();
@@ -57,16 +59,19 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
   const term = person ? current : picked ?? current;
   const isCurrent = sameTerm(term, current);
   const penPal = penPalData(person?.id ?? null);
-  const courses = useMemo(() => (person ? coursesOf(person.id, colors) : isCurrent ? own : []), [person, colors, isCurrent, own]);
+  const courses = useMemo(() => (person ? coursesOf(person.id, colors) : own), [person, colors, own]);
+  const withdrawn = !person && settings.showWithdrawnCourses ? left : undefined;
+  // Without their class table there is no term to pick.
+  const hasTerm = !penPal || (penPal.courses?.length ?? 0) > 0;
   const clubs = useMemo(() => {
     if (!isCurrent) return [];
     if (!person) return clubOccurrences(subscriptions.ids, now, locale, subscriptions);
-    const shared = penPal?.clubs ?? [];
+    const shared = penPal && mayRead(penPal, 'clubs') ? penPal.clubs ?? [] : [];
     return clubOccurrences(shared.map(({ id }) => id), now, locale, { color: (id) => shared.find((club) => club.id === id)?.colorHex ?? subscriptions.color(id), ignored: new Set() });
   }, [isCurrent, person, penPal, subscriptions, now, locale]);
   const due = useMemo(
     () => new Set(person
-      ? (penPal?.assignments ?? []).map(({ courseNo }) => courseNo)
+      ? (penPal && mayRead(penPal, 'assignments') ? penPal.assignments ?? [] : []).map(({ courseNo }) => courseNo)
       : assignments(locale).filter((one) => !one.submitted && !marked.has(one.id) && !ignored.has(one.courseNo)).map(({ courseNo }) => courseNo)),
     [person, penPal, locale, marked, ignored]
   );
@@ -93,7 +98,8 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
 
   const credits = courses.reduce((sum, course) => sum + (course.credits ?? 0), 0);
   const owner = person?.name ?? (ownNickname || OWN_ID);
-  const empty = !courses.length && !clubs.length;
+  const sum = t('class_table_total_credits_value', credits);
+  const empty = !courses.length && !clubs.length && !withdrawn?.length;
 
   const confirmReset = () =>
     alert({
@@ -103,9 +109,8 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
         {
           label: t('action_reset'), role: 'destructive',
           onSelect: () => {
-            if (!isCurrent) return;
-            reset();
-            setIgnored(new Set());
+            reset(picked);
+            setIgnored((all) => new Set([...all].filter((courseNo) => !own.some((course) => course.courseNo === courseNo))));
           },
         },
         { label: t('action_cancel'), role: 'cancel' },
@@ -155,18 +160,21 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
         <div className="tt-bar">
           <Pressable
             className="tt-term"
-            aria-label={`${t('class_table_semester_picker_label')}${locale === 'zh' ? '、' : ', '}${termLabel(term)}`}
-            aria-haspopup="menu"
-            onClick={(event) => menu(event.currentTarget, [{
-              items: (person ? [current] : termsUntil(now)).map((one) => ({ label: termLabel(one), checked: sameTerm(one, term), onSelect: () => pickTerm(sameTerm(one, current) ? null : one) })),
+            data-none={hasTerm ? undefined : ''}
+            aria-label={hasTerm ? `${t('class_table_semester_picker_label')}${locale === 'zh' ? '、' : ', '}${termLabel(term)}` : t('class_table_semester_picker_label')}
+            aria-haspopup={hasTerm ? 'menu' : undefined}
+            onClick={(event) => hasTerm && menu(event.currentTarget, [{
+              items: (person ? [current] : termsUntil(now)).map((one) => ({ label: termLabel(one), checked: sameTerm(one, term), onSelect: () => person || pickTerm(sameTerm(one, current) ? null : one) })),
             }])}
           >
-            {termLabel(term)}<Icon name={sf('chevron.up.chevron.down')} size={13.3} />
+            {hasTerm ? termLabel(term) : null}<Icon name={sf('chevron.up.chevron.down')} size={13.3} />
           </Pressable>
-          {people.length ? <Pressable ref={switcherButton} className="tt-switcher" aria-label={t('a11y_class_table_switch')} aria-haspopup="menu" onClick={() => menu(switcherButton.current!, switcher)}>
-            <span className="one-line">{`${owner} · ${t('class_table_total_credits_value', credits)}`}</span>
+          {people.length ? <Pressable ref={switcherButton} className="tt-switcher" aria-label={t('a11y_class_table_switch')} aria-description={`${owner} · ${person?.isPaused ? t('a11y_pen_pal_paused') : sum}`} aria-haspopup="menu" onClick={() => menu(switcherButton.current!, switcher)}>
+            {person?.isPaused
+              ? <><span className="one-line">{`${owner} ·`}</span><Icon name={sf('pause.circle')} size={13.3} /></>
+              : <span className="one-line">{`${owner} · ${sum}`}</span>}
             <Icon name={sf('chevron.up.chevron.down')} size={13.3} />
-          </Pressable> : <span className="tt-switcher secondary one-line">{`${owner} · ${t('class_table_total_credits_value', credits)}`}</span>}
+          </Pressable> : <span className="tt-switcher secondary one-line">{`${owner} · ${sum}`}</span>}
         </div>
         {empty ? (
           <div className="tt-none">
@@ -174,7 +182,7 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
           </div>
         ) : (
           <Timetable
-            courses={courses} clubs={clubs} term={term} now={now} due={due} ignored={person ? new Set() : ignored} attended={person ? undefined : attended}
+            courses={courses} withdrawn={withdrawn} clubs={clubs} term={term} now={now} due={due} ignored={person ? new Set() : ignored} attended={person ? undefined : attended}
             onCourse={openCourse} onClub={openClub}
             courseMenu={person ? undefined : courseMenu} clubMenu={person ? undefined : clubMenu}
           />
@@ -195,7 +203,11 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
   }, [courses, now, locale]);
   const row = useRef<HTMLDivElement>(null);
   useMouseScroll(row, 'x');
-  const ongoing = (meetings: Meeting[], at: number) => meetings.find((meeting) => meeting.start <= at && at < meeting.end);
+  const ongoing = (meetings: Meeting[], at: number) => meetings.find((meeting) => !meeting.cancelled && meeting.start <= at && at < meeting.end);
+  /** Only the class under way knows of a changed time; the other cards have the periods', a cancelled class's too. */
+  const usual = (meetings: Meeting[]): [string, string] => [
+    PERIODS.find(({ id }) => id === meetings[0].periods[0])!.start, PERIODS.find(({ id }) => id === meetings.at(-1)!.periods.at(-1))!.end,
+  ];
   if (!cards.length) return null;
   return (
     <section className="today">
@@ -213,23 +225,27 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
         {cards.map((meetings) => {
           const meeting = ongoing(meetings, now) ?? meetings[0];
           const live = ongoing(meetings, now);
-          const room = changedRoom(meeting.changes, t);
-          const ended = !live && meetings.at(-1)!.end <= now;
-          const end = (live ?? meetings.at(-1)!).end;
+          const room = meeting.cancelled ? null : changedRoom(meeting.changes, t);
+          const [start, end] = live ? [hhmm(live.start), hhmm(live.end)] : usual(meetings);
+          const minute = (now - startOfTaipeiDay(now)) / MINUTE_MS;
+          const progress = Math.max(0, (minute - minutesOf(start)) / (minutesOf(end) - minutesOf(start)));
+          const opacity = live || !progress ? undefined : progress >= 1 ? 0.35 : 1 - progress * 0.6;
           const isDue = due.has(meeting.course.courseNo);
           return (
             <Pressable
               key={meeting.course.courseNo}
               className={live ? 'card today-card today-now' : 'card today-card'}
-              style={{ ['--tint' as string]: tint(meeting.color, 0.3), opacity: ended ? 0.35 : undefined }}
-              aria-label={[live && t('course_card_current_class'), text(meeting.course.name, locale), room ?? meeting.room, t('a11y_time_range', hhmm(meeting.start), hhmm(end)), isDue && t('a11y_class_table_cell_assignment_indicator')].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
+              style={{ ['--tint' as string]: tint(meeting.color, 0.3), opacity }}
+              aria-label={[text(meeting.course.name, locale), room ?? meeting.room, live && t('course_card_current_class'), t('a11y_time_range', start, end), isDue && t('a11y_class_table_cell_assignment_indicator')].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
               onClick={() => onOpen(meeting.course, meeting)}
             >
-              <span className={live ? 'headline lines today-name' : 'headline one-line'}><CourseName name={text(meeting.course.name, locale)} assessment={isAssessment(meeting.changes)} /></span>
+              {live && !isAssessment(meeting.changes)
+                ? <Clamped className="headline today-name">{text(meeting.course.name, locale)}</Clamped>
+                : <span className={live ? 'headline lines today-name' : 'headline one-line'}><CourseName name={text(meeting.course.name, locale)} assessment={isAssessment(meeting.changes)} /></span>}
               {meeting.room || room ? <span className={room ? 'caption changed-room' : 'caption secondary'}>{room ?? meeting.room}</span> : null}
               <span className="today-space" />
               {live ? <span className="today-progress"><i style={{ width: `${((now - live.start) / (live.end - live.start)) * 100}%`, background: meeting.color }} /></span> : null}
-              <span className="caption secondary">{`${hhmm(meeting.start)}–${hhmm(end)}`}</span>
+              <span className="caption secondary">{timeRange(start, end)}</span>
               {isDue ? <span className="today-badge"><Icon name={sf('book.fill')} size={14} /></span> : null}
             </Pressable>
           );

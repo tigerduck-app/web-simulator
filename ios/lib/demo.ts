@@ -11,6 +11,17 @@ export interface DemoCourse {
   instructor?: DemoText;
   credits?: number;
   classroom?: string;
+  /** What the student calls it. */
+  customName?: DemoText;
+  /** Who takes it, of how many. */
+  students?: number;
+  capacity?: number;
+  /** The course search's letters. */
+  dimension?: string;
+  allYear?: string;
+  requireOption?: string;
+  /** On the table, though the student has left it. */
+  withdrawn?: boolean;
   colorHex?: string;
   /** Weekday ("1" is Monday) to period ids. */
   schedule?: Record<string, string[]>;
@@ -24,13 +35,32 @@ export interface DemoClassmate {
   courses?: DemoCourse[];
 }
 
-/** The student whose class table, clubs and assignments the demo account sees live. */
+/** What one student lets another see, as the backend writes it. */
+export type Shared = 'latest_class_table' | 'past_class_tables' | 'clubs' | 'assignments';
+export type Allows = Record<Shared, boolean>;
+
+/** Without `courses` a pen pal shares no class table; a switch left out is on. */
 export interface DemoPenPal {
   studentId: string;
   name: DemoText;
+  nickname?: DemoText;
+  placement?: 'rotation' | 'longPressMenu' | 'other';
+  pairedAt: string;
+  pairedByMe?: boolean;
+  pausedBy?: string;
+  allowsMe?: Allows;
+  iAllow?: Allows;
   courses?: DemoCourse[];
   clubs?: { id: number; colorHex?: string }[];
   assignments?: { id: number; courseNo: string; title: DemoText; due: string; description?: DemoText }[];
+}
+
+export interface DemoPenPalRequest {
+  studentId: string;
+  /** Left out on one sent by student ID, which names nobody. */
+  name?: DemoText;
+  date: string;
+  withdrawn?: boolean;
 }
 
 export interface DemoAssignment {
@@ -59,7 +89,7 @@ export interface DemoCalendarEntry {
 }
 
 export interface DemoAddress {
-  name?: string;
+  name?: DemoText;
   address: string;
 }
 
@@ -74,7 +104,7 @@ export interface DemoMail {
   plain?: DemoText;
   /** Set by sync-demo, which leaves the HTML's images out. */
   remoteImages?: boolean;
-  attachments?: { name: DemoText; type?: string; size?: number }[];
+  attachments?: { name: DemoText; type?: string; size?: number; body?: string }[];
 }
 
 export interface MoodleFile {
@@ -168,6 +198,9 @@ export interface MoodleAssignment {
   cmid?: number;
   intro?: DemoText;
   attachments?: MoodleFile[];
+  teamSubmission?: boolean;
+  /** Nothing is handed in on Moodle. */
+  noSubmissions?: boolean;
   submission?: {
     status?: string;
     time?: string;
@@ -200,6 +233,9 @@ export interface DemoCourseChange {
   weekday: number;
   periods?: string[];
   room?: string;
+  /** `HH:mm`, of a class that begins or ends at another time. */
+  start?: string;
+  end?: string;
   note?: DemoText;
 }
 
@@ -222,15 +258,30 @@ export interface DemoClub {
   }[];
 }
 
-/** The transcript of the regular terms before the current one, `termsAgo` counting back from it. */
+/** The transcript of the current term and the regular ones before it, `termsAgo` counting back. */
 export interface DemoScores {
   student?: DemoText;
   terms?: {
     termsAgo: number;
     semester?: DemoRank;
     cumulative?: DemoRank;
-    courses?: { code: string; name: DemoText; credits?: number; grade: string; status?: string }[];
+    courses?: DemoGrade[];
   }[];
+}
+
+/** `status` is `graded` and `creditType` `normal` when left out. `manualGrade` is what the student picked for a pending course. */
+export interface DemoGrade {
+  code: string;
+  name: DemoText;
+  credits?: number;
+  creditType?: string;
+  grade: string;
+  status?: string;
+  remark?: string;
+  dimension?: string;
+  distanceLearning?: boolean;
+  manualGrade?: string;
+  gradedAt?: string;
 }
 
 export interface DemoRank {
@@ -246,7 +297,7 @@ export interface DemoPortalEntry {
 }
 
 export interface DemoEvaluations {
-  courses: { courseNo: string; name: DemoText; teacher: DemoText; done?: boolean }[];
+  courses: { courseNo: string; name: DemoText; teacher: DemoText; done?: boolean; withdrawn?: boolean }[];
   /** A question without options is answered in words. */
   questions: { section: DemoText; title: DemoText; options?: DemoText[] }[];
 }
@@ -266,8 +317,12 @@ export interface DemoData {
   mail?: { studentId?: string; displayName?: DemoText; messages?: DemoMail[] };
   libraryQr?: { content: string; modules?: string[] };
   courses?: DemoCourse[];
+  /** Of the current term; `courses` does not list them. */
+  withdrawnCourses?: DemoCourse[];
+  pastTerms?: { termsAgo: number; courses: DemoCourse[] }[];
   classmates?: DemoClassmate[];
-  penPal?: DemoPenPal;
+  penPals?: DemoPenPal[];
+  penPalRequests?: { received: DemoPenPalRequest[]; sent: DemoPenPalRequest[] };
   assignments?: DemoAssignment[];
   bulletins?: DemoBulletin[];
   calendar?: DemoCalendarEntry[];

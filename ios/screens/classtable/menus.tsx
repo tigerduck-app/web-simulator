@@ -9,7 +9,6 @@ import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { ColorSheet } from './ColorSheet';
 import { OWN_ID, useClassTables, useOwnCourses, useSchoolCourses, type ShownPerson } from './tables';
 
-
 /** The app's ClassTablePersonDialogs. */
 export function usePersonDialogs() {
   const { t } = useLocale();
@@ -41,6 +40,7 @@ export function usePersonDialogs() {
         message: t('pen_pal_end_message'),
         buttons: [
           { label: t('action_remove'), role: 'destructive', onSelect: () => remove(person.id) },
+          { label: t('pen_pal_end_and_block'), role: 'destructive', onSelect: () => remove(person.id) },
           { label: t('action_cancel'), role: 'cancel' },
         ],
       }),
@@ -51,8 +51,8 @@ export function usePersonDialogs() {
 export function useCourseMenu(): (course: DemoCourse) => MenuSection[] {
   const { t, locale } = useLocale();
   const { alert, sheet } = useOverlays();
-  const { names, renameCourse, setColor, deleteCourse } = useClassTables();
-  const courses = useSchoolCourses();
+  const { term, names, renameCourse, setColor, deleteCourse } = useClassTables();
+  const courses = useSchoolCourses(term);
   const [ignored, setIgnored] = IgnoredCourses.useValue();
   const ignore = (courseNo: string, on: boolean) =>
     setIgnored((all) => new Set(on ? [...all, courseNo] : [...all].filter((other) => other !== courseNo)));
@@ -72,8 +72,7 @@ export function useCourseMenu(): (course: DemoCourse) => MenuSection[] {
           { label: t('action_cancel'), role: 'cancel' },
         ],
       });
-    return [{
-      items: [
+    const all: MenuSection['items'] = [
         { label: t('class_table_rename_title'), icon: sf('pencil'), onSelect: rename },
         { label: t('course_color_picker_title'), icon: sf('paintpalette'), onSelect: () => sheet(<NavStack root={<CourseColor courseNo={courseNo} name={name} onPick={(color) => setColor(courseNo, color)} />} />, { detents: ['medium', 'large'], solid: true }) },
         ignored.has(courseNo)
@@ -95,15 +94,16 @@ export function useCourseMenu(): (course: DemoCourse) => MenuSection[] {
             ],
           }),
         },
-      ],
-    }];
+    ];
+    return [{ items: course.withdrawn ? all.slice(-1) : all }];
   };
 }
 
 /** Follows the course's color, which iOS's own picker changes while the sheet stays. */
 function CourseColor({ courseNo, name, onPick }: { courseNo: string; name: string; onPick: (color: string) => void }) {
   const { t } = useLocale();
-  const color = useOwnCourses().find((course) => course.courseNo === courseNo)?.colorHex;
+  const { term } = useClassTables();
+  const color = useOwnCourses(term).find((course) => course.courseNo === courseNo)?.colorHex;
   return color ? (
     <ColorSheet
       title={t('course_color_picker_title')} name={name} detail={courseNo} color={color}

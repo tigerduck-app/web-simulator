@@ -4,11 +4,12 @@ import { calendarEvents, type CalendarEvent } from '../../lib/academicCalendar';
 import { assignments } from '../../lib/assignments';
 import { k, useLocale, type Locale } from '../../lib/i18n';
 import { animateFrom, spring } from '../../lib/springs';
-import { DAY_MS, hhmm, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
+import { DAY_MS, dayLabel, hhmm, monthText, spokenDay, spokenMonth, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { Disclosure } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
+import { LinesSpan } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page, refreshed } from '../../ui/Page';
 import { Toggle, useJoined } from '../../ui/list';
@@ -66,8 +67,6 @@ export default function CalendarScreen({ embedded }: { embedded?: boolean }) {
     return days;
   }, [events]);
 
-  const title = format(dayAt(month, 1), locale, { year: 'numeric', month: 'long' });
-  const yearEnd = title.indexOf('年') + 1;
 
   // What is under the grid slides to its new place when a month has more weeks or fewer.
   const shift = useMotionValue(0);
@@ -100,7 +99,7 @@ export default function CalendarScreen({ embedded }: { embedded?: boolean }) {
       <div className="calendar">
         <div className="calendar-head">
           <Pressable className="calendar-turn" aria-label={t('a11y_calendar_nav_prev')} onClick={() => pager.current!.step(-1)}><Icon name={sf('chevron.left')} size={17} /></Pressable>
-          <span className="headline">{title.slice(0, yearEnd)}<MonthDay after={yearEnd > 0} text={title.slice(yearEnd)} /></span>
+          <span className="headline digits" aria-label={spokenMonth(dayAt(month, 1), locale)}>{monthText(dayAt(month, 1))}</span>
           <Pressable className="calendar-turn" aria-label={t('a11y_calendar_nav_next')} onClick={() => pager.current!.step(1)}><Icon name={sf('chevron.right')} size={17} /></Pressable>
         </div>
         <div className="calendar-week">
@@ -157,11 +156,6 @@ function Month({ month, today, selected, byDay, onSelect }: {
   );
 }
 
-/** iOS sets the numbers of a Chinese month and day 0.6 pt from it, and only other numbers an eighth of an em. */
-function MonthDay({ text, after }: { text: string; after?: boolean }) {
-  return <span className="calendar-date" data-after={after ? '' : undefined}>{text.split(/(\d+)/).map((part, i) => (i % 2 ? <span key={i}>{part}</span> : part))}</span>;
-}
-
 function DayEvents({ day, today, events }: { day: number; today: number; events: CalendarEvent[] }) {
   const { t, locale } = useLocale();
   const joined = useJoined();
@@ -169,7 +163,7 @@ function DayEvents({ day, today, events }: { day: number; today: number; events:
   const all = useMemo(() => assignments(locale), [locale]);
   return (
     <div className="calendar-events">
-      <h2 className="headline"><MonthDay text={format(day, locale, { month: 'short', day: 'numeric' })} />{day === today ? <span className="calendar-suffix">{t('calendar_date_today_suffix')}</span> : null}</h2>
+      <h2 className="headline" aria-label={dayLabel(day, today, t, locale, spokenDay)}>{dayLabel(day, today, t, locale)}</h2>
       {events.length ? events.map((event) => {
         const assignment = event.source === 'moodle' ? all.find((item) => item.id === event.id && item.moodle) : undefined;
         return assignment ? (
@@ -192,7 +186,7 @@ function EventRow({ event, opens }: { event: CalendarEvent; opens?: boolean }) {
     <>
       <i className="calendar-dot" style={{ background: color }} />
       {event.allDay ? null : <span className="calendar-time">{hhmm(event.date)}</span>}
-      <span className="calendar-title lines">{event.title}</span>
+      <LinesSpan className="calendar-title">{event.title}</LinesSpan>
       {event.holiday === undefined ? <span className="caption" style={{ color }}>{label ? t(label) : 'Moodle'}</span> : (
         <>
           <span className="caption calendar-classes one-line">{t('calendar_holiday_notify_title')}</span>

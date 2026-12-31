@@ -4,26 +4,26 @@ import sizes from '../icons/sizes.json';
 import { useLocale } from '../lib/i18n';
 import { picturesLater } from '../lib/background';
 
-type Weight = 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy';
+type Weight = 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy' | 'black';
 /** `layers` is SwiftUI's hierarchical rendering: the symbol's lesser layers are paler. */
-type Drawn = 'large' | 'layers' | 'large+layers';
+type Drawn = 'large' | 'small' | 'layers' | 'large+layers';
 export type Symbol = `${string}@${Weight}${'' | `+${Drawn}`}`;
 
 const masks = import.meta.glob('../icons/*.png', { eager: true, query: '?no-inline', import: 'default' }) as Record<string, string>;
 picturesLater(Object.values(masks));
 
-/** Names an SF Symbol. `npm run icons` renders every one named this way. Menus and toolbars draw theirs at the large scale. */
+/** Names an SF Symbol. `npm run icons` renders every one named this way. Menus and toolbars draw theirs at the large scale; `small` is `.imageScale(.small)`. */
 export function sf(name: string, weight: Weight = 'regular', drawn?: Drawn): Symbol {
   return `${name}@${weight}${drawn ? `+${drawn}` as const : ''}`;
 }
 
 /**
  * How high SwiftUI's layout counts a symbol of `size` points, which can be less than its picture. The table's shares are rounded, so a height just
- * under a third counts as that third. `inRow`: a row of a `List` is as high as the next whole pixel.
+ * under a third counts as that third.
  */
-export const iconHeight = (name: Symbol, size: number, inRow = false) => {
+export const iconHeight = (name: Symbol, size: number) => {
   const pixels = ((sizes as unknown as Record<string, number[]>)[name]?.[2] ?? 1) * size * 3;
-  return (inRow ? Math.ceil(pixels - 0.01) : Math.floor(pixels + 0.01)) / 3;
+  return Math.floor(pixels + 0.01) / 3;
 };
 
 /** How far down a symbol lies that stands in a stack by itself: there iOS counts its whole height, not its alignment rectangle. */
@@ -37,8 +37,8 @@ export const iconSize = (name: Symbol, size: number) => {
 };
 
 /** A symbol that stands in a stack by itself, in the room SwiftUI gives it there. */
-export const StackedIcon = ({ name, size, inRow }: { name: Symbol; size: number; inRow?: boolean }) => (
-  <span style={{ display: 'grid', placeContent: 'center', height: iconHeight(name, size, inRow) }}><Icon name={name} size={size} style={{ top: iconDrop(name, size) }} /></span>
+export const StackedIcon = ({ name, size, height = iconHeight(name, size) }: { name: Symbol; size: number; height?: number }) => (
+  <span style={{ display: 'grid', placeContent: 'center', height }}><Icon name={name} size={size} style={{ top: iconDrop(name, size) }} /></span>
 );
 
 /** An SF Symbol in the text colour, as large as it is at `size` points. The control around it carries the name. */

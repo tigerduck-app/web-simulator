@@ -220,7 +220,8 @@ textarea {
 .secondary { color: var(--text-2); }
 .accent { color: var(--accent); }
 .digits { font-variant-numeric: tabular-nums; }
-.one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* `keep-all`: WebKit leaves the kerning after a hyphen out of the width of a text that may break there. */
+.one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: keep-all; }
 /* WebKit rounds each side of a box to a pixel. From half a pixel to a twentieth more, where whatever is centred comes to lie, the two sides go
    different ways and the picture is squeezed by a pixel; so all symbols stand a seventh of a pixel further up and left. They are moved by
    `left` and `top`, for a transform is not rounded at all. */

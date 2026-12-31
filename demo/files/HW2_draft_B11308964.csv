@@ -1,0 +1,6 @@
+item,value
+annual_demand,14400
+order_cost,350
+holding_cost,12
+EOQ,917
+safety_stock,todo

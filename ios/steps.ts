@@ -192,9 +192,10 @@ function middle(element: Element): Point | null {
   return open(element, ...point) ? point : null;
 }
 
+/** Also where only a strip of an element is left between two that float over it. */
 function shows(element: Element): boolean {
   const box = visible(element);
-  return box !== null && [0.5, 0.1, 0.9].some((x) => [0.5, 0.1, 0.9].some((y) => open(element, box.x + box.width * x, box.y + box.height * y)));
+  return box !== null && [0.5, 0.1, 0.9].some((x) => [0.5, 0.1, 0.9, 0.3, 0.7, 0.02].some((y) => open(element, box.x + box.width * x, box.y + box.height * y)));
 }
 
 const isField = (element: Element | null): element is HTMLInputElement | HTMLTextAreaElement =>
@@ -430,9 +431,14 @@ async function scrollIntoReach(element: Element, fits: (label: string) => boolea
     }
   }
   scroller.scrollTop = Math.round(wanted);
-  // The app rests at a third of a point, and a browser scrolls by whole ones.
   const content = same && scroller.querySelector<HTMLElement>(':scope > .page-content');
-  if (content && Math.abs(wanted - scroller.scrollTop) < 0.6) Object.assign(content.style, { position: 'relative', top: `${Math.round((scroller.scrollTop - wanted) * 3) / 3}px` });
+  if (!content) return;
+  // The page then hears of it, and lets go of the fraction it stood at before.
+  await frame();
+  // At its end it sees to the fraction itself. Else the app rests at a third of a point, and a browser scrolls by whole ones.
+  const off = element.getBoundingClientRect().top - same.frame[1] - (parseFloat(content.style.top) || 0);
+  if (scroller.scrollTop > scroller.scrollHeight - scroller.clientHeight - 0.5) content.style.removeProperty('top');
+  else if (Math.abs(off) < 0.6) Object.assign(content.style, { position: 'relative', top: `${Math.round(-off * 3) / 3}px` });
 }
 
 function type(field: HTMLInputElement | HTMLTextAreaElement, typed: string) {

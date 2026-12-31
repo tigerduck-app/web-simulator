@@ -44,7 +44,7 @@ export function ColorSheet({ title, name, detail, color, custom, badge, swatch, 
       <div className="color-head">
         <i style={{ background: color }} />
         <span>
-          <span className="headline one-line">{name}</span>
+          <span className="headline one-line color-name">{name}</span>
           {detail ? <span className="caption secondary">{detail}</span> : null}
         </span>
       </div>

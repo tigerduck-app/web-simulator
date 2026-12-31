@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { timelineAnchors, timelineMarks } from './timeline.ts';
+import { timelineAnchors, timelineLanes, timelineMarks } from './timeline.ts';
 
 const at = (text: string) => Date.parse(`${text}:00+08:00`);
 const classes = [
@@ -27,3 +27,10 @@ test('three days between two classes are marked by the day or less often than by
 });
 
 test('without classes there is nothing to mark', () => assert.deepEqual(timelineMarks([], 28), []));
+
+test('what overlaps shares the height, and what only follows takes a lane that is free again', () => {
+  const span = (start: number, end: number) => ({ start, end });
+  assert.deepEqual(timelineLanes([span(0, 10), span(20, 60), span(30, 40), span(40, 50), span(60, 70)]), [
+    { lane: 0, count: 1 }, { lane: 0, count: 2 }, { lane: 1, count: 2 }, { lane: 1, count: 2 }, { lane: 0, count: 1 },
+  ]);
+});

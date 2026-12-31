@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import type { Assignment } from '../../lib/assignments';
 import { demoTime, moodleCourse, text } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
-import { fullDayTime, monthShort, taipei, useNow, weekdayTime } from '../../lib/time';
+import { fullDateTime, monthShort, spokenDateTime, taipei, useNow, weekdayTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { useCourseName, useOwnCourses } from '../classtable/tables';
+import { useReadsInbox } from '../inbox/items';
 import { PrimaryButton } from '../../ui/controls';
 import { Icon, sf, StackedIcon } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
@@ -51,12 +52,13 @@ function badge(due: number, submitted: boolean, at: number | null, t: Translate,
     : { text: t('assignment_detail_submitted_early', duration(due - at, locale)), color: 'var(--tint-green)', icon };
 }
 
-/** An assignment of Moodle's: what it asks for, what was handed in, and what it got. */
-export function AssignmentPage({ assignment, from }: { assignment: Assignment; from?: string }) {
+/** An assignment of Moodle's: what it asks for, what was handed in, and what it got. `atGrade`: opens where the grade begins. */
+export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assignment; from?: string; atGrade?: boolean }) {
   const { t, locale } = useLocale();
   const open = useBrowser();
   const now = useNow();
   const { due, submitted, moodle } = assignment;
+  useReadsInbox(['assignment', 'graded'], assignment.id);
   const courseName = useCourseName(assignment);
   const held = useOwnCourses().find((one) => one.courseNo === assignment.courseNo);
   const openCourse = useOpenCourse();
@@ -66,7 +68,8 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
   const page = moodlePage(`/mod/assign/view.php?id=${moodle?.cmid ?? ''}`);
   const submission = moodle?.submission;
   const at = submitted ? demoTime(submission?.time) : null;
-  const left = deadline(due, submitted, now, t, locale);
+  const handsIn = !moodle?.noSubmissions;
+  const left = deadline(due, submitted || !handsIn, now, t, locale);
   const mark = badge(due, submitted, at, t, locale);
   const course = moodleCourse(assignment.courseNo);
   const reported = course && gradesOf(course, locale).listed.find((grade) => grade.assignment?.id === assignment.id);
@@ -79,6 +82,11 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
   const points = graded?.grade ? scoreOf(graded.grade) : !submission && reported?.grade ? { value: reported.grade, max: reported.max } : null;
   const feedback = graded ? text(graded.feedback, locale) : submission ? '' : reported?.feedback;
   const comments = submission?.comments ?? [];
+  const grade = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const scroller = grade.current?.closest('.page-scroll');
+    if (atGrade && scroller) scroller.scrollTop += grade.current!.getBoundingClientRect().top - scroller.getBoundingClientRect().top - parseFloat(getComputedStyle(scroller).paddingTop);
+  }, [atGrade]);
 
   return (
     <Page
@@ -86,11 +94,11 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
       heading="none"
       leading={<Back to={from} />}
       className="moodle-article assignment"
-      overlay={
+      overlay={handsIn ? (
         <div className="assignment-submit">
           <PrimaryButton title={t('assignment_detail_submit_on_moodle')} onClick={() => open(page)} />
         </div>
-      }
+      ) : undefined}
     >
       <header className="assignment-head">
         <Pressable className="assignment-course" onClick={toCourse}><Wrapped className="subheadline secondary">{courseName}</Wrapped></Pressable>
@@ -124,7 +132,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
           <Rows>{fileRows(moodle.attachments, `module-${moodle.cmid}`, page)}</Rows>
         </Part>
       ) : null}
-      <i className="moodle-line" />
+      {handsIn ? <><i className="moodle-line" />
       <Part
         title={t('assignment_detail_submission')}
         trailing={
@@ -152,7 +160,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
           </div>
         ) : null}
         {comments.length ? (
-          <section className="assignment-comments">
+          <section ref={toWholePoint} className="assignment-comments">
             <h3 className="subheadline semibold secondary">{t('assignment_detail_comments')}</h3>
             <Rows>
               {comments.map((comment, index) => ({
@@ -160,7 +168,7 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
                 inset: 16,
                 row: (
                   <div className="assignment-comment">
-                    <span className="caption secondary digits lines">{displayName(text(comment.author, locale))} · <Dated>{fullDayTime(demoTime(comment.time) ?? 0, locale)}</Dated></span>
+                    <span className="caption secondary digits one-line">{`${displayName(text(comment.author, locale))} · ${fullDateTime(demoTime(comment.time) ?? 0)}`}</span>
                     <MoodleText html={text(comment.content, locale)} />
                   </div>
                 ),
@@ -168,9 +176,9 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
             </Rows>
           </section>
         ) : null}
-      </Part>
+      </Part></> : null}
       {points || feedback ? (
-        <Part title={t('assignment_detail_grade')} className="assignment-graded">
+        <Part ref={grade} title={t('assignment_detail_grade')} className="assignment-graded">
           <div className="card assignment-grade">
             {points ? (
               <div className="assignment-score">
@@ -195,9 +203,16 @@ export function AssignmentPage({ assignment, from }: { assignment: Assignment; f
   );
 }
 
-function Part({ title, trailing, className, children }: { title: string; trailing?: ReactNode; className?: string; children: ReactNode }) {
+/** A LazyVStack, as the comments' is, is as high as the next whole point. */
+const toWholePoint = (part: HTMLElement | null) => {
+  if (!part) return;
+  const high = parseFloat(getComputedStyle(part.lastElementChild!).height);
+  part.style.paddingBottom = `${Math.ceil(high - 0.2) - high}px`;
+};
+
+function Part({ ref, title, trailing, className, children }: { ref?: Ref<HTMLElement>; title: string; trailing?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={className ? `assignment-part ${className}` : 'assignment-part'}>
+    <section ref={ref} className={className ? `assignment-part ${className}` : 'assignment-part'}>
       <div className="assignment-part-head">
         <h2 className="headline">{title}</h2>
         {trailing}
@@ -211,7 +226,7 @@ function TimeRow({ label, time, locale, inset }: { label: string; time: number |
   return (
     <div className="assignment-time footnote secondary" data-inset={inset ? '' : undefined}>
       <span>{label}</span>
-      {time === null ? null : <span className="digits"><Dated>{fullDayTime(time, locale)}</Dated></span>}
+      {time === null ? null : <span className="digits" aria-label={spokenDateTime(time, locale)}>{fullDateTime(time)}</span>}
     </div>
   );
 }

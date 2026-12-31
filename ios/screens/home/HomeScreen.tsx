@@ -6,9 +6,9 @@ import { k, useLocale } from '../../lib/i18n';
 import { later } from '../../lib/later';
 import { SNAPPY, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
-import { hhmm, monthDay, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
+import { dateTime, hhmm, spokenShortDate, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { ContextMenu } from '../../ui/ContextMenu';
-import { Disclosure, HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
+import { Disclosure, HeaderIcon, HeaderMenu, SectionHeader, Segmented } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
@@ -20,12 +20,14 @@ import { SwipeRow } from '../../ui/SwipeRow';
 import { useCourseName } from '../classtable/tables';
 import { useOpenClub } from '../clubs/ClubSheet';
 import { useOpenCourse } from '../course/CourseSheet';
+import { useInbox } from '../inbox/items';
 import { usePageSettings } from '../settings/pageSettings';
 import { HomeEditPage, Shortcuts, useHomeEdit } from './HomeEdit';
 import { HomeFilter, titleOf, useHomeLayout, type Filter } from './layout';
 import { TimeSlider } from './TimeSlider';
 import './home.css';
 
+const InboxScreen = later(() => import('../inbox/InboxScreen').then((module) => module.default));
 const AssignmentPage = later(() => import('../course/AssignmentPage').then((module) => module.AssignmentPage));
 
 const TOGGLES = [
@@ -64,6 +66,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const openCourse = useOpenCourse();
   const nav = useNav();
   const openSettings = usePageSettings();
+  const { hasUnread } = useInbox();
   const layout = useHomeLayout().sections;
   const clubs = useClubSubscriptions();
   // Between two terms the time machine shows only while an activity is ahead.
@@ -81,7 +84,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const list = useRef<HTMLDivElement>(null);
   // With all of them shown, what is due comes first, the soonest on top, then what is past, the latest on top.
   const shown = filter === 'all'
-    ? [...all.filter((item) => item.due > now), ...all.filter((item) => item.due <= now).reverse()]
+    ? [...all.filter((item) => item.due > now), ...all.filter((item) => item.due <= now).sort((a, b) => b.due - a.due)]
     : all.filter((item) => (filter === 'ignored' ? isIgnored(item) : !item.submitted && !isIgnored(item)));
   useListMotion(list, shown.map(({ id }) => id).join(), 'data-item', SNAPPY);
   // Neither a submitted assignment nor one that its course ignores takes a mark.
@@ -109,21 +112,26 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   return (
     <Page
       title={t(greeting(now))}
+      name={t('feature_home')}
       hidesBack={embedded}
       onRefresh={refreshed}
       scrollRef={root}
+      headingWidth={embedded ? 134 : 182}
       trailing={
-        <HeaderMenu
-          label={t('home_more_actions')}
-          sections={[
-            { items: [{ label: t('home_edit'), icon: sf('pencil'), onSelect: () => turn(true) }] },
-            { items: TOGGLES.map(([key, label, icon]) => {
-              const closed = key !== 'invertSlider';
-              return { label: t(label), icon, checked: settings[key], disabled: closed, subtitle: closed ? t('settings_gate_tigersync') : undefined, onSelect: () => set(key, !settings[key]) };
-            }) },
-            { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('home') }] },
-          ]}
-        />
+        <>
+          <HeaderIcon icon={sf('bell', 'medium', 'large')} label={t('inbox_title')} dot={hasUnread ? t('inbox_unread_label') : undefined} onClick={() => nav.push(<InboxScreen />)} />
+          <HeaderMenu
+            label={t('home_more_actions')}
+            sections={[
+              { items: [{ label: t('home_edit'), icon: sf('pencil'), onSelect: () => turn(true) }] },
+              { items: TOGGLES.map(([key, label, icon]) => {
+                const closed = key !== 'invertSlider';
+                return { label: t(label), icon, checked: settings[key], disabled: closed, subtitle: closed ? t('settings_gate_tigersync') : undefined, onSelect: () => set(key, !settings[key]) };
+              }) },
+              { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('home') }] },
+            ]}
+          />
+        </>
       }
     >
       <div ref={list} className="home-list">
@@ -172,7 +180,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
 }
 
 /** The app's `relativeTimeString`: days from three on, then hours, then minutes, rounded down. */
-function relative(t: ReturnType<typeof useLocale>['t'], ms: number): string {
+export function relative(t: ReturnType<typeof useLocale>['t'], ms: number): string {
   const suffix = t('assignment_time_suffix_later');
   const minutes = Math.floor(ms / 60_000);
   if (minutes > 3 * 1440) return t('assignment_time_days_with_suffix', Math.floor(minutes / 1440), suffix);
@@ -186,22 +194,24 @@ function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Ass
   const courseName = useCourseName(item);
   const star = ignored ? '*' : '';
   const past = item.due <= now;
-  const absolute = `${monthDay(item.due)} ${hhmm(item.due)}`;
+  const absolute = dateTime(item.due, now);
+  const spoken = `${spokenShortDate(item.due, locale, now)} ${hhmm(item.due)}`;
   const color = item.submitted ? 'var(--tint-green)' : ignored ? 'var(--text-2)' : past ? 'var(--red-text)' : 'var(--text)';
   const status = item.submitted
     ? t('assignment_status_submitted')
     : ignored
-      ? t('assignment_filter_ignored')
+      ? [t('assignment_filter_ignored'), past && t('assignment_status_overdue')].filter(Boolean).join(', ')
       : past
         ? t('assignment_status_overdue')
         : '';
-  const title = <LinesSpan className="home-name" style={{ color: ignored ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>;
+  // Another style leaves the name another width, and its lines are measured once.
+  const title = <LinesSpan key={settings.visualPreset} className="home-name" style={{ color: ignored ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>;
   const opens = settings.visualPreset === 'iosInspired' ? <Disclosure /> : null;
-  const row = { 'data-first': first || undefined, 'data-last': last || undefined, 'data-ignored': ignored ? '' : undefined, onClick };
+  const row = { 'data-first': first || undefined, 'data-last': last || undefined, onClick };
   // One time stands beside both lines; two go one to each.
   if (past) {
     return (
-      <Pressable press="card" className="home-assignment home-single card" {...row} aria-label={[item.title, courseName, `${absolute}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
+      <Pressable press="card" className="home-assignment home-single card" {...row} aria-label={[item.title, courseName, `${spoken}, ${status}`].join(locale === 'zh' ? '、' : ', ')}>
         <span>
           {title}
           <span className="caption secondary one-line">{courseName}</span>
@@ -213,7 +223,7 @@ function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Ass
   }
   const left = relative(t, item.due - now);
   return (
-    <Pressable press="card" className="home-assignment card" {...row} aria-label={[item.title, courseName, left, absolute, status].filter(Boolean).join(', ')}>
+    <Pressable press="card" className="home-assignment card" {...row} aria-label={[item.title, courseName, left, spoken, status].filter(Boolean).join(', ')}>
       <span className="home-line">
         {title}
         <span className="caption" style={{ color }}>{left}{star}</span>

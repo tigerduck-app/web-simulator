@@ -5,6 +5,7 @@
 .bulletin-org { padding: 4px 10px; border-radius: 13px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 .bulletin-date { margin-left: auto; color: var(--text-2); }
 .bulletin-summary { color: var(--text-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.bulletin-summary.subheadline:lang(zh) { letter-spacing: 0.01px; }
 .bulletin-tags { display: flex; justify-content: flex-end; gap: 6px; color: var(--text-2); }
 
 /* The app hides the bar, and the page starts under the status bar. */
@@ -18,3 +19,7 @@
 .bulletin-page footer div { display: flex; flex-wrap: wrap; gap: 6px; }
 /* These texts are Chinese in the English app too, where iOS draws them with its Simplified Chinese font. */
 :lang(en) .bulletin, :lang(en) .bulletin-page { -webkit-locale: 'zh-Hans'; }
+/* In English iOS does not close up the empty half of a Chinese bracket. */
+:is(.bulletin, .bulletin-page):lang(en) .round-after-han { margin-left: 0; }
+.bulletin:lang(zh), .bulletin-page:lang(zh) { --marks: 0.0165em; }
+.bulletin .headline:lang(zh) .round-after-han { margin-left: -0.155em; }

@@ -1,0 +1,3 @@
+/* `--side` is the card's. The corner is 0.17 of the code's, which the card is 1.254 times as wide as. */
+.rounded-qr { position: relative; border-radius: calc(var(--side) * 0.13557 * var(--smooth)); corner-shape: var(--smooth-shape); background: #fff; }
+.rounded-qr > canvas { display: block; width: 100%; height: round(up, 100%, 1px); border-radius: inherit; corner-shape: inherit; }

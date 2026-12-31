@@ -1,7 +1,7 @@
 import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { demoTime } from '../../lib/demo';
-import { monthDayTime } from '../../lib/time';
+import { dateTime, hhmm, spokenShortDate } from '../../lib/time';
 import { Disclosure } from '../../ui/controls';
 import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
@@ -31,7 +31,7 @@ export function AssignmentsPage({ course }: { course: MoodleCourse }) {
               row: (
                 <Pressable
                   className="assignment-row"
-                  aria-label={[item.title, points && spokenGrade(grade!, t), status?.text, monthDayTime(item.due)].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
+                  aria-label={[item.title, points && spokenGrade(grade!, t), status?.text, `${spokenShortDate(item.due, locale)} ${hhmm(item.due)}`].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
                   onClick={() => nav.push(<AssignmentPage assignment={item} from={t('course_detail_assignments_label')} />)}
                 >
                   <span className="assignment-text">
@@ -40,7 +40,7 @@ export function AssignmentsPage({ course }: { course: MoodleCourse }) {
                   </span>
                   <span className="assignment-when caption">
                     {status ? <span className="semibold" style={{ color: status.color }}>{status.text}</span> : null}
-                    <span className="secondary digits">{monthDayTime(item.due)}</span>
+                    <span className="secondary digits">{dateTime(item.due)}</span>
                   </span>
                   <Disclosure />
                 </Pressable>

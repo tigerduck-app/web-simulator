@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 import { demo, demoTime, text } from '../../lib/demo';
 import { k, useLocale, type Locale } from '../../lib/i18n';
 import { useCardBody } from '../../lib/look';
-import { monthDay, taipei } from '../../lib/time';
+import { fullDate, shortDate, spokenDate, spokenShortDate } from '../../lib/time';
 import { TintBadge, UnreadDot } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { SearchField } from '../../ui/fields';
@@ -84,7 +84,7 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
               <Pressable
                 press="card"
                 className="bulletin card"
-                aria-label={joined(isRead ? undefined : t('bulletin_unread_dot_label'), bulletin.org, monthDay(bulletin.posted), bulletin.title, bulletin.summary, ...bulletin.tags.map((tag) => `#${tag}`))}
+                aria-label={joined(isRead ? undefined : t('bulletin_unread_dot_label'), bulletin.org, spokenShortDate(bulletin.posted, locale), bulletin.title, bulletin.summary, ...bulletin.tags.map((tag) => `#${tag}`))}
                 onClick={() => nav.push(<BulletinPage bulletin={bulletin} />)}
               >
                 <Card bulletin={bulletin} isRead={isRead} />
@@ -110,7 +110,7 @@ function Card({ bulletin, isRead }: { bulletin: Bulletin; isRead: boolean }) {
       <span className="bulletin-top">
         {isRead ? null : <UnreadDot />}
         <span className="bulletin-org subheadline semibold">{bulletin.org}</span>
-        <span className="bulletin-date caption">{monthDay(bulletin.posted)}</span>
+        <span className="bulletin-date caption">{shortDate(bulletin.posted)}</span>
       </span>
       <span className="headline lines" style={{ fontWeight: isRead ? 400 : undefined }}>{setText(bulletin.title)}</span>
       <span key={body} className={`bulletin-summary ${body} lines`}>{setText(bulletin.summary)}</span>
@@ -122,13 +122,13 @@ function Card({ bulletin, isRead }: { bulletin: Bulletin; isRead: boolean }) {
 function BulletinPage({ bulletin }: { bulletin: Bulletin }) {
   const [, setRead] = ReadBulletins.useValue();
   useLayoutEffect(() => setRead((now) => new Set([...now, bulletin.id])), [bulletin.id, setRead]);
-  const { year, month, day } = taipei(bulletin.posted);
+  const { locale } = useLocale();
   return (
     <Page title={bulletin.title} heading="none" hidesBack>
       <article className="bulletin-page">
         <div className="bulletin-meta">
           <span className="footnote semibold">{bulletin.org}</span>
-          <span className="caption digits">{[year, month, day].map((part) => String(part).padStart(2, '0')).join('/')}</span>
+          <span className="caption digits" aria-label={spokenDate(bulletin.posted, locale)}>{fullDate(bulletin.posted)}</span>
         </div>
         <h1 className="title-2 bold lines">{setText(bulletin.title, undefined, true)}</h1>
         <hr />

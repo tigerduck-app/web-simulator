@@ -20,6 +20,24 @@ function gapWidth(minutes: number): number {
   return Math.min(Math.max(Math.min(linear, compressed), MIN_GAP), MAX_GAP);
 }
 
+/** The app's OverlapLanes: which lane of how many each item takes, in the order of `items`, beside the others it overlaps. */
+export function timelineLanes(items: { start: number; end: number }[]): { lane: number; count: number }[] {
+  const lanes = items.map(() => ({ lane: 0, count: 1 }));
+  let [group, ends, until]: [number[], number[], number] = [[], [], -Infinity];
+  for (const index of items.map((_, i) => i).sort((a, b) => items[a].start - items[b].start)) {
+    const { start, end } = items[index];
+    if (start >= until) [group, ends] = [[], []];
+    until = Math.max(until, end);
+    group.push(index);
+    const free = ends.findIndex((over) => over <= start);
+    const lane = free < 0 ? ends.length : free;
+    ends[lane] = end;
+    lanes[index].lane = lane;
+    for (const other of group) lanes[other].count = ends.length;
+  }
+  return lanes;
+}
+
 export function timelineAnchors(items: { start: number; end: number }[]): Anchor[] {
   const busy: { start: number; end: number }[] = [];
   for (const item of [...items].sort((a, b) => a.start - b.start)) {

@@ -29,6 +29,7 @@ export interface TextStyle {
   readonly keepsSpace: boolean;
   readonly tabSize: number;
   readonly justified: boolean;
+  readonly tabular: boolean;
   readonly hyphenates: boolean;
   readonly shadows: readonly Shadow[];
   readonly decorations: readonly Decoration[];
@@ -87,6 +88,7 @@ export function textStyle(
     keepsSpace: /pre|break-spaces/.test(style.whiteSpace) && style.whiteSpace !== "pre-line",
     tabSize: px(style.tabSize) || 8,
     justified: style.textAlign === "justify",
+    tabular: style.fontVariantNumeric.includes("tabular-nums"),
     hyphenates: style.hyphens === "auto",
     shadows: shadowsOf(style.textShadow, 1).filter((shadow) => !isClear(shadow.color)),
     decorations,
@@ -276,6 +278,11 @@ export function paintLine(
   if (gaps > 0) {
     const spare = (width - context.measureText(line.text).width) / gaps;
     if (spare > 0) context.wordSpacing = `${style.wordSpacing + spare}px`;
+  }
+  if (style.tabular && line.text) {
+    // A canvas has no figures of one width: what the text lacks of its own is spread over it.
+    const spare = (width - context.measureText(line.text).width) / line.text.length;
+    if (Math.abs(spare) < style.size / 5) context.letterSpacing = `${px(style.letterSpacing) + spare}px`;
   }
   context.textBaseline = "alphabetic";
   context.textAlign = "left";

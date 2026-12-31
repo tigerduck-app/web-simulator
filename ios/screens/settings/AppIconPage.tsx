@@ -18,12 +18,8 @@ const pictures = import.meta.glob('../../../demo/app-icons/*.avif', { eager: tru
 picturesLater(Object.values(pictures));
 const url = (name: string) => pictures[`../../../demo/app-icons/${name}.avif`];
 
-/** The chosen icon, without its shape. */
-export function AppIcon() {
-  const { settings } = useSettings();
-  const { picture } = ICONS.find(({ id }) => id === settings.appIcon)!;
-  return <IconPicture picture={picture} />;
-}
+/** The icon the app ships with, whichever is chosen, without its shape. */
+export const PrimaryIcon = () => <IconPicture picture={ICONS[0].picture} />;
 
 const IconPicture = ({ picture }: { picture: string }) => (
   <>

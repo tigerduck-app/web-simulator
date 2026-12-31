@@ -17,7 +17,7 @@ import './settings.css';
 export const DEFAULT_TABS: Feature[] = ['home', 'classTable', 'schoolMail', 'library'];
 const MOST_TABS = 4;
 /** The app's AppFeature.pinnableFeatures. */
-const PINNABLE: Feature[] = ['home', 'classTable', 'calendar', 'announcements', 'library', 'gpa', 'courseEvaluation', 'informationSystem', 'schoolMail', 'emptyClassroom'];
+const PINNABLE: Feature[] = ['home', 'classTable', 'calendar', 'announcements', 'library', 'gpa', 'courseEvaluation', 'informationSystem', 'schoolMail', 'emptyClassroom', 'penPals'];
 export const addable = (tabs: readonly Feature[]) => (tabs.length < MOST_TABS ? PINNABLE.filter((id) => !tabs.includes(id)) : []);
 
 export function TabEditor() {

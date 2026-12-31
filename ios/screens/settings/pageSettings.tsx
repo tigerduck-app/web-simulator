@@ -1,6 +1,6 @@
 import { useCallback, type ReactNode } from 'react';
 import type { Feature } from '../../features';
-import { demo } from '../../lib/demo';
+import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { later } from '../../lib/later';
 import { useSettings, type Settings } from '../../lib/settings';
@@ -16,7 +16,6 @@ import { SettingsPage } from './parts';
 import { StorageSection } from './StoragePage';
 
 const ListPage = later(() => import('../classtable/ListPage').then((module) => module.ListPage));
-const PenPalListPage = later(() => import('../classtable/PenPalListPage').then((module) => module.PenPalListPage));
 const ExportPage = later(() => import('../classtable/ExportPage').then((module) => module.ExportPage));
 
 /** The app's PageSettings: the pages whose own settings a menu can open. */
@@ -74,7 +73,6 @@ function ClassTableSettings() {
     <>
       <Section>
         <Row title={t('class_table_list_title')} navigates onClick={() => nav.push(<ListPage />)} />
-        <Row title={t('pen_pal_list_title')} navigates onClick={() => nav.push(<PenPalListPage />)} />
         <Row title={t('class_table_export')} navigates disabled={!courses.length} onClick={() => nav.push(<ExportPage />)} />
       </Section>
       <Section><Switches rows={TABLE_ROWS} /></Section>
@@ -169,17 +167,17 @@ export function CourseNameSizePage() {
   );
 }
 
-/** The app takes the name from the mail that was sent, which has one name in both languages. */
-const FOUND_NAME = demo.mail?.messages?.find(({ folder }) => folder === 'sent')?.from.name ?? '';
+/** The app takes the name from the mail that was sent. */
+const FOUND_NAME = demo.mail?.messages?.find(({ folder }) => folder === 'sent')?.from.name;
 
 function MailSettings() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { settings, set } = useSettings();
   const label = t('school_mail_settings_display_name');
   return (
     <>
       <Section header={label} footer={t('school_mail_settings_display_name_hint')}>
-        <Row mark={label} disabled={!settings.mailSignedIn}><TextField disabled={!settings.mailSignedIn} value={settings.mailDisplayName ?? FOUND_NAME} onChange={(name) => set('mailDisplayName', name)} onSubmit={() => set('mailDisplayName', settings.mailDisplayName?.trim() ?? null)} placeholder={label} aria-label={label} enterKeyHint="done" /></Row>
+        <Row mark={label} disabled={!settings.mailSignedIn}><TextField disabled={!settings.mailSignedIn} value={settings.mailDisplayName ?? text(FOUND_NAME, locale)} onChange={(name) => set('mailDisplayName', name)} onSubmit={() => set('mailDisplayName', settings.mailDisplayName?.trim() ?? null)} placeholder={label} aria-label={label} enterKeyHint="done" /></Row>
       </Section>
       <StorageSection header={t('settings_storage_title')} kinds={['mailAttachments', 'mailCache', 'mail']} />
     </>

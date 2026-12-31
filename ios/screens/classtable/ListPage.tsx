@@ -8,7 +8,7 @@ import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { usePersonDialogs } from './menus';
-import { PenPalPage } from './PenPalPage';
+import { PenPalPage } from '../penpals/PenPalPage';
 import { OWN_ID, useClassTables, type Placement, type ShownPerson } from './tables';
 import { useReorder } from '../../lib/reorder';
 import './classtable.css';
@@ -54,28 +54,30 @@ export function ListPage() {
             <div key={place} className="people-place" data-place={place}>
               <Section header={t(title)} className="row-cards">
                 {place === 'rotation' ? <Pressable press="none" className="list-row list-press" onClick={renameOwn}>{ownNickname || OWN_ID}</Pressable> : null}
-                {people.filter((person) => person.placement === place).map((person) => (
-                  <div key={person.id} className="people-row" {...row(person.id)}>
+                {people.filter((person) => person.placement === place).map((person) => {
+                  const label = [person.name, person.isPaused && t('a11y_pen_pal_paused')].filter(Boolean).join(', ');
+                  return <div key={person.id} className="people-row" {...row(person.id)}>
                     <SwipeRow inList trailing={[{ label: person.isPenPal ? t('pen_pal_end') : t('class_table_remove'), icon: sf('minus.circle', 'medium'), color: 'var(--ios-red)', onSelect: () => (person.isPenPal ? end(person) : remove(person)) }]}>
                       <div className="people-line">
                         <Pressable
                           press="none"
                           className="list-row list-press"
-                          onClick={(event) => (person.isPenPal && !isOnName(event) ? open(person) : rename(person))}
+                          aria-label={label}
+                          onClick={() => (person.isPenPal ? open(person) : rename(person))}
                         >
-                          <span>{person.name}</span>
+                          <span>{person.name}{person.isPaused ? <Icon className="people-paused" name={sf('pause.circle')} size={13} /> : null}</span>
                         </Pressable>
                         {person.isPenPal ? (
                           <Pressable className="people-info" aria-label={locale === 'zh' ? '資訊' : 'info'} onClick={() => open(person)}><Icon name={sf('info.circle')} size={17} /></Pressable>
                         ) : null}
                         <ReorderHandle
-                          of={person.name} data-no-sheet-drag="" {...handle(person.id)}
+                          of={label} data-no-sheet-drag="" {...handle(person.id)}
                           onKeyDown={(event) => (event.key === 'ArrowUp' || event.key === 'ArrowDown') && step(person, event.key === 'ArrowUp' ? -1 : 1)}
                         />
                       </div>
                     </SwipeRow>
-                  </div>
-                ))}
+                  </div>;
+                })}
               </Section>
             </div>
           ))}
@@ -85,7 +87,3 @@ export function ListPage() {
   );
 }
 
-const NAME_SLOP = 8;
-/** A pen pal's name takes a tap to be changed; the rest of the row opens what they may see. */
-const isOnName = (event: { clientX: number; currentTarget: HTMLElement; detail: number }) =>
-  event.detail > 0 && event.clientX <= event.currentTarget.firstElementChild!.getBoundingClientRect().right + NAME_SLOP;

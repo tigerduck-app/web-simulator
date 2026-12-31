@@ -3,8 +3,10 @@ import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useCardBody } from '../../lib/look';
 import { useSettings } from '../../lib/settings';
-import { hhmm, startOfTaipeiDay, taipei } from '../../lib/time';
+import { dateTime, fullDateTime, listDate, spokenDateTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
+import { useReadsInbox } from '../inbox/items';
+import { Avatar } from '../../ui/Avatar';
 import { UnreadDot } from '../../ui/controls';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { refreshed } from '../../ui/Page';
@@ -13,34 +15,49 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { NothingFound } from '../../ui/NothingFound';
 import { MemberPage } from './MembersPage';
-import { announcementsOf, forumOf, memberOf, moodleDate, moodlePage, plainText, ReadDiscussions, spokenDate, threadOf, type Discussion, type Post } from './moodle';
-import { Avatar, Clamped, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
+import { announcementsOf, forumsOf, isUnread, memberOf, moodlePage, plainText, ReadDiscussions, spokenLong, threadOf, type Discussion, type Forum, type Post } from './moodle';
+import { Clamped, CountRow, FILE_INSET, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
 
 const discussionPage = (id: number) => moodlePage(`/mod/forum/discuss.php?d=${id}`);
-
-const listDate = (ms: number, now: number) => (startOfTaipeiDay(ms) === startOfTaipeiDay(now) ? hhmm(ms) : moodleDate(ms, now));
 
 export function AnnouncementsPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
   return (
     <DiscussionList
       title={t('feature_announcements')}
-      course={course}
+      page={moodlePage(`/mod/forum/view.php?id=${course.moodleId * 10 + 2}`)}
       discussions={announcementsOf(course, locale)}
-      open={(discussion) => <AnnouncementPage discussion={discussion} course={course} />}
+      open={(discussion) => <AnnouncementPage discussion={discussion} course={course} from={t('feature_announcements')} />}
     />
   );
 }
 
-export function ForumPage({ course }: { course: MoodleCourse }) {
-  const { locale } = useLocale();
-  const { name, discussions } = forumOf(course, locale)!;
-  return <DiscussionList title={name} course={course} discussions={discussions} open={(discussion) => <DiscussionPage discussion={discussion} from={name} />} footer />;
+/** The forums of a course that has more than one. */
+export function ForumsPage({ course }: { course: MoodleCourse }) {
+  const { t, locale } = useLocale();
+  const nav = useNav();
+  const [read] = ReadDiscussions.useValue();
+  return (
+    <MoodleList title={t('course_detail_forums_label')} page={moodlePage(`/mod/forum/index.php?id=${course.moodleId}`)}>
+      <Rows>
+        {forumsOf(course, locale).map((forum) => ({
+          key: forum.id,
+          inset: FILE_INSET,
+          row: <CountRow icon={sf('bubble.left.and.bubble.right')} title={forum.name} subtitle={forum.intro} count={forum.discussions.length} unread={isUnread(forum.discussions, read)} onClick={() => nav.push(<ForumPage forum={forum} from={t('course_detail_forums_label')} />)} />,
+        }))}
+      </Rows>
+    </MoodleList>
+  );
 }
 
-function DiscussionList({ title, course, discussions, open, footer }: {
+export const ForumPage = ({ forum: { id, name, discussions }, from }: { forum: Forum; from?: string }) => (
+  <DiscussionList title={name} from={from} page={moodlePage(`/mod/forum/view.php?id=${id}`)} discussions={discussions} open={(discussion) => <DiscussionPage discussion={discussion} from={name} />} footer />
+);
+
+function DiscussionList({ title, from, page, discussions, open, footer }: {
   title: string;
-  course: MoodleCourse;
+  from?: string;
+  page: string;
   discussions: Discussion[];
   open: (discussion: Discussion) => React.ReactNode;
   footer?: boolean;
@@ -53,7 +70,7 @@ function DiscussionList({ title, course, discussions, open, footer }: {
   const needle = query.trim().toLowerCase();
   const shown = discussions.filter((discussion) => [discussion.title, plainText(discussion.posts[0].html), discussion.posts[0].author].some((field) => field.toLowerCase().includes(needle)));
   return (
-    <MoodleList className="discussions-list" title={title} page={moodlePage(`/mod/forum/index.php?id=${course.moodleId}`)} search={{ query, onChange: setQuery }}>
+    <MoodleList className="discussions-list" title={title} from={from} page={page} search={{ query, onChange: setQuery }}>
       {needle && !shown.length ? <NothingFound query={query.trim()} /> : null}
       {shown.map((discussion) => (
         <div key={discussion.id} className="discussion-cell">
@@ -80,7 +97,7 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
     discussion.unread && t('bulletin_unread_dot_label'),
     discussion.pinned && t('course_forum_pinned'),
     discussion.title,
-    spokenDate(footer ? discussion.modified : first.created, locale),
+    spokenLong(footer ? discussion.modified : first.created, locale),
     preview,
     first.files.length > 0 && t('school_mail_attachments'),
     footer && first.author,
@@ -97,13 +114,13 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
           </span>
           <span className="discussion-time caption secondary digits">
             {first.files.length ? <Icon name={sf('paperclip')} size={12} /> : null}
-            {listDate(footer ? discussion.modified : first.created, Date.now())}
+            {listDate(footer ? discussion.modified : first.created)}
           </span>
         </span>
         {preview ? <Clamped key={body} className={`secondary ${body}`}>{preview}</Clamped> : null}
         {footer ? (
           <span className="discussion-footer caption secondary">
-            <Avatar name={first.author} size={18} />
+            <Avatar name={first.author} studentId={first.studentId} size={18} />
             <span className="one-line">{first.author}</span>
             {replies > 0 ? (
               <span className="discussion-replies digits"><Icon name={sf('bubble.left')} size={12} />{replies}</span>
@@ -123,9 +140,7 @@ function useReading(discussion: Discussion): boolean {
   return unread;
 }
 
-const dateTime = (ms: number) => `${taipei(ms).year}/${moodleDate(ms, ms)} ${hhmm(ms)}`;
-
-function AnnouncementPage({ discussion, course }: { discussion: Discussion; course: MoodleCourse }) {
+export function AnnouncementPage({ discussion, course, from }: { discussion: Discussion; course: MoodleCourse; from: string }) {
   const { t, locale } = useLocale();
   const nav = useNav();
   const { settings } = useSettings();
@@ -133,16 +148,17 @@ function AnnouncementPage({ discussion, course }: { discussion: Discussion; cour
   const author = course.members?.find((member) => member.id === post.authorId);
   const page = discussionPage(discussion.id);
   useReading(discussion);
+  useReadsInbox(['announcement'], discussion.id);
   return (
-    <MoodleArticle page={page} from={t('feature_announcements')}>
+    <MoodleArticle page={page} from={from}>
       <div className="article-author">
-        <Avatar name={post.author} size={24} />
+        <Avatar name={post.author} studentId={post.studentId} size={24} />
         {author ? (
           <Pressable className="footnote semibold accent one-line" onClick={() => nav.push(<MemberPage member={memberOf(author, locale, settings.guessDepartments)} course={course} />)}>{post.author}</Pressable>
         ) : (
           <span className="footnote semibold accent one-line">{post.author}</span>
         )}
-        <span className="article-date caption secondary digits">{dateTime(post.created)}</span>
+        <span className="article-date caption secondary digits" aria-label={spokenDateTime(post.created, locale)}>{fullDateTime(post.created)}</span>
       </div>
       <Title className="title-2 bold">{discussion.title}</Title>
       <i className="moodle-line" />
@@ -161,7 +177,7 @@ function DiscussionPage({ discussion, from }: { discussion: Discussion; from: st
   const unread = useReading(discussion);
   const page = discussionPage(discussion.id);
   return (
-    <MoodleArticle page={page} from={from} className="discussion" onRefresh={refreshed}>
+    <MoodleArticle page={page} from={from} className="lazy discussion" onRefresh={refreshed}>
       {threadOf(discussion.posts).map(({ post, depth, replyingTo }) => (
         <div key={post.id} className="post-slot" style={{ paddingLeft: depth * 16 }}>
           {Array.from({ length: depth }, (_, level) => <i key={level} className="post-guide" style={{ left: 7.5 + level * 16 }} />)}
@@ -179,10 +195,10 @@ function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title
     <article className="card post">
       <div className="post-text" data-first={title === undefined ? undefined : ''}>
         <div className="post-head">
-          <Avatar name={post.author} size={32} />
+          <Avatar name={post.author} studentId={post.studentId} size={32} />
           <span className="subheadline semibold one-line">{post.author}</span>
           {unread ? <UnreadDot /> : null}
-          <span className="article-date caption secondary digits">{`${moodleDate(post.created, Date.now())} ${hhmm(post.created)}`}</span>
+          <span className="article-date caption secondary digits">{dateTime(post.created)}</span>
         </div>
         {title === undefined ? null : <Title className="title-3 semibold">{title}</Title>}
         {replyingTo ? (

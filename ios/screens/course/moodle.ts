@@ -1,16 +1,34 @@
 import { assignments, type Assignment } from '../../lib/assignments';
-import { demo, demoTime, text, type DemoText, type MoodleCourse, type MoodleFile, type MoodleGrade, type MoodleMember, type MoodlePost } from '../../lib/demo';
+import { demo, demoTime, text, type DemoCourse, type DemoText, type MoodleCourse, type MoodleFile, type MoodleGrade, type MoodleMember, type MoodlePost } from '../../lib/demo';
 import { fileSize } from '../../lib/fileSize';
 import { k, translator, type Locale, type Translate } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
 import type { Settings } from '../../lib/settings';
-import { taipei } from '../../lib/time';
+import { shortDate } from '../../lib/time';
 import { sf, type Symbol } from '../../ui/Icon';
 
 /** The discussions the student has opened here, which are read from then on. */
 export const ReadDiscussions = phoneState<ReadonlySet<number>>('ReadDiscussions', () => new Set());
 /** The files downloaded here, by their owner and name. */
 export const Downloads = phoneState<ReadonlySet<string>>('Downloads', () => new Set());
+
+/* ---------- The course ---------- */
+
+/** A shown course is a copy of the demo account's, and still has its timetable. */
+const isFrom = (list: DemoCourse[] | undefined, { schedule }: DemoCourse) => schedule !== undefined && (list ?? []).some((one) => one.schedule === schedule);
+
+/** The classmate or pen pal whose course it is, if not the student's own. */
+export const ownerOf = (course: DemoCourse) => [...(demo.classmates ?? []), ...(demo.penPals ?? [])].find(({ courses }) => isFrom(courses, course));
+
+/** The app's CourseGrade.finalGrade of a course of the student's own: what the school gave it in its term. */
+export function finalGrade(course: DemoCourse, t: Translate): string | null {
+  const termsAgo = demo.pastTerms?.find(({ courses }) => isFrom(courses, course))?.termsAgo ?? 0;
+  const found = demo.scores?.terms?.find((term) => term.termsAgo === termsAgo)?.courses?.findLast(({ code }) => code === course.courseNo);
+  if (course.withdrawn || found?.status === 'withdrew') return t('score_grade_withdrew');
+  if (found?.status === 'exempted') return t('score_grade_exempted');
+  if (found?.status === 'passed') return t('score_grade_passed');
+  return found && !found.status ? found.grade : null;
+}
 
 /* ---------- Text ---------- */
 
@@ -31,17 +49,12 @@ export function displayName(fullName: string): string {
   const at = fullName.indexOf('@');
   return (at < 0 ? '' : fullName.slice(at + 1).trim()) || fullName.trim();
 }
-
-/** `M/d`, or `yyyy/MM/dd` for another year. */
-export function moodleDate(ms: number, now: number): string {
-  const { year, month, day } = taipei(ms);
-  return year === taipei(now).year ? `${month}/${day}` : [year, month, day].map((part) => String(part).padStart(2, '0')).join('/');
-}
+const idIn = (fullName: string) => fullName.match(/^([^@]+)@/)?.[1].trim();
 
 const tag = (locale: Locale) => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
 
 /** The app's `Date.FormatStyle(date: .long, time: .shortened)`, which VoiceOver reads. */
-export function spokenDate(ms: number, locale: Locale): string {
+export function spokenLong(ms: number, locale: Locale): string {
   const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag(locale), { ...options, timeZone: 'Asia/Taipei' }).format(ms);
   return [part({ dateStyle: 'long' }), part({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })].join(locale === 'en' ? ' at ' : ' ');
 }
@@ -70,23 +83,25 @@ const KINDS = {
   pdf: [sf('doc.richtext.fill'), 'var(--ios-red)'],
   presentation: [sf('play.rectangle.on.rectangle.fill'), 'var(--ios-orange)'],
   spreadsheet: [sf('tablecells.fill'), 'var(--green)'],
+  image: [sf('photo.fill'), 'var(--ios-purple)'],
   archive: [sf('doc.zipper'), 'var(--gray)'],
+  text: [sf('doc.plaintext.fill'), 'var(--gray)'],
   other: [sf('doc.fill'), 'var(--gray)'],
 } as const;
 export type FileKind = keyof typeof KINDS;
 
 const BY_EXTENSION: Record<string, FileKind> = {
-  pdf: 'pdf', pptx: 'presentation', xlsx: 'spreadsheet', zip: 'archive',
+  pdf: 'pdf', pptx: 'presentation', xlsx: 'spreadsheet', csv: 'spreadsheet', png: 'image', zip: 'archive', txt: 'text',
 };
 const extensionOf = (name: string) => name.slice(name.lastIndexOf('.') + 1);
 
-/** The app's MoodleFileKind of the kinds the demo account has. */
+/** The app's MoodleFileKind of the kinds that sync-demo knows. */
 export const kindOf = (name: string): FileKind => BY_EXTENSION[extensionOf(name).toLowerCase()] ?? 'other';
 export const symbolOf = (kind: FileKind) => ({ name: KINDS[kind][0], color: KINDS[kind][1] });
 
 export function fileSubline(file: { name: string; size?: number; modified?: string }, created: number | null, now: number): string {
   const modified = demoTime(file.modified) ?? created;
-  return [modified === null ? '' : moodleDate(modified, now), fileSize(file.size ?? 0), extensionOf(file.name).toUpperCase()].filter(Boolean).join(' · ');
+  return [modified === null ? '' : shortDate(modified, now), fileSize(file.size ?? 0), extensionOf(file.name).toUpperCase()].filter(Boolean).join(' · ');
 }
 
 /* ---------- Members ---------- */
@@ -104,9 +119,11 @@ export interface Member {
 }
 
 /** The departments the demo's students come from: the two digits after an ID's entry year. */
-const DEPARTMENTS: Record<string, string> = { '02': 'et', '08': 'ba', '09': 'mi', '15': 'cs' };
+const DEPARTMENTS: Record<string, string> = { '02': 'et', '06': 'ch', '07': 'ee', '08': 'ba', '09': 'mi', '15': 'cs' };
 export const DEPARTMENT_NAMES: Record<string, [name: string, short: string]> = {
   et: [k('course_member_department_et'), k('course_member_department_et_short')],
+  ch: [k('course_member_department_ch'), k('course_member_department_ch_short')],
+  ee: [k('course_member_department_ee'), k('course_member_department_ee_short')],
   ba: [k('course_member_department_ba'), k('course_member_department_ba_short')],
   mi: [k('course_member_department_mi'), k('course_member_department_mi_short')],
   cs: [k('course_member_department_cs'), k('course_member_department_cs_short')],
@@ -162,6 +179,8 @@ export interface Post {
   parent?: number;
   created: number;
   author: string;
+  /** The student ID in the author's name. */
+  studentId?: string;
   authorId?: number;
   html: string;
   files: MoodleFile[];
@@ -185,6 +204,7 @@ function postOf(post: Omit<MoodlePost, 'id'> & { id: number }, locale: Locale): 
     parent: post.parent,
     created: demoTime(post.created) ?? 0,
     author: displayName(text(post.author, locale)),
+    studentId: idIn(text(post.author, locale)),
     authorId: post.authorId,
     html: text(post.message, locale),
     files: post.attachments ?? [],
@@ -202,15 +222,23 @@ function discussionOf(id: number, title: DemoText, pinned: boolean | undefined, 
 export const announcementsOf = (course: MoodleCourse, locale: Locale): Discussion[] =>
   (course.announcements ?? []).map((entry) => discussionOf(entry.id, entry.title, entry.pinned, [postOf(entry, locale)], locale)).sort(byDate);
 
-/** The course's one general forum; the demo account has no course with more. */
-export function forumOf(course: MoodleCourse, locale: Locale) {
-  const forum = course.forums?.[0];
-  if (!forum) return null;
-  return {
-    name: text(forum.name, locale),
-    discussions: (forum.discussions ?? []).map((entry) => discussionOf(entry.id, entry.title, entry.pinned, entry.posts.map((post) => postOf(post, locale)), locale)).sort(byDate),
-  };
+export interface Forum {
+  id: number;
+  name: string;
+  intro: string;
+  discussions: Discussion[];
 }
+
+/** The course's general forums, without empty ones. */
+export const forumsOf = (course: MoodleCourse, locale: Locale): Forum[] =>
+  (course.forums ?? []).map((forum) => ({
+    id: forum.id,
+    name: text(forum.name, locale),
+    intro: plainText(text(forum.intro, locale)),
+    discussions: (forum.discussions ?? []).map((entry) => discussionOf(entry.id, entry.title, entry.pinned, entry.posts.map((post) => postOf(post, locale)), locale)).sort(byDate),
+  })).filter(({ discussions }) => discussions.length);
+
+export const isUnread = (list: Discussion[], read: ReadonlySet<number>) => list.some((discussion) => discussion.unread && !read.has(discussion.id));
 
 const MAX_DEPTH = 3;
 
@@ -347,16 +375,15 @@ export const moodlePage = (path: string) => `https://moodle2.ntust.edu.tw${path}
 
 /** The rows of the course sheet's Moodle section, in the app's order. */
 export function sectionRows(course: MoodleCourse, read: ReadonlySet<number>, locale: Locale) {
-  const unread = (list: Discussion[]) => list.some((discussion) => discussion.unread && !read.has(discussion.id));
   const news = announcementsOf(course, locale);
-  const forum = forumOf(course, locale);
+  const discussions = forumsOf(course, locale).flatMap((forum) => forum.discussions);
   const files = materialsOf(course, locale).reduce((sum, { rows }) => sum + rows.filter((row) => row.kind !== 'folder').length, 0);
   return [
-    { kind: 'announcements', title: k('feature_announcements'), icon: sf('megaphone'), count: news.length, unread: unread(news) },
+    { kind: 'announcements', title: k('feature_announcements'), icon: sf('megaphone'), count: news.length, unread: isUnread(news, read) },
     { kind: 'materials', title: k('course_detail_files_label'), icon: sf('folder'), count: files, unread: false },
     { kind: 'assignments', title: k('course_detail_assignments_label'), icon: sf('doc.text'), count: assignmentsOf(course, locale).length, unread: false },
     { kind: 'grades', title: k('course_detail_moodle_grades_label'), icon: sf('chart.bar'), count: gradesOf(course, locale).listed.length, unread: false },
     { kind: 'members', title: k('course_detail_members_label'), icon: sf('person.2'), count: course.members?.length ?? 0, unread: false },
-    { kind: 'forums', title: k('course_detail_forums_label'), icon: sf('bubble.left.and.bubble.right'), count: forum?.discussions.length ?? 0, unread: unread(forum?.discussions ?? []) },
+    { kind: 'forums', title: k('course_detail_forums_label'), icon: sf('bubble.left.and.bubble.right'), count: discussions.length, unread: isUnread(discussions, read) },
   ].filter(({ count }) => count > 0);
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { Icon, sf } from '../../ui/Icon';
 import { useOverlays, useSheet } from '../../ui/overlays';
@@ -5,7 +6,7 @@ import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { BarButton } from '../../ui/bar';
 import { isOwnCode } from './shareCode';
-import { OWN_ID, termsUntil, useOwnCourses } from './tables';
+import { OWN_ID, useSharedTerms } from './tables';
 import './classtable.css';
 
 const PAIRING = /^(https?:\/\/)?share\.tigerduck\.app\/penpal\/.+/i;
@@ -20,12 +21,13 @@ export function Scanner({ onShare }: { onShare: () => void }) {
   const { t } = useLocale();
   const { alert } = useOverlays();
   const sheet = useSheet();
-  const courses = useOwnCourses();
+  const [opened] = useState(() => Date.now());
+  const terms = useSharedTerms(opened);
   const say = (title: string, message?: string) => alert({ title, message, buttons: [{ label: t('action_got_it'), role: 'cancel' }] });
   const read = (text: string) => {
     const link = text.trim();
     if (PAIRING.test(link)) say(t('pen_pal_unavailable_demo'));
-    else if (isOwnCode(link, OWN_ID, courses, termsUntil(Date.now()).map((term) => `${term.year}${term.semester}`))) say(t('class_table_import_failed'), t('class_table_import_own_code_message'));
+    else if (isOwnCode(link, OWN_ID, terms)) say(t('class_table_import_failed'), t('class_table_import_own_code_message'));
     else if (PACKED.test(link)) say(t('class_table_import_lookup_failed'));
     else say(t('class_table_import_failed'), t('class_table_import_invalid_message'));
   };
@@ -34,7 +36,7 @@ export function Scanner({ onShare }: { onShare: () => void }) {
       title={t('action_scan')}
       heading="center"
       className="scanner"
-      leading={<BarButton label={t('class_table_share')} icon={sf('qrcode', 'medium', 'large')} onClick={() => { sheet?.dismiss(); onShare(); }} />}
+      leading={<BarButton label={t('pen_pal_my_code')} icon={sf('qrcode', 'medium', 'large')} onClick={() => { onShare(); sheet?.dismiss(); }} />}
       trailing={<BarButton label={t('action_close')} onClick={() => sheet?.dismiss()} />}
       overlay={
         <div className="scanner-sources">

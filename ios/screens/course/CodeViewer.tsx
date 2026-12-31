@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { useLocale } from '../../lib/i18n';
+import { k, useLocale } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { BarButtons } from '../../ui/bar';
 import { useSettings } from '../../lib/settings';
@@ -7,39 +7,38 @@ import { prefersReducedMotion } from '../../lib/springs';
 import { sf } from '../../ui/Icon';
 import { useOverlays, useSheet, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
-import { highlight, type Token } from './highlight';
+import { highlight } from './highlight';
 
-const ZOOMS = { least: 50, most: 200, step: 10 };
+const SIZES = [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 22, 24];
 const COVERS_MS = 500;
-/** SF Mono's line and ascent for its size. */
-const LINE = 1.1934;
-const ASCENT = 0.952;
-/** The app rounds each line up to a whole pixel, and two rows of a wrapped one together. */
-const roundUp = (points: number, parts: number) => Math.ceil(points * parts) / parts;
-/** An empty line of the app is this high at any size, and hangs from the baseline of its number. */
-const BLANK = 14;
-
-/** The line's tokens, together where iOS breaks no line: before these marks, not even after a space. */
-const joined = (line: Token[]) =>
-  line.reduce<Token[][]>((groups, token) => {
-    const [, stays, rest] = (groups.length && token[0].match(/^( +[!)\]}]\S*)(.*)$/)) || ['', '', token[0]];
-    if (stays) groups[groups.length - 1].push([stays, token[1]]);
-    if (rest) groups.push([[rest, token[1]]]);
-    return groups;
-  }, []);
 
 /** The app's TextFileViewer: source code in a theme of its own, the dark one at first. */
 export default function CodeViewer({ name, source }: { name: string; source: string }) {
   const { t } = useLocale();
   const { menu } = useOverlays();
   const sheet = useSheet()!;
-  const { settings } = useSettings();
-  const lines = useMemo(() => highlight(source, !name.endsWith('.c')), [source, name]);
+  const { settings, set } = useSettings();
+  const lines = useMemo(() => highlight(source.replace(/\n$/, '')), [source]);
   const scroller = useRef<HTMLDivElement>(null);
   useMouseScroll(scroller, 'x');
   const theme = settings.codeDark ? 'dark' : 'light';
-  const size = (13 * settings.codeZoom) / 100;
   const release = useScreenTheme(theme);
+  const toggle = (label: string, icon: ReturnType<typeof sf>, key: 'codeSpaces' | 'codeWraps' | 'codeNumbers' | 'codeDark') =>
+    ({ label: t(label), icon, checked: settings[key], onSelect: () => set(key, !settings[key]) });
+  const sections: MenuSection[] = [{
+    items: [
+      {
+        label: t('file_viewer_font_size', `${settings.codeSize}px`),
+        icon: sf('textformat.size'),
+        openIcon: sf('textformat.size', 'semibold'),
+        items: [{ items: SIZES.map((size) => ({ label: `${size}px`, checked: size === settings.codeSize, onSelect: () => set('codeSize', size) })) }],
+      },
+      toggle(k('file_viewer_show_whitespace'), sf('space'), 'codeSpaces'),
+      toggle(k('file_viewer_wrap_lines'), sf('text.append'), 'codeWraps'),
+      toggle(k('file_viewer_line_numbers'), sf('list.number'), 'codeNumbers'),
+      toggle(k('file_viewer_dark_theme'), sf('moon'), 'codeDark'),
+    ],
+  }];
 
   return (
     <div className="code" data-theme={theme}>
@@ -52,7 +51,7 @@ export default function CodeViewer({ name, source }: { name: string; source: str
           <BarButtons
             items={[
               { icon: sf('square.and.arrow.up', 'medium', 'large'), label: t('file_viewer_share'), onClick: () => {} },
-              { icon: sf('ellipsis', 'medium', 'large'), label: t('action_more_actions'), menu: true, onClick: (button) => menu(button, useCodeMenu) },
+              { icon: sf('ellipsis', 'medium', 'large'), label: t('action_more_actions'), menu: true, onClick: (button) => menu(button, sections) },
             ]}
           />
         }
@@ -60,45 +59,23 @@ export default function CodeViewer({ name, source }: { name: string; source: str
         <div
           className="code-lines"
           data-wraps={settings.codeWraps ? '' : undefined}
-          style={{ fontSize: size, '--row': `${roundUp(size * LINE, 6)}px`, '--line': `${roundUp(size * LINE, 3)}px`, '--blank': `${BLANK + (settings.codeNumbers ? size * ASCENT : 0)}px` } as CSSProperties}
+          data-spaces={settings.codeSpaces ? '' : undefined}
+          style={{ fontSize: settings.codeSize, '--gutter': settings.codeNumbers ? `calc(${String(lines.length).length}ch + 12px)` : '0px' } as CSSProperties}
         >
           {lines.map((line, index) => (
-            <div key={index} className="code-line" data-blank={line.length ? undefined : ''}>
-              {settings.codeNumbers ? <span className="code-number" style={{ minWidth: `round(up, ${String(lines.length).length}ch, 0.3333px)` }} aria-hidden="true">{index + 1}</span> : null}
-              <span className="code-text">
-                {line.length ? joined(line).map((group, at) => (
-                  <span key={at} className={group.length > 1 ? 'code-joined' : undefined}>{group.map(([text, kind], run) => <span key={run} data-kind={kind}>{text}</span>)}</span>
-                )) : ' '}
-              </span>
+            <div key={index} className="code-line">
+              {settings.codeNumbers ? <span className="code-number" aria-hidden="true">{index + 1}</span> : null}
+              {line.length ? (
+                <span role="textbox" aria-readonly="true" aria-label={line.map(([text]) => text).join('')}>
+                  {line.flatMap(([text, kind], run) => text.split(/( +)/).map((part, at) => part && <span key={`${run} ${at}`} data-kind={part[0] === ' ' ? 'space' : kind}>{part}</span>))}
+                </span>
+              ) : <br />}
             </div>
           ))}
         </div>
       </Page>
     </div>
   );
-}
-
-function useCodeMenu(): MenuSection[] {
-  const { t } = useLocale();
-  const { settings, set } = useSettings();
-  const zoom = settings.codeZoom;
-  return [
-    {
-      controls: [
-        { label: t('text_size_smaller'), icon: sf('textformat.size.smaller'), disabled: zoom <= ZOOMS.least, onSelect: () => set('codeZoom', zoom - ZOOMS.step) },
-        { label: `${t('text_size_reset')}, ${zoom}%`, text: `${zoom}%`, onSelect: () => set('codeZoom', 100) },
-        { label: t('text_size_larger'), icon: sf('textformat.size.larger'), disabled: zoom >= ZOOMS.most, onSelect: () => set('codeZoom', zoom + ZOOMS.step) },
-      ],
-      items: [],
-    },
-    {
-      items: [
-        { label: t('file_viewer_wrap_lines'), checked: settings.codeWraps, onSelect: () => set('codeWraps', !settings.codeWraps) },
-        { label: t('file_viewer_line_numbers'), checked: settings.codeNumbers, onSelect: () => set('codeNumbers', !settings.codeNumbers) },
-        { label: t('file_viewer_dark_theme'), checked: settings.codeDark, onSelect: () => set('codeDark', !settings.codeDark) },
-      ],
-    },
-  ];
 }
 
 /**

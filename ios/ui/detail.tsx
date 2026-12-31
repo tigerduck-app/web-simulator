@@ -3,6 +3,7 @@ import { useMotionValue, useTransform } from 'motion/react';
 import { useHold } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { animateTo, spring } from '../lib/springs';
+import { han } from './Lines';
 import { useJoined } from './list';
 import { Motion } from './Motion';
 import { useOverlays } from './overlays';
@@ -50,14 +51,15 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
     const text = line.current!;
     const fits = (scale: number) => {
       text.style.fontSize = `${SIZE * scale}px`;
-      return text.offsetWidth <= text.parentElement!.clientWidth;
+      // iOS measures these letters a hair wider.
+      return text.getBoundingClientRect().width * 1.002 <= text.parentElement!.getBoundingClientRect().width;
     };
     let scale = 1;
     if (!fits(1)) {
       let over = 1;
       scale = SMALLEST;
       // As near as SwiftUI looks for it.
-      while (over - scale > 1 / 32) {
+      while (over - scale > 1 / 128) {
         const middle = (scale + over) / 2;
         if (fits(middle)) scale = middle;
         else over = middle;
@@ -98,17 +100,17 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
   const inside = (
     <>
       <span className="caption secondary">{label}</span>
-      <Motion className="detail-card-line" aria-hidden={open} live={{ opacity: unshown }}>
-        <span ref={line} aria-label={spoken} style={{ fontSize: SIZE * fit.scale }}>{shown || '—'}</span>
+      <Motion className="detail-card-line title-2 semibold" aria-hidden={open} live={{ opacity: unshown }}>
+        <span ref={line} aria-label={spoken} style={{ fontSize: SIZE * fit.scale }}>{shown ? han(shown) : '—'}</span>
       </Motion>
-      <Motion className="detail-card-whole" aria-hidden="true" live={{ opacity: share }}><span ref={whole}>{shown}</span></Motion>
+      <Motion className="detail-card-whole title-2 semibold" aria-hidden="true" live={{ opacity: share }}><span ref={whole}>{han(shown)}</span></Motion>
     </>
   );
   return (
     <Motion ref={slot} className="detail-slot" data-front={front ? '' : undefined} inert={covered} live={{ opacity }}>
       <Motion className="card detail-card" data-edge={edge} data-changed={changed ? '' : undefined} live={{ width, height }}>
         {shown && (copies || cut) ? (
-          <Pressable press="none" className="detail-holds" aria-label={copies ? `${label}, ${shown}` : joined(label, spoken ?? shown)} aria-description={copies ? t('class_table_copy_location') : undefined} aria-expanded={cut ? open : undefined} onClick={act} {...hold}>
+          <Pressable press="none" near className="detail-holds" aria-label={copies ? `${label}, ${shown}` : joined(label, spoken ?? shown)} aria-description={copies ? t('class_table_copy_location') : undefined} aria-expanded={cut ? open : undefined} onClick={act} {...hold}>
             {inside}
           </Pressable>
         ) : inside}
@@ -122,7 +124,8 @@ export function Fact({ label, value }: { label: string; value: string }) {
   return (
     <span className="detail-fact">
       <span className="secondary">{label}</span>
-      <span>{value}</span>
+      {/* WebKit measures a text that may break after a hyphen without the kerning there, and sets it that much off: this one does not break. */}
+      <span>{value.replaceAll('-', '\u2011')}</span>
     </span>
   );
 }

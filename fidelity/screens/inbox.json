@@ -1,0 +1,22 @@
+{
+  "title": "通知中心",
+  "order": 14,
+  "screens": {
+    "inbox": {"title":"通知中心","from":"home","steps":[{"tap":{"key":"inbox_title","kind":"button"}},{"waitFor":"inbox_show_unread_only_action"},{"wait":1000}]},
+    "inbox-middle": {"title":"通知中心中段","from":"inbox","steps":[{"drag":[201,650],"to":[201,150]},{"wait":1500}]},
+    "inbox-end": {"title":"通知中心最底","from":"inbox","steps":[{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"drag":[201,700],"to":[201,150]},{"wait":1500}]},
+    "inbox-menu": {"title":"篩選未讀選單","from":"inbox","steps":[{"hold":"inbox_show_unread_only_action"}]},
+    "inbox-unread": {"title":"只看未讀","from":"inbox","steps":[{"tap":"inbox_show_unread_only_action"},{"wait":1000}]},
+    "inbox-all-read": {"title":"全部標示為已讀","from":"inbox-menu","steps":[{"tap":"inbox_mark_all_read_action"},{"wait":1000}]},
+    "inbox-unread-none": {"title":"沒有未讀","from":"inbox-all-read","steps":[{"tap":"inbox_show_unread_only_action"},{"wait":1000}]},
+    "inbox-home-read": {"title":"全部已讀後的首頁","from":"inbox-all-read","steps":[{"back":true},{"wait":1000}]},
+    "inbox-swipe": {"title":"右滑通知","from":"inbox","steps":[{"drag":[120,219],"to":[230,219]},{"wait":700}]},
+    "inbox-announcement": {"title":"從通知開啟公告","from":"inbox","steps":[{"tap":{"demo":"moodle.courses.0.announcements.3.title","match":"contains","kind":"button"}},{"wait":1500}]},
+    "inbox-announcement-back": {"title":"開啟公告後","from":"inbox-announcement","steps":[{"back":true},{"wait":1000}]},
+    "inbox-assignment": {"title":"從通知開啟作業","from":"inbox","steps":[{"scrollTo":{"demo":"assignments.15.title","match":"contains","kind":"button"}},{"tap":{"demo":"assignments.15.title","match":"contains","kind":"button"}},{"waitFor":"assignment_detail_submit_on_moodle"},{"wait":1000}]},
+    "inbox-graded": {"title":"從通知開啟評分","from":"inbox","steps":[{"scrollTo":{"demo":"assignments.9.title","match":"contains","kind":"button"}},{"tap":{"demo":"assignments.9.title","match":"contains","kind":"button"}},{"waitFor":"assignment_detail_submit_on_moodle"},{"wait":1500}]},
+    "inbox-term-grade": {"title":"從通知開啟成績","from":"inbox","steps":[{"tap":{"demo":"scores.terms.4.courses.7.name","match":"prefix","kind":"button"}},{"waitFor":"score_gpa_trend_title"},{"wait":1500}]},
+    "inbox-pen-pal": {"title":"從通知開啟筆友","from":"inbox","steps":[{"scrollTo":{"demo":"penPals.4.name","match":"contains","kind":"button"}},{"tap":{"demo":"penPals.4.name","match":"contains","kind":"button"}},{"waitFor":"pen_pal_show_class_table"},{"wait":1000}]},
+    "inbox-request": {"title":"從通知開啟邀請","from":"inbox","steps":[{"tap":{"demo":"penPalRequests.received.0.name","match":"contains","kind":"button"}},{"waitFor":"pen_pal_requests_received"},{"wait":1000}]}
+  }
+}

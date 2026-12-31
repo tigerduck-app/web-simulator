@@ -1,55 +1,32 @@
 /** A run of source text and what it is, by highlight.js's names. */
 export type Token = [text: string, kind?: string];
 
-const KEYWORDS = /^(?:class|constexpr|delete|for|if|new|private|public|return|struct|throw|while)$/;
-const TYPES = /^(?:bool|const|int|static|void)$/;
-const TOKEN = /(\/\/.*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(\d+)\b|([A-Za-z_]\w*)/g;
-/** What stands before a function's name where it is declared, on its line. */
-const DECLARES = /^(?:\s*(?:\w+[\s*&]+)+)?$/;
+const KEYWORDS = /^(?:and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)$/;
+const BUILT_IN = /^(?:open|print|sum)$/;
+const TOKEN = /(#.*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(\d+(?:\.\d+)?)\b|([A-Za-z_]\w*)/g;
 
 /**
- * The runs of each line of C or C++, coloured as highlight.js colours the demo account's files.
- * shortcut: knows only the words and forms those files use; take highlight.js itself for any other source.
+ * The runs of each line of Python, coloured as highlight.js colours the demo account's files.
+ * shortcut: knows only the forms those files use, no text of several lines or decorator; take highlight.js itself for any other source.
  */
-export function highlight(source: string, cpp: boolean): Token[][] {
-  let params = false;
-  return source.replace(/\n$/, '').split('\n').map((line): Token[] => {
-    const directive = line.match(/^#(\w+)(.*)$/);
-    if (directive) {
-      const [, word, rest] = directive;
-      const path = word === 'include' ? rest.match(/^(\s*)(.*)$/)! : null;
-      return [['#', 'meta'], [word, 'keyword'], ...(path ? [[path[1], 'meta'], [path[2], 'string']] as Token[] : [[rest, 'meta']] as Token[])];
-    }
+export function highlight(source: string): Token[][] {
+  return source.split('\n').map((line) => {
     const runs: Token[] = [];
-    const plain = (text: string) => {
-      for (const part of text.split(/(\))/)) {
-        if (part) runs.push([part, params ? 'params' : undefined]);
-        if (part === ')') params = false;
-      }
-    };
+    const [, declared, params] = line.match(/^\s*def (\w+)\((.*)\)/) ?? [];
+    const inside = params ? line.indexOf(params, line.indexOf('(')) : -1;
     let last = 0;
-    let before = '';
-    for (const match of line.matchAll(TOKEN)) {
-      const [text, comment, string, number, word] = match;
-      plain(line.slice(last, match.index));
-      last = match.index + text.length;
-      if (comment) {
-        const [, start, tag, rest] = comment.match(/^(\/\/\s*)(TODO:)?(.*)$/)!;
-        runs.push([start, 'comment'], ...(tag ? [[tag, 'doctag']] as Token[] : []), [rest, 'comment']);
-      } else if (string) runs.push([text, 'string']);
-      else if (number) runs.push([text, 'number']);
-      else if (KEYWORDS.test(word)) runs.push([text, 'keyword']);
-      else if (TYPES.test(word)) runs.push([text, 'type']);
-      else if (word === 'nullptr') runs.push([text, 'literal']);
-      else if (/^(?:class|struct)$/.test(before) && /^\s*\{/.test(line.slice(last))) runs.push([text, 'class']);
-      else if (line[last] === '(') {
-        const declared = DECLARES.test(line.slice(0, match.index)) && (match.index === 0 || /\w[\s*&]+$/.test(line.slice(0, match.index)));
-        runs.push([text, declared ? 'title' : cpp ? 'built_in' : undefined]);
-        params = declared;
-      } else runs.push([text, params ? 'params' : undefined]);
-      before = text;
+    const add = (text: string, kind?: string) => text && runs.push([text, kind ?? (last >= inside && last < inside + (params ?? '').length ? 'params' : undefined)]);
+    for (const { 0: text, 1: comment, 2: string, 3: number, index } of line.matchAll(TOKEN)) {
+      if (params && last < inside && index >= inside) {
+        add(line.slice(last, inside));
+        last = inside;
+      }
+      add(line.slice(last, index));
+      last = index;
+      add(text, comment ? 'comment' : string ? 'string' : number ? 'number' : KEYWORDS.test(text) ? 'keyword' : text === declared ? 'title' : BUILT_IN.test(text) ? 'built_in' : undefined);
+      last += text.length;
     }
-    plain(line.slice(last));
+    add(line.slice(last));
     return runs;
   });
 }

@@ -14,9 +14,13 @@ import { useReveal } from './reveal';
 
 interface PageProps {
   title: string;
+  /** What iOS calls the page in the menu of a held back button, where its heading says something else. */
+  name?: string;
   /** `leading`: the app's `pageHeading`. `center`: UIKit's inline title. `large`: UIKit's large one, which goes into the bar as the
       page scrolls. `none`: the page heads its content itself. */
   heading?: 'leading' | 'center' | 'large' | 'none';
+  /** What the app's `pageHeading` takes of the bar, its `phoneWidth`. */
+  headingWidth?: number;
   /** What lies over the content under the bar. `material`: the app's `.toolbarBackground(.ultraThinMaterial)`. `edge`: iOS 26's
       own, with a line. `soft`: a hidden one, which blurs only what is under the status bar. */
   bar?: 'material' | 'edge' | 'soft';
@@ -54,14 +58,14 @@ const BARS = { leading: 'material', center: 'edge', large: 'edge', none: 'soft' 
 const TITLE_GOES = 41;
 
 /** The app's PageHeading: too wide a one is set as a headline, on two lines if it must. */
-function Heading({ children }: { children: string }) {
+function Heading({ width, children }: { width: number; children: string }) {
   const node = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const heading = node.current!;
     heading.className = 'page-heading title-2 bold one-line';
-    if (heading.scrollWidth > HEADING_WIDTH) heading.className = 'page-heading page-heading-small headline';
-  }, [children]);
-  return <h1 ref={node}>{han(children)}</h1>;
+    if (heading.scrollWidth > width) heading.className = 'page-heading page-heading-small headline';
+  }, [width, children]);
+  return <h1 ref={node} style={{ width }}>{han(children)}</h1>;
 }
 
 const SIDE = 16;
@@ -71,6 +75,8 @@ const GAP = 12;
 const TIGHTEST = 0.455;
 /** The room of the mark that UIKit cuts a Chinese title with, which is as wide as a character. */
 const HAN_CUT = 31.5;
+/** What it leaves free beside another title that it cuts. */
+const LATIN_CUT = 2.5;
 /** UIKit's large title. The bar has the page's heading. */
 function LargeTitle({ children }: { children: string }) {
   const node = useRef<HTMLDivElement>(null);
@@ -96,6 +102,7 @@ function LargeTitle({ children }: { children: string }) {
     }
     title.style.textOverflow = '';
     if (/\p{Script=Han}/u.test(children[fits - 1])) setEnd(fits);
+    else title.style.marginRight = `${LATIN_CUT}px`;
   }, [children]);
   return <div className="page-large"><div ref={node} className="large-title bold one-line" aria-hidden="true">{han(children.slice(0, end))}{end < children.length ? <span className="han-cut">...</span> : null}</div></div>;
 }
@@ -126,7 +133,7 @@ function InlineTitle({ children }: { children: string }) {
 export const refreshed = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
 
 /** A page of a navigation stack: its bar, and content that scrolls under it with iOS's rubber band for a mouse too. */
-export function Page({ title, heading = 'leading', bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, load, scrollRef, onOffset, rowsSwipeRight, className, children }: PageProps) {
+export function Page({ title, name, heading = 'leading', headingWidth = HEADING_WIDTH, bar = BARS[heading], leading, trailing, hidesBack, search, hiddenSearch, overlay, onRefresh, load, scrollRef, onOffset, rowsSwipeRight, className, children }: PageProps) {
   const { t } = useLocale();
   const nav = useNav();
   const sheet = useSheet();
@@ -326,11 +333,11 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
 
   const back = !leading && nav.depth > 0 && !hidesBack;
   return (
-    <div className={['page', search && 'searched', heading === 'large' && 'page-titles', className].filter(Boolean).join(' ')} data-rows-swipe-right={rowsSwipeRight ? '' : undefined}>
+    <div className={['page', search && 'searched', heading === 'large' && 'page-titles', className].filter(Boolean).join(' ')} data-name={name} data-rows-swipe-right={rowsSwipeRight ? '' : undefined}>
       <div className="page-bar">
         {leading}
         {back ? <BackButton label={t('action_back')} onClick={nav.pop} /> : null}
-        {heading === 'leading' ? <Heading>{title}</Heading> : null}
+        {heading === 'leading' ? <Heading width={headingWidth}>{title}</Heading> : null}
         {heading === 'center' || heading === 'large' ? <InlineTitle>{title}</InlineTitle> : null}
         <span className="page-bar-space" />
         {onRefresh || trailing ? (
@@ -368,7 +375,7 @@ export function Page({ title, heading = 'leading', bar = BARS[heading], leading,
         </Motion>
       </div>
       {/* iOS blurs more and more towards the top: a browser needs a layer for each step. The glass above them blurs more than the narrow ones do. */}
-      {(bar === 'material' ? [0] : [1, 2, 3, 4, 5]).map((step) => <Motion key={step} className="page-edge" data-bar={bar} data-step={step || undefined} data-glass-skip={step && step < (bar === 'edge' ? 4 : 5) ? '' : undefined} live={{ opacity: bar === 'edge' && step === 4 ? wide : edge }} />)}
+      {(bar === 'material' ? [0] : [1, 2, 3, 4, 5]).map((step) => <Motion key={step} className="page-edge" data-bar={bar} data-step={step || undefined} data-glass-skip={step && (bar === 'soft' || step < 4) ? '' : undefined} live={{ opacity: bar === 'edge' && step === 4 ? wide : edge }} />)}
       <ScrollIndicator scroller={scroller} pull={pull} />
       {search ? <div className="page-search">{search}</div> : null}
       <div ref={top} className="page-time" aria-hidden="true" onClick={sheet ? undefined : field.toTop} />

@@ -21,6 +21,8 @@
 .header-circle:not(.glass-tinted) { color: var(--accent); }
 /* A circle whose touches reach 44 pt, as a toolbar item's. */
 .header-wide { width: 44px; height: 44px; margin: -4px 0 -4px -8px; padding: 4px 0 4px 8px; flex: none; transform-origin: 26px 22px; }
+.header-dotted { position: relative; }
+.header-dotted > i:last-child { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; }
 .segmented { position: relative; display: flex; height: 32px; margin: 0; border-radius: 16px; corner-shape: var(--capsule); background: var(--fill-3); }
 .segmented-thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; border-radius: 14px; corner-shape: var(--capsule); background: var(--segment); }
 .segmented { --segment: #fff; }

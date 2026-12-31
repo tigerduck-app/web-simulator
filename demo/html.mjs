@@ -21,7 +21,7 @@ function linkAttributes(node) {
 }
 
 // Mail keeps its sender's looks: these styles, with values that can name nothing to load.
-const STYLES = new Set(['border', 'border-collapse', 'color', 'font-family', 'padding']);
+const STYLES = new Set(['border', 'border-collapse', 'color', 'font-family', 'padding', 'text-align']);
 const STYLE_VALUE = /^[#\w .,%-]+$/;
 
 function styleAttribute(node, where) {
@@ -34,15 +34,20 @@ function styleAttribute(node, where) {
   return kept.length ? ` style="${kept.join('; ')}"` : '';
 }
 
+// A picture that the mail itself carries, which loads nothing.
+const OWN_PICTURE = /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/;
+
 function rewrite(nodes, where, found) {
   return nodes
     .map((node) => {
       if (node.nodeName === '#text') return escapeText(node.value);
       if (node.nodeName === '#comment') return '';
       if (node.tagName === 'img') {
-        found.images += 1;
+        const [src, alt] = ['src', 'alt'].map((name) => node.attrs.find((attribute) => attribute.name === name)?.value ?? '');
+        const own = OWN_PICTURE.test(src);
+        if (!own) found.images += 1;
         // Without its address, which the app blocks too, an image shows its words.
-        return found.looks ? `<img alt="${escapeText(node.attrs.find((attribute) => attribute.name === 'alt')?.value ?? '')}">` : '';
+        return found.looks ? `<img${own ? ` src="${src}"` : ''} alt="${escapeText(alt)}">` : '';
       }
       if (!TAGS.has(node.tagName)) throw new Error(`${where}: <${node.nodeName}> is not allowed`);
       const unknown = node.attrs.find((attribute) => !DROPPED_ATTRIBUTES.has(attribute.name));
@@ -53,7 +58,7 @@ function rewrite(nodes, where, found) {
     .join('');
 }
 
-/** The allowed part of `html`. `found.images` counts its images, none of which is loaded; `found.looks` keeps what mail shows. */
+/** The allowed part of `html`. `found.images` counts its images from elsewhere, none of which is loaded; `found.looks` keeps what mail shows. */
 export function cleanHtml(html, where = 'html', found = { images: 0 }) {
   return html.includes('<') ? rewrite(parseFragment(html).childNodes, where, found) : html;
 }
@@ -68,6 +73,7 @@ const HTML_FIELDS = new Set([
   'moodle.courses[].materials[].items[].html',
   'moodle.courses[].materials[].summary',
   'moodle.courses[].announcements[].message',
+  'moodle.courses[].forums[].intro',
   'moodle.courses[].forums[].discussions[].posts[].message',
   'moodle.courses[].grades[].feedback',
   'moodle.courses[].members[].description',
@@ -84,7 +90,7 @@ const FIELDS_WITH_LOOKS = new Set(['mail.messages[].html']);
 const PLAIN_FIELDS = new Set();
 const MARKUP = /<[A-Za-z/!?]/;
 
-/** The demo without secrets, its HTML fields cleaned; an object whose HTML held images is marked `remoteImages`. */
+/** The demo without secrets, its HTML fields cleaned; an object whose HTML held images from elsewhere is marked `remoteImages`. */
 export function stripDemo(value, where = '') {
   if (Array.isArray(value)) return value.map((inner, index) => stripDemo(inner, `${where}[${index}]`));
   if (typeof value === 'string') {
@@ -102,7 +108,7 @@ export function stripDemo(value, where = '') {
       .map(([key, inner]) => {
         const at = where ? `${where}.${key}` : key;
         const field = at.replace(/\[\d+\]/g, '[]');
-        if (!HTML_FIELDS.has(field)) return [key, stripDemo(inner, at)];
+        if (!HTML_FIELDS.has(field) || inner === null) return [key, stripDemo(inner, at)];
         found.looks = FIELDS_WITH_LOOKS.has(field);
         // An HTML field is one string or a localized object of them.
         if (typeof inner === 'string') return [key, cleanHtml(inner, at, found)];

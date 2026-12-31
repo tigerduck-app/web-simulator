@@ -7,10 +7,10 @@ const MARGIN = 4;
  * A QR code on white, as Core Image makes it with the app's margin: a pixel for each module.
  * In a sheet that is drawn smaller, WebKit keeps only what WebGL drew as sharp as iOS keeps an image.
  */
-export function QrCode({ text, level, label }: { text: string; level: 'M' | 'H'; label: string }) {
+export function QrCode({ text, label }: { text: string; label: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    const cells = qrCells(text, level);
+    const cells = qrCells(text, 'M');
     const side = cells.length + MARGIN * 2;
     const node = canvas.current!;
     node.width = node.height = side;
@@ -28,6 +28,6 @@ export function QrCode({ text, level, label }: { text: string; level: 'M' | 'H';
     gl?.enable(gl.SCISSOR_TEST);
     fill(1, 0, 0, side);
     cells.forEach((row, y) => row.forEach((dark, x) => dark && fill(0, x + MARGIN, y + MARGIN, 1)));
-  }, [text, level]);
+  }, [text]);
   return <div className="qr"><canvas ref={canvas} role="img" aria-label={label} /></div>;
 }

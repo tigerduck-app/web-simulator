@@ -24,23 +24,28 @@ export function SideScroll({ at = 0, starts = 'center', follows = 'center', clas
   const over = useMotionValue(0);
   const from = useRef(0);
   const most = () => row.current!.scrollWidth - row.current!.clientWidth;
+  // A page scrolls by whole points only: the row itself is moved by the rest.
+  const scrolled = () => row.current!.scrollLeft - (Math.abs(over.get()) < 1 ? over.get() : 0);
   const place = (to: number) => {
     const max = most();
-    row.current!.scrollLeft = Math.min(max, Math.max(0, to));
-    over.set(to < 0 ? rubberBand(-to, WIDTH) : to > max ? -rubberBand(to - max, WIDTH) : 0);
+    const whole = Math.floor(Math.min(max, Math.max(0, to)));
+    row.current!.scrollLeft = whole;
+    over.set(to < 0 ? rubberBand(-to, WIDTH) : to > max ? -rubberBand(to - max, WIDTH) : whole - to);
   };
   useEffect(() => offset.on('change', place), [offset]);
 
   const first = useRef(true);
   useLayoutEffect(() => {
     const child = row.current!.firstElementChild!.children[at] as HTMLElement;
-    const [left, right] = [child.offsetLeft, child.offsetLeft + child.offsetWidth];
-    const now = row.current!.scrollLeft;
+    const [box, frame] = [child.getBoundingClientRect(), row.current!.getBoundingClientRect()];
+    const now = scrolled();
+    // The row may still be on its way back from beyond its end.
+    const [left, right] = [box.left, box.right].map((side) => ((side - frame.left) * WIDTH) / frame.width + row.current!.scrollLeft - over.get());
     const way = first.current ? starts : follows;
     const to = way === 'center' ? (left + right - WIDTH) / 2 : Math.max(right + MARGIN - WIDTH, Math.min(left - MARGIN, now));
     const within = Math.min(most(), Math.max(0, to));
-    if (first.current) row.current!.scrollLeft = within;
-    else if (within !== now) {
+    if (first.current) place(within);
+    else if (Math.abs(within - now) > 0.1) {
       offset.jump(now);
       void animateTo(offset, within, spring('smooth'));
     }
@@ -52,12 +57,12 @@ export function SideScroll({ at = 0, starts = 'center', follows = 'center', clas
     canStart: (info) => most() > 0 && !(row.current!.scrollLeft <= 0 && info.dx > 0),
     onStart: () => {
       offset.stop();
-      from.current = row.current!.scrollLeft;
+      from.current = scrolled();
     },
     onMove: (info) => place(from.current - info.dx),
     onEnd: (info) => {
-      const now = row.current!.scrollLeft;
-      if (over.get()) return void animateTo(over, 0, spring('rubber'));
+      const now = scrolled();
+      if (now <= 0 || now >= most()) return void animateTo(over, 0, spring('rubber'));
       if (prefersReducedMotion() || Math.abs(info.vx) < 60) return;
       offset.jump(now);
       decay(offset, { velocity: -info.vx, min: 0, max: most() });

@@ -161,7 +161,9 @@
 [data-instant] .news-items > div { animation: none; }
 @media (prefers-reduced-motion: reduce) { .news-items > div { animation: none; } }
 .news-icon { width: 44px; flex: none; display: grid; place-content: center; color: var(--accent); }
-.news-icon .sf { translate: 0.17px 0.07px; }
+.news-icon .sf { translate: 0 0.07px; }
+/* iOS puts one that is an odd number of pixels wide on the pixel after the middle. */
+.news-icon[data-odd] .sf { translate: 0.17px 0.07px; }
 .news-texts { display: grid; gap: 2px; }
 .news-go { position: absolute; z-index: 11; left: 24px; right: 24px; bottom: 58px; height: 58.33px; border-radius: 30px; corner-shape: var(--capsule); background: var(--accent); color: #fff; text-align: center; }
 

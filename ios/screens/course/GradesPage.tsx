@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { MoodleCourse } from '../../lib/demo';
 import { useFold } from '../../lib/fold';
 import { useLocale } from '../../lib/i18n';
@@ -50,6 +50,7 @@ function GradeRow({ grade }: { grade: Grade }) {
   const nav = useNav();
   const part = useRef<HTMLDivElement>(null);
   const [open, turn] = useFold(part);
+  const [shifted, setShifted] = useState(false);
   const { assignment, feedback } = grade;
   const spoken = spokenGrade(grade, t);
   const unfolds = !assignment && Boolean(feedback);
@@ -73,8 +74,8 @@ function GradeRow({ grade }: { grade: Grade }) {
   if (!unfolds) return <div className="moodle-button moodle-held">{line}</div>;
   return (
     // For VoiceOver the app's button is as large as the row with what it unfolds, which itself takes no touch.
-    <div ref={part} className="moodle-button moodle-held grade-row">
-      <Pressable press="none" className="grade-turn" aria-label={grade.name} aria-description={spoken} aria-expanded={open} onClick={turn} />
+    <div ref={part} className="moodle-button moodle-held grade-row" data-open={open ? '' : undefined} data-shifted={shifted ? '' : undefined}>
+      <Pressable press="none" className="grade-turn" aria-label={grade.name} aria-description={spoken} aria-expanded={open} onClick={() => turn() && setShifted(!open)} />
       {line}
       {open ? <div className="grade-feedback"><MoodleText html={feedback} /></div> : null}
     </div>

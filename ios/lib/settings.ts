@@ -18,17 +18,19 @@ const DEFAULTS = {
   mailSignedIn: true,
   librarySignedIn: true,
   mailNotifications: true,
+  inboxNotifications: true,
+  penPalNotifications: true,
   mailTextZoom: 100,
-  /** How source code is shown, its size in percent. */
+  /** How source code is shown. */
   codeWraps: true,
   codeNumbers: true,
   codeDark: true,
-  codeZoom: 100,
+  codeSpaces: false,
+  codeSize: 12,
   pinTodayCourses: false,
   showClassroom: true,
   outlineRequiredCourses: false,
   showAllPeriods: false,
-  /** The demo account never withdrew from a course, so nothing on the table hangs on it. */
   showWithdrawnCourses: false,
   /** The class table's course names, as a multiple of their usual size. */
   courseNameSize: 1,

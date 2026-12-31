@@ -1,6 +1,6 @@
 import type { ClubOccurrence } from '../../lib/clubs';
 import { useLocale } from '../../lib/i18n';
-import { hhmm } from '../../lib/time';
+import { hhmm, timeRange } from '../../lib/time';
 import { EmphasisCards, Fact } from '../../ui/detail';
 import { useOverlays } from '../../ui/overlays';
 import { NavStack } from '../../ui/NavStack';
@@ -25,7 +25,7 @@ function ClubSheet({ club }: { club: ClubOccurrence }) {
       <i className="detail-color" style={{ background: club.color }} />
       <EmphasisCards
         place={{ label: t('class_table_club_location_label'), value: club.location }}
-        time={{ label: t('class_table_club_time_label'), value: `${hhmm(club.start)}–${hhmm(club.end)}`, spoken: t('a11y_time_range', hhmm(club.start), hhmm(club.end)) }}
+        time={{ label: t('class_table_club_time_label'), value: timeRange(hhmm(club.start), hhmm(club.end)), spoken: t('a11y_time_range', hhmm(club.start), hhmm(club.end)) }}
       />
       <Fact label={t('class_table_club_activity_type_label')} value={kind} />
       {club.content ? <Lines className="club-content">{club.content}</Lines> : null}
