@@ -1,7 +1,8 @@
 .text-field { display: block; width: 100%; min-width: 0; height: 22px; padding-top: 0.67px; line-height: 21.33px; text-overflow: ellipsis; }
 /* The caret says where the focus is, as on iOS. */
-.text-field:focus-visible, .text-editor:focus-visible { outline: none; }
-.text-field::placeholder { color: var(--label-3); opacity: 1; }
+.text-field:focus-visible, .text-box:focus-visible, .text-editor:focus-visible { outline: none; }
+:is(.text-field, .text-box)::placeholder { color: var(--label-3); opacity: 1; }
+.text-box { display: block; width: 100%; max-height: calc(8 * var(--pitch)); margin-block: calc((var(--line-height) - var(--pitch)) / 2); line-height: var(--pitch); resize: none; }
 .text-field::-webkit-search-cancel-button { display: none; }
 .password-field { display: flex; align-items: center; gap: 4px; }
 .password-field button { width: 24px; height: 24px; flex: none; display: grid; place-content: center; color: var(--label-2); }

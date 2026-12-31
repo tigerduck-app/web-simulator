@@ -52,10 +52,7 @@
 .request-sent { gap: 12px; }
 .request-sent > :nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 
-.report-details { display: block; width: 100%; margin-block: calc((var(--line-height) - var(--pitch)) / 2); max-height: 176px; line-height: var(--pitch); resize: none; }
-.report-details::placeholder { color: var(--label-3); opacity: 1; }
 .report-picked { margin-right: 2.33px; color: var(--accent); }
-.report-details:focus-visible { outline: none; }
 
 /* The page below shows through, as through SwiftUI's ultraThinMaterial. */
 .sheet:has(> .nav > .nav-page > .code-page) { --sheet-bg: transparent; -webkit-backdrop-filter: blur(23px); backdrop-filter: blur(23px); }

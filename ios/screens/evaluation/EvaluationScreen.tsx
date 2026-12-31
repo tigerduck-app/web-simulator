@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { BackButton } from '../../ui/bar';
+import { TextBox } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { breaksOf, LinesSpan, setText } from '../../ui/Lines';
 import { List, pickerMenu, Row, Section, useJoined } from '../../ui/list';
@@ -158,7 +159,7 @@ function FormPage({ course, onSent }: { course: Course; onSent: () => void }) {
               <Row key={index}>
                 <span className="evaluation-text">
                   <LinesSpan>{title}</LinesSpan>
-                  <TextBox label={title} value={answers[index] ?? ''} onChange={(value) => answer(index, value)} />
+                  <TextBox rows={3} aria-label={title} value={answers[index] ?? ''} onChange={(value) => answer(index, value)} />
                 </span>
               </Row>
             ))}
@@ -197,15 +198,4 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
       </Pressable>
     </div>
   );
-}
-
-/** A field of three lines that grows to eight. */
-function TextBox({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
-  const field = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const node = field.current!;
-    node.style.height = '';
-    node.style.height = `${node.scrollHeight}px`;
-  }, [value]);
-  return <textarea ref={field} aria-label={label} rows={3} value={value} onChange={(event) => onChange(event.target.value)} />;
 }

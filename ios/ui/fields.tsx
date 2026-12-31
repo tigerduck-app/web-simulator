@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type InputHTMLAttributes, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type Ref, type TextareaHTMLAttributes } from 'react';
 import { k, useLocale } from '../lib/i18n';
 import { Icon, sf } from './Icon';
 import { setLine } from './Lines';
@@ -37,6 +37,17 @@ export function TextField({ onChange, onSubmit, keepsFocus, className, ...props 
       }}
     />
   );
+}
+
+/** SwiftUI's TextField along the vertical axis: of so many `rows`, and it grows with its text up to eight. */
+export function TextBox({ onChange, ...props }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> & { rows: number; value: string; onChange: (value: string) => void }) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const node = field.current!;
+    node.style.height = '';
+    node.style.height = `${node.scrollHeight}px`;
+  }, [props.value]);
+  return <textarea ref={field} className="text-box" onChange={(event) => onChange(event.target.value)} {...props} />;
 }
 
 /** The app's PasswordField, whose eye shows what is typed. */
