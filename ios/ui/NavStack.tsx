@@ -79,17 +79,17 @@ export function NavStack({ root, expands = true, shows = true, ref }: { root: Re
     setEntries((list) => [...list, { key: nextKey.current++, page, opener: document.activeElement }]);
   }, [sheet, expands]);
 
-  const drop = useCallback((count: number) => {
+  const drop = useCallback(() => {
     busy.current = false;
     setLeaving(false);
     setEntries((list) => {
-      const opener = list[list.length - count]?.opener;
+      const opener = list[list.length - 1]?.opener;
       // A tap leaves the focus on nothing in Safari; then the page takes it, for the keys to go on working.
       requestAnimationFrame(() => {
         const page = [...frame.current?.querySelectorAll<HTMLElement>(':scope > .nav-page') ?? []].at(-1);
         (opener instanceof HTMLElement && opener !== document.body && opener.isConnected ? opener : page)?.focus({ preventScroll: true });
       });
-      return list.slice(0, list.length - count);
+      return list.slice(0, -1);
     });
   }, []);
 
@@ -99,7 +99,7 @@ export function NavStack({ root, expands = true, shows = true, ref }: { root: Re
     // Its bar is copied with what it shows as it comes.
     flushSync(() => setLeaving(true));
     fade('pop');
-    void animateTo(progress, 1, { ...spring('navigation'), onComplete: () => drop(1) });
+    void animateTo(progress, 1, { ...spring('navigation'), onComplete: drop });
   }, [drop, entries.length, fade, progress]);
 
   const popTo = useCallback((depth: number) => {
@@ -110,7 +110,7 @@ export function NavStack({ root, expands = true, shows = true, ref }: { root: Re
       setLeaving(true);
     });
     fade('pop');
-    void animateTo(progress, 1, { ...spring('navigation'), onComplete: () => drop(1) });
+    void animateTo(progress, 1, { ...spring('navigation'), onComplete: drop });
   }, [drop, entries.length, fade, progress]);
 
   // As UIKit does when the tab that shows is tapped: back to its first page, or to the top of that.
@@ -180,7 +180,7 @@ export function NavStack({ root, expands = true, shows = true, ref }: { root: Re
         ...spring('swipeBack'),
         velocity,
         onComplete: () => {
-          if (leaves) return drop(1);
+          if (leaves) return drop();
           busy.current = false;
           setLeaving(false);
         },
