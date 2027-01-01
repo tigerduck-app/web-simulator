@@ -228,13 +228,15 @@ export function Page({ title, name, heading = 'leading', headingWidth = HEADING_
     let idle = false;
     let last = { y: 0, t: 0, v: 0 };
     let claiming = false;
-    const claimed = () => {
-      if (claiming || startY === null) return;
-      moved?.end(0, true);
+    const finish = (velocity: number, cancelled: boolean) => {
+      moved?.end(velocity, cancelled);
       if (before || (pulling && !moved && !idle)) void letGo();
       moved = null;
       startY = null;
       held = pulling = false;
+    };
+    const claimed = () => {
+      if (!claiming && startY !== null) finish(0, true);
     };
     const start = (event: TouchEvent) => {
       if (event.touches.length > 1) return;
@@ -280,11 +282,7 @@ export function Page({ title, name, heading = 'leading', headingWidth = HEADING_
     const end = (event: TouchEvent) => {
       if ([...event.touches].some(({ identifier }) => identifier === finger)) return;
       field.release();
-      moved?.end(event.timeStamp - last.t > 90 ? 0 : last.v, event.type === 'touchcancel');
-      if (before || (pulling && !moved && !idle)) void letGo();
-      moved = null;
-      startY = null;
-      held = pulling = false;
+      finish(event.timeStamp - last.t > 90 ? 0 : last.v, event.type === 'touchcancel');
     };
     node.addEventListener('touchstart', start, { passive: true, signal });
     node.addEventListener('touchmove', move, { passive: false, signal });
