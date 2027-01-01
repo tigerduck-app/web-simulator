@@ -163,13 +163,15 @@ export const useSheet = () => useContext(SheetContext);
 
 /* ---------- The host ---------- */
 
-type Layer = { key: number; opener: Element | null; free?: boolean } & (
+interface MenuProps { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: MenuFrom; grew?: number; glass?: DOMRect }
+/** `asked`: the name of the button that asked, for a dialog without a title. */
+type DialogProps = DialogOptions & { anchor: DOMRect | null; source?: HTMLElement; asked?: string };
+type Shown =
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
-  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: MenuFrom; grew?: number; glass?: DOMRect }
+  | { kind: 'menu'; options: MenuProps }
   | { kind: 'alert'; options: AlertOptions }
-  /** `asked`: the name of the button that asked, for a dialog without a title. */
-  | { kind: 'dialog'; options: DialogOptions; anchor: DOMRect | null; source?: HTMLElement; asked?: string }
-);
+  | { kind: 'dialog'; options: DialogProps };
+type Layer = Shown & { key: number; opener: Element | null; free?: boolean };
 
 /** Shows sheets, menus and alerts over the app, each over the ones before it. Only the topmost takes input. */
 export function OverlayHost({ children }: { children: ReactNode }) {
@@ -182,11 +184,11 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   const sheeted = useLatest(top !== undefined);
 
   const api = useMemo<Overlays>(() => {
-    const add = (layer: Record<string, unknown>) => {
+    const add = (layer: Shown) => {
       const focused = document.activeElement;
       // What a menu or an alert opens as it goes finds no focus, and gives it back to what opened that.
       const isLost = !focused || focused === document.body || focused.closest('[inert]') !== null;
-      setLayers((list) => [...list, { ...layer, key: nextKey.current++, opener: (isLost && list.findLast(({ kind }) => kind !== 'sheet')?.opener) || focused } as Layer]);
+      setLayers((list) => [...list, { ...layer, key: nextKey.current++, opener: (isLost && list.findLast(({ kind }) => kind !== 'sheet')?.opener) || focused }]);
     };
     return {
       sheet: (content, options = {}) => add({ kind: 'sheet', content, options }),
@@ -198,8 +200,8 @@ export function OverlayHost({ children }: { children: ReactNode }) {
           // Opened again before its glass is back, it goes on from there.
           const old = goingBack.get(source);
           const glass = old?.isConnected ? old.getBoundingClientRect() : undefined;
-          if (glass) setLayers((list) => list.filter((layer) => !(layer.free && layer.kind === 'menu' && layer.source === source)));
-          add({ kind: 'menu', source, anchor: atRest(source), sections, from, grew, glass });
+          if (glass) setLayers((list) => list.filter((layer) => !(layer.free && layer.kind === 'menu' && layer.options.source === source)));
+          add({ kind: 'menu', options: { source, anchor: atRest(source), sections, from, grew, glass } });
         };
         const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? lastPress.over + LIFTED_MS - performance.now() : 0;
         if (wait <= 0) return open();
@@ -220,12 +222,12 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       contextMenu: (element, sections, peek) => {
         // Of a cell's rows iOS keeps the last within reach.
         const row = element.offsetWidth > 370 ? [element, ...element.querySelectorAll<HTMLElement>('*')].findLast((part) => part.matches('button')) : undefined;
-        add({ kind: 'menu', source: element, anchor: atRest(element), sections, peek, lifts: true, row: row && { label: row.getAttribute('aria-label') ?? row.innerText, box: atRest(row) } });
+        add({ kind: 'menu', options: { source: element, anchor: atRest(element), sections, peek, lifts: true, row: row && { label: row.getAttribute('aria-label') ?? row.innerText, box: atRest(row) } } });
       },
       alert: (options) => add({ kind: 'alert', options }),
       dialog: (options, anchor) => {
         const source = anchor?.closest<HTMLElement>('.bar-glass') ?? undefined;
-        add({ kind: 'dialog', options, anchor: anchor ? atRest(source ?? anchor) : null, source, asked: anchor?.getAttribute('aria-label') ?? undefined });
+        add({ kind: 'dialog', options: { ...options, anchor: anchor ? atRest(source ?? anchor) : null, source, asked: anchor?.getAttribute('aria-label') ?? undefined } });
       },
       toast: (message) => {
         const page = sheeted.current ? null : [...document.querySelectorAll('.tab-page:not([data-away]) > .nav > .nav-page')].at(-1) ?? null;
@@ -271,9 +273,9 @@ export function OverlayHost({ children }: { children: ReactNode }) {
         const above = layers.slice(index + 1);
         const props = { gone: (draws?: boolean) => remove(layer, draws), inert: above.some((other) => !other.free) };
         if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} covered={above.some((other) => other.kind === 'sheet')} content={layer.content} toasts={layer === top ? toasts.filter(({ page }) => !page).map(toastOf) : null} />;
-        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} source={layer.source} anchor={layer.anchor} sections={layer.sections} lifts={layer.lifts} row={layer.row} peek={layer.peek} from={layer.from} grew={layer.grew} glass={layer.glass} />;
+        if (layer.kind === 'menu') return <Menu key={layer.key} {...props} {...layer.options} />;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
-        return <Dialog key={layer.key} {...props} {...layer.options} anchor={layer.anchor} source={layer.source} asked={layer.asked} />;
+        return <Dialog key={layer.key} {...props} {...layer.options} />;
       })}
       {toasts.map((toast) => toast.page && createPortal(toastOf(toast), toast.page, String(toast.key)))}
     </OverlaysContext.Provider>
@@ -753,7 +755,7 @@ function Submenu({ item, row, under, leaving, back, choose }: { item: MenuItem; 
   );
 }
 
-function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 0, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: MenuFrom; grew?: number; glass?: DOMRect }) {
+function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 0, glass, gone, inert }: LayerProps & MenuProps) {
   const { leaving, leave, leaveBy, done } = useLeave(gone);
   /** The item whose submenu is open, by its label, and how far down the menu its row is. */
   const [opened, setOpened] = useState<{ label: string; row: number }>();
@@ -981,7 +983,7 @@ const BAR_EDGE = 28;
 interface Placed { left: number; top: number; tail?: number; down?: boolean; from: DOMRect }
 
 /** iOS's popover for a confirmation: it grows out of a bar's button as a menu does, points at another control that asked, or stands in the middle of a whole sheet that did. */
-function Dialog({ title, message, buttons, anchor, source, asked, gone, inert }: DialogOptions & LayerProps & { anchor: DOMRect | null; source?: HTMLElement; asked?: string }) {
+function Dialog({ title, message, buttons, anchor, source, asked, gone, inert }: LayerProps & DialogProps) {
   const { t } = useLocale();
   const { leaving, leave, leaveBy, done } = useLeave(gone);
   const id = useId();
