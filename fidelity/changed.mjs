@@ -48,10 +48,10 @@ function draw(root, some, folder, drawn) {
   }, { pictures: true });
 }
 
-/** Where the base commit's drawings of a variant are: others come from another WebKit, other tools or other shots of the app. */
+/** Where the base commit's drawings of a variant are: others come from another WebKit, other packages, other tools or other shots of the app. */
 function baseOf(variant) {
   const shots = existsSync(join(CACHE, 'reference/version')) ? join(CACHE, 'reference', version(), variant) : '';
-  const files = [...['browser.mjs', 'changed.mjs', 'page.mjs'].map((name) => join(import.meta.dirname, name)), ...(existsSync(shots) ? readdirSync(shots).filter((name) => name.endsWith('.json')).sort().map((name) => join(shots, name)) : [])];
+  const files = [join(ROOT, 'node_modules/.package-lock.json'), ...['browser.mjs', 'changed.mjs', 'page.mjs'].map((name) => join(import.meta.dirname, name)), ...(existsSync(shots) ? readdirSync(shots).filter((name) => name.endsWith('.json')).sort().map((name) => join(shots, name)) : [])];
   const hash = createHash('sha256').update(newest);
   for (const file of files) hash.update(readFileSync(file));
   return join(DRAWN, commit, `${variant}-${hash.digest('hex').slice(0, 12)}`);
@@ -67,7 +67,10 @@ async function drawBase(missing) {
   mkdirSync(tree);
   execFileSync('sh', ['-c', 'git archive "$1" | tar -x -C "$2"', 'sh', commit, tree], { cwd: ROOT });
   symlinkSync(join(ROOT, 'node_modules'), join(tree, 'node_modules'));
-  await draw(tree, missing, folder);
+  const failed = [];
+  await draw(tree, missing, folder, (id, variant) => existsSync(join(folder, variant, `${id}.png`)) || failed.push(`${id} ${variant}`));
+  // Kept, they would count as altered from then on.
+  if (failed.length) throw new Error(`${values.base} does not draw ${failed.join(', ')}`);
   for (const variant of missing) renameSync(join(folder, variant), baseOf(variant));
 }
 

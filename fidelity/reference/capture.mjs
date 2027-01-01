@@ -28,10 +28,13 @@ if (values.list) {
 
 const pathOf = (tag, variant, name) => join(CACHE, 'reference', tag, variant, name);
 
-/** Takes the screens in a simulator that is on, and returns how many failed. */
+/** What failed: an earlier picture of a screen may still lie there. */
+const failed = new Set();
+
+/** Takes the screens in a simulator that is on. */
 async function take(udid, variant, wanted) {
   const left = new Set(wanted);
-  let note = '', failed = 0;
+  let note = '';
   const report = (name, result) => {
     left.delete(name);
     console.log(`${variant} ${name} ${result}${note}`);
@@ -45,7 +48,7 @@ async function take(udid, variant, wanted) {
       }, (line) => {
         if (line.note) note = `, ${line.note}`;
         if (!line.screen) return;
-        if (line.error) failed += 1;
+        if (line.error) failed.add(`${variant} ${line.screen}`);
         report(line.screen, line.error ? `FAILED: ${line.error}` : `${line.seconds.toFixed(1)} s`);
       });
     }
@@ -55,10 +58,9 @@ async function take(udid, variant, wanted) {
   const lost = note || `: see .cache/runs/${variant}/xcodebuild.log`;
   for (const name of left) {
     note = lost;
-    failed += 1;
+    failed.add(`${variant} ${name}`);
     report(name, 'FAILED, not run');
   }
-  return failed;
 }
 
 /**
@@ -78,6 +80,7 @@ const led = Object.fromEntries(VARIANTS.map((variant) => [variant, Promise.withR
 
 async function hasChanged(variant, name) {
   await led[variant].promise;
+  if (failed.has(`${variant} ${name}`)) return true;
   const [before, after] = [values.since, version()].map((tag) => pathOf(tag, variant, name));
   if (![before, after].every((path) => existsSync(`${path}.png`) && existsSync(`${path}.json`))) return true;
   if (readFileSync(`${before}.json`, 'utf8') !== readFileSync(`${after}.json`, 'utf8')) return true;
@@ -100,24 +103,22 @@ async function keep(variant, wanted) {
   return left;
 }
 
-const failures = await Promise.all(variants.map(async (variant) => {
+await Promise.all(variants.map(async (variant) => {
   const wanted = values.missing ? names.filter((name) => !existsSync(`${pathOf(version(), variant, name)}.png`)) : names;
-  let failed = 0;
   try {
-    if (!wanted.length) return 0;
+    if (!wanted.length) return;
     await withSimulator(variant, async (udid) => {
       const first = values.since ? wanted.filter((name) => leads(variant, name)) : wanted;
-      failed += await take(udid, variant, first);
+      await take(udid, variant, first);
       led[variant].resolve();
-      if (values.since) failed += await take(udid, variant, await keep(variant, wanted.filter((name) => !leads(variant, name))));
+      if (values.since) await take(udid, variant, await keep(variant, wanted.filter((name) => !leads(variant, name))));
     });
   } catch (error) {
     console.log(`${variant} FAILED: ${error.message}`);
-    failed += 1;
+    failed.add(variant);
   } finally {
     led[variant].resolve();
   }
-  return failed;
 }));
 pixels?.end();
-process.exit(failures.some(Boolean) ? 1 : 0);
+process.exit(failed.size ? 1 : 0);

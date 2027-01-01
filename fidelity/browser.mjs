@@ -117,7 +117,7 @@ function keepTime(pictures) {
     await lend?.(false);
     const answer = JSON.parse(await perform(...args));
     isDrawing = pictures;
-    if (pictures) await drawGlass();
+    if (pictures && !answer.error) await drawGlass();
     return answer;
   };
   /** Time goes on until the screen stands. */
