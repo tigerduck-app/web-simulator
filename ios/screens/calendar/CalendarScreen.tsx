@@ -13,11 +13,11 @@ import { Motion } from '../../ui/Motion';
 import { LinesSpan, setLine } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page, refreshed } from '../../ui/Page';
+import { Pager, type PagerHandle } from '../../ui/Pager';
 import { Toggle, useJoined } from '../../ui/list';
 import { Pressable } from '../../ui/Pressable';
 import { AssignmentPage } from '../course/AssignmentPage';
 import { HolidayClasses } from './holidayClasses';
-import { MonthPager, type PagerHandle } from './MonthPager';
 import './calendar.css';
 
 const WEEKDAYS = [
@@ -97,7 +97,7 @@ export default function CalendarScreen({ embedded }: { embedded?: boolean }) {
         <div className="calendar-week">
           {WEEKDAYS.map((key) => <span key={key} className="caption">{t(key)}</span>)}
         </div>
-        <MonthPager
+        <Pager
           ref={pager}
           start={start}
           height={weeks * ROW - 8}
@@ -105,7 +105,7 @@ export default function CalendarScreen({ embedded }: { embedded?: boolean }) {
           onVisible={(first, last) => setWeeks(Math.max(...Array.from({ length: last - first + 1 }, (_, i) => weeksOf(first + i))))}
         >
           {(page) => <Month month={page} today={today} selected={selected} byDay={byDay} onSelect={setSelected} />}
-        </MonthPager>
+        </Pager>
         <Motion className="calendar-below" live={{ y: shift }}>
           <i className="hairline" />
           <DayEvents day={selected} today={today} events={(byDay.get(selected) ?? []).toSorted((a, b) => a.date - b.date)} />

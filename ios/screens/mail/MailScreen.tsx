@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { wait } from '../../lib/background';
 import { k, useLocale, type Translate } from '../../lib/i18n';
+import { SNAPPY, useListMotion } from '../../lib/listMotion';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
+import { prefersReducedMotion } from '../../lib/springs';
 import { listDate, spokenListDate, useNow } from '../../lib/time';
 import { FloatingCircle, HeaderMenu, UnreadDot, TintBadge } from '../../ui/controls';
 import { ContextMenu } from '../../ui/ContextMenu';
@@ -71,10 +73,13 @@ function MailList({ embedded }: { embedded?: boolean }) {
     row.scrollLeft = at;
   }, [folder, locale]);
 
+  const all = useMemo(() => inFolder(box.mails, folder), [box.mails, folder]);
   const shown = useMemo(
-    () => inFolder(box.mails, folder).filter((mail) => mail.id !== hidden && !(unreadOnly && mail.seen) && (!query || matches(mail, query, locale))),
-    [box.mails, folder, hidden, unreadOnly, query, locale]
+    () => all.filter((mail) => mail.id !== hidden && !(unreadOnly && mail.seen) && (!query || matches(mail, query, locale))),
+    [all, hidden, unreadOnly, query, locale]
   );
+  const rows = useRef<HTMLDivElement>(null);
+  useArrivals(rows, all, shown.map(({ id }) => id).join());
   const unread = shown.filter((mail) => !mail.seen);
   const pick = (id: Folder) => {
     // The app has the others' mails at hand.
@@ -174,16 +179,32 @@ function MailList({ embedded }: { embedded?: boolean }) {
             <Pressable key={id} className="chip subheadline touch-area" aria-pressed={folder === id} onClick={() => pick(id)}>{t(title)}</Pressable>
           ))}
         </div>
-        {shown.map((mail) => (
-          <SwipeRow key={mail.id} {...swipes(mail, t, box.change, remove, more)}>
+        <div ref={rows} className="mail-rows">{shown.map((mail) => (
+          <SwipeRow key={mail.id} item={String(mail.id)} {...swipes(mail, t, box.change, remove, more)}>
             <ContextMenu part=".mail-card" sections={() => rowMenu(mail)} peek={() => ({ page: <MailPeek mail={mail} />, open: () => open(mail) })}>
               <MailRow mail={mail} now={now} onOpen={() => open(mail)} />
             </ContextMenu>
           </SwipeRow>
-        ))}
+        ))}</div>
         {shown.length ? null : <EmptyState icon={unreadOnly ? sf('envelope.open') : sf('tray')} title={t('school_mail_empty_title')} message={t('school_mail_empty_message')} height={200} />}
     </Page>
   );
+}
+
+/** The app's NewItems: a mail that arrived fades in while the others make room. Any other change is there at once. */
+function useArrivals(rows: RefObject<HTMLDivElement | null>, all: Mail[], order: string) {
+  const still = useListMotion(rows, order, 'data-item', SNAPPY);
+  const held = useRef<Mail[]>([]);
+  const arrived = all.filter((mail) => {
+    const known = held.current.filter(({ folder }) => folder === mail.folder);
+    return known.length > 0 && known.every(({ uid }) => mail.uid > uid);
+  });
+  if (!arrived.length) still();
+  useLayoutEffect(() => {
+    if (all.length) held.current = all;
+    if (prefersReducedMotion()) return;
+    for (const { id } of arrived) rows.current!.querySelector(`[data-item="${id}"] .mail-card`)?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
+  });
 }
 
 function swipes(mail: Mail, t: Translate, change: ReturnType<typeof useMailbox>['change'], remove: (mail: Mail) => void, more: (mail: Mail) => void): { leading: SwipeAction[]; trailing: SwipeAction[] } {

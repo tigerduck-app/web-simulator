@@ -5,6 +5,7 @@ import { accentFill, hex, whiteReads } from '../../lib/accent';
 import { demo } from '../../lib/demo';
 import { fileSize } from '../../lib/fileSize';
 import { k, LocaleSwitch, useLocale } from '../../lib/i18n';
+import { later } from '../../lib/later';
 import { useSettings, type Settings } from '../../lib/settings';
 import { useSignOut } from '../../lib/signOut';
 import { Disclosure } from '../../ui/controls';
@@ -28,7 +29,8 @@ import { useStorage } from './storage';
 import { StoragePage } from './StoragePage';
 import { SyncPage } from './SyncPages';
 import { TabEditor } from './TabEditor';
-import { WhatsNew } from './WhatsNew';
+
+const WhatsNew = later(() => import('./WhatsNew').then((module) => module.default));
 
 const PRESETS = [{ value: 'default', label: 'TigerDuck' }, { value: 'iosInspired', label: 'Apple' }, { value: 'tat', label: 'TAT' }] as const;
 const THEMES = [['system', k('settings_theme_system')], ['light', k('settings_theme_light')], ['dark', k('settings_theme_dark')]] as const;

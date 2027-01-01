@@ -80,11 +80,12 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
     );
 
   const actions = (): MenuSection[] => [
-    ...(view === 'source' ? [] : [{ controls: useTextSize(), items: [] }]),
+    ...(showsSource ? [] : [{ controls: useTextSize(), items: [] }]),
     { items: VIEWS.filter(({ id }) => html || id !== 'formatted').map(({ id, title, icon }) => ({ label: t(title), icon, checked: view === id, onSelect: () => setView(id) })) },
     ...(view === 'formatted' && isDark() ? [{ items: [{ label: t('school_mail_view_light_mode'), icon: sf('sun.max'), checked: light, onSelect: () => setLight(!light) }] }] : []),
     {
       items: [
+        { label: t(mail.flagged ? k('school_mail_unflag') : k('school_mail_flag')), icon: mail.flagged ? sf('flag.slash') : sf('flag'), onSelect: () => box.change(mail.id, { flagged: !mail.flagged }) },
         {
           label: t(mail.seen ? k('school_mail_mark_unread') : k('school_mail_mark_read')),
           icon: mail.seen ? sf('envelope.badge') : sf('envelope.open'),
@@ -97,11 +98,18 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
   ];
 
   const zoom = settings.mailTextZoom / 100;
+  const showsSource = view === 'source';
+  const top = (
+    <>
+      <Head mail={mail} />
+      {warnings(mail, t, locale).map((warning) => <WarningBanner key={warning} text={warning} />)}
+    </>
+  );
   return (
     <Page
       title=""
       heading="center"
-      className="message"
+      className={showsSource ? 'message message-raw' : 'message'}
       leading={<BackButton label={t('feature_school_mail')} onClick={nav.pop} />}
       trailing={
         <BarButtons
@@ -115,11 +123,22 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
           ]}
         />
       }
-      overlay={<div className="mail-bottom"><HoldBar /></div>}
+      overlay={
+        <>
+          {showsSource ? (
+            <AboveSource>
+              {top}
+              <i className="hairline" />
+              <Pressable className="caption semibold touch-area" onClick={() => overlays.toast(t('school_mail_source_copied'))}>{t('school_mail_copy_all')}</Pressable>
+            </AboveSource>
+          ) : null}
+          <div className="mail-bottom"><HoldBar /></div>
+        </>
+      }
     >
-      <div className="message-body" data-source={view === 'source' ? '' : undefined}>
-        <Head mail={mail} />
-        {warnings(mail, t, locale).map((warning) => <WarningBanner key={warning} text={warning} />)}
+      {/* iOS reads each line of it as a field of its own. */}
+      {showsSource ? <div className="message-source">{source.split('\n').map((line, i) => <pre key={i}>{line ? <span role="textbox" aria-readonly tabIndex={-1}>{line}</span> : null}</pre>)}</div> : <div className="message-body">
+        {top}
         {mail.remoteImages && view === 'formatted' ? (
           // The demo account loads none either.
           <WarningBanner icon={sf('photo')} text={t('school_mail_remote_images_blocked')} action={{ label: t('school_mail_load_images'), onClick: () => {} }} />
@@ -127,22 +146,28 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
         {view === 'formatted' ? <i className="hairline" data-light-page={light ? '' : undefined} /> : <i className="hairline" />}
         {view === 'formatted' ? <HtmlBody html={html} light={light} zoom={zoom} onLink={askLink} /> : null}
         {view === 'plain' ? <p className="message-plain body" style={{ zoom }} {...follows(askLink)}>{linkified(bodyText(mail, locale))}</p> : null}
-        {view === 'source' ? (
-          <div className="message-source">
-            <Pressable
-              className="caption semibold touch-area"
-              onClick={() => overlays.toast(t('school_mail_source_copied'))}
-            >
-              {t('school_mail_copy_all')}
-            </Pressable>
-            {/* iOS reads each line of it as a field of its own. */}
-            <div>{source.split('\n').map((line, i) => <pre key={i}>{line ? <span role="textbox" aria-readonly tabIndex={-1}>{line}</span> : null}</pre>)}</div>
-          </div>
-        ) : null}
-        {view !== 'source' && mail.attachments.length ? <Attachments mail={mail} /> : null}
-      </div>
+        {mail.attachments.length ? <Attachments mail={mail} /> : null}
+      </div>}
     </Page>
   );
+}
+
+/** What stands still over the raw source, which scrolls from its lower end on and has a place of its own, as the body has. */
+function AboveSource({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = box.current!;
+    const page = node.closest<HTMLElement>('.page')!;
+    const watch = new ResizeObserver(() => page.style.setProperty('--above', `${node.offsetTop + node.offsetHeight}px`));
+    watch.observe(node);
+    const scroller = page.querySelector('.page-scroll')!;
+    scroller.scrollTop = 0;
+    return () => {
+      watch.disconnect();
+      scroller.scrollTop = 0;
+    };
+  }, []);
+  return <div ref={box} className="message-body message-above">{children}</div>;
 }
 
 const [SMALLEST, LARGEST, STEP] = [50, 200, 10];

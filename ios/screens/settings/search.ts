@@ -40,6 +40,7 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
     k('settings_section_account'), k('settings_section_appearance'), k('settings_section_notifications'), k('settings_section_pages'), k('settings_section_other_settings'), k('settings_section_about'),
   ];
   const usage = on(appearance, k('settings_accent_gradient_usage'), 'accentUsage');
+  const home = on(pages, k('feature_home'), 'home');
   const table = on(pages, k('feature_class_table'), 'classTable');
   const mail = on(pages, k('feature_school_mail'), 'schoolMail');
   const browser = on(other, k('settings_page_browser'), 'browser');
@@ -57,7 +58,7 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
     root(notifications, k('bulletin_notifications_title')),
     root(notifications, k('school_mail_settings_notifications'), 'mailNotifications', !settings.mailSignedIn),
     root(notifications, k('moodle_notification_settings_title')), root(notifications, k('inbox_notifications_title')), root(notifications, k('settings_pen_pal_notifications')),
-    on(pages, k('feature_home'), 'home')(k('settings_invert_slider_direction')),
+    home(k('settings_invert_slider_direction')), home(k('settings_show_assignment_scores')),
     table(k('class_table_list_title')), table(k('class_table_export')), table(k('settings_class_table_pin_today')), table(k('settings_class_table_show_classroom')),
     table(k('settings_class_table_outline_required')), table(k('settings_class_table_all_periods')), table(k('settings_class_table_show_withdrawn')),
     table(k('settings_font_size_title'), 'nameSize'),
