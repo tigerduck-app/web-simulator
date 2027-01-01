@@ -74,13 +74,16 @@ try {
 if (!/^\d{4}-\d{2}-\d{2}$/.test(data.anchor ?? '')) fail('demo.json has no top-level anchor day (yyyy-MM-dd)');
 if (data.libraryQr?.content) data.libraryQr.modules = qrModules(data.libraryQr.content);
 
-/** What the app says of itself: its version, what is new in it, and the licences it shows. */
+/** What the app says of itself: its version, what was new in each so far, the last one at the end, and the licences it shows. */
 const project = readFileSync(path.join(repo, 'swift/TigerDuck.xcodeproj/project.pbxproj'), 'utf8');
-const newest = (name) => [...project.matchAll(new RegExp(`${name} = ([\\d.]+);`, 'g'))].map((match) => match[1]).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1);
+const byVersion = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+const newest = (name) => [...project.matchAll(new RegExp(`${name} = ([\\d.]+);`, 'g'))].map((match) => match[1]).sort(byVersion).at(-1);
 const version = newest('MARKETING_VERSION');
-const news = readJson(path.join(repo, 'swift/TigerDuck/whatsnew.json'))[version];
-if (!news?.en?.items) fail(`whatsnew.json has no items for ${version}`);
-const about = { version, build: newest('CURRENT_PROJECT_VERSION'), whatsNew: { zh: news['zh-TW'], en: news.en } };
+const newsOf = ({ title, items, highlights }) => ({ title, items: items ?? highlights.map((body) => ({ body })) });
+const news = Object.entries(readJson(path.join(repo, 'swift/TigerDuck/whatsnew.json'))).filter(([release]) => byVersion(release, version) <= 0).sort(([a], [b]) => byVersion(a, b))
+  .map(([release, { 'zh-TW': zh, en }]) => ({ version: release, zh: newsOf(zh), en: newsOf(en) }));
+if (news.at(-1)?.version !== version) fail(`whatsnew.json has nothing for ${version}`);
+const about = { version, build: newest('CURRENT_PROJECT_VERSION') };
 const licenses = readJson(path.join(repo, 'swift/TigerDuck/licenses.json'));
 // The other names a club is found by.
 const clubKeywords = Object.fromEntries(readJson(path.join(repo, 'swift/TigerDuck/club-search-keywords.json')).filter(({ keywords }) => keywords.length).map(({ id, keywords }) => [id, keywords]));
@@ -108,6 +111,7 @@ write('academic-calendar.json', { terms: days(calendar.terms), holidays: days(ca
 write('short-names.json', shortNames);
 write('club-keywords.json', clubKeywords);
 write('about.json', about);
+write('whats-new.json', news);
 // For whoever asks which release the phone follows, without starting one.
 writeFileSync(path.join(OUT_DIR, '../public/ios/version.json'), `${JSON.stringify({ version: about.version, build: about.build })}\n`);
 write('licenses.json', licenses);

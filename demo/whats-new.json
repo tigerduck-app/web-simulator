@@ -1,0 +1,2549 @@
+[
+ {
+  "version": "1.7.0",
+  "zh": {
+   "title": "1.7.0 有什麼新功能",
+   "items": [
+    {
+     "body": "可以調整課表與主畫面小工具中的課名字型大小。"
+    },
+    {
+     "body": "App Store 上推出新版本時，會在 App 內提醒你更新。"
+    },
+    {
+     "body": "升級後首次開啟會顯示這個「新功能」說明。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 1.7.0",
+   "items": [
+    {
+     "body": "Resize course names in the class table and home-screen widgets."
+    },
+    {
+     "body": "We'll let you know when a new release is ready on the App Store."
+    },
+    {
+     "body": "After upgrading, this 'What's new' summary appears on first launch."
+    }
+   ]
+  }
+ },
+ {
+  "version": "1.8.0",
+  "zh": {
+   "title": "1.8.0 更新內容",
+   "items": [
+    {
+     "body": "公告推播通知，可在設定中隨時關閉。"
+    },
+    {
+     "body": "有新版本時會主動提醒，更新後告訴你這一版改了什麼。"
+    },
+    {
+     "body": "手機翻面朝下即可叫出圖書證 QR Code。"
+    },
+    {
+     "body": "密碼與圖書證 QR 在截圖和螢幕錄影中會自動遮蔽。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 1.8.0",
+   "items": [
+    {
+     "body": "Bulletin push notifications, with a switch in Settings to turn them off."
+    },
+    {
+     "body": "The app offers to update itself, and shows what changed once you install."
+    },
+    {
+     "body": "Flip your phone face-down to bring up your library QR code."
+    },
+    {
+     "body": "Passwords and the library QR are now hidden from screenshots and screen recordings."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.0.0",
+  "zh": {
+   "title": "2.0.0 更新內容",
+   "items": [
+    {
+     "body": "雲端同步正式上線：課表、作業、課程顏色與自訂課名會在 iPhone 與 Mac 之間即時同步。"
+    },
+    {
+     "body": "重設課表可只重設目前學期；仍缺教室的課程會在重新整理時補查。"
+    },
+    {
+     "body": "歷年成績頁載入更快，尚未有排名的學期會先顯示預估 GPA。"
+    },
+    {
+     "body": "首頁勾選完成作業後課表標記立即更新；時光機在衝堂時也能正常拖曳。"
+    },
+    {
+     "body": "Apple Watch 的圖書證 QR Code 改由 iPhone 取得，不再容易過期。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.0.0",
+   "items": [
+    {
+     "body": "Cloud sync is live: your class table, assignments, course colours and custom names stay in step across iPhone and Mac."
+    },
+    {
+     "body": "Reset the class table for just the current semester, and courses still missing a room get looked up again on refresh."
+    },
+    {
+     "body": "The grades page loads faster, and terms without a ranking yet show an estimated GPA."
+    },
+    {
+     "body": "Ticking off an assignment on Home updates the class table badge right away, and the time slider drags fine on clashing courses."
+    },
+    {
+     "body": "The Apple Watch library QR code now comes through your iPhone, so it stays fresh."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.0.1",
+  "zh": {
+   "title": "2.0.1 更新內容",
+   "items": [
+    {
+     "body": "課表的學期選單只會列出入學年以後的學期。"
+    },
+    {
+     "body": "設定中的主題色現在也套用到圖示、圖書證倒數圈與歷年成績趨勢線。"
+    },
+    {
+     "body": "選課系統目前開放的學期以選課清單為準，已退選的課不會再從 Moodle 被加回課表。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.0.1",
+   "items": [
+    {
+     "body": "The class table's semester menu only lists terms from your admission year onward."
+    },
+    {
+     "body": "Your theme colour now reaches icons, the library QR countdown ring and the GPA trend line."
+    },
+    {
+     "body": "The term the course-selection system is serving follows its enrolment list, so dropped courses no longer come back from Moodle."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.0.2",
+  "zh": {
+   "title": "2.0.2 更新內容",
+   "items": [
+    {
+     "body": "新增校方行事曆：學期起訖、假日與補課日一次看完，Mac 版也有。"
+    },
+    {
+     "body": "課程的動態島改由伺服器啟動，App 沒開著也會準時出現。"
+    },
+    {
+     "body": "在另一台裝置重置學期後，這台裝置會跟著清空並自動重新抓取。"
+    },
+    {
+     "body": "課表看得到每一節的上下課時間，也可以固定顯示第 10 節與 A、B、C 節。"
+    },
+    {
+     "body": "設定裡可以自訂並驗證 API 端點，並新增「檢查伺服器狀態」。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.0.2",
+   "items": [
+    {
+     "body": "A new Academic Calendar shows term dates, holidays and make-up days — on Mac too."
+    },
+    {
+     "body": "Live Activities for classes now start from the server, so a class shows up on time even when the app isn't open."
+    },
+    {
+     "body": "Reset a semester on one device and this one empties and refetches to match."
+    },
+    {
+     "body": "The class table shows each period's start and end time, and can always display periods 10, A, B and C."
+    },
+    {
+     "body": "Settings lets you set and validate a custom API endpoint, and adds a \"Check Server Status\" row."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.0.3",
+  "zh": {
+   "title": "2.0.3 更新內容",
+   "items": [
+    {
+     "body": "課表可以固定顯示全部節次，切換時會立刻重畫，晚間節次的時間也修正了。"
+    },
+    {
+     "body": "動態島改用 App 圖示，課程結束後會顯示結束狀態，不再只是一個破折號。"
+    },
+    {
+     "body": "小工具在單色模式下不再蓋上多餘的不透明底色。"
+    },
+    {
+     "body": "TigerSync 會正確顯示在同步狀態與行事曆的同步來源中。"
+    },
+    {
+     "body": "在圖書館畫面登入後，設定頁也會立刻看到登入狀態。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.0.3",
+   "items": [
+    {
+     "body": "The class table can pin every period, redraws the moment you toggle one, and the evening period times are corrected."
+    },
+    {
+     "body": "The Dynamic Island uses the app icon and names the end state when a class finishes, instead of showing a dash."
+    },
+    {
+     "body": "Widgets no longer paint an extra opaque background in single-colour rendering."
+    },
+    {
+     "body": "TigerSync shows correctly in sync status and among the calendar's sync sources."
+    },
+    {
+     "body": "Sign in on the Library screen and Settings sees it right away."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.1.0",
+  "zh": {
+   "title": "2.1.0 更新內容",
+   "items": [
+    {
+     "body": "作業提醒改由伺服器送出，App 沒開著也會準時提醒。"
+    },
+    {
+     "body": "已經在 Moodle 繳交的作業，不會再提醒你交。"
+    },
+    {
+     "body": "通知設定會跨裝置同步，在一台調整好，其他裝置就跟著更新。"
+    },
+    {
+     "body": "Moodle 登入過期時，通知會說清楚發生什麼事，不再是一則空白橫幅。"
+    },
+    {
+     "body": "預先排好的課程動態島不會再被 App 自己關掉。"
+    },
+    {
+     "body": "關閉「同步課程資訊」後，本裝置將不再收到作業到期提醒。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.1.0",
+   "items": [
+    {
+     "body": "Assignment reminders now come from the server, so they arrive on time even when the app isn't open."
+    },
+    {
+     "body": "Assignments you have already submitted on Moodle stop reminding you."
+    },
+    {
+     "body": "Notification settings sync across your devices — change them on one and the rest follow."
+    },
+    {
+     "body": "When your Moodle login expires, the notification explains what happened instead of arriving blank."
+    },
+    {
+     "body": "Scheduled class Live Activities are no longer ended by the app itself."
+    },
+    {
+     "body": "Turning off \"Sync course information\" now also turns off assignment reminders on this device."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.1.1",
+  "zh": {
+   "title": "2.1.1 更新內容",
+   "items": [
+    {
+     "body": "修復跨系合開的課程無法關聯至 Moodle 的問題"
+    },
+    {
+     "body": "修復跨系合開的課程無法顯示作業的問題"
+    },
+    {
+     "body": "修復暑期課程的作業顯示問題"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.1.1",
+   "items": [
+    {
+     "body": "Fixed cross-listed courses not linking to Moodle"
+    },
+    {
+     "body": "Fixed assignments not showing for cross-listed courses"
+    },
+    {
+     "body": "Fixed assignment display for summer-session courses"
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.1.2",
+  "zh": {
+   "title": "2.1.2 更新內容",
+   "items": [
+    {
+     "body": "可於設定中調整，是否於課表頁面顯示教室位置"
+    },
+    {
+     "body": "課程詳情新增通識向度與課程期間"
+    },
+    {
+     "body": "允許複製課程代碼"
+    },
+    {
+     "body": "相容具有小數點學分"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.1.2",
+   "items": [
+    {
+     "body": "The class table previews the classroom right in the course cell, and you can turn it off in Settings"
+    },
+    {
+     "body": "Course details now show the GE dimension and the course duration"
+    },
+    {
+     "body": "Tap a course code to copy it"
+    },
+    {
+     "body": "Half-credit courses no longer count as zero — credit totals, the transcript and your GPA all include them"
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.1.3",
+  "zh": {
+   "title": "2.1.3 更新內容",
+   "items": [
+    {
+     "body": "相容於 iPhone Duo"
+    },
+    {
+     "body": "可在 App 內查看所有開源授權"
+    },
+    {
+     "body": "最佳化顯示頁面，螢幕左滑回到上一頁"
+    },
+    {
+     "body": "最佳化圖書館 QR 顯示"
+    },
+    {
+     "body": "修復同步後課程詳情遺失通識向度與課程期間的問題"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.1.3",
+   "items": [
+    {
+     "body": "Compatible with iPhone Duo"
+    },
+    {
+     "body": "View every open-source license right in the app"
+    },
+    {
+     "body": "Optimized page display — swipe from the left edge to go back"
+    },
+    {
+     "body": "Optimized the library QR code display"
+    },
+    {
+     "body": "Fixed course details losing the GE dimension and course duration after a sync"
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.1.4",
+  "zh": {
+   "title": "2.1.4 更新內容",
+   "items": [
+    {
+     "body": "放假日不再跳出課程動態島"
+    },
+    {
+     "body": "放假日的「今日課程」與首頁「時光機」不再列出當天的課"
+    },
+    {
+     "body": "在行事曆切換「還要上課？」後，動態島、小工具與課表立即更新"
+    },
+    {
+     "body": "臨時宣布的放假日（如颱風假），打開 App 即會收起已出現的課程動態島"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.1.4",
+   "items": [
+    {
+     "body": "Class Live Activities no longer pop up on holidays"
+    },
+    {
+     "body": "On holidays, Today's courses and the home Time machine no longer list that day's classes"
+    },
+    {
+     "body": "Flipping “Still have class?” in the calendar updates the Live Activity, widgets and class table right away"
+    },
+    {
+     "body": "For a holiday announced at short notice (such as a typhoon day), opening the app dismisses class Live Activities already on screen"
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.2.0",
+  "zh": {
+   "title": "2.2.0 更新內容",
+   "items": [
+    {
+     "body": "新增「即時」校園信箱：收發臺科大信件，收件匣、寄件備份、草稿、回收筒、廣告信等"
+    },
+    {
+     "body": "可搜尋、回覆、全部回覆與轉寄信件，也能加入附件，或分享、儲存收到的附件"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.2.0",
+   "items": [
+    {
+     "body": "New real-time School Mail: send and receive your NTUST mail — Inbox, Sent, Drafts, Trash, Junk and more"
+    },
+    {
+     "body": "Search, reply, reply all and forward, add attachments, and share or save the ones you receive"
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.3.0",
+  "zh": {
+   "title": "2.3.0 更新內容",
+   "items": [
+    {
+     "symbol": "square.and.arrow.up",
+     "title": "匯出課表圖片",
+     "body": "可將課表存成圖片或分享。"
+    },
+    {
+     "symbol": "bell.badge",
+     "title": "通知分類堆疊",
+     "body": "課程、作業、信件與其他通知分開堆疊。"
+    },
+    {
+     "symbol": "envelope",
+     "title": "信箱體驗優化",
+     "body": "信箱介面與操作更順手。"
+    },
+    {
+     "symbol": "clock.badge.checkmark",
+     "title": "修正課程動態島",
+     "body": "下課後動態島會準時結束。"
+    },
+    {
+     "symbol": "arrow.down.app",
+     "title": "修正新版本偵測",
+     "body": "有新版本時會正確提醒你。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.3.0",
+   "items": [
+    {
+     "symbol": "square.and.arrow.up",
+     "title": "Export your class table",
+     "body": "Save or share it as an image."
+    },
+    {
+     "symbol": "bell.badge",
+     "title": "Notifications stack by kind",
+     "body": "Classes, homework, mail and others stack separately."
+    },
+    {
+     "symbol": "envelope",
+     "title": "A better mail experience",
+     "body": "School Mail is smoother to use."
+    },
+    {
+     "symbol": "clock.badge.checkmark",
+     "title": "Live Activity fix",
+     "body": "Class Live Activities now end right after class."
+    },
+    {
+     "symbol": "arrow.down.app",
+     "title": "Update check fixed",
+     "body": "You'll be reminded when a new version is out."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.4.0",
+  "zh": {
+   "title": "2.4.0 更新內容",
+   "items": [
+    {
+     "symbol": "qrcode",
+     "title": "分享與切換課表",
+     "body": "用 QR Code 分享、匯入朋友的課表。長按或雙擊課表可以切換。"
+    },
+    {
+     "symbol": "books.vertical",
+     "title": "課程的 Moodle 內容",
+     "body": "課程詳情可看公告、教材、討論區、成員與成績。"
+    },
+    {
+     "symbol": "archivebox",
+     "title": "忽略整門課的作業",
+     "body": "忽略某門課的所有作業與繳交通知。"
+    },
+    {
+     "symbol": "applewatch",
+     "title": "Apple Watch 錶面",
+     "body": "錶面直接顯示下一堂課。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.4.0",
+   "items": [
+    {
+     "symbol": "qrcode",
+     "title": "Share and switch class tables",
+     "body": "Share and import friends' class tables by QR code. Touch and hold or double-tap the Class table tab to switch."
+    },
+    {
+     "symbol": "books.vertical",
+     "title": "Moodle in course details",
+     "body": "See a course's announcements, materials, forums, members and grades."
+    },
+    {
+     "symbol": "archivebox",
+     "title": "Ignore a course's assignments",
+     "body": "Ignore all of a course's assignments and their due reminders."
+    },
+    {
+     "symbol": "applewatch",
+     "title": "Apple Watch complication",
+     "body": "See your next class right on the watch face."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.5.0",
+  "zh": {
+   "title": "2.5.0 更新內容",
+   "items": [
+    {
+     "symbol": "door.left.hand.open",
+     "title": "空教室",
+     "body": "查詢今天起兩週內的空教室，兩堂課之間也會建議可以待的教室。"
+    },
+    {
+     "symbol": "tablecells",
+     "title": "TAT 介面風格",
+     "body": "在設定的介面風格選 TAT，課表會改成格狀樣式。"
+    },
+    {
+     "symbol": "person.2",
+     "title": "團隊作業的繳交狀態",
+     "body": "組員繳交團隊作業後，也會顯示為已繳交。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "問題修正",
+     "body": "修正多項問題，使用起來更穩定。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.5.0",
+   "items": [
+    {
+     "symbol": "door.left.hand.open",
+     "title": "Free classrooms",
+     "body": "Find free classrooms for the next two weeks, with a room to wait in between your classes."
+    },
+    {
+     "symbol": "tablecells",
+     "title": "TAT style",
+     "body": "Choose TAT under Interface style in Settings for a grid class table."
+    },
+    {
+     "symbol": "person.2",
+     "title": "Team assignments",
+     "body": "A team assignment shows as submitted once a teammate submits it."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Fixes",
+     "body": "Several fixes for a steadier app."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.5.1",
+  "zh": {
+   "title": "2.5.1 更新內容",
+   "items": [
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "問題修正",
+     "body": "修正課表、空教室、圖書館、信箱、同步與登入的多項問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.5.1",
+   "items": [
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Fixes",
+     "body": "Fixes for the class table, free classrooms, Library, Mail, sync and sign-in."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.5.2",
+  "zh": {
+   "title": "2.5.2 更新內容",
+   "items": [
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "問題修正",
+     "body": "狀態點改為顯示上次更新時間，並修正同步、登入、信箱、公告與即時動態的多項問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.5.2",
+   "items": [
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Fixes",
+     "body": "The status dot shows when each page was last updated, with fixes for sync, sign-in, Mail, bulletins and Live Activities."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.5.3",
+  "zh": {
+   "title": "2.5.3 更新內容",
+   "items": [
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "問題修正",
+     "body": "修正搜尋課程成員時的鍵盤問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.5.3",
+   "items": [
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Fixes",
+     "body": "Fixes a keyboard issue when searching a course's members."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.6.0",
+  "zh": {
+   "title": "2.6.0 更新內容",
+   "items": [
+    {
+     "symbol": "doc.text",
+     "title": "作業頁",
+     "body": "點作業會在 App 內顯示說明、附件和繳交狀態，課程的 Moodle 區塊也新增作業列表。"
+    },
+    {
+     "symbol": "envelope.fill",
+     "title": "深色模式的信件",
+     "body": "深色模式下，信件文字的顏色會跟著調整，看得清楚。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "問題修正",
+     "body": "修正同步、信箱與背景更新的多項問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.6.0",
+   "items": [
+    {
+     "symbol": "doc.text",
+     "title": "Assignment page",
+     "body": "Tap an assignment to see its description, attachments and submission in the app, and find every assignment in a course's Moodle section."
+    },
+    {
+     "symbol": "envelope.fill",
+     "title": "Mail in dark mode",
+     "body": "In dark mode, a message's text colours adapt so it stays readable."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Fixes",
+     "body": "Fixes for sync, Mail and background updates."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.6.1",
+  "zh": {
+   "title": "2.6.1 更新內容",
+   "items": [
+    {
+     "symbol": "doc.text",
+     "title": "作業頁",
+     "body": "重新設計作業頁面。"
+    },
+    {
+     "symbol": "person.crop.circle",
+     "title": "課程成員",
+     "body": "在成員名單中，將根據學號判斷並顯示系所、點擊頭像可進行預覽。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "Moodle 更新失敗提示文字、登出時的未同步資料提醒、修正 Moodle 內文圖片顯示問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.6.1",
+   "items": [
+    {
+     "symbol": "doc.text",
+     "title": "Assignment page",
+     "body": "A redesigned assignment page."
+    },
+    {
+     "symbol": "person.crop.circle",
+     "title": "Course members",
+     "body": "The members list shows each student's department from their student ID, and tapping a picture opens a preview."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "A note when a Moodle refresh fails, a reminder about unsynced data when you sign out, and a fix for images in Moodle text."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.6.2",
+  "zh": {
+   "title": "2.6.2 更新內容",
+   "items": [
+    {
+     "symbol": "clock",
+     "title": "時間顯示",
+     "body": "時間一律以 24 小時制顯示。"
+    },
+    {
+     "symbol": "plus.rectangle.on.rectangle",
+     "title": "手動加入的課程",
+     "body": "沒有網路時加入的課程，會在連線後自動上傳，同步時不再遺失。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "修正巢狀過深的 Moodle 內文與信件可能造成閃退。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.6.2",
+   "items": [
+    {
+     "symbol": "clock",
+     "title": "Time display",
+     "body": "Times now always show on a 24-hour clock."
+    },
+    {
+     "symbol": "plus.rectangle.on.rectangle",
+     "title": "Added courses",
+     "body": "A course added while offline uploads once you are back online, and a sync no longer drops it."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "A fix for a crash on deeply nested Moodle text and mail."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.6.3",
+  "zh": {
+   "title": "2.6.3 更新內容",
+   "items": [
+    {
+     "symbol": "key",
+     "title": "自動登入",
+     "body": "自動登入被拒後會稍後再試，不再一直停在未登入。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.6.3",
+   "items": [
+    {
+     "symbol": "key",
+     "title": "Automatic sign-in",
+     "body": "After a refused sign-in, automatic sign-in tries again later instead of stopping for good."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.6.4",
+  "zh": {
+   "title": "2.6.4 更新內容",
+   "items": [
+    {
+     "symbol": "person.crop.circle",
+     "title": "帳號策略",
+     "body": "學校、信箱、與圖書館帳號各自完全獨立。"
+    },
+    {
+     "symbol": "tablecells",
+     "title": "三校聯盟",
+     "body": "在臺大、臺師大修的課現在也會出現在課表。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "圖書館登入被拒後會稍後再試，並修正手動加入的課程、登出提醒與信件顯示的問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.6.4",
+   "items": [
+    {
+     "symbol": "person.crop.circle",
+     "title": "Account policy",
+     "body": "School, mail and library accounts are now fully independent."
+    },
+    {
+     "symbol": "tablecells",
+     "title": "NTU System",
+     "body": "Courses taken at NTU or NTNU now also show in the class table."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Library sign-in tries again later after a refusal, with fixes for hand-added courses, the sign-out warning and mail display."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.6.5",
+  "zh": {
+   "title": "2.6.5 更新內容",
+   "items": [
+    {
+     "symbol": "calendar.badge.clock",
+     "title": "作業延長",
+     "body": "老師給的延長會算進截止時間，首頁、行事曆與提醒都以延長後的時間為準。"
+    },
+    {
+     "symbol": "lock",
+     "title": "登出",
+     "body": "登出學校帳號時，會一併清除 App 內瀏覽器的資料。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "修正作業頁切換作業、留言顯示與成績多餘小數點的問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.6.5",
+   "items": [
+    {
+     "symbol": "calendar.badge.clock",
+     "title": "Extensions",
+     "body": "An extension from your teacher now sets the due date on Home, the calendar and reminders."
+    },
+    {
+     "symbol": "lock",
+     "title": "Signing out",
+     "body": "Signing out of your school account also clears the in-app browser's data."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Fixes for switching assignments, comments on the assignment page and extra decimals in grades."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.6.6",
+  "zh": {
+   "title": "2.6.6 更新內容",
+   "items": [
+    {
+     "symbol": "qrcode.viewfinder",
+     "title": "分享課表",
+     "body": "用相機掃描或點開分享連結，就能直接在 App 裡匯入課表。"
+    },
+    {
+     "symbol": "bell.slash",
+     "title": "信箱勿擾",
+     "body": "可設定勿擾時段，及設定臺科公告欄、Moodle 繳交通知等郵件靜音。"
+    },
+    {
+     "symbol": "person.crop.circle",
+     "title": "課程成員",
+     "body": "成員列表會標出自己，並可在 App 內更換大頭貼。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "圖書館 QR Code 取得失敗時可立即重試，並修正從通知開啟公告與信件的問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.6.6",
+   "items": [
+    {
+     "symbol": "qrcode.viewfinder",
+     "title": "Sharing class tables",
+     "body": "Scan a shared code with the Camera or open its link to import the class table in the app."
+    },
+    {
+     "symbol": "bell.slash",
+     "title": "Mail quiet hours",
+     "body": "Set quiet hours and mute mail such as NTUST Bulletin Board and Moodle submission receipts."
+    },
+    {
+     "symbol": "person.crop.circle",
+     "title": "Course members",
+     "body": "The member list marks you, and you can change your profile picture in the app."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Retry a library QR code right away after a failed request, with fixes for opening bulletins and mail from notifications."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.7.0",
+  "zh": {
+   "title": "2.7.0 更新內容",
+   "items": [
+    {
+     "symbol": "circle.lefthalf.filled",
+     "title": "亮色模式",
+     "body": "「顏色主題」可選亮色或暗色模式，預設跟隨系統。"
+    },
+    {
+     "symbol": "paintpalette",
+     "title": "自訂主題色",
+     "body": "主題色除了預設顏色，也能挑選任何顏色。"
+    },
+    {
+     "symbol": "hand.draw",
+     "title": "首頁",
+     "body": "改進作業捲動的效果，並修正左右滑動的標記問題。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "掃描匯入課表時可開手電筒或輸入連結，分享課表可複製連結，課表上的課名也更清楚。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.7.0",
+   "items": [
+    {
+     "symbol": "circle.lefthalf.filled",
+     "title": "Light mode",
+     "body": "The app comes in light and dark, and follows the system by default."
+    },
+    {
+     "symbol": "paintpalette",
+     "title": "Custom accent",
+     "body": "Besides the presets, the accent can be any colour you pick."
+    },
+    {
+     "symbol": "hand.draw",
+     "title": "Home",
+     "body": "Assignments scroll more smoothly, with fixes to the swipe actions."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "The import scanner gains a flashlight and link entry, the share sheet copies its link, and course names on the class table read more clearly."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.7.1",
+  "zh": {
+   "title": "2.7.1 更新內容",
+   "items": [
+    {
+     "symbol": "lock.shield",
+     "title": "安全連線",
+     "body": "網站憑證檢查，避免中間人攻擊。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "將第三方端點改為 TigerDuck API 提供。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.7.1",
+   "items": [
+    {
+     "symbol": "lock.shield",
+     "title": "Secure connections",
+     "body": "Website certificate checks guard against man-in-the-middle attacks."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Third-party endpoints are now served by the TigerDuck API."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.7.2",
+  "zh": {
+   "title": "2.7.2 更新內容",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "行事曆",
+     "body": "修正行事曆節假日的顯示問題。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "修正未完成作業的點擊問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.7.2",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "Calendar",
+     "body": "Fixes how holidays show in the calendar."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Fixes tapping incomplete assignments."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.8.0",
+  "zh": {
+   "title": "2.8.0 更新內容",
+   "items": [
+    {
+     "symbol": "safari",
+     "title": "內建瀏覽器",
+     "body": "為了自動登入嗑了點，未來會相容於各校務系統，目前僅支援編輯自己的 Moodle 介紹。"
+    },
+    {
+     "symbol": "magnifyingglass",
+     "title": "新增課程",
+     "body": "新增額外篩選器，可以用任何方式找到想要的課。"
+    },
+    {
+     "symbol": "envelope",
+     "title": "學校信箱",
+     "body": "支援中文搜尋。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "首頁編輯改為版面編輯，並改善登入、同步與大字級顯示。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.8.0",
+   "items": [
+    {
+     "symbol": "safari",
+     "title": "In-app browser",
+     "body": "We gave ourselves a hard time to sign you in automatically. More school systems will follow; for now it only edits your own Moodle profile."
+    },
+    {
+     "symbol": "magnifyingglass",
+     "title": "Add Course",
+     "body": "New filters let you find the course you want any way you like."
+    },
+    {
+     "symbol": "envelope",
+     "title": "School Mail",
+     "body": "Search now works in Chinese."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Home's edit mode becomes a layout editor, with sign-in, sync and large text fixes."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.8.1",
+  "zh": {
+   "title": "2.8.1 更新內容",
+   "items": [
+    {
+     "symbol": "doc.text",
+     "title": "課程大綱",
+     "body": "直接在課表查看課程大綱。"
+    },
+    {
+     "symbol": "internaldrive",
+     "title": "儲存空間",
+     "body": "在設定中查看快取的佔用情形。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "過去學期的課表資料來源更換成歷年成績；Moodle 教材預設開啟本週；信箱顯示同步進度。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.8.1",
+   "items": [
+    {
+     "symbol": "doc.text",
+     "title": "Syllabus",
+     "body": "See a course's syllabus right in the class table."
+    },
+    {
+     "symbol": "internaldrive",
+     "title": "Storage",
+     "body": "See how much space the caches take up, in Settings."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Past terms now take their classes from your transcript; Moodle materials open at this week; mail shows its sync progress."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.8.2",
+  "zh": {
+   "title": "2.8.2 更新內容",
+   "items": [
+    {
+     "symbol": "envelope",
+     "title": "學校信箱",
+     "body": "修正「所有郵件」的涵蓋範圍。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "搜尋時立即同步並即時更新結果；切換信件匣時保留搜尋狀態。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.8.2",
+   "items": [
+    {
+     "symbol": "envelope",
+     "title": "School Mail",
+     "body": "Fixed which folders All Mail covers."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Search syncs right away and updates its results as it goes; switching folders keeps your search state."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.9.0",
+  "zh": {
+   "title": "2.9.0 更新內容",
+   "items": [
+    {
+     "symbol": "calendar.badge.exclamationmark",
+     "title": "課程異動",
+     "body": "課表、首頁、Widget 與 Apple Watch 會顯示停課、換教室與時間異動。"
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "修正部分 Moodle 成員名稱的顯示。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.9.0",
+   "items": [
+    {
+     "symbol": "calendar.badge.exclamationmark",
+     "title": "Course changes",
+     "body": "The class table, Home, widgets and Apple Watch show cancelled classes and room and time changes."
+    },
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Fixed how some Moodle member names are shown."
+    }
+   ]
+  }
+ },
+ {
+  "version": "2.9.1",
+  "zh": {
+   "title": "2.9.1 更新內容",
+   "items": [
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "改進與修正",
+     "body": "修正登入後偶爾被登出、過時的課程通知、手動更新時忽略快取。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 2.9.1",
+   "items": [
+    {
+     "symbol": "wrench.and.screwdriver",
+     "title": "Improvements and fixes",
+     "body": "Fixed an occasional sign-out after signing in and outdated class notifications, and manual refreshes now skip the cache."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.0.0",
+  "zh": {
+   "title": "4.0.0 更新內容",
+   "items": [
+    {
+     "symbol": "person.3",
+     "title": "社團",
+     "body": "訂閱社團，活動顯示在課表與首頁。"
+    },
+    {
+     "symbol": "globe",
+     "title": "資訊系統",
+     "body": "列出學生資訊系統的連結，App 內瀏覽器會自動登入學校網站。"
+    },
+    {
+     "symbol": "gearshape.2",
+     "title": "設定",
+     "body": "設定依頁面分組，並可搜尋。"
+    },
+    {
+     "symbol": "envelope",
+     "title": "校園信箱",
+     "body": "滑動即可刪除或標記，寄出後 5 秒內可取消。"
+    },
+    {
+     "symbol": "square.grid.2x2",
+     "title": "小工具與 Apple Watch",
+     "body": "課表小工具重新設計，Watch 顯示上課時段、倒數與教室。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.0.0",
+   "items": [
+    {
+     "symbol": "person.3",
+     "title": "Clubs",
+     "body": "Subscribe to clubs and see their activities on the class table and Home."
+    },
+    {
+     "symbol": "globe",
+     "title": "Information system",
+     "body": "Lists the student portal's links, and the in-app browser signs in to school sites for you."
+    },
+    {
+     "symbol": "gearshape.2",
+     "title": "Settings",
+     "body": "Settings are grouped by page and can be searched."
+    },
+    {
+     "symbol": "envelope",
+     "title": "School Mail",
+     "body": "Swipe to delete or flag, and undo a sent mail within five seconds."
+    },
+    {
+     "symbol": "square.grid.2x2",
+     "title": "Widgets and Apple Watch",
+     "body": "Redesigned timetable widgets, and the Watch shows class times, countdowns and rooms."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.0.1",
+  "zh": {
+   "title": "4.0.1 更新內容",
+   "items": [
+    {
+     "symbol": "paintpalette",
+     "title": "程式圖標",
+     "body": "可自由調整程式圖標。"
+    },
+    {
+     "symbol": "calendar",
+     "title": "課表切換",
+     "body": "更加客製化，能夠調整顯示的順序與折疊。"
+    },
+    {
+     "symbol": "doc.on.doc",
+     "title": "課程資訊",
+     "body": "針對常用資訊，點擊可以直接複製。並最佳化拖動邏輯。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.0.1",
+   "items": [
+    {
+     "symbol": "paintpalette",
+     "title": "App icon",
+     "body": "Choose your own app icon."
+    },
+    {
+     "symbol": "calendar",
+     "title": "Class table switching",
+     "body": "More customizable, with your own order and which tables fold away."
+    },
+    {
+     "symbol": "doc.on.doc",
+     "title": "Course details",
+     "body": "Tap common details to copy them, and dragging works better."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.0.2",
+  "zh": {
+   "title": "4.0.2 更新內容",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "行事曆",
+     "body": "可以左右滑動切換月份。"
+    },
+    {
+     "symbol": "person.2",
+     "title": "課程成員",
+     "body": "允許固定自己在列表最上面，並顯示更完整的系所。"
+    },
+    {
+     "symbol": "checklist",
+     "title": "作業",
+     "body": "修正無期限作業未顯示的問題。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.0.2",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "Calendar",
+     "body": "Swipe left or right to change months."
+    },
+    {
+     "symbol": "person.2",
+     "title": "Course members",
+     "body": "Pin yourself to the top of the list, with more complete departments."
+    },
+    {
+     "symbol": "checklist",
+     "title": "Assignments",
+     "body": "Fixed assignments without a due date not showing up."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.0.3",
+  "zh": {
+   "title": "4.0.3 更新內容",
+   "items": [
+    {
+     "symbol": "pencil.and.list.clipboard",
+     "title": "評量標示",
+     "body": "考試與簡報以紅色虛線標在課名下。"
+    },
+    {
+     "symbol": "laptopcomputer",
+     "title": "線上課程",
+     "body": "改為線上的課以「線上」取代教室。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.0.3",
+   "items": [
+    {
+     "symbol": "pencil.and.list.clipboard",
+     "title": "Assessments",
+     "body": "Exams and presentations are underlined with a red dashed line."
+    },
+    {
+     "symbol": "laptopcomputer",
+     "title": "Online classes",
+     "body": "A class moved online shows Online in place of its room."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.1.0",
+  "zh": {
+   "title": "4.1.0 更新內容",
+   "items": [
+    {
+     "symbol": "textformat.size",
+     "title": "信件大小",
+     "body": "允許調整字體大小，內文樣式修改。"
+    },
+    {
+     "symbol": "photo",
+     "title": "信件圖片",
+     "body": "允許預覽圖片。"
+    },
+    {
+     "symbol": "globe",
+     "title": "小工具語言",
+     "body": "小工具與即時動態跟隨 App 的語言。"
+    },
+    {
+     "symbol": "calendar",
+     "title": "行事曆",
+     "body": "修正錯誤月份。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.1.0",
+   "items": [
+    {
+     "symbol": "textformat.size",
+     "title": "Mail text size",
+     "body": "Adjust the font size; the body has a new style."
+    },
+    {
+     "symbol": "photo",
+     "title": "Mail images",
+     "body": "Preview images."
+    },
+    {
+     "symbol": "globe",
+     "title": "Widget language",
+     "body": "Widgets and the Live Activity follow the app's language."
+    },
+    {
+     "symbol": "calendar",
+     "title": "Calendar",
+     "body": "Fixed showing the wrong month."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.1.1",
+  "zh": {
+   "title": "4.1.1 更新內容",
+   "items": [
+    {
+     "symbol": "magnifyingglass",
+     "title": "搜尋設定",
+     "body": "依名稱找到設定項目。"
+    },
+    {
+     "symbol": "rectangle.stack",
+     "title": "設定分組",
+     "body": "設定首頁重新分組。"
+    },
+    {
+     "symbol": "hand.wave",
+     "title": "首頁問候",
+     "body": "問候語隨時段與節日更換。"
+    },
+    {
+     "symbol": "app.gift",
+     "title": "節日圖示",
+     "body": "「預設」圖示隨節日更換。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.1.1",
+   "items": [
+    {
+     "symbol": "magnifyingglass",
+     "title": "Search Settings",
+     "body": "Find a setting by name."
+    },
+    {
+     "symbol": "rectangle.stack",
+     "title": "Settings layout",
+     "body": "The Settings screen is regrouped."
+    },
+    {
+     "symbol": "hand.wave",
+     "title": "Home greetings",
+     "body": "Greetings change with the time of day and holidays."
+    },
+    {
+     "symbol": "app.gift",
+     "title": "Holiday icon",
+     "body": "The Default icon changes with the holidays."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.1.2",
+  "zh": {
+   "title": "4.1.2 更新內容",
+   "items": [
+    {
+     "symbol": "hand.wave",
+     "title": "首頁問候",
+     "body": "從每日更新改為即時更新。"
+    },
+    {
+     "symbol": "hand.tap",
+     "title": "課表選單",
+     "body": "修正長按課程或社團的子選單。"
+    },
+    {
+     "symbol": "eye.slash",
+     "title": "社團活動",
+     "body": "長按社團活動可忽略該次活動或取消訂閱。"
+    },
+    {
+     "symbol": "mappin.and.ellipse",
+     "title": "上課地點",
+     "body": "點擊地點欄顯示完整內容。"
+    },
+    {
+     "symbol": "bell.slash",
+     "title": "上課提醒",
+     "body": "不再發送「即將上課」訊息通知。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.1.2",
+   "items": [
+    {
+     "symbol": "hand.wave",
+     "title": "Home greetings",
+     "body": "Now update live instead of once a day."
+    },
+    {
+     "symbol": "hand.tap",
+     "title": "Class table menus",
+     "body": "Fixes the long-press menu on classes and clubs."
+    },
+    {
+     "symbol": "eye.slash",
+     "title": "Club activities",
+     "body": "Long-press a club activity to ignore it or unsubscribe."
+    },
+    {
+     "symbol": "mappin.and.ellipse",
+     "title": "Locations",
+     "body": "Tap a location to see all of it."
+    },
+    {
+     "symbol": "bell.slash",
+     "title": "Class reminders",
+     "body": "No more class reminder notifications."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.0",
+  "zh": {
+   "title": "4.2.0 更新內容",
+   "items": [
+    {
+     "symbol": "person.2.fill",
+     "title": "筆友",
+     "body": "新版的共享課表方式，可自由調整共享內容。"
+    },
+    {
+     "symbol": "eye.slash",
+     "title": "社團活動",
+     "body": "忽略的活動跨裝置同步。"
+    },
+    {
+     "symbol": "checkmark.circle",
+     "title": "狀態燈號",
+     "body": "改善顯示樣式與重試規則。"
+    },
+    {
+     "symbol": "arrow.triangle.2.circlepath",
+     "title": "偏好設定同步",
+     "body": "課表顯示、首頁排列與分頁跨裝置同步。"
+    },
+    {
+     "symbol": "textformat.size",
+     "title": "課程名稱",
+     "body": "提高字體大小調整範圍。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.0",
+   "items": [
+    {
+     "symbol": "person.2.fill",
+     "title": "Pen pals",
+     "body": "A new way to share class tables, with control over what you share."
+    },
+    {
+     "symbol": "eye.slash",
+     "title": "Club activities",
+     "body": "Ignored activities sync across devices."
+    },
+    {
+     "symbol": "checkmark.circle",
+     "title": "Status dot",
+     "body": "Improved appearance and retry rules."
+    },
+    {
+     "symbol": "arrow.triangle.2.circlepath",
+     "title": "Synced preferences",
+     "body": "Class table display, home layout and tabs sync across devices."
+    },
+    {
+     "symbol": "textformat.size",
+     "title": "Course names",
+     "body": "A wider text size range."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.1",
+  "zh": {
+   "title": "4.2.1 更新內容",
+   "items": [
+    {
+     "symbol": "hand.tap",
+     "title": "長按分頁",
+     "body": "首頁可掃描，課表可分享，更多可開啟設定。"
+    },
+    {
+     "symbol": "person.2.fill",
+     "title": "筆友",
+     "body": "改善配對流程與提示。"
+    },
+    {
+     "symbol": "checklist",
+     "title": "作業",
+     "body": "修正作業顯示與評分。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.1",
+   "items": [
+    {
+     "symbol": "hand.tap",
+     "title": "Tab long press",
+     "body": "Scan from Home, share from Class Table, open Settings from More."
+    },
+    {
+     "symbol": "person.2.fill",
+     "title": "Pen pals",
+     "body": "Smoother pairing with clearer prompts."
+    },
+    {
+     "symbol": "checklist",
+     "title": "Assignments",
+     "body": "Fixes how assignments and their grades are shown."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.2",
+  "zh": {
+   "title": "4.2.2 更新內容",
+   "items": [
+    {
+     "symbol": "person.text.rectangle",
+     "title": "暱稱",
+     "body": "修正課表標題暱稱。"
+    },
+    {
+     "symbol": "person.2.fill",
+     "title": "筆友",
+     "body": "修正下拉重新整理筆友課表時的錯誤。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.2",
+   "items": [
+    {
+     "symbol": "person.text.rectangle",
+     "title": "Nickname",
+     "body": "Fixes the nickname in the class table title."
+    },
+    {
+     "symbol": "person.2.fill",
+     "title": "Pen pals",
+     "body": "Fixes an error when pulling to refresh a pen pal's class table."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.3",
+  "zh": {
+   "title": "4.2.3 更新內容",
+   "items": [
+    {
+     "symbol": "checklist",
+     "title": "教學評量",
+     "body": "在 App 內填寫教學評量，支援一鍵最佳填寫。"
+    },
+    {
+     "symbol": "app.badge",
+     "title": "評量提醒",
+     "body": "尚有課程未填寫時，更多分頁顯示紅點。"
+    },
+    {
+     "symbol": "person.badge.key",
+     "title": "重新登入",
+     "body": "修正重新登入邏輯。"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.3",
+   "items": [
+    {
+     "symbol": "checklist",
+     "title": "Course evaluation",
+     "body": "Fill in course evaluations in the app, with the best answers in one tap."
+    },
+    {
+     "symbol": "app.badge",
+     "title": "Evaluation reminder",
+     "body": "A red dot on More while a course is left to evaluate."
+    },
+    {
+     "symbol": "person.badge.key",
+     "title": "Signing in again",
+     "body": "Fixes when you are asked to sign in again."
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.4",
+  "zh": {
+   "title": "4.2.4 更新內容",
+   "items": [
+    {
+     "symbol": "globe",
+     "title": "課程評量",
+     "body": "支援英文介面"
+    },
+    {
+     "symbol": "exclamationmark.triangle",
+     "title": "問卷開啟",
+     "body": "修正部分問卷無法開啟"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.4",
+   "items": [
+    {
+     "symbol": "globe",
+     "title": "Course evaluation",
+     "body": "Available in English"
+    },
+    {
+     "symbol": "exclamationmark.triangle",
+     "title": "Opening forms",
+     "body": "Fixes some forms that could not be opened"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.5",
+  "zh": {
+   "title": "4.2.5 更新內容",
+   "items": [
+    {
+     "symbol": "checklist",
+     "title": "首頁作業",
+     "body": "長按可開啟子選單，並改善狀態顯示方式"
+    },
+    {
+     "symbol": "arrow.down.circle",
+     "title": "手動更新",
+     "body": "改善下拉更新樣式"
+    },
+    {
+     "symbol": "menubar.rectangle",
+     "title": "頁面標題",
+     "body": "改善顯示樣式"
+    },
+    {
+     "symbol": "rectangle.stack",
+     "title": "載入畫面",
+     "body": "以動畫與佔位符預覽"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.5",
+   "items": [
+    {
+     "symbol": "checklist",
+     "title": "Home assignments",
+     "body": "Long press opens a menu, with clearer status"
+    },
+    {
+     "symbol": "arrow.down.circle",
+     "title": "Manual refresh",
+     "body": "Improved pull-to-refresh style"
+    },
+    {
+     "symbol": "menubar.rectangle",
+     "title": "Page titles",
+     "body": "Improved layout"
+    },
+    {
+     "symbol": "rectangle.stack",
+     "title": "Loading screens",
+     "body": "Animated placeholders while loading"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.6",
+  "zh": {
+   "title": "4.2.6 更新內容",
+   "items": [
+    {
+     "symbol": "calendar.day.timeline.left",
+     "title": "課表學期",
+     "body": "預設顯示本學期"
+    },
+    {
+     "symbol": "person.2",
+     "title": "社團訂閱",
+     "body": "修正選課期間無法訂閱"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.6",
+   "items": [
+    {
+     "symbol": "calendar.day.timeline.left",
+     "title": "Class table term",
+     "body": "Opens on the current term"
+    },
+    {
+     "symbol": "person.2",
+     "title": "Club subscriptions",
+     "body": "Fixes subscribing during course selection"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.7",
+  "zh": {
+   "title": "4.2.7 更新內容",
+   "items": [
+    {
+     "symbol": "envelope",
+     "title": "信箱列表",
+     "body": "修正信件之間多出的分隔線"
+    },
+    {
+     "symbol": "megaphone",
+     "title": "公告搜尋",
+     "body": "修正開關搜尋列時公告閃爍"
+    },
+    {
+     "symbol": "building.columns",
+     "title": "資訊系統",
+     "body": "修正列表背景顏色"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.7",
+   "items": [
+    {
+     "symbol": "envelope",
+     "title": "Mail list",
+     "body": "Fixes the extra lines between messages"
+    },
+    {
+     "symbol": "megaphone",
+     "title": "Announcement search",
+     "body": "Fixes announcements flickering when the search bar opens or closes"
+    },
+    {
+     "symbol": "building.columns",
+     "title": "Information System",
+     "body": "Fixes the list background"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.8",
+  "zh": {
+   "title": "4.2.8 更新內容",
+   "items": [
+    {
+     "symbol": "doc.plaintext",
+     "title": "教材",
+     "body": "顯示老師寫的標籤與每週說明"
+    },
+    {
+     "symbol": "graduationcap",
+     "title": "Moodle 成績",
+     "body": "顯示作業成績與尚未公布的項目"
+    },
+    {
+     "symbol": "calendar",
+     "title": "課表假日",
+     "body": "假日整天以灰色顯示，勾選「還要上課？」則照常"
+    },
+    {
+     "symbol": "arrow.up.forward.app",
+     "title": "在 Moodle 開啟",
+     "body": "長按可選擇 Moodle App 或內建瀏覽器"
+    },
+    {
+     "symbol": "accessibility",
+     "title": "無障礙",
+     "body": "改善 VoiceOver 朗讀與文字對比"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.8",
+   "items": [
+    {
+     "symbol": "doc.plaintext",
+     "title": "Materials",
+     "body": "Shows teachers' labels and weekly notes"
+    },
+    {
+     "symbol": "graduationcap",
+     "title": "Moodle grades",
+     "body": "Shows assignment grades and items not released yet"
+    },
+    {
+     "symbol": "calendar",
+     "title": "Holidays in the class table",
+     "body": "Holidays show in grey unless you choose to still have class"
+    },
+    {
+     "symbol": "arrow.up.forward.app",
+     "title": "Open in Moodle",
+     "body": "Long press to pick the Moodle app or the in-app browser"
+    },
+    {
+     "symbol": "accessibility",
+     "title": "Accessibility",
+     "body": "Better VoiceOver reading and text contrast"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.9",
+  "zh": {
+   "title": "4.2.9 更新內容",
+   "items": [
+    {
+     "symbol": "snowflake",
+     "title": "聖誕節快樂",
+     "body": "🎄 🎉 🎁"
+    },
+    {
+     "symbol": "chevron.left.forwardslash.chevron.right",
+     "title": "預覽",
+     "body": "程式碼語法高亮；可開啟純文字檔"
+    },
+    {
+     "symbol": "person.2",
+     "title": "筆友",
+     "body": "修正錯誤提示"
+    },
+    {
+     "symbol": "doc.plaintext",
+     "title": "教材",
+     "body": "修正部分課程的日期"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.9",
+   "items": [
+    {
+     "symbol": "snowflake",
+     "title": "Merry Christmas",
+     "body": "🎄 🎉 🎁"
+    },
+    {
+     "symbol": "chevron.left.forwardslash.chevron.right",
+     "title": "Preview",
+     "body": "Syntax highlighting for code; opens plain text files"
+    },
+    {
+     "symbol": "person.2",
+     "title": "Pen pals",
+     "body": "Fixes error messages"
+    },
+    {
+     "symbol": "doc.plaintext",
+     "title": "Materials",
+     "body": "Fixes dates in some courses"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.10",
+  "zh": {
+   "title": "4.2.10 更新內容",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "下學期課表",
+     "body": "修正誤列本學期課程"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.10",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "Next term's timetable",
+     "body": "Fixes this term's courses showing up"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.11",
+  "zh": {
+   "title": "4.2.11 更新內容",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "課表",
+     "body": "修正二次退選的顯示"
+    },
+    {
+     "symbol": "wifi",
+     "title": "連線",
+     "body": "修正有網路卻無法連線"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.11",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "Class table",
+     "body": "Fixes how withdrawn courses show"
+    },
+    {
+     "symbol": "wifi",
+     "title": "Connection",
+     "body": "Fixes being unable to connect while online"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.12",
+  "zh": {
+   "title": "4.2.12 更新內容",
+   "items": [
+    {
+     "symbol": "person.badge.shield.checkmark",
+     "title": "學校登入",
+     "body": "修復「第一次登入」垃圾信"
+    },
+    {
+     "symbol": "checklist",
+     "title": "作業",
+     "body": "「標示為完成」併入「忽略」"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.12",
+   "items": [
+    {
+     "symbol": "person.badge.shield.checkmark",
+     "title": "School sign-in",
+     "body": "Fixes repeated \"first sign-in\" mail"
+    },
+    {
+     "symbol": "checklist",
+     "title": "Assignments",
+     "body": "\"Mark as complete\" is now \"Ignore\""
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.13",
+  "zh": {
+   "title": "4.2.13 更新內容",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "課表",
+     "body": "修正收合問題"
+    },
+    {
+     "symbol": "magnifyingglass",
+     "title": "搜尋",
+     "body": "改善搜尋框顯示"
+    },
+    {
+     "symbol": "paintbrush",
+     "title": "介面",
+     "body": "修正顯示錯誤；統一主題、元件與文字"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.13",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "Class table",
+     "body": "Fixes course sheets closing on their own"
+    },
+    {
+     "symbol": "magnifyingglass",
+     "title": "Search",
+     "body": "Improves how the search field shows"
+    },
+    {
+     "symbol": "paintbrush",
+     "title": "Interface",
+     "body": "Fixes display errors; consistent theme, components and text"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.14",
+  "zh": {
+   "title": "4.2.14 更新內容",
+   "items": [
+    {
+     "symbol": "arrow.down.circle",
+     "title": "課程檔案",
+     "body": "長按可刪除下載快取"
+    },
+    {
+     "symbol": "megaphone",
+     "title": "公告",
+     "body": "修正滑動已讀行為"
+    },
+    {
+     "symbol": "paintbrush",
+     "title": "介面",
+     "body": "修正課程面板與深色模式的顯示"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.14",
+   "items": [
+    {
+     "symbol": "arrow.down.circle",
+     "title": "Course files",
+     "body": "Touch and hold to delete a cached file"
+    },
+    {
+     "symbol": "megaphone",
+     "title": "Bulletins",
+     "body": "Fixes swiping to mark as read"
+    },
+    {
+     "symbol": "paintbrush",
+     "title": "Interface",
+     "body": "Fixes the display of course sheets and dark mode"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.15",
+  "zh": {
+   "title": "4.2.15 更新內容",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "課表",
+     "body": "可於設定中開啟「顯示退選課程」"
+    },
+    {
+     "symbol": "square.and.arrow.up",
+     "title": "匯出課表",
+     "body": "修正圖片上的禁止標誌"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.15",
+   "items": [
+    {
+     "symbol": "calendar",
+     "title": "Class table",
+     "body": "Turn on \"Show withdrawn courses\" in Settings"
+    },
+    {
+     "symbol": "square.and.arrow.up",
+     "title": "Class table export",
+     "body": "Fixes the no-entry signs in the picture"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.16",
+  "zh": {
+   "title": "4.2.16 更新內容",
+   "items": [
+    {
+     "symbol": "person.2.fill",
+     "title": "筆友",
+     "body": "新增「筆友清單」"
+    },
+    {
+     "symbol": "graduationcap.fill",
+     "title": "歷年成績",
+     "body": "可調整未到的成績，即時計算 GPA"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.16",
+   "items": [
+    {
+     "symbol": "person.2.fill",
+     "title": "Pen pals",
+     "body": "Adds a list of your pen pals"
+    },
+    {
+     "symbol": "graduationcap.fill",
+     "title": "Scores",
+     "body": "Adjust pending grades and see your GPA right away"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.17",
+  "zh": {
+   "title": "4.2.17 更新內容",
+   "items": [
+    {
+     "symbol": "graduationcap.fill",
+     "title": "課程資訊",
+     "body": "可在課表詳細資訊內看到成績"
+    },
+    {
+     "symbol": "mappin.and.ellipse",
+     "title": "教室",
+     "body": "相容於選課系統教室"
+    },
+    {
+     "symbol": "person.2.fill",
+     "title": "課程成員",
+     "body": "可於設定中開啟「顯示推測系別」"
+    },
+    {
+     "symbol": "line.3.horizontal.decrease",
+     "title": "新增課程",
+     "body": "改善篩選器搜尋方式"
+    },
+    {
+     "symbol": "bolt.fill",
+     "title": "速度",
+     "body": "網路響應時間大幅縮短"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.17",
+   "items": [
+    {
+     "symbol": "graduationcap.fill",
+     "title": "Course details",
+     "body": "See your grade in a course's details"
+    },
+    {
+     "symbol": "mappin.and.ellipse",
+     "title": "Classrooms",
+     "body": "Supports classrooms from the course selection system"
+    },
+    {
+     "symbol": "person.2.fill",
+     "title": "Course members",
+     "body": "Turn on \"Show guessed departments\" in Settings"
+    },
+    {
+     "symbol": "line.3.horizontal.decrease",
+     "title": "Add Course",
+     "body": "Pick a filter to list courses, no search needed"
+    },
+    {
+     "symbol": "bolt.fill",
+     "title": "Speed",
+     "body": "Signing in, opening the app and pulling to refresh take far less time"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.2.18",
+  "zh": {
+   "title": "4.2.18 更新內容",
+   "items": [
+    {
+     "symbol": "square.and.pencil",
+     "title": "寫信",
+     "body": "與 Mail 相同的寫信頁面與邏輯"
+    },
+    {
+     "symbol": "paintbrush",
+     "title": "介面",
+     "body": "修正互動問題"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.2.18",
+   "items": [
+    {
+     "symbol": "square.and.pencil",
+     "title": "Compose",
+     "body": "The compose page looks and works like Mail"
+    },
+    {
+     "symbol": "paintbrush",
+     "title": "Interface",
+     "body": "Fixes interaction issues"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.3.0",
+  "zh": {
+   "title": "4.3.0 更新內容",
+   "items": [
+    {
+     "symbol": "person.2.fill",
+     "title": "筆友",
+     "body": "全新筆友頁面"
+    },
+    {
+     "symbol": "bell.fill",
+     "title": "通知",
+     "body": "新公告、作業與成績會主動通知"
+    },
+    {
+     "symbol": "waveform",
+     "title": "Siri 與捷徑",
+     "body": "可做到最最最基本的事情"
+    },
+    {
+     "symbol": "applewatch",
+     "title": "Apple Watch 與即時動態",
+     "body": "教室位置更清楚"
+    },
+    {
+     "symbol": "doc.text",
+     "title": "檔案預覽",
+     "body": "修正跨行複製、改善調整字體大小"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.3.0",
+   "items": [
+    {
+     "symbol": "person.2.fill",
+     "title": "Pen pals",
+     "body": "A new page for pen pals"
+    },
+    {
+     "symbol": "bell.fill",
+     "title": "Notifications",
+     "body": "Get told about new announcements, assignments and grades"
+    },
+    {
+     "symbol": "waveform",
+     "title": "Siri and Shortcuts",
+     "body": "Can do the very, very, very basics"
+    },
+    {
+     "symbol": "applewatch",
+     "title": "Apple Watch and Live Activities",
+     "body": "Your classroom is easier to see"
+    },
+    {
+     "symbol": "doc.text",
+     "title": "File viewer",
+     "body": "Fixes copying across lines and makes the text size easier to change"
+    }
+   ]
+  }
+ },
+ {
+  "version": "4.3.1",
+  "zh": {
+   "title": "4.3.1 更新內容",
+   "items": [
+    {
+     "symbol": "checklist",
+     "title": "作業",
+     "body": "調整首頁標示方式"
+    },
+    {
+     "symbol": "chart.bar.fill",
+     "title": "歷年成績",
+     "body": "內建等第對照表"
+    },
+    {
+     "symbol": "door.left.hand.open",
+     "title": "空教室",
+     "body": "允許調整順序、改進載入速度"
+    },
+    {
+     "symbol": "building.columns.fill",
+     "title": "資訊系統",
+     "body": "可自動以英文介面開啟"
+    }
+   ]
+  },
+  "en": {
+   "title": "What's new in 4.3.1",
+   "items": [
+    {
+     "symbol": "checklist",
+     "title": "Assignments",
+     "body": "New marks on Home"
+    },
+    {
+     "symbol": "chart.bar.fill",
+     "title": "Scores",
+     "body": "Built-in grade scale"
+    },
+    {
+     "symbol": "door.left.hand.open",
+     "title": "Empty classrooms",
+     "body": "Reorder the buildings, and they load faster"
+    },
+    {
+     "symbol": "building.columns.fill",
+     "title": "Information system",
+     "body": "Can open in English on its own"
+    }
+   ]
+  }
+ }
+]

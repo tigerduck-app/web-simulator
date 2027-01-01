@@ -15,9 +15,9 @@ const names = new Set(
     .flatMap((name) => [...readFileSync(join(source, name), 'utf8').matchAll(/\bsf\(\s*'([a-z0-9.]+)'(?:,\s*'([a-z]+)')?(?:,\s*'(large|small|layers|large\+layers)')?\s*\)/g)])
     .map(([, name, weight = 'regular', drawn]) => `${name}@${weight}${drawn ? `+${drawn}` : ''}`)
 );
-// What is new in the app comes with its symbols.
-const about = JSON.parse(readFileSync(join(source, '../demo/about.json'), 'utf8'));
-for (const { symbol } of about.whatsNew.en.items) if (symbol) names.add(`${symbol}@regular+layers`);
+// What was new in the app comes with its symbols, all of one size.
+const news = JSON.parse(readFileSync(join(source, '../demo/whats-new.json'), 'utf8'));
+for (const { symbol } of news.flatMap(({ en }) => en.items)) if (symbol) names.add(`${symbol}@regular+layers~30`);
 const shots = join(source, '../.cache/shots');
 const shot = existsSync(shots) ? readdirSync(shots, { recursive: true }).filter((name) => name.endsWith('.json')) : [];
 const seen = shot.flatMap((name) => readFileSync(join(shots, name), 'utf8').match(/(?<="kind":"symbol","label":")[^"]+/g) ?? []);
