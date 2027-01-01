@@ -53,7 +53,7 @@ patched over it from a screen's style.
 | `Divider` | the class `hairline` |
 | The question before a sign-out | `useSignOut()` of `lib/signOut` |
 | `.swipeActions`, `.onMove` | `ui/SwipeRow` (`inList` in a `List`, `tall` for its rows of two lines), `lib/reorder` |
-| `TextField`, `.searchable`, the app's search field | `ui/fields` |
+| `TextField`, one with `axis: .vertical`, `.searchable`, the app's search field | `ui/fields` (`TextBox` for several lines) |
 | `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
 | Glass | the class `glass`: `glass/` draws it from what the page shows behind (ADR 0003), `theme.css` where WebGL2 is missing; `data-glass-pill` marks the choice in it; on a sheet of its own ground, `--bar-lights` for the bar's symbols ; `glass-tinted` for `.glassProminent` and `.tint`, filled with `--fill` |
 | `.spring`, `.smooth`, `.snappy` | `animateTo(value, to, spring('name'))` of `lib/springs`, drawn by `ui/Motion` |
