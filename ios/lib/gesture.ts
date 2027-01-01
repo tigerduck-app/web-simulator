@@ -202,7 +202,10 @@ interface Track {
 /** Follows one pointer wherever it goes until it lifts, or the element goes. What it returns lets go of the pointer sooner. */
 export function useTrack() {
   const gone = useRef<AbortController>(undefined);
-  useEffect(() => () => gone.current?.abort(), []);
+  useEffect(() => () => {
+    gone.current?.abort();
+    gone.current = undefined;
+  }, []);
   return (pointerId: number, { move, end, yields }: Track) => {
     const over = new AbortController();
     const { signal } = over;

@@ -809,13 +809,12 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
   useMouseScroll(content, 'y');
   // The held element's copy above the dimmed page.
   const up = grow(anchor);
-  const grows = up.width > anchor.width;
   const at = [toPixel(anchor.left), toPixel(anchor.top)];
   // The app's columns are sums of thirds, whose error a float has too.
   const [wide, high] = [pictured(Math.fround(at[0]), toPixel(anchor.width)), pictured(at[1], toPixel(anchor.height))];
   const [wider, higher] = [up.width / wide, up.height / high];
   // It lies where the element does, and grows from the point that brings its corner to its place.
-  const [left, top] = grows ? at : [up.left, up.top];
+  const [left, top] = wider === 1 ? [up.left, up.top] : at;
   const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, wider, higher, anchor, page: place?.peek, leaving, done }, panel, shell, content);
   useLayoutEffect(() => {
     if (!lifts) return;
@@ -862,7 +861,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
           ) : <div
             ref={lifted}
             className="menu-lifted"
-            style={{ left, top, width: wide, height: high, transformOrigin: grows ? `${(left - up.left) / (wider - 1)}px ${(top - up.top) / (higher - 1)}px` : undefined }}
+            style={{ left, top, width: wide, height: high, transformOrigin: wider === 1 ? undefined : `${(left - up.left) / (wider - 1)}px ${(top - up.top) / (higher - 1)}px` }}
             aria-hidden="true"
             inert
           />}
