@@ -51,8 +51,11 @@ declare global {
 const STILL_MS = 5000;
 const FIND_MS = 2000;
 const HOLD_MS = 600;
-/** Points a drag moves per frame, about 600 a second. */
+/** Points a drag moves per frame, about 600 a second, and one that nobody sees. */
 const DRAG_STEP = 10;
+const BRISK_STEP = 100;
+/** Long enough at rest for the app to give a drag no speed (RESTS_MS of lib/gesture.ts). */
+const BRISK_REST_MS = 100;
 /** No finger or mouse has this id. */
 const POINTER = 9041;
 
@@ -170,6 +173,8 @@ function touch([x, y]: Point) {
   const send = (type: string) => (captured ?? start).dispatchEvent(new PointerEvent(type, { ...init(), pointerId: POINTER, pointerType: 'touch', isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1 }));
   send('pointerdown');
   return {
+    /** Whether something in the app follows the finger. */
+    isTaken: () => captured !== null,
     move(to: Point) {
       [x, y] = to;
       send('pointermove');
@@ -192,13 +197,14 @@ async function press(at: Point, ms = 0) {
   finger.end();
 }
 
-async function drag([x, y]: Point, [toX, toY]: Point) {
+async function drag([x, y]: Point, [toX, toY]: Point, isBrisk = false) {
   const finger = touch([x, y]);
-  const moves = Math.max(4, Math.ceil(Math.hypot(toX - x, toY - y) / DRAG_STEP));
+  const moves = Math.max(4, Math.ceil(Math.hypot(toX - x, toY - y) / (isBrisk ? BRISK_STEP : DRAG_STEP)));
   for (let i = 1; i <= moves; i += 1) {
     await frame();
     finger.move([x + ((toX - x) * i) / moves, y + ((toY - y) * i) / moves]);
   }
+  if (isBrisk && finger.isTaken()) await sleep(BRISK_REST_MS);
   finger.end();
 }
 
@@ -227,18 +233,18 @@ function type(field: HTMLInputElement, text: string) {
   field.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: 'insertText' }));
 }
 
-async function perform(step: Step, { lang, app = [], signal }: PlayOptions) {
+async function perform(step: Step, { lang, app = [], brisk, signal }: PlayOptions) {
   const reach = async (target: Target, only?: Kind) => middleOf(await find(target, lang, signal, only));
   if ('tab' in step) await press(await reach(step.tab, 'tab'));
   else if ('tap' in step) await press(await reach(step.tap));
   else if ('hold' in step) await press(await reach(step.hold), HOLD_MS);
   else if ('press' in step) await press(await reach(step.press), step.ms);
   else if ('at' in step) await press(step.at, step.ms);
-  else if ('drag' in step) await drag(step.drag, step.to);
+  else if ('drag' in step) await drag(step.drag, step.to, brisk);
   else if ('swipe' in step) {
     const [x, y] = await reach(step.swipe);
     const [dx, dy] = WAYS[step.dir];
-    await drag([x, y], [x + dx * step.by, y + dy * step.by]);
+    await drag([x, y], [x + dx * step.by, y + dy * step.by], brisk);
   } else if ('scrollTo' in step) await scrollTo(step.scrollTo, lang, app);
   else if ('type' in step) type(await find(step.into, lang, signal) as HTMLInputElement, step.type);
   // Where something is typed the first one only takes the keyboard away, which is not here.
@@ -254,6 +260,8 @@ interface PlayOptions {
   app?: readonly ScreenElement[];
   /** Asks the app, by data-instant on the root, to skip its animations. */
   instant?: boolean;
+  /** Nobody sees the drags: they take no longer than the app needs to know them for such. */
+  brisk?: boolean;
   /** Milliseconds to wait before each step that shows, the last of them before all that follow. */
   pauses?: readonly number[];
   signal?: AbortSignal;

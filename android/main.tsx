@@ -86,7 +86,7 @@ function Root() {
         await frame();
         if (!signal.aborted) tell('playing', what);
         await play(steps, { lang, pauses, signal });
-      } else await play(steps, { lang, instant: true, signal });
+      } else await play(steps, { lang, instant: true, brisk: true, signal });
     };
     over.current = open().catch((error) => void (signal.aborted || console.error(error))).then(async () => {
       await frame();

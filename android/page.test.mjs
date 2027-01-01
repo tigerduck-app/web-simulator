@@ -23,6 +23,20 @@ check('leaves the way to a screen for another one at once', async (t) => {
   assert.ok(at - await page.evaluate(() => told) < 2000);
 });
 
+check('drags only as much as the app needs on a way that nobody sees', async (t) => {
+  const { phone } = await host(t, 'lang=en&screen=scores-end', {
+    prepare: () => {
+      window.moves = 0;
+      addEventListener('pointermove', () => (window.moves += 1), true);
+    },
+  });
+  // Only what a touch reaches is listed, so the page has scrolled to its end.
+  assert.ok(await phone.evaluate(() => window.__simulator.elements().some(({ label }) => label.includes('Academic Year 113 Fall'))));
+  // Its five drags of 600 points are 300 moves at a finger's pace.
+  const moves = await phone.evaluate(() => window.moves);
+  assert.ok(moves > 0 && moves <= 40, `${moves} moves`);
+});
+
 check("takes a mouse's second button for a long press, and shows no menu of the browser", async (t) => {
   const { page, phone, at, menus } = await host(t, 'lang=en');
   await phone.evaluate(() => {
