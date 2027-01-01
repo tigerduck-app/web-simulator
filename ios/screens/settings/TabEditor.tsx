@@ -1,10 +1,11 @@
-import { useRef, useState, type PointerEvent } from 'react';
+import { useRef, useState } from 'react';
 import { FEATURES, type Feature } from '../../features';
-import { useSwallowNextClick, useTrack } from '../../lib/gesture';
+import { useArrange } from '../../lib/arrange';
 import { useLocale } from '../../lib/i18n';
-import { SMOOTH, useListMotion } from '../../lib/listMotion';
+import { useLatest } from '../../lib/latest';
+import { useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
-import { prefersReducedMotion } from '../../lib/springs';
+import { onto } from '../../lib/slots';
 import { RemoveBadge } from '../../ui/controls';
 import { BarButton } from '../../ui/bar';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
@@ -17,6 +18,7 @@ import './settings.css';
 
 export const DEFAULT_TABS: Feature[] = ['home', 'classTable', 'schoolMail', 'library'];
 const MOST_TABS = 4;
+const HOLD_MS = 150;
 /** The app's AppFeature.pinnableFeatures. */
 const PINNABLE: Feature[] = ['home', 'classTable', 'calendar', 'announcements', 'library', 'gpa', 'courseEvaluation', 'informationSystem', 'schoolMail', 'emptyClassroom', 'penPals'];
 export const addable = (tabs: readonly Feature[]) => (tabs.length < MOST_TABS ? PINNABLE.filter((id) => !tabs.includes(id)) : []);
@@ -26,61 +28,14 @@ export function TabEditor() {
   const sheet = useSheet()!;
   const { settings, set } = useSettings();
   const [tabs, setTabs] = useState<Feature[]>(settings.tabs);
-  const [dragged, setDragged] = useState<Feature | null>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const copy = useRef<HTMLDivElement>(null);
-  const at = useRef({ x: 0, y: 0 });
-  const swallow = useSwallowNextClick();
-  const track = useTrack();
+  const now = useLatest(tabs);
   const body = useRef<HTMLDivElement>(null);
-  useListMotion(body, dragged ? 'dragging' : tabs.join());
+  const still = useListMotion(body, tabs.join());
+  const { area, item, handle, finish } = useArrange('row', tabs, (id, to, held) => {
+    if (held) still();
+    setTabs((all) => onto(all, id as Feature, to as Feature));
+  }, HOLD_MS);
   useArrival(body);
-
-  /** The app lifts a tab as soon as the finger moves, and swaps places with whichever tab the finger is over. */
-  const drag = (id: Feature, event: PointerEvent<HTMLElement>) => {
-    if (event.button !== 0) return;
-    // Chrome gives a finger near the remove button to the button, so a drag may start on it, though not by a tap's tremble.
-    const slop = (event.target as Element).closest('button') ? 10 : 1;
-    const { pointerId, clientX, clientY } = event;
-    const box = event.currentTarget.getBoundingClientRect();
-    const origin = strip.current!.getBoundingClientRect();
-    let lifted = false;
-    const place = (e: { clientX: number; clientY: number }) => {
-      at.current = { x: box.left - origin.left + e.clientX - clientX, y: box.top - origin.top + e.clientY - clientY };
-      if (copy.current) copy.current.style.translate = `${at.current.x}px ${at.current.y}px`;
-    };
-    const move = (e: globalThis.PointerEvent) => {
-      place(e);
-      if (!lifted) {
-        if (Math.hypot(e.clientX - clientX, e.clientY - clientY) < slop) return;
-        lifted = true;
-        setDragged(id);
-      }
-      const over = [...strip.current!.querySelectorAll<HTMLElement>('[data-tab]')].find((node) => {
-        const frame = node.getBoundingClientRect();
-        return node.dataset.tab !== id && e.clientX >= frame.left && e.clientX <= frame.right && e.clientY >= frame.top && e.clientY <= frame.bottom;
-      })?.dataset.tab as Feature | undefined;
-      if (over) setTabs((all) => {
-        const to = all.indexOf(over);
-        const rest = all.filter((other) => other !== id);
-        rest.splice(to, 0, id);
-        return rest;
-      });
-    };
-    const end = (e?: globalThis.PointerEvent) => {
-      if (e && lifted) {
-        swallow(e);
-        const ghost = copy.current?.cloneNode(true) as HTMLElement | undefined;
-        if (ghost && !prefersReducedMotion()) {
-          strip.current!.append(ghost);
-          void ghost.animate([{ opacity: 1 }, { opacity: 0 }], { ...SMOOTH, fill: 'forwards' }).finished.finally(() => ghost.remove());
-          strip.current!.querySelector(`[data-tab='${id}']`)?.animate([{ opacity: 0 }, { opacity: 1 }], SMOOTH);
-        }
-      }
-      setDragged(null);
-    };
-    track(pointerId, { move, end });
-  };
 
   const more = addable(tabs);
   return (
@@ -93,8 +48,9 @@ export function TabEditor() {
           label={t('tab_editor_apply_action')}
           strong
           onClick={() => {
+            finish();
             // An empty bar is the first one again, as in the app.
-            if (tabs.join() !== settings.tabs.join()) set('tabs', tabs.length ? tabs : DEFAULT_TABS);
+            if (now.current.join() !== settings.tabs.join()) set('tabs', now.current.length ? now.current : DEFAULT_TABS);
             sheet.dismiss();
           }}
         />
@@ -102,19 +58,15 @@ export function TabEditor() {
     >
       <div ref={body} className="tab-editor">
         <p className="caption settings-hint">{t('tab_editor_drag_reorder')}</p>
-        <div ref={strip} className="card tab-strip" data-no-sheet-drag="">
+        <div ref={area} className="card tab-strip">
           {tabs.map((id) => (
-            <div key={id} data-item={id} data-tab={id} data-mark={t(FEATURES[id].title)} className="tab-preview" data-lifted={dragged === id ? '' : undefined} onPointerDown={(event) => drag(id, event)}>
-              <TabIcon name={FEATURES[id].icon} size={20} /><Shrunk className="caption-2">{t(FEATURES[id].title)}</Shrunk>
+            <div key={id} data-mark={t(FEATURES[id].title)} className="tab-preview" {...item(id)}>
+              {/* The remove button lies beside it, not in it: Chrome gives a finger near a button to that one rather than to what it lies in. */}
+              <div className="tab-handle" role="group" tabIndex={0} aria-label={t(FEATURES[id].title)} {...handle(id)}><TabIcon name={FEATURES[id].icon} size={20} /><Shrunk className="caption-2">{t(FEATURES[id].title)}</Shrunk></div>
               <RemoveBadge className="tab-remove" aria-label={t('action_remove')} onClick={() => setTabs((all) => all.filter((other) => other !== id))} />
             </div>
           ))}
-          <div data-item="more" className="tab-preview tab-preview-more"><TabIcon name={FEATURES.more.icon} size={20} /><Shrunk className="caption-2">{t(FEATURES.more.title)}</Shrunk></div>
-          {dragged ? (
-            <div ref={copy} className="tab-preview tab-copy" style={{ translate: `${at.current.x}px ${at.current.y}px` }}>
-              <TabIcon name={FEATURES[dragged].icon} size={20} /><Shrunk className="caption-2">{t(FEATURES[dragged].title)}</Shrunk>
-            </div>
-          ) : null}
+          <div data-item="more" className="tab-preview tab-preview-more"><div className="tab-handle"><TabIcon name={FEATURES.more.icon} size={20} /><Shrunk className="caption-2">{t(FEATURES.more.title)}</Shrunk></div></div>
         </div>
         {more.length ? <>
           <h2 data-item="title" className="headline tab-title">{t('tab_editor_section_available_tabs')}</h2>
@@ -128,7 +80,10 @@ export function TabEditor() {
             ))}
           </div>
         </> : null}
-        <Pressable data-item="reset" data-mark={t('tab_editor_reset_default')} press="fade" className="tab-reset" onClick={() => setTabs(DEFAULT_TABS)}>{t('tab_editor_reset_default')}</Pressable>
+        <Pressable data-item="reset" data-mark={t('tab_editor_reset_default')} press="fade" className="tab-reset" onClick={() => {
+          finish();
+          setTabs(DEFAULT_TABS);
+        }}>{t('tab_editor_reset_default')}</Pressable>
       </div>
     </Page>
   );

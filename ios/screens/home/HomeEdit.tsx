@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { FEATURES, type Feature } from '../../features';
+import { useArrange } from '../../lib/arrange';
 import { useLocale } from '../../lib/i18n';
 import { useLatest } from '../../lib/latest';
 import { SMOOTH, useListMotion } from '../../lib/listMotion';
@@ -15,7 +16,6 @@ import { useOverlays, useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { LIST_ICONS, SECTION_TYPES, titleOf, useHomeLayout, WIDGETS, type HomeSection, type SectionType } from './layout';
-import { useDragOnto } from './useDragOnto';
 import './homeedit.css';
 
 const BAR = 116;
@@ -79,29 +79,21 @@ export function HomeEditPage({ title, hidesBack, sections, root, onDone }: { tit
   const { t } = useLocale();
   const { sheet } = useOverlays();
   const { move, remove, moveShortcut, removeShortcut } = useHomeLayout();
-  const list = useRef<HTMLDivElement>(null);
-  const preview = useRef<HTMLDivElement>(null);
-  useListMotion(list, sections.map(({ id }) => id).join());
-  const { lifted, onPointerDown } = useDragOnto(preview, (kind, id, over) => (kind === 'section' ? move(id, over) : moveShortcut(kind, id as Feature, over as Feature)));
+  const { area, item, handle } = useArrange('column', sections.map(({ id }) => id), (id, to, held) => {
+    if (held) still();
+    move(id, to);
+  });
+  const still = useListMotion(area, sections.map(({ id, widgets }) => [id, ...widgets]).join());
 
   // Leaving Home by another tab ends editing, as Done does.
   const done = useLatest(onDone);
   useEffect(() => {
-    const tab = list.current!.closest('.tab-page');
+    const tab = area.current!.closest('.tab-page');
     if (!tab) return;
     const watch = new MutationObserver(() => tab.hasAttribute('inert') && done.current());
     watch.observe(tab, { attributeFilter: ['inert'] });
     return () => watch.disconnect();
   }, []);
-
-  /** What VoiceOver's actions do in the app: one place up or down. */
-  const step = (event: KeyboardEvent, ids: string[], id: string, to: (over: string) => void) => {
-    const over = ids[ids.indexOf(id) + ({ ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key] ?? NaN)];
-    if (!over) return;
-    event.preventDefault();
-    to(over);
-  };
-  const shown = lifted && (lifted.kind === 'section' ? sections.find(({ id }) => id === lifted.id) : FEATURES[lifted.id as Feature]);
 
   return (
     <Page
@@ -115,25 +107,22 @@ export function HomeEditPage({ title, hidesBack, sections, root, onDone }: { tit
           { label: t('action_done'), onClick: onDone },
         ]} />
       }
-      overlay={shown ? (
-        <div ref={preview} className="home-lifted" aria-hidden="true">
-          <Icon name={'type' in shown ? SECTION_TYPES[shown.type].icon : shown.icon} size={20} />
-          <span className="headline one-line">{'type' in shown ? titleOf(shown, t) : t(shown.title)}</span>
-        </div>
-      ) : null}
     >
-      <div ref={list} className="home-outlines" onPointerDown={onPointerDown}>
+      <div ref={area} className="home-outlines">
         {sections.map((section) => {
           const name = titleOf(section, t);
           return (
-            <div key={section.id} data-section={section.id} data-item={section.id} data-drag="section" data-id={section.id} className="home-outline" data-lifted={lifted?.id === section.id ? '' : undefined}>
-              <div className="home-handle" tabIndex={0} role="group" aria-label={name} onKeyDown={(event) => step(event, sections.map(({ id }) => id), section.id, (over) => move(section.id, over))}>
+            <div key={section.id} data-section={section.id} className="home-outline" {...item(section.id)} {...handle(section.id)}>
+              <div className="home-handle" tabIndex={0} role="group" aria-label={name}>
                 <Icon name={sf('line.3.horizontal', 'bold')} size={12} /><span className="caption-2">{setText(t('home_section_drag_hint'))}</span>
               </div>
               <SectionHeader title={name} />
               {section.type === 'todayCourses' ? <div className="home-shapes" aria-hidden="true"><Card /><i className="home-track" /></div>
                 : section.type === 'upcomingAssignments' ? <div className="home-shapes" aria-hidden="true"><i className="home-picker" /><Card /><Card /><Card /></div>
-                  : <EditedShortcuts section={section} lifted={lifted?.kind === section.id ? lifted.id : null} step={step} onMove={(id, over) => moveShortcut(section.id, id, over)} onRemove={(id) => removeShortcut(section.id, id)} />}
+                  : <EditedShortcuts section={section} onMove={(id, to, held) => {
+                    if (held) still();
+                    moveShortcut(section.id, id, to);
+                  }} onRemove={(id) => removeShortcut(section.id, id)} />}
               <Remove name={name} onClick={() => remove(section.id)} />
             </div>
           );
@@ -150,21 +139,14 @@ function Remove({ name, onClick }: { name: string; onClick: () => void }) {
   return <RemoveBadge className="home-remove" aria-label={t('action_remove')} aria-description={name} onClick={onClick} />;
 }
 
-function EditedShortcuts({ section, lifted, step, onMove, onRemove }: {
-  section: HomeSection;
-  lifted: string | null;
-  step: (event: KeyboardEvent, ids: string[], id: string, to: (over: string) => void) => void;
-  onMove: (id: Feature, over: Feature) => void;
-  onRemove: (id: Feature) => void;
-}) {
+function EditedShortcuts({ section, onMove, onRemove }: { section: HomeSection; onMove: (id: Feature, to: Feature, held: boolean) => void; onRemove: (id: Feature) => void }) {
   const { t } = useLocale();
-  const grid = useRef<HTMLDivElement>(null);
-  useListMotion(grid, section.widgets.join(), 'data-widget');
+  const { area, item, handle } = useArrange('grid', section.widgets, (id, to, held) => onMove(id as Feature, to as Feature, held));
   return (
-    <div ref={grid} className="more-grid home-widgets">
+    <div ref={area} className="more-grid home-widgets">
       {section.widgets.map((id) => (
-        <div key={id} data-widget={id} data-drag={section.id} data-id={id} className="home-widget" data-lifted={lifted === id ? '' : undefined}>
-          <div className="more-card card" role="group" tabIndex={0} aria-label={t(FEATURES[id].title)} onKeyDown={(event) => step(event, section.widgets, id, (over) => onMove(id, over as Feature))}>
+        <div key={id} className="home-widget" {...item(id)}>
+          <div className="more-card card" role="group" tabIndex={0} aria-label={t(FEATURES[id].title)} {...handle(id)}>
             <Widget id={id} />
           </div>
           <Remove name={t(FEATURES[id].title)} onClick={() => onRemove(id)} />
