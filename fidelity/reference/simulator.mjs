@@ -30,11 +30,13 @@ const UNNEEDED = [
 
 const run = promisify(execFile);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const simctl = async (...args) => (await run('xcrun', ['simctl', ...args])).stdout;
+export const simctl = async (...args) => (await run('xcrun', ['simctl', ...args])).stdout.trim();
+const nameOf = (variant) => `web-simulator ${variant}`;
 
-async function deviceOf(variant) {
+/** What Xcode knows of the simulator of that name, if there is one. */
+export async function deviceOf(name) {
   const { devices } = JSON.parse(await simctl('list', '-j', 'devices', 'available'));
-  return Object.values(devices).flat().find((device) => device.name === `web-simulator ${variant}`);
+  return Object.values(devices).flat().find((device) => device.name === name);
 }
 
 /** Whether there still was such a process. */
@@ -52,8 +54,6 @@ const launchdOf = async (udid) => (await run('pgrep', ['-f', `launchd_sim.*${udi
 function copyKeychain({ dataPath }, variant, save) {
   const live = join(dataPath, 'Library/Keychains'), kept = join(stateOf(variant), 'keychain');
   const [from, to] = save ? [live, kept] : [kept, live];
-  // A state from before the keychain was kept has none.
-  if (!existsSync(from)) return;
   mkdirSync(to, { recursive: true });
   for (const file of ['keychain-2-debug.db', 'keychain-2-debug.db-shm', 'keychain-2-debug.db-wal']) {
     rmSync(join(to, file), { force: true });
@@ -64,7 +64,7 @@ function copyKeychain({ dataPath }, variant, save) {
 /** Where a simulator that is on keeps the app's files, and what runs its services. */
 async function placesOf(udid) {
   const launchd = (await launchdOf(udid)).join();
-  const data = (await simctl('get_app_container', udid, BUNDLE, 'data')).trim();
+  const data = await simctl('get_app_container', udid, BUNDLE, 'data');
   // simctl does not find the app group of a build that is not signed.
   const groups = join(data, '../../../Shared/AppGroup');
   const idOf = async (folder) => (await run('plutil', ['-extract', 'MCMMetadataIdentifier', 'raw', join(groups, folder, METADATA)])).stdout.trim();
@@ -100,8 +100,6 @@ function lock(name) {
   return new Promise((resolve) => holder.stdout.once('data', () => resolve(() => holder.stdin.end())));
 }
 
-const claim = (variant) => lock(variant);
-
 /** One simulator starts at a time, and the next waits until its services are quiet, two minutes at most. */
 async function boot(udid) {
   const release = await lock('boot');
@@ -120,9 +118,9 @@ async function boot(udid) {
 
 /** Runs `work(udid)` on the variant's simulator, which is on only meanwhile. */
 export async function withSimulator(variant, work) {
-  const release = await claim(variant);
+  const release = await lock(variant);
   try {
-    const device = await deviceOf(variant);
+    const device = await deviceOf(nameOf(variant));
     if (!device || !existsSync(join(stateOf(variant), 'version'))) throw new Error(`run fidelity/reference/setup.sh first: ${variant} is not ready`);
     if (device.state === 'Booted') await simctl('shutdown', device.udid);
     copyKeychain(device, variant, false);
@@ -144,12 +142,12 @@ export async function withSimulator(variant, work) {
 
 /** Makes the variant's simulator from nothing and signs in, unless that is done for this version. */
 export async function prepare(variant) {
-  const release = await claim(variant);
+  const release = await lock(variant);
   try {
     const done = join(stateOf(variant), 'version');
-    let device = await deviceOf(variant);
+    const device = await deviceOf(nameOf(variant));
     if (device && existsSync(done) && readFileSync(done, 'utf8') === version()) return;
-    const udid = device?.udid ?? (await simctl('create', `web-simulator ${variant}`, 'iPhone 18 Pro', 'iOS27.3')).trim();
+    const udid = device?.udid ?? await simctl('create', nameOf(variant), 'iPhone 18 Pro', 'iOS27.3');
     if (device?.state === 'Booted') await simctl('shutdown', udid);
     await simctl('erase', udid);
     rmSync(stateOf(variant), { recursive: true, force: true });
@@ -175,7 +173,7 @@ export async function prepare(variant) {
     }
     await simctl('shutdown', udid);
     if (error) throw new Error(`${variant}: ${error}`);
-    copyKeychain(await deviceOf(variant), variant, true);
+    copyKeychain(await deviceOf(nameOf(variant)), variant, true);
     writeFileSync(done, version());
   } finally {
     release();

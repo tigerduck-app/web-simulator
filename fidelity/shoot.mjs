@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { compareScreen, pathOf, readArguments, shownOnTheWay, startPixels } from './compare.mjs';
 import { NOW, perform, prepare, restart } from './page.mjs';
-import { CACHE } from './reference/simulator.mjs';
+import { CACHE, deviceOf, simctl } from './reference/simulator.mjs';
 
 const HOST = join(dirname(fileURLToPath(import.meta.url)), 'host');
 const SERVER = 'http://localhost:5190';
@@ -30,7 +30,6 @@ const BUNDLE = 'app.tigerduck.simulator.shoot';
 const CHATTY = ['com.apple.WebKit', 'com.apple.network', 'com.apple.CFNetwork', 'com.apple.networkextension', 'com.apple.CFBundle'];
 
 const run = promisify(execFile);
-const simctl = async (...args) => (await run('xcrun', ['simctl', ...args])).stdout.trim();
 const nameOf = (number) => `web-simulator shoot ${number}`;
 
 const build = createHash('sha256').update([PAGES, ...['Host.swift', 'Info.plist', 'build.sh'].map((file) => readFileSync(join(HOST, file)))].join()).digest('hex').slice(0, 12);
@@ -73,8 +72,7 @@ async function claim(number) {
   });
   let launching;
   const launch = () => (launching ??= (async () => {
-    const { devices } = JSON.parse(await simctl('list', 'devices', 'available', '-j'));
-    const device = Object.values(devices).flat().find(({ name }) => name === nameOf(number))?.udid ?? await simctl('create', nameOf(number), DEVICE, RUNTIME);
+    const device = (await deviceOf(nameOf(number)))?.udid ?? await simctl('create', nameOf(number), DEVICE, RUNTIME);
     await simctl('bootstatus', device, '-b');
     await Promise.all(CHATTY.map((name) => simctl('spawn', device, 'log', 'config', '--mode', 'level:off', '--subsystem', name)));
     await simctl('install', device, await hostApp());
@@ -160,10 +158,9 @@ async function shoot(phone, job, { page, steps: each }) {
 }
 
 async function stop() {
-  const { devices } = JSON.parse(await simctl('list', 'devices', 'available', '-j'));
   for (let number = 1; number <= MOST; number += 1) {
-    const device = Object.values(devices).flat().find(({ name, state }) => name === nameOf(number) && state !== 'Shutdown');
-    if (!device) continue;
+    const device = await deviceOf(nameOf(number));
+    if (!device || device.state === 'Shutdown') continue;
     const server = await listen(FIRST_PORT + number - 1);
     if (server) await simctl('shutdown', device.udid);
     console.log(`${nameOf(number)}: ${server ? 'shut down' : 'in use by another run'}`);
