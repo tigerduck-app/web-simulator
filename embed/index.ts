@@ -62,8 +62,6 @@ export class TigerDuckSimulator extends HTMLElement {
   #owesReady = false;
   /** It shows, on its way to the screen, and takes no touch yet. */
   #playing = false;
-  /** Whether its visitor has used it, and it may show something else than it was told. */
-  #used = false;
   #changes = 0;
   /** The one it was put on the page with: another one is another phone, and changes nothing until it is put there again. */
   #platform = 'ios';
@@ -157,12 +155,7 @@ export class TigerDuckSimulator extends HTMLElement {
   }
 
   attributeChangedCallback(name: string, last: string | null, value: string | null) {
-    if (!this.isConnected) return;
-    if (last === value) {
-      // Asked for its screen again, one that was used goes back to it.
-      if (name !== 'screen' || !this.#used) return;
-      this.#told.screen = '';
-    }
+    if (!this.isConnected || last === value) return;
     this.#show();
     if (name === 'theme') {
       this.#send({ type: MARK, theme: this.#state.theme });
@@ -194,6 +187,8 @@ export class TigerDuckSimulator extends HTMLElement {
       // Another theme took the picture away meanwhile.
     } while (src !== this.#poster.src);
     if (this.#isBehind) {
+      // One that failed or is late would let the host's page through.
+      if (!this.#poster.naturalWidth) this.#poster.src = this.#page;
       this.toggleAttribute('data-ready', false);
       await wait(LEAVE_MS);
       if (change !== this.#changes) return;
@@ -253,11 +248,16 @@ export class TigerDuckSimulator extends HTMLElement {
     iframe.src = url.href;
     if (focus) iframe.addEventListener('load', () => iframe.focus({ preventScroll: true }), { once: true });
     this.#iframe = iframe;
-    this.#used = false;
     this.#turn = 0;
     this.toggleAttribute('data-running', true);
     this.#stage.insertBefore(iframe, this.#button);
     this.#open(lang, screen);
+  }
+
+  /** Takes a visitor who went elsewhere in the phone back to its screen. */
+  again() {
+    this.#told.screen = '';
+    void this.#change();
   }
 
   /** Goes back to the picture and frees what the simulator used. */
@@ -284,10 +284,14 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#poster.src = this.#pictureOf(lang, theme, interval ? 'home' : screen);
   }
 
-  #pictureOf(lang: string, theme: 'light' | 'dark', screen: string) {
+  #pictureOf(lang: string, theme: string, screen: string) {
     if (__PICTURES__[this.#platform]?.includes(screen)) return new URL(`posters/${lang}-${theme}/${encodeURIComponent(screen)}.webp`, this.#home).href;
-    // As an image, which a tool that restyles the host's page leaves alone.
-    return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="${this.#phone.page[theme]}"/></svg>`)}`;
+    return this.#page;
+  }
+
+  /** The app's empty page, as an image: a tool that restyles the host's page leaves that alone. */
+  get #page() {
+    return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="${this.#phone.page[this.#state.theme]}"/></svg>`)}`;
   }
 
   /** Once the phone runs and can be seen, so that no change of screen waits for a picture. */
@@ -343,7 +347,6 @@ export class TigerDuckSimulator extends HTMLElement {
       this.#catchUp();
       return;
     }
-    if (name === 'touched') this.#used = true;
     this.dispatchEvent(new Event(name));
   };
 }

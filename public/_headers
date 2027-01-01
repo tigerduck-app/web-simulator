@@ -19,7 +19,7 @@
 /ios/posters/*
   Access-Control-Allow-Origin: *
   ! Cache-Control
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=3600
 /ios/version.json
   Access-Control-Allow-Origin: *
 /android/posters/*

@@ -71,7 +71,11 @@ check('covers the start of another screen with its picture', async (t) => {
     new MutationObserver(() => phone.hasAttribute('data-ready') && (window.shownEarly ||= !window.told.includes('ready'))).observe(phone, { attributeFilter: ['data-ready'] });
     phone.setAttribute('screen', 'library');
   });
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('tigerduck-simulator').shadowRoot.querySelector('iframe')).opacity === '0');
+  // It may still be coming in, and as clear as one that has gone.
+  await page.waitForFunction(() => {
+    const phone = document.querySelector('tigerduck-simulator');
+    return !phone.hasAttribute('data-ready') && getComputedStyle(phone.shadowRoot.querySelector('iframe')).opacity === '0';
+  });
   const seen = () => page.evaluate(() => {
     const { src, complete, naturalWidth } = document.querySelector('tigerduck-simulator').shadowRoot.querySelector('.poster');
     return { asked: window.asked, poster: complete && naturalWidth > 0 && src.split('/').slice(-2).join('/') };
@@ -130,6 +134,8 @@ check('changes the screen although its picture does not come', async (t) => {
   const page = await host(t, '?lang=en');
   await page.route('**/posters/*/library.webp', () => {});
   await ask(page, { screen: 'library' });
+  // The app's empty page covers the way then, and not what the host has behind the phone.
+  await page.waitForFunction(() => document.querySelector('tigerduck-simulator').shadowRoot.querySelector('.poster').src.startsWith('data:'));
   await page.waitForFunction(() => window.told.length === 2, undefined, SOON);
 });
 
@@ -177,7 +183,7 @@ check('stays as it is when its host asks for the same again', async (t) => {
   assert.equal(hid, false);
 });
 
-check('goes back to its screen, in the same phone, when its host asks for it again after a touch', async (t) => {
+check('goes back to its screen in the same phone as often as its host asks', async (t) => {
   const page = await host(t, '?lang=en&screen=library');
   const frame = await simulator(page);
   await frame.evaluate(() => (window.same = true));
@@ -186,7 +192,7 @@ check('goes back to its screen, in the same phone, when its host asks for it aga
     await frame.getByRole('tab', { name: 'Home' }).tap();
     await frame.waitForFunction(() => /Home/.test(document.querySelector('.tabbar-tab[aria-selected="true"]').textContent));
     await page.evaluate(() => (window.told.length = 0));
-    await ask(page, { screen: 'library' });
+    await page.evaluate(() => document.querySelector('tigerduck-simulator').again());
     await ready(page, SOON);
     assert.match(await tabOf(frame), /Library/);
     assert.equal(await frame.evaluate(() => window.same), true);
