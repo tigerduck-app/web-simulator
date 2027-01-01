@@ -10,7 +10,7 @@ import { text } from '../../lib/demo';
 import { DOWN, fit, UP } from '../../lib/fit';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Icon, sf } from '../../ui/Icon';
-import { drawn, HEADLINE, widthsOf } from '../../ui/Lines';
+import { drawn, widthsOf } from '../../ui/Lines';
 import type { MenuSection } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
 import { Shrunk } from '../../ui/Shrunk';
@@ -170,12 +170,12 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
           </span>
         )) : <BlockName name={meeting.title} assessment={assessment} bottom={room !== null} top={newTime !== ''} lines={periods.length > 1 ? 3 : 2} size={size} {...columnOf(weekday)} height={periods.length * PITCH - (PITCH - CELL)} />}
         {room ? (
-          <span className={state ? 'tt-room tt-state' : moved ? 'tt-room tt-moved' : 'tt-room'} data-marked={mark ? '' : undefined}>
+          <span className={state ? 'tt-room tt-state semibold' : moved ? 'tt-room tt-moved semibold' : 'tt-room'} data-marked={mark ? '' : undefined}>
             {moved ? <Icon name={sf('arrow.left.arrow.right', 'bold')} size={8.38 * size} /> : null}
-            <Shrunk least={0.6} fits={`${size} ${columnOf(weekday).width}`}>{room}</Shrunk>
+            <Shrunk plain least={0.6} fits={`${size} ${columnOf(weekday).width}`}>{room}</Shrunk>
           </span>
         ) : null}
-        {newTime ? <span className="tt-room tt-moved tt-time"><Icon name={sf('clock.fill', 'bold')} size={8.38 * size} /><Shrunk least={0.6} fits={`${size} ${columnOf(weekday).width}`} className="digits">{newTime}</Shrunk></span> : null}
+        {newTime ? <span className="tt-room tt-moved tt-time semibold"><Icon name={sf('clock.fill', 'bold')} size={8.38 * size} /><Shrunk plain least={0.6} fits={`${size} ${columnOf(weekday).width}`} className="digits">{newTime}</Shrunk></span> : null}
         {notes.length ? <span className="tt-note"><Icon name={sf('bubble.left.fill')} size={10} /></span> : null}
         {mark ? <span className="tt-mark">{mark === 'due' ? <Icon name={sf('book.fill')} size={8} /> : <IgnoredMark />}</span> : null}
         {outlined && !tiles ? <i className="tt-outline" /> : null}
@@ -231,7 +231,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
             onClick={() => onClub(club)}
           >
             <BlockName name={club.clubName} bottom lines={3} size={size} middle={column.middle + 1.5} from={top} width={column.width - 3} height={height} />
-            <span className="tt-room"><Shrunk least={0.6} fits={`${size} ${column.width}`}>{club.location}</Shrunk></span>
+            <span className="tt-room"><Shrunk plain least={0.6} fits={`${size} ${column.width}`}>{club.location}</Shrunk></span>
             {lineOver(taipei(club.start).weekday, top, height)}
           </Pressable>
         );
@@ -276,7 +276,7 @@ function BlockName({ name, assessment = false, bottom, top = false, lines: most,
   const set = useMemo(() => {
     const weight = getComputedStyle(document.documentElement).getPropertyValue(isMedium ? '--medium' : '--semibold');
     const measure = widthsOf(weight, getComputedStyle(document.body).fontFamily);
-    return fit(name, { room: width - 2 * PADDING, height: room, lines: most, least: LEAST, size: NAME * size, weight: isMedium ? 500 : 600, styled: false, measure });
+    return fit(name, { room: width - 2 * PADDING, height: room, lines: most, least: LEAST, size: NAME * size, weight: isMedium ? 500 : 600, styled: false, plain: true, measure });
   }, [name, width, room, most, size, isMedium, locale]);
   // iOS begins the frame of a text and its first line's foot at a whole pixel, and puts the feet of the others down to the next, the dashes to the nearest.
   const pitch = (UP + DOWN) * set.size;
@@ -284,7 +284,7 @@ function BlockName({ name, assessment = false, bottom, top = false, lines: most,
   const tall = toWholePixel((set.starts.length + 1) * pitch);
   const foot = toPixel(from + over + (room - tall) / 2) - from + toPixel(UP * set.size);
   const step = (round: typeof toPixel, i: number) => `${i ? round(i * pitch) - round((i - 1) * pitch) : foot}px`;
-  const lines = drawn(name, set.starts, set.end, HEADLINE).map((line, i) => (
+  const lines = drawn(name, set.starts, set.end, set.look).map((line, i) => (
     <span key={i} className="tt-line" style={{ ['--foot' as string]: step(toWholePixel, i), ['--dashes' as string]: step(toPixel, i) }}>{line}</span>
   ));
   const style = {
@@ -293,7 +293,7 @@ function BlockName({ name, assessment = false, bottom, top = false, lines: most,
     left: toPixel(middle - wide / 2) - middle + width / 2 + 1 / 64,
     width: wide,
   };
-  return <span className="tt-name" style={style}><CourseName name={name} assessment={assessment} lines={lines} /></span>;
+  return <span className={`tt-name ${isMedium ? 'medium' : 'semibold'}`} style={style}><CourseName name={name} assessment={assessment} lines={lines} /></span>;
 }
 
 /** The cells that were there before the last change, for as long as they fade. */

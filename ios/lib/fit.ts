@@ -4,7 +4,7 @@
  * `Text.LayoutKey` tells other sizes, for a text that is asked for its layout is set by another engine.
  */
 import { hanWidth, letterStarts, lineBreaks, placesOf, rulerOf, type Setting } from './lineBreaks.ts';
-import { isWide } from './marks.ts';
+import { isWide, lookAt, type Look } from './marks.ts';
 
 /** How far SF, and with it a line of Chinese, reaches over and under the line it stands on, for its size. */
 export const [UP, DOWN] = [0.9521484375, 0.2412109375];
@@ -20,6 +20,7 @@ export interface Limits extends Omit<Setting, 'measure'> {
 
 export interface Fit {
   size: number;
+  look: Look;
   /** Where its lines after the first begin. */
   starts: number[];
   /** Before which letter the last line is cut, if it is. */
@@ -69,5 +70,5 @@ export function fit(text: string, { lines, height = Infinity, least = 1, measure
   let end: number | undefined;
   if (starts.length < set.starts.length) [end, widths[starts.length]] = cut(text, starts.at(-1) ?? 0, setting);
   const right = Math.max(...widths.map((wide, i) => wide / 2 + (/\s/.test(text[starts[i]! - 1] ?? '') ? setting.measure(' ') : 0)));
-  return { size, starts, end, width: Math.min(rest.room, Math.max(...widths) / 2 + right) };
+  return { size, look: lookAt(size, rest.weight, rest.plain), starts, end, width: Math.min(rest.room, Math.max(...widths) / 2 + right) };
 }

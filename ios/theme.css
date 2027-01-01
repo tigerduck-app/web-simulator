@@ -240,12 +240,13 @@ textarea {
 .semibold { font-weight: var(--semibold); }
 .bold { font-weight: 700; }
 /* From 20 pt up iOS has PingFang UI Display, and a page only its Text, whose characters are the same at this size and weight. */
-:is(.large-title, .title-1, .title-2, .title-3) .han { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 0.9662em; font-weight: 416; letter-spacing: 0; line-height: 0; }
-:is(.large-title, .title-1, .title-2, .title-3) .han-mark { font-size: 0.997em; line-height: 0; }
+.han { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 0.9662em; font-weight: 416; letter-spacing: 0; line-height: 0; }
+.han-mark { font-size: 0.997em; line-height: 0; }
 /* The system's spacing for the smaller size is a hair more than iOS's for this one. */
 .title-2 .han { letter-spacing: -0.042px; }
-:is(.large-title, .title-1, .title-2, .title-3).semibold .han { font-weight: 620; }
-:is(.large-title, .title-1, .title-2, .title-3).bold .han { font-weight: 717; }
+.medium .han { font-weight: 518; }
+.semibold .han { font-weight: 620; }
+.bold .han { font-weight: 717; }
 .rounded { font-family: var(--rounded); }
 .secondary { color: var(--text-2); }
 .accent { color: var(--accent); }

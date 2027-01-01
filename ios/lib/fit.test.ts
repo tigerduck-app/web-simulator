@@ -66,3 +66,9 @@ test('a text keeps to its room, however little there is', () => {
     }
   }
 });
+
+test('tells the look a text is measured with, which changes as it shrinks below a title', () => {
+  const at = (room: number) => fit('線性代數期中考', { room, lines: 1, least: 0.5, size: 24, weight: 500, styled: false, plain: true, measure });
+  assert.deepEqual(at(400).look, { weight: 500, title: true, plain: true });
+  assert.deepEqual(at(100).look, { weight: 500, title: false, plain: true });
+});

@@ -12,7 +12,7 @@ import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
-import { han, setText, TITLE } from '../../ui/Lines';
+import { han, setText } from '../../ui/Lines';
 import { pickerMenu, useJoined } from '../../ui/list';
 import { Page, refreshed } from '../../ui/Page';
 import { restBefore } from '../../ui/pageEnd';
@@ -252,7 +252,7 @@ function CourseScore({ course }: { course: Grade }) {
   const { label, color } = shownGrade(course, manual, t);
   const head = useRef<HTMLDivElement>(null);
   const shared = useShared(head, label);
-  const grade = <b className="large-title bold digits" style={{ color: course.status === 'withdrew' || (course.status === 'pending' && !manual[course.code]) ? 'var(--text-2)' : color }}><Shrunk look={TITLE} least={0.6} fits={shared}>{label}</Shrunk></b>;
+  const grade = <b className="large-title bold digits" style={{ color: course.status === 'withdrew' || (course.status === 'pending' && !manual[course.code]) ? 'var(--text-2)' : color }}><Shrunk least={0.6} fits={shared}>{label}</Shrunk></b>;
   const instructor = text(roster?.instructor, locale);
   const room = [...new Set(roster?.classroom?.split(', '))].join(', ');
   const periods = Object.entries(roster?.schedule ?? {}).flatMap(([day, ids]) => ids.toSorted((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map((id) => DAYS[Number(day)] + id)).join(', ');

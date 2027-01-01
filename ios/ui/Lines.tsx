@@ -1,7 +1,7 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cut } from '../lib/fit';
 import { lineBreaks, rulerOf } from '../lib/lineBreaks';
-import { asides, isWide, MARK, WIDER_IN_TITLE, type Look } from '../lib/marks';
+import { asides, isWide, lookAt, MARK, WIDER_IN_TITLE, type Look } from '../lib/marks';
 import breaks from '../lines.json';
 import './lines.css';
 
@@ -38,9 +38,8 @@ export function setLine(line: string, look: Look = PLAIN_TEXT, after = ''): Reac
 /** The lines of a text that begin at these letters, the last one cut before `end`. */
 export const drawn = (text: string, starts: number[], end?: number, look?: Look): ReactNode[] => [0, ...starts].map((start, i) => {
   if (i < starts.length || end === undefined) return setLine(text.slice(start, starts[i]), look);
-  const line = text.slice(start, end).trimEnd();
-  // The dots are of the font of the letter whose place they take: PingFang's are as wide as a character.
-  return isWide(text[end]) ? <Fragment key="cut">{setLine(line, look)}<span className="dots">…</span></Fragment> : setLine(`${line}…`, look);
+  // The dots are of the font of the letter whose place they take, PingFang's as wide as a character, and close up to none before them.
+  return <Fragment key="cut">{setLine(text.slice(start, end).trimEnd(), look, '…')}<span className={isWide(text[end]) ? 'dots dots-wide' : 'dots'}>…</span></Fragment>;
 });
 
 const toEm = (aside: number) => (aside ? `${aside.toFixed(3)}em` : undefined);
@@ -71,7 +70,7 @@ function measured(node: Element) {
 /** What `setLine` needs to know of a text's place. */
 export function lookOf(node: Element): Look {
   const { fontSize, fontWeight } = getComputedStyle(node);
-  return { weight: styleOf(fontWeight), title: parseFloat(fontSize) > 19 };
+  return lookAt(parseFloat(fontSize), styleOf(fontWeight));
 }
 
 // In the page, for its language: WebKit's brackets are narrower in Chinese.

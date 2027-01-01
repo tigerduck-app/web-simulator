@@ -28,7 +28,7 @@
 @keyframes tt-out { to { opacity: 0; } }
 .tt-hold { height: 100%; }
 .tt-course, .tt-club { position: relative; display: block; width: 100%; height: 100%; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: hidden; color: var(--text); }
-.tt-name { position: absolute; top: 0; text-align: center; font-weight: var(--semibold); white-space: nowrap; }
+.tt-name { position: absolute; top: 0; text-align: center; white-space: nowrap; }
 /* As high as its letters' foot is under the one before, whatever a browser takes for the height of the font. */
 .tt-line { display: block; line-height: 0; }
 .tt-line::before { content: ''; display: inline-block; height: var(--foot); }
@@ -37,9 +37,8 @@
 .tt-room[data-marked] { right: 14px; }
 /* The line under the last name is within it. */
 .tt-name .assessment-name { display: block; padding-bottom: 0.3em; }
-.tt-moved { bottom: 2.1px; color: var(--change-ink); font-weight: var(--semibold); }
+.tt-moved { bottom: 2.1px; color: var(--change-ink); }
 .tt-room.tt-time { top: 3px; bottom: auto; }
-.tt-state { font-weight: var(--semibold); }
 [data-state='withdrawn'] { color: var(--text-2); }
 [data-state='withdrawn'] .tt-state { color: var(--tint-red); }
 [data-state='cancelled'] .tt-name { color: rgb(from var(--text) r g b / 0.45); text-decoration: line-through; }
@@ -76,7 +75,6 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .tt-tile { position: absolute; left: 0; right: 0; height: 52px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
 /* Between its tiles a held course shows the bands behind it. */
 .menu-lifted .tt-course.tt-pastel { border-radius: calc(8px * var(--smooth)); background: linear-gradient(rgb(from var(--label) r g b / 0.04) 50%, rgb(from var(--label) r g b / 0.08) 0) 0 calc(-56.5px - 55px * var(--row)) / 100% 110px, var(--bg); }
-.tt-pastel .tt-name { font-weight: var(--medium); }
 
 /* Today's courses, pinned to the top. */
 .today { display: grid; gap: 8px; }

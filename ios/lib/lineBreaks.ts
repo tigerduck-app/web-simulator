@@ -7,7 +7,7 @@
  * fifth of the room and 1.3 letters counts as if it left the rest empty, and the last break splits no word. UIKit and a plain size
  * fill line after line, and so does English; there a text of two lines leaves no word alone on the second.
  */
-import { APART, asides, HAN, isChineseApp, isHan, isWide } from './marks.ts';
+import { APART, asides, HAN, isApart, isChineseApp, isHan, isWide, lookAt } from './marks.ts';
 
 const OPENS = /[「『（《【〈([{“‘]/;
 const CLOSES = /[」』）》】〉…·%)\]}.,!?:;”’，。、：；？！]/;
@@ -17,6 +17,8 @@ const WORDY = /[\w./@'’-]/;
 const WIDTHS: [size: number, width: number][] = [[11, 0.9942], [12, 0.9932], [16, 0.9922], [19.99, 0.9912], [20, 0.9577], [21, 0.9549], [28, 0.9521], [31, 0.9492], [Infinity, 0.9474]];
 /** Latin or a figure. */
 const LETTER = /^(?!\p{Script=Han})[\p{L}\d]/u;
+/** How far a letter stands from the Chinese before it, in em: `text-autospace`, which theme.css has for Chinese only. */
+const gapBefore = (line: string, i: number) => (isChineseApp() && isHan(line[i - 1]) && LETTER.test(line[i]!) ? APART : 0);
 export const hanWidth = (size: number) => WIDTHS.find(([to]) => size <= to)![1];
 
 export interface Setting {
@@ -26,25 +28,27 @@ export interface Setting {
   weight: number;
   /** Whether it is SwiftUI's, of a text style. */
   styled: boolean;
+  /** As in `Look`. */
+  plain?: boolean;
   /** The width of letters and figures, in points. */
   measure: (text: string) => number;
 }
 
 /** Tells how wide a line is that holds the letters from one to another, in points. A space at its end counts for nothing; `behind` is what else stands in it. */
-export function rulerOf(text: string, { size, weight, measure }: Setting): (from: number, to: number, behind?: string) => number {
-  const look = { weight, title: size > 19 };
-  // `text-autospace`, which theme.css has for Chinese only.
+export function rulerOf(text: string, { size, weight, plain, measure }: Setting): (from: number, to: number, behind?: string) => number {
+  const look = lookAt(size, weight, plain);
   const apart = isChineseApp() ? APART : 0;
-  const before = (line: string, i: number) => size * (asides(line, i, look)[0] + (isHan(line[i - 1]) && LETTER.test(line[i]!) ? apart : 0));
+  const before = (line: string, i: number) => size * (asides(line, i, look)[0] + gapBefore(line, i));
   const after = (line: string, i: number) => size * (asides(line, i, look)[1] + (isHan(line[i + 1]) && LETTER.test(line[i]!) ? apart : 0));
   // On one endless line: with which letter the run of each letter begins, and where; and where each letter ends.
   const runs: [first: number, left: number][] = [];
   const rights: number[] = [];
   const rightOf = (i: number) => (rights[i] ??= runs[i]![1] + (isWide(text[i]) ? hanWidth(size) * size : measure(text.slice(runs[i]![0], i + 1))));
+  const isAlone = (letter?: string) => isWide(letter) || isApart(letter);
   for (let i = 0, at = 0; i < text.length;) {
     const first = i;
     at += before(text, first);
-    do runs.push([first, at]); while (++i < text.length && !isWide(text[first]) && !isWide(text[i]));
+    do runs.push([first, at]); while (++i < text.length && !isAlone(text[first]) && !isAlone(text[i]));
     at = rightOf(i - 1) + after(text, i - 1);
   }
   return (from, to, behind = '') => {
@@ -118,9 +122,12 @@ export function lineBreaks(text: string, setting: Setting): number[] {
   if (isChinese && styled) return balanced(text.length, places, words, width, room, size);
 
   const starts: number[] = [];
+  // As iOS fills a line, its first letter still stands apart from the Chinese it is taken from.
+  const look = lookAt(size, setting.weight, setting.plain);
+  const filled = (from: number, to: number) => width(from, to) + (from ? size * Math.max(0, asides(text, from, look)[0] + gapBefore(text, from)) : 0);
   let [line, last] = [0, 0];
   for (const place of [...places, text.length]) {
-    if (last > line && width(line, place) > room) starts.push((line = last));
+    if (last > line && filled(line, place) > room) starts.push((line = last));
     last = place;
   }
   if (starts.length !== 1) return starts;

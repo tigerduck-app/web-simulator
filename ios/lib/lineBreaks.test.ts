@@ -78,6 +78,19 @@ test('Chinese stands apart from letters in the Chinese app only', () => {
   }
 });
 
+test('a wide sign between letters takes the room that it is drawn with', () => {
+  const line = 'ab／cd％ef';
+  const drawn = [...line].reduce((sum, _, i) => sum + 9 + 17 * (asides(line, i, { weight: 400, title: false })[0] + asides(line, i, { weight: 400, title: false })[1]), 0);
+  assert.ok(Math.abs(rulerOf(line, setting())(0, line.length) - drawn) < 1e-6);
+});
+
+test('a line that begins with a bracket is full as soon as iOS finds it', () => {
+  const signs = { styled: false, plain: true, weight: 600, room: 52.67 };
+  const at = (size: number) => linesOf('體育(桌球)(上)', { ...signs, size, measure: (text) => text.length * 0.385 * size });
+  assert.deepEqual(at(18.25), ['體育', '(桌球)', '(上)']);
+  assert.deepEqual(at(18.5), ['體育', '(桌', '球)', '(上)']);
+});
+
 test('each paragraph begins a line', () => {
   assert.deepEqual(linesOf('不含附錄\n\n第四章'), ['不含附錄\n', '\n', '第四章']);
 });
@@ -96,6 +109,12 @@ test('marks stand closer beside each other than beside Chinese, and closest at t
   assert.deepEqual(asides('國，國', 1, look), [0, 0.014]);
   assert.deepEqual(asides('國(國', 1, look), [0.125, 0]);
   assert.ok(asides('國。', 1, look)[1] < -0.2 && asides('國）', 1, look)[1] < -0.5);
+});
+
+test('a large text is as wide as SwiftUI answered, in a title’s style and in a plain size', () => {
+  const wide = (text: string, more: Partial<Setting>) => rulerOf(text, setting(more))(0, text.length);
+  for (const [text, width] of [['個人作業二：《十二怒漢》中的影響力', 341.3], ['【重要】信箱容量已滿，請立即驗證帳號', 360.27]] as const) assert.ok(Math.abs(wide(text, { size: 22, weight: 700 }) - width) < 0.7, text);
+  assert.ok(Math.abs(wide('微積分（一）', { size: 24.64, weight: 500, plain: true }) - 125.6) < 0.3);
 });
 
 test('iOS’s lines start one after the other, within the text', () => {

@@ -48,7 +48,7 @@ patched over it from a screen's style.
 | The app's `ButtonDisclosureIndicator`, `PrimaryButton`, `FloatingButton`, `WarningBanner`, `RemoveBadge`, tinted badge, a sheet's close button | `Disclosure`, `PrimaryButton`, `FloatingCircle` and `FloatingCapsule`, `WarningBanner`, `RemoveBadge`, `TintBadge`, `SheetClose` of `ui/controls` |
 | The app's `HeaderIconButton`, a menu in the header, the unread filter | `HeaderIcon` (`dot`), `HeaderMenu` of `ui/controls`, `ui/UnreadFilter` |
 | A person's picture, the app's QR code, a course's cards and facts, its name with an exam | `ui/Avatar`, `ui/RoundedQr`, `ui/detail`, `screens/course/CourseName` |
-| `.minimumScaleFactor`; `.lineLimit` that cuts between letters | `ui/Shrunk`; `Clamped` of `screens/course/parts` |
+| `.minimumScaleFactor`; `.lineLimit` that cuts between letters | `ui/Shrunk` (`plain` for a font of `.system(size:)`, whose large brackets stand further apart than a title's); `Clamped` of `screens/course/parts` |
 | `ProgressView` | `ui/Spinner` |
 | `Divider` | the class `hairline` |
 | The question before a sign-out | `useSignOut()` of `lib/signOut` |

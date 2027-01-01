@@ -1,22 +1,25 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { fit, type Fit } from '../lib/fit';
-import type { Look } from '../lib/marks';
-import { drawn, styleOf, widthsOf } from './Lines';
+import { drawn, lookOf, styleOf, widthsOf } from './Lines';
 
 interface ShrunkProps {
   children: string;
   /** The share of its size that it may shrink to. */
   least?: number;
-  look?: Look;
+  /** So many lines it may take instead, where they are no higher than `height`. */
+  lines?: number;
+  height?: number;
+  /** As in `Look`. */
+  plain?: boolean;
   className?: string;
 }
 
-/** One line of text that shrinks before it is cut: SwiftUI's `minimumScaleFactor` and `lineLimit(1)`. `fits` changes with whatever changes its room. */
+/** A text that shrinks before it is cut: SwiftUI's `minimumScaleFactor` and `lineLimit`, of one line unless it is told. `fits` changes with whatever changes its room. */
 export const Shrunk = ({ fits, ...line }: ShrunkProps & { fits?: unknown }) => <Line key={`${line.children} ${fits}`} {...line} />;
 
-function Line({ children: text, least, look, className = '' }: ShrunkProps) {
+function Line({ children: text, least, lines = 1, height, plain, className = '' }: ShrunkProps) {
   const node = useRef<HTMLSpanElement>(null);
-  const [set, setSet] = useState<Fit>();
+  const [set, setSet] = useState<Partial<Fit>>();
   useLayoutEffect(() => {
     const line = node.current!;
     const letters = line.firstElementChild!;
@@ -27,7 +30,7 @@ function Line({ children: text, least, look, className = '' }: ShrunkProps) {
     const room = Math.abs(pixels - box) <= 1 / 64 ? pixels : box;
     const zoom = line.getBoundingClientRect().width / box || 1;
     // A box that hugs its line has room for it, whichever of iOS and the browser sets it a hair wider.
-    if (letters.getBoundingClientRect().width / zoom <= box + 0.02) return;
+    if (letters.getBoundingClientRect().width / zoom <= box + 0.02) return setSet({ look: { ...lookOf(line), plain } });
     let measure = widthsOf(fontWeight, fontFamily);
     const probe = document.createElement('span');
     if (fontVariantNumeric !== 'normal') {
@@ -39,8 +42,8 @@ function Line({ children: text, least, look, className = '' }: ShrunkProps) {
         return probe.getBoundingClientRect().width / zoom;
       };
     }
-    setSet(fit(text, { lines: 1, least, room, size: parseFloat(fontSize), weight: styleOf(fontWeight), styled: false, measure }));
+    setSet(fit(text, { lines, height, least, room, size: parseFloat(fontSize), weight: styleOf(fontWeight), styled: false, plain, measure }));
     probe.remove();
   }, []);
-  return <span ref={node} className={`one-line ${className}`} style={{ display: 'block', fontSize: set?.size, lineHeight: 'var(--line-height)', textOverflow: 'clip' }}><span>{drawn(text, [], set?.end, look)}</span></span>;
+  return <span ref={node} className={`one-line ${className}`} style={{ display: 'block', fontSize: set?.size, lineHeight: 'var(--line-height)', textOverflow: 'clip' }}><span>{drawn(text, set?.starts ?? [], set?.end, set?.look).map((line, i) => <Fragment key={i}>{i ? <br /> : null}{line}</Fragment>)}</span></span>;
 }

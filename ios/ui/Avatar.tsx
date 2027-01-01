@@ -25,7 +25,7 @@ export function Avatar({ name, studentId, size }: { name?: string; studentId?: s
   const [color, top] = initials ? COLORS[fnv1a((studentId ?? name!).toUpperCase()) % COLORS.length] : GRAY;
   const fontSize = size * ([...initials].length > 1 ? 0.36 : 0.5);
   return (
-    <span className="avatar" data-han={/\p{Ideographic}/u.test(initials) ? '' : undefined} style={{ width: size, height: size, fontSize, background: `linear-gradient(${top}, ${color} 70%)` }} aria-hidden="true">
+    <span className="avatar semibold" data-han={/\p{Ideographic}/u.test(initials) ? '' : undefined} style={{ width: size, height: size, fontSize, background: `linear-gradient(${top}, ${color} 70%)` }} aria-hidden="true">
       {initials ? fontSize < 20 ? initials : han(initials) : <Icon name={sf('person.fill')} size={size * 0.44} />}
     </span>
   );

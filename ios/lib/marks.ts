@@ -6,7 +6,10 @@ export interface Look {
   weight: number;
   /** Of 20 points or more, for which iOS has another cut of its font. */
   title: boolean;
+  /** Of `.system(size:)`, not of a text style. */
+  plain?: boolean;
 }
+export const lookAt = (size: number, weight: number, plain = false): Look => ({ weight, title: size >= 20, plain });
 
 /** The English app gives each mark its full room and sets no Chinese apart. */
 export const isChineseApp = () => typeof document === 'undefined' || document.documentElement.lang.startsWith('zh');
@@ -24,9 +27,11 @@ const CLOSES = '」』）》】〉';
 const ANGLES = '《》〈〉';
 /** How much wider than its characters a title's marks are. */
 export const WIDER_IN_TITLE = 0.03;
-/** A title's cut has narrower brackets, and leaves less empty beside anything but Chinese. */
-const TITLE = 0.228;
-const TITLE_LESS = 0.25;
+/** A title's brackets give up less, and in a title's text style much more beside Chinese. */
+const TITLE_LESS = 0.022;
+const STYLED_MORE = 0.25;
+/** What the second of two that face the same way gives up more, also in a title and in its text style. */
+const SECOND = [0.145, 0.187, 0.337];
 /** A full empty side, beside a mark or a space. */
 const MEETS = 0.487;
 /** What a mark gives up before a closing bracket and before another mark. */
@@ -46,11 +51,13 @@ const NONE: [number, number] = [0, 0];
 /** Latin or a figure. */
 const LETTER = /[\p{Script=Latin}\d]/u;
 export const isHan = (letter = ''): boolean => HAN.test(letter);
+/** Whether a letter may stand apart from a letter or figure on either side. */
+export const isApart = (letter = ''): boolean => APART_FROM_LETTERS.test(letter);
 /** Whether a letter has the room of a Chinese character in a browser. */
 export const isWide = (letter = ''): boolean => isHan(letter) || MARK.test(letter) || letter in BRACKETS;
 
 /** What iOS adds on the left and on the right of the letter at `i` in a line. */
-export function asides(line: string, i: number, { weight, title }: Look): [left: number, right: number] {
+export function asides(line: string, i: number, { weight, title, plain }: Look): [left: number, right: number] {
   const [last, letter, next] = [line[i - 1], line[i]!, line[i + 1] === '\n' ? undefined : line[i + 1]];
   if (!(MARK.test(letter) || letter in BRACKETS || NARROW.test(letter)) || !isChineseApp()) return NONE;
   if (MARK.test(letter)) {
@@ -64,12 +71,12 @@ export function asides(line: string, i: number, { weight, title }: Look): [left:
   }
   const opens = OPENS.includes(letter);
   const beside = opens ? last : next;
-  const own = BRACKETS[letter]![weight < 500 ? 0 : weight < 650 ? 1 : 2] + (title ? TITLE : 0);
-  const gone = isHan(beside) ? own
+  const own = BRACKETS[letter]![weight < 500 ? 0 : weight < 650 ? 1 : 2] - (title ? TITLE_LESS : 0);
+  const gone = isHan(beside) ? own + (title && !plain ? STYLED_MORE : 0)
     : beside !== undefined && (MARK.test(beside) || /[\s()]/.test(beside)) ? MEETS - (title ? 0.017 : 0)
-    : beside !== undefined && (opens ? OPENS : CLOSES).includes(beside) ? own + 0.145
+    : beside !== undefined && (opens ? OPENS : CLOSES).includes(beside) ? own + SECOND[title ? plain ? 1 : 2 : 0]!
     // The start or the end of the line, a bracket that faces the other way, or a letter.
-    : own + (beside === undefined ? (ANGLES.includes(letter) ? 0.5 : 0.333) : beside in BRACKETS ? 0.3 : 0.1) - (title ? TITLE_LESS : 0);
+    : own + (beside === undefined ? (ANGLES.includes(letter) ? 0.5 : 0.333) : beside in BRACKETS ? 0.3 : 0.1);
   return opens ? [-gone, 0] : [0, -gone];
 }
 

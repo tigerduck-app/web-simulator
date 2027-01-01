@@ -4,7 +4,7 @@ import { useHold } from '../lib/gesture';
 import { fit, type Fit } from '../lib/fit';
 import { useLocale } from '../lib/i18n';
 import { animateTo, spring } from '../lib/springs';
-import { drawn, han, HEADLINE, widthsOf } from './Lines';
+import { drawn, han, widthsOf } from './Lines';
 import { useJoined } from './list';
 import { Motion } from './Motion';
 import { useOverlays } from './overlays';
@@ -83,7 +83,7 @@ function ExpandableCard({ label, value, spoken, changed, edge, copies, open, cov
     <>
       <span className="caption secondary">{label}</span>
       <Motion ref={line} className="detail-card-line title-2 semibold" aria-hidden={open} live={{ opacity: unshown }}>
-        <span aria-label={spoken} style={{ fontSize: set?.size }}>{shown ? drawn(shown, [], set?.end, { ...HEADLINE, title: true }) : '—'}</span>
+        <span aria-label={spoken} style={{ fontSize: set?.size }}>{shown ? drawn(shown, [], set?.end, set?.look) : '—'}</span>
       </Motion>
       <Motion className="detail-card-whole title-2 semibold" aria-hidden="true" live={{ opacity: share }}><span ref={whole}>{han(shown)}</span></Motion>
     </>

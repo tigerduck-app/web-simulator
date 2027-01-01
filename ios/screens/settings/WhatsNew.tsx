@@ -22,7 +22,7 @@ export function WhatsNew() {
           const symbol = sf(item.symbol, 'regular', 'layers');
           return <div key={item.title} role="group" aria-label={joined(item.title, item.body)} style={{ animationDelay: `${0.1 + index * 0.07}s` }}>
             <span className="news-icon"><Icon name={symbol} size={30} /></span>
-            <span className="news-texts"><span className="headline">{han(item.title)}</span><LinesSpan className="subheadline settings-second">{item.body}</LinesSpan></span>
+            <span className="news-texts"><span className="headline">{item.title}</span><LinesSpan className="subheadline settings-second">{item.body}</LinesSpan></span>
           </div>;
         })}
       </div>
