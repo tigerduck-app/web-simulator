@@ -118,14 +118,17 @@ check('takes one tap for a menu that goes, and keeps the keys in one that is ope
     await page.keyboard.press('Tab');
     assert.ok(await phone.evaluate(() => document.activeElement === document.body || document.activeElement.closest('.layer') !== null));
   }
-  await phone.evaluate(async () => {
+  // A finger's second tap, before the menu has gone, is for what lies under it: here an assignment, whose page would open.
+  const taken = await phone.evaluate(async () => {
+    await Promise.all(document.querySelector('[role=menu]').getAnimations().map((way) => way.finished));
     const { x, y } = document.querySelector('[role=switch]').getBoundingClientRect();
-    // As a finger does, twice before the menu has gone: only what lies under it is clicked.
-    for (let taps = 0; taps < 2; taps += 1) {
-      document.elementFromPoint(x + 20, y + 20).click();
-      await new Promise(requestAnimationFrame);
-    }
+    const hit = () => document.elementFromPoint(x + 20, y + 20);
+    const before = hit().closest('[role=menu]') !== null;
+    hit().click();
+    await new Promise(requestAnimationFrame);
+    return { before, isLeaving: document.querySelector('[role=menu]') !== null, after: hit().closest('[role=menu]') !== null };
   });
+  assert.deepEqual(taken, { before: true, isLeaving: true, after: false });
   await phone.waitForFunction(() => !document.querySelector('[role=menu]'));
   assert.equal(await menus(), 0);
   await phone.getByRole('button', { name: 'More actions' }).click();
