@@ -65,7 +65,7 @@ function measured(node: Element) {
   const drawn = parseFloat(fontSize);
   const styled = lang !== 'zh' || !node.closest('.moodle-text, .menu:not(.dialog)');
   const [size, width] = styled ? [drawn, room] : [drawn * PLAIN, Math.floor(room * PLAIN * 3) / 3];
-  return { lang, drawn, size: Math.round(size * 100) / 100, weight: styleOf(fontWeight), hugs: Math.abs(room - (node as HTMLElement).offsetWidth) < 1, room: Math.round(width * 100) / 100 || 0, inside: room, styled, fontWeight, fontFamily };
+  return { lang, drawn, size: Math.round(size * 100) / 100, weight: styleOf(fontWeight), hugs: Math.abs(room - (node as HTMLElement).offsetWidth) < 1, room: Math.round(width * 100) / 100 || 0, inside: room, styled, scale: box.getBoundingClientRect().width / parseFloat(whole), fontWeight, fontFamily };
 }
 
 /** What `setLine` needs to know of a text's place. */
@@ -115,14 +115,14 @@ function Words({ text, lines, onCut }: { text: string; lines?: number; onCut?: (
     const limit = lines ?? (Number(getComputedStyle(node.current!.parentElement!).webkitLineClamp) || Infinity);
     const isCut = starts !== undefined && starts.length >= limit;
     setAt(isCut ? starts.slice(0, limit - 1) : starts);
-    const { drawn: size, inside, styled, fontWeight, fontFamily } = measured(node.current!);
+    const { drawn: size, inside, styled, scale, fontWeight, fontFamily } = measured(node.current!);
     const measure = widthsOf(fontWeight, fontFamily);
     const setting = { room: inside, size, weight, styled, measure: (part: string) => measure(part, size) };
-    // iOS makes a text as wide as whole pixels, and what stands beside it begins there. It centers one by the width it measures, which can be another than it draws.
-    const { width, height } = node.current!.getBoundingClientRect();
-    const isCentred = getComputedStyle(node.current!).textAlign === 'center' && Math.abs(height - node.current!.offsetHeight) < 1 && height < 1.9 * size;
-    const [wide, has] = isCentred ? [rulerOf(text, setting)(0, text.length), width] : [inside, inside];
-    const short = Math.ceil(wide * 3 - 0.05) / 3 - has;
+    // iOS makes a text as wide as whole pixels, and what stands beside it begins there. One that it draws wider than it measures reaches
+    // over the end of its place, also in the middle of a line.
+    const isCentred = getComputedStyle(node.current!).textAlign === 'center' && node.current!.offsetHeight < 1.9 * size;
+    const toPixels = (length: number) => Math.ceil(length * 3 - 0.05) / 3;
+    const short = isCentred ? Math.min(0, toPixels(rulerOf(text, setting)(0, text.length)) - node.current!.getBoundingClientRect().width / scale) : toPixels(inside) - inside;
     if (!starts && Math.abs(short) > 1 / 64) setRest(short);
     if (isCut) setEnd(cut(text, limit > 1 ? starts[limit - 2]! : 0, setting)[0]);
     onCut?.(isCut);
