@@ -123,12 +123,12 @@ check('takes one tap for a menu that goes, and keeps the keys in one that is ope
     await Promise.all(document.querySelector('[role=menu]').getAnimations().map((way) => way.finished));
     const { x, y } = document.querySelector('[role=switch]').getBoundingClientRect();
     const hit = () => document.elementFromPoint(x + 20, y + 20);
-    const before = hit().closest('[role=menu]') !== null;
-    hit().click();
+    const first = hit();
+    first.click();
     await new Promise(requestAnimationFrame);
-    return { before, isLeaving: document.querySelector('[role=menu]') !== null, after: hit().closest('[role=menu]') !== null };
+    return { menuFirst: first.closest('[role=menu]') !== null, isLeaving: document.querySelector('[role=menu]') !== null, pageSecond: hit().closest('.stage') !== null };
   });
-  assert.deepEqual(taken, { before: true, isLeaving: true, after: false });
+  assert.deepEqual(taken, { menuFirst: true, isLeaving: true, pageSecond: true });
   await phone.waitForFunction(() => !document.querySelector('[role=menu]'));
   assert.equal(await menus(), 0);
   await phone.getByRole('button', { name: 'More actions' }).click();
