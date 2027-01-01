@@ -8,8 +8,8 @@ import { busy } from '../lib/springs';
 const REACH = 70;
 /** A finger that has moved less than this gets its click from every browser. */
 const SLOP = 6;
-/** A finger that stays on a button with a menu opens it after this long. */
-const OPENS_MS = 417;
+/** A finger that stays on a button with a menu opens it after this long. The busier the computer, the longer the app took in a movie. */
+const OPENS_MS = 333;
 /** In a page that scrolls a press shows only now, as the finger may still begin to scroll (UIScrollView's delaysContentTouches). */
 export const SCROLL_WAITS_MS = 150;
 /** A tap that is over before that shows as it lifts, for a frame, and fades. */
