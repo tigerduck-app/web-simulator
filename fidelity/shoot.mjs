@@ -11,13 +11,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { compareScreen, pathOf, readArguments, shownOnTheWay, startPixels } from './compare.mjs';
 import { NOW, perform, prepare, restart } from './page.mjs';
 import { CACHE, deviceOf, simctl } from './reference/simulator.mjs';
 
-const HOST = join(dirname(fileURLToPath(import.meta.url)), 'host');
+const HOST = join(import.meta.dirname, 'host');
 const SERVER = 'http://localhost:5190';
 const FIRST_PORT = 5191;
 const MOST = 4;

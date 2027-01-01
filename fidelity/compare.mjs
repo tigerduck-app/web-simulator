@@ -4,12 +4,10 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { pick, readScreens } from './reference/screens.mjs';
 import { CACHE, VARIANTS, version } from './reference/simulator.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
 const WIDTH = 402;
 const HEIGHT = 874;
 const NEAR = 2;
@@ -35,7 +33,7 @@ function parse(options = {}) {
   const variants = values.variant.split(',');
   const wrong = variants.filter((variant) => !VARIANTS.includes(variant));
   if (wrong.length) throw new Error(`no variant ${wrong.join(', ')}; there are ${VARIANTS.join(', ')}`);
-  const screens = readScreens(values.screens ?? join(HERE, 'screens'));
+  const screens = readScreens(values.screens ?? join(import.meta.dirname, 'screens'));
   const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, ignore: [], ...screens[id] }));
   return { values, positionals, jobs: variants.flatMap((variant) => chosen.map((screen) => ({ ...screen, variant }))) };
 }
@@ -43,7 +41,7 @@ function parse(options = {}) {
 /** A running compare.py, which answers what it is asked in order. */
 export function startPixels() {
   const packages = ['--with', 'pillow', '--with', 'numpy'];
-  const child = spawn('uv', ['run', '--quiet', '--no-project', ...packages, join(HERE, 'compare.py')], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const child = spawn('uv', ['run', '--quiet', '--no-project', ...packages, join(import.meta.dirname, 'compare.py')], { stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = [];
   let ended = '';
   const end = (reason) => {
@@ -182,7 +180,7 @@ export async function compareScreen(pixels, job, { diff, error } = {}) {
   return { pass, text: lines.join('\n') };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   const { values, jobs } = readArguments();
   const pixels = startPixels();
   for (const job of jobs) {
