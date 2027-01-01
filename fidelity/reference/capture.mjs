@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node capture.mjs [--variant zh-light,...] [--screens folder] [--missing] [--since tag] [--list] [screen...]
+// node capture.mjs [--variant zh-light,...] [--screens folder] [--missing] [--since tag] [screen...]
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -14,17 +14,12 @@ const { values, positionals } = parseArgs({
     screens: { type: 'string', default: join(ROOT, 'fidelity/screens') },
     missing: { type: 'boolean' },
     since: { type: 'string' },
-    list: { type: 'boolean' },
   },
 });
 const variants = [...new Set(values.variant.split(','))];
 for (const variant of variants) if (!VARIANTS.includes(variant)) throw new Error(`no variant ${variant}`);
 const screens = readScreens(values.screens);
 const names = inOrder(screens, pick(Object.keys(screens), positionals));
-if (values.list) {
-  for (const name of names) console.log(`${name}  ${screens[name].title}`);
-  process.exit();
-}
 
 const pathOf = (tag, variant, name) => join(CACHE, 'reference', tag, variant, name);
 

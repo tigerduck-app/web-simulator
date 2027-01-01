@@ -83,7 +83,7 @@ export function pdfToSvg(data) {
 const THIN = { sp: 0.7, cxnSp: 0.9 };
 
 /** The first slide of a presentation as simple as the demo's: boxes with a text, and arrows. */
-export function slideToSvg(entries) {
+function slideToSvg(entries) {
   const read = (name) => entries.find((entry) => entry.name === name).data.toString();
   const points = (value) => Number(value) / 12700;
   const [, width, height] = read('ppt/presentation.xml').match(/<p:sldSz cx="(\d+)" cy="(\d+)"/).map(points);
@@ -108,7 +108,7 @@ export function slideToSvg(entries) {
 }
 
 /** The numbers of a sheet's first page as the grid iOS makes of them, in its web page of 980 px. */
-export function sheetToSvg(entries) {
+function sheetToSvg(entries) {
   const sheet = entries.find(({ name }) => name === 'xl/worksheets/sheet1.xml').data.toString();
   const rows = [...sheet.matchAll(/<row [^>]*>(.*?)<\/row>/gs)].map(([, row]) => [...row.matchAll(/<v>([^<]*)<\/v>/g)].map(([, value]) => value));
   const [wide, high] = [64, 17.6];

@@ -84,7 +84,7 @@ What a tap changes without a trace on that page stays for the screens after it.
 variants that differ in both: `zh-light` and `en-dark` take one half of the screens, `zh-dark` and `en-light` the
 other. Then each takes of the other half what changed there, in a pixel or in an element, and copies the rest from that
 tag. A change that only one language has and only in one look is not seen. The files that a release changed do not tell
-which screens it changed: v4.2.18 and v4.3.0 both changed some that every screen uses.
+which screens it changed, for some of them every screen uses.
 
 ## Files
 
