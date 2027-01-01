@@ -8,7 +8,7 @@ from rim import fresh
 # A step in brightness is at least so large, and larger at the rim of the bar, for no two pictures of that are quite alike.
 LEAST, AT_RIM = 4, 10
 # So far in from its ends the bar is straight above and below, and so far from its sides a drop's shadow reaches.
-ROUND, SHADOW = 110, 45
+ROUND, SHADOW = 140, 45
 # From its upper edge down, at rest: its symbols with their names, and what is free between the two.
 SYMBOLS, PLAIN = (30, 152), (112, 123)
 # A drop on its way hangs up to so much lower in the bar than one that rests, and never higher.
@@ -73,15 +73,17 @@ def dropped(picture, bar, plain):
     white, page = np.median(line[straight]), np.median(picture[:9])
     changed = line - white
     # An end of the bar looks as the other does, where the drop is not: that has more of its own there.
-    mirrored = np.interp(left + right - columns, columns, line, left=page, right=page)
+    mirrored = np.interp(left + right - columns, columns, line)
     within, beyond = (columns > left + 12) & (columns < right - 12), (columns < left - 4) | (columns > right + 4)
     own = lambda end: np.abs(line[end & within] - white).sum() + np.abs(line[end & beyond] - page).sum()
     near, far = sorted((columns < left + 60, columns > right - 60), key=own, reverse=True)
     changed[near], changed[far] = (line - mirrored)[near], 0
-    across = ends(changed, (left, right), 6)
+    # Past the screen's edge there is nothing, so that what hangs over it ends there.
+    across = ends(np.pad(changed, 2), (left + 2, right + 2), 6)
     if across is None:
         return None
-    at = int(sum(across) / 2)
+    across = np.subtract(across, 2)
+    at = int(np.clip(sum(across) / 2, left + ROUND + 10, right - ROUND - 10))
     beside = np.flatnonzero(straight & ((columns < across[0] - SHADOW) | (columns > across[1] + SHADOW)))
     if len(beside) < 63:
         return None
@@ -89,13 +91,17 @@ def dropped(picture, bar, plain):
     # What the page shows behind the bar is seen beside the drop too.
     others = picture[:, beside[:len(beside) // 21 * 21].reshape(-1, 21)].mean(2) - along[:, None]
     least = np.maximum(LEAST, 1.5 * np.percentile(np.abs(np.diff(others, axis=0)), 75, axis=1))
-    down = ends(picture[:, at - 10:at + 11].mean(1) - along, bar[2:4], 3, least)
+    differs = picture[:, at - 10:at + 11].mean(1) - along
+    down, faint = ends(differs, bar[2:4], 3, least), ends(differs, bar[2:4], 0, least)
+    # Its edges pass the bar's own above and below at once, and are too faint there to be told from those.
+    if down is not None and faint[0] < down[0] and faint[1] > down[1]:
+        return None
     if down is None or not HANGS[0] < (sum(down) - bar[2] - bar[3]) / 2 < HANGS[1]:
         return None
     # Its ends are round, and were read below its middle.
     high, off = (down[1] - down[0]) / 2, sum(plain) / 2 - sum(down) / 2
     less = high - np.sqrt(max(high**2 - off**2, 0))
-    return np.array([across[0] - less, across[1] + less, *down])
+    return np.array([max(across[0] - less, -0.5), min(across[1] + less, len(line) - 0.5), *down])
 
 
 def steady(boxes):

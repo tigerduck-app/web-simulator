@@ -113,6 +113,8 @@ async function play(steps, follow, lang, late, breathe) {
     const element = [...document.querySelectorAll(select)].at(-1);
     if (!element) return null;
     if (way === 'size') return element.getBoundingClientRect().width;
+    // A movie does not show what hangs over the screen's edge.
+    if (way === 'left' || way === 'right') return Math.min(Math.max(outline(element)[way], 0), innerWidth);
     if (way !== 'fade' && way !== 'shade') return outline(element)[way];
     const { opacity, backgroundColor } = getComputedStyle(element);
     return way === 'fade' ? +opacity : opacity * (backgroundColor.match(/[\d.]+(?=\)$)/)?.[0] ?? 1);
