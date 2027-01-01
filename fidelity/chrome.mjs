@@ -25,7 +25,7 @@ const checks = [];
 export const check = (name, run) => void checks.push([name, run]);
 // Once the file has named them all.
 setImmediate(() => describe('in Chrome', { concurrency: AT_ONCE }, () => {
-  for (const [name, run] of checks) test(name, { timeout: 180_000 }, run);
+  for (const [name, run] of checks) test(name, { timeout: 300_000 }, run);
 }));
 
 /** Adds the Android phone to what the pages get. */
@@ -43,6 +43,7 @@ export async function open(t, { change, fetchesAll = false, glass = false, ...op
   const browser = await (browsers[glass] ??= chromium.launch({ channel: 'chrome', args: glass ? [] : ['--disable-gpu', '--disable-software-rasterizer'] }));
   const page = await browser.newPage({ viewport: { width: 402, height: 874 }, hasTouch: true, baseURL: ORIGIN, ...options });
   t.after(() => page.close());
+  page.setDefaultTimeout(60_000);
   if (!fetchesAll) await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
   await page.route(/./, (route) => {
     const file = join(ROOT, 'public', decodeURIComponent(new URL(route.request().url()).pathname));

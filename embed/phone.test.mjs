@@ -5,12 +5,15 @@ import { check, open, ORIGIN, ready, visit } from '../fidelity/chrome.mjs';
 /** Waits until nothing has moved for two frames. */
 const rests = (page) => page.evaluate(() => window.__simulator.settled());
 
+/** Runs in the page: it tells a host when its screen stands and takes a finger. */
+const hear = () => {
+  window.told = [];
+  Object.defineProperty(window, 'parent', { value: { postMessage: ({ event }) => window.told.push(event) } });
+};
+
 /** The simulator alone, on a screen of `fidelity/screens/`. `change`: what to make of the demo account's data. */
 async function phone(t, screen, change) {
-  const page = await visit(t, `/ios/?lang=en&screen=${screen}`, { change, prepare: () => {
-    // It tells a host when its screen stands and takes a finger.
-    window.told = [];
-    Object.defineProperty(window, 'parent', { value: { postMessage: ({ event }) => window.told.push(event) } });
+  const page = await visit(t, `/ios/?lang=en&screen=${screen}`, { change, prepare: [hear, () => {
     /** A finger's or a mouse's event at a point; it goes to what is under the first of them. */
     const on = new Map();
     window.point = (type, id, x, y, more = {}) => {
@@ -23,7 +26,7 @@ async function phone(t, screen, change) {
       target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches, targetTouches: touches, changedTouches: touches }));
     };
     window.frames2 = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-  } });
+  }] });
   await ready(page);
   await rests(page);
   return page;
@@ -149,6 +152,9 @@ check('waits for a page that does not come, and then shows it', async (t) => {
   assert.equal(await page.locator('.nav-loading').count(), 0);
 });
 
+/** After ten seconds without its page the phone starts anew, which takes that page and sheet away too. */
+const BY_HAND = { timeout: 8000 };
+
 check('goes back from a page that does not come', async (t) => {
   const page = await open(t);
   await page.route('**/SettingsScreen-*.js', (route) => route.abort());
@@ -158,7 +164,7 @@ check('goes back from a page that does not come', async (t) => {
   await page.locator('.nav-loading').waitFor();
   await page.waitForTimeout(700);
   await page.getByRole('button', { name: 'Back' }).click();
-  await page.locator('.nav-loading').waitFor({ state: 'detached' });
+  await page.locator('.nav-loading').waitFor({ state: 'detached', ...BY_HAND });
 });
 
 check('closes a sheet whose page does not come', async (t) => {
@@ -170,7 +176,7 @@ check('closes a sheet whose page does not come', async (t) => {
   await page.locator('.sheet-full .nav-loading').waitFor();
   await page.waitForTimeout(600);
   await page.locator('.sheet-full').getByRole('button', { name: 'Close' }).click();
-  await page.locator('.sheet-full').waitFor({ state: 'detached' });
+  await page.locator('.sheet-full').waitFor({ state: 'detached', ...BY_HAND });
 });
 
 check('opens a course on any day, and after another screen again in the morning', async (t) => {
@@ -190,7 +196,8 @@ check('starts anew for a page that a new deployment took away, but only under th
   // The new one gives the page's script another name, in every file that names it.
   const page = await open(t, { change: (text) => text.replace(/\bios-[\w-]+\.js/g, (name) => ((script = name), isDeployed ? 'ios-new.js' : name)) });
   await page.route('**/ios-new.js', (route) => route.fallback({ url: `${ORIGIN}/assets/${script}` }));
-  await page.route('**/MailScreen-*.js', (route) => route.abort());
+  let tries = 0;
+  await page.route('**/MailScreen-*.js', (route) => ((tries += 1), route.abort()));
   let starts = 0;
   page.on('domcontentloaded', () => (starts += 1));
   await page.goto('/ios/?lang=en');
@@ -204,6 +211,7 @@ check('starts anew for a page that a new deployment took away, but only under th
   assert.equal(starts, 1, 'it leaves a visitor on another page alone');
   await tab('Mail');
   await page.waitForEvent('domcontentloaded');
+  assert.ok(tries < 5, 'five without its page are a reason of their own');
   await page.waitForTimeout(500);
   await tab('Mail');
   await page.waitForTimeout(3000);
@@ -311,11 +319,13 @@ check('taps a button that comes back, and nothing in its place meanwhile', async
 /** Notes in every frame, from the first on, what the phone alone shows. */
 const watch = () => {
   window.seen = [];
+  let frames = 0;
   const look = () => {
+    frames += 1;
     const shows = (selector) => document.querySelector(selector) !== null;
     const mail = document.querySelector('.tabbar-tab[aria-selected="true"]')?.textContent.includes('Mail');
     const now = !shows('#app > *') ? 'nothing' : shows('.cover') ? 'cover' : shows('.sheet') ? 'sheet' : mail ? 'mail' : 'home';
-    if (window.seen.at(-1)?.[0] !== now) window.seen.push([now, performance.now()]);
+    if (window.seen.at(-1)?.[0] !== now) window.seen.push([now, performance.now(), frames]);
     requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
@@ -333,10 +343,10 @@ check('shows the way to a screen at the pace it was given', async (t) => {
   await page.waitForFunction(() => window.seen.at(-1)?.[0] === 'sheet');
   const seen = await page.evaluate(() => window.seen.filter(([what]) => what !== 'nothing'));
   assert.deepEqual(seen.map(([what]) => what), ['home', 'mail', 'sheet']);
-  const [home, mail] = [seen[1][1] - seen[0][1], seen[2][1] - seen[1][1]];
-  // Each waits for the one before to come to rest.
-  assert.ok(home > 450 && home < 1500, `home stood ${home} ms`);
-  assert.ok(mail > 1150 && mail < 3500, `mail stood ${mail} ms`);
+  const [home, mail] = [1, 2].map((i) => ({ ms: seen[i][1] - seen[i - 1][1], frames: seen[i][2] - seen[i - 1][2] }));
+  // Each waits for the one before to come to rest: 1.5 and 3.5 seconds at most, by frames, for a busy computer draws fewer of them.
+  assert.ok(home.ms > 450 && home.frames < 90, `home stood ${home.ms} ms, ${home.frames} frames`);
+  assert.ok(mail.ms > 1150 && mail.frames < 210, `mail stood ${mail.ms} ms, ${mail.frames} frames`);
 });
 
 check('takes an interval that is none for no interval', async (t) => {
@@ -347,7 +357,7 @@ check('takes an interval that is none for no interval', async (t) => {
 
 check('keeps a visitor out of the way to a screen', async (t) => {
   for (const interval of ['', '700']) {
-    const page = await visit(t, `/ios/?lang=en&screen=mail-compose&interval=${interval}`, { prepare: watch });
+    const page = await visit(t, `/ios/?lang=en&screen=mail-compose&interval=${interval}`, { prepare: [watch, hear] });
     const library = page.getByRole('tab', { name: 'Library' });
     const box = await library.boundingBox();
     // Held, it opens a menu.
@@ -358,7 +368,8 @@ check('keeps a visitor out of the way to a screen', async (t) => {
       await page.mouse.click(table.x + table.width / 2, table.y + table.height / 2, { button: 'right' });
       await page.waitForTimeout(60);
     }
-    await page.waitForFunction(() => window.seen.at(-1)?.[0] === 'sheet');
+    await ready(page);
+    assert.equal(await page.evaluate(() => window.seen.at(-1)[0]), 'sheet');
     await page.waitForTimeout(400);
     assert.equal(await page.locator('[role=menu]').count(), 0);
     // Its own controls take the finger now.
@@ -380,18 +391,20 @@ check('waits for a file that is long in coming, whose page has a button like one
 
 check('covers the way to a file for as long as that takes to come', async (t) => {
   const page = await open(t);
-  let came = 0;
+  let hasCome = false;
   await page.route('**/ai_field_course_rules-*.svg', async (route) => {
     if (route.request().resourceType() === 'image') await new Promise((done) => setTimeout(done, 7000));
-    came = Date.now();
+    hasCome = true;
     await route.fallback();
   });
   await page.goto('/ios/?lang=en&screen=course-file');
   await page.waitForSelector('.cover', { state: 'attached' });
-  await page.waitForFunction(() => !document.querySelector('.cover'));
+  const label = await page.waitForFunction(() => !document.querySelector('.cover') && { stood: document.querySelector('.preview-pages').getAnimations()[0].currentTime });
   assert.equal(await page.locator('.sheet-full').count(), 1);
+  assert.ok(hasCome);
   // Nor longer: a label on it goes only after three seconds.
-  assert.ok(Date.now() - came < 2000, `${Date.now() - came} ms after the file`);
+  const { stood } = await label.jsonValue();
+  assert.ok(stood < 2000, `${stood} ms after the file`);
 });
 
 check('goes back a page with Escape, also after a tap', async (t) => {

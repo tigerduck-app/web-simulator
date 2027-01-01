@@ -7,7 +7,9 @@ check('fetches every page by itself, and then opens each at once', async (t) => 
   // The last of all, behind three pages of the settings.
   await page.waitForEvent('requestfinished', { predicate: (request) => request.url().includes('/LicensePages') });
   await page.waitForTimeout(300);
+  // Routes answer a page that is offline too.
   await page.context().setOffline(true);
+  await page.route('**/*', (route) => route.abort());
   /** Pages on the screen that show nothing two frames after a tap. */
   const empty = () => page.evaluate(async () => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));

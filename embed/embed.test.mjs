@@ -43,26 +43,34 @@ check('shows the last of two screens asked for in a row', async (t) => {
 
 check('covers the start of another screen with its picture', async (t) => {
   const page = await host(t, '?lang=en');
-  const seen = await page.evaluate(async () => {
+  const frame = await simulator(page);
+  // Its clock stands: a busy computer may take longer than the second a picture has to come in.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
+  await page.evaluate(() => {
     const phone = document.querySelector('tigerduck-simulator');
-    const [poster, iframe] = ['.poster', 'iframe'].map((name) => phone.shadowRoot.querySelector(name));
-    const seen = { covered: false, shownEarly: false, poster: '' };
-    // The simulator is told only once its picture hides it.
-    const { postMessage } = iframe.contentWindow;
-    iframe.contentWindow.postMessage = function (message, ...more) {
-      // The fade starts with a frame and the wait for its end just before: the last of it may be left, which no eye sees.
-      if (message.screen) Object.assign(seen, { covered: getComputedStyle(iframe).opacity < 0.01, poster: poster.src });
+    const { contentWindow } = phone.shadowRoot.querySelector('iframe');
+    const { postMessage } = contentWindow;
+    contentWindow.postMessage = function (message, ...more) {
+      if (message.screen) window.asked = message.screen;
       return postMessage.call(this, message, ...more);
     };
+    window.told = [];
+    new MutationObserver(() => phone.hasAttribute('data-ready') && (window.shownEarly = !window.told.includes('ready'))).observe(phone, { attributeFilter: ['data-ready'] });
     phone.setAttribute('screen', 'library');
-    while (window.told.filter((name) => name === 'ready').length < 2) {
-      await new Promise(requestAnimationFrame);
-      seen.shownEarly ||= seen.covered && phone.hasAttribute('data-ready') && window.told.filter((name) => name === 'ready').length < 2;
-    }
-    return { ...seen, poster: seen.poster.split('/').slice(-2).join('/'), ready: phone.hasAttribute('data-ready') };
   });
-  assert.deepEqual(seen, { covered: true, shownEarly: false, poster: 'en-light/library.webp', ready: true });
-  const frame = await simulator(page);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('tigerduck-simulator').shadowRoot.querySelector('iframe')).opacity === '0');
+  const seen = () => page.evaluate(() => {
+    const { src, complete, naturalWidth } = document.querySelector('tigerduck-simulator').shadowRoot.querySelector('.poster');
+    return { asked: window.asked, poster: complete && naturalWidth > 0 && src.split('/').slice(-2).join('/') };
+  });
+  // The simulator is told only once its picture hides it, which takes a quarter of a second.
+  await page.clock.runFor(249);
+  assert.deepEqual(await seen(), { asked: undefined, poster: 'en-light/library.webp' });
+  await page.clock.runFor(1);
+  assert.deepEqual(await seen(), { asked: 'library', poster: 'en-light/library.webp' });
+  await page.clock.resume();
+  await ready(page);
+  assert.equal(await page.evaluate(() => window.shownEarly), false);
   assert.match(await frame.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Library/);
 });
 
@@ -278,6 +286,8 @@ check('takes what is written without a key for a touch', async (t) => {
 
 check('shows only the steps that are left on the way to a screen', async (t) => {
   const page = await host(t, '?lang=en&screen=library&interval=300');
+  const waits = [];
+  page.on('console', (message) => /still moving/.test(message.text()) && waits.push(message.text()));
   const frame = await simulator(page);
   await frame.evaluate(() => {
     window.homes = 0;
@@ -293,10 +303,9 @@ check('shows only the steps that are left on the way to a screen', async (t) => 
     new MutationObserver(() => (hid ||= !phone.hasAttribute('data-ready'))).observe(phone, { attributes: true });
     phone.addEventListener('ready', () => done(hid));
   }));
-  const asked = Date.now();
   assert.equal(await goTo(page, 'library-sign-out'), 'went on');
   // The countdown on that page runs on, and nothing waits for it.
-  assert.ok(Date.now() - asked < 5000, `${Date.now() - asked} ms for two steps`);
+  assert.deepEqual(waits, []);
   assert.equal(await hid, false);
   assert.equal(await frame.evaluate(() => window.homes), 0);
   assert.equal(await frame.locator('.alert').count(), 1);
