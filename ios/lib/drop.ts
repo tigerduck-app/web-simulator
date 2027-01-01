@@ -120,13 +120,15 @@ export const look = (seconds: number, left: boolean) => ({ swell: at(left ? SWEL
 /** Without a tap it is under a finger that stays. */
 export const tabBetween = (from: Sides, to: Sides, seconds: number, tap?: Tap) => between(from, to, seconds, tap?.lead ?? HELD_LEAD, tap?.trail ?? HELD_TRAIL);
 export const tabEnd = (tap: Tap) => (tap.lead.length - 1) * FRAME;
+/** How far the glass has turned into the grey, so long after it began to. */
+const greyed = (seconds: number) => Math.min(1, seconds / 0.195);
 export const tabLook = (tap: Tap, seconds: number) => ({
   height: 2 * at(tap.swell, seconds),
   bar: at(tap.bar, seconds),
-  fill: seconds < tap.greys ? Math.max(0, 1 - seconds / 0.13) : Math.min(1, (seconds - tap.greys) / 0.195),
+  fill: seconds < tap.greys ? Math.max(0, 1 - seconds / 0.13) : greyed(seconds - tap.greys),
 });
 export const tabHeld = (seconds: number) => ({ height: at(HELD_HEIGHT, seconds), bar: at(HELD_BAR, seconds), fill: Math.max(0, 1 - seconds / 0.13) });
-/** `seconds` after it began to settle. */
-export const tabLetsGo = (seconds: number) => ({ wider: at(WIDTH_LEFT, seconds), higher: at(HIGH_LEFT, seconds), away: at(MIDDLE_LEFT, seconds), bar: at(BAR_LEFT, seconds) });
+/** `seconds` after it began to settle, where it turns grey at once. */
+export const tabLetsGo = (seconds: number) => ({ wider: at(WIDTH_LEFT, seconds), higher: at(HIGH_LEFT, seconds), away: at(MIDDLE_LEFT, seconds), bar: at(BAR_LEFT, seconds), fill: greyed(seconds) });
 /** A drop that rises where it is, before the finger drags it. */
 export const rises = (seconds: number) => 1 - (1 + 26 * seconds) * Math.exp(-26 * seconds);

@@ -177,6 +177,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
         const left = tabLetsGo(seconds - tap.up);
         height = letGo.higher * left.higher;
         swollen = letGo.swollen * left.bar;
+        fill = left.fill;
         shift = letGo.shift * left.bar;
         const middle = middleOf(target) + (letGo.middle - middleOf(target)) * left.away;
         const half = (places[to].width + (letGo.width - places[to].width) * left.wider) / 2;
