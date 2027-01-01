@@ -144,7 +144,7 @@
 .alert-leaving > :not(.menu-glass) { animation: fade-out 0.2s forwards; }
 .alert > * { position: relative; }
 .alert.alert > .menu-glass { box-shadow: 0 10px 30px rgb(0 0 0 / calc(0.085 * var(--seen, 1))); border-radius: calc(34px * var(--smooth)); }
-.alert h2, .alert .alert-message { padding: 0 14px; }
+:is(.alert, .dialog) h2, .alert-message { padding: 0 14px; }
 .alert .alert-message { margin: 6.33px 0 -0.67px; }
 .alert-title { margin-top: -0.33px; text-align: center; }
 /* One of several lines begins where a message does. */
@@ -152,29 +152,24 @@
 .alert-field { width: 290px; height: 48px; margin: 16px -1px 0; padding: 7px 15px; display: block; border-radius: 24px; background: var(--alert-fill); }
 .alert-field input { width: 100%; height: 35px; display: block; outline: 0; }
 .alert-field input::placeholder { color: var(--label-3); }
-.alert-message { margin-top: 6px; font-size: 15px; line-height: 20px; color: var(--label-2); white-space: pre-line; }
+.alert-message { font-size: 15px; line-height: 20px; color: var(--label-2); white-space: pre-line; }
 .alert-buttons { margin-top: 20px; display: grid; gap: 8px; }
 .alert-buttons-row { grid-template-columns: 1fr 1fr; }
 /* A line that would lie between two pixels goes down. */
-.alert-button { height: 48px; padding-top: 0.67px; border-radius: 24px; corner-shape: var(--capsule); background: var(--fill-3); text-align: center; font-weight: var(--medium); }
-.alert, .dialog { --alert-fill: rgb(0 0 0 / 0.135); }
-:root[data-theme='dark'] :is(.alert, .dialog) { --alert-fill: rgb(255 255 255 / 0.125); }
-:is(.alert, .dialog) .alert-button { background: var(--alert-fill); color: var(--accent); }
+.alert-button { height: 48px; padding-top: 0.67px; border-radius: 24px; corner-shape: var(--capsule); background: var(--alert-fill); color: var(--accent); text-align: center; font-weight: var(--medium); }
+.alert { --alert-fill: light-dark(rgb(0 0 0 / 0.135), rgb(255 255 255 / 0.125)); }
 .alert-button[data-pressed] { background: var(--fill); }
-.alert-button-destructive { color: var(--red); }
-:is(.alert, .dialog) .alert-button-destructive { color: #e7272b; }
-:root[data-theme='dark'] :is(.alert, .dialog) .alert-button-destructive { color: #ff696c; }
-:root[data-theme='dark'] :is(.alert, .dialog) .alert-message { color: rgb(from var(--label-2) r g b / 0.42); }
+.alert-button-destructive { color: #e7272b; }
+:root[data-theme='dark'] .alert-button-destructive { color: #ff696c; }
+:root[data-theme='dark'] .alert-message { color: rgb(from var(--label-2) r g b / 0.42); }
 .dialog { width: 240px; padding: 22px 16px 16px; }
 .dialog:not(:has(h2, .alert-message)) { padding-top: 16px; }
 .dialog:not(:has(h2, .alert-message)) .menu-content { margin-top: -16px; padding-top: 16px; }
 /* UIKit's popover is no lower than this. */
 .dialog .alert-buttons:first-child { margin-top: 0; }
-.dialog h2, .dialog .alert-message { padding: 0 14px; }
 .dialog h2.lines { text-wrap: wrap; }
-.dialog { --alert-fill: rgb(0 0 0 / 0.12); }
-:root[data-theme='dark'] .dialog { --alert-fill: rgb(255 255 255 / 0.14); }
-.dialog .alert-button-destructive.alert-button { color: #f02c31; }
+.dialog { --alert-fill: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.14)); }
+.dialog .alert-button-destructive { color: #f02c31; }
 /* On dark glass red takes light from what is under it. A text that still fades is a layer of its own, which has nothing under it. */
 :root[data-theme='dark'] :is(.alert, .dialog):not(.alert-leaving):has(> [data-glass-drawn]:not(.menu-pouring)) .alert-button-destructive { mix-blend-mode: screen; color: rgb(255 73 76); text-shadow: 0 0 0.3px currentColor; }
 :root[data-theme='dark'] .alert .alert-button-destructive { animation: red-alone 0.35s; }
