@@ -6,7 +6,7 @@ import { useLocale } from '../lib/i18n';
 import { SNAPPY } from '../lib/listMotion';
 import { animateTo, prefersReducedMotion } from '../lib/springs';
 import { Icon, sf, type Symbol } from './Icon';
-import { Lines } from './Lines';
+import { Lines, widthsOf } from './Lines';
 import { useOverlays, useSheet, type MenuSection } from './overlays';
 import { Pressable } from './Pressable';
 import './controls.css';
@@ -131,9 +131,24 @@ const SLOP = 6;
 const LAGS_MS = [18, 42, 67];
 
 /** UISegmentedControl: a touch lifts the thumb into a drop of glass, which swims to the finger's segment. */
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; label?: string }) {
+export function Segmented<T extends string>({ value, options, onChange, label, hugs }: {
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+  label?: string;
+  /** No wider than its labels need: SwiftUI's `fixedSize`. */
+  hugs?: boolean;
+}) {
   const index = Math.max(0, options.findIndex((option) => option.value === value));
   const box = useRef<HTMLDivElement>(null);
+  const labels = options.map((option) => option.label).join('\n');
+  // UIKit gives each segment the whole points of the widest label, as the chosen one is set, and 9 more at both sides.
+  useLayoutEffect(() => {
+    if (!hugs) return;
+    const width = widthsOf('510', getComputedStyle(box.current!).fontFamily);
+    const words = labels.split('\n');
+    box.current!.style.width = `${words.length * (Math.ceil(Math.max(...words.map((word) => width(word, 13)))) + 18)}px`;
+  }, [hugs, labels]);
   const drop = useRef<HTMLDivElement>(null);
   const time = useMotionValue(0);
   /** Since the thumb began to follow a finger. */

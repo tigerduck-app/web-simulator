@@ -12,6 +12,7 @@
 /* iOS makes one of the text's color as wide as its symbol. */
 .bar-symbol[data-plain] { width: 26.67px; margin: 0 4.67px; color: var(--text); }
 .bar-symbol[data-plain]::after { inset: -4px -8.67px; }
+.bar-glyph { min-width: 36px; }
 /* Side by side, buttons keep more room between them and less around their words. */
 .bar-glass:has(> :nth-of-type(2)) { gap: 16px; }
 .bar-glass:has(> :nth-of-type(2)) .bar-item { width: auto; padding: 0 7px; }

@@ -19,12 +19,12 @@ export const bodyUrl = (body: string) => BODIES[`../../../demo/files/${body}`];
 
 const loadText = async (src: string) => (await fetch(src)).text();
 /** What Quick Look draws from its text. */
-const READS = /\.(csv|txt)$/i;
+const READS = /\.csv$/i;
 const loadPicture = (src: string) => Object.assign(new Image(), { src }).decode();
 
 /** `picture`: the address of one that the visitor picked. */
 type Shown = Pick<MoodleFile, 'name' | 'body' | 'entries'> & { picture?: string };
-/** Opens a file over the whole screen, once it is read: source code as text, an archive as its list, any other as its picture. */
+/** Opens a file over the whole screen, once it is read: source code and text in the app's own viewer, an archive as its list, any other as its picture. */
 export function useShowFile(): (file: Shown) => void {
   const { sheet } = useOverlays();
   const reading = useRef(false);
@@ -37,7 +37,7 @@ export function useShowFile(): (file: Shown) => void {
   }, [shows]);
   const read = async (file: Shown) => {
     if (file.entries) return <ArchiveBrowser name={file.name} entries={file.entries} />;
-    if (!file.picture && kindOf(file.name) === 'other') return <CodeViewer name={file.name} source={await loadText(bodyUrl(file.body!))} />;
+    if (!file.picture && ['other', 'text'].includes(kindOf(file.name))) return <CodeViewer name={file.name} source={await loadText(bodyUrl(file.body!))} />;
     const src = file.picture ?? bodyUrl(file.body!);
     if (!file.picture && READS.test(file.name)) return <FilePreview name={file.name} src={src} source={await loadText(src)} />;
     // Quick Look opens a broken file that the visitor picked, too, and shows its name.

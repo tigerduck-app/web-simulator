@@ -7,18 +7,22 @@ import { prefersReducedMotion } from '../../lib/springs';
 import { sf } from '../../ui/Icon';
 import { useOverlays, useSheet, type MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
-import { highlight } from './highlight';
+import { highlight, type Token } from './highlight';
+import { kindOf } from './moodle';
 
 const SIZES = [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 22, 24];
 const COVERS_MS = 500;
 
-/** The app's TextFileViewer: source code in a theme of its own, the dark one at first. */
+/** The app's TextFileViewer: source code, and text without colors, in a theme of its own, the dark one at first. */
 export default function CodeViewer({ name, source }: { name: string; source: string }) {
   const { t } = useLocale();
   const { menu } = useOverlays();
   const sheet = useSheet()!;
   const { settings, set } = useSettings();
-  const lines = useMemo(() => highlight(source.replace(/\n$/, '')), [source]);
+  const lines = useMemo(() => {
+    const shown = source.replace(/\r\n?/g, '\n').replace(/\n$/, '');
+    return kindOf(name) === 'text' ? shown.split('\n').map((line): Token[] => (line ? [[line]] : [])) : highlight(shown);
+  }, [name, source]);
   const scroller = useRef<HTMLDivElement>(null);
   useMouseScroll(scroller, 'x');
   const theme = settings.codeDark ? 'dark' : 'light';

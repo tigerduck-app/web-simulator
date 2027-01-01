@@ -156,7 +156,7 @@ function lookAt(rows: number[][], seconds: number): number[] {
 /** Whether a corner is at the bottom and on the right, clockwise from the top left. */
 const CORNERS = [[false, false], [false, true], [true, true], [true, false]];
 
-interface Morph {
+export interface Morph {
   /** The panel's glass and its content, both lying where the panel ends up. */
   shell: HTMLElement;
   content: HTMLElement;
@@ -284,7 +284,7 @@ export async function morph({ shell, content, control, panel, radius, button, is
 }
 
 /** What a glass button shows, to lie on the glass that comes back to it. */
-function symbolOf(button: Element, { width, height }: DOMRect): HTMLElement {
+export function symbolOf(button: Element, { width, height }: DOMRect): HTMLElement {
   const symbol = document.createElement('div');
   symbol.setAttribute('aria-hidden', 'true');
   symbol.append(...[...button.childNodes].filter((node) => !(node instanceof HTMLCanvasElement)).map((node) => node.cloneNode(true)));

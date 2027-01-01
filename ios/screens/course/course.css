@@ -29,13 +29,6 @@
 .grade-turn { position: absolute; inset: 0; }
 .grade-turn[data-pressed] + .grade { opacity: 0.75; }
 .grade-row > .grade { pointer-events: none; }
-/* Once a comment shows, SwiftUI gives the grade over it only its least height, 44 pt, and centres the page, now shorter, in the room for the whole. */
-.grades, .grade-row > .grade { transition: translate 0.25s ease-in-out; }
-.grades:has([data-shifted]) { translate: 0 10.67px; }
-.grade-row[data-shifted] > .grade { translate: 0 -10.67px; }
-.grade-row[data-open] > .grade { margin-bottom: -21.33px; }
-.grades:has([data-open]) { padding-bottom: 21.33px; }
-@media (prefers-reduced-motion: reduce) { .grades, .grade-row > .grade { transition: none; } }
 .grade-feedback { position: relative; animation: fade-in 0.25s ease-in-out; }
 .course-summary-open > :first-child { width: 100%; }
 .course-summary-open button { width: 44px; height: 44px; display: grid; place-content: start end; }
@@ -69,7 +62,7 @@
 .menu-lifted > .moodle-held > * { opacity: 0.75; }
 .discussion-card { --menu-tint: currentColor; --lift-blur: 0 0 38px; --lift-shade: 0.288; }
 /* iOS leaves more room for the last symbol of two than the symbol's own. */
-.page:has(.moodle-body) .bar-symbol:last-child { width: 38.33px; }
+.page:has(.moodle-body) .bar-symbol[aria-haspopup='menu'] { width: 38.33px; }
 
 .moodle-count { width: 100%; min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 .moodle-count-icon { width: 28px; flex: none; display: grid; place-content: center; color: var(--accent); }
@@ -199,8 +192,6 @@
 .preview-spreadsheet .preview-page:has(table) { padding: 1.56px 0 0 3.28px; }
 .preview-page table { transform-origin: 0 0; border: 0 solid #ddd; border-width: 1px 0 0 1px; border-spacing: 0; font: 10px / 11.57px Verdana, sans-serif; color: #000; }
 .preview-page td { padding: 5px; border: 0 solid #ddd; border-width: 0 1px 1px 0; }
-.preview-plain { padding: 124px 5px 90px; font-size: 14px; line-height: 1.19336; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-.preview.preview-text .page-content { place-content: start; }
 :root:has(.preview.preview-office) .status { color: #000; }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
 /* Quick Look puts its symbols two pixels lower than the pages do. */

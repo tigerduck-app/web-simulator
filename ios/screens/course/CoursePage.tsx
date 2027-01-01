@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { IgnoredAssignments, assignments, IgnoredCourses } from '../../lib/assignments';
-import { demo, demoTime, moodleCourse, text, type DemoCourse } from '../../lib/demo';
+import { demo, demoTime, moodleCourse, text, type DemoCourse, type MoodleCourse } from '../../lib/demo';
 import { useFold } from '../../lib/fold';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { changeDays, changedRoom, courseColor, meetingsOn, roomFor, weekCode, type CourseChange, type Meeting } from '../../lib/schedule';
@@ -47,7 +47,7 @@ function changeRows(course: DemoCourse, shown: Meeting | undefined, locale: Loca
     const note = (change: CourseChange) => text(change.note, locale);
     for (const change of held) if (change.kind === 'assessment' && note(change)) add(`${t('course_change_assessment')} · ${note(change)}`);
     for (const change of held) if (change.kind === 'online') add([t('course_change_online'), note(change)].filter(Boolean).join(' · '));
-    for (const change of meetings.flatMap(({ changes }) => changes)) if (change.kind === 'note') add(note(change));
+    for (const change of meetings.flatMap(({ changes }) => changes)) if (change.kind !== 'assessment' && change.kind !== 'online') add(note(change));
     return parts.size ? [{ day, summary: [...parts.keys()].join(' · '), spoken: [...parts.values()].join(' · ') }] : [];
   }).slice(0, 8);
 }
@@ -57,7 +57,6 @@ const OPTIONS: Record<string, string> = { R: k('course_detail_require_option_req
 
 export default function CoursePage({ course, meeting }: { course: DemoCourse; meeting?: Meeting }) {
   const { t, locale } = useLocale();
-  const nav = useNav();
   const open = useBrowser();
   const owner = ownerOf(course);
   const moodle = owner ? undefined : moodleCourse(course.courseNo);
@@ -80,46 +79,53 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
   ];
 
   return (
-    <Page title={text(course.name, locale)} heading="none" className="course-root">
-      <div className="course-stack">
-        <header>
-          <div className="course-title">
-            <Title className="title-2 bold">{text(course.name, locale)}</Title>
-            {moodle ? (
-              <Pressable aria-label={t('a11y_course_detail_open_moodle')} onClick={() => open(moodlePage(`/course/view.php?id=${moodle.moodleId}`))}>
-                <Icon name={sf('arrow.up.right.square')} size={22} />
-              </Pressable>
-            ) : null}
-          </div>
-          {course.withdrawn ? <p className="course-withdrawn">{t('score_grade_withdrew')}</p> : null}
-          <i className="detail-color" style={{ background: courseColor(course) }} />
-        </header>
-        <EmphasisCards
-          place={{ label: t('course_detail_location_label'), value: room, changed: moved !== null }}
-          time={{ label: t('course_detail_time_label'), value: time, spoken: spokenTime, changed: cancelled || meeting?.startsAnew || meeting?.endsAnew }}
-        />
-        <div className="detail-facts">
-          <CopyFact label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} hint={t('course_detail_copy_instructor')} toast={t('course_detail_instructor_copied')} />
-          <CopyFact label={t('course_detail_code_label')} value={course.courseNo} hint={t('course_detail_copy_code')} toast={t('course_detail_code_copied')} />
-          {facts.map(([label, value]) => (value ? <Fact key={label} label={label!} value={value} /> : null))}
+    <CourseBody title={text(course.name, locale)} moodle={moodle}>
+      <header>
+        <div className="course-title">
+          <Title className="title-2 bold">{text(course.name, locale)}</Title>
+          {moodle ? (
+            <Pressable aria-label={t('a11y_course_detail_open_moodle')} onClick={() => open(moodlePage(`/course/view.php?id=${moodle.moodleId}`))}>
+              <Icon name={sf('arrow.up.right.square')} size={22} />
+            </Pressable>
+          ) : null}
         </div>
-        {meeting && changes.length ? (
-          <section className="course-changes">
-            <i className="hairline" />
-            <h2 className="headline">{t('course_detail_changes')}</h2>
-            <div className="course-change-grid subheadline digits">
-              {changes.map((row) => (
-                <div key={row.day}>
-                  <span className="secondary" aria-label={spokenDay(row.day, locale)}>{setText(dayWeekday(row.day, locale))}</span>
-                  <span className="one-line" aria-label={row.spoken}>{setLine(row.summary)}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-        <Unfinished course={course} owner={owner} />
+        {course.withdrawn ? <p className="course-withdrawn">{t('score_grade_withdrew')}</p> : null}
+        <i className="detail-color" style={{ background: courseColor(course) }} />
+      </header>
+      <EmphasisCards
+        place={{ label: t('course_detail_location_label'), value: room, changed: moved !== null }}
+        time={{ label: t('course_detail_time_label'), value: time, spoken: spokenTime, changed: cancelled || meeting?.startsAnew || meeting?.endsAnew }}
+      />
+      <div className="detail-facts">
+        <CopyFact label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} hint={t('course_detail_copy_instructor')} toast={t('course_detail_instructor_copied')} />
+        <CopyFact label={t('course_detail_code_label')} value={course.courseNo} hint={t('course_detail_copy_code')} toast={t('course_detail_code_copied')} />
+        {facts.map(([label, value]) => (value ? <Fact key={label} label={label!} value={value} /> : null))}
       </div>
-      {moodle ? <MoodleSection course={course} push={nav.push} /> : null}
+      {meeting && changes.length ? (
+        <section className="course-changes">
+          <i className="hairline" />
+          <h2 className="headline">{t('course_detail_changes')}</h2>
+          <div className="course-change-grid subheadline digits">
+            {changes.map((row) => (
+              <div key={row.day}>
+                <span className="secondary" aria-label={spokenDay(row.day, locale)}>{setText(dayWeekday(row.day, locale))}</span>
+                <span className="one-line" aria-label={row.spoken}>{setLine(row.summary)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+      <Unfinished course={course} owner={owner} />
+    </CourseBody>
+  );
+}
+
+/** The app's CourseSheet: what a page says of a course, and under it what Moodle has. */
+export function CourseBody({ title, moodle, children }: { title: string; moodle?: MoodleCourse; children: ReactNode }) {
+  return (
+    <Page title={title} heading="none" className="course-root">
+      <div className="course-stack">{children}</div>
+      {moodle ? <MoodleSection moodle={moodle} /> : null}
     </Page>
   );
 }
@@ -156,10 +162,10 @@ function Unfinished({ course, owner }: { course: DemoCourse; owner?: ReturnType<
   );
 }
 
-function MoodleSection({ course, push }: { course: DemoCourse; push: (page: ReactNode) => void }) {
+function MoodleSection({ moodle }: { moodle: MoodleCourse }) {
   const { t, locale } = useLocale();
+  const { push } = useNav();
   const [read] = ReadDiscussions.useValue();
-  const moodle = moodleCourse(course.courseNo)!;
   const summary = summaryOf(moodle, locale);
   const pages: Record<string, () => ReactNode> = {
     announcements: () => <AnnouncementsPage course={moodle} />,
