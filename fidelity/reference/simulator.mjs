@@ -54,6 +54,8 @@ const launchdOf = async (udid) => (await run('pgrep', ['-f', `launchd_sim.*${udi
 function copyKeychain({ dataPath }, variant, save) {
   const live = join(dataPath, 'Library/Keychains'), kept = join(stateOf(variant), 'keychain');
   const [from, to] = save ? [live, kept] : [kept, live];
+  // A state from before the keychain was kept has none.
+  if (!existsSync(from)) return;
   mkdirSync(to, { recursive: true });
   for (const file of ['keychain-2-debug.db', 'keychain-2-debug.db-shm', 'keychain-2-debug.db-wal']) {
     rmSync(join(to, file), { force: true });

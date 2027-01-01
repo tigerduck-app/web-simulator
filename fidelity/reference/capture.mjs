@@ -99,7 +99,7 @@ async function keep(variant, wanted) {
 }
 
 await Promise.all(variants.map(async (variant) => {
-  const wanted = values.missing ? names.filter((name) => !existsSync(`${pathOf(version(), variant, name)}.png`)) : names;
+  const wanted = values.missing ? names.filter((name) => !existsSync(`${pathOf(version(), variant, name)}.json`)) : names;
   try {
     if (!wanted.length) return;
     await withSimulator(variant, async (udid) => {

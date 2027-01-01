@@ -180,7 +180,8 @@ export async function compareScreen(pixels, job, { diff, error } = {}) {
   return { pass, text: lines.join('\n') };
 }
 
-if (import.meta.main) {
+// `import.meta.main` is missing in Node 22, where nothing would be compared and no error shown.
+if (process.argv[1] === import.meta.filename) {
   const { values, jobs } = readArguments();
   const pixels = startPixels();
   for (const job of jobs) {
