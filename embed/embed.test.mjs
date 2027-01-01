@@ -5,6 +5,19 @@ import { bringAndroid, check, host, open, ORIGIN, ready, simulator, visit } from
 const told = (page) => page.evaluate(() => window.told);
 /** The element starts a phone anew that says nothing for 20 seconds: what is to come without that comes before. */
 const SOON = { timeout: 15_000 };
+/** The host asks for something else. */
+const ask = (page, attributes) => page.evaluate((attributes) => {
+  for (const [name, value] of Object.entries(attributes)) document.querySelector('tigerduck-simulator').setAttribute(name, value);
+}, attributes);
+/** Opens a host's page whose time goes by only as the test says, until it has started the phone. */
+async function byTheClock(page) {
+  await page.clock.install();
+  await page.goto('/embed/test.html');
+  await page.waitForTimeout(200);
+  await page.clock.runFor(3000);
+}
+/** The name of the tab that is open. */
+const tabOf = (frame) => frame.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent);
 
 check('shows the screen that its host asked for while it was starting', async (t) => {
   // As soon as it starts: a moment later it may be ready with the first screen.
@@ -36,7 +49,7 @@ check('shows the last of two screens asked for in a row', async (t) => {
   await ready(page, SOON);
   await page.waitForTimeout(2500);
   assert.equal(await frame.evaluate(() => document.querySelectorAll('.sheet').length), 0);
-  assert.match(await frame.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Library/);
+  assert.match(await tabOf(frame), /Library/);
   assert.deepEqual(await told(page), ['ready']);
   assert.deepEqual(wrong, []);
 });
@@ -71,7 +84,7 @@ check('covers the start of another screen with its picture', async (t) => {
   await page.clock.resume();
   await ready(page);
   assert.equal(await page.evaluate(() => window.shownEarly), false);
-  assert.match(await frame.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Library/);
+  assert.match(await tabOf(frame), /Library/);
 });
 
 check('shows a screen again that its host left and came back to at once', async (t) => {
@@ -84,16 +97,15 @@ check('shows a screen again that its host left and came back to at once', async 
     await fades;
     phone.setAttribute('screen', 'home');
   });
-  await page.waitForFunction(() => document.querySelector('tigerduck-simulator[data-ready]'));
+  await page.waitForSelector('tigerduck-simulator[data-ready]');
   await page.waitForTimeout(500);
   assert.equal(await page.locator('tigerduck-simulator[data-ready]').count(), 1);
   assert.deepEqual(await told(page), ['ready']);
 });
 
 check('rests while its host shows something else', async (t) => {
-  const page = await visit(t, '/embed/test.html?lang=en&screen=library', { glass: true });
+  const page = await host(t, '?lang=en&screen=library', { glass: true });
   const frame = await simulator(page);
-  await ready(page);
   const changes = () => frame.evaluate(() => new Promise((done) => {
     let count = 0;
     const watch = new MutationObserver((list) => (count += list.length));
@@ -106,22 +118,18 @@ check('rests while its host shows something else', async (t) => {
   await page.waitForTimeout(1000);
   assert.equal(await changes(), 0);
   // Another language and screen wait too.
-  await page.evaluate(() => {
-    const phone = document.querySelector('tigerduck-simulator');
-    phone.setAttribute('lang', 'zh');
-    phone.setAttribute('screen', 'mail');
-  });
+  await ask(page, { lang: 'zh', screen: 'mail' });
   assert.equal(await changes(), 0);
   assert.deepEqual(await told(page), ['ready']);
   await page.evaluate(() => scrollTo(0, 0));
   await page.waitForFunction(() => window.told.length === 2 && document.querySelector('tigerduck-simulator[data-ready]'));
-  assert.match(await frame.evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /信箱/);
+  assert.match(await tabOf(frame), /信箱/);
 });
 
 check('changes the screen although its picture does not come', async (t) => {
   const page = await host(t, '?lang=en');
   await page.route('**/posters/*/library.webp', () => {});
-  await page.evaluate(() => document.querySelector('tigerduck-simulator').setAttribute('screen', 'library'));
+  await ask(page, { screen: 'library' });
   await page.waitForFunction(() => window.told.length === 2, undefined, SOON);
 });
 
@@ -174,7 +182,7 @@ check('tells of its first screen although its host changed its mind while it was
   await page.waitForFunction(() => window.said === 1);
   await page.waitForTimeout(500);
   assert.deepEqual(await told(page), []);
-  await page.evaluate(() => document.querySelector('tigerduck-simulator').setAttribute('screen', 'home'));
+  await ask(page, { screen: 'home' });
   await ready(page, SOON);
   assert.equal(await page.evaluate(() => window.said), 1);
 });
@@ -201,12 +209,9 @@ check('starts anew one that hangs, although it answered an earlier ping', async 
     starts += 1;
     return route.fulfill({ contentType: 'text/html', body: "<script>const say = (event) => parent.postMessage({ type: 'tigerduck-simulator', event }, '*'); addEventListener('message', () => say('pong')); say('ready');</script>" });
   });
-  await page.clock.install();
-  await page.goto('/embed/test.html');
-  await page.waitForTimeout(200);
-  await page.clock.runFor(3000);
+  await byTheClock(page);
   await ready(page);
-  await page.evaluate(() => document.querySelector('tigerduck-simulator').setAttribute('screen', 'library'));
+  await ask(page, { screen: 'library' });
   for (let i = 0; i < 6; i += 1) {
     await page.waitForTimeout(100);
     await page.clock.runFor(5000);
@@ -220,7 +225,7 @@ check('shows the way inside its host, and takes a touch only at its end', async 
     const { shadowRoot, dataset } = document.querySelector('tigerduck-simulator');
     return { shown: 'ready' in dataset, touch: getComputedStyle(shadowRoot.querySelector('iframe')).pointerEvents, poster: shadowRoot.querySelector('.poster').src.split('/').at(-1), told: window.told.join() };
   });
-  await page.waitForFunction(() => document.querySelector('tigerduck-simulator')?.hasAttribute('data-ready'));
+  await page.waitForSelector('tigerduck-simulator[data-ready]');
   assert.deepEqual(await phone(), { shown: true, touch: 'none', poster: 'home.webp', told: '' });
   await page.waitForFunction(() => window.told.length);
   assert.deepEqual(await phone(), { shown: true, touch: 'auto', poster: 'home.webp', told: 'ready' });
@@ -231,10 +236,7 @@ const goTo = async (page, screen, attributes = {}) => {
   const frame = await simulator(page);
   await frame.evaluate(() => (document.querySelector('#app .look').isOld = true));
   const before = (await told(page)).filter((name) => name === 'ready').length;
-  await page.evaluate(([screen, attributes]) => {
-    const phone = document.querySelector('tigerduck-simulator');
-    for (const [name, value] of Object.entries({ ...attributes, screen })) phone.setAttribute(name, value);
-  }, [screen, attributes]);
+  await ask(page, { ...attributes, screen });
   await page.waitForFunction((before) => window.told.filter((name) => name === 'ready').length > before, before);
   return frame.evaluate(() => (document.querySelector('#app .look').isOld ? 'went on' : 'started again'));
 };
@@ -313,7 +315,7 @@ check('shows only the steps that are left on the way to a screen', async (t) => 
 
 check('tells its host of Escape also on the way to a screen', async (t) => {
   const page = await visit(t, '/embed/test.html?lang=en&screen=mail-compose&interval=1500');
-  await page.waitForFunction(() => document.querySelector('tigerduck-simulator')?.hasAttribute('data-ready'));
+  await page.waitForSelector('tigerduck-simulator[data-ready]');
   await page.evaluate(() => document.querySelector('tigerduck-simulator').shadowRoot.querySelector('iframe').focus());
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.told.length);
@@ -327,7 +329,7 @@ check('does not take the end of one language for that of the next', async (t) =>
   // Its first language is ready just as the host asks for the second.
   await page.route('**/ios/?*', (route) => route.fulfill({ contentType: 'text/html', body: "<script>const say = (event, lang) => parent.postMessage({ type: 'tigerduck-simulator', event, screen: 'library', lang }, '*'); let asked = 0; addEventListener('message', ({ data }) => { if (data.screen) say('ready', ++asked > 1 ? data.lang : 'en'); }); say('playing', 'en');</script>" }));
   await page.goto('/embed/test.html?lang=en&screen=library&interval=900');
-  await page.waitForFunction(() => document.querySelector('tigerduck-simulator')?.hasAttribute('data-ready'));
+  await page.waitForSelector('tigerduck-simulator[data-ready]');
   await page.evaluate(() => {
     window.said = [];
     addEventListener('message', ({ data }) => window.said.push(data.lang));
@@ -339,7 +341,7 @@ check('does not take the end of one language for that of the next', async (t) =>
 
 check('leaves the way to a screen also where only the edge of the phone is in the window', async (t) => {
   const page = await visit(t, '/embed/test.html?lang=en&screen=mail-compose&interval=300');
-  await page.waitForFunction(() => document.querySelector('tigerduck-simulator')?.hasAttribute('data-ready'));
+  await page.waitForSelector('tigerduck-simulator[data-ready]');
   await page.evaluate(() => {
     const phone = document.querySelector('tigerduck-simulator');
     scrollBy(0, phone.getBoundingClientRect().bottom - 4);
@@ -353,7 +355,7 @@ check('leaves the way to a screen also where only the edge of the phone is in th
 
 check('leaves the way to a screen for another one at once', async (t) => {
   const page = await visit(t, '/embed/test.html?lang=en&screen=mail-compose&interval=30000');
-  await page.waitForFunction(() => document.querySelector('tigerduck-simulator')?.hasAttribute('data-ready'));
+  await page.waitForSelector('tigerduck-simulator[data-ready]');
   await page.evaluate(() => {
     const phone = document.querySelector('tigerduck-simulator');
     phone.setAttribute('screen', 'library');
@@ -361,7 +363,7 @@ check('leaves the way to a screen for another one at once', async (t) => {
   });
   await page.waitForFunction(() => window.told.length, undefined, SOON);
   assert.deepEqual(await told(page), ['ready']);
-  assert.match(await (await simulator(page)).evaluate(() => document.querySelector('.tabbar-tab[aria-selected="true"]').textContent), /Library/);
+  assert.match(await tabOf(await simulator(page)), /Library/);
 });
 
 check('is ready where the browser draws no frames', async (t) => {
@@ -375,11 +377,8 @@ check('is ready where the browser draws no frames', async (t) => {
 check('gives up on a simulator only while its host shows', async (t) => {
   const page = await open(t);
   await page.route('**/ios/?*', (route) => route.fulfill({ contentType: 'text/html', body: '' }));
-  await page.clock.install();
   await page.addInitScript(() => Object.defineProperty(document, 'hidden', { get: () => window.away ?? true }));
-  await page.goto('/embed/test.html');
-  await page.waitForTimeout(200);
-  await page.clock.runFor(3000);
+  await byTheClock(page);
   await simulator(page);
   await page.clock.runFor(120_000);
   assert.deepEqual(await told(page), []);
@@ -429,10 +428,7 @@ check('tells one again that started anew with another screen', async (t) => {
 check('stays stopped, also one that was still starting', async (t) => {
   const page = await open(t);
   await page.route('**/ios/?*', (route) => route.fulfill({ contentType: 'text/html', body: '' }));
-  await page.clock.install();
-  await page.goto('/embed/test.html');
-  await page.waitForTimeout(200);
-  await page.clock.runFor(3000);
+  await byTheClock(page);
   await simulator(page);
   await page.evaluate(() => document.querySelector('tigerduck-simulator').stop());
   for (const top of [5000, 0]) {
@@ -511,9 +507,8 @@ check('keeps a platform within its own site', async (t) => {
 });
 
 check('keeps the last of two languages', async (t) => {
-  const page = await visit(t, '/embed/test.html?lang=en');
+  const page = await host(t, '?lang=en');
   const frame = await simulator(page);
-  await ready(page);
   await page.evaluate(async () => {
     const one = document.querySelector('tigerduck-simulator');
     one.setAttribute('screen', 'mail-reply');
