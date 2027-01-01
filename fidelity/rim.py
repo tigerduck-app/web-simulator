@@ -19,6 +19,8 @@ SEARCH = range(-105, 106, 30)
 AGREES = 0.45
 SURE = 0.75
 ROUND = 1e4
+# How many times fainter than the strongest edge of a line another may be.
+FAINTER = 2.5
 REPEATS = 20
 
 
@@ -57,19 +59,18 @@ def read(picture, places):
     return map_coordinates(picture, places, order=1, mode="nearest")
 
 
-def edges(picture, box, reach):
-    steps, outer = picture
+def edges(steps, box, reach):
     points, out = outline(box)
     wide = (reach[0] * np.abs(out[0]) + reach[1] * np.abs(out[1]))[:, None]
     share = np.linspace(-1, 1, 121)
     x, y = (points[i][:, None] + out[i][:, None] * wide * share for i in (0, 1))
-    found = np.abs(steps((y, x), out)) / (wide / 60) * np.exp(-(share**2))
+    found = np.abs(steps((y, x))) / (wide / 60) * np.exp(-(share**2))
     strong = np.nan_to_num(found).max(1, keepdims=True)
     # The outermost of the strong ones: a rim is a line, and has an edge on each side, and what it covers shows an edge
     # inside. An icon beside it is stronger still.
     strong = np.minimum(strong, 1.5 * np.median(strong))
     peak = np.zeros(found.shape, bool)
-    peak[:, 1:-1] = (found[:, 1:-1] >= found[:, :-2]) & (found[:, 1:-1] > found[:, 2:]) & (found[:, 1:-1] > strong / outer)
+    peak[:, 1:-1] = (found[:, 1:-1] >= found[:, :-2]) & (found[:, 1:-1] > found[:, 2:]) & (found[:, 1:-1] > strong / FAINTER)
     seen = peak.any(1) & (strong[:, 0] > 1)
     at = np.clip(peak.shape[1] - 1 - peak[:, ::-1].argmax(1), 1, len(share) - 2)
     before, there, after = (found[np.arange(len(at)), at + i] for i in (-1, 0, 1))
@@ -102,12 +103,10 @@ def best(steps, guesses, reaches):
 
 
 def steps(picture, behind, known):
-    """What tells an edge in it, and how many times fainter than the strongest one may be. Where it is known what lay there
-    before, only what the shape changes counts."""
+    """What tells an edge in it. Where it is known what lay there before, only what the shape changes counts."""
     soft, own = gaussian_filter(picture, 0.8), gaussian_filter(np.where(known, picture - behind, 0), 0.8)
     sure = known.astype(np.float32)
-    tell = lambda places, _: np.gradient(np.where((read(sure, places) > 0.99).all(1)[:, None], read(own, places), read(soft, places)), axis=1)
-    return tell, 2.5
+    return lambda places: np.gradient(np.where((read(sure, places) > 0.99).all(1)[:, None], read(own, places), read(soft, places)), axis=1)
 
 
 def roughly(pictures, times, rests):
