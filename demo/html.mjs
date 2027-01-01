@@ -7,16 +7,17 @@ const TAGS = new Set([
   'a', 'b', 'br', 'code', 'pre', 'div', 'em', 'h2', 'h4', 'li', 'ol', 'p', 'span', 'strong', 'ul',
   'table', 'thead', 'tbody', 'tr', 'th', 'td',
 ]);
-const VOID_TAGS = new Set(['br']);
 // A link becomes a name for its address, which the page's own browser shows, and the site fetches
 // nothing from other servers, so these are dropped quietly.
 const DROPPED_ATTRIBUTES = new Set(['href', 'style']);
 
+/** An attribute's value, or '' where there is none. */
+const attribute = (node, name) => node.attrs.find((one) => one.name === name)?.value ?? '';
 const escapeText = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** What `<a>` carries: the address of a web page, never as a link the browser would follow. */
 function linkAttributes(node) {
-  const href = node.attrs.find((attribute) => attribute.name === 'href')?.value ?? '';
+  const href = attribute(node, 'href');
   return URL.canParse(href) && /^https?:$/.test(new URL(href).protocol) ? ` role="link" tabindex="0" data-url="${escapeText(new URL(href).href)}"` : '';
 }
 
@@ -25,7 +26,7 @@ const STYLES = new Set(['border', 'border-collapse', 'color', 'font-family', 'pa
 const STYLE_VALUE = /^[#\w .,%-]+$/;
 
 function styleAttribute(node, where) {
-  const styles = (node.attrs.find((attribute) => attribute.name === 'style')?.value ?? '').split(';').filter((style) => style.trim());
+  const styles = attribute(node, 'style').split(';').filter((style) => style.trim());
   const kept = styles.map((style) => {
     const [name, value = ''] = style.split(/:(.*)/s).map((part) => part.trim());
     if (!STYLES.has(name) || !STYLE_VALUE.test(value)) throw new Error(`${where}: the style "${style.trim()}" is not allowed`);
@@ -43,16 +44,16 @@ function rewrite(nodes, where, found) {
       if (node.nodeName === '#text') return escapeText(node.value);
       if (node.nodeName === '#comment') return '';
       if (node.tagName === 'img') {
-        const [src, alt] = ['src', 'alt'].map((name) => node.attrs.find((attribute) => attribute.name === name)?.value ?? '');
+        const [src, alt] = [attribute(node, 'src'), attribute(node, 'alt')];
         const own = OWN_PICTURE.test(src);
         if (!own) found.images += 1;
         // Without its address, which the app blocks too, an image shows its words.
         return found.looks ? `<img${own ? ` src="${src}"` : ''} alt="${escapeText(alt)}">` : '';
       }
       if (!TAGS.has(node.tagName)) throw new Error(`${where}: <${node.nodeName}> is not allowed`);
-      const unknown = node.attrs.find((attribute) => !DROPPED_ATTRIBUTES.has(attribute.name));
+      const unknown = node.attrs.find(({ name }) => !DROPPED_ATTRIBUTES.has(name));
       if (unknown) throw new Error(`${where}: <${node.tagName} ${unknown.name}> is not allowed`);
-      if (VOID_TAGS.has(node.tagName)) return `<${node.tagName}>`;
+      if (node.tagName === 'br') return '<br>';
       return `<${node.tagName}${node.tagName === 'a' ? linkAttributes(node) : ''}${found.looks ? styleAttribute(node, where) : ''}>${rewrite(node.childNodes, where, found)}</${node.tagName}>`;
     })
     .join('');

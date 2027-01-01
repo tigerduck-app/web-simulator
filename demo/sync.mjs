@@ -4,12 +4,11 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { takeBodies } from './files.mjs';
 import { stripDemo } from './html.mjs';
 import { qrModules } from './qr.mjs';
 
-const OUT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const OUT_DIR = import.meta.dirname;
 const ROOT = path.dirname(OUT_DIR);
 
 function fail(message) {
@@ -99,18 +98,19 @@ for (const [room, forms] of Object.entries(readJson(path.join(repo, 'swift/Tiger
 const keys = usedKeys();
 const strings = { zh: pickStrings(zh, keys, 'zh-Hant.json'), en: pickStrings(en, keys, 'en.json') };
 
-writeFileSync(path.join(OUT_DIR, 'demo.json'), `${JSON.stringify(data, null, 1)}\n`);
+const write = (name, value) => writeFileSync(path.join(OUT_DIR, name), `${JSON.stringify(value, null, 1)}\n`);
+write('demo.json', data);
 const FILES = path.join(OUT_DIR, 'files');
 mkdirSync(FILES, { recursive: true });
 for (const name of readdirSync(FILES)) if (!bodies.has(name)) rmSync(path.join(FILES, name));
 for (const [name, body] of bodies) writeFileSync(path.join(FILES, name), body);
-writeFileSync(path.join(OUT_DIR, 'academic-calendar.json'), `${JSON.stringify({ terms: days(calendar.terms), holidays: days(calendar.holidays) }, null, 1)}\n`);
-writeFileSync(path.join(OUT_DIR, 'short-names.json'), `${JSON.stringify(shortNames, null, 1)}\n`);
-writeFileSync(path.join(OUT_DIR, 'club-keywords.json'), `${JSON.stringify(clubKeywords, null, 1)}\n`);
-writeFileSync(path.join(OUT_DIR, 'about.json'), `${JSON.stringify(about, null, 1)}\n`);
+write('academic-calendar.json', { terms: days(calendar.terms), holidays: days(calendar.holidays) });
+write('short-names.json', shortNames);
+write('club-keywords.json', clubKeywords);
+write('about.json', about);
 // For whoever asks which release the phone follows, without starting one.
 writeFileSync(path.join(OUT_DIR, '../public/ios/version.json'), `${JSON.stringify({ version: about.version, build: about.build })}\n`);
-writeFileSync(path.join(OUT_DIR, 'licenses.json'), `${JSON.stringify(licenses, null, 1)}\n`);
+write('licenses.json', licenses);
 const ICONS = path.join(OUT_DIR, 'app-icons');
 const previews = path.join(repo, 'swift/AppIcons/Previews.xcassets');
 mkdirSync(ICONS, { recursive: true });
@@ -123,5 +123,5 @@ for picture in sys.argv[2:]:
     image = Image.open(picture)
     image.save(Path(sys.argv[1], Path(picture).stem + '.avif'), quality=90, subsampling='4:4:4', speed=2, icc_profile=image.info.get('icc_profile'))
 `, ICONS, ...pictures]);
-writeFileSync(path.join(OUT_DIR, 'strings.json'), `${JSON.stringify(strings, null, 1)}\n`);
+write('strings.json', strings);
 console.log(`demo.json: anchored on ${data.anchor}; strings.json: ${keys.length} keys; files: ${bodies.size}`);
