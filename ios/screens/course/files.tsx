@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { picturesLater } from '../../lib/background';
 import { later } from '../../lib/later';
+import { withMark } from '../../lib/phoneState';
 import { busy } from '../../lib/springs';
 import { useShows } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
@@ -62,7 +63,7 @@ export function useFiles() {
   return {
     has: (item: FileRef) => downloads.has(fileKey(item)),
     download,
-    remove: (item: FileRef) => setDownloads((all) => new Set([...all].filter((key) => key !== fileKey(item)))),
+    remove: (item: FileRef) => setDownloads((all) => withMark(all, fileKey(item), false)),
     open: (item: FileRef) => {
       download(item);
       show(item.file);

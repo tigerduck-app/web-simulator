@@ -3,6 +3,7 @@ import { useClubSubscriptions, type ClubOccurrence } from '../../lib/clubs';
 import { IgnoredCourses } from '../../lib/assignments';
 import { text, type DemoCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
+import { withMark } from '../../lib/phoneState';
 import { sf } from '../../ui/Icon';
 import { NavStack } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
@@ -54,8 +55,7 @@ export function useCourseMenu(): (course: DemoCourse) => MenuSection[] {
   const { term, names, renameCourse, setColor, deleteCourse } = useClassTables();
   const courses = useSchoolCourses(term);
   const [ignored, setIgnored] = IgnoredCourses.useValue();
-  const ignore = (courseNo: string, on: boolean) =>
-    setIgnored((all) => new Set(on ? [...all, courseNo] : [...all].filter((other) => other !== courseNo)));
+  const ignore = (courseNo: string, on: boolean) => setIgnored((all) => withMark(all, courseNo, on));
 
   return (course) => {
     const { courseNo } = course;
