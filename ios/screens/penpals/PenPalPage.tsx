@@ -108,11 +108,11 @@ function AssignmentRow({ item, onClick }: { item: SharedAssignment; onClick: () 
   const left = past ? '' : relative(t, item.due - now);
   return (
     <Row navigates className="pen-pal-assignment" label={[item.title, item.courseName, left, `${spokenShortDate(item.due, locale, now)} ${hhmm(item.due)}`, past && t('assignment_status_overdue')].filter(Boolean).join(', ')} onClick={onClick}>
+      <Ribbon status={past ? 'overdue' : undefined} />
       <span className="pen-pal-due">
         <span className="home-line"><LinesSpan className="home-name">{item.title}</LinesSpan><span className="caption">{left}</span></span>
         <span className="home-line caption secondary"><span className="one-line">{setLine(item.courseName)}</span><span>{dateTime(item.due, now)}</span></span>
       </span>
-      <Ribbon status={past ? 'overdue' : undefined} />
     </Row>
   );
 }

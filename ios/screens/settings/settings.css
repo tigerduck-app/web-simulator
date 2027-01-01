@@ -157,7 +157,7 @@
 @keyframes news-in { from { opacity: 0; transform: translateY(12px); } }
 @keyframes news-turn { from { opacity: 0; } }
 [data-instant] .news-items > div { animation: none; }
-[data-turned] > :is(.news-back, .news-go > span) { animation: news-turn 0.4s; }
+[data-turned] > .news-back, [data-turned] > .news-go > span { animation: news-turn 0.4s; }
 @media (prefers-reduced-motion: reduce) { .news-items > div, .news-back, .news-go > span, .news-dots i, .news-dots i::after { animation: none !important; transition: none !important; } }
 .news-dots { position: absolute; left: 0; right: 0; bottom: 132.33px; height: 7px; margin: 0 auto; }
 .news-dots i, .news-dots i::after { position: absolute; left: 0; top: 0; width: 7px; height: 7px; border-radius: 50%; background: light-dark(rgb(60 60 67 / 0.18), rgb(235 235 245 / 0.16)); }

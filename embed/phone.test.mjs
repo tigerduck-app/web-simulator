@@ -1127,6 +1127,17 @@ check('lets one finger at a time hold a tab, and none that the keys have moved m
   await rests(page);
   assert.equal(await left(), 0, 'both lie in the row again');
 
+  // Let go of where it was, it still goes down on its plate.
+  await point('pointerdown', 1, ...first);
+  await page.waitForFunction(() => Number(document.querySelector('[data-held]')?.style.getPropertyValue('--held')) > 0.9);
+  const goes = await page.evaluate(async ([x, y]) => {
+    window.point('pointerup', 1, x, y);
+    await window.frames2();
+    return Number(document.querySelector('[data-held]')?.style.getPropertyValue('--held') ?? 0);
+  }, first);
+  assert.ok(goes > 0.1, `its plate is at ${goes}`);
+  await rests(page);
+
   await point('pointerdown', 1, ...first);
   await page.locator('[data-held]').waitFor();
   await tabs.nth(1).getByRole('group').press('ArrowRight');
@@ -1156,7 +1167,33 @@ check('closes a popover that still opens, and gives its place in the page back',
 
 check('keeps the keys out of the months beside the one that shows', async (t) => {
   const page = await phone(t, 'calendar');
-  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.pager-page[aria-hidden="true"] button, .pager-page[inert] button')].every((button) => (button.focus(), document.activeElement !== button))));
+  const [beside, taken] = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('.pager-page')].filter((month) => Math.abs(month.getBoundingClientRect().left) > 100).flatMap((month) => [...month.querySelectorAll('button')]);
+    return [buttons.length, buttons.filter((button) => (button.focus(), document.activeElement === button)).length];
+  });
+  assert.ok(beside > 20, 'there are months beside it');
+  assert.equal(taken, 0);
+});
+
+check('counts no page beyond the last release, however fast a finger goes on', async (t) => {
+  const page = await phone(t, 'settings-whats-new');
+  const [count, beyond] = await page.evaluate(async () => {
+    const dots = document.querySelector('.news-dots');
+    const count = Number(/of (\d+)/.exec(dots.ariaLabel)[1]);
+    const seen = new Set();
+    const watch = new MutationObserver(() => seen.add(Number(/Page (\d+)/.exec(dots.ariaLabel)[1])));
+    watch.observe(dots, { attributeFilter: ['aria-label'] });
+    window.point('pointerdown', 1, 380, 400);
+    for (let x = 340; x >= 20; x -= 80) {
+      await new Promise(requestAnimationFrame);
+      window.point('pointermove', 1, x, 400);
+    }
+    window.point('pointerup', 1, 20, 400);
+    await new Promise((done) => setTimeout(done, 900));
+    return [count, [...seen].filter((one) => one > count)];
+  });
+  assert.ok(count > 20);
+  assert.deepEqual(beyond, []);
 });
 
 check('moves the sections of Home and what is in them each by its own hold', async (t) => {

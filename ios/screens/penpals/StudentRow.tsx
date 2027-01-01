@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { DEFAULT, useListMotion } from '../../lib/listMotion';
 import { useLocale } from '../../lib/i18n';
 import { Avatar } from '../../ui/Avatar';
+import { setLine } from '../../ui/Lines';
 import { List } from '../../ui/list';
 import { Pressable } from '../../ui/Pressable';
 import './penpals.css';
@@ -31,7 +32,7 @@ export function StudentRow({ studentId, name, note, label, action, onAction }: {
     <div className="list-row request-sent" data-item={studentId}>
       <Avatar name={name} studentId={studentId} size={44} />
       <span role="group" aria-label={label}>
-        <span>{name ?? studentId}</span>
+        <span>{setLine(name ?? studentId)}</span>
         {name || note ? <span className="footnote digits">{[name && studentId, note].filter(Boolean).join(' · ')}</span> : null}
       </span>
       <Pressable className="small-button bordered subheadline" onClick={onAction}>{action}</Pressable>

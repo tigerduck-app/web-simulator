@@ -40,7 +40,8 @@ export function Pager({ ref, start, count, height, onPage, onVisible, children }
   const within = (at: number) => Math.min((last - start) * WIDTH, Math.max((first - start) * WIDTH, at));
 
   useEffect(() => offset.on('change', (at) => {
-    const now = { page: start + Math.round(at / WIDTH), first: start + Math.floor((at + 0.5) / WIDTH), last: start + Math.ceil((at - 0.5) / WIDTH) };
+    // Thrown past an end, it may swing beyond the middle of a page that is not there.
+    const now = { page: start + Math.round(within(at) / WIDTH), first: start + Math.floor((at + 0.5) / WIDTH), last: start + Math.ceil((at - 0.5) / WIDTH) };
     const last = seen.current;
     seen.current = now;
     if (now.page !== last.page) {

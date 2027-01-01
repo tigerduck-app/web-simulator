@@ -136,9 +136,8 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
         cancelAnimationFrame(frame);
         holds.current = false;
         if (back) target = index;
-        void animateTo(held, 0, spring('lands'));
         const lands = nodes.map((_, place) => go(place, wayOf(arrangement, slots, index, target, place), place === index ? 'lands' : 'makesRoom'));
-        void Promise.all(lands).then(() => isOver() || over(true));
+        void Promise.all([animateTo(held, 0, spring('lands')), ...lands]).then(() => isOver() || over(true));
       },
     };
   };
