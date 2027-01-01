@@ -24,9 +24,7 @@
   --fill: rgb(120 120 128 / 0.2);
   --fill-2: rgb(120 120 128 / 0.16);
   --fill-3: rgb(118 118 128 / 0.12);
-  --fill-4: rgb(116 116 128 / 0.08);
   --gray: #8e8e93;
-  --gray-3: light-dark(#c7c7cc, #48484a);
   --empty-cell: rgb(0 0 0 / 0.05);
   --accent: #007aff;
   --picked: var(--accent);
@@ -43,7 +41,6 @@
   --orange: #ff8d28;
   --green: #34c759;
   --indigo: #6155f5;
-  --blue: #007aff;
   --red-text: #d70015;
   --change-ink: #7c2d12;
   --assessment: #a8473f;
@@ -82,7 +79,6 @@
   --fill: rgb(120 120 128 / 0.36);
   --fill-2: rgb(120 120 128 / 0.32);
   --fill-3: rgb(118 118 128 / 0.24);
-  --fill-4: rgb(118 118 128 / 0.18);
   --empty-cell: rgb(255 255 255 / 0.1);
   --red: #ff453a;
   --red-on-glass: #ff5c5f;
@@ -97,7 +93,6 @@
   --orange: #ff9230;
   --green: #30d158;
   --indigo: #6d7cff;
-  --blue: #0a84ff;
   --red-text: #ff7a72;
   --change-ink: #fdba74;
   --assessment: #efaaa2;

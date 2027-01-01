@@ -70,7 +70,6 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .tt-tiles .tt-empty { background: none; }
 .tt-pastel { border-radius: calc(4px * var(--smooth)); }
 .tt-pastel:not([data-state='cancelled']) { --text: #1a1a1a; --text-2: rgb(26 26 26 / 0.8); --change-ink: #7c2d12; --assessment: #a8473f; --tint-red: #af3427; }
-.tt-pastel:not([data-state='withdrawn']) { color: var(--text); }
 .tt-course.tt-pastel { border-radius: 0; }
 .tt-tile { position: absolute; left: 0; right: 0; height: 52px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
 /* Between its tiles a held course shows the bands behind it. */
@@ -115,7 +114,6 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .scanner { --glass-look: dark; background: #000; color: #fff; --label: #fff; --glass: rgb(255 255 255 / 0.122); --glass-line: 0 0 transparent;
   --glass-shadow: inset 0 0.34px rgb(255 255 255 / 0.085), inset 0 0.67px rgb(255 255 255 / 0.07), inset 0 1px rgb(255 255 255 / 0.07), inset 0 4px 4px -3px rgb(255 255 255 / 0.075),
     inset 0 -0.34px rgb(255 255 255 / 0.085), inset 0 -0.67px rgb(255 255 255 / 0.07), inset 0 -1px rgb(255 255 255 / 0.07), inset 0 -4px 4px -3px rgb(255 255 255 / 0.075); }
-.sheet .scanner .page-bar { top: 62px; height: 54px; padding-top: 4px; }
 .sheet .scanner .page-title { top: 4px; }
 .scanner-sources { position: absolute; bottom: 50px; left: 0; right: 0; display: flex; justify-content: center; gap: 16px; transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 /* They stand on iOS's keyboard, which a link is typed with. */

@@ -13,7 +13,6 @@
   0 0 0 0.34px rgb(0 0 0 / 0.1), 0 0 0 0.67px rgb(0 0 0 / 0.067), 0 7px 30px rgb(0 0 0 / 0.114),
   -0.34px 0 rgb(0 0 0 / 0.255), 0.34px 0 rgb(0 0 0 / 0.255), -0.67px 0 rgb(0 0 0 / 0.153), 0.67px 0 rgb(0 0 0 / 0.153); }
 .sheet-low { corner-shape: var(--capsule); }
-.sheet-full { inset: 0; }
 .sheet .nav-page { background: var(--sheet-bg, var(--bg)); }
 .sheet-grabber { touch-action: none; position: absolute; z-index: 12; top: -4px; left: 151px; width: 100px; height: 24px; transition: opacity 0.25s; }
 /* A sheet under another one shows none. */

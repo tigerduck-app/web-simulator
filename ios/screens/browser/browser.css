@@ -105,7 +105,6 @@
 .browser-row + .browser-row { margin-top: 0.33px; }
 .browser-row + .browser-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; border-top: 0.33px solid var(--separator); }
 .browser-row .segmented { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-:root[data-theme='dark'] .browser-row .segmented { --segment: #717178; }
 .browser-row .segmented button { padding: 0 9px; }
 .browser-row .segmented button:lang(en) { padding: 0 9.75px; }
 .browser-actions .browser-row { justify-content: flex-start; }
