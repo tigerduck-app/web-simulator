@@ -396,5 +396,23 @@
       {"name": "subject as the copies unfold", "step": 4, "still": 3, "way": "y", "strip": [50, 290, 28, 42], "select": ".compose-line[data-item='subject']"},
       {"name": "subject as the copies fold", "step": 6, "still": 3, "way": "y", "strip": [50, 290, 28, 42], "select": ".compose-line[data-item='subject']"}
     ]
+  },
+  "term-menu": {
+    "steps": [{"tab": "feature_class_table_short"}, {"wait": 4000}, {"press": {"label": "115", "match": "contains", "kind": "button"}, "ms": 200}, {"wait": 700}, {"tap": {"label": "114-2", "kind": "button"}}, {"wait": 900}],
+    "follow": [
+      {"name": "term's menu as it pours out", "step": 2, "still": 1, "way": ["left", "right", "top", "bottom"], "strip": [0, 100, 330, 260], "pours": [16, 128, 80.33, 34.33], "select": ".tt-term, .menu-glass"}
+    ]
+  },
+  "switcher-menu": {
+    "steps": [{"tab": "feature_class_table_short"}, {"wait": 4000}, {"press": "a11y_class_table_switch", "ms": 200}, {"wait": 700}, {"tap": {"demo": "classmates.0.nickname"}}, {"wait": 900}],
+    "follow": [
+      {"name": "switcher's menu as it pours out", "step": 2, "still": 1, "way": ["left", "right", "top"], "strip": [80, 100, 322, 500], "pours": [192, 135, 194, 20.33], "select": ".tt-switcher, .menu-glass"}
+    ]
+  },
+  "picker-menu": {
+    "steps": [{"tab": "feature_more_short"}, {"tap": {"key": "feature_settings", "kind": "button"}}, {"waitFor": "settings_section_account"}, {"wait": 2000}, {"press": {"key": "settings_color_theme", "match": "prefix", "kind": "button"}, "ms": 200}, {"wait": 700}],
+    "follow": [
+      {"name": "picker's menu as it pours out", "step": 4, "still": 3, "way": ["left", "right", "top", "bottom"], "strip": [60, 470, 342, 240], "pours": [242, 620.67, 124, 20.33], "select": ".list-picked, .menu-glass"}
+    ]
   }
 }

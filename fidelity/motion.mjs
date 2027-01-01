@@ -209,6 +209,8 @@ function moves(one, curve, leaves, letsGo) {
     const [down, up] = [begun(points).slice(0, held), begun(points).slice(held)];
     return up.length > 1 ? [down, [[letsGo, down.at(-1)[1]], ...up]] : [down];
   }
+  // One without glass does not swell, and its menu is first seen on its way.
+  if (one.pours && pours === 1) return [[[points[1][0], null], ...points.slice(1)]];
   // One that goes back into its button does not wait.
   if (!one.pours || pours < 2 || points[pours][0] - points[1][0] < SWELLS) return [points];
   // Its first pictures are too small to read, so that it is first seen on its way.
