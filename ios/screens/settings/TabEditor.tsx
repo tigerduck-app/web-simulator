@@ -36,6 +36,10 @@ export function TabEditor() {
     setTabs((all) => onto(all, id as Feature, to as Feature));
   }, HOLD_MS);
   useArrival(body);
+  const change = (to: (all: Feature[]) => Feature[]) => {
+    finish();
+    setTabs(to);
+  };
 
   const more = addable(tabs);
   return (
@@ -63,7 +67,7 @@ export function TabEditor() {
             <div key={id} data-mark={t(FEATURES[id].title)} className="tab-preview" {...item(id)}>
               {/* The remove button lies beside it, not in it: Chrome gives a finger near a button to that one rather than to what it lies in. */}
               <div className="tab-handle" role="group" tabIndex={0} aria-label={t(FEATURES[id].title)} {...handle(id)}><TabIcon name={FEATURES[id].icon} size={20} /><Shrunk className="caption-2">{t(FEATURES[id].title)}</Shrunk></div>
-              <RemoveBadge className="tab-remove" aria-label={t('action_remove')} onClick={() => setTabs((all) => all.filter((other) => other !== id))} />
+              <RemoveBadge className="tab-remove" aria-label={t('action_remove')} onClick={() => change((all) => all.filter((other) => other !== id))} />
             </div>
           ))}
           <div data-item="more" className="tab-preview tab-preview-more"><div className="tab-handle"><TabIcon name={FEATURES.more.icon} size={20} /><Shrunk className="caption-2">{t(FEATURES.more.title)}</Shrunk></div></div>
@@ -72,7 +76,7 @@ export function TabEditor() {
           <h2 data-item="title" className="headline tab-title">{t('tab_editor_section_available_tabs')}</h2>
           <div className="tab-grid">
             {more.map((id) => (
-              <Pressable key={id} data-item={id} data-mark={t(FEATURES[id].title)} press="fade" className="card" onClick={() => setTabs((all) => [...all, id])}>
+              <Pressable key={id} data-item={id} data-mark={t(FEATURES[id].title)} press="fade" className="card" onClick={() => change((all) => [...all, id])}>
                 <TabIcon name={FEATURES[id].icon} size={17} />
                 <span className="one-line">{t(FEATURES[id].title)}</span>
                 <Icon name={sf('plus.circle.fill')} size={17} />
@@ -80,10 +84,7 @@ export function TabEditor() {
             ))}
           </div>
         </> : null}
-        <Pressable data-item="reset" data-mark={t('tab_editor_reset_default')} press="fade" className="tab-reset" onClick={() => {
-          finish();
-          setTabs(DEFAULT_TABS);
-        }}>{t('tab_editor_reset_default')}</Pressable>
+        <Pressable data-item="reset" data-mark={t('tab_editor_reset_default')} press="fade" className="tab-reset" onClick={() => change(() => DEFAULT_TABS)}>{t('tab_editor_reset_default')}</Pressable>
       </div>
     </Page>
   );

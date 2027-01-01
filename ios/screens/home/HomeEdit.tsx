@@ -79,7 +79,7 @@ export function HomeEditPage({ title, hidesBack, sections, root, onDone }: { tit
   const { t } = useLocale();
   const { sheet } = useOverlays();
   const { move, remove, moveShortcut, removeShortcut } = useHomeLayout();
-  const { area, item, handle } = useArrange('column', sections.map(({ id }) => id), (id, to, held) => {
+  const { area, item, handle, finish } = useArrange('column', sections.map(({ id }) => id), (id, to, held) => {
     if (held) still();
     move(id, to);
   });
@@ -123,7 +123,7 @@ export function HomeEditPage({ title, hidesBack, sections, root, onDone }: { tit
                     if (held) still();
                     moveShortcut(section.id, id, to);
                   }} onRemove={(id) => removeShortcut(section.id, id)} />}
-              <Remove name={name} onClick={() => remove(section.id)} />
+              <Remove name={name} onClick={() => { finish(); remove(section.id); }} />
             </div>
           );
         })}
@@ -141,7 +141,7 @@ function Remove({ name, onClick }: { name: string; onClick: () => void }) {
 
 function EditedShortcuts({ section, onMove, onRemove }: { section: HomeSection; onMove: (id: Feature, to: Feature, held: boolean) => void; onRemove: (id: Feature) => void }) {
   const { t } = useLocale();
-  const { area, item, handle } = useArrange('grid', section.widgets, (id, to, held) => onMove(id as Feature, to as Feature, held));
+  const { area, item, handle, finish } = useArrange('grid', section.widgets, (id, to, held) => onMove(id as Feature, to as Feature, held));
   return (
     <div ref={area} className="more-grid home-widgets">
       {section.widgets.map((id) => (
@@ -149,7 +149,7 @@ function EditedShortcuts({ section, onMove, onRemove }: { section: HomeSection; 
           <div className="more-card card" role="group" tabIndex={0} aria-label={t(FEATURES[id].title)} {...handle(id)}>
             <Widget id={id} />
           </div>
-          <Remove name={t(FEATURES[id].title)} onClick={() => onRemove(id)} />
+          <Remove name={t(FEATURES[id].title)} onClick={() => { finish(); onRemove(id); }} />
         </div>
       ))}
     </div>

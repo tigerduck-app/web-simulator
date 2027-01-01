@@ -41,11 +41,11 @@ function useGradeScale(): { label: string; show: (button: Element) => void } {
 /** The app's GradeScaleButton in a page's header. */
 export function GradeScaleButton() {
   const { label, show } = useGradeScale();
-  return <Pressable press="glass" className="header-circle glass" aria-label={label} onClick={(event) => show(event.currentTarget)}><Glyph /></Pressable>;
+  return <Pressable press="glass" className="header-circle glass" aria-label={label} aria-haspopup="dialog" onClick={(event) => show(event.currentTarget)}><Glyph /></Pressable>;
 }
 
 /** And in a toolbar. */
 export function useGradeScaleItem(): BarItem {
   const { label, show } = useGradeScale();
-  return { label, glyph: <Glyph />, onClick: show };
+  return { label, glyph: <Glyph />, menu: 'dialog', onClick: show };
 }

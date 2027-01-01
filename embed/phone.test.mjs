@@ -1111,15 +1111,66 @@ check('puts a held tab where the finger lets go of it, and moves it by the keys'
   await finger.up();
 });
 
+check('lets one finger at a time hold a tab, and none that the keys have moved meanwhile', async (t) => {
+  const page = await phone(t, 'settings-tabs');
+  const tabs = page.locator('.tab-strip > [data-item]');
+  const [first, second] = await Promise.all([0, 1].map(async (i) => page.evaluate((one) => window.middle(one), await tabs.nth(i).elementHandle())));
+  const point = (...all) => page.evaluate((all) => window.point(...all), all);
+  const left = () => tabs.evaluateAll((all) => all.filter((one) => one.style.translate || one.matches('[data-held]')).length);
+  await point('pointerdown', 1, ...first);
+  await point('pointerdown', 2, ...second);
+  await page.locator('[data-held]').waitFor();
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('[data-held]').count(), 1);
+  await point('pointerup', 1, ...first);
+  await point('pointerup', 2, ...second);
+  await rests(page);
+  assert.equal(await left(), 0, 'both lie in the row again');
+
+  await point('pointerdown', 1, ...first);
+  await page.locator('[data-held]').waitFor();
+  await tabs.nth(1).getByRole('group').press('ArrowRight');
+  await point('pointermove', 1, first[0] + 40, first[1]);
+  await point('pointerup', 1, first[0] + 40, first[1]);
+  await rests(page);
+  assert.equal(await left(), 0, 'a drag that the keys have ended moves nothing any more');
+});
+
+check('closes a popover that still opens, and gives its place in the page back', async (t) => {
+  const page = await phone(t, 'scores');
+  const button = page.getByRole('button', { name: 'Grade scale' });
+  const symbols = await button.evaluate(async (button) => {
+    button.focus();
+    button.click();
+    while (!document.querySelector('.popover .menu-glass')?.getAnimations().length) await new Promise(requestAnimationFrame);
+    await new Promise((done) => setTimeout(done, 80));
+    window.point('pointerdown', 1, 200, 700);
+    window.point('pointerup', 1, 200, 700);
+    await window.frames2();
+    return document.querySelectorAll('.popover .scale-glyph').length;
+  });
+  assert.equal(symbols, 1, 'the button is drawn once on its way back');
+  await page.locator('.popover').waitFor({ state: 'detached' });
+  assert.ok(await button.evaluate((button) => button === document.activeElement));
+});
+
+check('keeps the keys out of the months beside the one that shows', async (t) => {
+  const page = await phone(t, 'calendar');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.pager-page[aria-hidden="true"] button, .pager-page[inert] button')].every((button) => (button.focus(), document.activeElement !== button))));
+});
+
 check('moves the sections of Home and what is in them each by its own hold', async (t) => {
   const page = await phone(t, 'home-edit-shortcuts');
   const ids = (selector) => page.locator(selector).evaluateAll((all) => all.map((one) => one.dataset.item));
   const finger = await realFinger(page);
-  const drag = async (from, to) => {
+  const drop = async (from, to) => {
     await finger.down(...from);
     await page.locator('[data-held]').waitFor();
     for (const share of [0.4, 0.8, 1]) await finger.move(from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share);
     await finger.up();
+  };
+  const drag = async (from, to) => {
+    await drop(from, to);
     await page.locator('[data-held]').waitFor({ state: 'detached' });
   };
   const at = async (selector, i) => page.evaluate((one) => window.middle(one), await page.locator(selector).nth(i).elementHandle());
@@ -1133,6 +1184,19 @@ check('moves the sections of Home and what is in them each by its own hold', asy
   await drag([x, y], [x, y + 260]);
   assert.deepEqual(await ids(sections), [order[1], order[0], ...order.slice(2)]);
   assert.deepEqual(await ids(widgets), [before[1], before[0], ...before.slice(2)]);
+  // What is pressed while one still lands finds it where it was let go: first another's remove button, then Done.
+  await drop(await at(widgets, 1), await at(widgets, 0));
+  await page.evaluate((id) => document.querySelector(`[data-item="${id}"] > .home-remove`).click(), before[2]);
+  await rests(page);
+  assert.deepEqual(await ids(widgets), [before[0], before[1], ...before.slice(3)]);
+  const [left, top] = await at(`${sections} .home-handle`, 0);
+  const shown = await ids(sections);
+  await drop([left, top], [left, top + 300]);
+  await page.evaluate(() => [...document.querySelectorAll('.bar-item')].find((button) => button.textContent === 'Done').click());
+  await page.locator('.home-outlines').waitFor({ state: 'detached' });
+  await rests(page);
+  const home = await page.locator('[data-section]').evaluateAll((all) => all.map((one) => one.dataset.section));
+  assert.deepEqual(home.slice(0, 2), [shown[1], shown[0]]);
 });
 
 check('holds the sixth pull within half a minute back, says so and shows the wait', async (t) => {

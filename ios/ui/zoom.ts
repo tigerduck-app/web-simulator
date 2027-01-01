@@ -20,6 +20,7 @@ export async function zoom({ shell, content, control, panel, radius, button }: M
   const from = moving.length ? shell.getBoundingClientRect() : way === 'open' ? control : panel;
   const to = way === 'open' ? panel : control;
   moving.concat(content.getAnimations()).forEach((move) => move.cancel());
+  if (moving.length && content.previousElementSibling !== shell) content.previousElementSibling!.remove();
   const options = { duration: STEPS * STEP * 1000, easing: 'linear', fill: 'both' as const };
   const steps = Array.from({ length: STEPS + 1 }, (_, i) => {
     const left = i === STEPS ? 0 : leftAfter(i * STEP);

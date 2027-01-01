@@ -90,7 +90,7 @@ export function Pager({ ref, start, count, height, onPage, onVisible, children }
     <div ref={frame} className="pager" style={{ height }}>
       <Motion className="pager-strip" live={{ x }}>
         {pages.map((at) => (
-          <div key={at} className="pager-page" style={{ left: (at - start) * WIDTH }} aria-hidden={at !== page}>{children(at)}</div>
+          <div key={at} className="pager-page" style={{ left: (at - start) * WIDTH }} inert={at !== page}>{children(at)}</div>
         ))}
       </Motion>
     </div>

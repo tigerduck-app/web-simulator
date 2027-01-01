@@ -21,7 +21,7 @@ export interface BarItem {
   disabled?: boolean;
   selected?: boolean;
   /** Opens a menu, also under a finger that stays. */
-  menu?: boolean;
+  menu?: boolean | 'dialog';
   onClick: (button: HTMLButtonElement) => void;
 }
 
@@ -30,7 +30,7 @@ export function BarButtons({ items }: { items: BarItem[] }) {
   return (
     <div className={items[0].prominent && !items[0].disabled ? 'bar-glass bar-prominent glass glass-tinted' : 'bar-glass glass'}>
       {items.map(({ label, icon, glyph, strong, plain, disabled, selected, menu, onClick }) => (
-        <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : glyph ? 'bar-item bar-glyph' : strong ? 'bar-item bar-strong' : 'bar-item'} aria-label={icon || glyph ? label : undefined} aria-haspopup={menu ? 'menu' : undefined} aria-pressed={selected} data-plain={plain ? '' : undefined} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
+        <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : glyph ? 'bar-item bar-glyph' : strong ? 'bar-item bar-strong' : 'bar-item'} aria-label={icon || glyph ? label : undefined} aria-haspopup={menu === true ? 'menu' : menu || undefined} aria-pressed={selected} data-plain={plain ? '' : undefined} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
           {icon ? <Icon name={icon} size={17} inBar /> : glyph ?? label}
         </Pressable>
       ))}

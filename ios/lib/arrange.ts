@@ -32,7 +32,11 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
   /** Ends what is under way at once; `true` keeps the slot it was let go over. */
   const finish = useRef<((keeps: boolean) => void) | null>(null);
   const order = ids.join();
-  useLayoutEffect(() => () => finish.current?.(false), [order]);
+  const drawn = useRef(order);
+  useLayoutEffect(() => {
+    if (drawn.current !== order) finish.current?.(false);
+    drawn.current = order;
+  }, [order]);
   useEffect(() => () => finish.current?.(true), []);
 
   // A finger with an item scrolls nothing. A browser asks only listeners that were there when it came down.
@@ -47,7 +51,7 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
     };
     node.addEventListener('touchmove', keep, { passive: false });
     return () => node.removeEventListener('touchmove', keep);
-  });
+  }, []);
 
   const lift = (id: string, from: Way, finger: Way) => {
     const among = shown.current;
@@ -73,7 +77,10 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
     const side = arrangement === 'row' ? 'x' : 'y';
     const reach = { start: finger[side], end: finger[side] };
     const go = (place: number, way: Way, name: 'makesRoom' | 'lands') => Promise.all([animateTo(ways[place].x, way.x, spring(name)), animateTo(ways[place].y, way.y, spring(name))]);
+    /** The items may have been put into another order, which ends this, while its finger is still down. */
+    const isOver = () => finish.current !== over;
     const follow = () => {
+      if (isOver()) return;
       const way = { x: finger.x - from.x + scrolled.x, y: finger.y - from.y + scrolled.y };
       const offset = arrangement === 'row' ? { x: withinRow(slots, index, way.x), y: rubberBand(way.y, GIVE) } : way;
       ways[index].x.set(offset.x);
@@ -125,12 +132,13 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
       follow,
       /** `back`: the finger was taken away. */
       land: (back: boolean) => {
+        if (isOver()) return;
         cancelAnimationFrame(frame);
         holds.current = false;
         if (back) target = index;
         void animateTo(held, 0, spring('lands'));
         const lands = nodes.map((_, place) => go(place, wayOf(arrangement, slots, index, target, place), place === index ? 'lands' : 'makesRoom'));
-        void Promise.all(lands).then(() => finish.current === over && over(true));
+        void Promise.all(lands).then(() => isOver() || over(true));
       },
     };
   };
@@ -141,6 +149,8 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
     const finger = { x: clientX, y: clientY };
     let lifted: ReturnType<typeof lift> | undefined;
     const timer = setTimeout(() => {
+      // Another finger has one, or this one has gone.
+      if (finish.current || !shown.current.includes(id)) return stop();
       take(pointerId);
       holds.current = true;
       lifted = lift(id, { ...finger }, finger);
@@ -159,8 +169,11 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
   };
 
   const onKeyDown = (id: string, event: KeyboardEvent) => {
-    const to = ids[ids.indexOf(id) + ({ ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key] ?? NaN)];
-    if (!to || !isOn(event)) return;
+    const by = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
+    if (!by || !isOn(event)) return;
+    finish.current?.(true);
+    const to = shown.current[shown.current.indexOf(id) + by];
+    if (!to) return;
     event.preventDefault();
     moved.current(id, to, false);
   };
