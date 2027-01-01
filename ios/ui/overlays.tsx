@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
-import { morph } from './morph';
+import { bare, morph, uncover } from './morph';
 import { useLift } from './lift';
 import { trapTab } from '../lib/focus';
 import { UIKIT_SLOP, usePan, useSwallowNextClick } from '../lib/gesture';
@@ -558,14 +558,22 @@ function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean
   useLayoutEffect(() => {
     if (!placed || !anchor) return;
     const { offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height } = content.current!.parentElement!;
-    const parts = { shell: shell.current!, content: content.current!, control: anchor, panel: new DOMRect(x, y, width, height), radius: Math.min(33, height / 2) };
+    const isBare = source !== null && !source.matches('.glass, .press-glass');
+    // What was chosen may have given the control another text.
+    const control = isBare ? bare(source.isConnected ? atRest(source) : anchor) : anchor;
+    const parts = { shell: shell.current!, content: content.current!, control, isBare, panel: new DOMRect(x, y, width, height), radius: Math.min(33, height / 2) };
+    // A control fades after a press, but is gone at once when its menu comes.
+    if (isBare) (source as HTMLElement).style.transition = 'none';
     source?.setAttribute('data-in-menu', '');
     let free: ReturnType<typeof setTimeout> | undefined;
     if (leaving) {
       if (source) goingBack.set(source, parts.shell);
       free = setTimeout(() => over.current(true), SHUT_MS);
-      void morph({ ...parts, button: source?.matches('.press-glass') ? source : null }, 'close', () => source && comesBack(source)).then(() => over.current());
-    } else void morph({ ...parts, control: glass ?? anchor }, 'open');
+      void morph({ ...parts, button: source?.matches('.press-glass') ? source : null }, 'close', () => {
+        if (source) comesBack(source);
+        if (isBare) uncover(source);
+      }).then(() => over.current());
+    } else void morph({ ...parts, control: glass ?? control }, 'open');
     return () => {
       clearTimeout(free);
       if (!source) return;
@@ -762,7 +770,11 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
   const panel = useRef<HTMLDivElement>(null);
   const [look] = useState(() => heldStyle(source));
   const [place, setPlace] = useState<{ left: number; top: number; peek?: DOMRect } | null>(null);
-  const sections = typeof first === 'function' ? first() : first;
+  const now = typeof first === 'function' ? first() : first;
+  // It goes back as it was when something was chosen.
+  const last = useRef(now);
+  if (!leaving) last.current = now;
+  const sections = last.current;
   const submenu = sections.flatMap((section) => section.items).find((item) => item.items && item.label === opened?.label);
   const single = sections.length === 1 && !sections[0].title && !sections[0].controls && sections[0].items.length === 1 && !sections[0].items[0].subtitle;
 
@@ -826,6 +838,13 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
     (peek ? lifted.current!.children[1] : lifted.current!).replaceChildren(copy);
   }, [lifts, peek, source, anchor, wide, high, lifted]);
 
+  /** One of several choices takes effect while the menu goes back, as the app's. What opens something waits for that. */
+  const choose = (item: MenuItem) => {
+    if (lifts || item.checked === undefined) return leave(item.onSelect);
+    item.onSelect?.();
+    leave();
+  };
+
   useSlideToChoose(panel, from === 'back');
   useLayoutEffect(() => {
     if (!lifts) return;
@@ -881,13 +900,13 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
         <div ref={shell} className="menu-glass glass" />
         <div ref={content} className="menu-content">
           <MenuRows sections={sections} choose={(item, row) => {
-            if (!item.items) return leave(item.onSelect);
+            if (!item.items) return choose(item);
             opener.current = row;
             setOpened({ label: item.label, row: downOf(panel.current!, row) });
           }} />
         </div>
       </div>
-      {submenu && place ? <Submenu item={submenu} row={opened!.row} under={place} leaving={leaving} back={() => setOpened(undefined)} choose={(item) => leave(item.onSelect)} /> : null}
+      {submenu && place ? <Submenu item={submenu} row={opened!.row} under={place} leaving={leaving} back={() => setOpened(undefined)} choose={choose} /> : null}
     </div>
   );
 }

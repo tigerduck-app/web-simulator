@@ -263,6 +263,30 @@ check('opens a menu soon after a short tap', async (t) => {
   assert.ok(opened < 110, `the menu came after ${Math.round(opened)} ms`);
 });
 
+check('shows the chosen term while its menu still goes back, and its label whole after', async (t) => {
+  const page = await phone(t, 'class-table');
+  const term = page.locator('.tt-term');
+  const before = await term.textContent();
+  await term.click();
+  const row = page.getByRole('menuitemradio', { name: '114-2' });
+  await row.waitFor();
+  await page.waitForFunction(() => !document.querySelector('.menu-pouring'));
+  assert.equal(await term.evaluate((label) => getComputedStyle(label).opacity), '0');
+  const during = await row.evaluate((row) => {
+    row.click();
+    return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done({
+      term: document.querySelector('.tt-term').textContent,
+      checked: document.querySelector('.menu [aria-checked=true]')?.textContent,
+      width: Math.round(document.querySelector('.menu-glass').getAnimations().length && Number.parseFloat(document.querySelector('.menu-glass').getAnimations()[0].effect.getKeyframes().at(-1).width)),
+    }))));
+  });
+  assert.notEqual(during.term, before);
+  // The menu itself goes as it was, into a drop and not into the whole label.
+  assert.deepEqual([during.checked, during.width], [before, 36]);
+  await page.waitForFunction(() => !document.querySelector('.menu') && !document.querySelector('.tt-term').getAnimations().length);
+  assert.deepEqual(await term.evaluate((label) => [getComputedStyle(label).opacity, getComputedStyle(label).clipPath, label.hasAttribute('data-in-menu'), label.style.transition]), ['1', 'none', false, '']);
+});
+
 check('rolls the figures of the GPA that change, one after another, and no others', async (t) => {
   const page = await phone(t, 'scores');
   const { x, y, width } = await page.locator('.gpa-chart').boundingBox();
