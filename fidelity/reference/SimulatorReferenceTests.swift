@@ -309,7 +309,7 @@ final class SimulatorReferenceTests: XCTestCase {
                 let start = try middle(of: target)
                 drag(from: start, to: start.withOffset(way))
             } else if let from = step.drag, let to = step.to {
-                drag(from: point(from[0], from[1]), to: point(to[0], to[1]), hold: 0.5)
+                drag(from: point(from[0], from[1]), to: point(to[0], to[1]), press: (step.ms ?? 50) / 1000, hold: 0.5)
             } else if let target = step.scrollTo {
                 try scroll(to: target)
             } else if let text = step.type, let target = step.into {
@@ -343,8 +343,8 @@ final class SimulatorReferenceTests: XCTestCase {
     }
 
     @MainActor
-    private func drag(from start: XCUICoordinate, to end: XCUICoordinate, hold: TimeInterval = 0) {
-        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: hold)
+    private func drag(from start: XCUICoordinate, to end: XCUICoordinate, press: TimeInterval = 0.05, hold: TimeInterval = 0) {
+        start.press(forDuration: press, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: hold)
     }
 
     /// A list makes its rows as they come near the screen, so a missing element may be further down.

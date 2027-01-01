@@ -4,6 +4,7 @@
   "screens": {
     "scores": { "title": "歷年成績", "from": "more", "steps": [{ "tap": "feature_score" }, { "waitFor": "score_gpa_trend_title" }] },
     "scores-cumulative": { "title": "累積 GPA", "from": "scores", "steps": [{ "tap": "score_scope_cumulative" }] },
+    "scores-scale": { "title": "等第對照表", "from": "scores", "steps": [{ "tap": { "key": "score_grade_scale", "kind": "button" } }, { "wait": 1500 }] },
     "scores-picked": { "title": "選一個學期", "from": "scores", "steps": [{ "drag": [150, 356], "to": [152, 356] }] },
     "scores-picked-estimate": { "title": "選估算的學期", "from": "scores-cumulative", "steps": [{ "drag": [350, 356], "to": [352, 356] }] },
     "scores-term": { "title": "最新學期", "from": "scores", "steps": [{ "drag": [201, 700], "to": [201, 300] }] },
@@ -18,6 +19,8 @@
     "scores-end": { "title": "所有學期", "from": "scores-term", "steps": [{ "scrollTo": { "label": { "zh": "113 學年度 上學期", "en": "Academic Year 113 Fall" }, "match": "contains", "kind": "button" } }] },
     "scores-course": { "title": "一門課的成績", "from": "scores-term", "steps": [{ "tap": { "demo": "scores.terms.4.courses.0.name", "match": "prefix", "kind": "button" } }] },
     "scores-course-large": { "title": "成績全頁", "from": "scores-course", "steps": [{ "drag": [201, 470], "to": [201, 120] }] },
+    "scores-course-end": { "title": "成績面板的 Moodle", "from": "scores-course-large", "steps": [{ "drag": [201, 650], "to": [201, 150] }, { "wait": 1500 }] },
+    "scores-course-assignments": { "title": "從成績開啟課程作業", "from": "scores-course-large", "steps": [{ "scrollTo": { "key": "course_detail_assignments_label", "match": "prefix", "kind": "button" } }, { "tap": { "key": "course_detail_assignments_label", "match": "prefix", "kind": "button" } }] },
     "scores-course-copied": { "title": "複製課號", "from": "scores-course", "steps": [{ "tap": { "demo": "scores.terms.4.courses.0.code", "match": "contains", "kind": "button" } }] },
     "scores-course-menu": { "title": "課程頁的成績選單", "from": "scores-course", "steps": [{ "press": { "demo": "scores.terms.4.courses.0.name", "match": "prefix", "kind": "button" }, "ms": 20 }] },
     "scores-course-withdrew": { "title": "自填退選", "from": "scores-course-menu", "steps": [{ "drag": [242, 540], "to": [242, 300] }, { "tap": { "key": "score_grade_withdrew", "kind": "button" } }] },

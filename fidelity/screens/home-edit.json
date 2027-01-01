@@ -8,6 +8,8 @@
     "home-edit-add-removed": { "title": "加回內建區塊", "from": "home-edit-removed", "steps": [{ "tap": "home_add_section_title" }] },
     "home-edit-shortcut": { "title": "加入快捷功能", "from": "home-edit-add", "steps": [{ "tap": { "key": "feature_announcements", "kind": "button" } }] },
     "home-edit-shortcuts": { "title": "三個快捷功能", "from": "home-edit-shortcut", "steps": [{ "tap": "home_add_section_title" }, { "tap": { "key": "feature_empty_classroom", "kind": "button" } }, { "tap": "home_add_section_title" }, { "tap": { "key": "feature_score", "kind": "button" } }] },
+    "home-edit-moved": { "title": "拖曳區塊後", "from": "home-edit", "steps": [{ "drag": [120, 180], "to": [120, 440], "ms": 800 }, { "wait": 1200 }] },
+    "home-edit-shortcuts-moved": { "title": "拖曳快捷功能後", "from": "home-edit-shortcuts", "steps": [{ "drag": [120, 745], "to": [310, 745], "ms": 800 }, { "wait": 1200 }] },
     "home-edit-shortcuts-end": { "title": "三個快捷功能（底部）", "from": "home-edit-shortcuts", "steps": [{ "drag": [201, 650], "to": [201, 300] }] },
     "home-edit-add-none": { "title": "沒有可加的快捷功能", "from": "home-edit-shortcuts", "steps": [{ "tap": "home_add_section_title" }] },
     "home-edit-done": { "title": "有快捷功能的首頁", "from": "home-edit-shortcuts", "steps": [{ "tap": "action_done" }, { "drag": [201, 650], "to": [201, 100] }] },
