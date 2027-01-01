@@ -34,10 +34,11 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
 /** Ends the movie. `written` resolves when its file is whole. */
 const stop = () => {
   if (!recorder) return;
-  if (recorder.exitCode !== null) throw new Error('the recorder ended before the motion did');
-  written = once(recorder, 'exit');
-  recorder.kill('SIGINT');
+  const ends = recorder;
   recorder = undefined;
+  if (ends.exitCode !== null || ends.signalCode !== null) throw new Error('the recorder ended before the motion did');
+  written = once(ends, 'exit');
+  ends.kill('SIGINT');
 };
 const start = async (udid, movie) => {
   await written;
@@ -74,8 +75,8 @@ await withSimulator(variant, async (udid) => {
       }
       if (line.step) steps.push({ ...JSON.parse(line.step), start: line.start, end: line.end });
       if (line.screen) {
-        finish(line.screen, line.error);
         stop();
+        finish(line.screen, line.error);
       }
     });
   } finally {
