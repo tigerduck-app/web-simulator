@@ -64,6 +64,17 @@ const OPENING: Way = {
     [0.359, 0, 1, 0, 1, 0, 2, 0],
   ],
 };
+/** Out of a control without glass a low panel falls less and is back sooner; a tall one goes as any other. The middle of 7 recordings. */
+const BARE: Way = {
+  ...OPENING,
+  heights: [62, 146, 188, 377],
+  panels: [
+    { ...OPENING.bar!, down: [8, 15, 20, 23.5, 24.7, 19.6, 16.6, 13.6, 10.7, 7.5, 5.2, 3.1, 1.9, 0.7, -0.1, -0.6, -0.7, -1, -0.8, -0.9, -0.7, -0.6, -0.4, -0.3, -0.2, -0.1, -0.19, -0.16, -0.16, -0.16, -0.16, -0.16, -0.16, 0] },
+    { ...OPENING.bar!, down: [7, 12, 15.5, 18, 19.2, 18, 17.4, 17.7, 14, 10.8, 8.3, 6, 3.6, 2, 0.7, -0.2, -0.8, -1, -1.1, -1.2, -1.1, -1, -0.8, -0.8, -0.6, -0.4, -0.19, -0.16, -0.16, -0.16, -0.16, -0.16, -0.16, 0] },
+    { ...OPENING.bar!, down: [9, 20, 31, 39, 42.5, 41.2, 39.6, 34.7, 28, 17, 13.8, 10.8, 7.2, 4, 1.6, -0.1, -0.9, -1.5, -1.7, -1.7, -1.6, -1.5, -1.2, -1.1, -0.8, -0.6, -0.19, -0.16, -0.16, -0.16, -0.16, -0.16, -0.16, 0] },
+    OPENING.panels[3],
+  ],
+};
 const CLOSING: Way = {
   heights: [62, 145, 348],
   panels: [{ across: [0, 0.0454, 0.096, 0.1933, 0.3151, 0.4087, 0.4977, 0.5512, 0.603, 0.6634, 0.7304, 0.7886, 0.8392, 0.8865, 0.9274, 0.9609, 0.9878, 0.9958, 0.9969, 1.0002, 1.0015, 1.0022, 1.0029, 1.0035, 1.0042, 1.0041, 1.004, 1.0038, 1.0035, 1.0033, 1.0031, 1.0029, 1.0028, 1],
@@ -115,6 +126,25 @@ const HANGS = 1.08;
 /** How many points the button's far side is short of its place, every 60th of a second: it goes beyond it, and back. */
 const SHORT = [32, 32, 32, 32, 32, 32, 32, 32, 29, 25, 18, 13, 8.4, 6.1, 4.4, 3.1, 2, 1.1, 0.5, 0, -0.1, -0.2, -0.4, -0.5, -0.6, -0.6, -0.4, 0];
 
+/** A control without glass of its own draws together into a drop this large, which its menu pours out of and goes back into. */
+const DROP = 36;
+export const bare = ({ x, y, width, height }: DOMRect) => new DOMRect(x + (width - DROP) / 2, y + (height - DROP) / 2, DROP, DROP);
+/** The glass that goes back into one clears in so many seconds, and the control is back so many milliseconds after the menu began to. */
+const BARE_CLEARS = 0.05;
+/** As `CLEARS`. */
+const BARE_FADES = [0.05, 0.28];
+const BARE_BACK_MS = 160;
+/** How large it is so many milliseconds later, the middle of six recordings: it grows a little beyond its size, and back. */
+const GROWS = [[0, 0.6], [20, 0.78], [40, 0.87], [70, 0.92], [106, 0.948], [125, 0.96], [141, 0.972], [159, 0.982], [175, 0.99], [192, 0.996], [210, 1.001], [230, 1.005], [260, 1.008], [300, 1.01], [340, 1.009], [380, 1.007], [430, 1.004], [490, 1]];
+/** It grows out of the drop, which cuts it off at both sides at first. */
+export function uncover(control: Element): void {
+  if (prefersReducedMotion()) return;
+  const hidden = Math.max(0, (control.clientWidth - DROP) / 2);
+  const duration = GROWS.at(-1)![0];
+  control.animate(GROWS.map(([time, scale]) => ({ offset: time / duration, scale })), duration);
+  control.animate([{ clipPath: `inset(0 ${hidden}px)`, filter: 'blur(2px)', opacity: 0.2 }, { clipPath: 'inset(0)', filter: 'blur(0)', opacity: 1 }], { duration: 110, easing: 'cubic-bezier(0.25, 0.6, 0.5, 1)' });
+}
+
 /** The row at a time, between those above. */
 function lookAt(rows: number[][], seconds: number): number[] {
   const next = rows.findIndex(([time]) => time >= seconds);
@@ -136,17 +166,19 @@ interface Morph {
   radius: number;
   /** A glass button that the panel comes back to: the two are one drop. */
   button?: Element | null;
+  /** The control has no glass, and `control` is the drop that stands for it. */
+  isBare?: boolean;
 }
 
 /** Plays the pour and resolves when it is over; at once when nothing should move. */
-export async function morph({ shell, content, control, panel, radius, button }: Morph, way: 'open' | 'close', onControlBack?: () => void): Promise<void> {
+export async function morph({ shell, content, control, panel, radius, button, isBare }: Morph, way: 'open' | 'close', onControlBack?: () => void): Promise<void> {
   if (prefersReducedMotion()) return onControlBack?.();
   // Closed while it still opens, it goes back from where it is.
   const opening = shell.getAnimations();
   const large = opening.length ? shell.getBoundingClientRect() : panel;
   opening.concat(content.getAnimations()).forEach((move) => move.cancel());
   const [from, to] = way === 'open' ? [control, panel] : [large, control];
-  const { heights, panels, bar, look } = way === 'open' ? OPENING : CLOSING;
+  const { heights, panels, bar, look } = way === 'close' ? CLOSING : isBare ? BARE : OPENING;
   /** Only ios/glass can draw two as one. */
   const grows = way === 'close' && shell.hasAttribute('data-glass-drawn') ? button : null;
   const last = grows ? WHOLE : panels[0].across.length - 1;
@@ -162,7 +194,8 @@ export async function morph({ shell, content, control, panel, radius, button }: 
   /** A panel above its control rises out of it as others fall. */
   const falls = tip[0] ? -1 : 1;
   const steps = tall.across.map((_, i) => {
-    const [, blur, opacity, round, point, egg, full, clear] = lookAt(look, i * STEP);
+    const [, blur, opacity, round, point, egg, full, still] = lookAt(look, i * STEP);
+    const clear = isBare && way === 'close' ? Math.min(0.9, (0.9 * i * STEP) / BARE_CLEARS) : still;
     const [, grown, keeps, aside, meld, soft, seen] = grows ? lookAt(BUDDING, i * STEP) : ALONE;
     let width = Math.max(1, at(control.width, large.width, pour('wide', i)));
     let height = Math.max(1, width * at(large.height / large.width, 1, pour('square', i)));
@@ -187,7 +220,7 @@ export async function morph({ shell, content, control, panel, radius, button }: 
     const cornerWide = Math.min(at(radius, width / 2, round), width / 2);
     const cornerHigh = Math.min(at(radius, height / 2, round), height / 2);
     // Clockwise from the top left: an egg, and a drop while the control still holds a corner of it.
-    const kept = CORNERS.map(([bottom, right]) => (bottom === tip[0] && right === tip[1] ? at(point, 1, Math.min(1, 2 * grown)) : 1));
+    const kept = CORNERS.map(([bottom, right]) => (bottom === tip[0] && right === tip[1] ? at(point, 1, Math.min(1, isBare && way === 'close' ? 1 : 2 * grown)) : 1));
     const upper = 1 + egg;
     const corners = `${kept.map((share) => `${share * cornerWide}px`).join(' ')} / ${kept.map((share, i) => `${share * cornerHigh * (CORNERS[i][0] ? 2 - upper : upper)}px`).join(' ')}`;
     return { offset: (i * STEP) / duration, width, height, x, y, corners, cornerShape: `superellipse(${Math.log2(full)})`, blur, opacity, clear, bud, soft, seen, near, short };
@@ -238,9 +271,10 @@ export async function morph({ shell, content, control, panel, radius, button }: 
     grows.animate(steps.map(({ near, short }) => ({ translate: `${short}px ${near - edge}px` })), { duration: (steps.length - 1) * STEP * 1000 });
     moves.push(symbol.animate(shapes.map(({ offset, bud, soft, seen }) => ({ offset, opacity: seen, filter: `blur(${soft}px)`, transform: `translate(${bud['--bud-x'] - control.width / 2}px, ${bud['--bud-y'] - control.height / 2}px)` })), options));
   } else if (way === 'close') {
-    setTimeout(() => onControlBack?.(), CONTROL_BACK_MS);
+    setTimeout(() => onControlBack?.(), isBare ? BARE_BACK_MS : CONTROL_BACK_MS);
     // An opacity on the glass itself would leave its blur nothing to blur in Chromium.
-    const fades = [0, CLEARS[0], CLEARS[1], duration].map((time, i) => ({ offset: time / duration, '--seen': i < 2 ? 1 : 0 }));
+    const [clears, gone] = isBare ? BARE_FADES : CLEARS;
+    const fades = [0, clears, gone, duration].map((time, i) => ({ offset: time / duration, '--seen': i < 2 ? 1 : 0 }));
     moves.push(shell.animate(fades, options));
   }
   const ended = await Promise.all(moves.map((move) => move.finished.then(() => true, () => false)));

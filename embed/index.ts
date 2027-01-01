@@ -9,21 +9,23 @@ declare const __PICTURES__: Record<string, string[]>;
 const ORIGIN = new URL(import.meta.url).origin;
 /** Each platform's phone: its frame with the screen's place in it, and its screen. */
 const PHONES = {
-  ios: { url: frameUrl, frame: { width: 434, height: 900, x: 16, y: 13 }, screen: { width: 402, height: 874, radius: 57 } },
-  android: { url: androidFrameUrl, frame: { width: 440, height: 937, x: 13, y: 11 }, screen: { width: 412, height: 915, radius: 30 } },
+  ios: { url: frameUrl, frame: { width: 434, height: 900, x: 16, y: 13 }, screen: { width: 402, height: 874, radius: 57 }, page: { light: '#f2f2f7', dark: '#000' } },
+  android: { url: androidFrameUrl, frame: { width: 440, height: 937, x: 13, y: 11 }, screen: { width: 412, height: 915, radius: 30 }, page: { light: '#fff', dark: '#000' } },
 };
 const READY_MS = 20_000;
 const PING_MS = 10_000;
 const PONG_MS = 8_000;
 const FADE_MS = 250;
+/** Another screen is asked for once the last one has gone, which is quicker. */
+const LEAVE_MS = 150;
 const styleOf = ({ frame, screen }: (typeof PHONES)['ios']) => `
   :host { display: block; position: relative; aspect-ratio: ${frame.width} / ${frame.height}; }
   :host([hidden]) { display: none; }
   div { position: absolute; inset: 0 auto auto 0; width: ${frame.width}px; height: ${frame.height}px; transform-origin: 0 0; }
   img, iframe, button { position: absolute; border: 0; margin: 0; padding: 0; }
   iframe, .poster, button { left: ${frame.x}px; top: ${frame.y}px; width: ${screen.width}px; height: ${screen.height}px; border-radius: ${screen.radius}px; }
-  iframe { opacity: 0; transition: opacity ${FADE_MS}ms; color-scheme: normal; pointer-events: none; }
-  :host([data-ready]) iframe { opacity: 1; pointer-events: auto; }
+  iframe { opacity: 0; transition: opacity ${LEAVE_MS}ms; color-scheme: normal; pointer-events: none; }
+  :host([data-ready]) iframe { opacity: 1; transition-duration: ${FADE_MS}ms; pointer-events: auto; }
   .frame { inset: 0; width: 100%; height: 100%; pointer-events: none; }
   button { background: none; cursor: pointer; }
   :host([data-running]) button { display: none; }
@@ -169,7 +171,7 @@ export class TigerDuckSimulator extends HTMLElement {
     return lang !== this.#told.lang || screen !== this.#told.screen;
   }
 
-  /** The picture of what comes covers the way to another screen, where there is one. */
+  /** The picture of what comes covers the way to another screen, or its empty page where there is none. */
   async #change() {
     const change = ++this.#changes;
     // Its host may set several attributes in one go.
@@ -178,16 +180,17 @@ export class TigerDuckSimulator extends HTMLElement {
     // Someone who watches sees it go there from where it is.
     if (this.#state.interval) return this.#catchUp();
     let src: string;
-    let pictured: boolean;
     do {
       src = this.#poster.src;
-      pictured = await Promise.race([this.#poster.decode().then(() => true, () => false), wait(PICTURE_MS).then(() => false)]);
+      await Promise.race([this.#poster.decode().catch(() => {}), wait(PICTURE_MS)]);
       if (change !== this.#changes) return;
       // Another theme took the picture away meanwhile.
     } while (src !== this.#poster.src);
-    if (pictured && this.#isBehind) {
+    if (this.#isBehind) {
+      // One that failed or is late would let the host's page through.
+      if (!this.#poster.naturalWidth) this.#poster.src = this.#page;
       this.toggleAttribute('data-ready', false);
-      await wait(FADE_MS);
+      await wait(LEAVE_MS);
       if (change !== this.#changes) return;
     }
     this.#catchUp();
@@ -251,6 +254,12 @@ export class TigerDuckSimulator extends HTMLElement {
     this.#open(lang, screen);
   }
 
+  /** Takes a visitor who went elsewhere in the phone back to its screen. */
+  again() {
+    this.#told.screen = '';
+    void this.#change();
+  }
+
   /** Goes back to the picture and frees what the simulator used. */
   stop() {
     this.#auto = 'over';
@@ -276,7 +285,13 @@ export class TigerDuckSimulator extends HTMLElement {
   }
 
   #pictureOf(lang: string, theme: string, screen: string) {
-    return new URL(`posters/${lang}-${theme}/${encodeURIComponent(screen)}.webp`, this.#home).href;
+    if (__PICTURES__[this.#platform]?.includes(screen)) return new URL(`posters/${lang}-${theme}/${encodeURIComponent(screen)}.webp`, this.#home).href;
+    return this.#page;
+  }
+
+  /** The app's empty page, as an image: a tool that restyles the host's page leaves that alone. */
+  get #page() {
+    return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="${this.#phone.page[this.#state.theme]}"/></svg>`)}`;
   }
 
   /** Once the phone runs and can be seen, so that no change of screen waits for a picture. */

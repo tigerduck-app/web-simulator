@@ -112,7 +112,11 @@ async function play(steps, follow, lang, late, breathe) {
   const read = () => follow.map(({ select, way }) => {
     const element = [...document.querySelectorAll(select)].at(-1);
     if (!element) return null;
-    if (way === 'size') return element.getBoundingClientRect().width;
+    if (way === 'size') {
+      // Nor how large a text is that it hides or blurs.
+      const { opacity, filter } = getComputedStyle(element);
+      return opacity === '0' || filter !== 'none' ? null : element.getBoundingClientRect().width;
+    }
     // A movie does not show what hangs over the screen's edge.
     if (way === 'left' || way === 'right') return Math.min(Math.max(outline(element)[way], 0), innerWidth);
     if (way !== 'fade' && way !== 'shade') return outline(element)[way];
@@ -209,6 +213,8 @@ function moves(one, curve, leaves, letsGo) {
     const [down, up] = [begun(points).slice(0, held), begun(points).slice(held)];
     return up.length > 1 ? [down, [[letsGo, down.at(-1)[1]], ...up]] : [down];
   }
+  // One without glass does not swell, and its menu is first seen on its way.
+  if (one.pours && pours === 1 && !points[0][1]) return [[[points[1][0], null], ...points.slice(1)]];
   // One that goes back into its button does not wait.
   if (!one.pours || pours < 2 || points[pours][0] - points[1][0] < SWELLS) return [points];
   // Its first pictures are too small to read, so that it is first seen on its way.

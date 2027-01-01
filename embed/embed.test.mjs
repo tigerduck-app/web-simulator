@@ -71,13 +71,17 @@ check('covers the start of another screen with its picture', async (t) => {
     new MutationObserver(() => phone.hasAttribute('data-ready') && (window.shownEarly ||= !window.told.includes('ready'))).observe(phone, { attributeFilter: ['data-ready'] });
     phone.setAttribute('screen', 'library');
   });
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('tigerduck-simulator').shadowRoot.querySelector('iframe')).opacity === '0');
+  // It may still be coming in, and as clear as one that has gone.
+  await page.waitForFunction(() => {
+    const phone = document.querySelector('tigerduck-simulator');
+    return !phone.hasAttribute('data-ready') && getComputedStyle(phone.shadowRoot.querySelector('iframe')).opacity === '0';
+  });
   const seen = () => page.evaluate(() => {
     const { src, complete, naturalWidth } = document.querySelector('tigerduck-simulator').shadowRoot.querySelector('.poster');
     return { asked: window.asked, poster: complete && naturalWidth > 0 && src.split('/').slice(-2).join('/') };
   });
-  // The simulator is told only once its picture hides it, which takes a quarter of a second.
-  await page.clock.runFor(249);
+  // The simulator is told only once its picture hides it, which takes a seventh of a second.
+  await page.clock.runFor(149);
   assert.deepEqual(await seen(), { asked: undefined, poster: 'en-light/library.webp' });
   await page.clock.runFor(1);
   assert.deepEqual(await seen(), { asked: 'library', poster: 'en-light/library.webp' });
@@ -130,6 +134,22 @@ check('changes the screen although its picture does not come', async (t) => {
   const page = await host(t, '?lang=en');
   await page.route('**/posters/*/library.webp', () => {});
   await ask(page, { screen: 'library' });
+  // The app's empty page covers the way then, and not what the host has behind the phone.
+  await page.waitForFunction(() => document.querySelector('tigerduck-simulator').shadowRoot.querySelector('.poster').src.startsWith('data:'));
+  await page.waitForFunction(() => window.told.length === 2, undefined, SOON);
+});
+
+check('covers a screen without a picture with its empty page, in the page\'s theme', async (t) => {
+  const page = await host(t, '?lang=en');
+  await ask(page, { screen: 'mail-reply', theme: 'dark' });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('tigerduck-simulator').shadowRoot.querySelector('iframe')).opacity === '0');
+  const shown = await page.evaluate(() => {
+    const poster = document.querySelector('tigerduck-simulator').shadowRoot.querySelector('.poster');
+    const ink = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+    ink.drawImage(poster, 0, 0, 1, 1);
+    return [...ink.getImageData(0, 0, 1, 1).data];
+  });
+  assert.deepEqual(shown, [0, 0, 0, 255]);
   await page.waitForFunction(() => window.told.length === 2, undefined, SOON);
 });
 
@@ -161,6 +181,22 @@ check('stays as it is when its host asks for the same again', async (t) => {
     return hid;
   });
   assert.equal(hid, false);
+});
+
+check('goes back to its screen in the same phone as often as its host asks', async (t) => {
+  const page = await host(t, '?lang=en&screen=library');
+  const frame = await simulator(page);
+  await frame.evaluate(() => (window.same = true));
+  for (let times = 0; times < 2; times++) {
+    await page.waitForTimeout(400);
+    await frame.getByRole('tab', { name: 'Home' }).tap();
+    await frame.waitForFunction(() => /Home/.test(document.querySelector('.tabbar-tab[aria-selected="true"]').textContent));
+    await page.evaluate(() => (window.told.length = 0));
+    await page.evaluate(() => document.querySelector('tigerduck-simulator').again());
+    await ready(page, SOON);
+    assert.match(await tabOf(frame), /Library/);
+    assert.equal(await frame.evaluate(() => window.same), true);
+  }
 });
 
 check('tells of its first screen although its host changed its mind while it was out of sight', async (t) => {
@@ -497,13 +533,14 @@ check('stays the phone it was put on the page as', async (t) => {
 
 check('keeps a platform within its own site', async (t) => {
   const page = await visit(t, '/embed/test.html?loading=tap');
-  const poster = await page.evaluate(() => {
+  const phone = await page.evaluate(() => {
     const one = document.createElement('tigerduck-simulator');
     one.setAttribute('platform', '/example.com');
     document.body.prepend(one);
-    return one.shadowRoot.querySelector('.poster').src;
+    one.start();
+    return one.shadowRoot.querySelector('iframe').src;
   });
-  assert.equal(new URL(poster).origin, ORIGIN);
+  assert.equal(new URL(phone).origin, ORIGIN);
 });
 
 check('keeps the last of two languages', async (t) => {

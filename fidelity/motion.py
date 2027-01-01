@@ -164,6 +164,9 @@ def evenly(box, button):
     return box if min(box[1] - box[0], box[3] - box[2]) > 0.9 * (button[1] - button[0]) else None
 
 
+# How many pixels outside of a piece of glass its outline is read, on each side.
+HALO = np.array([-3.5, 4.5, -2.5, 3.5])
+
 SIDES = {
     "left": lambda box: box[0], "right": lambda box: box[1], "top": lambda box: box[2], "bottom": lambda box: box[3],
     "width": lambda box: box[1] - box[0], "height": lambda box: box[3] - box[2],
@@ -215,9 +218,15 @@ def main():
             x, y = [round(side * SCALE) for side in ask["strip"][:2]]
             pictures = {index: line.astype(np.float32) for index, (line, _) in lines[ask["name"]].items()}
             if "pours" in ask:
-                page = bare(pictures[order(ask)[0]], pixels(ask["pours"], x, y))
+                still, button = order(ask)[0], pixels(ask["pours"], x, y)
+                page = bare(pictures[still], button)
                 found = {index: poured(pictures[index], page) for index in order(ask)}
-                boxes[same] = {index: evenly(box, found[order(ask)[0]]) for index, box in found.items()}
+                if found[still] is not None:
+                    boxes[same] = {index: evenly(box, found[still]) for index, box in found.items()}
+                    return boxes[same]
+                # One without glass is no outline: it stands in its box until the glass is there.
+                glass = min(index for index, box in found.items() if box is not None)
+                boxes[same] = {index: button[:4] if index < glass else box if box is None else box - HALO for index, box in found.items()}
                 return boxes[same]
             rests = [(next(index for index in pictures if seen[index] <= time < after[index]), pixels(box, x, y)) for time, box in ask["rests"]]
             found = rims([pictures[index] for index in order(ask)], [seen[index] for index in order(ask)], [(pictures[index], box) for index, box in rests])
