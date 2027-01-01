@@ -88,11 +88,11 @@ export const END = 0.967;
 export interface Sides { left: number; right: number }
 
 /** The drop on its way between two places, `seconds` after the touch. */
-export function between(from: Sides, to: Sides, seconds: number): Sides {
+export function between(from: Sides, to: Sides, seconds: number, lead = LEAD, trail = TRAIL): Sides {
   const right = to.left + to.right >= from.left + from.right;
   return {
-    left: from.left + (to.left - from.left) * at(right ? TRAIL : LEAD, seconds),
-    right: from.right + (to.right - from.right) * at(right ? LEAD : TRAIL, seconds),
+    left: from.left + (to.left - from.left) * at(right ? trail : lead, seconds),
+    right: from.right + (to.right - from.right) * at(right ? lead : trail, seconds),
   };
 }
 
@@ -122,14 +122,7 @@ export const dropLetsGo = (seconds: number) => ({ reach: at(REACH_LEFT, seconds)
 export const look = (seconds: number, left: boolean) => ({ swell: at(left ? SWELL_LEFT : SWELL, seconds), fill: at(FILL, seconds) });
 
 /** Without a tap it is under a finger that stays. */
-export function tabBetween(from: Sides, to: Sides, seconds: number, tap?: Tap): Sides {
-  const [first, second] = tap ? [tap.lead, tap.trail] : [HELD_LEAD, HELD_TRAIL];
-  const right = to.left + to.right >= from.left + from.right;
-  return {
-    left: from.left + (to.left - from.left) * at(right ? second : first, seconds),
-    right: from.right + (to.right - from.right) * at(right ? first : second, seconds),
-  };
-}
+export const tabBetween = (from: Sides, to: Sides, seconds: number, tap?: Tap) => between(from, to, seconds, tap?.lead ?? HELD_LEAD, tap?.trail ?? HELD_TRAIL);
 export const tabEnd = (tap: Tap) => (tap.lead.length - 1) * FRAME;
 export const tabLook = (tap: Tap, seconds: number) => ({
   height: 2 * at(tap.swell, seconds),
