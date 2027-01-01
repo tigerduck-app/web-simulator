@@ -125,7 +125,7 @@
 .member-cut { display: block; }
 .member-email { position: relative; align-self: flex-start; font-size: 10.34px; line-height: 12.33px; color: transparent; white-space: nowrap; }
 .member-email::after { content: attr(data-shown); position: absolute; top: 0; right: 0; color: var(--accent); font-size: 17px; line-height: var(--line-height); }
-.member-hold { bottom: 34px; }
+.mail-bottom.member-hold { bottom: 34px; }
 .member-about { width: 100%; text-align: left; }
 .member-interests { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
 /* This symbol's button is narrower alone than others are. */
