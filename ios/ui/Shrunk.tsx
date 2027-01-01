@@ -1,28 +1,49 @@
-import { useLayoutEffect, useRef } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
+import { fit, type Fit } from '../lib/fit';
+import { drawn, lookOf, styleOf, widthsOf } from './Lines';
 
-/** One line of text that shrinks to `least` of its size before it is cut: SwiftUI's `minimumScaleFactor`. `fits` changes with whatever changes its room. */
-export function Shrunk({ children, least, fits, className }: { children: string; least: number; fits?: unknown; className?: string }) {
+interface ShrunkProps {
+  children: string;
+  /** The share of its size that it may shrink to. */
+  least?: number;
+  /** So many lines it may take instead, where they are no higher than `height`. */
+  lines?: number;
+  height?: number;
+  /** As in `Look`. */
+  plain?: boolean;
+  className?: string;
+}
+
+/** A text that shrinks before it is cut: SwiftUI's `minimumScaleFactor` and `lineLimit`, of one line unless it is told. `fits` changes with whatever changes its room. */
+export const Shrunk = ({ fits, ...line }: ShrunkProps & { fits?: unknown }) => <Line key={`${line.children} ${fits}`} {...line} />;
+
+function Line({ children: text, least, lines = 1, height, plain, className = '' }: ShrunkProps) {
   const node = useRef<HTMLSpanElement>(null);
+  const [set, setSet] = useState<Partial<Fit>>();
   useLayoutEffect(() => {
     const line = node.current!;
-    const text = line.firstElementChild as HTMLElement;
-    const letters = text.firstChild as Text;
-    letters.data = children;
-    const fitsAt = (scale: number) => {
-      line.style.fontSize = scale === 1 ? '' : `${scale}em`;
-      return text.getBoundingClientRect().width <= line.getBoundingClientRect().width + 0.05;
-    };
-    if (fitsAt(1)) return;
-    let [scale, over] = [least, 1];
-    // As near as SwiftUI looks for it.
-    while (over - scale > 1 / 32) {
-      const middle = (scale + over) / 2;
-      if (fitsAt(middle)) scale = middle;
-      else over = middle;
+    const letters = line.firstElementChild!;
+    const { width, fontSize, fontWeight, fontFamily, fontVariantNumeric } = getComputedStyle(line);
+    // A browser's boxes end on 64ths, iOS's on pixels.
+    const box = parseFloat(width);
+    const pixels = Math.round(box * 3) / 3;
+    const room = Math.abs(pixels - box) <= 1 / 64 ? pixels : box;
+    const zoom = line.getBoundingClientRect().width / box || 1;
+    // A box that hugs its line has room for it, whichever of iOS and the browser sets it a hair wider.
+    if (letters.getBoundingClientRect().width / zoom <= box + 0.02) return setSet({ look: { ...lookOf(line), plain } });
+    let measure = widthsOf(fontWeight, fontFamily);
+    const probe = document.createElement('span');
+    if (fontVariantNumeric !== 'normal') {
+      // A canvas knows no figures of one width.
+      line.append(probe);
+      measure = (part, size) => {
+        probe.textContent = part;
+        probe.style.fontSize = `${size}px`;
+        return probe.getBoundingClientRect().width / zoom;
+      };
     }
-    // Cut between two letters, with no space before the dots.
-    for (let end = children.length - 1; !fitsAt(scale) && end > 0; end -= 1) letters.data = `${children.slice(0, end).trimEnd()}…`;
-  }, [children, least, fits]);
-  // It sets its own dots: the browser would cut a text that is wider by the hair allowed above.
-  return <span ref={node} className={className ? `one-line ${className}` : 'one-line'} style={{ textOverflow: 'clip' }}><span>{children}</span></span>;
+    setSet(fit(text, { lines, height, least, room, size: parseFloat(fontSize), weight: styleOf(fontWeight), styled: false, plain, measure }));
+    probe.remove();
+  }, []);
+  return <span ref={node} className={`one-line ${className}`} style={{ display: 'block', fontSize: set?.size, lineHeight: 'var(--line-height)', textOverflow: 'clip' }}><span>{drawn(text, set?.starts ?? [], set?.end, set?.look).map((line, i) => <Fragment key={i}>{i ? <br /> : null}{line}</Fragment>)}</span></span>;
 }

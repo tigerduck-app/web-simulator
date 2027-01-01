@@ -1,5 +1,6 @@
 # Compares pairs of screenshots by the rule in README.md. Reads one job per line and answers with one
-# line each: {"app", "web": paths, "ignore": [[x, y, w, h]], "diff": path to write, or none}.
+# line each: {"app", "web": paths, "ignore": [[x, y, w, h]], "diff": path to write, or none}. With "most" the answer is only
+# how far the farthest channel of a pixel is off.
 import json
 import sys
 
@@ -26,16 +27,20 @@ def lonely(a, b, ys, xs):
     return left
 
 
+def without(image, ignore):
+    for x, y, w, h in ignore:
+        # A negative end of a slice would count from the other side.
+        top, bottom, left, right = (max(0, round(at * SCALE)) for at in (y, y + h, x, x + w))
+        image[top:bottom, left:right] = 0
+    return image
+
+
 def differing(a, b, ignore):
     ys, xs = np.nonzero((np.abs(a - b) > LIMIT).any(2))
     mask = np.zeros(a.shape[:2], bool)
     for left in (lonely(a, b, ys, xs), lonely(b, a, ys, xs)):
         mask[ys[left], xs[left]] = True
-    for x, y, w, h in ignore:
-        # A negative end of a slice would count from the other side.
-        top, bottom, left, right = (max(0, round(at * SCALE)) for at in (y, y + h, x, x + w))
-        mask[top:bottom, left:right] = False
-    return mask
+    return without(mask, ignore)
 
 
 def starts(begin, end):
@@ -58,6 +63,8 @@ def compare(job):
     if app.shape != web.shape:
         size = "{1} x {0}".format
         return {"error": f"the app's shot is {size(*app.shape)}, the simulator's {size(*web.shape)}"}
+    if job.get("most"):
+        return {"most": int(without(np.abs(app - web), job.get("ignore", [])).max())}
     mask = differing(app, web, job.get("ignore", []))
     height, width = mask.shape
     shares = {(x, y): float(mask[y:y + BLOCK, x:x + BLOCK].mean()) for y in starts(0, height) for x in starts(0, width)}

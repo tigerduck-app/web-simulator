@@ -7,7 +7,7 @@ import { dateTime, fullDate, hhmm, spokenDate, spokenShortDate, useNow } from '.
 import { Avatar } from '../../ui/Avatar';
 import { BackButton } from '../../ui/bar';
 import { Icon, sf } from '../../ui/Icon';
-import { LinesSpan } from '../../ui/Lines';
+import { LinesSpan, setLine } from '../../ui/Lines';
 import { List, Row, Section, ToggleRow, useJoined } from '../../ui/list';
 import { NavStack, useNav } from '../../ui/NavStack';
 import { useOverlays, useSheet } from '../../ui/overlays';
@@ -108,7 +108,7 @@ function AssignmentRow({ item, onClick }: { item: SharedAssignment; onClick: () 
     <Row navigates className="pen-pal-assignment" label={[item.title, item.courseName, left, `${spokenShortDate(item.due, locale, now)} ${hhmm(item.due)}`].join(', ')} onClick={onClick}>
       <span className="pen-pal-due">
         <span className="home-line"><LinesSpan className="home-name">{item.title}</LinesSpan><span className="caption">{left}</span></span>
-        <span className="home-line caption secondary"><span className="one-line">{item.courseName}</span><span>{dateTime(item.due, now)}</span></span>
+        <span className="home-line caption secondary"><span className="one-line">{setLine(item.courseName)}</span><span>{dateTime(item.due, now)}</span></span>
       </span>
     </Row>
   );

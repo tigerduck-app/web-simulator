@@ -14,14 +14,13 @@
 /* The app fades the glass and each text on it, not the card as one. */
 .slider-card[data-dim]::before, .slider-card[data-dim] > * { opacity: 0.5; }
 .slider-card[data-dim]::after { opacity: 0.3; }
-.slider-card > .headline:lang(en) { letter-spacing: -0.022px; }
 .slider-card-top { display: flex; justify-content: space-between; gap: 4px; white-space: pre; }
 .slider-card-top > * { flex: none; }
 .slider-card-top[data-short] > small > span { display: none; }
-.slider-card-top b { opacity: 0.7; font-weight: 600; }
-.slider-card-top .changed-room { height: auto; opacity: 1; }
+.slider-card-top b { opacity: 0.7; font-weight: var(--semibold); }
+.slider-card-top .changed-room { height: auto; gap: 3px; opacity: 1; }
 .slider-card[data-cancelled] :is(b > span, .headline) { text-decoration: line-through; }
-.slider-card[data-cancelled] .slider-card-place { font-weight: 600; }
+.slider-card[data-cancelled] .slider-card-place { font-weight: var(--semibold); }
 .slider-card-top small { font-size: 11px; opacity: 0.5; }
 /* Room for the line under an assessment's name, which `one-line` would cut. */
 .slider-card .headline { padding-bottom: 3px; margin-bottom: -3px; }
@@ -40,7 +39,7 @@
 .slider-item:is([data-lane='last'], [data-lane='inner']) { border-top-left-radius: 0; border-top-right-radius: 0; }
 .slider-hand { position: absolute; left: 184px; top: 4px; width: 2px; height: 28px; border-radius: 1px; background: var(--text); opacity: 0.7; }
 .slider-knob { position: absolute; left: 181px; top: 14px; width: 8px; height: 8px; border-radius: 50%; color: var(--text); background: currentColor; box-shadow: 0 0 12px rgb(from currentColor r g b / 0.6); }
-.changed-room { height: 16px; display: inline-flex; gap: 3px; align-items: center; color: var(--change-ink); font-weight: 600; }
+.changed-room { height: 16px; display: inline-flex; align-items: center; color: var(--change-ink); font-weight: var(--semibold); }
 .home-list, .home-section { position: relative; }
 .home-filter { padding: 8px 16px 0; }
 .slider + .section-header { padding-top: 28px; }
@@ -59,7 +58,7 @@
 .home-single { display: flex; justify-content: space-between; align-items: center; gap: 28.5px; }
 .home-single > :first-child { min-width: 0; display: grid; gap: 2px; }
 .home-single > .caption { flex: none; }
-.home-name { --marks: 0.0165em; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.home-name { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 /* Drawn out, an action keeps further from the row. */
 .home-row .swipe-action > button { width: calc(100% - max(0px, (100% - 50px) * 0.027)); }
 .home-row .swipe-trailing button { margin-left: auto; }

@@ -1,34 +1,19 @@
-// The glass in Chrome: it draws, rests, and gives way to the glass of theme.css. Needs `npm run dev`; without the server it is left out.
+// The glass in Chrome: it draws, rests, and gives way to the glass of theme.css.
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
-import { chromium } from 'playwright-core';
-
-const SERVER = 'http://localhost:5190';
-const isUp = await fetch(`${SERVER}/ios/index.html`).then((answer) => answer.ok, () => false);
-const check = (name, run) => test(name, { skip: isUp ? false : 'npm run dev is not running', timeout: 30_000 }, run);
-
-let browser;
-before(async () => {
-  if (isUp) browser = await chromium.launch({ channel: 'chrome' });
-});
-after(() => browser?.close());
+import { check, visit } from '../../fidelity/chrome.mjs';
 
 const DRAWN = '.tabbar[data-glass-drawn]';
 
-async function phone(t, prepare, deviceScaleFactor = 1) {
-  const page = await browser.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor });
-  t.after(() => page.close());
-  await page.addInitScript(() => {
-    const get = OffscreenCanvas.prototype.getContext;
-    OffscreenCanvas.prototype.getContext = function (type, ...rest) {
-      const context = window.__noWebGL && type === 'webgl2' ? null : get.call(this, type, ...rest);
-      if (type === 'webgl2') window.__gl = context;
-      return context;
-    };
-  });
-  if (prepare) await page.addInitScript(prepare);
-  await page.clock.setSystemTime('2026-12-15T09:41:00+08:00');
-  await page.goto(`${SERVER}/ios/?lang=en&theme=dark`);
+const holdContext = () => {
+  const get = OffscreenCanvas.prototype.getContext;
+  OffscreenCanvas.prototype.getContext = function (type, ...rest) {
+    const context = window.__noWebGL && type === 'webgl2' ? null : get.call(this, type, ...rest);
+    if (type === 'webgl2') window.__gl = context;
+    return context;
+  };
+};
+async function phone(t, prepare = [], options) {
+  const page = await visit(t, '/ios/?lang=en&theme=dark', { glass: true, prepare: [holdContext, prepare].flat(), ...options });
   await page.waitForFunction(() => window.__simulator);
   return page;
 }
@@ -141,7 +126,7 @@ check('without WebGL2 the page has its other glass', async (t) => {
 });
 
 check('its canvases lie on whole points, where no browser stretches them', async (t) => {
-  const page = await phone(t, undefined, 3);
+  const page = await phone(t, [], { deviceScaleFactor: 3 });
   await page.waitForSelector(DRAWN);
   await page.evaluate(() => (document.querySelector('.tabbar').style.translate = '0 0.34px'));
   await page.waitForTimeout(200);

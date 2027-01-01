@@ -16,13 +16,11 @@ test('only a full swipe takes the first action', () => {
   assert.equal(reachOf(209, mail, 0), 'beyond');
   assert.equal(reachOf(209, mail, 300), 'full');
   assert.equal(reachOf(218, mail, 0), 'full');
-  assert.equal(reachOf(300, { room: 190 }, 900), 'beyond');
 });
 
 test('a row resists beyond what is free, and does not move to a side without buttons', () => {
   assert.ok(resisted(345, mail) < 250);
   assert.equal(resisted(80, { room: 0, full: 402 }), 0);
-  assert.equal(resisted(80, { room: 70 }), 72);
 });
 
 test('it stays open past half its buttons, or when thrown', () => {

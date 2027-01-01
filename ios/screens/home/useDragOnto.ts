@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
-import { useTakePointers } from '../../lib/gesture';
+import { useTakePointers, useTrack } from '../../lib/gesture';
 import { useLatest } from '../../lib/latest';
 
 const HOLD_MS = 500;
@@ -23,8 +23,7 @@ export function useDragOnto(preview: RefObject<HTMLElement | null>, onOver: (kin
   const over = useLatest(onOver);
   const finger = useRef({ x: 0, y: 0 });
   const take = useTakePointers();
-  const stop = useRef<() => void>(() => {});
-  useEffect(() => () => stop.current(), []);
+  const track = useTrack();
 
   const place = () => {
     const box = preview.current?.offsetParent?.getBoundingClientRect();
@@ -65,9 +64,8 @@ export function useDragOnto(preview: RefObject<HTMLElement | null>, onOver: (kin
       }
       frame = requestAnimationFrame(scroll);
     };
-    const moved = (e: PointerEvent) => {
-      if (e.pointerId !== pointerId) return;
-      if (!up) return void (Math.hypot(e.clientX - clientX, e.clientY - clientY) > SLOP && end());
+    const move = (e: PointerEvent) => {
+      if (!up) return void (Math.hypot(e.clientX - clientX, e.clientY - clientY) > SLOP && stop());
       finger.current = { x: e.clientX, y: e.clientY };
       place();
       look();
@@ -78,16 +76,11 @@ export function useDragOnto(preview: RefObject<HTMLElement | null>, onOver: (kin
       if (touch.cancelable) touch.preventDefault();
       touch.stopPropagation();
     };
-    const end = (e?: PointerEvent) => {
-      if (e && e.pointerId !== pointerId) return;
+    const end = () => {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
-      removeEventListener('pointermove', moved);
-      removeEventListener('pointerup', end);
-      removeEventListener('pointercancel', end);
       page.removeEventListener('touchmove', hold);
       if (up) setLifted(null);
-      stop.current = () => {};
     };
     const timer = setTimeout(() => {
       up = true;
@@ -96,10 +89,7 @@ export function useDragOnto(preview: RefObject<HTMLElement | null>, onOver: (kin
       setLifted({ kind, id });
       frame = requestAnimationFrame(scroll);
     }, HOLD_MS);
-    stop.current = end;
-    addEventListener('pointermove', moved);
-    addEventListener('pointerup', end);
-    addEventListener('pointercancel', end);
+    const stop = track(pointerId, { move, end });
     page.addEventListener('touchmove', hold, { passive: false });
   };
   return { lifted, onPointerDown };

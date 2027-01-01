@@ -1,12 +1,11 @@
-// Renders every symbol the iOS simulator names with sf('name', 'weight', 'large'), once for any size and once for
-// each size it is drawn at, and drops the unused ones. menu.json holds where a menu's symbols begin in the app's shots,
-// in pixels from the left of their room and from its middle down; one it lacks is drawn as any other. used.json lists the sizes: what the shots of
-// fidelity/shoot.mjs held is added to it. phases.json holds how far the middle of a symbol of one size lies from its picture's in the app's shots,
-// in pixels to the right and down.
-import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+// Has iOS draw every symbol the iOS simulator names with sf('name', 'weight', 'large'), once for any size and once for
+// each size it is drawn at, and drops the unused ones. sizes.json holds what render.swift tells of each. menu.json holds where a menu's symbols
+// begin in the app's shots, in pixels from the left of their room and from its middle down; one it lacks is drawn as any other. used.json lists the
+// sizes: what the shots of fidelity/shoot.mjs held is added to it. Needs an Xcode simulator that shoot.mjs made.
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inSimulator } from '../../fidelity/reference/swift.mjs';
 
 const folder = dirname(fileURLToPath(import.meta.url));
 const source = dirname(folder);
@@ -26,6 +25,26 @@ const list = join(folder, 'used.json');
 const used = [...new Set([...JSON.parse(readFileSync(list, 'utf8')), ...seen])].filter((name) => names.has(name.split('~')[0]) && !name.includes('~menu')).sort();
 writeFileSync(list, `${JSON.stringify(used, null, 2)}\n`);
 for (const name of used) names.add(name);
-const kept = new Set([...names, ...Object.keys(JSON.parse(readFileSync(join(folder, 'menu.json'), 'utf8'))).map((name) => `${name}~menu`)]);
-for (const file of readdirSync(folder)) if (file.endsWith('.png') && !kept.has(file.slice(0, -4).replace(/\.zh$/, ''))) rmSync(join(folder, file));
-process.stdout.write(execFileSync('swift', [join(folder, 'render.swift'), folder, ...[...names].sort()]));
+
+const swift = inSimulator(join(folder, 'render.swift'));
+const asked = join(swift.folder, 'names.json');
+writeFileSync(asked, JSON.stringify([...names]));
+const [english, chinese] = ['en', 'zh-Hant-TW'].map((language) => {
+  const drawn = join(swift.folder, language);
+  mkdirSync(drawn);
+  return { drawn, sizes: JSON.parse(swift.run(language, drawn, join(folder, 'menu.json'), asked)) };
+});
+const sizes = {};
+for (const name of Object.keys(english.sizes)) {
+  const keep = ({ drawn, sizes: all }, as) => {
+    copyFileSync(join(drawn, `${name}.png`), join(folder, `${as}.png`));
+    sizes[as] = all[name];
+  };
+  keep(english, name);
+  // A few symbols are letters, which Chinese has its own of.
+  const [one, other] = [english, chinese].map(({ drawn }) => readFileSync(join(drawn, `${name}.png`)));
+  if (!one.equals(other)) keep(chinese, `${name}.zh`);
+}
+for (const file of readdirSync(folder)) if (file.endsWith('.png') && !sizes[file.slice(0, -4)]) rmSync(join(folder, file));
+writeFileSync(join(folder, 'sizes.json'), `{\n${Object.keys(sizes).sort().map((name) => `${JSON.stringify(name)}: ${JSON.stringify(sizes[name])}`).join(',\n')}\n}\n`);
+console.log(`rendered ${Object.keys(sizes).length} symbols`);

@@ -3,10 +3,11 @@ import type { MoodleCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { useCardBody } from '../../lib/look';
 import { useSettings } from '../../lib/settings';
-import { dateTime, fullDateTime, listDate, spokenDateTime } from '../../lib/time';
+import { dateTime, fullDateTime, listDate, spokenDateTime, spokenLong } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { useReadsInbox } from '../inbox/items';
 import { Avatar } from '../../ui/Avatar';
+import { HEADLINE, setLine } from '../../ui/Lines';
 import { UnreadDot } from '../../ui/controls';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { refreshed } from '../../ui/Page';
@@ -15,7 +16,7 @@ import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { NothingFound } from '../../ui/NothingFound';
 import { MemberPage } from './MembersPage';
-import { announcementsOf, forumsOf, isUnread, memberOf, moodlePage, plainText, ReadDiscussions, spokenLong, threadOf, type Discussion, type Forum, type Post } from './moodle';
+import { announcementsOf, forumsOf, isUnread, memberOf, moodlePage, plainText, ReadDiscussions, threadOf, type Discussion, type Forum, type Post } from './moodle';
 import { Clamped, CountRow, FILE_INSET, FileRow, fileRows, MoodleArticle, MoodleList, MoodleText, OPEN_ICON, Rows, Title, Wrapped } from './parts';
 
 const discussionPage = (id: number) => moodlePage(`/mod/forum/discuss.php?d=${id}`);
@@ -110,7 +111,7 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
           <span className="discussion-title">
             {discussion.unread ? <UnreadDot /> : null}
             {discussion.pinned ? <Icon className="discussion-pin" name={sf('pin.fill')} size={12} /> : null}
-            <Clamped className={discussion.unread ? 'semibold' : ''}>{discussion.title}</Clamped>
+            <Clamped key={String(discussion.unread)} className={discussion.unread ? 'semibold' : ''}>{discussion.title}</Clamped>
           </span>
           <span className="discussion-time caption secondary digits">
             {first.files.length ? <Icon name={sf('paperclip')} size={12} /> : null}
@@ -121,7 +122,7 @@ function DiscussionCard({ discussion, footer, onClick }: { discussion: Discussio
         {footer ? (
           <span className="discussion-footer caption secondary">
             <Avatar name={first.author} studentId={first.studentId} size={18} />
-            <span className="one-line">{first.author}</span>
+            <span className="one-line">{setLine(first.author)}</span>
             {replies > 0 ? (
               <span className="discussion-replies digits"><Icon name={sf('bubble.left')} size={12} />{replies}</span>
             ) : null}
@@ -156,12 +157,12 @@ export function AnnouncementPage({ discussion, course, from }: { discussion: Dis
         {author ? (
           <Pressable className="footnote semibold accent one-line" onClick={() => nav.push(<MemberPage member={memberOf(author, locale, settings.guessDepartments)} course={course} />)}>{post.author}</Pressable>
         ) : (
-          <span className="footnote semibold accent one-line">{post.author}</span>
+          <span className="footnote semibold accent one-line">{setLine(post.author, HEADLINE)}</span>
         )}
         <span className="article-date caption secondary digits" aria-label={spokenDateTime(post.created, locale)}>{fullDateTime(post.created)}</span>
       </div>
       <Title className="title-2 bold">{discussion.title}</Title>
-      <i className="moodle-line" />
+      <i className="hairline" />
       <MoodleText html={post.html} />
       {post.files.length ? (
         <section className="article-files">
@@ -196,7 +197,7 @@ function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title
       <div className="post-text" data-first={title === undefined ? undefined : ''}>
         <div className="post-head">
           <Avatar name={post.author} studentId={post.studentId} size={32} />
-          <span className="subheadline semibold one-line">{post.author}</span>
+          <span className="subheadline semibold one-line">{setLine(post.author, HEADLINE)}</span>
           {unread ? <UnreadDot /> : null}
           <span className="article-date caption secondary digits">{dateTime(post.created)}</span>
         </div>
@@ -204,14 +205,14 @@ function PostCard({ post, title, unread, replyingTo, page }: { post: Post; title
         {replyingTo ? (
           <span className="post-answers caption secondary" aria-label={`${t('school_mail_reply')} ${replyingTo}`}>
             <Icon name={sf('arrowshape.turn.up.left')} size={12} />
-            <span className="one-line">{replyingTo}</span>
+            <span className="one-line">{setLine(replyingTo)}</span>
           </span>
         ) : null}
         {post.deleted ? <Wrapped className="post-deleted">{plainText(post.html)}</Wrapped> : <MoodleText html={post.html} />}
       </div>
       {post.deleted ? null : post.files.map((file) => (
         <div key={file.name}>
-          <i className="moodle-line" style={{ marginLeft: 56 }} />
+          <i className="hairline" style={{ marginLeft: 56 }} />
           <FileRow item={{ file, owner }} created={post.created} page={page} />
         </div>
       ))}

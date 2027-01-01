@@ -63,7 +63,7 @@ function TextRow({ row, section }: { row: Extract<Material, { kind: 'text' }>; s
   const text = row.text || `[${t('moodle_materials_image_label')}]`;
   const content = (
     <span className="material-text subheadline secondary">
-      <Clamped onCut={setCut}>{text}</Clamped>
+      <Clamped key={String(opens)} onCut={setCut}>{text}</Clamped>
       {opens ? <Disclosure /> : null}
     </span>
   );
@@ -80,7 +80,7 @@ function TextPage({ row, section }: { row: Extract<Material, { kind: 'text' }>; 
   return (
     <MoodleArticle page={row.page} from={t('course_detail_files_label')}>
       <Title className="title-2 bold">{section}</Title>
-      <i className="moodle-line" />
+      <i className="hairline" />
       {row.text ? <MoodleText html={row.html} /> : null}
       {row.picture ? <img className="material-picture" src={bodyUrl(row.picture)} alt={t('moodle_materials_image_label')} draggable={false} /> : null}
     </MoodleArticle>

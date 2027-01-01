@@ -52,17 +52,16 @@ function ActionButton({ action, open, appears, onClick }: { action: SwipeAction;
   return (
     <Motion className="swipe-action" live={{ scale: size, opacity }}>
       <button type="button" style={{ background: action.color }} aria-label={action.label} onClick={onClick}>
-        <Icon name={action.icon} size={18} />
+        <Icon name={action.icon} size={18} inBar />
       </button>
     </Motion>
   );
 }
 
 /** A list row with swipe actions. The first action of a side also answers a full swipe. */
-export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList, tall, item, className, children }: {
+export function SwipeRow({ leading = [], trailing = [], inList, tall, item, className, children }: {
   leading?: SwipeAction[];
   trailing?: SwipeAction[];
-  fullSwipe?: boolean;
   /** A row of a `List`, which greys, rounds its end and has wider and lower buttons. */
   inList?: boolean;
   /** One of two lines, whose buttons are round again. */
@@ -115,7 +114,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = true, inList
     };
   }, [close, open, swallow]);
 
-  const sideAt = (out: number): Side => ({ room: widthOf(out > 0 ? leading : trailing), full: fullSwipe ? row.current!.offsetWidth : undefined });
+  const sideAt = (out: number): Side => ({ room: widthOf(out > 0 ? leading : trailing), full: row.current!.offsetWidth });
 
   const run = (action: SwipeAction) => {
     open.close = null;

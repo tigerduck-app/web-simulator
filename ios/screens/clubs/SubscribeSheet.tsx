@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { useClubSubscriptions } from '../../lib/clubs';
 import { demo, text, type DemoClub } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
+import { tagOf } from '../../lib/time';
 import { BarSearch } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { List, Section, useJoined } from '../../ui/list';
 import { useSheet } from '../../ui/overlays';
-import { LinesSpan } from '../../ui/Lines';
+import { LinesSpan, setLine } from '../../ui/Lines';
 import { NothingFound } from '../../ui/NothingFound';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
@@ -28,7 +29,7 @@ export function SubscribeSheet() {
   const recolor = useClubColor();
   const joined = useJoined();
   const nameOf = (club: DemoClub) => text(club.name, locale);
-  const clubs = useMemo(() => listed(demo.clubs ?? [], nameOf, locale === 'zh' ? 'zh-Hant-TW' : 'en-US'), [locale]);
+  const clubs = useMemo(() => listed(demo.clubs ?? [], nameOf, tagOf(locale)), [locale]);
   const subscribed = ids.flatMap((id) => clubs.find((club) => club.id === id) ?? []);
   const { list, row, handle } = useReorder((id, y, rows) => {
     const at = rows.filter(({ middle }) => middle < y).length;
@@ -39,7 +40,7 @@ export function SubscribeSheet() {
   const label = (club: DemoClub) => (
     <span className="club-name">
       <LinesSpan>{nameOf(club)}</LinesSpan>
-      {text(club.tagline ?? undefined, locale) ? <span className="subheadline secondary one-line">{text(club.tagline ?? undefined, locale)}</span> : null}
+      {text(club.tagline ?? undefined, locale) ? <span className="subheadline secondary one-line">{setLine(text(club.tagline ?? undefined, locale))}</span> : null}
     </span>
   );
   const choice = (club: DemoClub) => {

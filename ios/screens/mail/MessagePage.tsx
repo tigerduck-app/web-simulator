@@ -6,8 +6,8 @@ import { useSettings } from '../../lib/settings';
 import { useKeepMail } from '../settings/storage';
 import { BackButton, BarButton, BarButtons } from '../../ui/bar';
 import { TintBadge, WarningBanner } from '../../ui/controls';
-import { Icon, sf, StackedIcon, type Symbol } from '../../ui/Icon';
-import { LinesSpan, setText, useWrap } from '../../ui/Lines';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { LinesSpan, setLine, setText } from '../../ui/Lines';
 import { List, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, useSheet, type MenuSection } from '../../ui/overlays';
@@ -15,7 +15,7 @@ import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { useBrowser } from '../browser/Browser';
 import { useShowFile } from '../course/files';
-import { MoveSheet, REPLIES } from './ActionsSheet';
+import { MoveSheet, REPLIES, useDeleteMail } from './ActionsSheet';
 import { ComposeSheet, type ComposeContext } from './ComposeSheet';
 import { fullDateTime, spokenDateTime } from '../../lib/time';
 import { bodyText, isExternal, langOf, linkIssues, OWN, senderOf, subjectOf, useMailbox, warnings, type Mail } from './mailbox';
@@ -66,27 +66,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
     let open = false;
     overlays.sheet(<LinkSheet url={url} issues={linkIssues(shown, url, t)} onOpen={() => (open = true)} />, { detents: ['medium'], onDismiss: () => open && follow(url) });
   };
-  const askDelete = () => {
-    if (mail.folder !== 'trash') {
-      box.move(mail.id, 'trash');
-      return nav.pop();
-    }
-    overlays.dialog({
-      title: t('school_mail_delete_forever_title'),
-      message: t('school_mail_delete_forever_message'),
-      buttons: [
-        {
-          label: t('school_mail_delete'),
-          role: 'destructive',
-          onSelect: () => {
-            box.remove(mail.id);
-            nav.pop();
-          },
-        },
-        { label: t('action_cancel'), role: 'cancel' },
-      ],
-    });
-  };
+  const remove = useDeleteMail();
   const move = () =>
     overlays.sheet(
       <MoveSheet
@@ -113,7 +93,7 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
         { label: t('school_mail_move_to'), icon: sf('folder'), onSelect: move },
       ],
     },
-    { items: [{ label: t('school_mail_delete'), icon: sf('trash'), destructive: true, onSelect: askDelete }] },
+    { items: [{ label: t('school_mail_delete'), icon: sf('trash'), destructive: true, onSelect: () => remove(mail, nav.pop) }] },
   ];
 
   const zoom = settings.mailTextZoom / 100;
@@ -144,9 +124,9 @@ export function MessagePage({ mail: opened }: { mail: Mail }) {
           // The demo account loads none either.
           <WarningBanner icon={sf('photo')} text={t('school_mail_remote_images_blocked')} action={{ label: t('school_mail_load_images'), onClick: () => {} }} />
         ) : null}
-        {view === 'formatted' ? <i className="message-line" data-light-page={light ? '' : undefined} /> : <i className="message-line" />}
+        {view === 'formatted' ? <i className="hairline" data-light-page={light ? '' : undefined} /> : <i className="hairline" />}
         {view === 'formatted' ? <HtmlBody html={html} light={light} zoom={zoom} onLink={askLink} /> : null}
-        {view === 'plain' ? <p className="message-plain" style={{ zoom }} {...follows(askLink)}>{linkified(bodyText(mail, locale))}</p> : null}
+        {view === 'plain' ? <p className="message-plain body" style={{ zoom }} {...follows(askLink)}>{linkified(bodyText(mail, locale))}</p> : null}
         {view === 'source' ? (
           <div className="message-source">
             <Pressable
@@ -189,8 +169,8 @@ export function MailPeek({ mail }: { mail: Mail }) {
       <div className="message-body">
         <Head mail={mail} />
         {warnings(mail, t, locale).map((warning) => <WarningBanner key={warning} text={warning} />)}
-        <i className="message-line" data-light-page={html && light ? '' : undefined} />
-        {html ? <HtmlBody html={html} light={light} zoom={zoom} onLink={() => {}} /> : <p className="message-plain" style={{ zoom }}>{linkified(bodyText(mail, locale))}</p>}
+        <i className="hairline" data-light-page={html && light ? '' : undefined} />
+        {html ? <HtmlBody html={html} light={light} zoom={zoom} onLink={() => {}} /> : <p className="message-plain body" style={{ zoom }}>{linkified(bodyText(mail, locale))}</p>}
       </div>
     </div>
   );
@@ -207,7 +187,7 @@ function Head({ mail }: { mail: Mail }) {
         <span className="message-date caption secondary" aria-label={spokenDateTime(mail.date, locale)}>{fullDateTime(mail.date)}</span>
       </div>
       {mail.from.name ? <p className="caption secondary lines message-select">{mail.from.address}</p> : null}
-      <h1 ref={useWrap<HTMLHeadingElement>(subject)} className="title-2 bold lines">{setText(subject, undefined, true)}</h1>
+      <h1 className="title-2 bold lines">{setText(subject)}</h1>
       <People label={t('school_mail_details_to', '').trim()} people={mail.to} />
       <People label={t('school_mail_details_cc', '').trim()} people={mail.cc} />
     </div>
@@ -223,7 +203,7 @@ function People({ label, people }: { label: string; people: string[] }) {
   const others = people.length > shown.length ? `  +${people.length - shown.length}` : '';
   const line = (
     <>
-      <span>{label}</span>
+      <span>{setLine(label)}</span>
       <span className="message-people lines message-select">
         {shown.map((one, index) => (
           <Fragment key={one}>{index ? ',\n' : ''}<span data-own={one.toLowerCase() === OWN.address ? '' : undefined}>{one}</span></Fragment>
@@ -286,8 +266,6 @@ function HtmlBody({ html, light, zoom, onLink }: { html: string; light: boolean;
 }
 
 const LINKS = /https?:\/\/[^\s<>"，。、；：（）「」]+[^\s<>"，。、；：（）「」.,;:!?)]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
-/** iOS's Chinese marks are a little wider than its characters. */
-const marked = (words: string) => words.split(/([，。、：；？！])(?=\S)/).map((part, i) => (i % 2 ? <span key={i} className="mark-within">{part}</span> : part));
 
 /** The links Apple's data detector finds in the demo's plain bodies: web and mail addresses. A button could not go on in the next line. */
 function linkified(body: string): ReactNode[] {
@@ -296,12 +274,12 @@ function linkified(body: string): ReactNode[] {
   for (const match of body.matchAll(LINKS)) {
     const [found] = match;
     const [scheme, rest] = found.split('://');
-    parts.push(<Fragment key={-from - 1}>{marked(body.slice(from, match.index))}</Fragment>, (
+    parts.push(<Fragment key={-from - 1}>{setLine(body.slice(from, match.index), undefined, found)}</Fragment>, (
       <a key={match.index} role="link" tabIndex={0} className="message-link" data-url={rest ? found : `mailto:${found}`} data-dot={/w\.$/.test(body.slice(0, match.index + found.length + 1)) ? '' : undefined}>{rest ? <>{scheme}://<wbr />{rest}</> : found}</a>
     ));
     from = match.index + found.length;
   }
-  return [...parts, <Fragment key={-from - 1}>{marked(body.slice(from))}</Fragment>];
+  return [...parts, <Fragment key={-from - 1}>{setLine(body.slice(from))}</Fragment>];
 }
 
 function Attachments({ mail }: { mail: Mail }) {
@@ -316,12 +294,12 @@ function Attachments({ mail }: { mail: Mail }) {
           <div key={index} className="message-file card">
             <Icon name={sf('doc')} size={17} />
             <span className="message-file-name">
-              <span className="one-line">{name}</span>
+              <span className="one-line">{setLine(name)}</span>
               {file.size === undefined ? null : <span className="caption secondary">{fileSize(file.size)}</span>}
             </span>
-            <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}><StackedIcon name={sf('eye')} size={17} /></Pressable>
+            <Pressable className="touch-area" aria-label={t('school_mail_open')} disabled={!file.body && !file.picture} onClick={() => show({ name, body: file.body, picture: file.picture })}><Icon name={sf('eye')} size={17} /></Pressable>
             {/* iOS's own share sheet, which this phone does not have. */}
-            <Pressable className="touch-area" aria-label={t('school_mail_attachment_share')} onClick={() => {}}><StackedIcon name={sf('square.and.arrow.up')} size={17} /></Pressable>
+            <Pressable className="touch-area" aria-label={t('school_mail_attachment_share')} onClick={() => {}}><Icon name={sf('square.and.arrow.up')} size={17} /></Pressable>
           </div>
         );
       })}

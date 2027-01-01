@@ -2,7 +2,7 @@
 import { startDay } from './lib/demoDay';
 import { version } from '../demo/about.json';
 import './theme.css';
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { isMessage, MARK, type HostMessage, type SimulatorMessage, type Theme } from '../embed/messages';
 import { App } from './App';
@@ -81,7 +81,12 @@ interface Run {
 }
 
 function Root() {
-  const [locale, setLocale] = useState<Locale>(asked.get('lang') === 'en' ? 'en' : 'zh');
+  const [locale, drawIn] = useState<Locale>(asked.get('lang') === 'en' ? 'en' : 'zh');
+  // The new screens read the page's language as they are drawn.
+  const setLocale = useCallback((lang: Locale) => {
+    root.lang = lang === 'en' ? 'en' : 'zh-Hant';
+    drawIn(lang);
+  }, []);
   // index.html shows the asked theme before the first paint.
   const [theme, setTheme] = useState<Theme>(root.dataset.theme === 'dark' ? 'dark' : 'light');
   /** What the host asked for last. */
@@ -126,7 +131,6 @@ function Root() {
 
   useEffect(() => {
     wanted.current.lang = locale;
-    root.lang = locale === 'en' ? 'en' : 'zh-Hant';
   }, [locale]);
 
   useEffect(() => {
@@ -191,14 +195,12 @@ function Root() {
       if (!isUsed) tell('touched');
       isUsed = true;
     };
-    addEventListener('message', onMessage);
-    addEventListener('keydown', onKey);
-    uses.forEach((name) => addEventListener(name, onUse, { capture: true, passive: true }));
-    return () => {
-      removeEventListener('message', onMessage);
-      removeEventListener('keydown', onKey);
-      uses.forEach((name) => removeEventListener(name, onUse, { capture: true }));
-    };
+    const gone = new AbortController();
+    const { signal } = gone;
+    addEventListener('message', onMessage, { signal });
+    addEventListener('keydown', onKey, { signal });
+    uses.forEach((name) => addEventListener(name, onUse, { capture: true, passive: true, signal }));
+    return () => gone.abort();
   }, []);
 
   return (
@@ -212,6 +214,14 @@ function Root() {
 guard();
 install();
 const app = document.getElementById('app')!;
-createRoot(app).render(<Root />);
+// A computer without SF draws in a font of this page, which a browser asks for as it lays out a text. Each text is measured once, so all wait for it.
+const letter = document.body.appendChild(Object.assign(document.createElement('i'), { textContent: 'a' }));
+letter.style.visibility = 'hidden';
+letter.getBoundingClientRect();
+const fonts = [...document.fonts].filter(({ status }) => status === 'loading').map(({ loaded }) => loaded);
+void Promise.race([wait(3000), Promise.allSettled(fonts)]).then(() => {
+  letter.remove();
+  createRoot(app).render(<Root />);
+});
 // The first screen does not wait for it: until then theme.css draws the glass.
 void import('./glass/engine').then(({ drawGlass }) => (window.__glassRests = drawGlass(app)), () => {});

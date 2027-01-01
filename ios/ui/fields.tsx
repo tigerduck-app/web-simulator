@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type InputHTMLAttributes, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type Ref, type TextareaHTMLAttributes } from 'react';
 import { k, useLocale } from '../lib/i18n';
 import { Icon, sf } from './Icon';
+import { setLine } from './Lines';
 import { useSheet } from './overlays';
 import { Pressable } from './Pressable';
 import './fields.css';
@@ -38,6 +39,17 @@ export function TextField({ onChange, onSubmit, keepsFocus, className, ...props 
   );
 }
 
+/** SwiftUI's TextField along the vertical axis: of so many `rows`, and it grows with its text up to eight. */
+export function TextBox({ onChange, ...props }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> & { rows: number; value: string; onChange: (value: string) => void }) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const node = field.current!;
+    node.style.height = '';
+    node.style.height = `${node.scrollHeight}px`;
+  }, [props.value]);
+  return <textarea ref={field} className="text-box" onChange={(event) => onChange(event.target.value)} {...props} />;
+}
+
 /** The app's PasswordField, whose eye shows what is typed. */
 export function PasswordField(props: FieldProps) {
   const { t } = useLocale();
@@ -71,11 +83,8 @@ export function SearchField({ prompt, ...props }: FieldProps & { prompt: string 
   );
 }
 
-/**
- * SwiftUI's `searchable` in a bar's drawer. Focused, it has a button beside it that ends the search.
- * `onActive` hears both, for a page that hides its title meanwhile.
- */
-export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldProps, 'ref' | 'onFocus' | 'onBlur'> & { prompt: string; onActive?: (active: boolean) => void }) {
+/** SwiftUI's `searchable` in a bar's drawer. Focused, it has a button beside it that ends the search. */
+export function BarSearch({ prompt, autoFocus, ...props }: Omit<FieldProps, 'ref' | 'onFocus' | 'onBlur'> & { prompt: string }) {
   const { t } = useLocale();
   const [focused, setFocused] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -91,19 +100,12 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldP
       <label className={isGlass ? 'bar-search-field glass' : 'bar-search-field'}>
         <Icon name={sf('magnifyingglass', 'medium')} size={17} />
         {/* A focused field cuts its own placeholder off without the dots. */}
-        {props.value ? null : <span className="bar-search-prompt one-line" aria-hidden="true">{prompt}</span>}
+        {props.value ? null : <span className="bar-search-prompt one-line" aria-hidden="true">{setLine(prompt)}</span>}
         <TextField
           {...props} ref={field} placeholder={prompt} enterKeyHint="search"
-          onFocus={() => {
-            setFocused(true);
-            onActive?.(true);
-          }}
-          onBlur={() => {
-            // Such a field loses its focus only to another page, and its search goes on.
-            if (props.keepsFocus) return;
-            setFocused(false);
-            if (!props.value) onActive?.(false);
-          }}
+          onFocus={() => setFocused(true)}
+          // Such a field loses its focus only to another page, and its search goes on.
+          onBlur={() => props.keepsFocus || setFocused(false)}
         />
         {props.value ? (
           <Pressable aria-label={t('action_clear_text')} onMouseDown={keepFocus} onClick={() => props.onChange('')}><Icon name={sf('xmark.circle.fill')} size={17} /></Pressable>
@@ -115,7 +117,6 @@ export function BarSearch({ prompt, onActive, autoFocus, ...props }: Omit<FieldP
           props.onChange('');
           field.current!.blur();
           setFocused(false);
-          onActive?.(false);
         }}
       >
         <Icon name={sf('xmark', 'medium', 'large')} size={17} />

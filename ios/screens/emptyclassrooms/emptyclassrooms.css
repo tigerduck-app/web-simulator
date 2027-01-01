@@ -1,4 +1,4 @@
-.rooms { padding: 12px 0 31.82px; }
+.rooms { padding: 12px 0 32px; }
 [data-preset='iosInspired'] :is(.rooms, .room-day) { --text-2: var(--label-2); }
 .rooms-time { padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rooms-day { position: relative; padding: 8px 12px; display: flex; align-items: center; gap: 4px; }
@@ -14,8 +14,6 @@
 .rooms-state { margin: 24px 16px 0; padding: 24px 16px; display: grid; justify-items: center; gap: 12px; text-align: center; }
 .rooms-off { margin: 24px 16px 0; padding: 8px 0; display: grid; justify-items: center; }
 .rooms-state .sf { color: var(--text-2); }
-/* Between two pixels WebKit rounds the other way. */
-.rooms-state > :first-child { translate: -0.33px; }
 .rooms-state .rooms-next .sf { color: #fff; }
 .rooms-next-day { height: 32px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 16px; corner-shape: var(--capsule); background: var(--accent); color: #fff; }
 
@@ -40,8 +38,7 @@
 .room-row + .room-row::before { content: ''; position: absolute; top: -0.33px; left: 16px; right: 0; border-top: 0.33px solid var(--separator); }
 /* As wide as TR-000. */
 /* The tenth makes up for thirds of a point, which WebKit rounds down to its 64ths. */
-.room-name { position: relative; top: 0.1px; flex: none; width: 61.67px; white-space: nowrap; }
-.room-name > .one-line { display: block; margin-right: -0.08px; }
+.room-name { flex: none; width: 61.67px; white-space: nowrap; }
 .room-bar { position: relative; flex: 1; height: 14px; }
 .room-bar i { position: absolute; top: 4px; height: 6px; border-radius: 3px; corner-shape: var(--capsule); background: rgb(from var(--green) r g b / 0.32); }
 .room-bar i[data-now] { background: var(--green); }
@@ -54,7 +51,7 @@
 .rooms-building > h2 { padding: 0 16px; }
 .rooms-building > .side-scroll { margin-top: 8px; }
 /* The hundredths make up for thirds of a point, which WebKit rounds down to its 64ths: the page ends a third further. */
-.rooms-floor { padding: 16.05px 16px 0; display: grid; gap: 4px; }
+.rooms-floor { padding: 16px 16px 0; display: grid; gap: 4px; }
 .rooms-floor h3 { padding: 0 4px; color: var(--text-2); }
 /* iOS rounds a text's width up to a pixel. */
 .rooms-code { padding-inline: 12.07px; display: flex; align-items: center; gap: 8px; }
@@ -62,8 +59,6 @@
 .rooms-count[data-none] { color: var(--text-2); background: rgb(from var(--text) r g b / 0.08); }
 .chip[aria-pressed='true'] .rooms-count { color: #fff; background: rgb(255 255 255 / 0.24); }
 .rooms-building .rooms-state { margin-top: 16px; }
-/* The symbol's frame is a little higher than its picture. */
-.rooms-building .rooms-state > :first-child { margin-block: 0.33px; translate: none; }
 .rooms-ways { display: flex; gap: 8px; align-items: center; }
 .rooms-next { width: 36px; height: 36px; border-radius: 50%; display: grid; place-content: center; background: var(--accent); color: #fff; }
 
@@ -86,8 +81,6 @@
 .room-lane[data-opens][data-closes] { border-radius: 4px; corner-shape: var(--capsule); }
 .room-booked { color: var(--tint-orange); }
 .room-class { min-width: 0; margin-right: 12px; display: flex; align-items: baseline; gap: 8px; }
-.room-class-name { min-width: 0; overflow: hidden; white-space: nowrap; }
-.room-class-name[data-cut] { margin-right: 1px; }
 .room-class .footnote { flex: none; color: var(--text-2); }
 .room-now { position: absolute; left: 8px; right: 8px; top: 8px; height: 2px; border-radius: 1px; background: var(--accent); }
 .room-now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }

@@ -5,7 +5,7 @@ import { k, useLocale } from '../../lib/i18n';
 import { later } from '../../lib/later';
 import { listDate, spokenListDate } from '../../lib/time';
 import { EmptyState } from '../../ui/EmptyState';
-import { sf, StackedIcon, type Symbol } from '../../ui/Icon';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { LinesSpan, setLine } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
@@ -106,7 +106,7 @@ function InboxRow({ item, onClick }: { item: InboxItem; onClick: () => void }) {
       aria-label={joined(item.title, spokenListDate(item.date, locale), subtitle, item.isRead ? undefined : t('inbox_unread_label'))}
       onClick={onClick}
     >
-      <span className="inbox-icon" style={{ color: tint, background: `rgb(from ${tint} r g b / 0.12)` }}><StackedIcon name={icon} size={15} /></span>
+      <span className="inbox-icon" style={{ color: tint, background: `rgb(from ${tint} r g b / 0.12)` }}><Icon name={icon} size={15} /></span>
       <span className="inbox-first">
         <LinesSpan className="inbox-title headline">{item.title}</LinesSpan>
         <span className="caption secondary digits">{listDate(item.date)}</span>

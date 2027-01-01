@@ -1,10 +1,10 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { demo, text } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
-import { words } from '../../lib/words';
 import { BackButton } from '../../ui/bar';
+import { TextBox } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
-import { LinesSpan } from '../../ui/Lines';
+import { breaksOf, LinesSpan, setText } from '../../ui/Lines';
 import { List, pickerMenu, Row, Section, useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
@@ -158,8 +158,8 @@ function FormPage({ course, onSent }: { course: Course; onSent: () => void }) {
             ) : (
               <Row key={index}>
                 <span className="evaluation-text">
-                  <Question text={title} />
-                  <TextBox label={title} value={answers[index] ?? ''} onChange={(value) => answer(index, value)} />
+                  <LinesSpan>{title}</LinesSpan>
+                  <TextBox rows={3} aria-label={title} value={answers[index] ?? ''} onChange={(value) => answer(index, value)} />
                 </span>
               </Row>
             ))}
@@ -177,21 +177,12 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
   const button = useRef<HTMLButtonElement>(null);
   const answer = useRef<HTMLSpanElement>(null);
   const chosen = options.find((option) => option.value === value)?.label ?? '';
-  // The two wrap by themselves; the row is taller once they have, and the button as wide as the longest line.
+  // The answer wraps by itself where both have no room beside each other, and stands below a question of several lines at any rate.
   useLayoutEffect(() => {
-    const node = button.current!;
-    const question = node.querySelector<HTMLElement>('.lines')!;
-    node.style.width = '';
-    const below = answer.current!.offsetTop > question.offsetTop;
-    node.parentElement!.toggleAttribute('data-below', below);
-    if (!below) return;
-    const lines = document.createRange();
-    lines.selectNodeContents(question);
-    const scale = node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).height) || 1;
-    // iOS counts the mark that ends a single line only up to its ink, and in English some of the space a line breaks at.
-    const wraps = question.offsetHeight > 30;
-    const more = !/\p{Script=Han}/u.test(title) ? (wraps ? 4.7 : 0.2) : /[。：]$/.test(title) && !wraps ? -3.8 : 1.3;
-    node.style.width = `${Math.max(lines.getBoundingClientRect().width / scale + more, answer.current!.offsetWidth)}px`;
+    const row = button.current!.parentElement!;
+    const question = row.querySelector<HTMLElement>('.lines')!;
+    row.removeAttribute('data-below');
+    row.toggleAttribute('data-below', answer.current!.offsetTop > question.offsetTop || !!question.querySelector('.words-set') || !!breaksOf(title, question));
   }, [title, chosen]);
   return (
     <div className="evaluation-choice list-row">
@@ -202,33 +193,9 @@ function Choice({ title, value, options, onChange }: { title: string; value: str
         aria-haspopup="menu"
         onClick={() => menu(answer.current!, pickerMenu(options, value, onChange), 'picker')}
       >
-        <span className="evaluation-question"><Question text={title} /></span>
-        <span ref={answer} className="list-picked"><span>{chosen}</span><Icon name={sf('chevron.up.chevron.down')} size={13.36} /></span>
+        <span className="evaluation-question"><LinesSpan>{title}</LinesSpan></span>
+        <span ref={answer} className="list-picked"><span>{setText(chosen)}</span><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} /></span>
       </Pressable>
     </div>
   );
-}
-
-/** A text set as iOS sets it: a quarter of an em and a little between a Chinese full stop and a narrow bracket, an eighth around a slash. */
-function Question({ text }: { text: string }) {
-  if (!/\p{Script=Han}/u.test(text)) return <LinesSpan>{text}</LinesSpan>;
-  const parts = words(text.replace(/。(?=[()])/g, '。\u2005'), 3);
-  return (
-    <span className="lines">
-      <span className="words">
-        {parts.map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}{parts.length > 1 && part === '/' ? <span className="evaluation-slash">/</span> : part.split(/(?<=\u2005)/).map((piece, j) => (piece.endsWith('\u2005') ? <span key={j} className="evaluation-stop">{piece}</span> : piece))}</Fragment>)}
-      </span>
-    </span>
-  );
-}
-
-/** A field of three lines that grows to eight. */
-function TextBox({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
-  const field = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const node = field.current!;
-    node.style.height = '';
-    node.style.height = `${node.scrollHeight}px`;
-  }, [value]);
-  return <textarea ref={field} aria-label={label} rows={3} value={value} onChange={(event) => onChange(event.target.value)} />;
 }

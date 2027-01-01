@@ -1,21 +1,4 @@
-.clamped { --marks: 0.0165em; min-width: 0; overflow-wrap: anywhere; }
-.clamped > .one-line { display: block; }
-/* iOS's Chinese mark of a cut, three full stops as wide as a character. */
-.cut-mark { letter-spacing: 0.054em; }
-:is(.clamped, .moodle-text) .round-before-han { margin-right: -0.19em; }
-.moodle-text .round-after-han { margin-left: -0.19em; }
-.moodle-text .bracket-opens { margin-left: -0.142em; }
-.moodle-text .bracket-closes { margin-right: -0.142em; }
-.title-after-han { margin-left: -0.02em; }
-:is(.clamped, .moodle-text) .round-after-latin { margin-left: -0.275em; }
-.moodle-text .title-starts, .clamped > .title-starts:first-child, .clamped > br + .title-starts { margin-left: -0.54em; }
-.clamped .mark-within { margin-left: 0.02em; }
-h1 .mark-within { margin-left: -0.007em; }
-.clamped.semibold > .title-starts:first-child { margin-left: -0.5em; }
-.wide-mark + .title-starts { margin-left: -0.49em; }
-.title-closes:has(+ .wide-mark) { margin-right: -0.49em; }
-.wide-mark, .wide-mark > span.han { letter-spacing: 0.0165em; }
-.clamped .mark-ends { margin-right: -0.5em; }
+.clamped { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- The course sheet ---------- */
 
@@ -30,23 +13,18 @@ h1 .mark-within { margin-left: -0.007em; }
 .course-title h1 { flex: 1; min-width: 0; }
 :is(h1, h2) > .lines { display: block; }
 /* On the first line's baseline. */
-.course-title button { flex: none; margin: 1.5px -0.08px 0 0; color: var(--accent); }
-/* On the title's baseline iOS draws it half a pixel higher. */
-.course-title .sf { translate: 0 -0.22px; }
+.course-title button { flex: none; margin-top: 1px; color: var(--accent); }
 .course-changes { display: grid; gap: 8px; }
-.course-change-grid, :is(.moodle-article, .course-root) h1 { --marks: 0.0165em; }
 .course-change-grid { display: grid; gap: 8px; }
-.course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16.33px; }
+.course-change-grid > div { display: grid; grid-template-columns: max-content 1fr; gap: 16px; }
 .course-assignment { display: flex; align-items: center; gap: 8px; padding: 16px; width: calc(100% - 32px); }
 .course-assignment-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .course-moodle { margin-top: 16px; }
-.course-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 8.15px; }
+.course-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 8px; }
 .course-summary-closed { display: flex; align-items: last baseline; gap: 8px; }
 /* The empty half of a mark at a line's end may stand over the space beside it. */
 .course-summary-closed > :first-child { flex: 1; margin-right: -4px; }
-/* Chinese lines stand a little further apart in iOS; the block is as high as before. */
-.course-summary-closed > :lang(zh) { line-height: 22.11px; margin-bottom: -1.27px; }
-.course-summary-open { display: grid; justify-items: end; }
+.course-summary-open { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: end; }
 .grade-row { position: relative; }
 .grade-turn { position: absolute; inset: 0; }
 .grade-turn[data-pressed] + .grade { opacity: 0.75; }
@@ -72,11 +50,10 @@ h1 .mark-within { margin-left: -0.007em; }
 .files-list .search-row:has(> .search-field) { padding: 4px 16px 11.67px; }
 .discussions-list .search-row:has(> .search-field) { padding: 7px 16px; }
 .discussions-list .search-row:lang(en):has(> .search-field) { padding-bottom: 6.67px; }
-.moodle-line { display: block; border-top: 0.33px solid var(--separator); }
 .moodle-rows { overflow: hidden; }
-.moodle-body > .nothing-found { margin: 10.23px -16px 0; }
-.moodle-body > .nothing-found:lang(en) { margin-top: 10.9px; }
-.discussions-list .nothing-found:lang(zh) { margin-top: 10.3px; }
+.moodle-body > .nothing-found { margin: 10.33px -16px 0; }
+.moodle-body > .nothing-found:lang(en) { margin-top: 11px; }
+.discussions-list .nothing-found:lang(zh) { margin-top: 10.33px; }
 .files-list .nothing-found.nothing-found { margin-top: -5px; }
 .files-list .nothing-found.nothing-found:lang(en) { margin-top: -4.33px; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
@@ -91,14 +68,12 @@ h1 .mark-within { margin-left: -0.007em; }
 .menu-lifted > .moodle-held { --lift-card: inherit; background: var(--card); border-radius: var(--lift-card); corner-shape: var(--smooth-shape); }
 /* As the press left it. */
 .menu-lifted > .moodle-held > * { opacity: 0.75; }
-.menu-lifted:has(> .discussion-card) { translate: 0 -0.4px; }
 .discussion-card { --menu-tint: currentColor; --lift-blur: 0 0 38px; --lift-shade: 0.288; }
 /* iOS leaves more room for the last symbol of two than the symbol's own. */
 .page:has(.moodle-body) .bar-symbol:last-child { width: 38.33px; }
 
 .moodle-count { width: 100%; min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-/* iOS measures the tallest symbol a pixel lower than its picture. */
-.moodle-count-icon { width: 28px; max-height: 21.67px; flex: none; display: grid; place-content: center; color: var(--accent); }
+.moodle-count-icon { width: 28px; flex: none; display: grid; place-content: center; color: var(--accent); }
 .moodle-count-title { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .moodle-count-end { flex: none; display: flex; align-items: center; gap: 8px; }
 
@@ -107,11 +82,11 @@ h1 .mark-within { margin-left: -0.007em; }
 .moodle-file-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .moodle-file-mark { min-width: 30px; min-height: 30px; flex: none; display: grid; place-content: center; color: var(--text-2); }
 
-/* Lines 24.33 pt apart at 17 pt, 10 pt between paragraphs and between the items of a list. */
-.moodle-text { display: flow-root; overflow-wrap: anywhere; }
-.moodle-text :is(p, div, pre, li, h2, h4) { margin: 0.4706em 0 -0.1176em; line-height: 1.4312em; }
-.moodle-text :is(h2, h4) { margin-top: 0.8235em; font-weight: 400; }
-.moodle-text > :first-child, .moodle-text > :first-child > li:first-child { margin-top: -0.1176em; }
+/* Lines 4 pt further apart than they are high, 10 pt between paragraphs and between the items of a list. */
+.moodle-text { display: flow-root; min-width: 0; overflow-wrap: anywhere; }
+.moodle-text :is(p, div, pre, li, h2, h4) { margin: 8px 0 -2px; line-height: calc(var(--line-height) + 4px); }
+.moodle-text :is(h2, h4) { margin-top: 14px; font-weight: 400; }
+.moodle-text > :first-child, .moodle-text > :first-child > li:first-child { margin-top: -2px; }
 .moodle-text li { position: relative; padding-left: 2em; }
 .moodle-text ol { counter-reset: item; }
 .moodle-text ol > li { counter-increment: item; }
@@ -122,7 +97,7 @@ h1 .mark-within { margin-left: -0.007em; }
 .moodle-text em { font-style: italic; font-synthesis: none; }
 .moodle-text [data-url] { color: var(--accent); text-decoration: underline; }
 /* iOS draws the line on under the empty part of the full stop that follows. */
-[data-url]:has(> .link-tail) { margin-right: -0.25em; }
+.link-before-stop::after { content: '\2005'; margin-right: -0.25em; }
 .moodle-text pre, .moodle-text code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
 .moodle-article .page-content { padding: 32px 16px 120px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -150,7 +125,7 @@ h1 .mark-within { margin-left: -0.007em; }
 /* The app names a smaller box than it draws the address in: iOS measures the link at the size it may shrink to. */
 .member-cut { display: block; }
 .member-email { position: relative; align-self: flex-start; font-size: 10.34px; line-height: 12.33px; color: transparent; white-space: nowrap; }
-.member-email::after { content: attr(data-shown); position: absolute; top: 0; right: 0; color: var(--accent); font-size: 17px; line-height: 20.33px; }
+.member-email::after { content: attr(data-shown); position: absolute; top: 0; right: 0; color: var(--accent); font-size: 17px; line-height: var(--line-height); }
 .member-hold { bottom: 34px; }
 .member-about { width: 100%; text-align: left; }
 .member-interests { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -166,7 +141,7 @@ h1 .mark-within { margin-left: -0.007em; }
 .discussion-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
 .discussion-title > .clamped { flex: 1; }
 /* In these cells iOS draws the line it cuts a pixel lower. */
-.discussion-card > .clamped > .one-line { position: relative; top: 0.33px; }
+.discussion-card > .clamped .dots { position: relative; top: 0.33px; }
 .discussion-title .unread-dot { translate: 0 -2.5px; }
 .discussion-pin { color: #ff9500; }
 /* A symbol's foot is under the line its text stands on. */
@@ -185,10 +160,8 @@ h1 .mark-within { margin-left: -0.007em; }
 .post-slot { position: relative; padding-bottom: 8px; }
 .post-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: rgb(from var(--text-2) r g b / calc(alpha * 0.2)); }
 .post { overflow: hidden; }
-.post-text { padding: 12px; display: grid; gap: 8px; }
+.post-text { padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .post-text[data-first] { padding: 16px; }
-/* SF's semibold is 590 to iOS and 600 to a page. */
-:is(.post .title-3, .discussion-title > .semibold, .moodle-article h2.headline):lang(en) { font-variation-settings: 'wght' 590; }
 .post-head { display: flex; align-items: center; gap: 8px; }
 .post-answers { display: flex; align-items: center; gap: 8px; }
 .post-deleted { font-style: italic; font-synthesis: none; color: var(--text-2); }
@@ -197,7 +170,6 @@ h1 .mark-within { margin-left: -0.007em; }
 
 .files-section { display: grid; gap: 8px; padding: 4px 0; }
 .files-section h2 { padding: 0 16px; margin-top: 8px; }
-.files-section h2 .round-after-han { position: relative; left: 0.33px; margin-left: calc(-0.2em + 0.5px); }
 .files-section:first-child h2 { margin-top: 0; }
 .archive { padding: 12px 16px; }
 
@@ -229,13 +201,13 @@ h1 .mark-within { margin-left: -0.007em; }
 .preview-spreadsheet .preview-page:has(table) { padding: 1.56px 0 0 3.28px; }
 .preview-page table { transform-origin: 0 0; border: 0 solid #ddd; border-width: 1px 0 0 1px; border-spacing: 0; font: 10px / 11.57px Verdana, sans-serif; color: #000; }
 .preview-page td { padding: 5px; border: 0 solid #ddd; border-width: 0 1px 1px 0; }
-.preview-plain { padding: 124px 5px 90px; font-size: 14px; line-height: 16.71px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.preview-plain { padding: 124px 5px 90px; font-size: 14px; line-height: 1.19336; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .preview.preview-text .page-content { place-content: start; }
 :root:has(.preview.preview-office) .status { color: #000; }
 /* The name is in the middle together with the mark after it, which iOS leaves out of the button's frame. */
 /* Quick Look puts its symbols two pixels lower than the pages do. */
 .preview-title { position: absolute; top: 11.67px; left: 72px; right: 98px; display: grid; justify-content: center; }
-.preview-title button { position: relative; min-width: 0; height: 20.67px; font-weight: 600; line-height: 22px; }
+.preview-title button { position: relative; min-width: 0; height: 20.67px; font-weight: var(--semibold); line-height: 22px; }
 .preview-title .one-line { display: block; margin-top: -0.33px; }
 .preview-more { position: absolute; left: calc(100% + 7.33px); top: 2px; width: 17.33px; height: 17.33px; display: grid; place-content: center; border-radius: 50%; color: var(--label-2); background: var(--fill-2); }
 /* The number of the page goes after a while. */
@@ -256,8 +228,7 @@ h1 .mark-within { margin-left: -0.007em; }
 .grade { min-height: 44px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 .grade-line { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
 .grade-icon { width: 28px; height: 26px; margin-bottom: -4px; flex: none; align-self: flex-start; display: grid; place-content: center; color: var(--accent); }
-.grade-name { flex: 1; min-width: 0; margin-bottom: -0.25px; display: grid; gap: 4px; }
-.grade-name > .sf { margin-block: -0.35px; }
+.grade-name { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .grade-points { flex: none; display: grid; justify-items: end; gap: 2px; }
 .grade-feedback { padding: 0 16px 12px 56px; }
 
@@ -278,7 +249,7 @@ h1 .mark-within { margin-left: -0.007em; }
 .assignment-due-text { min-width: 0; display: grid; gap: 2px; }
 /* The label is the smaller text: ending together puts both on one baseline. */
 .assignment-group { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.assignment-group > :first-child { display: flex; align-items: center; gap: 8.33px; }
+.assignment-group > :first-child { display: flex; align-items: center; gap: 8px; }
 .assignment-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .assignment-part-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 /* Outside a date Safari's own gap is iOS's. */
@@ -294,8 +265,8 @@ h1 .mark-within { margin-left: -0.007em; }
 .assignment-graded { padding-top: 8px; }
 .assignment-grade { padding: 16px; display: grid; gap: 12px; }
 .assignment-score { display: flex; align-items: baseline; gap: 8px; }
-.assignment-score > :first-child { font-size: 44px; line-height: 52.67px; font-weight: 700; color: var(--accent); }
-.assignment-feedback { position: relative; top: -0.08px; display: grid; gap: 4px; }
+.assignment-score > :first-child { font-size: 44px; line-height: var(--line-height); font-weight: 700; color: var(--accent); }
+.assignment-feedback { display: grid; gap: 4px; }
 .assignment-submit { position: absolute; z-index: 11; left: 16px; right: 16px; bottom: 91px; }
 .sheet .assignment-submit { bottom: 42px; }
 .assignment:has(.assignment-submit) .page-scroll { padding-bottom: 149.33px; }
@@ -308,7 +279,7 @@ h1 .mark-within { margin-left: -0.007em; }
 .code[data-theme='light'] { --text: #000; --text-2: rgb(0 0 0 / 0.6); --label: #000; --glass: rgb(255 255 255 / 0.45); color: var(--text); }
 .code .page { background: var(--bg); }
 /* TextKit 2: SF Mono's own line, the numbers in the margin of the text. */
-.code-lines { --ascent: 0.952em; padding: 16px 16px 16px calc(16px + var(--gutter)); font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: 1.1934; white-space: pre; tab-size: 4; user-select: text; -webkit-user-select: text; }
+.code-lines { --ascent: 0.952em; padding: 16px 16px 16px calc(16px + var(--gutter)); font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: 1.19336; white-space: pre; tab-size: 4; user-select: text; -webkit-user-select: text; }
 .code-lines[data-wraps] { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-lines:not([data-wraps]) { width: max-content; min-width: 100%; }
 .code .page-scroll:has(.code-lines:not([data-wraps])) { overflow-x: auto; touch-action: pan-x pan-y; }

@@ -15,7 +15,7 @@
     "pen-pals-id-invalid": {"title":"學號格式錯誤","from":"pen-pals-id","steps":[{"type":"ABC","into":{"key":"sign_in_student_id","kind":"field"}},{"tap":"action_send"},{"wait":1000}]},
     "pen-pals-id-demo": {"title":"示範帳號不能新增","from":"pen-pals-id","steps":[{"type":"B11309999","into":{"key":"sign_in_student_id","kind":"field"}},{"tap":"action_send"},{"wait":1000}]},
     "pen-pals-code": {"title":"我的條碼","from":"pen-pals-add","steps":[{"tap":"pen_pal_my_code"},{"waitFor":"action_close"},{"wait":1500}]},
-    "pen-pals-code-share": {"title":"分享連結選單","from":"pen-pals-code","steps":[{"tap":{"key":"pen_pal_link_share","kind":"button"}}]},
+    "pen-pals-code-share": {"title":"分享連結選單","from":"pen-pals-code","steps":[{"press":{"key":"pen_pal_link_share","kind":"button"},"ms":20}]},
     "pen-pals-code-copied": {"title":"從條碼複製連結","from":"pen-pals-code-share","steps":[{"tap":"pen_pal_link_copy"}]},
     "pen-pals-requests": {"title":"筆友邀請","from":"pen-pals","steps":[{"tap":{"key":"pen_pal_requests_title","kind":"button","match":"prefix"}},{"waitFor":"pen_pal_requests_received"},{"wait":1000}]},
     "pen-pals-requests-accept": {"title":"示範帳號不能同意","from":"pen-pals-requests","steps":[{"tap":{"key":"pen_pal_accept","kind":"button"}},{"wait":1000}]},

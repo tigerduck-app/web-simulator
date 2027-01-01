@@ -6,13 +6,16 @@ steps, and compare what each shows. Everything they write goes to `.cache/`, whi
 | Command | What |
 |---|---|
 | `fidelity/reference/setup.sh` | Clones the app at its newest release tag, builds it and makes the reference devices |
-| `node fidelity/reference/capture.mjs [--variant zh-light,...] [screen...]` | Takes reference shots |
+| `node fidelity/reference/capture.mjs [--variant zh-light,...] [--missing] [--since tag] [screen...]` | Takes reference shots. `--missing` leaves out those there are, `--since` those that a release did not change |
+| `node fidelity/reference/record.mjs [--variant en-light] [--take 2] [motion...]` | Records how the app moves |
 | `node fidelity/shoot.mjs [--variant ...] [--diff] [--steps] [screen...]` | Shoots the simulator, compares, and prints each screen's result |
 | `node fidelity/shoot.mjs --stop` | Shuts down the Xcode simulators that `shoot.mjs` leaves running |
 | `node fidelity/compare.mjs [--variant ...] [--diff] [screen...]` | Compares the shots there are |
+| `npm run texts` | After a text changed: copies the app's texts, opens every screen in Chrome, asks iOS where it breaks each text and writes `ios/lines.json`, in a minute or two. `node fidelity/texts.mjs [screen...]` asks for some screens only. Needs an Xcode simulator that `shoot.mjs` made |
+| `npm run icons` | After a symbol is new, or drawn at a new size: asks iOS for the picture and the frame of every symbol the simulator names, in half a minute. Needs an Xcode simulator that `shoot.mjs` made |
+| `node fidelity/changed.mjs [--base main] [--variant ...]` | Tells which screens what was changed since a commit can have altered, in some four minutes and without Xcode, as `shoot.mjs` takes them: `node fidelity/changed.mjs \| xargs node fidelity/shoot.mjs --simulators 4 --diff` |
 | `node fidelity/motion.mjs [--again] [--frames] [motion...]` | Compares how the app and the simulator move. `--frames` prints every moment, `--again` measures the movie anew |
 | `uv run --quiet fidelity/align.py <variant> <screen>` | How many points each text and icon is off |
-| `uv run --quiet fidelity/symbols.py [symbol...]` | Finds where the app draws its symbols between the pixels, from the last shots, for `npm run icons` |
 | `uv run --quiet fidelity/shift.py <variant> <screen> x,y,w,h ...` | How far, to hundredths of a point, and how much larger what a rectangle holds is drawn |
 
 A name that ends in `*` stands for every screen that starts with it. `shoot.mjs` and `compare.mjs`
@@ -48,7 +51,7 @@ keeps that until the simulator starts again, so it is shot after all others.
 | `{ "tab": key }` | Taps a tab of the tab bar |
 | `{ "tap": target }` | Taps the middle of an element |
 | `{ "hold": target }` | Presses it for one second |
-| `{ "press": target, "ms": 400 }` | Presses it for that long. The app opens a menu higher the longer its button is held, up to 4 pt: `20` always gives the lowest |
+| `{ "press": target, "ms": 400 }` | Presses it for that long. The app opens a menu higher the longer its button is held, up to 4 pt: `20` gives the lowest, unless the computer is busy. Take such a shot again when its menu stands higher |
 | `{ "swipe": target, "dir": "left", "by": 80 }` | Drags from its middle by points, slowly, then lets go |
 | `{ "at": [x, y], "ms": 700 }` | Touches a point of the screen, to learn which control has it; without `ms` as a tap |
 | `{ "drag": [x, y], "to": [x, y] }` | Drags between two points of the screen, slowly, then holds before letting go |
@@ -70,6 +73,19 @@ with ", ", as iOS does.
 its shot tells whether the control still took it. Compare it with
 `node fidelity/shoot.mjs --simulators 4 --variant en-light --screens fidelity/touches --diff`.
 
+## Reference shots
+
+The driver goes through the screens in the order of their steps. A screen goes on from the one before it where its steps
+begin with that one's. Where only something was opened since a screen further back, the driver closes it, and goes on
+if the page then looks as in that screen's shot. Everywhere else it puts the signed-in state back and starts the app.
+What a tap changes without a trace on that page stays for the screens after it.
+
+`--since v4.3.0` is for a new release. A picture hangs on the language and on the look, so a change shows in one of two
+variants that differ in both: `zh-light` and `en-dark` take one half of the screens, `zh-dark` and `en-light` the
+other. Then each takes of the other half what changed there, in a pixel or in an element, and copies the rest from that
+tag. A change that only one language has and only in one look is not seen. The files that a release changed do not tell
+which screens it changed: v4.2.18 and v4.3.0 both changed some that every screen uses.
+
 ## Files
 
 | Path under `.cache/` | What |
@@ -80,6 +96,7 @@ its shot tells whether the control still took it. Compare it with
 | `reference/<version>/motion/<motion>.curves.json` | What `motion.mjs` measured in it |
 | `shots/<variant>/<screen>.png`, `.json` | The same for the simulator |
 | `results/<variant>/<screen>.json` | `{ "whole", "worst": { "share", "x", "y" }, "over", "controls": [...], "error", "at" }`. `over` counts the blocks above 3%, `controls` lists those missing or moved, and `error` is there when a step failed, which fails the screen |
+| `drawn/<commit>/<variant>-<tools>/<screen>.png`, `.json` | What `changed.mjs` drew of a commit, 180 MB for each variant. `drawn/now/` holds the files as they are |
 | `diff/<variant>/<screen>.png` | The app, the simulator, and what differs in red with the worst block outlined |
 | `steps/<variant>/<screen>-<n>.png` | The simulator after `n` steps |
 | `reference/version` | The reference version's tag |
@@ -122,8 +139,7 @@ a press lasts, so large the glass grows and so high its menu stands, up to some 
 200 ms, which is always the same. When a menu closes, its button grows out of the glass, and the two are measured as one.
 
 `fidelity/reference/motions.json` lists the motions, recorded with
-`node fidelity/reference/record.mjs <motion> --variant en-light`. `--take 2` records it once more, and every take
-is compared. `follow` names what to compare in one:
+`record.mjs`, without a name all of them. `--take 2` records one once more, and every take is compared. `follow` names what to compare in one:
 
 | Key | What |
 |---|---|
@@ -144,11 +160,25 @@ is compared. `follow` names what to compare in one:
 The app pours a low menu in one of two ways, by chance: the glass falls far, or hardly. The simulator does what the app
 does more often, and `unlike` of a motion lists the takes that show the other way, which are not compared.
 
+## The page on the Mac
+
+`browser.mjs` opens every screen for `texts.mjs`, in Chrome, and for `changed.mjs`, in Playwright's WebKit
+(`npx playwright-core install webkit`). It builds the page and serves it itself, so it needs no dev server and sees no edit
+made meanwhile. `chrome.mjs` gives the same build to the tests of `embed/` and of the glass. Screens that lie on the way to another are taken in passing. Time goes by with the frames and stands still
+while something is fetched, what a step waits for comes as soon as nothing moves, and a countdown stands: two drawings of the
+same files are then the same but for WebKit's rounding, by 2 of 255 at most. The caret is not drawn.
+
+`changed.mjs` compares with its own drawing of the base commit, made once and kept under `.cache/drawn/<commit>/`, beside
+the last one of the files as they are in `.cache/drawn/now/`. A screen counts as changed when a pixel is further off than that
+or an element has another label, value or frame. What only iOS draws differently from WebKit on the Mac, it cannot see.
+
 ## The simulator's page
 
 `ios/steps.ts` plays the steps in the page and `install()` puts it at `window.__simulator`. While
 `data-instant` is on the root the app skips its animations. A step ends when nothing has moved for two
 frames; an app that moves something without CSS or the Web Animations API raises `window.__busy`
-meanwhile. `shoot.mjs` loads the page anew for each screen, with empty storage and a frozen `Date`.
+meanwhile. `shoot.mjs` has six pages in each Xcode simulator play at the same time, with empty storage and a frozen `Date`.
+A page that has shown one screen starts its phone anew for the next, as for a host that asks for another language. What
+misses there is shot again at the end, on a page loaded for it with no other beside it, and only that result counts. An edit has every page loaded anew.
 `node fidelity/shoot.mjs --page /fidelity/host/test/ --screens fidelity/host/test` tries every step on a
 page of its own; the last three fail on purpose.

@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { useMotionValue, useTransform } from 'motion/react';
-import { panClaims, usePan } from '../lib/gesture';
+import { usePan, useTrack } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
 import { useLatest } from '../lib/latest';
 import { animateTo, spring } from '../lib/springs';
-import { Lines, setText } from './Lines';
-import { Icon, iconDrop, sf, type Symbol } from './Icon';
+import { Lines, LinesSpan, setText } from './Lines';
+import { Icon, sf, type Symbol } from './Icon';
 import { Motion } from './Motion';
 import { useOverlays, type MenuSection } from './overlays';
 import { Pressable } from './Pressable';
@@ -75,7 +75,7 @@ export function Row({ title, subtitle, icon, iconColor, value, navigates, tint, 
   };
   const inside = (
     <>
-      {icon ? <span className="list-icon" style={{ color: iconColor }}><Icon name={icon} size={17} style={{ top: iconDrop(icon, 17) }} /></span> : null}
+      {icon ? <span className="list-icon" style={{ color: iconColor }}><Icon name={icon} size={17} /></span> : null}
       {children ?? (
         <span className={tint ? `list-texts list-${tint === 'accent' ? 'tinted' : tint}` : 'list-texts'}>
           <span className="lines">{typeof title === 'string' ? setText(title) : title}</span>
@@ -121,6 +121,7 @@ function Switch({ on, onChange, disabled }: { on: boolean; onChange: (on: boolea
   const [shown, setShown] = useState<boolean | null>(null);
   const from = useRef(0);
   const dragging = useRef(false);
+  const track = useTrack();
   const now = shown ?? on;
   const first = useRef(true);
 
@@ -164,26 +165,16 @@ function Switch({ on, onChange, disabled }: { on: boolean; onChange: (on: boolea
       aria-hidden="true"
       onPointerDown={(event) => {
         if (event.button !== 0 || disabled) return;
-        const { pointerId } = event;
         setHeld(true);
-        const end = (e?: PointerEvent) => {
-          if (e && e.pointerId !== pointerId) return;
-          removeEventListener('pointerup', end);
-          removeEventListener('pointercancel', end);
-          panClaims.removeEventListener('claim', claimed);
-          setHeld(false);
-          if (e?.type === 'pointerup') onChange(!on);
-        };
-        // Its own drag keeps the thumb; the page's scroll takes it away.
-        const claimed = () => {
-          if (!dragging.current) return end();
-          removeEventListener('pointerup', end);
-          removeEventListener('pointercancel', end);
-          panClaims.removeEventListener('claim', claimed);
-        };
-        addEventListener('pointerup', end);
-        addEventListener('pointercancel', end);
-        panClaims.addEventListener('claim', claimed);
+        track(event.pointerId, {
+          end: (e) => {
+            // Its own drag keeps the thumb; the page's scroll takes it away.
+            if (!e && dragging.current) return;
+            setHeld(false);
+            if (e?.type === 'pointerup') onChange(!on);
+          },
+          yields: true,
+        });
       }}
     >
       <span className="switch-track" />
@@ -222,21 +213,12 @@ export function Toggle(props: ToggleProps) {
 }
 
 /** SwiftUI's Toggle in a list: only the switch takes touches, not the row. */
-export function ToggleRow({ closed, icon, children, ...props }: Omit<ToggleProps, 'label'> & { label: string; closed?: string; icon?: Symbol; children?: ReactNode }) {
-  const { toast } = useOverlays();
-  const disabled = props.disabled || closed !== undefined;
-  const switching = switchProps({ ...props, disabled });
+export function ToggleRow({ icon, ...props }: ToggleProps & { icon?: Symbol }) {
   return (
-    <div
-      className="list-row list-switch"
-      data-disabled={disabled ? '' : undefined}
-      data-icon={icon ? '' : undefined}
-      {...switching}
-      onClick={(event) => (closed !== undefined ? toast(closed) : switching.onClick(event))}
-    >
-      {icon ? <span className="list-icon"><Icon name={icon} size={17} style={{ top: iconDrop(icon, 17) }} /></span> : null}
-      <span className="list-texts"><span className="lines">{children ?? setText(props.label)}</span></span>
-      <Switch {...props} disabled={disabled} />
+    <div className="list-row list-switch" data-disabled={props.disabled ? '' : undefined} data-icon={icon ? '' : undefined} {...switchProps(props)}>
+      {icon ? <span className="list-icon"><Icon name={icon} size={17} /></span> : null}
+      <span className="list-texts"><span className="lines">{setText(props.label)}</span></span>
+      <Switch {...props} />
     </div>
   );
 }
@@ -246,29 +228,28 @@ export const pickerMenu = <T extends string>(options: { value: T; label: string 
   [{ items: options.map((option) => ({ label: option.label, checked: option.value === value, onSelect: () => onChange(option.value) })) }];
 
 /** SwiftUI's Picker in a list, in its menu style. */
-export function PickerRow<T extends string>({ title, value, options, onChange, disabled }: {
+export function PickerRow<T extends string>({ title, value, options, onChange }: {
   title: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
-  disabled?: boolean;
 }) {
   const joined = useJoined();
   const { menu } = useOverlays();
   const anchor = useRef<HTMLSpanElement>(null);
   const chosen = options.find((option) => option.value === value)?.label ?? '';
   return (
-    <div className="list-row" data-disabled={disabled ? '' : undefined}>
-      <Pressable className="list-picker" aria-label={joined(title, chosen)} aria-haspopup="menu" disabled={disabled} onClick={() => menu(anchor.current!, pickerMenu(options, value, onChange), 'picker')}>
+    <div className="list-row">
+      <Pressable className="list-picker" aria-label={joined(title, chosen)} aria-haspopup="menu" onClick={() => menu(anchor.current!, pickerMenu(options, value, onChange), 'picker')}>
         <span className="list-texts"><span className="lines">{title}</span></span>
-        <span ref={anchor} className="list-picked"><span className="lines">{chosen}</span><Icon name={sf('chevron.up.chevron.down')} size={13.36} /></span>
+        <span ref={anchor} className="list-picked"><LinesSpan>{chosen}</LinesSpan><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} /></span>
       </Pressable>
     </div>
   );
 }
 
 /** UISlider. `step` snaps the value; the thumb goes with the finger. */
-export function Slider({ value, min, max, step, onChange, label, valueText, disabled }: {
+export function Slider({ value, min, max, step, onChange, label, valueText }: {
   value: number;
   min: number;
   max: number;
@@ -276,7 +257,6 @@ export function Slider({ value, min, max, step, onChange, label, valueText, disa
   onChange: (value: number) => void;
   label: string;
   valueText?: string;
-  disabled?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const share = useMotionValue((value - min) / (max - min));
@@ -296,7 +276,7 @@ export function Slider({ value, min, max, step, onChange, label, valueText, disa
   };
   usePan(box, {
     axis: 'x',
-    canStart: (info) => !disabled && info.target instanceof Element && info.target.closest('.slide-thumb') !== null,
+    canStart: (info) => info.target instanceof Element && info.target.closest('.slide-thumb') !== null,
     onStart: () => {
       share.stop();
       from.current = share.get();
@@ -316,18 +296,16 @@ export function Slider({ value, min, max, step, onChange, label, valueText, disa
       ref={box}
       className="slide"
       role="slider"
-      tabIndex={disabled ? -1 : 0}
+      tabIndex={0}
       aria-label={label}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}
       aria-valuetext={valueText}
-      aria-disabled={disabled || undefined}
-      data-disabled={disabled ? '' : undefined}
       data-held={held ? '' : undefined}
       onKeyDown={(event) => {
         const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
-        if (!by || disabled) return;
+        if (!by) return;
         event.preventDefault();
         set(value + by * step);
       }}

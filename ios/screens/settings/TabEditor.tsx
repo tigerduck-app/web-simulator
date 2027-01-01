@@ -1,16 +1,17 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useRef, useState, type PointerEvent } from 'react';
 import { FEATURES, type Feature } from '../../features';
-import { useSwallowNextClick } from '../../lib/gesture';
+import { useSwallowNextClick, useTrack } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { SMOOTH, useListMotion } from '../../lib/listMotion';
 import { useSettings } from '../../lib/settings';
 import { prefersReducedMotion } from '../../lib/springs';
 import { RemoveBadge } from '../../ui/controls';
 import { BarButton } from '../../ui/bar';
-import { Icon, iconHeight, sf, type Symbol } from '../../ui/Icon';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
+import { Shrunk } from '../../ui/Shrunk';
 import { useArrival } from './jump';
 import './settings.css';
 
@@ -30,6 +31,7 @@ export function TabEditor() {
   const copy = useRef<HTMLDivElement>(null);
   const at = useRef({ x: 0, y: 0 });
   const swallow = useSwallowNextClick();
+  const track = useTrack();
   const body = useRef<HTMLDivElement>(null);
   useListMotion(body, dragged ? 'dragging' : tabs.join());
   useArrival(body);
@@ -47,8 +49,7 @@ export function TabEditor() {
       at.current = { x: box.left - origin.left + e.clientX - clientX, y: box.top - origin.top + e.clientY - clientY };
       if (copy.current) copy.current.style.translate = `${at.current.x}px ${at.current.y}px`;
     };
-    const moved = (e: globalThis.PointerEvent) => {
-      if (e.pointerId !== pointerId) return;
+    const move = (e: globalThis.PointerEvent) => {
       place(e);
       if (!lifted) {
         if (Math.hypot(e.clientX - clientX, e.clientY - clientY) < slop) return;
@@ -66,12 +67,8 @@ export function TabEditor() {
         return rest;
       });
     };
-    const ended = (e: globalThis.PointerEvent) => {
-      if (e.pointerId !== pointerId) return;
-      removeEventListener('pointermove', moved);
-      removeEventListener('pointerup', ended);
-      removeEventListener('pointercancel', ended);
-      if (lifted) {
+    const end = (e?: globalThis.PointerEvent) => {
+      if (e && lifted) {
         swallow(e);
         const ghost = copy.current?.cloneNode(true) as HTMLElement | undefined;
         if (ghost && !prefersReducedMotion()) {
@@ -82,9 +79,7 @@ export function TabEditor() {
       }
       setDragged(null);
     };
-    addEventListener('pointermove', moved);
-    addEventListener('pointerup', ended);
-    addEventListener('pointercancel', ended);
+    track(pointerId, { move, end });
   };
 
   const more = addable(tabs);
@@ -110,14 +105,14 @@ export function TabEditor() {
         <div ref={strip} className="card tab-strip" data-no-sheet-drag="">
           {tabs.map((id) => (
             <div key={id} data-item={id} data-tab={id} data-mark={t(FEATURES[id].title)} className="tab-preview" data-lifted={dragged === id ? '' : undefined} onPointerDown={(event) => drag(id, event)}>
-              <TabIcon name={FEATURES[id].icon} size={20} /><TabLabel>{t(FEATURES[id].title)}</TabLabel>
+              <TabIcon name={FEATURES[id].icon} size={20} /><Shrunk className="caption-2">{t(FEATURES[id].title)}</Shrunk>
               <RemoveBadge className="tab-remove" aria-label={t('action_remove')} onClick={() => setTabs((all) => all.filter((other) => other !== id))} />
             </div>
           ))}
-          <div data-item="more" className="tab-preview tab-preview-more"><TabIcon name={FEATURES.more.icon} size={20} /><TabLabel>{t(FEATURES.more.title)}</TabLabel></div>
+          <div data-item="more" className="tab-preview tab-preview-more"><TabIcon name={FEATURES.more.icon} size={20} /><Shrunk className="caption-2">{t(FEATURES.more.title)}</Shrunk></div>
           {dragged ? (
             <div ref={copy} className="tab-preview tab-copy" style={{ translate: `${at.current.x}px ${at.current.y}px` }}>
-              <TabIcon name={FEATURES[dragged].icon} size={20} /><TabLabel>{t(FEATURES[dragged].title)}</TabLabel>
+              <TabIcon name={FEATURES[dragged].icon} size={20} /><Shrunk className="caption-2">{t(FEATURES[dragged].title)}</Shrunk>
             </div>
           ) : null}
         </div>
@@ -139,16 +134,4 @@ export function TabEditor() {
   );
 }
 
-const TabIcon = ({ name, size }: { name: Symbol; size: number }) => <span className="tab-icon" style={{ height: iconHeight(name, size) }}><Icon name={name} size={size} /></span>;
-
-const TAB_WIDTH = 56;
-/** iOS cuts a name that does not fit and centres what is left, which `text-overflow` does not. */
-function TabLabel({ children }: { children: string }) {
-  const node = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const label = node.current!;
-    label.textContent = children;
-    for (let end = children.length - 1; label.offsetWidth > TAB_WIDTH && end > 0; end -= 1) label.textContent = `${children.slice(0, end).trimEnd()}…`;
-  }, [children]);
-  return <span ref={node} className="caption-2">{children}</span>;
-}
+const TabIcon = ({ name, size }: { name: Symbol; size: number }) => <span className="tab-icon"><Icon name={name} size={size} /></span>;

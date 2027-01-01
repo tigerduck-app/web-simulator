@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DemoCourse } from '../../lib/demo';
-import { useClaimPointers } from '../../lib/gesture';
+import { useClaimPointers, useTrack } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
 import { PERIODS } from '../../lib/schedule';
 import { useNav } from '../../ui/NavStack';
@@ -24,6 +24,7 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
   const { t } = useLocale();
   const { pop } = useNav();
   const claim = useClaimPointers();
+  const track = useTrack();
   // The grid needs the whole sheet.
   const resize = useSheet()?.resize;
   useEffect(() => {
@@ -57,7 +58,6 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
         data-no-sheet-drag
         onPointerDown={(event) => {
           if (event.button !== 0) return;
-          const { pointerId } = event;
           // The finger is the grid's: once this press has reached everyone, no swipe goes back with it.
           setTimeout(claim);
           let selects: boolean | null = null;
@@ -74,16 +74,7 @@ export function PeriodsPage({ start, busy, onChange }: { start: ReadonlySet<stri
             }
             last = { x, y };
           };
-          const move = (e: PointerEvent) => e.pointerId === pointerId && to(e.clientX, e.clientY);
-          const end = (e: PointerEvent) => {
-            if (e.pointerId !== pointerId) return;
-            removeEventListener('pointermove', move);
-            removeEventListener('pointerup', end);
-            removeEventListener('pointercancel', end);
-          };
-          addEventListener('pointermove', move);
-          addEventListener('pointerup', end);
-          addEventListener('pointercancel', end);
+          track(event.pointerId, { move: (e) => to(e.clientX, e.clientY), end: () => {} });
           to(event.clientX, event.clientY);
         }}
       >

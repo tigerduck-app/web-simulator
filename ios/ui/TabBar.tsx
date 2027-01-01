@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { useMotionValue } from 'motion/react';
 import { chase } from '../lib/chase';
 import { BAR_SWELLS, FIRST_VISIT, LEARNS, rises, TAB_HELD, TAB_HIGHER, TAB_SETTLES, TAB_WIDER, tabBetween, tabEnd, tabHeld, tabLetsGo, tabLook, VISIT, VISIT_RIGHT, type Sides } from '../lib/drop';
-import { secondButton } from '../lib/gesture';
+import { secondButton, useTrack } from '../lib/gesture';
 import { animateTo, prefersReducedMotion, spring } from '../lib/springs';
-import { Icon, iconSize, type Symbol } from './Icon';
+import { Icon, pictureOf, type Symbol } from './Icon';
 import { Motion } from './Motion';
 import './tabbar.css';
 
@@ -61,24 +61,19 @@ function layout(labels: string[]): Place[] {
 }
 
 const ICON = 18;
-/** In pixels, UIKit's width of a symbol where it is not our picture's, and how far right of its middle the picture lies. */
-const COUNTS: Record<string, [width: number, right: number]> = { 'house.fill': [100, 0.18], 'calendar.day.timeline.left': [103, 0.1], 'envelope.fill': [101, -0.08], 'books.vertical.fill': [100, 0.2] };
-/** So many pixels further left the app draws them all. */
-const BEFORE = 0.2;
 
 /** UIKit centers a tab's icon and label on whole pixels of the tab, whose own edge may lie between two of the screen. */
 function placed({ left, width }: Place, { icon, label }: Tab<string>, chosen: boolean): CSSProperties {
   const start = Math.floor((INSET + left) * 3) / 3;
   const edge = INSET + left - start;
   const within = (counts: number, more = 0) => `${edge + (Math.round((width * 3 - counts) / 2) + more) / 3}px`;
-  const [wide, high] = iconSize(icon, ICON);
-  const [counts, right] = COUNTS[icon.split('@')[0]] ?? [Math.round(wide * 3), 0];
-  const text = labelWidth(label, chosen ? 600 : 500);
+  const { width: wide, height: high, left: before, right: after, above } = pictureOf(icon, ICON);
+  const text = labelWidth(label, chosen ? 590 : 510);
   return {
     left: start,
     width,
-    '--icon-x': within(counts, (counts - wide * 3) / 2 + right - BEFORE),
-    '--icon-y': `${Math.floor((32 - high) * 1.5 + 0.01) / 3}px`,
+    '--icon-x': within((wide - before - after) * 3, -before * 3),
+    '--icon-y': `${Math.floor((32 - high - above) * 1.5 + 0.01) / 3}px`,
     // UIKit's Latin letters are a trace wider than the browser's: More takes a pixel more than its 74.95.
     '--label-x': within(Math.ceil(text * 3 + (/^[\x20-\x7e]+$/.test(label) ? 0.06 : -0.01))),
   } as CSSProperties;
@@ -111,6 +106,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
   const byPointer = useRef(false);
   const visited = useRef(new Set<T>());
   useEffect(() => void visited.current.add(selected), [selected]);
+  const track = useTrack();
   const stop = useRef<() => void>(undefined);
   // A frame between the end of the page and that of its effects would draw the drop into nothing.
   useLayoutEffect(() => () => stop.current?.(), []);
@@ -248,7 +244,6 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       else void animateTo(time, until, { duration: (until - lifted) * 1000, ease: 'linear', onComplete: settle });
     };
     const move = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
       const by = inBar(e.clientX) - start;
       hand.move(performance.now() / 1000, by);
       if (!dragged && Math.abs(by) < SLOP) return;
@@ -260,9 +255,9 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       if (!time.isAnimating()) draw(time.get());
       ticking = settling || hand.rests() ? 0 : requestAnimationFrame(tick);
     };
-    const lift = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
-      off();
+    const end = (e?: PointerEvent) => {
+      clearTimeout(holding);
+      if (!e) return;
       setTimeout(() => (byPointer.current = false), 250);
       const near = e.type === 'pointerup' && e.clientY > top - REACH && e.clientY < bottom + REACH;
       to = near ? tabAt(inBar(e.clientX)) : index;
@@ -270,28 +265,15 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
       if (near) onSelect(tabs[to].id);
       leave();
     };
-    const off = () => {
-      clearTimeout(holding);
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', lift);
-      removeEventListener('pointercancel', lift);
-    };
     const holding = window.setTimeout(() => {
       if (!holdAt(start)) return;
       off();
       to = index;
       // The finger is still down, and the click that its lift makes chooses no tab.
-      const lifted = () => {
-        ended.abort();
-        setTimeout(() => (byPointer.current = false), 250);
-      };
-      const ended = new AbortController();
-      for (const end of ['pointerup', 'pointercancel']) addEventListener(end, lifted, { signal: ended.signal });
+      track(id, { end: () => setTimeout(() => (byPointer.current = false), 250) });
       leave();
     }, HOLD_MS);
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', lift);
-    addEventListener('pointercancel', lift);
+    const off = track(id, { move, end });
     const unsubscribe = time.on('change', draw);
     stop.current = () => {
       off();

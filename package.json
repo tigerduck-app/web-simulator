@@ -7,10 +7,11 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && tsc --noEmit -p android && vite build -c android/vite.config.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test '**/*.test.mjs' '**/*.test.ts'",
+    "test": "node --test '{demo,embed,fidelity,ios}/**/*.test.{mjs,ts}' 'android/**/*.test.ts'",
+    "test:android": "node --test 'android/**/*.test.{mjs,ts}'",
     "sync-demo": "node demo/sync.mjs",
     "icons": "node ios/icons/render.mjs",
-    "lines": "node fidelity/lines.mjs"
+    "texts": "node demo/sync.mjs && node fidelity/texts.mjs"
   },
   "dependencies": {
     "motion": "14.14.0",

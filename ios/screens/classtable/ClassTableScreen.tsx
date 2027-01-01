@@ -11,9 +11,10 @@ import { hhmm, MINUTE_MS, minutesOf, startOfTaipeiDay, timeRange, useNow } from 
 import { HeaderMenu, SectionHeader } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
+import { useJoined } from '../../ui/list';
 import { NavStack } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
-import { Page } from '../../ui/Page';
+import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { useOpenClub } from '../clubs/ClubSheet';
 import { SubscribeSheet } from '../clubs/SubscribeSheet';
@@ -28,13 +29,13 @@ import { coursesOf, mayRead, OWN_ID, penPalData, sameTerm, termLabel, termsUntil
 import { Timetable } from './Timetable';
 import './classtable.css';
 
-const REFRESH_MS = 600;
 /** Where the bar ends and the page shows. */
 const VISIBLE_TOP = 116;
 
 /** The app's ClassTableView. */
 export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
+  const joined = useJoined();
   const now = useNow();
   const { settings } = useSettings();
   const { alert, menu, sheet } = useOverlays();
@@ -153,27 +154,26 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
       hidesBack={embedded}
       trailing={<HeaderMenu label={t('class_table_more_actions')} sections={sections} />}
       scrollRef={scroller}
-      onRefresh={() => new Promise((done) => setTimeout(done, REFRESH_MS))}
+      onRefresh={refreshed}
     >
       <div className="classtable">
         {settings.pinTodayCourses && isCurrent ? <Today courses={courses} now={now} due={due} onOpen={openCourse} /> : null}
         <div className="tt-bar">
           <Pressable
             className="tt-term"
-            data-none={hasTerm ? undefined : ''}
-            aria-label={hasTerm ? `${t('class_table_semester_picker_label')}${locale === 'zh' ? '、' : ', '}${termLabel(term)}` : t('class_table_semester_picker_label')}
+            aria-label={joined(t('class_table_semester_picker_label'), hasTerm && termLabel(term))}
             aria-haspopup={hasTerm ? 'menu' : undefined}
             onClick={(event) => hasTerm && menu(event.currentTarget, [{
               items: (person ? [current] : termsUntil(now)).map((one) => ({ label: termLabel(one), checked: sameTerm(one, term), onSelect: () => person || pickTerm(sameTerm(one, current) ? null : one) })),
             }])}
           >
-            {hasTerm ? termLabel(term) : null}<Icon name={sf('chevron.up.chevron.down')} size={13.3} />
+            <span>{hasTerm && termLabel(term)}</span><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} />
           </Pressable>
           {people.length ? <Pressable ref={switcherButton} className="tt-switcher" aria-label={t('a11y_class_table_switch')} aria-description={`${owner} · ${person?.isPaused ? t('a11y_pen_pal_paused') : sum}`} aria-haspopup="menu" onClick={() => menu(switcherButton.current!, switcher)}>
             {person?.isPaused
-              ? <><span className="one-line">{`${owner} ·`}</span><Icon name={sf('pause.circle')} size={13.3} /></>
+              ? <><span className="one-line">{`${owner} ·`}</span><Icon name={sf('pause.circle', 'regular', 'small')} size={17} /></>
               : <span className="one-line">{`${owner} · ${sum}`}</span>}
-            <Icon name={sf('chevron.up.chevron.down')} size={13.3} />
+            <Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} />
           </Pressable> : <span className="tt-switcher secondary one-line">{`${owner} · ${sum}`}</span>}
         </div>
         {empty ? (
@@ -195,6 +195,7 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
 /** The app's TodayCourseCarousel, which stays on top when the student pins it: today's courses, one card each. */
 function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: number; due: ReadonlySet<string>; onOpen: (course: DemoCourse, meeting: Meeting) => void }) {
   const { t, locale } = useLocale();
+  const joined = useJoined();
   const [first] = useState(now);
   const cards = useMemo(() => {
     const byCourse = new Map<string, Meeting[]>();
@@ -236,7 +237,7 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
               key={meeting.course.courseNo}
               className={live ? 'card today-card today-now' : 'card today-card'}
               style={{ ['--tint' as string]: tint(meeting.color, 0.3), opacity }}
-              aria-label={[text(meeting.course.name, locale), room ?? meeting.room, live && t('course_card_current_class'), t('a11y_time_range', start, end), isDue && t('a11y_class_table_cell_assignment_indicator')].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
+              aria-label={joined(text(meeting.course.name, locale), room ?? meeting.room, live && t('course_card_current_class'), t('a11y_time_range', start, end), isDue && t('a11y_class_table_cell_assignment_indicator'))}
               onClick={() => onOpen(meeting.course, meeting)}
             >
               {live && !isAssessment(meeting.changes)

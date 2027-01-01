@@ -140,7 +140,7 @@ body,
 button,
 input,
 textarea {
-  font: 17px / 20.33px -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif;
+  font: 17px / var(--line-height) -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Noto Sans TC', system-ui, sans-serif;
   color: var(--text);
 }
 body {
@@ -149,10 +149,20 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-touch-callout: none;
   user-select: none;
-  /* As Core Text: a little space between Chinese and Latin. */
+  /* As Core Text: a little space between Chinese and Latin, in the Chinese app only. Marks are lib/marks's. */
   text-autospace: normal;
+  text-spacing-trim: space-all;
   -webkit-user-select: none;
 }
+:root:lang(en) body { text-autospace: no-autospace; }
+/* iOS's medium and semibold: of PingFang at 500 and 600, of SF at 510 and 590, which are as wide as iOS's letters only there. */
+:root { --medium: 500; --semibold: 600; }
+/* How high iOS makes one line of a text, for the size of the element that uses it: SF's own height, up to the next pixel. */
+:root { --line-height: round(up, 1.19336em, 1px / 3); --pitch: 22px; }
+/* The least room for a line of body text in UIKit's rows and controls: PingFang's is a trace higher, and iOS rounds up to a pixel. */
+:root { --control-line: calc(67px / 3); }
+:root:lang(en) { --control-line: 22px; }
+:root:lang(en), .digits { --medium: 510; --semibold: 590; }
 h1,
 h2,
 h3,
@@ -183,6 +193,8 @@ textarea {
   user-select: text;
   -webkit-user-select: text;
   caret-color: var(--accent);
+  /* A field's text is one node, in which the browser alone can set the marks closer. */
+  text-spacing-trim: normal;
 }
 :focus {
   outline: none;
@@ -195,37 +207,55 @@ textarea {
   display: none !important;
 }
 
-.large-title { font-size: 34px; line-height: 40.67px; --pitch: 41px; --cut: -0.16px; }
-.title-1 { font-size: 28px; line-height: 33.67px; --pitch: 34px; --cut: -0.16px; }
-.title-2 { font-size: 22px; line-height: 26.33px; --pitch: 28px; --cut: -0.84px; }
-.title-3 { font-size: 20px; line-height: 24px; --pitch: 25px; --cut: -0.5px; }
-.headline { font-size: 17px; line-height: 20.33px; --pitch: 22px; --cut: -0.84px; font-weight: 600; }
-.body { font-size: 17px; line-height: 20.33px; --pitch: 22px; }
-.callout { font-size: 16px; line-height: 19.33px; --pitch: 21px; --cut: -0.84px; }
-.subheadline { font-size: 15px; line-height: 18px; --pitch: 20px; --cut: -1.0px; }
-.footnote { font-size: 13px; line-height: 15.67px; --pitch: 18px; --cut: -1.17px; }
-.caption { font-size: 12px; line-height: 14.33px; --pitch: 16px; --cut: -0.83px; }
-.caption-2 { font-size: 11px; line-height: 13.33px; --pitch: 13.33px; --cut: 0.0px; }
-/* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. */
-.lines { line-height: var(--pitch, 22px); margin-block: var(--cut, -0.83px); }
-.medium { font-weight: 500; }
-.semibold { font-weight: 600; }
+.large-title { font-size: 34px; line-height: var(--line-height); --pitch: 41px; }
+.title-1 { font-size: 28px; line-height: var(--line-height); --pitch: 34px; }
+.title-2 { font-size: 22px; line-height: var(--line-height); --pitch: 28px; }
+.title-3 { font-size: 20px; line-height: var(--line-height); --pitch: 25px; }
+.headline { font-size: 17px; line-height: var(--line-height); --pitch: 22px; font-weight: var(--semibold); }
+.body { font-size: 17px; line-height: var(--line-height); --pitch: 22px; }
+.callout { font-size: 16px; line-height: var(--line-height); --pitch: 21px; }
+.subheadline { font-size: 15px; line-height: var(--line-height); --pitch: 20px; }
+.footnote { font-size: 13px; line-height: var(--line-height); --pitch: 18px; }
+.caption { font-size: 12px; line-height: var(--line-height); --pitch: 16px; }
+.caption-2 { font-size: 11px; line-height: var(--line-height); --pitch: 13px; }
+/* The line that a text stands on lies on a whole pixel of its box in iOS, and in WebKit where the font's own ascent ends. This much is missing, and a quarter of
+   a pixel more, for what then lies on half a one iOS draws on the next. As a margin it also counts where texts of two sizes share that line. Other
+   browsers put it on whole points. */
+:root { --sink: 0px; }
+@supports (font: -apple-system-body) {
+  :root { --sink: round(round(0.95219em, 1px / 3) - 0.95219em - (var(--line-height) - 1.19336em) / 2 + 0.08px, 1px / 64); }
+}
+/* The places of UIKit's own labels are taken from its frames. */
+.page-bar, .page-large, .bar-search, .menu, .alert, .dialog, .nothing-found { --sink: 0px; }
+:is(.large-title, .title-1, .title-2, .title-3, .headline, .body, .callout, .subheadline, .footnote, .caption, .caption-2, .lines, .one-line) {
+  margin-block: var(--sink) calc(-1 * var(--sink));
+  & & { --sink: 0px; }
+  & .sf { top: calc(0.05px - var(--sink)); }
+}
+/* For text that can wrap: two lines are further apart than one is high, and the box keeps SwiftUI's height. A browser drops what a margin has over a 64th of a point: the lower one takes that too, or each row of a long list would be a trace too high. */
+.lines { --cut: calc((var(--line-height) - var(--pitch)) / 2); line-height: var(--pitch); margin-block: calc(var(--cut) + var(--sink)) calc(round(down, var(--cut) + 0.001px, 1px / 64) - var(--sink)); white-space: pre-line; }
+/* SwiftUI's `Divider`, one pixel. As a border: WebKit loses a box this low between two pixels. */
+.hairline { display: block; border-top: 0.33px solid var(--separator); }
+.medium { font-weight: var(--medium); }
+.semibold { font-weight: var(--semibold); }
 .bold { font-weight: 700; }
 /* From 20 pt up iOS has PingFang UI Display, and a page only its Text, whose characters are the same at this size and weight. */
-:is(.large-title, .title-1, .title-2, .title-3) .han { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 0.9662em; font-weight: 416; letter-spacing: 0; line-height: 0; }
-:is(.large-title, .title-1, .title-2, .title-3) .han-comma { font-size: 0.986em; line-height: 0; }
-:is(.large-title, .title-1, .title-2, .title-3).semibold .han { font-weight: 620; }
-:is(.large-title, .title-1, .title-2, .title-3).bold .han { font-weight: 717; }
+.han { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 0.9662em; font-weight: 416; letter-spacing: 0; line-height: 0; }
+.han-mark { font-size: 0.997em; line-height: 0; }
+/* The system's spacing for the smaller size is a hair more than iOS's for this one. */
+.title-2 .han { letter-spacing: -0.042px; }
+.medium .han { font-weight: 518; }
+.semibold .han { font-weight: 620; }
+.bold .han { font-weight: 717; }
 .rounded { font-family: var(--rounded); }
 .secondary { color: var(--text-2); }
 .accent { color: var(--accent); }
 .digits { font-variant-numeric: tabular-nums; }
 /* `keep-all`: WebKit leaves the kerning after a hyphen out of the width of a text that may break there. */
-.one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: keep-all; }
-/* WebKit rounds each side of a box to a pixel. From half a pixel to a twentieth more, where whatever is centred comes to lie, the two sides go
-   different ways and the picture is squeezed by a pixel; so all symbols stand a seventh of a pixel further up and left. They are moved by
-   `left` and `top`, for a transform is not rounded at all. */
-.sf { position: relative; left: -0.05px; top: -0.05px; display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
+.one-line { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: keep-all; }
+/* What is centred lies on half a pixel, where iOS puts both its sides on the next and WebKit, whose lengths are cut to 64ths of a point, each on another.
+   A seventh of a pixel more puts both where iOS has them; a transform would not be rounded at all. */
+.sf { position: relative; left: 0.05px; top: 0.05px; display: block; flex: none; background: currentColor; mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; }
 
 /* ios/glass draws iOS's glass on a canvas of its own. Before it does, and in a browser without WebGL2, there is this one,
    in two layers around the content so that its blur never takes the content in:

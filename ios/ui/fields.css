@@ -1,7 +1,8 @@
 .text-field { display: block; width: 100%; min-width: 0; height: 22px; padding-top: 0.67px; line-height: 21.33px; text-overflow: ellipsis; }
 /* The caret says where the focus is, as on iOS. */
-.text-field:focus-visible, .text-editor:focus-visible { outline: none; }
-.text-field::placeholder { color: var(--label-3); opacity: 1; }
+.text-field:focus-visible, .text-box:focus-visible, .text-editor:focus-visible { outline: none; }
+:is(.text-field, .text-box)::placeholder { color: var(--label-3); opacity: 1; }
+.text-box { display: block; width: 100%; max-height: calc(8 * var(--pitch)); margin-block: calc((var(--line-height) - var(--pitch)) / 2); line-height: var(--pitch); resize: none; }
 .text-field::-webkit-search-cancel-button { display: none; }
 .password-field { display: flex; align-items: center; gap: 4px; }
 .password-field button { width: 24px; height: 24px; flex: none; display: grid; place-content: center; color: var(--label-2); }
@@ -9,7 +10,6 @@
 .search-field { display: flex; align-items: center; gap: 8px; height: 38.33px; padding: 0 12px; border-radius: 999px; corner-shape: var(--capsule); background: var(--fill-3); }
 .search-field > .sf, .search-field button { color: var(--text-2); }
 .search-field button { flex: none; }
-.search-field > .sf { top: 0.33px; }
 /* A field with the focus is laid a trace further left. */
 .search-field input { position: relative; left: 0.25px; }
 /* The List gives its row two points more than the field needs. */
@@ -32,7 +32,7 @@
 .bar-search-field > .sf { position: absolute; z-index: 2; top: 12px; left: 12.33px; pointer-events: none; }
 .bar-search-field button { position: absolute; z-index: 2; top: 11.67px; right: 14.33px; width: 20px; height: 20px; display: grid; place-content: center; color: var(--label); }
 .bar-search-field button::after { content: ''; position: absolute; inset: -12px; }
-.bar-search input, .bar-search-prompt { font-weight: 500; }
+.bar-search input, .bar-search-prompt { font-weight: var(--medium); }
 .bar-search ::placeholder { color: transparent; }
 .bar-search-prompt { position: absolute; z-index: 1; left: 39.87px; right: 9px; top: 11.33px; line-height: 22px; color: var(--label-2); pointer-events: none; }
 /* On glass it takes on some of the light behind it. */
@@ -40,15 +40,13 @@
 :root[data-theme='dark'] .glass > .bar-search-prompt { color: rgb(from var(--label-2) r g b / 0.47); }
 .bar-search-end { width: 44px; height: 44px; display: grid; place-content: center; flex: none; margin-right: -44px; scale: 0.6; transition: margin 0.35s cubic-bezier(0.2, 1, 0.3, 1), scale 0.35s cubic-bezier(0.2, 1, 0.3, 1); }
 /* Its glass has nothing to blur inside something that fades, so its parts do. */
-/* UIKit puts its symbol a pixel higher than a bar button's. */
-.bar-search-end .sf { top: -0.35px; }
 .bar-search-end::before, .bar-search-end::after, .bar-search-end > * { transition: opacity 0.25s; }
 .bar-search:not([data-active]) .bar-search-end:is(*, .glass)::before, .bar-search:not([data-active]) .bar-search-end::after, .bar-search:not([data-active]) .bar-search-end > * { opacity: 0; }
 .bar-search[data-active] .bar-search-end { margin: 0 0 0 11px; scale: 1; }
 
 /* The app's sign-in cards */
 .login-card { display: grid; justify-items: center; gap: 16px; margin: 12px 16px 0; padding: 16px; text-align: center; }
-.login-card > :has(> .sf) { color: var(--accent); }
+.login-card > .sf { color: var(--accent); }
 .login-fields { display: grid; gap: 8px; width: 100%; text-align: left; }
 .login-field { padding: 12px; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.067)); }
 .login-link { color: var(--accent); }

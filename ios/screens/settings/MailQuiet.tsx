@@ -6,6 +6,7 @@ import { useSettings, type MuteRule } from '../../lib/settings';
 import { BarButton } from '../../ui/bar';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
+import { LinesSpan } from '../../ui/Lines';
 import { List, pickerMenu, Row, Section } from '../../ui/list';
 import { useOverlays, useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
@@ -130,7 +131,7 @@ export function MuteRuleSheet({ rule, onSave }: { rule?: MuteRule; onSave: (rule
       aria-haspopup="menu"
       onClick={(event) => menu(event.currentTarget, pickerMenu((Object.keys(names) as MuteRule[K][]).map((value) => ({ value, label: t(names[value]) })), draft[key], (value) => setDraft((now) => ({ ...now, [key]: value }))), 'picker')}
     >
-      <span className="lines">{t(names[draft[key] as MuteRule[K]])}</span><Icon name={sf('chevron.up.chevron.down')} size={13.36} />
+      <LinesSpan>{t(names[draft[key] as MuteRule[K]])}</LinesSpan><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} />
     </Pressable>
   );
   return (

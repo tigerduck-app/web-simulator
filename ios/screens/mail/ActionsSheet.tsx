@@ -1,13 +1,13 @@
 import { k, useLocale } from '../../lib/i18n';
 import { BarButton } from '../../ui/bar';
 import { SheetClose } from '../../ui/controls';
-import { sf, StackedIcon, type Symbol } from '../../ui/Icon';
+import { Icon, pictureOf, sf, type Symbol } from '../../ui/Icon';
 import { setLine } from '../../ui/Lines';
 import { List, Row, Section } from '../../ui/list';
-import { useSheet } from '../../ui/overlays';
+import { useOverlays, useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
-import { langOf, ROLES, senderOf, subjectOf, type Mail, type Role } from './mailbox';
+import { langOf, ROLES, senderOf, subjectOf, useMailbox, type Mail, type Role } from './mailbox';
 
 export type RowAction = 'reply' | 'replyAll' | 'forward' | 'read' | 'flag' | 'move' | 'trash';
 
@@ -17,8 +17,11 @@ export const REPLIES = [
   { action: 'forward', label: k('school_mail_forward'), icon: sf('arrowshape.turn.up.right'), filled: sf('arrowshape.turn.up.right.fill') },
 ] as const;
 
-/** How high the app's rows are with these, less their padding. */
-const ROW_HEIGHTS: Partial<Record<Symbol, number>> = { [sf('flag')]: 23, [sf('flag.slash')]: 26, [sf('envelope.badge')]: 23.67, [sf('envelope.open')]: 26 };
+/** iOS rounds a row up to whole pixels, and a third of a point comes out a trace too large. */
+const rowOf = (icon: Symbol) => {
+  const { height } = pictureOf(icon, 20);
+  return Number.isInteger(height) ? height : height + 1 / 3;
+};
 
 /** What else can be done with a mail of the list, in the app's groups. */
 export const groupsOf = ({ seen, flagged }: Mail) => [
@@ -28,6 +31,26 @@ export const groupsOf = ({ seen, flagged }: Mail) => [
   ],
   [{ action: 'move', label: k('school_mail_move_to'), icon: sf('folder') }],
 ] as const;
+
+/** Moves a mail to the trash, and one that is there goes for good once the student confirms. `then` runs when it has gone. */
+export function useDeleteMail() {
+  const { t } = useLocale();
+  const { dialog } = useOverlays();
+  const box = useMailbox();
+  return ({ id, folder }: Mail, then?: () => void) => {
+    const leave = () => {
+      if (folder === 'trash') box.remove(id);
+      else box.move(id, 'trash');
+      then?.();
+    };
+    if (folder !== 'trash') return leave();
+    dialog({
+      title: t('school_mail_delete_forever_title'),
+      message: t('school_mail_delete_forever_message'),
+      buttons: [{ label: t('school_mail_delete'), role: 'destructive', onSelect: leave }, { label: t('action_cancel'), role: 'cancel' }],
+    });
+  };
+}
 
 /** The app's MailRowActionsSheet: what can be done with a mail of the list. */
 export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action: RowAction) => void }) {
@@ -49,7 +72,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
       <div className="mail-tiles">
         {[...REPLIES, { action: 'trash', label: k('school_mail_delete'), filled: sf('trash') } as const].map(({ action, label, filled }) => (
           <Pressable key={action} className="mail-tile" data-red={action === 'trash' ? '' : undefined} onClick={() => choose(action)}>
-            <StackedIcon name={filled} size={22} />
+            <Icon name={filled} size={22} />
             <span className="subheadline lines">{t(label)}</span>
           </Pressable>
         ))}
@@ -58,7 +81,7 @@ export function ActionsSheet({ mail, onChoose }: { mail: Mail; onChoose: (action
         {groupsOf(mail).map((group) => (
           <Section key={group[0].action}>
             {group.map(({ action, label, icon }) => (
-              <Row key={action} title={t(label)} trailing={<span className="mail-action-icon"><StackedIcon name={icon} size={20} height={ROW_HEIGHTS[icon]} /></span>} onClick={() => choose(action)} />
+              <Row key={action} title={t(label)} trailing={<span className="mail-action-icon" style={{ height: rowOf(icon) }}><Icon name={icon} size={20} /></span>} onClick={() => choose(action)} />
             ))}
           </Section>
         ))}

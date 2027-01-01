@@ -1,3 +1,1 @@
-.avatar { flex: none; display: grid; place-content: center; border-radius: 50%; color: #fff; font-family: var(--rounded); font-weight: 600; line-height: 1; white-space: nowrap; }
-/* As in a title: see `.han` in theme.css. */
-.avatar .han { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', system-ui, sans-serif; font-size: 0.9662em; font-weight: 620; line-height: 0; }
+.avatar { flex: none; display: grid; place-content: center; border-radius: 50%; color: #fff; font-family: var(--rounded); line-height: 1; white-space: nowrap; }

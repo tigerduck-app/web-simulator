@@ -6,8 +6,8 @@ import { later } from '../../lib/later';
 import { useSettings, type Settings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
-import { Row, Section, Slider, ToggleRow } from '../../ui/list';
-import { setText } from '../../ui/Lines';
+import { Row, Section, Slider, ToggleRow, useJoined } from '../../ui/list';
+import { Shrunk } from '../../ui/Shrunk';
 import { NavStack, useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
@@ -64,6 +64,7 @@ const times = (scale: number) => `${scale.toFixed(2)}×`;
 
 function ClassTableSettings() {
   const { t, locale } = useLocale();
+  const joined = useJoined();
   const { settings } = useSettings();
   const { alert } = useOverlays();
   const nav = useNav();
@@ -77,7 +78,7 @@ function ClassTableSettings() {
       </Section>
       <Section><Switches rows={TABLE_ROWS} /></Section>
       <Section footer={t('settings_font_size_summary')}>
-        <Row title={t('settings_font_size_title')} value={<span className="digits">{times(settings.courseNameSize)}</span>} label={`${t('settings_font_size_title')}${locale === 'zh' ? '、' : ', '}${times(settings.courseNameSize)}`} navigates onClick={() => nav.push(<CourseNameSizePage />)} />
+        <Row title={t('settings_font_size_title')} value={<span className="digits">{times(settings.courseNameSize)}</span>} label={joined(t('settings_font_size_title'), times(settings.courseNameSize))} navigates onClick={() => nav.push(<CourseNameSizePage />)} />
       </Section>
       {locale === 'en' ? (
         <Section header={t('settings_section_abbreviation')}>
@@ -136,7 +137,7 @@ export function CourseNameSizePage() {
   const { settings, set } = useSettings();
   const scale = settings.courseNameSize;
   // The app draws the preview's names at 8 pt times 1.54 times the size.
-  const name = (title: string, color: string) => <span style={{ background: color }}><span className="medium" style={{ fontSize: 12.32 * scale, lineHeight: 1.2 }}>{setText(title)}</span></span>;
+  const name = (title: string, color: string) => <span style={{ background: color, fontSize: 12.32 * scale }}><Shrunk className="medium" least={0.7} lines={2} height={48} plain fits={scale}>{title}</Shrunk></span>;
   return (
     <SettingsPage title={t('settings_font_size_title')} back={t('feature_class_table')}>
       <Section header={t('settings_font_size_preview_section')} footer={t('settings_font_size_preview_footer')}>
@@ -161,7 +162,7 @@ export function CourseNameSizePage() {
             <span className="callout digits settings-second">{times(scale)}</span>
           </span>
         </Row>
-        <Row title={t('settings_font_size_reset_button')} className="settings-reset" disabled={scale === 1} onClick={() => set('courseNameSize', 1)} />
+        <Row title={t('settings_font_size_reset_button')} className="settings-reset" tint={scale === 1 ? undefined : 'accent'} disabled={scale === 1} onClick={() => set('courseNameSize', 1)} />
       </Section>
     </SettingsPage>
   );

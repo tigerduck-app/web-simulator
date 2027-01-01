@@ -17,45 +17,39 @@ export function sf(name: string, weight: Weight = 'regular', drawn?: Drawn): Sym
   return `${name}@${weight}${drawn ? `+${drawn}` as const : ''}`;
 }
 
+const pictures: Record<string, number[]> = sizes;
+/** The size of a picture that has none of its own, in points. */
+const ANY_SIZE = 28;
+
 /**
- * How high SwiftUI's layout counts a symbol of `size` points, which can be less than its picture. The table's shares are rounded, so a height just
- * under a third counts as that third.
+ * iOS's picture of a symbol: its name, its width and height in points, and how much of it hangs over the symbol's frame on the left, on the right,
+ * and above more than below.
  */
-export const iconHeight = (name: Symbol, size: number) => {
-  const pixels = ((sizes as unknown as Record<string, number[]>)[name]?.[2] ?? 1) * size * 3;
-  return Math.floor(pixels + 0.01) / 3;
-};
+export function pictureOf(name: Symbol, size: number, locale?: string) {
+  const own = `${name}~${size}`;
+  const [any, share] = pictures[own] ? [own, 1] : [name, size / ANY_SIZE];
+  const drawn = locale === 'zh' && pictures[`${any}.zh`] ? `${any}.zh` : any;
+  // iOS counts in whole pixels, three to a point.
+  const [width = 0, height = 0, left = 0, right = 0, above = 0] = (pictures[drawn] ?? []).map((pixels) => Math.round(pixels * share) / 3);
+  return { drawn, width, height, left, right, above };
+}
 
-/** How far down a symbol lies that stands in a stack by itself: there iOS counts its whole height, not its alignment rectangle. */
-export const iconDrop = (name: Symbol, size: number) => ((sizes as unknown as Record<string, number[]>)[name]?.[3] ?? 0) * size;
-
-/** The width and height of a symbol's picture, in points. */
-export const iconSize = (name: Symbol, size: number) => {
-  const all = sizes as unknown as Record<string, number[]>;
-  const [width, height] = all[`${name}~${size}`] ?? all[name] ?? [0, 0];
-  return [width * size, height * size] as const;
-};
-
-/** A symbol that stands in a stack by itself, in the room SwiftUI gives it there. */
-export const StackedIcon = ({ name, size, height = iconHeight(name, size) }: { name: Symbol; size: number; height?: number }) => (
-  <span style={{ display: 'grid', placeContent: 'center', height }}><Icon name={name} size={size} style={{ top: iconDrop(name, size) }} /></span>
-);
-
-/** An SF Symbol in the text colour, as large as it is at `size` points. The control around it carries the name. */
-export function Icon({ name, size, className, style }: { name: Symbol; size: number; className?: string; style?: CSSProperties }) {
+/**
+ * An SF Symbol in the text colour, in the frame iOS gives it at `size` points. The control around it carries the name.
+ * `inBar`: UIKit lays it out, which leaves out what hangs over above and below as well, and SwiftUI does not.
+ */
+export function Icon({ name, size, inBar, className, style }: { name: Symbol; size: number; inBar?: boolean; className?: string; style?: CSSProperties }) {
   const { locale } = useLocale();
-  const exact = `${name}~${size}`;
-  const picture = masks[`../icons/${exact}.png`] ? exact : name;
-  const drawn = locale === 'zh' && masks[`../icons/${picture}.zh.png`] ? `${picture}.zh` : picture;
-  const [width, height] = (sizes as unknown as Record<string, number[]>)[drawn] ?? [1, 1];
+  const { drawn, width, height, left, right, above } = pictureOf(name, size, locale);
   const url = masks[`../icons/${drawn}.png`];
   if (import.meta.env.DEV && !url) console.error(`run npm run icons: no picture of ${name}`);
+  const over = { marginLeft: -left || undefined, marginRight: -right || undefined, marginBottom: (inBar && above) || undefined };
   return (
     <i
       aria-hidden="true"
-      data-symbol={import.meta.env.DEV ? exact : undefined}
+      data-symbol={import.meta.env.DEV ? `${name}~${size}` : undefined}
       className={className ? `sf ${className}` : 'sf'}
-      style={{ width: width * size, height: height * size, maskImage: `url("${url}")`, WebkitMaskImage: `url("${url}")`, ...style }}
+      style={{ width, height, maskImage: `url("${url}")`, WebkitMaskImage: `url("${url}")`, ...over, ...style }}
     />
   );
 }
@@ -64,5 +58,5 @@ export function Icon({ name, size, className, style }: { name: Symbol; size: num
 export function MenuIcon({ name }: { name: Symbol }) {
   const place = (menu as unknown as Record<string, [number, number]>)[name];
   const style: CSSProperties | undefined = place && { position: 'absolute', left: Math.floor(place[0]) / 3, top: 10 + Math.floor(place[1]) / 3 };
-  return <span className="menu-icon"><Icon name={place ? (`${name}~menu` as Symbol) : name} size={17} style={style} /></span>;
+  return <span className="menu-icon"><Icon name={place ? (`${name}~menu` as Symbol) : name} size={17} inBar style={style} /></span>;
 }

@@ -3,12 +3,12 @@
 .sheet:not(.sheet-full) :is(.bar-back, .bar-glass) { margin-top: 0; }
 /* iOS gives each button 36 pt inside the glass, and the glass's edge still takes the touch. */
 .bar-glass { height: 44px; margin-top: -4px; padding: 4px; display: flex; flex: none; border-radius: 22px; corner-shape: var(--capsule); transition: scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.bar-item { position: relative; z-index: 1; height: 36px; padding: 0.67px 12.2px 0; display: grid; place-content: center; color: var(--accent); font-weight: 500; white-space: nowrap; }
+.bar-item { position: relative; z-index: 1; height: 36px; padding: 0.67px 12.2px 0; display: grid; place-content: center; color: var(--accent); font-weight: var(--medium); white-space: nowrap; }
 .bar-item::after { content: ''; position: absolute; inset: -4px; }
 .bar-item:not(:first-of-type)::after { left: 0; }
 .bar-item:not(:last-of-type)::after { right: 0; }
 .bar-symbol { width: 36px; padding: 0; }
-.bar-strong { font-weight: 600; }
+.bar-strong { font-weight: var(--semibold); }
 /* iOS makes one of the text's color as wide as its symbol. */
 .bar-symbol[data-plain] { width: 26.67px; margin: 0 4.67px; color: var(--text); }
 .bar-symbol[data-plain]::after { inset: -4px -8.67px; }
@@ -25,5 +25,3 @@
 .sheet .bar-glass:not(.bar-prominent) .bar-symbol:not(:disabled, [data-plain]) { color: rgb(from var(--accent) calc(r + var(--bar-lights, 0)) calc(g + var(--bar-lights, 0)) calc(b + var(--bar-lights, 0))); }
 :root[data-theme='light'] .bar-item:disabled { color: rgb(from var(--label-3) r g b / 0.445); }
 .bar-prominent .bar-item { color: #fff; }
-/* iOS draws the symbol a trace lower once its button is filled. */
-.bar-prominent .bar-symbol .sf { translate: 0 0.17px; }

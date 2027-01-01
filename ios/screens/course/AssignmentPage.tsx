@@ -2,12 +2,12 @@ import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import type { Assignment } from '../../lib/assignments';
 import { demoTime, moodleCourse, text } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
-import { fullDateTime, monthShort, spokenDateTime, taipei, useNow, weekdayTime } from '../../lib/time';
+import { fullDateTime, monthShort, spokenDateTime, tagOf, taipei, useNow, weekdayTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
 import { useCourseName, useOwnCourses } from '../classtable/tables';
 import { useReadsInbox } from '../inbox/items';
 import { PrimaryButton } from '../../ui/controls';
-import { Icon, sf, StackedIcon } from '../../ui/Icon';
+import { Icon, sf } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { useSheet } from '../../ui/overlays';
@@ -22,7 +22,7 @@ const MINUTE = 60;
 /** The app's `Duration.units(allowed: [.days, .hours, .minutes], width: .abbreviated, maximumUnitCount: 2)`. */
 function duration(ms: number, locale: Locale): string {
   let left = Math.floor(Math.max(ms / 1000, MINUTE));
-  const tag = locale === 'zh' ? 'zh-Hant-TW' : 'en-US';
+  const tag = tagOf(locale);
   const parts: string[] = [];
   for (const [unit, seconds] of [['day', 86_400], ['hour', 3600], ['minute', MINUTE]] as const) {
     const count = Math.floor(left / seconds);
@@ -113,14 +113,14 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
           <span className="assignment-due-text">
             <span className="caption secondary">{t('assignment_detail_due')}</span>
             <span className="title-3 semibold digits">{han(weekdayTime(due, locale))}</span>
-            <span className="footnote digits" style={{ color: left.color, fontWeight: left.strong ? 600 : 400 }}>{left.text}</span>
+            <span className="footnote digits" style={{ color: left.color, fontWeight: left.strong ? 'var(--semibold)' : 400 }}>{left.text}</span>
           </span>
         </div>
         {submission?.group ? (
           <>
-            <i className="moodle-line" />
+            <i className="hairline" />
             <div className="assignment-group">
-              <span className="subheadline secondary"><StackedIcon name={sf('person.2')} size={15} />{t('assignment_detail_group')}</span>
+              <span className="subheadline secondary"><Icon name={sf('person.2')} size={15} />{t('assignment_detail_group')}</span>
               <span className="headline">{text(submission.group.name, locale)}</span>
             </div>
           </>
@@ -132,7 +132,7 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
           <Rows>{fileRows(moodle.attachments, `module-${moodle.cmid}`, page)}</Rows>
         </Part>
       ) : null}
-      {handsIn ? <><i className="moodle-line" />
+      {handsIn ? <><i className="hairline" />
       <Part
         title={t('assignment_detail_submission')}
         trailing={
@@ -147,13 +147,13 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
             <TimeRow inset label={t(submitted ? k('assignment_detail_submitted_at') : k('assignment_detail_draft'))} time={modified} locale={locale} />
             {fileRows(files, `submission-${assignment.id}`, page).map(({ key, inset, row }, index) => (
               <div key={key}>
-                {index ? <i className="moodle-line" style={{ marginLeft: inset }} /> : null}
+                {index ? <i className="hairline" style={{ marginLeft: inset }} /> : null}
                 {row}
               </div>
             ))}
             {draft ? (
               <>
-                {files.length ? <i className="moodle-line" style={{ marginLeft: 56 }} /> : null}
+                {files.length ? <i className="hairline" style={{ marginLeft: 56 }} /> : null}
                 <MoodleText className="assignment-online" html={draft} />
               </>
             ) : null}
@@ -189,7 +189,7 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
             {graded?.gradedAt ? <TimeRow label={t('assignment_detail_graded_at')} time={demoTime(graded.gradedAt)} locale={locale} /> : null}
             {feedback ? (
               <>
-                <i className="moodle-line" />
+                <i className="hairline" />
                 <div className="assignment-feedback">
                   <span className="footnote secondary">{t('assignment_detail_feedback')}</span>
                   <MoodleText html={feedback} />

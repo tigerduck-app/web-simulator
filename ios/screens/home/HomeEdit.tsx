@@ -8,6 +8,7 @@ import { BarButton, BarButtons } from '../../ui/bar';
 import { RemoveBadge, SectionHeader } from '../../ui/controls';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
+import { setText } from '../../ui/Lines';
 import { List, Row, Section } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays, useSheet } from '../../ui/overlays';
@@ -55,9 +56,14 @@ export function useHomeEdit() {
   return { editing, turn, root };
 }
 
+/** What a shortcut shows of its feature. */
+function Widget({ id }: { id: Feature }) {
+  const { t } = useLocale();
+  return <><span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span><span className="headline one-line">{t(FEATURES[id].title)}</span></>;
+}
+
 /** The shortcuts of a section, which open their features. */
 export function Shortcuts({ section }: { section: HomeSection }) {
-  const { t } = useLocale();
   const nav = useNav();
   return (
     <div className="more-grid home-widgets">
@@ -66,9 +72,6 @@ export function Shortcuts({ section }: { section: HomeSection }) {
       ))}
     </div>
   );
-  function Widget({ id }: { id: Feature }) {
-    return <><span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span><span className="headline one-line">{t(FEATURES[id].title)}</span></>;
-  }
 }
 
 /** The app's HomeEditPage: each section as an outline to drag, with a button that removes it. */
@@ -125,7 +128,7 @@ export function HomeEditPage({ title, hidesBack, sections, root, onDone }: { tit
           return (
             <div key={section.id} data-section={section.id} data-item={section.id} data-drag="section" data-id={section.id} className="home-outline" data-lifted={lifted?.id === section.id ? '' : undefined}>
               <div className="home-handle" tabIndex={0} role="group" aria-label={name} onKeyDown={(event) => step(event, sections.map(({ id }) => id), section.id, (over) => move(section.id, over))}>
-                <Icon name={sf('line.3.horizontal', 'bold')} size={12} /><span className="caption-2">{t('home_section_drag_hint')}</span>
+                <Icon name={sf('line.3.horizontal', 'bold')} size={12} /><span className="caption-2">{setText(t('home_section_drag_hint'))}</span>
               </div>
               <SectionHeader title={name} />
               {section.type === 'todayCourses' ? <div className="home-shapes" aria-hidden="true"><Card /><i className="home-track" /></div>
@@ -162,7 +165,7 @@ function EditedShortcuts({ section, lifted, step, onMove, onRemove }: {
       {section.widgets.map((id) => (
         <div key={id} data-widget={id} data-drag={section.id} data-id={id} className="home-widget" data-lifted={lifted === id ? '' : undefined}>
           <div className="more-card card" role="group" tabIndex={0} aria-label={t(FEATURES[id].title)} onKeyDown={(event) => step(event, section.widgets, id, (over) => onMove(id, over as Feature))}>
-            <span className="more-icon"><Icon name={FEATURES[id].icon} size={22} /></span><span className="headline one-line">{t(FEATURES[id].title)}</span>
+            <Widget id={id} />
           </div>
           <Remove name={t(FEATURES[id].title)} onClick={() => onRemove(id)} />
         </div>

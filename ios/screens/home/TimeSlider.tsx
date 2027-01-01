@@ -14,6 +14,8 @@ import { DAY_MS, dayWeekday, hhmm, spokenDay, startOfTaipeiDay, timeRange } from
 import { timeFor, timelineAnchors, timelineLanes, timelineMarks, xFor } from '../../lib/timeline';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
+import { HEADLINE, setLine } from '../../ui/Lines';
+import { useJoined } from '../../ui/list';
 import { useShows } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { HolidayClasses } from '../calendar/holidayClasses';
@@ -208,6 +210,7 @@ const Dashes = ({ width, height, color }: { width: number; height: number; color
 
 function TimeCard({ id, item, now, dim, onOpen }: { id: string; item: TimeItem; now: number; dim: boolean; onOpen: () => void }) {
   const { t, locale } = useLocale();
+  const joined = useJoined();
   const otherDay = startOfTaipeiDay(item.start) !== startOfTaipeiDay(now);
   const [day, weekday] = otherDay ? dayWeekday(item.start, locale).split(/(?= )/) : [];
   const cancelled = isCancelled(item);
@@ -215,7 +218,7 @@ function TimeCard({ id, item, now, dim, onOpen }: { id: string; item: TimeItem; 
   const moved = isClub(item) || cancelled ? null : changedRoom(item.changes, t);
   const places = isClub(item) ? [item.name ? item.clubName : '', item.location] : cancelled ? [t('course_card_cancelled')] : [moved ?? item.room, item.instructor];
   const title = isClub(item) ? item.name || item.clubName : item.title;
-  const spoken = [t('a11y_time_range', hhmm(item.start), hhmm(item.end)), otherDay && spokenDay(item.start, locale), title, `${moved ? ' ' : ''}${places.filter(Boolean).join(' · ')}`].filter(Boolean).join(locale === 'zh' ? '、' : ', ');
+  const spoken = joined(t('a11y_time_range', hhmm(item.start), hhmm(item.end)), otherDay && spokenDay(item.start, locale), title, `${moved ? ' ' : ''}${places.filter(Boolean).join(' · ')}`);
   const top = useRef<HTMLSpanElement>(null);
   // Where the weekday finds no room beside the time, the date goes without it.
   useLayoutEffect(() => {
@@ -229,9 +232,9 @@ function TimeCard({ id, item, now, dim, onOpen }: { id: string; item: TimeItem; 
         <b className={anew ? 'changed-room' : undefined}>{anew ? <Icon name={sf('clock.fill')} size={11} /> : null}<span>{timeRange(hhmm(item.start), hhmm(item.end))}</span></b>
         {otherDay ? <small>{day}<span>{weekday}</span></small> : null}
       </span>
-      <span className="headline one-line">{isClub(item) ? title : <CourseName name={title} assessment={isAssessment(item.changes)} />}</span>
+      <span className="headline one-line">{isClub(item) ? setLine(title, HEADLINE) : <CourseName name={title} assessment={isAssessment(item.changes)} />}</span>
       <span className="slider-card-place caption one-line">
-        {moved ? <b className="changed-room"><Icon name={sf('arrow.left.arrow.right')} size={12} />{moved}</b> : null}
+        {moved ? <b className="changed-room"><Icon name={sf('arrow.left.arrow.right')} size={12} />{` ${moved}`}</b> : null}
         <span className="one-line">{moved ? '' : places[0]}{places[0] && places[1] ? ' · ' : ''}{places[1]}</span>
       </span>
     </Pressable>

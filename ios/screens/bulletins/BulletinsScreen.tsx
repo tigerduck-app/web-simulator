@@ -130,11 +130,11 @@ function BulletinPage({ bulletin }: { bulletin: Bulletin }) {
           <span className="footnote semibold">{bulletin.org}</span>
           <span className="caption digits" aria-label={spokenDate(bulletin.posted, locale)}>{fullDate(bulletin.posted)}</span>
         </div>
-        <h1 className="title-2 bold lines">{setText(bulletin.title, undefined, true)}</h1>
-        <hr />
+        <h1 className="title-2 bold lines">{setText(bulletin.title)}</h1>
+        <i className="hairline" />
         <p className="body lines">{setText(bulletin.summary)}</p>
         <footer>
-          <hr />
+          <i className="hairline" />
           <div>{bulletin.tags.map((tag) => <TintBadge key={tag} text={`#${tag}`} large />)}</div>
         </footer>
       </article>

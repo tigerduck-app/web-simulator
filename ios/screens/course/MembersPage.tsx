@@ -6,7 +6,7 @@ import { BarButtons } from '../../ui/bar';
 import { Disclosure, FloatingCircle, TintBadge } from '../../ui/controls';
 import { useSettings } from '../../lib/settings';
 import { sf } from '../../ui/Icon';
-import { han, Lines } from '../../ui/Lines';
+import { han, Lines, setLine } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { useOverlays } from '../../ui/overlays';
@@ -71,10 +71,10 @@ function MemberRow({ member, open }: { member: Member; open: () => void }) {
       <Avatar name={member.name} studentId={member.studentId} size={36} />
       <span className="member-text">
         <span className="member-name">
-          <span className="one-line">{member.name}</span>
+          <span className="one-line">{setLine(member.name)}</span>
           {own ? <TintBadge text={t('course_member_me')} /> : null}
         </span>
-        {subline ? <span className="caption secondary digits one-line">{subline}</span> : null}
+        {subline ? <span className="caption secondary digits one-line">{setLine(subline)}</span> : null}
       </span>
       <Disclosure />
     </Pressable>
@@ -131,7 +131,7 @@ export function MemberPage({ member, course, from }: { member: Member; course: M
         {rows.length ? (
           <div className="card member-details">
             {rows.map((row) => (
-              <div key={row.label} className="detail-fact">
+              <div key={row.label} className="detail-fact body">
                 <span className="secondary">{row.label}</span>
                 {row.email ? <Pressable className="member-email" role="link" data-shown={row.value} onClick={write}>{row.value}</Pressable> : row.cut ? <CutValue cut={row.cut}>{row.value}</CutValue> : <span>{row.value}</span>}
               </div>

@@ -2,7 +2,7 @@
 .club-sheet :is(h1, .club-activity) { padding: 0 16px; }
 .club-sheet :is(.detail-color, .detail-cards, .detail-fact) { margin: 16px 16px 0; }
 .club-activity { margin-top: 4px; }
-.club-content { margin: 16px 16px 0; padding: calc(16px + var(--cut, -0.83px)) 0 0; border-top: 0.33px solid var(--separator); }
+.club-content { margin: 16px 16px 0; padding: calc(16px + var(--cut)) 0 0; border-top: 0.33px solid var(--separator); }
 
 .club-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .list-row.club-own { --line: 54px; gap: 12px; }

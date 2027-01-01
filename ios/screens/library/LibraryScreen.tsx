@@ -5,10 +5,10 @@ import { whileSeen } from '../../lib/seen';
 import { useSettings } from '../../lib/settings';
 import { useSignOut } from '../../lib/signOut';
 import { prefersReducedMotion } from '../../lib/springs';
-import { HeaderMenu, PrimaryButton } from '../../ui/controls';
-import { PasswordField, TextField } from '../../ui/fields';
-import { sf, StackedIcon } from '../../ui/Icon';
+import { HeaderMenu } from '../../ui/controls';
+import { Icon, sf } from '../../ui/Icon';
 import { han } from '../../ui/Lines';
+import { LoginFields } from '../../ui/LoginFields';
 import type { MenuSection } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { RoundedQr } from '../../ui/RoundedQr';
@@ -84,26 +84,12 @@ function Countdown() {
 /** The app's LibraryLoginForm. Any password signs in: nothing is checked and nothing is sent. */
 function LoginForm({ onSignIn }: { onSignIn: () => void }) {
   const { t } = useLocale();
-  const [id, setId] = useState(demo.studentId);
-  const [password, setPassword] = useState('');
-  const next = useRef<HTMLInputElement>(null);
-  const submit = () => {
-    if (id && password) onSignIn();
-  };
   return (
     <div className="login-card card">
-      <StackedIcon name={sf('qrcode')} size={56} />
+      <Icon name={sf('qrcode')} size={56} />
       <h2 className="library-prompt title-2 bold lines">{han(t('library_sign_in_qr_prompt'))}</h2>
       <p className="caption secondary lines">{t('library_password_hint')}</p>
-      <div className="login-fields">
-        <div className="login-field">
-          <TextField value={id} onChange={setId} placeholder={t('sign_in_student_id')} autoCapitalize="characters" enterKeyHint="next" keepsFocus onSubmit={() => next.current?.focus()} />
-        </div>
-        <div className="login-field">
-          <PasswordField ref={next} value={password} onChange={setPassword} placeholder={t('library_sign_in_password')} enterKeyHint="go" onSubmit={submit} />
-        </div>
-      </div>
-      <PrimaryButton title={t('library_sign_in_action')} disabled={!id || !password} onClick={submit} />
+      <LoginFields prompt={t('library_sign_in_password')} action={t('library_sign_in_action')} onSignIn={onSignIn} />
     </div>
   );
 }

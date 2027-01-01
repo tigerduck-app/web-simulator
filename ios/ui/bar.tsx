@@ -28,7 +28,7 @@ export function BarButtons({ items }: { items: BarItem[] }) {
     <div className={items[0].prominent && !items[0].disabled ? 'bar-glass bar-prominent glass glass-tinted' : 'bar-glass glass'}>
       {items.map(({ label, icon, strong, plain, disabled, selected, menu, onClick }) => (
         <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : strong ? 'bar-item bar-strong' : 'bar-item'} aria-label={icon ? label : undefined} aria-haspopup={menu ? 'menu' : undefined} aria-pressed={selected} data-plain={plain ? '' : undefined} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
-          {icon ? <Icon name={icon} size={17} /> : label}
+          {icon ? <Icon name={icon} size={17} inBar /> : label}
         </Pressable>
       ))}
     </div>

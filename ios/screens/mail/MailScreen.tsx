@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { wait } from '../../lib/background';
 import { k, useLocale, type Translate } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
@@ -17,7 +18,7 @@ import { Pressable } from '../../ui/Pressable';
 import { SwipeRow, type SwipeAction } from '../../ui/SwipeRow';
 import { UnreadFilter } from '../../ui/UnreadFilter';
 import { usePageSettings } from '../settings/pageSettings';
-import { ActionsSheet, groupsOf, MoveSheet, REPLIES, type RowAction } from './ActionsSheet';
+import { ActionsSheet, groupsOf, MoveSheet, REPLIES, useDeleteMail, type RowAction } from './ActionsSheet';
 import { ComposeSheet, type ComposeContext } from './ComposeSheet';
 import { HoldBar, useSendHold } from './sendHold';
 import { inFolder, isExternal, langOf, matches, ROLES, senderOf, subjectOf, useMailbox, type Folder, type Mail } from './mailbox';
@@ -84,17 +85,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
   const compose = (context: ComposeContext) => overlays.sheet(<ComposeSheet {...context} />, { onDismiss: () => setLoads((count) => count + 1) });
   const open = (mail: Mail) => (mail.folder === 'drafts' ? compose({ mode: 'draft', mail }) : nav.push(<MessagePage mail={mail} />));
 
-  const remove = (mail: Mail) => {
-    if (mail.folder !== 'trash') return box.move(mail.id, 'trash');
-    overlays.dialog({
-      title: t('school_mail_delete_forever_title'),
-      message: t('school_mail_delete_forever_message'),
-      buttons: [
-        { label: t('school_mail_delete'), role: 'destructive', onSelect: () => box.remove(mail.id) },
-        { label: t('action_cancel'), role: 'cancel' },
-      ],
-    });
-  };
+  const remove = useDeleteMail();
   const answer = (mode: 'reply' | 'replyAll' | 'forward', mail: Mail) => {
     box.change(mail.id, { seen: true });
     compose({ mode, mail });
@@ -135,7 +126,8 @@ function MailList({ embedded }: { embedded?: boolean }) {
       className="mail"
       onRefresh={() => {
         keepLists();
-        return REFRESH();
+        // The demo's mailbox is on the phone, so a refresh takes no longer than its ring needs to show.
+        return wait(300);
       }}
       load={loads + deliveries}
       hiddenSearch={
@@ -193,9 +185,6 @@ function MailList({ embedded }: { embedded?: boolean }) {
     </Page>
   );
 }
-
-/** The demo's mailbox is on the phone, so a refresh takes no longer than its ring needs to show. */
-const REFRESH = () => new Promise<void>((done) => setTimeout(done, 300));
 
 function swipes(mail: Mail, t: Translate, change: ReturnType<typeof useMailbox>['change'], remove: (mail: Mail) => void, more: (mail: Mail) => void): { leading: SwipeAction[]; trailing: SwipeAction[] } {
   return {

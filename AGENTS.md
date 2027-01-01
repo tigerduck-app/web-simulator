@@ -48,15 +48,16 @@ patched over it from a screen's style.
 | The app's `ButtonDisclosureIndicator`, `PrimaryButton`, `FloatingButton`, `WarningBanner`, `RemoveBadge`, tinted badge, a sheet's close button | `Disclosure`, `PrimaryButton`, `FloatingCircle` and `FloatingCapsule`, `WarningBanner`, `RemoveBadge`, `TintBadge`, `SheetClose` of `ui/controls` |
 | The app's `HeaderIconButton`, a menu in the header, the unread filter | `HeaderIcon` (`dot`), `HeaderMenu` of `ui/controls`, `ui/UnreadFilter` |
 | A person's picture, the app's QR code, a course's cards and facts, its name with an exam | `ui/Avatar`, `ui/RoundedQr`, `ui/detail`, `screens/course/CourseName` |
-| `.minimumScaleFactor`; `.lineLimit` that cuts between letters | `ui/Shrunk`; `Clamped` of `screens/course/parts` |
+| `.minimumScaleFactor`; `.lineLimit` that cuts between letters | `ui/Shrunk` (`plain` for a font of `.system(size:)`, whose large brackets stand further apart than a title's); `Clamped` of `screens/course/parts` |
 | `ProgressView` | `ui/Spinner` |
+| `Divider` | the class `hairline` |
 | The question before a sign-out | `useSignOut()` of `lib/signOut` |
 | `.swipeActions`, `.onMove` | `ui/SwipeRow` (`inList` in a `List`, `tall` for its rows of two lines), `lib/reorder` |
-| `TextField`, `.searchable`, the app's search field | `ui/fields` |
+| `TextField`, one with `axis: .vertical`, `.searchable`, the app's search field | `ui/fields` (`TextBox` for several lines) |
 | `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
 | Glass | the class `glass`: `glass/` draws it from what the page shows behind (ADR 0003), `theme.css` where WebGL2 is missing; `data-glass-pill` marks the choice in it; on a sheet of its own ground, `--bar-lights` for the bar's symbols ; `glass-tinted` for `.glassProminent` and `.tint`, filled with `--fill` |
 | `.spring`, `.smooth`, `.snappy` | `animateTo(value, to, spring('name'))` of `lib/springs`, drawn by `ui/Motion` |
-| A drag, a long press | `usePan`, `useHold`, `useTakePointers` of `lib/gesture` |
+| A drag, a long press, any other press that follows its finger | `usePan`, `useHold`, `useTakePointers`, `useTrack` of `lib/gesture` |
 | Rows that come, go and close up | `lib/listMotion`, `lib/fold` |
 | `.contentTransition(.numericText())` | `useNumericText` of `lib/numericText`, each figure marked `data-numeric` |
 
@@ -65,14 +66,20 @@ patched over it from a screen's style.
 - One point is one CSS pixel on a 402 x 874 page. Take sizes from the reference frames, spacing and
   colours from the Swift, and write them as they are (`20.33px` lines are iOS's).
 - Text uses the classes of `ios/theme.css` (`.headline`, `.caption` ...). SwiftUI's `.bold()` on `.caption`,
-  `.subheadline`, `.footnote` and `.body` is `font-weight: 600`.
+  `.subheadline`, `.footnote` and `.body` is `font-weight: var(--semibold)`. Write no 600 or 500: SF's stand at 590 and 510.
+  They also put a text on the pixel that iOS draws it on (`--sink`): never move a text by a fraction of a point.
+  `setText` makes it as wide as whole pixels too, so a gap beside it is the app's own. A row or button of one line takes its padding, not its height.
 - Colours are the variables of `theme.css`, never a value for one theme only.
 - Icons are `sf('name', 'weight')`, or `sf('name', 'weight', 'large')` in menus and toolbars, at the
-  font's point size; then `npm run icons`. SwiftUI centres a symbol that is wider than its frame: use
-  `place-content: center`, not `place-items`.
+  font's point size; `.imageScale(.small)` is `'small'` at the size of the text. Then `npm run icons`, which asks iOS for the picture and
+  the frame of each: an `Icon` is as large as the `Image`, so give it the app's own spacing. `inBar` is for what UIKit lays out. SwiftUI
+  centres a symbol that is wider than its frame: use `place-content: center`, not `place-items`.
 - Every text is a key of the app: `t('key')`, or `k('key')` where a key is only named; then
   `npm run sync-demo`. Never write a text of your own.
-- A text of several lines goes into `Lines`; after a shot of it, `npm run lines` asks iOS where it breaks.
+- A text of several lines goes into `Lines`, one of a single line that may hold Chinese marks through `setLine`: names and titles must be
+  replaceable. After texts change, `npm run texts` asks iOS where each breaks; one it was not asked about breaks by `lib/lineBreaks`.
+- How close marks stand is `lib/marks`, measured in iOS for every kind of neighbour. Never fit a margin, a spacing or a width to
+  one text: a rule that is not right for a text the app does not have is none.
 - Every control is a `Pressable` or a real `button`, `input` or `a` with the app's accessibility label.
 - Motion uses `lib/springs.ts` with the app's own durations and only `transform` and `opacity`. It answers a
   finger that takes hold halfway, and does nothing under `data-instant` or reduced motion.
@@ -93,6 +100,7 @@ most four at a time for each tool, one for each variant. Never stop another sess
 
 ## Checks
 
-`npm run typecheck`, `npm test` (with `npm run dev` up, for `embed/embed.test.mjs` tries fingers, keys and hosts in Chrome),
-`npm run build`, and the board. Commits are signed (`git commit -S`),
-in English, `feat(Scope): short description` with bullets, and `git add` names each path.
+`npm run typecheck`, `npm test`, `npm run build`, and the board. `npm test` tries fingers, keys and hosts in Chrome too, on a build of the tree it
+lies in, so it needs no server and works in any worktree; `node --test --test-name-pattern 'part of a name' embed/phone.test.mjs` runs one check.
+A new one takes `fidelity/chrome.mjs`. The Android phone's, `npm run test:android`, try what `npm run dev` serves. `node fidelity/changed.mjs` names the screens a change can have
+altered, to be shot again. Commits are signed (`git commit -S`), in English, `feat(Scope): short description` with bullets, and `git add` names each path.

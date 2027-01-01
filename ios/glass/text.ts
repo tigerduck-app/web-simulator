@@ -23,14 +23,9 @@ export interface TextStyle {
   readonly letterSpacing: string;
   readonly wordSpacing: number;
   readonly kerning: CanvasFontKerning;
-  readonly stretch: CanvasFontStretch;
-  readonly caps: CanvasFontVariantCaps;
-  readonly transform: string;
   readonly keepsSpace: boolean;
   readonly tabSize: number;
-  readonly justified: boolean;
   readonly tabular: boolean;
-  readonly hyphenates: boolean;
   readonly shadows: readonly Shadow[];
   readonly decorations: readonly Decoration[];
   readonly key: string;
@@ -39,17 +34,6 @@ export interface TextStyle {
 export interface Line extends Box {
   readonly text: string;
 }
-
-const stretches: Record<string, CanvasFontStretch> = {
-  "50%": "ultra-condensed",
-  "62.5%": "extra-condensed",
-  "75%": "condensed",
-  "87.5%": "semi-condensed",
-  "112.5%": "semi-expanded",
-  "125%": "expanded",
-  "150%": "extra-expanded",
-  "200%": "ultra-expanded",
-};
 
 /** The decorations an element adds to the text in it, its descendants' included. */
 export function decorate(
@@ -82,14 +66,9 @@ export function textStyle(
     letterSpacing: style.letterSpacing === "normal" ? "0px" : style.letterSpacing,
     wordSpacing: px(style.wordSpacing),
     kerning: style.fontKerning as CanvasFontKerning,
-    stretch: stretches[style.fontStretch] ?? "normal",
-    caps: style.fontVariantCaps as CanvasFontVariantCaps,
-    transform: style.textTransform,
     keepsSpace: /pre|break-spaces/.test(style.whiteSpace) && style.whiteSpace !== "pre-line",
     tabSize: px(style.tabSize) || 8,
-    justified: style.textAlign === "justify",
     tabular: style.fontVariantNumeric.includes("tabular-nums"),
-    hyphenates: style.hyphens === "auto",
     shadows: shadowsOf(style.textShadow, 1).filter((shadow) => !isClear(shadow.color)),
     decorations,
   };
@@ -124,8 +103,6 @@ function useStyle(context: OffscreenCanvasRenderingContext2D, style: TextStyle):
   context.letterSpacing = style.letterSpacing;
   context.wordSpacing = `${style.wordSpacing}px`;
   context.fontKerning = style.kerning;
-  context.fontStretch = style.stretch;
-  context.fontVariantCaps = style.caps;
 }
 
 export function measure(text: string, style: TextStyle): number {
@@ -133,25 +110,12 @@ export function measure(text: string, style: TextStyle): number {
   return rule().measureText(text).width;
 }
 
-/** The characters as drawn: spaces collapsed, soft hyphens gone, case applied. */
+/** The characters as drawn: spaces collapsed, soft hyphens gone. */
 export function displayText(raw: string, style: TextStyle): string {
   let text = raw;
   if (style.keepsSpace) text = text.replace(/\r?\n/g, "").replace(/\t/g, " ".repeat(style.tabSize));
   else text = text.replace(/[\t\n\r\f ]+/g, " ").trim();
-  text = text.replaceAll("\u00ad", "");
-  switch (style.transform) {
-    case "uppercase":
-      return text.toUpperCase();
-    case "lowercase":
-      return text.toLowerCase();
-    case "capitalize":
-      return text.replace(
-        /(^|[\s\p{P}])(\p{Ll})/gu,
-        (_, a: string, b: string) => a + b.toUpperCase(),
-      );
-    default:
-      return text;
-  }
+  return text.replaceAll("\u00ad", "");
 }
 
 let range: Range | undefined;
@@ -193,8 +157,7 @@ export function linesOf(node: Text, style: TextStyle, space: Space, zoom: number
         if (index === 0 && !style.keepsSpace && /^\s/.test(raw) && widthAt(node, 0) > 0)
           return ` ${text}`;
         const next = data[starts[index + 1] ?? -1] ?? "";
-        const broken = raw.endsWith("\u00ad") || (style.hyphenates && /\p{L}$/u.test(raw));
-        return broken && /\p{L}/u.test(next) ? `${text}-` : text;
+        return raw.endsWith("\u00ad") && /\p{L}/u.test(next) ? `${text}-` : text;
       }),
     };
     lines.set(node, known);
@@ -269,16 +232,13 @@ export function paintLine(
   const { ascent, descent } = metricsOf(style);
   const width = line.width / zoom;
   const height = line.height / zoom;
-  const baseline = (height - ascent - descent) / 2 + ascent;
   context.save();
   context.translate(line.x, line.y);
   context.scale(zoom, zoom);
+  // As the browser does, on a whole pixel.
+  const { d, f } = context.getTransform();
+  const baseline = (Math.round(((height - ascent - descent) / 2 + ascent) * d + f) - f) / d;
   useStyle(context, style);
-  const gaps = style.justified ? line.text.split(" ").length - 1 : 0;
-  if (gaps > 0) {
-    const spare = (width - context.measureText(line.text).width) / gaps;
-    if (spare > 0) context.wordSpacing = `${style.wordSpacing + spare}px`;
-  }
   if (style.tabular && line.text) {
     // A canvas has no figures of one width: what the text lacks of its own is spread over it.
     const spare = (width - context.measureText(line.text).width) / line.text.length;
@@ -304,7 +264,6 @@ export function paintLine(
     const thick = thickness.endsWith("px") ? px(thickness) : max(1, style.size / 10);
     const draw = (y: number) => context.fillRect(0, y, width, thick);
     if (kind.includes("underline")) draw(baseline + offset + max(1, Math.ceil(thick / 2)));
-    if (kind.includes("overline")) draw(baseline - ascent);
     if (kind.includes("line-through")) draw(baseline - ascent / 3 - thick / 2);
   }
   context.restore();

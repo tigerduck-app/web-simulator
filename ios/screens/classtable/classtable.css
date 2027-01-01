@@ -5,22 +5,20 @@
 .tt-bar button { color: var(--accent); }
 /* iOS's picker loses its color under a sheet or an alert, the app's own menu beside it does not. */
 :root:has(.alert, .dialog) .tt-bar .tt-term, [data-under-sheet] .tt-bar .tt-term { color: var(--label-3); }
-.tt-term { height: 34.33px; padding: 0 12px 0 11.67px; display: flex; align-items: center; gap: 4.67px; }
-.tt-term[data-none] { width: 40.33px; height: 28.67px; padding: 0.67px 0 0 16px; }
-.tt-switcher { min-width: 0; padding-right: 0.33px; display: flex; align-items: center; gap: 4.15px; }
+.tt-term { padding: 7px 12px; display: flex; align-items: center; gap: 4px; }
+.tt-switcher { min-width: 0; display: flex; align-items: center; gap: 4px; }
 
 /* The timetable: 52 pt rows, 3 pt apart. */
 .tt { position: relative; margin: 0 4px; display: grid; gap: 3px; grid-auto-rows: 52px; grid-template-rows: 30px; }
-.tt-day { padding-left: 0.6px; display: grid; place-items: center; font-size: 12px; line-height: 14.33px; font-weight: 600; }
-.tt-day:first-child { padding-left: 0.25px; }
+.tt-day { translate: 0.3px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+.tt-day:first-child { translate: 0.12px; }
 .tt-today { color: var(--accent); }
 .tt-holiday { opacity: 0.45; }
-.tt-period { padding-left: calc(var(--side) / 2); display: grid; align-content: center; justify-items: start; font-size: 9px; line-height: 10.67px; }
+.tt-period { padding-left: calc(var(--side) / 2); display: grid; align-content: center; justify-items: start; font-size: 9px; line-height: var(--line-height); }
 /* iOS begins a text on a whole pixel, WebKit between two: a width is rounded up, and half of it to the nearest. iOS puts
    a glyph on the nearest quarter of a pixel and WebKit on the one before, which the last bit makes up for.
    100% is already the nearest whole pixel in WebKit, so the half that rounds it up is room in the box. */
 .tt-period > * { padding-right: 0.16px; translate: calc(round(calc(round(100%, 0.3333px) / -2 + 0.01px), 0.3333px) + 0.04px); }
-.tt-period b { position: relative; top: 0.33px; margin-bottom: 0.33px; font-size: 12px; line-height: 14.33px; }
 .tt-empty { border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--empty-cell); }
 .tt-empty-holiday { opacity: 0.75; }
 .tt-cell { position: relative; min-width: 0; animation: tt-in 0.15s 0.1s ease-out both; }
@@ -30,24 +28,17 @@
 @keyframes tt-out { to { opacity: 0; } }
 .tt-hold { height: 100%; }
 .tt-course, .tt-club { position: relative; display: block; width: 100%; height: 100%; border-radius: calc(8px * var(--smooth)); corner-shape: var(--smooth-shape); overflow: hidden; color: var(--text); }
-.tt-name {
-  position: absolute; inset: -0.4px 0 0; margin: auto; height: fit-content; max-height: calc(100% - var(--over, 0px) - var(--under, 0px)); padding: 2px; text-align: center; line-height: 1.191; font-weight: 600;
-  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; translate: var(--aside);
-}
-.tt-name:lang(en) { padding-inline: 2.05px; line-height: 1.193; letter-spacing: -0.022px; translate: var(--aside) var(--raise); }
-.tt-name:lang(en):not([data-broken]) { padding-inline: 2.085px; }
-.tt-name:not([data-broken]) { overflow-wrap: normal; }
-.tt-name:lang(en):not(.tt-name-under) { top: -0.04px; }
-.tt-name-cut { display: block; }
-.tt-last { display: block; white-space: nowrap; }
-.tt-name-over { --over: calc(10.47px * var(--size) + 1.93px); bottom: var(--over); }
-.tt-course .tt-name-under { --under: calc(10.47px * var(--size) + 2px); top: var(--under); }
-.tt-room { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: calc(10.47px * var(--size)); line-height: 1.21; color: var(--text-2); display: flex; align-items: center; gap: 2px; }
+.tt-name { position: absolute; top: 0; text-align: center; white-space: nowrap; }
+/* As high as its letters' foot is under the one before, whatever a browser takes for the height of the font. */
+.tt-line { display: block; line-height: 0; }
+.tt-line::before { content: ''; display: inline-block; height: var(--foot); }
+.assessment-line > .tt-line::before { height: var(--dashes); }
+.tt-room { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: calc(10.47px * var(--size)); color: var(--text-2); display: flex; align-items: center; gap: 2px; }
 .tt-room[data-marked] { right: 14px; }
-.tt-name .assessment-name { display: block; }
-.tt-moved { bottom: 2.1px; color: var(--change-ink); font-weight: 600; }
+/* The line under the last name is within it. */
+.tt-name .assessment-name { display: block; padding-bottom: 0.3em; }
+.tt-moved { bottom: 2.1px; color: var(--change-ink); }
 .tt-room.tt-time { top: 3px; bottom: auto; }
-.tt-state { font-weight: 600; }
 [data-state='withdrawn'] { color: var(--text-2); }
 [data-state='withdrawn'] .tt-state { color: var(--tint-red); }
 [data-state='cancelled'] .tt-name { color: rgb(from var(--text) r g b / 0.45); text-decoration: line-through; }
@@ -61,8 +52,7 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 /* Clubs lie over the grid by the minute. */
 .tt-club-place { grid-row: 2; align-self: start; min-width: 0; position: relative; }
 .tt-club::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--club); }
-.tt-club .tt-name { left: 3px; }
-.tt-club .tt-name:lang(zh) { line-height: 1.215; }
+.tt-club .tt-name { margin-left: 3px; }
 .tt-club .tt-room { left: 6px; bottom: 2.3px; }
 .tt-club[data-ignored]::before { opacity: 0.4; }
 .tt-club[data-ignored] > span { opacity: 0.45; }
@@ -70,19 +60,8 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .tt-now { position: absolute; left: calc(var(--side) + 3px); right: 0; height: 1.5px; background: var(--accent); pointer-events: none; }
 .tt-now::before { content: ''; position: absolute; left: -3.5px; top: -2.75px; width: 7px; height: 7px; border-radius: 50%; background: inherit; }
 .tt-now-held { display: none; }
-.menu-lifted .tt-now-held { display: block; height: 1.67px; translate: 0 -0.23px; }
+.menu-lifted .tt-now-held { display: block; }
 .tt-course, .tt-club { --lift-corner: 8px; --lift-layer: transform; }
-/* There a name stays between two pixels, which only a layer does here. */
-.menu-lifted:has(.tt-course) { translate: 0 0.1px; }
-.menu-lifted:has(.tt-club) { translate: -0.25px -0.2px; }
-.menu-lifted:has([data-state='cancelled']) { translate: -0.15px -0.1px; }
-.menu-lifted .tt-name { translate: 0.1px 0.08px; will-change: transform; }
-.menu-lifted .tt-course .tt-name:lang(en) { translate: var(--aside) calc(var(--raise) - 0.14px); }
-.menu-lifted .tt-course .tt-name:lang(zh) { line-height: 1.215; }
-.menu-lifted .tt-course .tt-name:lang(en) { line-height: 1.2; }
-.menu-lifted .tt-course[data-state='cancelled'] .tt-name:is(:lang(zh), :lang(en)) { translate: -0.15px 0.06px; line-height: 1.193; text-decoration-thickness: 1px; }
-.menu-lifted .tt-club .tt-name:lang(zh) { translate: -0.08px 0.21px; }
-.menu-lifted .tt-club .tt-name:lang(en) { translate: -0.05px -0.17px; line-height: 1.212; }
 .tt-none { padding: 50.67px 0 32px; }
 
 /* The visual style "TAT". */
@@ -96,13 +75,6 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .tt-tile { position: absolute; left: 0; right: 0; height: 52px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); }
 /* Between its tiles a held course shows the bands behind it. */
 .menu-lifted .tt-course.tt-pastel { border-radius: calc(8px * var(--smooth)); background: linear-gradient(rgb(from var(--label) r g b / 0.04) 50%, rgb(from var(--label) r g b / 0.08) 0) 0 calc(-56.5px - 55px * var(--row)) / 100% 110px, var(--bg); }
-.menu-lifted .tt-course.tt-pastel .tt-name:lang(zh) { margin-inline: 0.32px -0.32px; line-height: 1.23; letter-spacing: -0.13px; }
-.menu-lifted .tt-pastel .tt-room { translate: 0.1px -0.17px; letter-spacing: -0.06px; }
-.menu-lifted .tt-course.tt-pastel .tt-name:lang(en) { margin-inline: 0.15px -0.15px; line-height: 1.21; letter-spacing: 0.02px; }
-.tt-pastel .tt-name { font-weight: 500; }
-.tt-pastel .tt-name:lang(en) { letter-spacing: 0.013px; }
-.tt-day[data-shrunk] { font-size: 9px; }
-.tt-club.tt-pastel .tt-name-cut:lang(en) { margin-left: 0.1px; }
 
 /* Today's courses, pinned to the top. */
 .today { display: grid; gap: 8px; }
@@ -111,7 +83,6 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .today-row::-webkit-scrollbar { display: none; }
 .today-card { position: relative; flex: none; width: 172px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(var(--tint) 0 0), var(--card); }
 .today-now { width: 232px; }
-.today-name:lang(en) { letter-spacing: -0.022px; }
 .today-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .today-space { flex: 1; }
 .today-progress { height: 4px; border-radius: 2px; background: var(--fill); overflow: hidden; }
@@ -170,7 +141,7 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .people-line .list-row { flex: 1; min-width: 0; padding-right: 0; }
 .people-place + .people-place .list-section { margin-top: 17.5px; }
 .people-place .list-row { min-height: 52px; }
-.people-info { position: relative; flex: none; width: 19.67px; height: 19.67px; display: grid; place-content: center; color: var(--accent); }
+.people-info { position: relative; flex: none; color: var(--accent); }
 .people-paused { display: inline-block; margin-left: 3.6px; vertical-align: -2.67px; color: var(--label-2); }
 .people-line .reorder-handle { margin: 4px 18.5px 4px 8.67px; }
 .people-info::after { content: ''; position: absolute; inset: -12px -8px; }
@@ -204,6 +175,3 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .level-row:lang(en) { padding-top: 15px; flex-wrap: wrap; row-gap: 10.17px; }
 .level-row:lang(en) > * { flex-basis: 100%; }
 :root:has(.scanner) .status { color: #fff; }
-/* This title is a trace wider than its alert, and iOS sets it closer. */
-:root:has(.scanner) .alert h2:lang(en) { letter-spacing: -0.028px; }
-.color-name:lang(en) { letter-spacing: -0.022px; }

@@ -6,8 +6,8 @@ import { k, useLocale } from '../../lib/i18n';
 import { useSettings } from '../../lib/settings';
 import { animateTo, prefersReducedMotion, rubberBand, spring, unband } from '../../lib/springs';
 import { ContextMenu } from '../../ui/ContextMenu';
-import { Icon, StackedIcon, sf, type Symbol } from '../../ui/Icon';
-import { han } from '../../ui/Lines';
+import { Icon, sf, type Symbol } from '../../ui/Icon';
+import { han, setLine } from '../../ui/Lines';
 import { Motion } from '../../ui/Motion';
 import { useOverlays, useSheet } from '../../ui/overlays';
 import { useJoined } from '../../ui/list';
@@ -180,7 +180,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
         </ContextMenu>
         {tools}
       </div>
-      {top && usable ? <span className="browser-title one-line" aria-hidden="true">{name}</span> : null}
+      {top && usable ? <span className="browser-title one-line" aria-hidden="true">{setLine(name)}</span> : null}
     </div>
   );
   const close = (
@@ -203,7 +203,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
         ) : loading || refused ? null : (
           <div className="browser-failure">
             <Icon name={sf('exclamationmark.triangle')} size={36} />
-            <h2 className="headline lines">{han(t('browser_error_title'))}</h2>
+            <h2 className="headline lines">{t('browser_error_title')}</h2>
             <p className="caption lines">{t('browser_error_message', host)}</p>
             <Pressable className="browser-retry bordered" onClick={reloadOrStop}>{t('action_retry')}</Pressable>
           </div>
@@ -213,7 +213,7 @@ function Browser({ url, title }: { url: string; title?: string }) {
         <div className="browser-top">
           {close}
           {address()}
-          <Pressable press="glass" className="browser-circle glass" inert={small} aria-label={t('browser_share')}><StackedIcon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
+          <Pressable press="glass" className="browser-circle glass" inert={small} aria-label={t('browser_share')}><Icon name={sf('square.and.arrow.up', 'semibold')} size={17} /></Pressable>
         </div>
       ) : null}
       {refused ? (
@@ -256,18 +256,19 @@ function Browser({ url, title }: { url: string; title?: string }) {
 }
 
 function Tool({ icon, size, label, disabled, onClick }: { icon: Symbol; size: number; label: string; disabled?: boolean; onClick?: () => void }) {
-  return <Pressable className="browser-tool" aria-label={label} disabled={disabled} onClick={onClick}><StackedIcon name={icon} size={size} /></Pressable>;
+  return <Pressable className="browser-tool" aria-label={label} disabled={disabled} onClick={onClick}><Icon name={icon} size={size} /></Pressable>;
 }
 
 /** One of the page's texts, with what the find bar found in it. */
 function Marked({ piece, find }: { piece: number; find: ReturnType<typeof useFind> }) {
   const whole = find.texts[piece];
+  const drawn = piece ? han : (text: string) => text;
   let at = 0;
   const parts = find.matches.flatMap(({ text: of, start, end }, index) => {
     if (of !== piece) return [];
     const before = whole.slice(at, start);
     at = end;
-    return [han(before), <mark key={index} data-current={index === find.index ? '' : undefined}>{han(whole.slice(start, end))}</mark>];
+    return [drawn(before), <mark key={index} data-current={index === find.index ? '' : undefined}>{drawn(whole.slice(start, end))}</mark>];
   });
-  return <>{parts}{han(whole.slice(at))}</>;
+  return <>{parts}{drawn(whole.slice(at))}</>;
 }

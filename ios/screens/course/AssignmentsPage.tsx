@@ -3,6 +3,7 @@ import { useLocale } from '../../lib/i18n';
 import { demoTime } from '../../lib/demo';
 import { dateTime, hhmm, spokenShortDate } from '../../lib/time';
 import { Disclosure } from '../../ui/controls';
+import { useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import { Pressable } from '../../ui/Pressable';
 import { AssignmentPage } from './AssignmentPage';
@@ -11,6 +12,7 @@ import { Clamped, MoodleList, Rows } from './parts';
 
 export function AssignmentsPage({ course }: { course: MoodleCourse }) {
   const { t, locale } = useLocale();
+  const joined = useJoined();
   const nav = useNav();
   const grades = gradesOf(course, locale).listed;
   const now = Date.now();
@@ -31,7 +33,7 @@ export function AssignmentsPage({ course }: { course: MoodleCourse }) {
               row: (
                 <Pressable
                   className="assignment-row"
-                  aria-label={[item.title, points && spokenGrade(grade!, t), status?.text, `${spokenShortDate(item.due, locale)} ${hhmm(item.due)}`].filter(Boolean).join(locale === 'zh' ? '、' : ', ')}
+                  aria-label={joined(item.title, points && spokenGrade(grade!, t), status?.text, `${spokenShortDate(item.due, locale)} ${hhmm(item.due)}`)}
                   onClick={() => nav.push(<AssignmentPage assignment={item} from={t('course_detail_assignments_label')} />)}
                 >
                   <span className="assignment-text">

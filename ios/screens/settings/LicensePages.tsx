@@ -59,5 +59,5 @@ const SET = 24;
 
 function LicenseText({ file, text }: { file: string; text: string }) {
   if (file.toLowerCase().endsWith('.md')) return <Row><p className="settings-markdown">{reflow(text)}</p></Row>;
-  return <Row><div className="settings-license footnote">{reflow(text).split('\n').map((line, i) => (line && i < SET ? <Lines key={i}>{line}</Lines> : <p key={i}>{line}</p>))}</div></Row>;
+  return <Row><div className="settings-license footnote lines">{reflow(text).split('\n').map((line, i) => (line && i < SET ? <Lines key={i}>{line}</Lines> : <p key={i}>{line}</p>))}</div></Row>;
 }

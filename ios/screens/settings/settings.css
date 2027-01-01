@@ -1,10 +1,7 @@
-.settings-page > .list { padding-bottom: 19.8px; }
-.search-row + .settings-page > .list:lang(zh) { padding-bottom: 20.15px; }
+.settings-page > .list { padding-bottom: 20px; }
 /* What stands around a search's rows. */
 .settings-page .nothing-found { margin-top: 49.33px; }
 .settings-page .nothing-found:lang(en) { margin-top: 50px; }
-/* The licences are many rows of two lines, so that a 32nd of a point too much in each would show. */
-.settings-page .list-subtitle { --cut: -0.85px; }
 /* There the list leaves no room of its own under the field's row. */
 .search-row:has(> .search-field):has(+ .settings-page) { padding: 11.67px 16px 8px; }
 /* They come right under the search field's row, without the room of a section with a header. */
@@ -12,7 +9,7 @@
 .settings-second { color: rgb(from var(--label) r g b / 0.5); }
 .settings-out { flex: none; color: rgb(from var(--accent) r g b / 0.5); }
 .settings-badged { display: flex; align-items: center; gap: 6px; }
-.settings-badged b { padding: 1.67px 6px 2px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--accent); color: #fff; font-weight: 600; }
+.settings-badged b { padding: 2px 6px; border-radius: calc(4px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--accent); color: #fff; font-weight: var(--semibold); }
 .settings-status { display: flex; align-items: center; gap: 6px; flex: none; color: var(--label-2); }
 .settings-allowed { color: rgb(from var(--accent) r g b / 0.5); }
 .settings-stack { display: grid; gap: 4px; min-width: 0; }
@@ -26,7 +23,7 @@
 .settings-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* The card of a single row is a capsule, here too. */
 .list-card:has(> .list-row:only-child > .settings-mono) { border-radius: 26.17px; corner-shape: var(--capsule); }
-.settings-license { line-height: var(--pitch); margin-block: var(--cut); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.settings-license { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .settings-license > * { min-height: var(--pitch); margin-block: 0; white-space: pre-wrap; }
 .settings-markdown { white-space: pre-wrap; overflow-wrap: anywhere; }
 .settings-pair { flex: 1; display: flex; justify-content: space-between; }
@@ -53,13 +50,13 @@
 
 .settings-storage { --line: 62px; gap: 12px; }
 .settings-tile { width: 30px; height: 30px; flex: none; display: grid; place-content: center; border-radius: calc(7px * var(--smooth)); corner-shape: var(--smooth-shape); color: #fff; }
-.settings-trash { width: 44px; height: 44px; margin: -6.17px 0 -7.83px; flex: none; display: grid; place-content: center end; color: var(--accent); }
+.settings-trash { width: 44px; height: 44px; margin: -7px 0; flex: none; display: grid; place-content: center end; color: var(--accent); }
 .settings-trash:disabled { color: var(--label-3); }
 .settings-total { flex: 1; display: grid; gap: 12px; margin: 4px 0; }
 .settings-total-texts { display: flex; justify-content: space-between; align-items: baseline; }
 .settings-bar { display: flex; height: 10px; border-radius: 5px; corner-shape: var(--capsule); overflow: hidden; background: var(--fill-3); }
 
-.settings-phones { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0 8.36px; }
+.settings-phones { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0 8.33px; }
 .settings-phones button { display: grid; justify-items: center; gap: 12px; }
 .settings-phone { position: relative; width: 92px; height: 168px; padding: 30px 9px 0; display: grid; gap: 6px; align-content: start; border-radius: calc(20px * var(--smooth)); corner-shape: var(--smooth-shape); }
 .settings-phone::after { content: ''; position: absolute; inset: 0; border: 2px solid rgb(from var(--label) r g b / 0.09); border-radius: inherit; corner-shape: inherit; }
@@ -71,12 +68,11 @@
 
 .settings-icons { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 4px; margin: 12px 0; }
 .settings-icons button { display: grid; justify-items: center; gap: 8px; }
-.settings-icons .one-line { max-width: 100%; }
 .settings-icon { position: relative; width: 90px; height: 90px; padding: 7px; border-radius: calc(24px * var(--smooth)); corner-shape: var(--smooth-shape); }
 .settings-icon[data-on]::before { content: ''; position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: inherit; corner-shape: inherit; }
 .settings-icon img { width: 76px; height: 76px; display: block; }
 :root[data-theme='light'] .only-dark, :root[data-theme='dark'] .only-light { display: none; }
-.settings-icon .sf { position: absolute; inset: auto -4.2px -4.17px auto; color: var(--accent); }
+.settings-icon .sf { position: absolute; inset: auto -4px -4px auto; color: var(--accent); }
 .settings-icon[data-on]::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(closest-side, #fff 55%, var(--grouped) 56%); }
 .settings-icon .sf { z-index: 1; }
 
@@ -92,16 +88,15 @@
 .settings-rule-texts > span { flex: none; }
 .settings-rule-texts { flex: 1; min-width: 0; padding-right: 12px; display: flex; align-items: center; gap: 4px; color: var(--label-2); }
 .settings-rule-texts code { min-width: 0; overflow: hidden; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--label); }
-.settings-rule-picker { height: 34.33px; padding-left: 12px; }
+.settings-rule-picker { padding: 7px 0 7px 12px; }
 .settings-rule-pickers { flex: 1; display: flex; justify-content: space-between; }
 .settings-time { position: relative; }
-.settings-time-button { height: 36.33px; padding: 0 12px; border-radius: 18.17px; corner-shape: var(--capsule); background: var(--fill-3); }
+.settings-time-button { height: calc(14px + var(--control-line)); padding: 0 12px; border-radius: 18.17px; corner-shape: var(--capsule); background: var(--fill-3); }
 .settings-time-button[aria-expanded='true'] { color: var(--accent); }
 .settings-time-row { z-index: 1; min-height: 66.67px; overflow: visible; }
 .settings-time-row:has(.settings-wheels) { z-index: 2; }
 .settings-time-row:lang(en) { min-height: 66px; }
-.settings-time-button:lang(en) { height: 36px; }
-.list-row:has(> .settings-rule-pickers) { min-height: 64.5px; }
+.list-row:has(> .settings-rule-pickers) { min-height: 64.67px; }
 .list-card:has(.settings-wheels) { overflow: visible; }
 .settings-wheels { position: absolute; z-index: 5; right: 0; top: 36px; width: 200px; height: 216px; padding: 0 16px; border-radius: calc(26px * var(--smooth)); corner-shape: var(--smooth-shape); display: grid; grid-template-columns: 1fr 1fr; }
 .settings-wheel-mark { position: absolute; left: 12px; right: 12px; top: 92px; height: 32px; border-radius: 16px; corner-shape: var(--capsule); background: var(--fill-3); }
@@ -115,9 +110,6 @@
 .accent-preview > div { height: 44px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; }
 .accent-circle { width: 44px; height: 44px; display: grid; place-content: center; border-radius: 50%; color: #fff; }
 .accent-capsule { width: 64px; height: 44px; display: grid; place-content: center; border-radius: 22px; corner-shape: var(--capsule); background: var(--quaternary); color: var(--accent); }
-/* A symbol with a part that hangs over, as the pencil does, is centred with it. */
-.accent-circle .sf { top: 1.5px; }
-.accent-preview div > .sf { left: -0.33px; top: 0.33px; }
 .accent-preview .switch { margin-right: -2px; }
 .accent-thumb { transform: translateX(22px); }
 .accent-choices { flex: 1; display: flex; justify-content: space-around; margin: 4px 0; }
@@ -161,13 +153,8 @@
 [data-instant] .news-items > div { animation: none; }
 @media (prefers-reduced-motion: reduce) { .news-items > div { animation: none; } }
 .news-icon { width: 44px; flex: none; display: grid; place-content: center; color: var(--accent); }
-.news-icon .sf { translate: 0 0.07px; }
-/* iOS puts one that is an odd number of pixels wide on the pixel after the middle. */
-.news-icon[data-odd] .sf { translate: 0.17px 0.07px; }
 .news-texts { display: grid; gap: 2px; }
 .news-go { position: absolute; z-index: 11; left: 24px; right: 24px; bottom: 58px; height: 58.33px; border-radius: 30px; corner-shape: var(--capsule); background: var(--accent); color: #fff; text-align: center; }
 
 /* The search field of the settings */
 /* Of the halves of a point that add up between the sections, iOS leaves out every other one here. */
-.list-section:has(.settings-segments) ~ .list-section:nth-child(odd) { position: relative; top: -0.17px; }
-.settings-page .list-picker:lang(en) { translate: 0 0.15px; }

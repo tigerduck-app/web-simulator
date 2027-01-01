@@ -35,12 +35,15 @@ interface Sample {
   t: number;
 }
 
+/** A pan's handlers, those of its last render. */
+type Pan = RefObject<PanHandlers>;
+
 interface Tracked {
-  candidates: PanHandlers[];
+  candidates: Pan[];
   samples: Sample[];
   pointerType: string;
   target: EventTarget | null;
-  owner: PanHandlers | null;
+  owner: Pan | null;
   unclaimed: boolean;
 }
 
@@ -95,18 +98,18 @@ function onMove({ tracked }: Gestures, event: PointerEvent) {
     const axis: Axis = Math.abs(now.dx) > Math.abs(now.dy) ? 'x' : 'y';
     // A pan follows one pointer at a time: a second finger on the same row or sheet does not take it too.
     const busy = new Set([...tracked.values()].map((other) => other.owner));
-    const next = entry.candidates.find((c) => c.axis === axis && !busy.has(c) && (c.canStart?.(now) ?? true));
+    const next = entry.candidates.find((c) => c.current.axis === axis && !busy.has(c) && (c.current.canStart?.(now) ?? true));
     if (!next) {
       entry.unclaimed = true;
       return;
     }
-    if (far < (next.slop ?? SLOP_PX)) return;
+    if (far < (next.current.slop ?? SLOP_PX)) return;
     entry.owner = next;
-    entry.owner.onStart?.(now);
+    entry.owner.current.onStart?.(now);
     panClaims.dispatchEvent(new Event('claim'));
   }
   if (event.cancelable) event.preventDefault();
-  entry.owner.onMove(now);
+  entry.owner.current.onMove(now);
 }
 
 function onEnd(gestures: Gestures, event: PointerEvent) {
@@ -117,7 +120,7 @@ function onEnd(gestures: Gestures, event: PointerEvent) {
   // The click that follows a drag must not also tap whatever is under the pointer.
   gestures.swallowClickUntil = event.timeStamp + 400;
   gestures.swallowedAt = event.timeStamp;
-  entry.owner.onEnd(info(entry, event.timeStamp), event.type === 'pointercancel');
+  entry.owner.current.onEnd(info(entry, event.timeStamp), event.type === 'pointercancel');
 }
 
 function onClick(gestures: Gestures, event: MouseEvent) {
@@ -148,6 +151,9 @@ function keepInside(event: PointerEvent) {
 export function GestureScope({ children }: { children: ReactNode }) {
   const [gestures] = useState<Gestures>(() => ({ tracked: new Map(), swallowClickUntil: 0, swallowedAt: 0, downAt: 0, mouse: null }));
   useLayoutEffect(() => {
+    const over = new AbortController();
+    const { signal } = over;
+    const first = { capture: true, signal };
     const move = (event: PointerEvent) => onMove(gestures, event);
     const down = (event: PointerEvent) => {
       gestures.downAt = event.timeStamp;
@@ -163,30 +169,18 @@ export function GestureScope({ children }: { children: ReactNode }) {
     };
     const end = (event: PointerEvent) => onEnd(gestures, event);
     const click = (event: MouseEvent) => onClick(gestures, event);
-    window.addEventListener('pointermove', keepInside, true);
-    window.addEventListener('pointerup', keepInside, true);
-    window.addEventListener('pointerdown', down, true);
-    window.addEventListener('pointermove', lost, true);
-    window.addEventListener('pointerup', up, true);
-    window.addEventListener('pointermove', move, { passive: false });
-    window.addEventListener('pointerup', end);
-    window.addEventListener('pointercancel', end);
-    window.addEventListener('click', click, true);
+    window.addEventListener('pointermove', keepInside, first);
+    window.addEventListener('pointerup', keepInside, first);
+    window.addEventListener('pointerdown', down, first);
+    window.addEventListener('pointermove', lost, first);
+    window.addEventListener('pointerup', up, first);
+    window.addEventListener('pointermove', move, { passive: false, signal });
+    window.addEventListener('pointerup', end, { signal });
+    window.addEventListener('pointercancel', end, { signal });
+    window.addEventListener('click', click, first);
     // The browser's own menu has no place on a phone.
-    const none = (event: MouseEvent) => event.preventDefault();
-    window.addEventListener('contextmenu', none);
-    return () => {
-      window.removeEventListener('pointermove', keepInside, true);
-      window.removeEventListener('pointerup', keepInside, true);
-      window.removeEventListener('pointerdown', down, true);
-      window.removeEventListener('pointermove', lost, true);
-      window.removeEventListener('pointerup', up, true);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', end);
-      window.removeEventListener('pointercancel', end);
-      window.removeEventListener('click', click, true);
-      window.removeEventListener('contextmenu', none);
-    };
+    window.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
+    return () => over.abort();
   }, [gestures]);
   return createElement(GestureContext.Provider, { value: gestures }, children);
 }
@@ -195,6 +189,40 @@ function useGestures(): Gestures {
   const gestures = useContext(GestureContext);
   if (!gestures) throw new Error('usePan needs a GestureScope above it');
   return gestures;
+}
+
+interface Track {
+  move?: (event: PointerEvent) => void;
+  /** Heard once, with the event if the pointer lifted or was cancelled, without one if something else let go of it. */
+  end: (event?: PointerEvent) => void;
+  /** Lets go as soon as a drag, a scroll or a long press takes a pointer. */
+  yields?: boolean;
+}
+
+/** Follows one pointer wherever it goes until it lifts, or the element goes. What it returns lets go of the pointer sooner. */
+export function useTrack() {
+  const gone = useRef<AbortController>(undefined);
+  useEffect(() => () => {
+    gone.current?.abort();
+    gone.current = undefined;
+  }, []);
+  return (pointerId: number, { move, end, yields }: Track) => {
+    const over = new AbortController();
+    const { signal } = over;
+    const finish = (event?: PointerEvent) => {
+      if (signal.aborted) return;
+      over.abort();
+      end(event);
+    };
+    const stop = () => finish();
+    const its = (then: (event: PointerEvent) => void) => (event: PointerEvent) => event.pointerId === pointerId && then(event);
+    if (move) addEventListener('pointermove', its(move), { signal });
+    addEventListener('pointerup', its(finish), { signal });
+    addEventListener('pointercancel', its(finish), { signal });
+    if (yields) panClaims.addEventListener('claim', stop, { signal });
+    (gone.current ??= new AbortController()).signal.addEventListener('abort', stop, { signal });
+    return stop;
+  };
 }
 
 /** Returns what makes every press, scroll and pan let go of the fingers now down, for a long press that has taken them. */
@@ -232,27 +260,22 @@ export const secondButton = (event: ReactMouseEvent) => (event.nativeEvent as Po
 /** Calls `held` when a finger has stayed on the element for `ms`; the press, a scroll and the click then let go of it. */
 export function useHold(ms: number, held: (element: HTMLElement) => void) {
   const take = useTakePointers();
-  const letGo = useRef<() => void>(undefined);
-  useEffect(() => () => letGo.current?.(), []);
+  const track = useTrack();
   const onContextMenu = (event: ReactMouseEvent<HTMLElement>) => {
     if (secondButton(event)) held(event.currentTarget);
   };
   const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.button !== 0 || event.ctrlKey) return;
     const { pointerId, clientX, clientY, currentTarget: element } = event;
-    const end = (e?: Event) => {
-      if (e instanceof PointerEvent && e.pointerId !== pointerId) return;
-      if (e?.type === 'pointermove' && Math.hypot((e as PointerEvent).clientX - clientX, (e as PointerEvent).clientY - clientY) <= UIKIT_SLOP) return;
-      clearTimeout(timer);
-      for (const type of ['pointermove', 'pointerup', 'pointercancel']) removeEventListener(type, end);
-    };
     const timer = setTimeout(() => {
-      end();
+      stop();
       take(pointerId);
       held(element);
     }, ms);
-    letGo.current = end;
-    for (const type of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(type, end);
+    const stop = track(pointerId, {
+      move: (e) => Math.hypot(e.clientX - clientX, e.clientY - clientY) > UIKIT_SLOP && stop(),
+      end: () => clearTimeout(timer),
+    });
   };
   return { onPointerDown, onContextMenu };
 }
@@ -284,18 +307,6 @@ export function usePan(
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element || !enabled) return;
-    const proxy: PanHandlers = {
-      get axis() {
-        return latest.current.axis;
-      },
-      get slop() {
-        return latest.current.slop;
-      },
-      canStart: (i) => latest.current.canStart?.(i) ?? true,
-      onStart: (i) => latest.current.onStart?.(i),
-      onMove: (i) => latest.current.onMove(i),
-      onEnd: (i, c) => latest.current.onEnd(i, c),
-    };
     const down = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       const types = latest.current.pointerTypes;
@@ -312,7 +323,7 @@ export function usePan(
         };
         tracked.set(event.pointerId, entry);
       }
-      entry.candidates.push(proxy);
+      entry.candidates.push(latest);
     };
     element.addEventListener('pointerdown', down, { capture });
     return () => {
@@ -320,17 +331,12 @@ export function usePan(
       // Gone (a sheet closed under a drag) or turned off: the pointers it was offered forget it, and
       // one it was following moves nothing more until it lifts.
       tracked.forEach((entry) => {
-        entry.candidates = entry.candidates.filter((c) => c !== proxy);
-        if (entry.owner === proxy) {
+        entry.candidates = entry.candidates.filter((c) => c !== latest);
+        if (entry.owner === latest) {
           entry.owner = null;
           entry.unclaimed = true;
         }
       });
     };
   }, [ref, capture, enabled, tracked]);
-}
-
-/** Screen pixels per phone point: the device is drawn at 402 points wide and scaled to fit. */
-export function phoneScale(element: HTMLElement): number {
-  return element.offsetWidth ? element.getBoundingClientRect().width / element.offsetWidth : 1;
 }

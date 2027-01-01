@@ -44,7 +44,7 @@ export function AppIconPage() {
                     <IconPicture picture={picture} />
                     {on ? <Icon name={sf('checkmark.circle.fill')} size={24} /> : null}
                   </span>
-                  <span className="subheadline one-line" style={{ fontWeight: on ? 600 : 400 }}>{t(name)}</span>
+                  <span className="subheadline one-line" style={{ fontWeight: on ? 'var(--semibold)' : 400 }}>{t(name)}</span>
                 </Pressable>
               );
             })}

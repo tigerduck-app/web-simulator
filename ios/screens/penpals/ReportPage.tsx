@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { k, useLocale } from '../../lib/i18n';
 import { BarButton } from '../../ui/bar';
+import { TextBox } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { List, Row, Section, ToggleRow } from '../../ui/list';
 import { useOverlays, useSheet } from '../../ui/overlays';
@@ -19,13 +20,6 @@ export function ReportPage({ studentId, name }: { studentId: string; name?: stri
   const [reason, setReason] = useState(REASONS[0]);
   const [details, setDetails] = useState('');
   const [blocks, setBlocks] = useState(true);
-  const field = useRef<HTMLTextAreaElement>(null);
-  // From four lines on it grows with its text, up to eight.
-  useLayoutEffect(() => {
-    const node = field.current!;
-    node.style.height = '';
-    node.style.height = `${node.scrollHeight}px`;
-  }, [details]);
   return (
     <Page
       title={t('pen_pal_report')}
@@ -44,7 +38,7 @@ export function ReportPage({ studentId, name }: { studentId: string; name?: stri
           ))}
         </Section>
         <Section header={t('pen_pal_report_details')}>
-          <label className="list-row"><textarea ref={field} className="report-details" rows={4} value={details} placeholder={t('pen_pal_report_details_hint')} aria-label={t('pen_pal_report_details_hint')} onChange={(event) => setDetails([...event.target.value].slice(0, MOST).join(''))} /></label>
+          <label className="list-row"><TextBox rows={4} value={details} placeholder={t('pen_pal_report_details_hint')} aria-label={t('pen_pal_report_details_hint')} onChange={(value) => setDetails([...value].slice(0, MOST).join(''))} /></label>
         </Section>
         <Section footer={t('pen_pal_report_footer')}><ToggleRow label={t('pen_pal_report_block')} on={blocks} onChange={setBlocks} /></Section>
       </List>

@@ -9,21 +9,13 @@ import { useLocale } from '../lib/i18n';
 import { useLatest } from '../lib/latest';
 import { useMouseScroll } from '../lib/mouseScroll';
 import { animateTo, busy, prefersReducedMotion, rubberBand, spring } from '../lib/springs';
-import { words } from '../lib/words';
 import { Icon, MenuIcon, sf, type Symbol } from './Icon';
-import { setText, useWrap } from './Lines';
+import { setText } from './Lines';
 import { Motion } from './Motion';
 import { lastPress, Pressable } from './Pressable';
 import './overlays.css';
 
 const HEIGHT = 874;
-/** UIKit's alerts break Chinese anywhere, but leave no fewer than two words on a paragraph's last line. */
-const inAlert = (message: string) => (/\p{Script=Han}/u.test(message)
-  ? message.split('\n').map((line) => {
-      const last = words(line, 3).at(-1)!;
-      return line.slice(0, line.length - last.length) + [...last].join('\u2060');
-    }).join('\n')
-  : setText(message));
 /** A menu pours out of its button this long after the finger lifted, once the glass has sprung back. The app takes 105 ms or more, which feels stuck under a mouse. */
 const LIFTED_MS = 40;
 /** The page takes touches again this long after a menu began to close, while its glass still goes back. */
@@ -98,23 +90,22 @@ export interface AlertOptions {
   field?: { placeholder: string; value?: string; link?: boolean; ascii?: boolean };
   message?: ReactNode;
   buttons: AlertButton[];
-  /** Fields and the like, between the message and the buttons. */
-  content?: ReactNode;
 }
 
 /** A confirmation may have no title. */
-export type DialogOptions = Omit<AlertOptions, 'title' | 'field' | 'content'> & { title?: string };
+export type DialogOptions = Omit<AlertOptions, 'title' | 'field'> & { title?: string };
 
 type MenuSections = MenuSection[] | (() => MenuSection[]);
+/** `picker`: the control stands at a row's end, and its menu covers it from that end. `held`: the finger is still
+    on it, so the menu starts from it as large as the press has made it. `text`: the menu keeps to the outer edge of
+    its control and to the half of the screen that has more room, as that of a header's button does too. `bottom`: a button of the bar at the end of the page, whose glass the menu covers. */
+type MenuFrom = 'picker' | 'held' | 'back' | 'text' | 'bottom';
 /** The held row of a plain list, which VoiceOver still finds at its place while the list's cell is lifted. */
 type HeldRow = { label: string; box: DOMRect };
 export interface Overlays {
   sheet: (content: ReactNode, options?: SheetOptions) => void;
   /** `sections` as a function is called on every render of the menu and may use hooks, for a menu that changes while open. */
-  /** `picker`: the control stands at a row's end, and its menu covers it from that end. `held`: the finger is still
-      on it, so the menu starts from it as large as the press has made it. `text`: the menu keeps to the outer edge of
-      its control and to the half of the screen that has more room, as that of a header's button does too. `bottom`: a button of the bar at the end of the page, whose glass the menu covers. */
-  menu: (anchor: Element, sections: MenuSections, from?: 'picker' | 'held' | 'back' | 'text' | 'bottom') => void;
+  menu: (anchor: Element, sections: MenuSections, from?: MenuFrom) => void;
   /** The menu of a held element, which lifts off the page. `row`: the control in it that is held. Use `ContextMenu`. */
   contextMenu: (element: HTMLElement, sections: MenuSection[], peek?: Peek) => void;
   alert: (options: AlertOptions) => void;
@@ -174,7 +165,7 @@ export const useSheet = () => useContext(SheetContext);
 
 type Layer = { key: number; opener: Element | null; free?: boolean } & (
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
-  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: 'picker' | 'held' | 'back' | 'text' | 'bottom'; grew?: number; glass?: DOMRect }
+  | { kind: 'menu'; source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: MenuFrom; grew?: number; glass?: DOMRect }
   | { kind: 'alert'; options: AlertOptions }
   /** `asked`: the name of the button that asked, for a dialog without a title. */
   | { kind: 'dialog'; options: DialogOptions; anchor: DOMRect | null; source?: HTMLElement; asked?: string }
@@ -535,9 +526,10 @@ function useLeave(gone: LayerProps['gone']) {
   const done = useCallback((draws = false) => {
     if (over.current) return;
     over.current = !draws;
-    gone(draws);
+    // What it opens finds this layer's opener as long as the layer is there.
     after.current?.();
     after.current = undefined;
+    gone(draws);
   }, [gone]);
   const leave = useCallback((then?: () => void) => {
     after.current = then;
@@ -585,6 +577,8 @@ function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean
 /** A finger that opened a menu and stays down chooses the row it lifts on; without a move only a back button's menu, `atOnce`. */
 function useSlideToChoose(panel: RefObject<HTMLElement | null>, atOnce: boolean) {
   useEffect(() => {
+    const gone = new AbortController();
+    const { signal } = gone;
     let over: HTMLElement | null = null;
     let pressedHere = false;
     const mark = (row: HTMLElement | null) => {
@@ -614,18 +608,12 @@ function useSlideToChoose(panel: RefObject<HTMLElement | null>, atOnce: boolean)
       mark(null);
       if (!pressedHere) row?.click();
     };
-    addEventListener('pointerdown', down, true);
-    addEventListener('pointermove', move);
-    addEventListener('touchmove', keep, { passive: false });
-    addEventListener('pointerup', up);
-    addEventListener('pointercancel', up);
-    return () => {
-      removeEventListener('pointerdown', down, true);
-      removeEventListener('touchmove', keep);
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', up);
-      removeEventListener('pointercancel', up);
-    };
+    addEventListener('pointerdown', down, { capture: true, signal });
+    addEventListener('pointermove', move, { signal });
+    addEventListener('touchmove', keep, { passive: false, signal });
+    addEventListener('pointerup', up, { signal });
+    addEventListener('pointercancel', up, { signal });
+    return () => gone.abort();
   }, [panel, atOnce]);
 }
 
@@ -639,13 +627,19 @@ const PEEK = { left: 16, width: 370, height: (HEIGHT * 0.6 * 370) / 402 };
 /** Its menu stands this far under it, and ends here at the latest. */
 const PEEK_GAP = 16;
 const PEEK_END = 824.33;
+/** iOS puts views on whole pixels, three to a point. */
+const toPixel = (points: number) => Math.round(points * 3) / 3;
+/** How long the picture of a side is that iOS lifts. It takes the side's end less its start, which in doubles can come out a hair under whole pixels, and then the last pixel is missing. */
+const pictured = (start: number, side: number) => Math.floor((start + side - start) * 3) / 3;
+/** Where the held element's picture stands over the dimmed page, around the element's middle. */
 function grow(held: DOMRect): DOMRect {
-  const box = new DOMRect(held.x, held.y, toPixel(held.right) - toPixel(held.left), toPixel(held.bottom) - toPixel(held.top));
-  const by = Math.min(LIFT, 1 + LIFT_MOST / Math.max(box.width, box.height), 370 / box.width);
-  // Its sides are whole pixels. WebKit keeps lengths in 64ths of a point, a little under the app's.
-  const [width, height] = [box.width, box.height].map((side) => Math.ceil(side * by * 3 - 0.05) / 3);
+  // WebKit keeps lengths in 64ths of a point, a little under the app's thirds.
+  const [left, top, width, whole] = [held.left, held.top, held.width, held.height].map(toPixel);
+  const height = pictured(top, whole);
+  const by = Math.min(LIFT, 1 + LIFT_MOST / Math.max(width, height), 370 / width);
+  const [wide, high] = [width, height].map((side) => Math.ceil(side * by * 3 - 0.05) / 3);
   // It stays 16 pt inside the screen.
-  return new DOMRect(Math.min(386 - width, Math.max(16, box.x - (width - box.width) / 2)), Math.max(LIFT_TOP, box.y - (height - box.height) / 2), width, height);
+  return new DOMRect(Math.min(386 - wide, Math.max(16, toPixel(left + width / 2 - wide / 2))), Math.max(LIFT_TOP, toPixel(top + whole / 2 - high / 2)), wide, high);
 }
 
 /** How close to the screen's sides a menu comes. */
@@ -654,19 +648,6 @@ const MENU_EDGE = 27;
 const HELD_REACH = 8;
 /** Half the height of a list's picker, whose edge its menu shares. */
 const PICKER = 17.2;
-/** iOS puts views on whole pixels, three to a point. */
-const toPixel = (points: number) => Math.round(points * 3) / 3;
-/** What stands beside a lifted element, and the element, go to the left when they are between two. */
-const toLeftPixel = (points: number) => Math.floor(points * 3 + 0.3) / 3;
-/** What iOS makes larger is a picture of the element, which lacks the last pixel of a side that is not whole points. */
-function pictured({ width, height }: DOMRect): [number, number] {
-  const whole = (side: number) => Math.round(side * 3) % 3 === 0 ? side : (Math.round(side * 3) - 1) / 3;
-  return [whole(width), whole(height)];
-}
-
-/** What does not grow as it is lifted stands a pixel lower. */
-const SUNK = 1 / 3;
-
 /** What a held element says in its style of how it is lifted, as in SwiftUI its content shape and tint do. */
 const HELD_STYLES = ['--lift-corner', '--lift-blur', '--lift-shade', '--lift-layer', '--lift-card', '--menu-tint'];
 const heldStyle = (element: Element): CSSProperties => {
@@ -712,7 +693,7 @@ function MenuRows({ sections, choose }: { sections: MenuSection[]; choose: (item
               {item.checked ? <Icon className="menu-check" name={sf('checkmark', 'semibold')} size={12} /> : null}
               {item.icon ? <MenuIcon name={item.icon} /> : null}
               {section.icons ? null : <span className="menu-label">
-                <span>{setText(item.label, 2, false, true)}</span>
+                <span>{setText(item.label)}</span>
                 {item.subtitle ? <small>{item.subtitle}</small> : null}
               </span>}
               {item.items ? <Icon className="menu-more" name={sf('chevron.right', 'semibold')} size={12} /> : null}
@@ -763,7 +744,7 @@ function Submenu({ item, row, under, leaving, back, choose }: { item: MenuItem; 
       <div ref={content} className="menu-content">
         <button type="button" className="menu-row menu-back" role="menuitem" onClick={back}>
           {item.icon ? <MenuIcon name={item.openIcon ?? item.icon} /> : null}
-          <span className="menu-label"><span>{setText(item.label, 2, false, true)}</span></span>
+          <span className="menu-label"><span>{setText(item.label)}</span></span>
           <Icon className="menu-more" name={sf('chevron.right', 'semibold')} size={12} />
         </button>
         <MenuRows sections={sections} choose={choose} />
@@ -772,7 +753,7 @@ function Submenu({ item, row, under, leaving, back, choose }: { item: MenuItem; 
   );
 }
 
-function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 0, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: 'picker' | 'held' | 'back' | 'text' | 'bottom'; grew?: number; glass?: DOMRect }) {
+function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 0, glass, gone, inert }: LayerProps & { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: MenuFrom; grew?: number; glass?: DOMRect }) {
   const { leaving, leave, leaveBy, done } = useLeave(gone);
   /** The item whose submenu is open, by its label, and how far down the menu its row is. */
   const [opened, setOpened] = useState<{ label: string; row: number }>();
@@ -813,7 +794,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
       return;
     }
     setPlace({
-      left: lifts ? toLeftPixel(left) : left,
+      left,
       // One row stands where the first of several does.
       top: Math.min(HEIGHT - (from === 'bottom' ? 27.67 : 34) - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : 0)) : Math.ceil(top * 3 - 0.1) / 3) + (single && !lifts && from !== 'held' ? 1.33 : 0)),
     });
@@ -828,8 +809,13 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
   useMouseScroll(content, 'y');
   // The held element's copy above the dimmed page.
   const up = grow(anchor);
-  const [wide, high] = up.width > anchor.width ? pictured(anchor) : [anchor.width, anchor.height];
-  const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, wider: up.width / wide, higher: up.height / high, anchor, page: place?.peek, leaving, done }, panel, shell, content);
+  const at = [toPixel(anchor.left), toPixel(anchor.top)];
+  // The app's columns are sums of thirds, whose error a float has too.
+  const [wide, high] = [pictured(Math.fround(at[0]), toPixel(anchor.width)), pictured(at[1], toPixel(anchor.height))];
+  const [wider, higher] = [up.width / wide, up.height / high];
+  // It lies where the element does, and grows from the point that brings its corner to its place.
+  const [left, top] = wider === 1 ? [up.left, up.top] : at;
+  const { dim, lifted } = useLift({ opens: !!lifts && place !== null, source, wider, higher, anchor, page: place?.peek, leaving, done }, panel, shell, content);
   useLayoutEffect(() => {
     if (!lifts) return;
     const copy = source.cloneNode(true) as HTMLElement;
@@ -875,7 +861,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
           ) : <div
             ref={lifted}
             className="menu-lifted"
-            style={{ left: toLeftPixel(up.left) + (up.width - wide) / 2, top: toPixel(up.top) + (up.height - high) / 2 + (up.width <= anchor.width ? SUNK : 0), width: wide, height: high }}
+            style={{ left, top, width: wide, height: high, transformOrigin: wider === 1 ? undefined : `${(left - up.left) / (wider - 1)}px ${(top - up.top) / (higher - 1)}px` }}
             aria-hidden="true"
             inert
           />}
@@ -909,15 +895,13 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
 /** What iOS's keyboard covers, which an alert with a field stays above: Zhuyin's has its bar of words always. */
 const KEYBOARD = { zh: 334, en: 328, link: 301 };
 
-function Alert({ title, message, field, buttons, content, gone, inert }: AlertOptions & LayerProps) {
+function Alert({ title, message, field, buttons, gone, inert }: AlertOptions & LayerProps) {
   const { locale } = useLocale();
   const { leaving, leave, done } = useLeave(gone);
   const [typed, setTyped] = useState(field?.value ?? '');
   const id = useId();
   const node = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  // UIKit leaves a word alone that SwiftUI does not.
-  const said = useWrap<HTMLDivElement>(message, 0.15);
   useLayoutEffect(() => {
     (input.current ?? node.current)?.focus({ preventScroll: true });
     input.current?.setSelectionRange(input.current.value.length, input.current.value.length);
@@ -952,8 +936,8 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
           }}
         >
           <div className="menu-glass glass" />
-          <h2 id={id} className={message ? 'headline' : 'alert-title'}>{setText(title, 3, false, true)}</h2>
-          {message ? <div ref={said} className="alert-message">{typeof message === 'string' ? inAlert(message) : message}</div> : null}
+          <h2 id={id} className={message ? 'headline' : 'alert-title'}>{setText(title)}</h2>
+          {message ? <div className="alert-message">{typeof message === 'string' ? setText(message) : message}</div> : null}
           {field ? (
             <label className="alert-field">
               <input
@@ -963,7 +947,6 @@ function Alert({ title, message, field, buttons, content, gone, inert }: AlertOp
               />
             </label>
           ) : null}
-          {content}
           <div className={buttons.length === 2 ? 'alert-buttons alert-buttons-row' : 'alert-buttons'}>
             {ordered.map((button) => <AlertChoice key={button.label} {...button} disabled={!isOpen(button)} text={typed} leave={leave} />)}
           </div>
@@ -1000,7 +983,6 @@ interface Placed { left: number; top: number; tail?: number; down?: boolean; fro
 /** iOS's popover for a confirmation: it grows out of a bar's button as a menu does, points at another control that asked, or stands in the middle of a whole sheet that did. */
 function Dialog({ title, message, buttons, anchor, source, asked, gone, inert }: DialogOptions & LayerProps & { anchor: DOMRect | null; source?: HTMLElement; asked?: string }) {
   const { t } = useLocale();
-  const said = useWrap<HTMLDivElement>(message);
   const { leaving, leave, leaveBy, done } = useLeave(gone);
   const id = useId();
   const node = useRef<HTMLDivElement>(null);
@@ -1052,7 +1034,7 @@ function Dialog({ title, message, buttons, anchor, source, asked, gone, inert }:
         </div>
         <div ref={content} className="menu-content">
         {title ? <h2 id={id} className="headline lines">{setText(title)}</h2> : null}
-        {message ? <div ref={said} className="alert-message lines">{typeof message === 'string' ? setText(message, 2) : message}</div> : null}
+        {message ? <div className="alert-message lines">{typeof message === 'string' ? setText(message) : message}</div> : null}
         <div className="alert-buttons">
           {choices.map((button) => <AlertChoice key={button.label} {...button} leave={leave} />)}
         </div>

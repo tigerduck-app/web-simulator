@@ -74,7 +74,9 @@ test('one block differs, up to the edges of the screen, unless it is ignored', a
   const { worst, over } = await pixels.ask({ app, web });
   // The blocks before the last overlap it by all but 6 points across and 38 points down.
   assert.deepEqual([worst, over], [{ share: 1, x: 358, y: 830 }, 4]);
-  assert.equal((await pixels.ask({ app, web, ignore: [[358, 830, 44, 44]] })).worst.share, 0);
+  const ignore = [[358, 830, 44, 44]];
+  assert.equal((await pixels.ask({ app, web, ignore })).worst.share, 0);
+  assert.deepEqual([await pixels.ask({ app, web, most: true, ignore }), (await pixels.ask({ app, web, most: true })).most > 20], [{ most: 0 }, true]);
 });
 
 test('the status bar counts', async () => {

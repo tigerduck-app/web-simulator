@@ -1,15 +1,16 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isDayOff, TERMS } from '../../lib/academicCalendar';
 import type { ClubOccurrence } from '../../lib/clubs';
 import type { DemoCourse } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { changedRoom, comingDay, currentTerm, isAssessment, meetingsOn, pastel, pastelOutline, PERIODS, tint, type Meeting, type Term } from '../../lib/schedule';
 import { useSettings } from '../../lib/settings';
-import { words } from '../../lib/words';
 import { DAY_MS, hhmm, MINUTE_MS, minutesOf, partialRange, startOfTaipeiDay, taipei } from '../../lib/time';
 import { text } from '../../lib/demo';
+import { DOWN, fit, UP } from '../../lib/fit';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Icon, sf } from '../../ui/Icon';
+import { drawn, widthsOf } from '../../ui/Lines';
 import type { MenuSection } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
 import { Shrunk } from '../../ui/Shrunk';
@@ -28,8 +29,10 @@ const ROOM_CODE = /^([A-Za-z0-9]{2}-[A-Za-z0-9]{3}(-[A-Za-z0-9])?|[A-Za-z0-9]{2}
 /** The size of a block's name, in points. */
 const NAME = 12.32;
 const LEAST = 0.7;
-/** The highest line iOS gives a name, as a share of its size; the lines of a club stand a little further apart. */
-const LINE = 1.204;
+/** What a room or a new time takes from the height of a name, at the usual size without the 2 points between them. */
+const HINT = 0.85 * NAME;
+/** Between a name and its block. */
+const PADDING = 2;
 const FADE_OUT_MS = 100;
 const NONE: DemoCourse[] = [];
 
@@ -123,8 +126,14 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
   const lineOver = (weekday: number, top: number, height: number) =>
     line === null || line < top || line > top + height ? null : <i className="tt-now tt-now-held" style={{ top: line - top - 0.75, left: days.indexOf(weekday) === 0 ? 0 : -10 }} />;
 
-  const wide = (394 - side) / days.length - 3;
-  const middleOf = (weekday: number) => 7 + side + (wide + 3) * days.indexOf(weekday) + wide / 2;
+  // A stack shares out what is left one column after the other, and iOS rounds the names' widths by the last digit of that.
+  let left = 394 - side - 3 * days.length;
+  const columns = days.map((_, index) => {
+    const width = left / (days.length - index);
+    left -= width;
+    return { width, middle: 7 + side + (width + 3) * index + width / 2 };
+  });
+  const columnOf = (weekday: number) => columns[days.indexOf(weekday)];
 
   const cells = meetings.map((meeting) => {
     const { course, weekday, periods, cancelled } = meeting;
@@ -157,16 +166,16 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
       >
         {tiles ? periods.map((period, index) => (
           <span key={period} className={outlined ? 'tt-tile tt-outline' : 'tt-tile'} style={{ top: index * PITCH, background: pastel(meeting.color, cancelled ? 0.4 : 1) }}>
-            <BlockName name={meeting.title} assessment={assessment} over={(room !== null || mark !== null) && index === periods.length - 1} under={newTime !== '' && index === 0} lines={3} size={size} middle={middleOf(weekday)} />
+            <BlockName name={meeting.title} assessment={assessment} bottom={(room !== null || mark !== null) && index === periods.length - 1} top={newTime !== '' && index === 0} lines={3} size={size} {...columnOf(weekday)} height={CELL} />
           </span>
-        )) : <BlockName name={meeting.title} assessment={assessment} over={room !== null} under={newTime !== ''} lines={periods.length > 1 ? 3 : 2} size={size} middle={middleOf(weekday)} />}
+        )) : <BlockName name={meeting.title} assessment={assessment} bottom={room !== null} top={newTime !== ''} lines={periods.length > 1 ? 3 : 2} size={size} {...columnOf(weekday)} height={periods.length * PITCH - (PITCH - CELL)} />}
         {room ? (
-          <span className={state ? 'tt-room tt-state' : moved ? 'tt-room tt-moved' : 'tt-room'} data-marked={mark ? '' : undefined}>
+          <span className={state ? 'tt-room tt-state semibold' : moved ? 'tt-room tt-moved semibold' : 'tt-room'} data-marked={mark ? '' : undefined}>
             {moved ? <Icon name={sf('arrow.left.arrow.right', 'bold')} size={8.38 * size} /> : null}
-            <Shrunk least={0.6} fits={`${size} ${wide}`}>{room}</Shrunk>
+            <Shrunk plain least={0.6} fits={`${size} ${columnOf(weekday).width}`}>{room}</Shrunk>
           </span>
         ) : null}
-        {newTime ? <span className="tt-room tt-moved tt-time"><Icon name={sf('clock.fill', 'bold')} size={8.38 * size} /><Shrunk least={0.6} fits={`${size} ${wide}`} className="digits">{newTime}</Shrunk></span> : null}
+        {newTime ? <span className="tt-room tt-moved tt-time semibold"><Icon name={sf('clock.fill', 'bold')} size={8.38 * size} /><Shrunk plain least={0.6} fits={`${size} ${columnOf(weekday).width}`} className="digits">{newTime}</Shrunk></span> : null}
         {notes.length ? <span className="tt-note"><Icon name={sf('bubble.left.fill')} size={10} /></span> : null}
         {mark ? <span className="tt-mark">{mark === 'due' ? <Icon name={sf('book.fill')} size={8} /> : <IgnoredMark />}</span> : null}
         {outlined && !tiles ? <i className="tt-outline" /> : null}
@@ -186,14 +195,14 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
   return (
     <div className={tiles ? 'tt tt-tiles' : 'tt'} style={{ ['--side' as string]: `${side}px`, gridTemplateColumns: `${side}px repeat(${days.length}, minmax(0, 1fr))` }}>
       {tiles ? rows.map(({ id }, index) => <i key={id} className="tt-band" style={{ gridArea: `${index + 2} / 1 / auto / -1` }} />) : null}
-      <span className="tt-day secondary" data-shrunk={tiles && week !== null && week > 9 ? '' : undefined} style={{ gridArea: '1 / 1' }} aria-label={week === null ? undefined : t('a11y_class_table_week', week)}>{week === null ? null : `W${week}`}</span>
+      <span className="tt-day caption semibold secondary" style={{ gridArea: '1 / 1' }} aria-label={week === null ? undefined : t('a11y_class_table_week', week)}>{week === null ? null : <Shrunk least={0.35} fits={side}>{`W${week}`}</Shrunk>}</span>
       {days.map((day, index) => (
-        <span key={day} className={holidays.has(day) ? 'tt-day secondary tt-holiday' : isCurrent && day === today ? 'tt-day tt-today' : 'tt-day secondary'} style={{ gridArea: `1 / ${index + 2}` }}>{t(WEEKDAYS[day - 1])}</span>
+        <span key={day} className={`tt-day caption semibold ${holidays.has(day) ? 'secondary tt-holiday' : isCurrent && day === today ? 'tt-today' : 'secondary'}`} style={{ gridArea: `1 / ${index + 2}` }}>{t(WEEKDAYS[day - 1])}</span>
       ))}
       {rows.map((row, index) => (
         <div key={row.id} className="tt-period" data-period={row.id} style={{ gridArea: `${index + 2} / 1` }}>
           {tiles ? null : <span className="secondary">{row.start}</span>}
-          <b>{row.id}</b>
+          <b className="caption">{row.id}</b>
           {tiles ? null : <span className="secondary">{row.end}</span>}
         </div>
       ))}
@@ -209,6 +218,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
         <div key={cell.key} className={holidays.has(cell.weekday) ? 'tt-cell tt-cell-holiday' : 'tt-cell'} style={place(cell.weekday, cell.first, cell.span)}>{cell.node}</div>
       ))}
       {clubs.map((club) => {
+        const column = columnOf(taipei(club.start).weekday);
         const top = offsetOf(minutes(club.start), rows);
         const height = offsetOf(minutes(club.end), rows) - top;
         const block = (
@@ -220,8 +230,8 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
             aria-label={[club.clubName, club.ignored && t('a11y_class_table_club_ignored'), club.name, t('a11y_time_range', hhmm(club.start), hhmm(club.end)), club.location].filter(Boolean).join(', ')}
             onClick={() => onClub(club)}
           >
-            <BlockName name={club.clubName} over lines={3} size={size} middle={middleOf(taipei(club.start).weekday) + 1.5} />
-            <span className="tt-room"><Shrunk least={0.6} fits={`${size} ${wide}`}>{club.location}</Shrunk></span>
+            <BlockName name={club.clubName} bottom lines={3} size={size} middle={column.middle + 1.5} from={top} width={column.width - 3} height={height} />
+            <span className="tt-room"><Shrunk plain least={0.6} fits={`${size} ${column.width}`}>{club.location}</Shrunk></span>
             {lineOver(taipei(club.start).weekday, top, height)}
           </Pressable>
         );
@@ -235,135 +245,55 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
   );
 }
 
-/** A block's name, which shrinks to 0.7 of its size before a word is broken or the name is cut. */
-function BlockName({ name, ...rest }: BlockNameProps) {
-  // iOS leaves no Chinese character alone on the last line that ends a longer word.
-  const kept = [...(words(name, 1).at(-1) ?? '')].length > 1 ? name.replace(/(?<=\p{Script=Han})(?=\p{Script=Han}$)/u, '\u2060') : name;
-  return <FittedName key={`${kept} ${rest.size} ${rest.lines} ${rest.over} ${rest.under} ${rest.middle}`} name={kept} {...rest} />;
-}
-
 interface BlockNameProps {
   name: string;
   assessment?: boolean;
   /** Whether a room stands under it, and a new time over it. */
-  over: boolean;
-  under?: boolean;
+  bottom: boolean;
+  top?: boolean;
   lines: number;
   size: number;
-  /** Where it is centered on the page, from the left. */
+  /** Where the middle of its block is on the page, from the left, and where the block begins in the table. */
   middle: number;
+  from?: number;
+  /** Of its block. */
+  width: number;
+  height: number;
 }
 
-function FittedName({ name, assessment = false, over, under, lines, size, middle }: BlockNameProps) {
+const PIXEL = 1 / 3;
+const toPixel = (points: number) => Math.round(points / PIXEL + 1e-6) * PIXEL;
+/** Without rounding first: iOS too gives 55.333333333333336 points 167 pixels. */
+const toWholePixel = (points: number) => Math.ceil(points / PIXEL) * PIXEL;
+
+/** A block's name, which shrinks to 0.7 of its size before it is cut. */
+function BlockName({ name, assessment = false, bottom, top = false, lines: most, size, middle, from = 0, width, height }: BlockNameProps) {
   const { locale } = useLocale();
-  const block = useRef<HTMLSpanElement>(null);
-  /** Where the last line of a name that is cut begins and ends: iOS cuts it between two letters and centers it with its dots. */
-  const [[last, end], setCut] = useState([name.length, name.length]);
-  useLayoutEffect(() => {
-    const node = block.current!;
-    const whole = NAME * size;
-    // A shrunk size is a whole number of quarter points, as iOS's.
-    for (let quarters = Math.ceil(whole * 4); quarters >= Math.floor(whole * LEAST * 4); quarters -= 1) {
-      node.style.fontSize = `${Math.min(whole, quarters / 4)}px`;
-      const broken = breaksWord(node);
-      node.toggleAttribute('data-broken', broken);
-      // The scroll height is a whole number, too coarse for a cell that is a fraction of a point too low.
-      const { height, lineHeight } = getComputedStyle(node);
-      const line = parseFloat(lineHeight);
-      const needs = Math.round((node.scrollHeight - 4) / line) * Math.min(line, LINE * parseFloat(node.style.fontSize)) + 4;
-      if (needs <= parseFloat(height) + 0.1 && !broken) return;
-    }
-    // A name with a bracket after Chinese stands in several pieces.
-    const pieces = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-    let [letters, before] = [pieces.nextNode() as Text, 0];
-    const range = document.createRange();
-    const tops = new Set<number>();
-    for (let i = 0; i < name.length; i += 1) {
-      if (i - before >= letters.length) [letters, before] = [pieces.nextNode() as Text, i];
-      range.setStart(letters, i - before);
-      range.setEnd(letters, i - before + 1);
-      if (/\S/.test(name[i])) tops.add(Math.round(range.getBoundingClientRect().top));
-      if (tops.size < lines) continue;
-      node.style.whiteSpace = 'nowrap';
-      // WebKit gives a range's width in whole points only, and an element's as it is.
-      const line = node.appendChild(document.createElement('span'));
-      const fits = (text: string) => {
-        line.textContent = text;
-        return line.getBoundingClientRect().width <= node.getBoundingClientRect().width * (1 - 4.1 / parseFloat(getComputedStyle(node).width));
-      };
-      let end = name.length;
-      if (!fits(name.slice(i))) while (end > i + 1 && !fits(`${name.slice(i, end).trimEnd()}…`)) end -= 1;
-      line.remove();
-      node.style.whiteSpace = '';
-      return end < name.length ? setCut([i, end]) : undefined;
-    }
-  }, [name, lines, size]);
-  const cut = last < name.length;
-  useLayoutEffect(() => {
-    const node = block.current!;
-    const { width, height } = getComputedStyle(node);
-    const room = parseFloat(width) - 4;
-    const widest = widestLine(node, locale === 'en');
-    node.style.setProperty('--dashes', `${Math.max(0, room - widest) / 2}px`);
-    // iOS begins a text on a whole pixel, WebKit between two.
-    if (locale === 'zh') {
-      const half = Math.ceil(Math.min(room, widest) * 3 - 0.1) / 6;
-      // A glyph iOS puts on the nearest quarter of a pixel, WebKit on the one before.
-      node.style.setProperty('--aside', `${Math.round((middle - half) * 3) / 3 + half - middle + 0.04}px`);
-      return;
-    }
-    // The columns of the style "TAT" are a hair wider than their pixels, except the fifth of six.
-    const hair = node.closest('.tt-pastel') && Math.round(middle) !== 306 ? 0.1 : 0;
-    const start = middle * 3 - Math.ceil(Math.min(room + hair, widest) * 3 - 0.02) / 2;
-    // The fifth of six columns begins a hair before its pixel in the app, and its names half a pixel.
-    const early = Math.round(middle) === 310 ? 0.5 : 0;
-    node.style.setProperty('--aside', `${(Math.floor(start + 0.55) - start - early) / 3 - 0.02}px`);
-    // iOS makes a text a whole number of pixels high, the rest of the last one under it.
-    const tall = (parseFloat(height) - 4) * 3;
-    node.style.setProperty('--raise', `${(tall - Math.ceil(tall - 0.01)) / 6}px`);
-  }, [name, lines, size, middle, cut, locale]);
-  return (
-    <span ref={block} className={`tt-name${over ? ' tt-name-over' : ''}${under ? ' tt-name-under' : ''}${cut ? ' tt-name-cut' : ''}`} style={{ WebkitLineClamp: lines }}>
-      <CourseName name={name.slice(0, last)} assessment={assessment} />
-      {cut ? <span className="tt-last"><CourseName name={`${name.slice(last, end).trimEnd()}…`} assessment={assessment} /></span> : null}
-    </span>
-  );
-}
-
-const pen = document.createElement('canvas').getContext('2d')!;
-
-/** The width of a name's widest line in points, as the app's text has it: an English one counts the space that ends it, and
-    the style's letter-spacing, less where it is cut. WebKit gives the width of a range in whole points only. */
-function widestLine(node: HTMLElement, english: boolean): number {
-  const { fontWeight, fontSize, fontFamily, letterSpacing } = getComputedStyle(node);
-  const spacing = parseFloat(letterSpacing) || 0;
-  const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
-  const lines = new Map<number, string>();
-  while (texts.nextNode()) {
-    const letters = texts.currentNode as Text;
-    if (letters.parentElement!.closest('.assessment-line')) continue;
-    for (let i = 0; i < letters.length; i += 1) {
-      range.setStart(letters, i);
-      range.setEnd(letters, i + 1);
-      const top = Math.round(range.getBoundingClientRect().top / 4);
-      lines.set(top, (lines.get(top) ?? '') + letters.data[i]);
-    }
-  }
-  pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
-  return Math.max(...[...lines.values()].map((line) => {
-    if (!english) return pen.measureText(line.trim()).width;
-    return pen.measureText(line).width - (line.endsWith('…') && spacing < 0 ? 0.13 : -spacing * (line.trim().length - 1));
-  }));
-}
-
-function breaksWord(node: HTMLElement): boolean {
-  const room = parseFloat(getComputedStyle(node).width);
-  Object.assign(node.style, { overflowWrap: 'normal', width: 'min-content' });
-  const longest = parseFloat(getComputedStyle(node).width);
-  Object.assign(node.style, { overflowWrap: '', width: '' });
-  // iOS looks for the size before it rounds it, so that a word may be a little wider than its room.
-  return longest > room + 0.15;
+  const { settings } = useSettings();
+  const isMedium = settings.visualPreset === 'tat';
+  const over = PADDING + (top ? HINT * size + 2 : 0);
+  const room = height - over - PADDING - (bottom ? HINT * size + 2 : 0);
+  const set = useMemo(() => {
+    const weight = getComputedStyle(document.documentElement).getPropertyValue(isMedium ? '--medium' : '--semibold');
+    const measure = widthsOf(weight, getComputedStyle(document.body).fontFamily);
+    return fit(name, { room: width - 2 * PADDING, height: room, lines: most, least: LEAST, size: NAME * size, weight: isMedium ? 500 : 600, styled: false, plain: true, measure });
+  }, [name, width, room, most, size, isMedium, locale]);
+  // iOS begins the frame of a text and its first line's foot at a whole pixel, and puts the feet of the others down to the next, the dashes to the nearest.
+  const pitch = (UP + DOWN) * set.size;
+  const wide = toWholePixel(set.width);
+  const tall = toWholePixel((set.starts.length + 1) * pitch);
+  const foot = toPixel(from + over + (room - tall) / 2) - from + toPixel(UP * set.size);
+  const step = (round: typeof toPixel, i: number) => `${i ? round(i * pitch) - round((i - 1) * pitch) : foot}px`;
+  const lines = drawn(name, set.starts, set.end, set.look).map((line, i) => (
+    <span key={i} className="tt-line" style={{ ['--foot' as string]: step(toWholePixel, i), ['--dashes' as string]: step(toPixel, i) }}>{line}</span>
+  ));
+  const style = {
+    fontSize: set.size,
+    // A browser's boxes end on 64ths, and the one before.
+    left: toPixel(middle - wide / 2) - middle + width / 2 + 1 / 64,
+    width: wide,
+  };
+  return <span className={`tt-name ${isMedium ? 'medium' : 'semibold'}`} style={style}><CourseName name={name} assessment={assessment} lines={lines} /></span>;
 }
 
 /** The cells that were there before the last change, for as long as they fade. */

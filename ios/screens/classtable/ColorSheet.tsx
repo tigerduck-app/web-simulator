@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useLocale } from '../../lib/i18n';
 import { useLatest } from '../../lib/latest';
 import { PALETTE } from '../../lib/schedule';
+import { HEADLINE, setLine } from '../../ui/Lines';
 import { ColorWell } from '../../ui/controls';
 import { Icon, sf } from '../../ui/Icon';
 import { useSheet } from '../../ui/overlays';
@@ -44,7 +45,7 @@ export function ColorSheet({ title, name, detail, color, custom, badge, swatch, 
       <div className="color-head">
         <i style={{ background: color }} />
         <span>
-          <span className="headline one-line color-name">{name}</span>
+          <span className="headline one-line color-name">{setLine(name, HEADLINE)}</span>
           {detail ? <span className="caption secondary">{detail}</span> : null}
         </span>
       </div>

@@ -12,11 +12,10 @@ const MARGIN = 16;
  * A row that scrolls sideways as iOS's, for a mouse too. It starts with its child number `at` in place and
  * moves to it when that changes; at its left end a finger going right is left to the page's way back.
  */
-export function SideScroll({ at = 0, starts = 'center', follows = 'center', className, children }: {
+export function SideScroll({ at = 0, starts = 'center', follows = 'center', children }: {
   at?: number;
   starts?: 'nearest' | 'center';
   follows?: 'nearest' | 'center';
-  className?: string;
   children: ReactNode;
 }) {
   const row = useRef<HTMLDivElement>(null);
@@ -71,7 +70,7 @@ export function SideScroll({ at = 0, starts = 'center', follows = 'center', clas
 
   return (
     <div ref={row} className="side-scroll">
-      <Motion className={className ? `side-scroll-row ${className}` : 'side-scroll-row'} live={{ x: over }}>{children}</Motion>
+      <Motion className="side-scroll-row" live={{ x: over }}>{children}</Motion>
     </div>
   );
 }

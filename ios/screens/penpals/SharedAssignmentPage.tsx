@@ -14,16 +14,16 @@ export interface SharedAssignment {
 }
 
 /** The app's SharedAssignmentView: the viewer is not in the course on Moodle, so the description is all there is. */
-export function SharedAssignmentPage({ assignment: { title, due, description }, from }: { assignment: SharedAssignment; from?: string }) {
+export function SharedAssignmentPage({ assignment: { title, due, description } }: { assignment: SharedAssignment }) {
   const { t, locale } = useLocale();
   return (
-    <Page title="" heading="none" className="shared-assignment" leading={<Back to={from} />}>
+    <Page title="" heading="none" className="shared-assignment" leading={<Back />}>
       <Title className="title-2 bold">{title}</Title>
       <p className="shared-due">
         <span>{t('assignment_detail_due')}</span>
         <span className="digits" aria-label={spokenDateTime(due, locale)}>{fullDateTime(due)}</span>
       </p>
-      {description ? <><hr /><Lines className="body">{description}</Lines></> : null}
+      {description ? <><i className="hairline" /><Lines className="body">{description}</Lines></> : null}
     </Page>
   );
 }
