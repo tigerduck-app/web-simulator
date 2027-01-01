@@ -7,6 +7,7 @@ import { withMark } from '../../lib/phoneState';
 import { sf } from '../../ui/Icon';
 import { NavStack } from '../../ui/NavStack';
 import { useOverlays, type MenuSection } from '../../ui/overlays';
+import { usePenPalBlocks } from '../penpals/blocks';
 import { ColorSheet } from './ColorSheet';
 import { OWN_ID, useClassTables, useOwnCourses, useSchoolCourses, type ShownPerson } from './tables';
 
@@ -15,6 +16,7 @@ export function usePersonDialogs() {
   const { t } = useLocale();
   const { alert } = useOverlays();
   const { rename, renameOwn, remove, ownNickname } = useClassTables();
+  const { block } = usePenPalBlocks();
   const askName = (placeholder: string, value: string, save: (name: string) => void) =>
     alert({
       title: t('class_table_rename_title'),
@@ -41,7 +43,7 @@ export function usePersonDialogs() {
         message: t('pen_pal_end_message'),
         buttons: [
           { label: t('action_remove'), role: 'destructive', onSelect: () => remove(person.id) },
-          { label: t('pen_pal_end_and_block'), role: 'destructive', onSelect: () => remove(person.id) },
+          { label: t('pen_pal_end_and_block'), role: 'destructive', onSelect: () => { block(person.id, person.fallback); remove(person.id); } },
           { label: t('action_cancel'), role: 'cancel' },
         ],
       }),

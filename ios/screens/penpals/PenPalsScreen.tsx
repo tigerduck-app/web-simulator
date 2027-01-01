@@ -11,7 +11,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
 import { useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
-import { Page } from '../../ui/Page';
+import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { usePersonDialogs } from '../classtable/menus';
@@ -54,7 +54,7 @@ export default function PenPalsScreen({ embedded }: { embedded?: boolean }) {
     title: t('pen_pal_link_reset_confirm_title'),
     message: t('pen_pal_link_reset_confirm_message'),
     buttons: [
-      { label: t('pen_pal_link_reset_confirm'), role: 'destructive', onSelect: () => say(t('pen_pal_unavailable_demo')) },
+      { label: t('pen_pal_link_reset_confirm'), role: 'destructive', onSelect: () => say(t('demo_account_unavailable')) },
       { label: t('action_cancel'), role: 'cancel' },
     ],
   });
@@ -64,6 +64,7 @@ export default function PenPalsScreen({ embedded }: { embedded?: boolean }) {
       title={t('feature_pen_pals')}
       headingWidth={90}
       hidesBack={embedded}
+      onRefresh={refreshed}
       trailing={
         <>
           {waiting ? <HeaderIcon icon={sf('tray', 'medium', 'large')} label={t('pen_pal_requests_title')} dot={String(waiting)} onClick={requests} /> : null}

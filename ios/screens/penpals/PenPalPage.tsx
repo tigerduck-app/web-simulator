@@ -13,6 +13,7 @@ import { NavStack, useNav } from '../../ui/NavStack';
 import { useOverlays, useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
+import { Ribbon } from '../../ui/Ribbon';
 import { usePersonDialogs } from '../classtable/menus';
 import { mayRead, penPalData, useClassTables } from '../classtable/tables';
 import { relative } from '../home/HomeScreen';
@@ -103,13 +104,15 @@ export function PenPalPage({ id, from }: { id: string; from?: string }) {
 function AssignmentRow({ item, onClick }: { item: SharedAssignment; onClick: () => void }) {
   const { t, locale } = useLocale();
   const now = useNow();
-  const left = relative(t, item.due - now);
+  const past = item.due <= now;
+  const left = past ? '' : relative(t, item.due - now);
   return (
-    <Row navigates className="pen-pal-assignment" label={[item.title, item.courseName, left, `${spokenShortDate(item.due, locale, now)} ${hhmm(item.due)}`].join(', ')} onClick={onClick}>
+    <Row navigates className="pen-pal-assignment" label={[item.title, item.courseName, left, `${spokenShortDate(item.due, locale, now)} ${hhmm(item.due)}`, past && t('assignment_status_overdue')].filter(Boolean).join(', ')} onClick={onClick}>
       <span className="pen-pal-due">
         <span className="home-line"><LinesSpan className="home-name">{item.title}</LinesSpan><span className="caption">{left}</span></span>
         <span className="home-line caption secondary"><span className="one-line">{setLine(item.courseName)}</span><span>{dateTime(item.due, now)}</span></span>
       </span>
+      <Ribbon status={past ? 'overdue' : undefined} />
     </Row>
   );
 }
