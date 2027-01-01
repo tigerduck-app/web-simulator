@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 
-/** The box that bar.py finds of each drop, drawn as [left, right, top, bottom, darker] in a white bar with a symbol in its middle. */
+/** The box that bar.py finds of each drop, drawn as [left, right, top, bottom, darker] in a white bar, over a symbol and beside half a letter that shows under the bar. */
 function dropped(...drops) {
   const script = `
 import json, sys
@@ -18,6 +18,7 @@ def found(left, right, top, bottom, darker):
     picture = np.where(within(62.5, 1142.5, 62.5, 248.5), 252.0, 239.0)
     picture[within(left, right, top, bottom)] -= darker
     picture[97:150, 180:220] = picture[170:214, 180:220] = 60
+    picture[252:262, 196:214] = 100
     box = dropped(picture, np.array([62.5, 1142.5, 62.5, 248.5]), np.array([156, 166]))
     return None if box is None else box.tolist()
 print(json.dumps([found(*drop) for drop in json.loads(sys.argv[2])]))`;

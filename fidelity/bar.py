@@ -91,7 +91,8 @@ def dropped(picture, bar, plain):
     # What the page shows behind the bar is seen beside the drop too.
     others = picture[:, beside[:len(beside) // 21 * 21].reshape(-1, 21)].mean(2) - along[:, None]
     least = np.maximum(LEAST, 1.5 * np.percentile(np.abs(np.diff(others, axis=0)), 75, axis=1))
-    differs = picture[:, at - 10:at + 11].mean(1) - along
+    # Half a letter of the page that shows under the bar is not the drop.
+    differs = np.median(picture[:, at - 30:at + 31], 1) - along
     down, faint = ends(differs, bar[2:4], 3, least), ends(differs, bar[2:4], 0, least)
     # Its edges pass the bar's own above and below at once, and are too faint there to be told from those.
     if down is not None and faint[0] < down[0] and faint[1] > down[1]:
