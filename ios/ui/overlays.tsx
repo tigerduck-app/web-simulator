@@ -560,7 +560,8 @@ function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean
     const { offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height } = content.current!.parentElement!;
     const isBare = source !== null && !source.matches('.glass, .press-glass');
     // What was chosen may have given the control another text.
-    const control = isBare ? bare(source.isConnected ? atRest(source) : anchor) : anchor;
+    const box = leaving && source?.isConnected ? atRest(source) : anchor;
+    const control = isBare ? bare(box) : box;
     const parts = { shell: shell.current!, content: content.current!, control, isBare, panel: new DOMRect(x, y, width, height), radius: Math.min(33, height / 2) };
     // A control fades after a press, but is gone at once when its menu comes.
     if (isBare) (source as HTMLElement).style.transition = 'none';

@@ -136,6 +136,7 @@ const BARE_FADES = [0.05, 0.28];
 const BARE_BACK_MS = 160;
 /** It grows out of the drop, which cuts it off at both sides. */
 export function uncover(control: Element): void {
+  if (prefersReducedMotion()) return;
   const hidden = Math.max(0, (control.clientWidth - DROP) / 2);
   control.animate([{ clipPath: `inset(0 ${hidden}px)`, scale: 0.6, filter: 'blur(2px)', opacity: 0.2 }, { clipPath: 'inset(0)', scale: 1, filter: 'blur(0)', opacity: 1 }], { duration: 110, easing: 'cubic-bezier(0.25, 0.6, 0.5, 1)' });
 }
