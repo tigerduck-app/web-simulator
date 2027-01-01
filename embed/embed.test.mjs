@@ -55,7 +55,7 @@ check('covers the start of another screen with its picture', async (t) => {
       return postMessage.call(this, message, ...more);
     };
     window.told = [];
-    new MutationObserver(() => phone.hasAttribute('data-ready') && (window.shownEarly = !window.told.includes('ready'))).observe(phone, { attributeFilter: ['data-ready'] });
+    new MutationObserver(() => phone.hasAttribute('data-ready') && (window.shownEarly ||= !window.told.includes('ready'))).observe(phone, { attributeFilter: ['data-ready'] });
     phone.setAttribute('screen', 'library');
   });
   await page.waitForFunction(() => getComputedStyle(document.querySelector('tigerduck-simulator').shadowRoot.querySelector('iframe')).opacity === '0');

@@ -153,7 +153,8 @@ check('waits for a page that does not come, and then shows it', async (t) => {
 });
 
 /** After ten seconds without its page the phone starts anew, which takes that page and sheet away too. */
-const BY_HAND = { timeout: 8000 };
+const mark = (page) => page.evaluate(() => void (window.isSame = true));
+const isMarked = (page) => page.evaluate(() => window.isSame === true);
 
 check('goes back from a page that does not come', async (t) => {
   const page = await open(t);
@@ -163,8 +164,10 @@ check('goes back from a page that does not come', async (t) => {
   await page.getByRole('button', { name: /^Settings/ }).first().click();
   await page.locator('.nav-loading').waitFor();
   await page.waitForTimeout(700);
+  await mark(page);
   await page.getByRole('button', { name: 'Back' }).click();
-  await page.locator('.nav-loading').waitFor({ state: 'detached', ...BY_HAND });
+  await page.locator('.nav-loading').waitFor({ state: 'detached' });
+  assert.ok(await isMarked(page));
 });
 
 check('closes a sheet whose page does not come', async (t) => {
@@ -175,8 +178,10 @@ check('closes a sheet whose page does not come', async (t) => {
   await page.getByText('Scan', { exact: true }).click();
   await page.locator('.sheet-full .nav-loading').waitFor();
   await page.waitForTimeout(600);
+  await mark(page);
   await page.locator('.sheet-full').getByRole('button', { name: 'Close' }).click();
-  await page.locator('.sheet-full').waitFor({ state: 'detached', ...BY_HAND });
+  await page.locator('.sheet-full').waitFor({ state: 'detached' });
+  assert.ok(await isMarked(page));
 });
 
 check('opens a course on any day, and after another screen again in the morning', async (t) => {
@@ -404,7 +409,7 @@ check('covers the way to a file for as long as that takes to come', async (t) =>
   assert.ok(hasCome);
   // Nor longer: a label on it goes only after three seconds.
   const { stood } = await label.jsonValue();
-  assert.ok(stood < 2000, `${stood} ms after the file`);
+  assert.ok(stood < 2000, `${stood} ms after its sheet`);
 });
 
 check('goes back a page with Escape, also after a tap', async (t) => {
