@@ -551,7 +551,7 @@ function useLeave(gone: LayerProps['gone']) {
 }
 
 /** Pours the control, or the `glass` that was still going back to it, into the panel when it has its place, and back when it leaves. */
-function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean, leaving: boolean, done: (draws?: boolean) => void, { glass }: { glass?: DOMRect } = {}) {
+function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean, leaving: boolean, done: (draws?: boolean) => void, glass?: DOMRect) {
   const shell = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const over = useLatest(done);
@@ -807,7 +807,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
     if (place && !submenu) (opener.current ?? panel.current!).focus({ preventScroll: true });
   }, [place, submenu]);
 
-  const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done, { glass });
+  const { shell, content } = usePour(lifts ? null : source, lifts ? null : anchor, place !== null, leaving, done, glass);
   useMouseScroll(content, 'y');
   // The held element's copy above the dimmed page.
   const up = grow(anchor);
