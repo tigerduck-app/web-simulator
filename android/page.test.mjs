@@ -30,7 +30,8 @@ check('drags only as much as the app needs on a way that nobody sees', async (t)
       addEventListener('pointermove', () => (window.moves += 1), true);
     },
   });
-  assert.ok(await phone.getByRole('button', { name: 'Academic Year 113 Fall' }).first().isVisible());
+  // Only what a touch reaches is listed, so the page has scrolled to its end.
+  assert.ok(await phone.evaluate(() => window.__simulator.elements().some(({ label }) => label.includes('Academic Year 113 Fall'))));
   // Its five drags of 600 points are 300 moves at a finger's pace.
   const moves = await phone.evaluate(() => window.moves);
   assert.ok(moves > 0 && moves <= 40, `${moves} moves`);
