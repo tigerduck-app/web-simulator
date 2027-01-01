@@ -72,7 +72,6 @@ const same = (a: Draft, b: Draft) =>
 
 /** What a mail may hold, encoded. */
 const MOST_BYTES = 50 * 1024 * 1024;
-/** As many as they are once they are text, 57 bytes to a line of 78. */
 /** The app's estimateEncodedSize: a text as quoted-printable in lines of 75, files as base64 in lines of 57 bytes, and their headers. */
 function encodedSize({ body, attachments }: Draft): number {
   let [total, column] = [4096, 0];

@@ -22,9 +22,9 @@ const loadText = async (src: string) => (await fetch(src)).text();
 const READS = /\.(csv|txt)$/i;
 const loadPicture = (src: string) => Object.assign(new Image(), { src }).decode();
 
-/** Opens a file over the whole screen, once it is read: source code as text, an archive as its list, any other as its picture. */
 /** `picture`: the address of one that the visitor picked. */
 type Shown = Pick<MoodleFile, 'name' | 'body' | 'entries'> & { picture?: string };
+/** Opens a file over the whole screen, once it is read: source code as text, an archive as its list, any other as its picture. */
 export function useShowFile(): (file: Shown) => void {
   const { sheet } = useOverlays();
   const reading = useRef(false);
