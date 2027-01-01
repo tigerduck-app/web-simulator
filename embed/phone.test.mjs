@@ -1052,3 +1052,22 @@ check('cuts a name of one long word at the end of its second line, of a file and
     assert.ok(over < 2, `${screen}: ${over} too wide`);
   }
 });
+
+check('measures its texts in the font of a computer without SF, however late that comes', async (t) => {
+  const change = (text) => text.replaceAll('-apple-system,BlinkMacSystemFont,', '');
+  const widths = [];
+  for (const late of [0, 1500]) {
+    const page = await open(t, { change });
+    let asked = 0;
+    await page.route('**/inter-latin-wght-*.woff2', async (route) => {
+      asked += 1;
+      await new Promise((done) => setTimeout(done, late));
+      await route.fallback();
+    });
+    await page.goto('/ios/?lang=en&screen=class-table');
+    await page.waitForFunction(() => document.querySelector('.tt-name') && !document.querySelector('.cover'));
+    assert.equal(asked, 1);
+    widths.push(await page.evaluate(() => [...document.querySelectorAll('.tt-name')].map(({ textContent, style }) => `${textContent} ${style.width} ${style.fontSize}`)));
+  }
+  assert.deepEqual(widths[1], widths[0]);
+});

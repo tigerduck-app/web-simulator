@@ -214,6 +214,14 @@ function Root() {
 guard();
 install();
 const app = document.getElementById('app')!;
-createRoot(app).render(<Root />);
+// A computer without SF draws in a font of this page, which a browser asks for as it lays out a text. Each text is measured once, so all wait for it.
+const letter = document.body.appendChild(Object.assign(document.createElement('i'), { textContent: 'a' }));
+letter.style.visibility = 'hidden';
+letter.getBoundingClientRect();
+const fonts = [...document.fonts].filter(({ status }) => status === 'loading').map(({ loaded }) => loaded);
+void Promise.race([wait(3000), Promise.allSettled(fonts)]).then(() => {
+  letter.remove();
+  createRoot(app).render(<Root />);
+});
 // The first screen does not wait for it: until then theme.css draws the glass.
 void import('./glass/engine').then(({ drawGlass }) => (window.__glassRests = drawGlass(app)), () => {});
