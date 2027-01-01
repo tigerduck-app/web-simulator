@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import { createContext, Fragment, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { bare, morph, uncover } from './morph';
@@ -111,8 +111,10 @@ export interface Overlays {
   alert: (options: AlertOptions) => void;
   /** SwiftUI's `confirmationDialog`, which iOS 26 grows out of the control that asked. */
   dialog: (options: DialogOptions, anchor?: Element | null) => void;
+  /** Another panel than a menu that comes out of a pressed control and draws itself: `usePopover` of `ui/Popover`. */
+  popover: (anchor: Element, draw: (from: Poured, layer: LayerProps) => ReactNode) => void;
   /** The app's toast of the page or sheet that shows; another message takes the place of the one that is there. */
-  toast: (message: string) => void;
+  toast: (message: string, edge?: ToastState['edge']) => void;
 }
 
 /** An element's place without the growth of a press. */
@@ -163,12 +165,15 @@ export const useSheet = () => useContext(SheetContext);
 
 /* ---------- The host ---------- */
 
-interface MenuProps { source: HTMLElement; anchor: DOMRect; sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: MenuFrom; grew?: number; glass?: DOMRect }
+/** `grew`: how much higher than its button a menu stands, for the press. `glass`: where the glass is that was still going back to the button. */
+export interface Poured { source: HTMLElement; anchor: DOMRect; grew?: number; glass?: DOMRect }
+interface MenuProps extends Poured { sections: MenuSections; lifts?: boolean; row?: HeldRow; peek?: Peek; from?: MenuFrom }
 /** `asked`: the name of the button that asked, for a dialog without a title. */
 type DialogProps = DialogOptions & { anchor: DOMRect | null; source?: HTMLElement; asked?: string };
 type Shown =
   | { kind: 'sheet'; content: ReactNode; options: SheetOptions }
   | { kind: 'menu'; options: MenuProps }
+  | { kind: 'popover'; options: Poured & { draw: Parameters<Overlays['popover']>[1] } }
   | { kind: 'alert'; options: AlertOptions }
   | { kind: 'dialog'; options: DialogProps };
 type Layer = Shown & { key: number; opener: Element | null; free?: boolean };
@@ -190,35 +195,37 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       const isLost = !focused || focused === document.body || focused.closest('[inert]') !== null;
       setLayers((list) => [...list, { ...layer, key: nextKey.current++, opener: (isLost && list.findLast(({ kind }) => kind !== 'sheet')?.opener) || focused }]);
     };
+    const pour = (anchor: Element, layer: (from: Poured) => Shown) => {
+      const source = control(anchor);
+      // The menu stands where the glass under the finger was as that let go: half as much higher as the press had made it grow.
+      const grew = prefersReducedMotion() ? 0 : (source.getBoundingClientRect().height - atRest(source).height) / 4;
+      const open = () => {
+        // Opened again before its glass is back, it goes on from there.
+        const old = goingBack.get(source);
+        const glass = old?.isConnected ? old.getBoundingClientRect() : undefined;
+        if (glass) setLayers((list) => list.filter((layer) => !(layer.free && (layer.kind === 'menu' || layer.kind === 'popover') && layer.options.source === source)));
+        add(layer({ source, anchor: atRest(source), grew, glass }));
+      };
+      const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? lastPress.over + LIFTED_MS - performance.now() : 0;
+      if (wait <= 0) return open();
+      if (opening.current) return;
+      opening.current = true;
+      source.setAttribute('data-opening', '');
+      // Until then its glass stays as large as the press had made it.
+      source.style.setProperty('--opens', `${Math.max(0.24, grew / 4)}`);
+      busy(1);
+      setTimeout(() => {
+        busy(-1);
+        opening.current = false;
+        source.removeAttribute('data-opening');
+        // Its page may be gone, or on its way, by now.
+        if (source.isConnected && !source.closest('[inert], .nav[data-moving]')) open();
+      }, wait);
+    };
     return {
       sheet: (content, options = {}) => add({ kind: 'sheet', content, options }),
-      menu: (anchor, sections, from) => {
-        const source = control(anchor);
-        // The menu stands where the glass under the finger was as that let go: half as much higher as the press had made it grow.
-        const grew = prefersReducedMotion() ? 0 : (source.getBoundingClientRect().height - atRest(source).height) / 4;
-        const open = () => {
-          // Opened again before its glass is back, it goes on from there.
-          const old = goingBack.get(source);
-          const glass = old?.isConnected ? old.getBoundingClientRect() : undefined;
-          if (glass) setLayers((list) => list.filter((layer) => !(layer.free && layer.kind === 'menu' && layer.options.source === source)));
-          add({ kind: 'menu', options: { source, anchor: atRest(source), sections, from, grew, glass } });
-        };
-        const wait = lastPress.on && (lastPress.on.contains(anchor) || anchor.contains(lastPress.on)) && !prefersReducedMotion() ? lastPress.over + LIFTED_MS - performance.now() : 0;
-        if (wait <= 0) return open();
-        if (opening.current) return;
-        opening.current = true;
-        source.setAttribute('data-opening', '');
-        // Until then its glass stays as large as the press had made it.
-        source.style.setProperty('--opens', `${Math.max(0.24, grew / 4)}`);
-        busy(1);
-        setTimeout(() => {
-          busy(-1);
-          opening.current = false;
-          source.removeAttribute('data-opening');
-          // Its page may be gone, or on its way, by now.
-          if (source.isConnected && !source.closest('[inert], .nav[data-moving]')) open();
-        }, wait);
-      },
+      menu: (anchor, sections, from) => pour(anchor, (poured) => ({ kind: 'menu', options: { ...poured, sections, from } })),
+      popover: (anchor, draw) => pour(anchor, (poured) => ({ kind: 'popover', options: { ...poured, draw } })),
       contextMenu: (element, sections, peek) => {
         // Of a cell's rows iOS keeps the last within reach.
         const row = element.offsetWidth > 370 ? [element, ...element.querySelectorAll<HTMLElement>('*')].findLast((part) => part.matches('button')) : undefined;
@@ -229,11 +236,11 @@ export function OverlayHost({ children }: { children: ReactNode }) {
         const source = anchor?.closest<HTMLElement>('.bar-glass') ?? undefined;
         add({ kind: 'dialog', options: { ...options, anchor: anchor ? atRest(source ?? anchor) : null, source, asked: anchor?.getAttribute('aria-label') ?? undefined } });
       },
-      toast: (message) => {
+      toast: (message, edge = 'bottom') => {
         const page = sheeted.current ? null : [...document.querySelectorAll('.tab-page:not([data-away]) > .nav > .nav-page')].at(-1) ?? null;
         setToasts((list) => {
           const there = list.find((one) => !one.leaving && one.page === page);
-          return there ? list.map((one) => (one === there ? { ...one, message, said: one.said + 1 } : one)) : [...list, { key: nextKey.current++, page, message, said: 0, leaving: false }];
+          return there ? list.map((one) => (one === there ? { ...one, message, edge, said: one.said + 1 } : one)) : [...list, { key: nextKey.current++, page, message, edge, said: 0, leaving: false }];
         });
       },
     };
@@ -274,6 +281,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
         const props = { gone: (draws?: boolean) => remove(layer, draws), inert: above.some((other) => !other.free) };
         if (layer.kind === 'sheet') return <Sheet key={layer.key} {...layer.options} {...props} covered={above.some((other) => other.kind === 'sheet')} content={layer.content} toasts={layer === top ? toasts.filter(({ page }) => !page).map(toastOf) : null} />;
         if (layer.kind === 'menu') return <Menu key={layer.key} {...props} {...layer.options} />;
+        if (layer.kind === 'popover') return <Fragment key={layer.key}>{layer.options.draw(layer.options, props)}</Fragment>;
         if (layer.kind === 'alert') return <Alert key={layer.key} {...props} {...layer.options} />;
         return <Dialog key={layer.key} {...props} {...layer.options} />;
       })}
@@ -282,7 +290,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   );
 }
 
-interface LayerProps {
+export interface LayerProps {
   gone: (draws?: boolean) => void;
   inert: boolean;
 }
@@ -495,18 +503,20 @@ interface ToastState {
   /** What it lies on, and goes away with; null in a sheet. */
   page: Element | null;
   message: string;
+  edge: 'top' | 'bottom';
   /** How often another message took its place. */
   said: number;
   leaving: boolean;
 }
 
 const TOAST_MS = 2500;
-/** The app's toast moves in by its own height and the room under it. */
-const TOAST_HEIGHT = 68.33;
+/** The room between the app's toast and the edge it moves in from. */
+const TOAST_ROOM = { top: 8, bottom: 24 };
 
-function Toast({ message, said, leaving, over, gone }: Omit<ToastState, 'key'> & { over: () => void; gone: () => void }) {
+function Toast({ message, edge, said, leaving, over, gone }: Omit<ToastState, 'key'> & { over: () => void; gone: () => void }) {
   const shown = useMotionValue(0);
-  const y = useTransform(shown, (value) => (1 - value) * TOAST_HEIGHT);
+  const node = useRef<HTMLDivElement>(null);
+  const y = useTransform(shown, (value) => (1 - value) * ((node.current?.offsetHeight ?? 0) + TOAST_ROOM[edge]) * (edge === 'top' ? -1 : 1));
   const end = useLatest({ over, gone });
   useEffect(() => {
     const timer = setTimeout(() => end.current.over(), TOAST_MS);
@@ -515,12 +525,12 @@ function Toast({ message, said, leaving, over, gone }: Omit<ToastState, 'key'> &
   useLayoutEffect(() => {
     void animateTo(shown, leaving ? 0 : 1, spring('smooth')).then(() => leaving && end.current.gone());
   }, [leaving, shown]);
-  return <Motion className="toast card" role="status" live={{ y, opacity: shown }}>{setText(message)}</Motion>;
+  return <Motion ref={node} className="toast card" role="status" data-edge={edge} live={{ y, opacity: shown }}>{setText(message)}</Motion>;
 }
 
 /* ---------- Menu ---------- */
 
-function useLeave(gone: LayerProps['gone']) {
+export function useLeave(gone: LayerProps['gone']) {
   const [leaving, setLeaving] = useState(false);
   const after = useRef<(() => void) | undefined>(undefined);
   const over = useRef(false);
@@ -550,8 +560,8 @@ function useLeave(gone: LayerProps['gone']) {
   return { leaving, leave, leaveBy, done };
 }
 
-/** Pours the control, or the `glass` that was still going back to it, into the panel when it has its place, and back when it leaves. */
-function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean, leaving: boolean, done: (draws?: boolean) => void, glass?: DOMRect) {
+/** Pours the control, or the `glass` that was still going back to it, into the panel when it has its place, and back when it leaves. `moves` is how a popover does, which every control of glass takes back into itself. */
+export function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean, leaving: boolean, done: (draws?: boolean) => void, glass?: DOMRect, moves?: typeof morph) {
   const shell = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const over = useLatest(done);
@@ -570,18 +580,18 @@ function usePour(source: Element | null, anchor: DOMRect | null, placed: boolean
     if (leaving) {
       if (source) goingBack.set(source, parts.shell);
       free = setTimeout(() => over.current(true), SHUT_MS);
-      void morph({ ...parts, button: source?.matches('.press-glass') ? source : null }, 'close', () => {
+      void (moves ?? morph)({ ...parts, button: moves || source?.matches('.press-glass') ? source : null }, 'close', () => {
         if (source) comesBack(source);
         if (isBare) uncover(source);
       }).then(() => over.current());
-    } else void morph({ ...parts, control: glass ?? control }, 'open');
+    } else void (moves ?? morph)({ ...parts, control: glass ?? control, button: source }, 'open');
     return () => {
       clearTimeout(free);
       if (!source) return;
       goingBack.delete(source);
       comesBack(source);
     };
-  }, [placed, leaving, anchor, source, glass]);
+  }, [placed, leaving, anchor, source, glass, moves]);
   return { shell, content };
 }
 
@@ -784,7 +794,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
     const [width, height] = [node.offsetWidth, node.offsetHeight];
     const middle = anchor.left + anchor.width / 2;
     // A sheet that floats inside the screen keeps its menus as far from its own edges.
-    const margin = MENU_EDGE + Math.max(0, source.closest('.sheet')?.getBoundingClientRect().left ?? 0);
+    const margin = MENU_EDGE + Math.max(0, source.closest('.sheet')?.getBoundingClientRect().left ?? 0) + (from === 'bottom' ? 1 : 0);
     if (peek) {
       // `offsetHeight` is a whole number, and a row of symbols is not.
       const high = parseFloat(getComputedStyle(node).height);
@@ -811,7 +821,7 @@ function Menu({ source, anchor, sections: first, lifts, row, peek, from, grew = 
     setPlace({
       left,
       // One row stands where the first of several does.
-      top: Math.min(HEIGHT - (from === 'bottom' ? 27.67 : 34) - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : 0)) : Math.ceil(top * 3 - 0.1) / 3) + (single && !lifts && from !== 'held' ? 1.33 : 0)),
+      top: Math.min(HEIGHT - (from === 'bottom' ? 28.67 : 34) - height, Math.max(61.33, lifts ? toPixel(top + (single ? 0.67 : 0)) : Math.ceil(top * 3 - 0.1) / 3) + (single && !lifts && from !== 'held' ? 1.33 : 0)),
     });
   }, [anchor, lifts, peek, from, grew, source, single]);
   const opener = useRef<HTMLElement>(null);

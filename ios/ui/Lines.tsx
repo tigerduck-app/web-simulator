@@ -105,7 +105,7 @@ function Words({ text, lines, onCut }: { text: string; lines?: number; onCut?: (
   const [look, setLook] = useState<Look>(PLAIN_TEXT);
   const [at, setAt] = useState<number[]>();
   const [end, setEnd] = useState<number>();
-  const [rest, setRest] = useState(0);
+  const [rest, setRest] = useState<CSSProperties>();
   useLayoutEffect(() => {
     const { weight, title } = lookOf(node.current!);
     // Its marks move with it, and with them how wide the text is.
@@ -122,12 +122,12 @@ function Words({ text, lines, onCut }: { text: string; lines?: number; onCut?: (
     const isCentred = getComputedStyle(node.current!).textAlign === 'center' && node.current!.offsetHeight < 1.9 * size;
     const toPixels = (length: number) => Math.ceil(length * 3 - 0.05) / 3;
     const short = isCentred ? Math.min(0, toPixels(rulerOf(text, setting)(0, text.length)) - node.current!.getBoundingClientRect().width / scale) : toPixels(inside) - inside;
-    if (!starts && Math.abs(short) > 1 / 64) setRest(short);
+    if (!starts && Math.abs(short) > 1 / 64) setRest({ marginRight: short, textWrap: isCentred ? 'nowrap' : undefined });
     if (isCut) setEnd(cut(text, limit > 1 ? starts[limit - 2]! : 0, setting)[0]);
     onCut?.(isCut);
   }, [text, look]);
   return (
-    <span ref={node} className={at ? 'words words-set' : 'words'} style={rest ? { marginRight: rest } : undefined}>
+    <span ref={node} className={at ? 'words words-set' : 'words'} style={rest}>
       {useMemo(() => drawn(text, at ?? [], end, look).map((line, i) => <Fragment key={i}>{i && text[at![i - 1]! - 1] !== '\n' ? <br /> : null}{line}</Fragment>), [text, at, end, look])}
     </span>
   );

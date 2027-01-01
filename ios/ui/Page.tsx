@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref, type RefObject } from 'react';
 import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { wait } from '../lib/background';
 import { cut } from '../lib/fit';
@@ -6,12 +6,13 @@ import { useLocale } from '../lib/i18n';
 import { UIKIT_SLOP, panClaims, past, usePan } from '../lib/gesture';
 import { useLatest } from '../lib/latest';
 import { isWide } from '../lib/marks';
+import { PULLS_WITHIN, notePull, pullWaits } from '../lib/pullLimit';
 import { decay, prefersReducedMotion, rubberBand } from '../lib/springs';
 import { BackButton } from './bar';
 import { Motion } from './Motion';
 import { useNav, useShows } from './NavStack';
 import { drawn, han, setText, TITLE, widthsOf } from './Lines';
-import { useSheet } from './overlays';
+import { useOverlays, useSheet } from './overlays';
 import { endAsInIOS, restAt, restSharp } from './pageEnd';
 import { useReveal } from './reveal';
 
@@ -52,6 +53,8 @@ interface PageProps {
 
 /** The app refreshes a page pulled this far (its PullRefresh), and shows how far in a ring in the header. */
 const REFRESH_AT = 110;
+/** The ring of the wait fades once that is over. */
+const WAIT_FADES = 350;
 const HEIGHT = 874;
 
 const HEADING_WIDTH = 180;
@@ -135,20 +138,41 @@ export function Page({ title, name, heading = 'leading', headingWidth = HEADING_
   const holds = useMotionValue(0);
   const [refreshing, setRefreshing] = useState(false);
   const [again, setAgain] = useState(false);
+  /** Until when too many pulls hold the next one back. */
+  const [heldUntil, setHeldUntil] = useState(0);
+  const { toast } = useOverlays();
   const fling = useMotionValue(0);
   const field = useReveal(scroller, pull, fling);
   const refresh = useLatest(onRefresh);
   const heard = useLatest(onOffset);
   const running = useRef(false);
+  /** The finger that pulls has been told that it pulls too often. */
+  const refused = useRef(false);
+
+  const isHeldBack = () => {
+    const now = performance.now();
+    const waits = pullWaits(now);
+    setHeldUntil(waits && now + waits);
+    if (waits) toast(t('refresh_too_often_message'), 'top');
+    return waits > 0;
+  };
+  useEffect(() => {
+    if (!heldUntil) return;
+    const timer = setTimeout(() => setHeldUntil(0), heldUntil - performance.now() + WAIT_FADES);
+    return () => clearTimeout(timer);
+  }, [heldUntil]);
 
   const letGo = async () => {
     const pulled = pull.get() - field.free();
+    const isRefused = refused.current;
+    refused.current = false;
     holds.set(0);
     setAgain(false);
     field.letGo();
-    if (running.current || pulled < REFRESH_AT) return;
-    const loading = refresh.current?.();
+    if (running.current || isRefused || pulled < REFRESH_AT || !refresh.current || isHeldBack()) return;
+    const loading = refresh.current();
     if (!loading) return;
+    notePull(performance.now());
     running.current = true;
     setRefreshing(true);
     await loading;
@@ -160,7 +184,10 @@ export function Page({ title, name, heading = 'leading', headingWidth = HEADING_
     pull.set(by);
     if (by > 0) heard.current?.(-by);
     const beyond = Math.max(0, by - field.free());
-    holds.set(refresh.current && !running.current ? beyond / REFRESH_AT : 0);
+    const share = refresh.current && !running.current ? beyond / REFRESH_AT : 0;
+    if (!beyond) refused.current = false;
+    if (share >= 1 && holds.get() < 1 && !refused.current) refused.current = isHeldBack();
+    holds.set(share);
     setAgain(running.current && beyond > 0);
   };
 
@@ -327,7 +354,7 @@ export function Page({ title, name, heading = 'leading', headingWidth = HEADING_
         <span className="page-bar-space" />
         {onRefresh || trailing ? (
           <div className="page-tools">
-            {onRefresh ? <RefreshRing pulled={holds} refreshing={refreshing} load={load} /> : null}
+            {onRefresh ? <RefreshRing pulled={holds} refreshing={refreshing} load={load} heldUntil={heldUntil} /> : null}
             {trailing}
           </div>
         ) : null}
@@ -443,8 +470,19 @@ function ScrollIndicator({ scroller, pull }: { scroller: RefObject<HTMLDivElemen
   return <div ref={thumb} className="page-thumb" aria-hidden="true" />;
 }
 
+/** The app's WaitRing: what is left of the wait, a second late, as the app draws each second in the one after it. */
+function WaitRing({ until }: { until: number }) {
+  const [left] = useState(() => Math.max(0, until - performance.now()));
+  const style = { '--left': left / PULLS_WITHIN, animationDuration: `${left}ms`, animationTimingFunction: prefersReducedMotion() ? `steps(${Math.ceil(left / 1000)})` : undefined } as CSSProperties;
+  return (
+    <svg className="refresh-waits" style={{ animation: `fade-out ${WAIT_FADES}ms ease-out ${left}ms both` }} width="28" height="28" viewBox="0 0 28 28">
+      <circle cx="14" cy="14" r="9" pathLength="1" strokeDasharray="1 1" transform="rotate(-90 14 14)" style={style} />
+    </svg>
+  );
+}
+
 /** The app's SyncStatusMark: fills as the page is pulled, then turns until the page is fresh. */
-function RefreshRing({ pulled, refreshing, load }: { pulled: MotionValue<number>; refreshing: boolean; load: unknown }) {
+function RefreshRing({ pulled, refreshing, load, heldUntil }: { pulled: MotionValue<number>; refreshing: boolean; load: unknown; heldUntil: number }) {
   const ring = useRef<SVGCircleElement>(null);
   const [loads, setLoads] = useState(0);
   const shows = useShows();
@@ -457,6 +495,7 @@ function RefreshRing({ pulled, refreshing, load }: { pulled: MotionValue<number>
       pulled.on('change', (share) => {
         ring.current!.style.strokeDashoffset = `${1 - Math.min(1, share)}`;
         ring.current!.style.opacity = share > 0 ? '1' : '0';
+        ring.current!.closest('.refresh-ring')!.toggleAttribute('data-pulled', share > 0);
       }),
     [pulled]
   );
@@ -469,6 +508,7 @@ function RefreshRing({ pulled, refreshing, load }: { pulled: MotionValue<number>
         <circle cx="14" cy="14" r="6" pathLength="1" strokeDasharray="0.8 1" />
       </svg>
       {loads && !refreshing ? <i key={loads} className="refresh-done" /> : null}
+      {heldUntil && !refreshing ? <WaitRing until={heldUntil} /> : null}
     </span>
   );
 }
