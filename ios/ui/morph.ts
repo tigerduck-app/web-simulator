@@ -134,11 +134,15 @@ const BARE_CLEARS = 0.05;
 /** As `CLEARS`. */
 const BARE_FADES = [0.05, 0.28];
 const BARE_BACK_MS = 160;
-/** It grows out of the drop, which cuts it off at both sides. */
+/** How large it is so many milliseconds later, the middle of six recordings: it grows a little beyond its size, and back. */
+const GROWS = [[0, 0.6], [20, 0.78], [40, 0.87], [70, 0.92], [106, 0.948], [125, 0.96], [141, 0.972], [159, 0.982], [175, 0.99], [192, 0.996], [210, 1.001], [230, 1.005], [260, 1.008], [300, 1.01], [340, 1.009], [380, 1.007], [430, 1.004], [490, 1]];
+/** It grows out of the drop, which cuts it off at both sides at first. */
 export function uncover(control: Element): void {
   if (prefersReducedMotion()) return;
   const hidden = Math.max(0, (control.clientWidth - DROP) / 2);
-  control.animate([{ clipPath: `inset(0 ${hidden}px)`, scale: 0.6, filter: 'blur(2px)', opacity: 0.2 }, { clipPath: 'inset(0)', scale: 1, filter: 'blur(0)', opacity: 1 }], { duration: 110, easing: 'cubic-bezier(0.25, 0.6, 0.5, 1)' });
+  const duration = GROWS.at(-1)![0];
+  control.animate(GROWS.map(([time, scale]) => ({ offset: time / duration, scale })), duration);
+  control.animate([{ clipPath: `inset(0 ${hidden}px)`, filter: 'blur(2px)', opacity: 0.2 }, { clipPath: 'inset(0)', filter: 'blur(0)', opacity: 1 }], { duration: 110, easing: 'cubic-bezier(0.25, 0.6, 0.5, 1)' });
 }
 
 /** The row at a time, between those above. */

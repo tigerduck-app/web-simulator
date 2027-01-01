@@ -112,7 +112,11 @@ async function play(steps, follow, lang, late, breathe) {
   const read = () => follow.map(({ select, way }) => {
     const element = [...document.querySelectorAll(select)].at(-1);
     if (!element) return null;
-    if (way === 'size') return element.getBoundingClientRect().width;
+    if (way === 'size') {
+      // Nor how large a text is that it hides or blurs.
+      const { opacity, filter } = getComputedStyle(element);
+      return opacity === '0' || filter !== 'none' ? null : element.getBoundingClientRect().width;
+    }
     // A movie does not show what hangs over the screen's edge.
     if (way === 'left' || way === 'right') return Math.min(Math.max(outline(element)[way], 0), innerWidth);
     if (way !== 'fade' && way !== 'shade') return outline(element)[way];
