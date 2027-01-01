@@ -36,9 +36,7 @@ function parse(options = {}) {
   const wrong = variants.filter((variant) => !VARIANTS.includes(variant));
   if (wrong.length) throw new Error(`no variant ${wrong.join(', ')}; there are ${VARIANTS.join(', ')}`);
   const screens = readScreens(values.screens ?? join(HERE, 'screens'));
-  /** The screen and those it comes from. */
-  const chain = (id) => [id, ...[screens[id]?.from ?? []].flat().flatMap(chain)];
-  const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, chain: chain(id), ignore: screens[id].ignore ?? [], steps: screens[id].steps }));
+  const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, ignore: [], ...screens[id] }));
   return { values, positionals, jobs: variants.flatMap((variant) => chosen.map((screen) => ({ ...screen, variant }))) };
 }
 
@@ -149,6 +147,9 @@ export function referenceOf(job) {
   const path = pathOf(`reference/${version()}`, job);
   return existsSync(`${path}.png`) ? path : null;
 }
+
+/** What the app's shots of a screen and of those it comes from show. A step scrolls as far as there, to what may be out of sight at the end. */
+export const shownOnTheWay = ({ chain, variant }) => chain.map((id) => `${referenceOf({ id, variant })}.json`).filter(existsSync).flatMap(readJson);
 
 /** Compares a screen's shots, writes its result and returns what to print. `error` is what went wrong in its steps. */
 export async function compareScreen(pixels, job, { diff, error } = {}) {

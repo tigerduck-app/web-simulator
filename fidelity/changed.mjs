@@ -11,7 +11,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { webkit } from 'playwright-core';
 import { visit } from './browser.mjs';
-import { readArguments, referenceOf, startPixels } from './compare.mjs';
+import { readArguments, shownOnTheWay, startPixels } from './compare.mjs';
 import { readScreens } from './reference/screens.mjs';
 import { CACHE, ROOT, VARIANTS, version } from './reference/simulator.mjs';
 
@@ -37,9 +37,7 @@ const read = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : undefine
 /** Draws the page of a tree, and writes beside each picture what else shoot.mjs compares. */
 function draw(root, some, folder, drawn) {
   const screens = readScreens(join(root, 'fidelity/screens'));
-  /** What the app's shots of a screen, and of those it comes from, show: a page is scrolled as far as there. */
-  const appOf = (id, variant) => [...JSON.parse(read(`${referenceOf({ id, variant })}.json`) ?? '[]'), ...[screens[id].from ?? []].flat().flatMap((from) => appOf(from, variant))];
-  const jobs = some.flatMap((variant) => Object.entries(screens).map(([id, { steps }]) => ({ id, variant, steps, app: steps.some((step) => step.scrollTo) ? appOf(id, variant) : [] })));
+  const jobs = some.flatMap((variant) => Object.entries(screens).map(([id, { steps, chain }]) => ({ id, variant, steps, app: steps.some((step) => step.scrollTo) ? shownOnTheWay({ chain, variant }) : [] })));
   for (const variant of some) mkdirSync(join(folder, variant), { recursive: true });
   return visit(launch, root, jobs, ({ id, variant }, { error, errors, elements, picture }) => {
     if (picture) writeFileSync(join(folder, variant, `${id}.png`), picture);

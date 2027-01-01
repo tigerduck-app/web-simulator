@@ -13,7 +13,7 @@ import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { compareScreen, pathOf, readArguments, referenceOf, startPixels } from './compare.mjs';
+import { compareScreen, pathOf, readArguments, shownOnTheWay, startPixels } from './compare.mjs';
 import { NOW, perform, prepare, restart } from './page.mjs';
 import { CACHE } from './reference/simulator.mjs';
 
@@ -130,12 +130,7 @@ async function drawn() {
 
 async function shoot(phone, job, { page, steps: each }) {
   const [lang, theme] = job.variant.split('-');
-  // What a step scrolls to may be out of sight at the end, under a sheet, but not in the screens this one comes from.
-  const app = [];
-  for (const id of job.chain) {
-    const reference = `${referenceOf({ ...job, id })}.json`;
-    if (existsSync(reference)) app.push(...JSON.parse(readFileSync(reference, 'utf8')));
-  }
+  const app = shownOnTheWay(job);
   const call = (part, ...values) => `(${part})(${values.map((value) => JSON.stringify(value)).join()})`;
   const load = () => phone.ask({ url: `${SERVER}${page}?lang=${lang}&theme=${theme}`, start: call(prepare, NOW), script: 'return "{}"' });
   const play = (steps, last) => phone.ask({ script: `return ${call(perform, steps, lang, app, last)}` });
