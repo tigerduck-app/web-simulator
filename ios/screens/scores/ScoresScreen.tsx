@@ -7,7 +7,7 @@ import { animateTo, spring } from '../../lib/springs';
 import { useNow } from '../../lib/time';
 import { BackButton } from '../../ui/bar';
 import { SectionHeader, Segmented, TintBadge } from '../../ui/controls';
-import { CopyValue, Fact } from '../../ui/detail';
+import { CopyFact, Fact } from '../../ui/detail';
 import { Icon, sf, type Symbol } from '../../ui/Icon';
 import { Motion } from '../../ui/Motion';
 import { useNav } from '../../ui/NavStack';
@@ -267,21 +267,13 @@ function CourseScore({ course }: { course: Grade }) {
           {course.status === 'pending' ? <GradeMenu course={course}>{grade}<Icon name={sf('chevron.up.chevron.down', 'semibold')} size={12} /></GradeMenu> : grade}
         </div>
         <div className="detail-facts">
-          {roster ? (
-            <CopyValue label={t('course_detail_instructor_label')} value={instructor} hint={t('course_detail_copy_instructor')} toast={t('course_detail_instructor_copied')}>
-              <Fact label={t('course_detail_instructor_label')} value={instructor || '—'} />
-            </CopyValue>
-          ) : null}
-          <CopyValue label={t('course_detail_code_label')} value={course.code} hint={t('course_detail_copy_code')} toast={t('course_detail_code_copied')}>
-            <Fact label={t('course_detail_code_label')} value={course.code} />
-          </CopyValue>
+          {roster ? <CopyFact label={t('course_detail_instructor_label')} value={instructor} hint={t('course_detail_copy_instructor')} toast={t('course_detail_instructor_copied')} /> : null}
+          <CopyFact label={t('course_detail_code_label')} value={course.code} hint={t('course_detail_copy_code')} toast={t('course_detail_code_copied')} />
           <Fact label={t('course_detail_credits_label')} value={String(course.credits)} />
           {roster ? (
             <>
               {roster.capacity ? <Fact label={t('score_course_detail_enrollment_label')} value={`${roster.students ?? 0} / ${roster.capacity}`} /> : null}
-              <CopyValue label={t('course_detail_location_label')} value={room} hint={t('class_table_copy_location')} toast={t('class_table_location_copied')}>
-                <Fact label={t('course_detail_location_label')} value={room || '—'} />
-              </CopyValue>
+              <CopyFact label={t('course_detail_location_label')} value={room} hint={t('class_table_copy_location')} toast={t('class_table_location_copied')} />
               {periods ? <Fact label={t('score_course_detail_schedule_label')} value={periods} /> : null}
             </>
           ) : null}

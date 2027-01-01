@@ -221,17 +221,18 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       labels.forEach((button, i) => button.style.setProperty('--faded', `${i === (seconds < UP ? index : to) ? faded : 0}`));
     };
     const run = (until: number, then?: () => void) => animateTo(time, until, { duration: (until - time.get()) * 1000, ease: 'linear', onComplete: then });
+    const finish = () => void run(END, () => {
+      stop.current?.();
+      sides.current = null;
+      setUnder(null);
+    });
     const settle = () => {
       if (settling) return;
       settling = true;
       setOff.stop();
       from = sides.current!;
       setUnder(to);
-      void run(END, () => {
-        stop.current?.();
-        sides.current = null;
-        setUnder(null);
-      });
+      finish();
     };
     const begin = () => {
       setTouched(null);
@@ -241,11 +242,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       setUnder(holds ? index : to);
       // The thumb comes up for as long as the finger stays; a tap elsewhere sends it all the way.
       if (holds) void run(UP, () => gone && settle());
-      else void run(END, () => {
-        stop.current?.();
-        sides.current = null;
-        setUnder(null);
-      });
+      else finish();
     };
     const move = (e: PointerEvent) => {
       const far = (e.clientX - down) / zoom;

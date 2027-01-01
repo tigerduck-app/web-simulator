@@ -84,7 +84,7 @@ What a tap changes without a trace on that page stays for the screens after it.
 variants that differ in both: `zh-light` and `en-dark` take one half of the screens, `zh-dark` and `en-light` the
 other. Then each takes of the other half what changed there, in a pixel or in an element, and copies the rest from that
 tag. A change that only one language has and only in one look is not seen. The files that a release changed do not tell
-which screens it changed: v4.2.18 and v4.3.0 both changed some that every screen uses.
+which screens it changed, for some of them every screen uses.
 
 ## Files
 
@@ -155,10 +155,9 @@ a press lasts, so large the glass grows and so high its menu stands, up to some 
 | `held` | How opaque it is under the finger, known from a lossless picture: the movie's greys are up to 1% off, and its curve is stretched to that |
 | `select` | The element in the simulator; the last one that matches |
 | `first` | Only its first movement counts |
-| `late` | The app never draws its first pictures in time, so it is first seen on its way: both are lined up by where it is then |
 
 The app pours a low menu in one of two ways, by chance: the glass falls far, or hardly. The simulator does what the app
-does more often, and `unlike` of a motion lists the takes that show the other way, which are not compared.
+does more often, so a take that shows the other way is recorded again.
 
 ## The page on the Mac
 

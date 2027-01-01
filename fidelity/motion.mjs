@@ -32,7 +32,7 @@ const ruler = join(import.meta.dirname, 'motion.py');
 const measuredBefore = (kept) => ['motion.py', 'rim.py', 'bar.py'].every((one) => statSync(join(import.meta.dirname, one)).mtimeMs < statSync(kept).mtimeMs);
 
 /** A motion that was recorded more than once has a movie for each take. */
-const takesOf = (name) => [1, 2, 3, 4, 5, 6].filter((take) => !motions[name].unlike?.includes(take)).map((take) => (take === 1 ? name : `${name}.take${take}`)).filter((take) => existsSync(file(take, 'json')));
+const takesOf = (name) => [1, 2, 3, 4, 5, 6].map((take) => (take === 1 ? name : `${name}.take${take}`)).filter((take) => existsSync(file(take, 'json')));
 
 const read = new Map();
 /** The recordings of the same action, which has the same name in every motion that shows it. */
@@ -231,15 +231,12 @@ function simulated(motion, i, { rows, times }) {
 async function theirs(one, bar) {
   const bars = bar && (await recordings(bar.name));
   const sides = one.pours ? await Promise.all(across(one.name).map(recordings)) : [];
-  const found = (await recordings(one.name)).map(({ curve }, take) => moves(one, curve.filter(([, value]) => !outlined(one) || value !== null), leavesAt(sides.map((side) => side[take].curve)), bars && letsGoAt(bars[take].curve)));
-  // Where the app is always late with its first pictures, the movement is first seen on its way.
-  return one.late ? found.map((all) => all.map(([[start], ...points]) => [[start, null], ...points])) : found;
+  return (await recordings(one.name)).map(({ curve }, take) => moves(one, curve.filter(([, value]) => !outlined(one) || value !== null), leavesAt(sides.map((side) => side[take].curve)), bars && letsGoAt(bars[take].curve)));
 }
 
 /** A button swells alike whatever menu it opens: all recordings of it under the same finger. */
 async function swells(motion, one) {
-  const pressed = (steps, step) => JSON.stringify([steps[step].ms, one.pours]);
-  const same = Object.values(motions).flatMap(({ steps, follow = [] }) => follow.filter((other) => other.pours && other.way === one.way && pressed(steps, other.step) === pressed(motion.steps, one.step) && JSON.stringify(other.pours) === JSON.stringify(one.pours)));
+  const same = Object.values(motions).flatMap(({ steps, follow = [] }) => follow.filter((other) => other.way === one.way && steps[other.step].ms === motion.steps[one.step].ms && JSON.stringify(other.pours) === JSON.stringify(one.pours)));
   return (await Promise.all(same.map((other) => theirs(other)))).flat().filter((movements) => movements.length > 1).map(([swell]) => swell);
 }
 

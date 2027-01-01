@@ -4,12 +4,10 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { pick, readScreens } from './reference/screens.mjs';
 import { CACHE, VARIANTS, version } from './reference/simulator.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
 const WIDTH = 402;
 const HEIGHT = 874;
 const NEAR = 2;
@@ -35,17 +33,15 @@ function parse(options = {}) {
   const variants = values.variant.split(',');
   const wrong = variants.filter((variant) => !VARIANTS.includes(variant));
   if (wrong.length) throw new Error(`no variant ${wrong.join(', ')}; there are ${VARIANTS.join(', ')}`);
-  const screens = readScreens(values.screens ?? join(HERE, 'screens'));
-  /** The screen and those it comes from. */
-  const chain = (id) => [id, ...[screens[id]?.from ?? []].flat().flatMap(chain)];
-  const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, chain: chain(id), ignore: screens[id].ignore ?? [], steps: screens[id].steps }));
+  const screens = readScreens(values.screens ?? join(import.meta.dirname, 'screens'));
+  const chosen = pick(Object.keys(screens), positionals).map((id) => ({ id, ignore: [], ...screens[id] }));
   return { values, positionals, jobs: variants.flatMap((variant) => chosen.map((screen) => ({ ...screen, variant }))) };
 }
 
 /** A running compare.py, which answers what it is asked in order. */
 export function startPixels() {
   const packages = ['--with', 'pillow', '--with', 'numpy'];
-  const child = spawn('uv', ['run', '--quiet', '--no-project', ...packages, join(HERE, 'compare.py')], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const child = spawn('uv', ['run', '--quiet', '--no-project', ...packages, join(import.meta.dirname, 'compare.py')], { stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = [];
   let ended = '';
   const end = (reason) => {
@@ -143,12 +139,15 @@ export function compareControls(all, web) {
 
 export const pathOf = (folder, { variant, id }) => join(CACHE, folder, variant, id);
 
-/** Where the app's shot of a screen is, without an extension, or null. */
-export function referenceOf(job) {
+/** Where the app's shot of a screen is, without an extension, or null. Its elements are written last. */
+function referenceOf(job) {
   if (!existsSync(join(CACHE, 'reference/version'))) return null;
   const path = pathOf(`reference/${version()}`, job);
-  return existsSync(`${path}.png`) ? path : null;
+  return existsSync(`${path}.json`) ? path : null;
 }
+
+/** What the app's shots of a screen and of those it comes from show. A step scrolls as far as there, to what may be out of sight at the end. */
+export const shownOnTheWay = ({ chain, variant }) => chain.map((id) => referenceOf({ id, variant })).filter(Boolean).flatMap((app) => readJson(`${app}.json`));
 
 /** Compares a screen's shots, writes its result and returns what to print. `error` is what went wrong in its steps. */
 export async function compareScreen(pixels, job, { diff, error } = {}) {
@@ -157,31 +156,32 @@ export async function compareScreen(pixels, job, { diff, error } = {}) {
   const app = referenceOf(job);
   const web = pathOf('shots', job);
   if (!app) return { ...stop('no reference'), pass: !error };
-  if (!existsSync(`${web}.png`)) return stop('no shot');
+  if (!existsSync(`${web}.json`)) return stop('no shot');
   const picture = diff && `${pathOf('diff', job)}.png`;
   const result = `${pathOf('results', job)}.json`;
   for (const path of [picture, result]) if (path) mkdirSync(dirname(path), { recursive: true });
-  const elements = existsSync(`${app}.json`) ? readJson(`${app}.json`) : undefined;
-  const keyboard = elements && keyboardOf(elements);
+  const [elements, own] = [app, web].map((path) => readJson(`${path}.json`));
+  const keyboard = keyboardOf(elements);
   // With the shadow of its glass.
-  const floating = elements ? floatersOf(elements, readJson(`${web}.json`)).flatMap(({ places }) => places).map(([x, y, w, h]) => [x - 8, y - 8, w + 16, h + 16]) : [];
+  const floating = floatersOf(elements, own).flatMap(({ places }) => places).map(([x, y, w, h]) => [x - 8, y - 8, w + 16, h + 16]);
   const pixel = await pixels.ask({ app: `${app}.png`, web: `${web}.png`, ignore: [...job.ignore, INDICATOR, ...floating, ...(keyboard ? [keyboard] : [])], diff: picture });
   if (pixel.error) return stop(pixel.error);
-  const controls = elements && compareControls(elements, readJson(`${web}.json`));
+  const controls = compareControls(elements, own);
   writeFileSync(result, JSON.stringify({ ...pixel, controls, error, at: new Date().toISOString() }));
 
   const { whole, worst } = pixel;
-  const pass = !error && whole <= 0.004 && worst.share <= 0.03 && !controls?.length;
+  const pass = !error && whole <= 0.004 && worst.share <= 0.03 && !controls.length;
   const percent = (share) => `${(share * 100).toFixed(1)}%`.padStart(6);
   const sides = (values) => values.map((value) => +value.toFixed(1)).join(' ');
-  const lines = (controls ?? []).map(({ problem, kind, label, app: wanted, web: got }) =>
+  const lines = controls.map(({ problem, kind, label, app: wanted, web: got }) =>
     `    ${problem} ${kind} "${label}": app ${sides(wanted)}${got ? `, simulator ${sides(got)}` : ''}`);
   const block = `worst ${percent(worst.share)} at ${`${worst.x},${worst.y}`.padEnd(7)}`;
-  lines.unshift([name, percent(whole), block, `controls ${controls?.length ?? '-'}`, pass ? 'pass' : 'FAIL', error].filter(Boolean).join('  '));
+  lines.unshift([name, percent(whole), block, `controls ${controls.length}`, pass ? 'pass' : 'FAIL', error].filter(Boolean).join('  '));
   return { pass, text: lines.join('\n') };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// `import.meta.main` is missing in Node 22, where nothing would be compared and no error shown.
+if (process.argv[1] === import.meta.filename) {
   const { values, jobs } = readArguments();
   const pixels = startPixels();
   for (const job of jobs) {

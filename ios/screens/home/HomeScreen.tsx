@@ -5,6 +5,7 @@ import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
 import { k, useLocale } from '../../lib/i18n';
 import { later } from '../../lib/later';
 import { SNAPPY, useListMotion } from '../../lib/listMotion';
+import { withMark } from '../../lib/phoneState';
 import { useSettings } from '../../lib/settings';
 import { dateTime, hhmm, spokenShortDate, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { ContextMenu } from '../../ui/ContextMenu';
@@ -43,13 +44,6 @@ const UNIGNORE = { label: k('assignment_ignore_undo'), icon: sf('eye.fill'), men
 
 const FILTERS = { incomplete: k('assignment_filter_incomplete'), all: k('assignment_filter_all'), ignored: k('assignment_filter_ignored') };
 const NONE = { incomplete: k('home_assignments_none_incomplete'), all: k('home_assignments_none'), ignored: k('home_assignments_no_ignored') };
-
-/** The set without the key it had, or with the one it had not. */
-function toggled(set: ReadonlySet<string>, key: string): ReadonlySet<string> {
-  const changed = new Set(set);
-  if (!changed.delete(key)) changed.add(key);
-  return changed;
-}
 
 function greeting(now: number): string {
   const { hour } = taipei(now);
@@ -92,11 +86,11 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const rowActions = (item: Assignment) => {
     if (item.submitted || ignored.has(item.courseNo)) return [];
     const action = marked.has(item.id) ? UNIGNORE : IGNORE;
-    return [{ ...action, label: t(action.label), color: 'var(--gray)', onSelect: () => setMarked((ids) => toggled(ids, item.id)) }];
+    return [{ ...action, label: t(action.label), color: 'var(--gray)', onSelect: () => setMarked((ids) => withMark(ids, item.id, !ids.has(item.id))) }];
   };
   const rowMenu = (item: Assignment): MenuSection[] => {
     const byCourse = ignored.has(item.courseNo);
-    const ignoreCourse = () => setIgnored((courses) => toggled(courses, item.courseNo));
+    const ignoreCourse = () => setIgnored((courses) => withMark(courses, item.courseNo, !courses.has(item.courseNo)));
     return [
       { items: rowActions(item).map(({ label, menuIcon, onSelect }) => ({ label, icon: menuIcon, onSelect })) },
       {

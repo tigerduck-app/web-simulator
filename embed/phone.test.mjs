@@ -25,6 +25,10 @@ async function phone(t, screen, change) {
       const touches = all.map(([identifier, clientX, clientY]) => new Touch({ identifier, target, clientX, clientY }));
       target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches, targetTouches: touches, changedTouches: touches }));
     };
+    window.middle = (element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return [left + width / 2, top + height / 2];
+    };
     window.frames2 = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   }] });
   await ready(page);
@@ -448,10 +452,8 @@ check('opens no menu over a page that has gone', async (t) => {
   const page = await phone(t, 'mail-message');
   await page.evaluate(async () => {
     const button = [...document.querySelectorAll('.nav-page-top [aria-haspopup="menu"]')].at(-1);
-    const { left, top, width, height } = button.getBoundingClientRect();
-    const [x, y] = [left + width / 2, top + height / 2];
-    window.point('pointerdown', 7, x, y);
-    window.point('pointerup', 7, x, y);
+    window.point('pointerdown', 7, ...window.middle(button));
+    window.point('pointerup', 7, ...window.middle(button));
     button.click();
     document.querySelector('.nav-page-top .bar-back').click();
     await new Promise((done) => setTimeout(done, 700));
@@ -463,10 +465,9 @@ check('taps after a long press that the browser took away', async (t) => {
   const page = await phone(t, 'home');
   await page.evaluate(async () => {
     const button = document.querySelector('.page-tools [aria-haspopup="menu"], .page [aria-haspopup="menu"]');
-    const { left, top, width, height } = button.getBoundingClientRect();
-    window.point('pointerdown', 7, left + width / 2, top + height / 2);
+    window.point('pointerdown', 7, ...window.middle(button));
     await new Promise((done) => setTimeout(done, 900));
-    window.point('pointercancel', 7, left + width / 2, top + height / 2);
+    window.point('pointercancel', 7, ...window.middle(button));
   });
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('.menu'));
@@ -474,11 +475,10 @@ check('taps after a long press that the browser took away', async (t) => {
   // The click of the first tap is the one that was lost.
   await page.evaluate(() => {
     const button = document.querySelectorAll('.tabbar-tab[role=tab]')[3];
-    const { left, top, width, height } = button.getBoundingClientRect();
     window.clicks = 0;
     button.addEventListener('click', () => (window.clicks += 1));
-    window.point('pointerdown', 8, left + width / 2, top + height / 2);
-    window.point('pointerup', 8, left + width / 2, top + height / 2);
+    window.point('pointerdown', 8, ...window.middle(button));
+    window.point('pointerup', 8, ...window.middle(button));
     button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
   });
   assert.equal(await page.evaluate(() => window.clicks), 1);
@@ -489,8 +489,7 @@ check('taps with one finger while another holds a menu open', async (t) => {
   const page = await phone(t, 'home');
   const chosen = await page.evaluate(async () => {
     const button = document.querySelector('.page [aria-haspopup="menu"]');
-    const { left, top, width, height } = button.getBoundingClientRect();
-    window.point('pointerdown', 7, left + width / 2, top + height / 2);
+    window.point('pointerdown', 7, ...window.middle(button));
     await new Promise((done) => setTimeout(done, 1200));
     const row = document.querySelector('.menu .menu-row');
     const box = row.getBoundingClientRect();
@@ -507,9 +506,9 @@ check('taps with one finger while another holds a menu open', async (t) => {
 check('chooses nothing in a menu when the browser takes the finger away', async (t) => {
   const page = await phone(t, 'course-announcements-hold');
   await page.evaluate(async () => {
-    const { left, top, width, height } = document.querySelector('.menu .menu-row').getBoundingClientRect();
-    window.point('pointermove', 7, left + width / 2, top + height / 2);
-    window.point('pointercancel', 7, left + width / 2, top + height / 2);
+    const row = window.middle(document.querySelector('.menu .menu-row'));
+    window.point('pointermove', 7, ...row);
+    window.point('pointercancel', 7, ...row);
     await new Promise((done) => setTimeout(done, 800));
   });
   assert.equal(await page.locator('.menu').count(), 1);
@@ -622,22 +621,23 @@ check('keeps the actions of a closed row from the keys', async (t) => {
   assert.equal(shown.filter(Boolean).length, 1);
 });
 
+/** Takes steps of `fidelity/README.md` on the phone. */
+const play = (page, ...steps) => page.evaluate((steps) => window.__simulator.play(steps, { lang: 'en', instant: true }), steps);
+
 check('closes an open mail when its reader signs out', async (t) => {
   const page = await visit(t, '/ios/?lang=en&screen=mail-message');
   await page.waitForFunction(() => window.__simulator && !document.querySelector('.cover') && document.querySelectorAll('.nav-page').length > 2);
-  const play = (...steps) => page.evaluate((all) => window.__simulator.play(all, { lang: 'en', instant: true }), steps);
-  await play({ tab: 'feature_more_short' }, { tap: { key: 'feature_settings', kind: 'button' } }, { waitFor: 'settings_section_account' }, { tap: { key: 'action_sign_out', index: 2 } });
+  await play(page, { tab: 'feature_more_short' }, { tap: { key: 'feature_settings', kind: 'button' } }, { waitFor: 'settings_section_account' }, { tap: { key: 'action_sign_out', index: 2 } });
   await page.locator('.alert button', { hasText: 'Sign out' }).click();
   await page.waitForFunction(() => !document.querySelector('.alert'));
-  await play({ tab: 'feature_school_mail_short' });
+  await play(page, { tab: 'feature_school_mail_short' });
   const shown = await page.evaluate(() => window.__simulator.elements().map(({ label }) => label));
   assert.ok(shown.includes('Sign in to School Mail'), shown.join(' | '));
 });
 
 check('sends no mail that is held as its writer signs out', async (t) => {
   const page = await phone(t, 'settings');
-  const play = (...steps) => page.evaluate((all) => window.__simulator.play(all, { lang: 'en', instant: true }), steps);
-  await play({ tab: 'feature_school_mail_short' }, { tap: 'school_mail_compose' });
+  await play(page, { tab: 'feature_school_mail_short' }, { tap: 'school_mail_compose' });
   await page.locator('.sheet input').first().fill('someone@example.com');
   await page.keyboard.press('Enter');
   await page.locator('.sheet').getByRole('textbox', { name: 'Subject' }).fill('A held mail');
@@ -650,7 +650,7 @@ check('sends no mail that is held as its writer signs out', async (t) => {
   await page.locator('.tab-page:not([data-away]) .nav-page-top').getByRole('button', { name: 'Sign out' }).nth(2).click();
   await page.locator('.alert button', { hasText: 'Sign out' }).click();
   assert.ok(Date.now() < until - 500, 'the mail was still held');
-  await play({ tab: 'feature_school_mail_short' });
+  await play(page, { tab: 'feature_school_mail_short' });
   await page.locator('.tab-page:not([data-away]) input').first().fill('demo');
   await page.locator('.tab-page:not([data-away]) input').nth(1).fill('demo');
   await page.locator('.tab-page:not([data-away])').getByRole('button', { name: 'Sign in' }).click();

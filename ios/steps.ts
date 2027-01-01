@@ -112,6 +112,9 @@ const ROLES: Record<string, Kind> = {
 const TAGS: Record<string, Kind> = { BUTTON: 'button', SUMMARY: 'button', SELECT: 'button', TEXTAREA: 'field', IMG: 'image' };
 const INPUTS: Record<string, Kind> = { checkbox: 'switch', radio: 'button', button: 'button', submit: 'button', color: 'button', range: 'slider' };
 
+/** Whether a text stands in an element itself, not only in what it holds. */
+const holdsText = (element: Element) => [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim());
+
 function kindOf(element: Element): Kind | null {
   const role = element.getAttribute('role');
   if (role && ROLES[role]) return ROLES[role];
@@ -119,7 +122,7 @@ function kindOf(element: Element): Kind | null {
   if (element instanceof HTMLAnchorElement && element.href) return 'link';
   if (TAGS[element.tagName]) return TAGS[element.tagName];
   if (/^H[1-6]$/.test(element.tagName)) return 'header';
-  if ([...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim())) return 'text';
+  if (holdsText(element)) return 'text';
   return element.hasAttribute('aria-label') ? 'other' : null;
 }
 
@@ -134,13 +137,10 @@ function textOf(node: Node): string {
 
 /** The texts and images inside an element, each on its own, as iOS reads a button's. */
 function parts(element: Element): string[] {
-  return [...element.children].filter((child) => !hidden(child)).flatMap((child) => {
-    const kind = kindOf(child);
-    return kind ? [labelOf(child, kind)] : parts(child);
-  }).filter(Boolean);
+  return [...element.children].filter((child) => !hidden(child)).flatMap((child) => (kindOf(child) ? [labelOf(child)] : parts(child))).filter(Boolean);
 }
 
-function labelOf(element: Element, kind = kindOf(element)): string {
+function labelOf(element: Element): string {
   const by = element.getAttribute('aria-labelledby');
   if (by) return plain(by.split(/\s+/).map((id) => document.getElementById(id)?.textContent).join(' '));
   const own = element.getAttribute('aria-label') ?? element.getAttribute('alt');
@@ -148,12 +148,11 @@ function labelOf(element: Element, kind = kindOf(element)): string {
   if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
     return plain([...(element.labels ?? [])].map((label) => label.textContent).join(' ')) || plain(element.placeholder);
   }
-  const direct = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim());
-  return kind === 'text' || direct ? plain(textOf(element)) : parts(element).join(', ');
+  return holdsText(element) ? plain(textOf(element)) : parts(element).join(', ');
 }
 
-/** Every element iOS would name, in the page's order, seen or not. A control's insides belong to it. */
-/** `inside` also gives the texts in a button, which only the app's test tells apart from it. */
+/** Every element iOS would name, in the page's order, seen or not. A control's insides belong to it.
+    `inside` also gives the texts in a button, which only the app's test tells apart from it. */
 function* accessible(root: Element, inside = false): Generator<{ element: Element; kind: Kind }> {
   for (const element of root.children) {
     if (hidden(element)) continue;
@@ -231,7 +230,7 @@ export function elements(): ScreenElement[] {
     const { x, y, width, height } = areaOf(element);
     return {
       kind,
-      label: labelOf(element, kind),
+      label: labelOf(element),
       value: valueOf(element, kind),
       frame: [round(x), round(y), round(width), round(height)],
       enabled: !element.matches(':disabled') && element.getAttribute('aria-disabled') !== 'true',
@@ -269,7 +268,7 @@ async function find(target: Target, lang: Locale, usable: (element: Element) => 
   const end = performance.now() + FIND_MS;
   for (;;) {
     signal?.throwIfAborted();
-    const found = [...accessible(document.body, kind === 'text')].filter((one) => (!allowed || allowed.includes(one.kind)) && fits(labelOf(one.element, one.kind)) && usable(one.element));
+    const found = [...accessible(document.body, kind === 'text')].filter((one) => (!allowed || allowed.includes(one.kind)) && fits(labelOf(one.element)) && usable(one.element));
     // The tab bar is the lowest of what has tabs.
     const element = kinds ? found.at(-1) : found[index];
     if (element) return element.element;

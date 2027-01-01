@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { MoodleFile } from '../../lib/demo';
 import { picturesLater } from '../../lib/background';
 import { later } from '../../lib/later';
+import { withMark } from '../../lib/phoneState';
 import { busy } from '../../lib/springs';
 import { useShows } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
@@ -21,9 +22,9 @@ const loadText = async (src: string) => (await fetch(src)).text();
 const READS = /\.(csv|txt)$/i;
 const loadPicture = (src: string) => Object.assign(new Image(), { src }).decode();
 
-/** Opens a file over the whole screen, once it is read: source code as text, an archive as its list, any other as its picture. */
 /** `picture`: the address of one that the visitor picked. */
 type Shown = Pick<MoodleFile, 'name' | 'body' | 'entries'> & { picture?: string };
+/** Opens a file over the whole screen, once it is read: source code as text, an archive as its list, any other as its picture. */
 export function useShowFile(): (file: Shown) => void {
   const { sheet } = useOverlays();
   const reading = useRef(false);
@@ -62,7 +63,7 @@ export function useFiles() {
   return {
     has: (item: FileRef) => downloads.has(fileKey(item)),
     download,
-    remove: (item: FileRef) => setDownloads((all) => new Set([...all].filter((key) => key !== fileKey(item)))),
+    remove: (item: FileRef) => setDownloads((all) => withMark(all, fileKey(item), false)),
     open: (item: FileRef) => {
       download(item);
       show(item.file);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTakePointers, useTrack } from './gesture';
 import { useLatest } from './latest';
 import { prefersReducedMotion } from './springs';
@@ -23,10 +23,11 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
   const track = useTrack();
 
   const rows = () => [...(list.current?.querySelectorAll<HTMLElement>('[data-reorder]') ?? [])];
-  const follow = useCallback(() => {
-    const row = rows().find((one) => one.dataset.reorder === dragged);
+  const rowOf = (id: string) => rows().find((one) => one.dataset.reorder === id);
+  const follow = (id: string) => {
+    const row = rowOf(id);
     if (row) row.style.translate = `0 ${finger.current.top + finger.current.y - finger.current.from - row.offsetTop}px`;
-  }, [dragged]);
+  };
 
   // Every row that another order puts elsewhere glides there from where it was.
   useLayoutEffect(() => {
@@ -38,7 +39,7 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
       if (dragged === null || id === dragged || was === undefined || Math.abs(was - now) < 1 || prefersReducedMotion()) continue;
       row.animate([{ transform: `translateY(${was - now}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
     }
-    if (dragged !== null) follow();
+    if (dragged !== null) follow(dragged);
   });
 
   // A finger with a row neither scrolls the page nor moves the sheet. A browser asks only listeners
@@ -62,7 +63,7 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
     let lifted = false;
     let last = clientY;
     const lift = () => {
-      const row = rows().find((one) => one.dataset.reorder === id);
+      const row = rowOf(id);
       if (!row) return stop();
       lifted = holds.current = true;
       take(pointerId);
@@ -79,15 +80,14 @@ export function useReorder(onMove: (id: string, y: number, rows: { id: string; m
         const box = one.getBoundingClientRect();
         return { id: one.dataset.reorder!, middle: box.top + box.height / 2 };
       });
-      const row = rows().find((one) => one.dataset.reorder === id);
-      if (row) row.style.translate = `0 ${finger.current.top + finger.current.y - finger.current.from - row.offsetTop}px`;
+      follow(id);
       move.current(id, e.clientY, others);
     };
     const ended = (e?: PointerEvent) => {
       clearTimeout(timer);
       if (!e || !lifted) return;
       holds.current = false;
-      const row = rows().find((one) => one.dataset.reorder === id);
+      const row = rowOf(id);
       if (!row || prefersReducedMotion()) {
         if (row) row.style.translate = '';
         return setDragged(null);

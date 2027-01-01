@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Locale } from './i18n';
 import { demo, text } from './demo';
-import { phoneState } from './phoneState';
+import { phoneState, withMark } from './phoneState';
 import { comingDay, fnv1a, PALETTE } from './schedule';
 import { MINUTE_MS, minutesOf } from './time';
 
@@ -56,7 +56,7 @@ export function useClubSubscriptions(): ClubSubscriptions {
     color: (id) => colors[id] ?? clubColor(id),
     setColor: (id, color) => set((all) => ({ ...all, colors: { ...all.colors, [id]: color } })),
     ignored,
-    ignore: (activity, on) => set((all) => ({ ...all, ignored: new Set(on ? [...all.ignored, activity] : [...all.ignored].filter((id) => id !== activity)) })),
+    ignore: (activity, on) => set((all) => ({ ...all, ignored: withMark(all.ignored, activity, on) })),
   }), [ids, colors, ignored, set]);
 }
 

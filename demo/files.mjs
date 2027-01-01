@@ -6,7 +6,7 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 const svg = (width, height, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/>${body}</svg>\n`;
 /** WebKit and PDFKit put a text on whole pixels, not always on the same one: this much further, it is. */
 const pixelOf = (x, y) => [x + 0.06, y + 0.045].map((at) => +at.toFixed(3));
-const label = (x, y, size, text, more = '', font = 'Helvetica, Arial, sans-serif') => `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" xml:space="preserve"${more}>${escape(text)}</text>`;
+const label = (x, y, size, body, more = '', font = 'Helvetica, Arial, sans-serif') => `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" xml:space="preserve"${more}>${body}</text>`;
 
 /** A PDF's string: in its brackets with escapes, or as the two-byte codes of a Chinese font. */
 const unescaped = (text) => text.replace(/\\(.)/g, '$1');
@@ -33,7 +33,7 @@ export function pdfToSvg(data) {
       const own = `${run.chinese ? ` font-family="${CHINESE}"` : ''}${run.fill === first.fill ? '' : ` fill="${run.fill}"`}${run.size === first.size ? '' : ` font-size="${run.size}"`}`;
       return own ? `<tspan${own}>${escape(run.text)}</tspan>` : escape(run.text);
     }).join('');
-    out += label(...pixelOf(at[0], height - at[1]), first.size, '', more, font).replace('></text>', () => `>${body}</text>`);
+    out += label(...pixelOf(at[0], height - at[1]), first.size, body, more, font);
     runs = [];
   };
   const points = () => stack.map((value, index) => +(index % 2 ? height - value : value).toFixed(2)).join(' ');
@@ -83,7 +83,7 @@ export function pdfToSvg(data) {
 const THIN = { sp: 0.7, cxnSp: 0.9 };
 
 /** The first slide of a presentation as simple as the demo's: boxes with a text, and arrows. */
-export function slideToSvg(entries) {
+function slideToSvg(entries) {
   const read = (name) => entries.find((entry) => entry.name === name).data.toString();
   const points = (value) => Number(value) / 12700;
   const [, width, height] = read('ppt/presentation.xml').match(/<p:sldSz cx="(\d+)" cy="(\d+)"/).map(points);
@@ -108,13 +108,9 @@ export function slideToSvg(entries) {
 }
 
 /** The numbers of a sheet's first page as the grid iOS makes of them, in its web page of 980 px. */
-export function sheetToSvg(entries) {
+function sheetToSvg(entries) {
   const sheet = entries.find(({ name }) => name === 'xl/worksheets/sheet1.xml').data.toString();
   const rows = [...sheet.matchAll(/<row [^>]*>(.*?)<\/row>/gs)].map(([, row]) => [...row.matchAll(/<v>([^<]*)<\/v>/g)].map(([, value]) => value));
-  return gridToSvg(rows);
-}
-
-function gridToSvg(rows) {
   const [wide, high] = [64, 17.6];
   const cells = rows.flatMap((row, y) => row.map((value, x) =>
     `<rect x="${x * wide + 0.75}" y="${(y * high + 0.75).toFixed(2)}" width="${wide}" height="${high}" fill="none" stroke="#d0d0de" stroke-width="1.5"/>${label((x + 1) * wide - 2, ((y + 1) * high - 3.6).toFixed(2), 12.6, value, ' text-anchor="end"', 'Verdana, sans-serif')}`));

@@ -53,7 +53,6 @@
 .moodle-rows { overflow: hidden; }
 .moodle-body > .nothing-found { margin: 10.33px -16px 0; }
 .moodle-body > .nothing-found:lang(en) { margin-top: 11px; }
-.discussions-list .nothing-found:lang(zh) { margin-top: 10.33px; }
 .files-list .nothing-found.nothing-found { margin-top: -5px; }
 .files-list .nothing-found.nothing-found:lang(en) { margin-top: -4.33px; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
@@ -126,7 +125,7 @@
 .member-cut { display: block; }
 .member-email { position: relative; align-self: flex-start; font-size: 10.34px; line-height: 12.33px; color: transparent; white-space: nowrap; }
 .member-email::after { content: attr(data-shown); position: absolute; top: 0; right: 0; color: var(--accent); font-size: 17px; line-height: var(--line-height); }
-.member-hold { bottom: 34px; }
+.mail-bottom.member-hold { bottom: 34px; }
 .member-about { width: 100%; text-align: left; }
 .member-interests { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
 /* This symbol's button is narrower alone than others are. */
@@ -184,8 +183,7 @@
 .preview-page img { display: block; background: #fff; }
 /* PDFKit shows the page between two pixels; only a layer lies there. */
 .preview-pdf img { box-shadow: 0 0 7px rgb(0 0 0 / 0.09), 0 0 36px rgb(0 0 0 / 0.02); will-change: transform; translate: -0.05px -0.22px; }
-/* A picture stands in the middle, on the theme's own ground. */
-.sheet:has(> .preview-picture) { --sheet-bg: light-dark(#fff, #000); }
+/* A picture stands in the middle. */
 .preview.preview-picture .preview-page { padding: 0; }
 /* An Office file is a web page to iOS: light in both themes, from the top, with a bar that shows its line. */
 .preview.preview-office { --ground: #fff; --band: rgb(255 255 255 / 0.75); }

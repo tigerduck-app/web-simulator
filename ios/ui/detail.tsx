@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useMotionValue, useTransform } from 'motion/react';
 import { useHold } from '../lib/gesture';
 import { fit, type Fit } from '../lib/fit';
@@ -112,13 +112,13 @@ export function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** A value that a tap copies; `hint` says so to who does not see it. Nothing here writes to the visitor's clipboard. */
-export function CopyValue({ label, value, toast, hint, children }: { label: string; value: string; toast: string; hint: string; children: ReactNode }) {
+/** One that a tap copies; `hint` says so to who does not see it. Nothing here writes to the visitor's clipboard. */
+export function CopyFact({ label, value, toast, hint }: { label: string; value: string; toast: string; hint: string }) {
   const overlays = useOverlays();
-  if (!value) return children;
+  if (!value) return <Fact label={label} value="—" />;
   return (
     <Pressable className="detail-copy" aria-label={`${label}, ${value}`} aria-description={hint} onClick={() => overlays.toast(toast)}>
-      {children}
+      <Fact label={label} value={value} />
     </Pressable>
   );
 }

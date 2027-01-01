@@ -3,6 +3,7 @@ import { useMotionValue } from 'motion/react';
 import { calendarEvents, type CalendarEvent } from '../../lib/academicCalendar';
 import { assignments } from '../../lib/assignments';
 import { k, useLocale } from '../../lib/i18n';
+import { withMark } from '../../lib/phoneState';
 import { animateFrom, spring } from '../../lib/springs';
 import { DAY_MS, dayLabel, hhmm, monthText, spokenDay, spokenFullDay, spokenMonth, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { Disclosure } from '../../ui/controls';
@@ -58,7 +59,6 @@ export default function CalendarScreen({ embedded }: { embedded?: boolean }) {
     }
     return days;
   }, [events]);
-
 
   // What is under the grid slides to its new place when a month has more weeks or fewer.
   const shift = useMotionValue(0);
@@ -185,7 +185,7 @@ function EventRow({ event, opens }: { event: CalendarEvent; opens?: boolean }) {
           <Toggle
             label={t('calendar_holiday_notify_title')}
             on={classes.has(event.holiday)}
-            onChange={(on) => setClasses((now) => new Set(on ? [...now, event.holiday!] : [...now].filter((id) => id !== event.holiday)))}
+            onChange={(on) => setClasses((now) => withMark(now, event.holiday!, on))}
           />
         </>
       )}

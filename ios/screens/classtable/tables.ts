@@ -198,17 +198,16 @@ export function useSchoolCourses(term: Term | null = null): DemoCourse[] {
   }, [deleted, relabeled, locale, term]);
 }
 
+/** A course in its color, or in its own place of the palette without one. */
+const colored = (course: DemoCourse, color?: string): DemoCourse => ({ ...course, colorHex: color ?? unusedColor(course.courseNo, new Set()) });
+
 /** The same courses, as renamed and recolored here. */
 export function useOwnCourses(term: Term | null = null): DemoCourse[] {
   const [{ names, colors }] = store.useValue();
   const { locale } = useLocale();
   const courses = useSchoolCourses(term);
   return useMemo(
-    () => courses.map((course) => ({
-      ...course,
-      name: names[course.courseNo]?.[locale] ?? course.name,
-      colorHex: colors[course.courseNo] ?? unusedColor(course.courseNo, new Set()),
-    })),
+    () => courses.map((course) => ({ ...colored(course, colors[course.courseNo]), name: names[course.courseNo]?.[locale] ?? course.name })),
     [courses, names, colors, locale]
   );
 }
@@ -217,7 +216,7 @@ export function useOwnCourses(term: Term | null = null): DemoCourse[] {
 export function useWithdrawnCourses(term: Term | null): DemoCourse[] {
   const [{ deleted, colors }] = store.useValue();
   return useMemo(
-    () => taken(term).filter(({ courseNo, withdrawn }) => withdrawn && !deleted.has(courseNo)).map((course) => ({ ...course, colorHex: colors[course.courseNo] ?? unusedColor(course.courseNo, new Set()) })),
+    () => taken(term).filter(({ courseNo, withdrawn }) => withdrawn && !deleted.has(courseNo)).map((course) => colored(course, colors[course.courseNo])),
     [term, deleted, colors]
   );
 }
@@ -232,9 +231,9 @@ export function useCourseName({ courseNo, courseName }: Assignment): string {
 /** Someone else's courses: a pen pal's in the colors they gave them, a classmate's in the student's own. */
 export function coursesOf(id: string, colors: Readonly<Record<string, string>>): DemoCourse[] {
   const penPal = penPalData(id);
-  if (penPal) return (penPal.courses ?? []).map((course) => ({ ...course, colorHex: course.colorHex ?? unusedColor(course.courseNo, new Set()) }));
+  if (penPal) return (penPal.courses ?? []).map((course) => colored(course, course.colorHex));
   const courses = demo.classmates?.find(({ studentId }) => studentId === id)?.courses ?? [];
-  return courses.map((course) => ({ ...course, colorHex: colors[course.courseNo] ?? unusedColor(course.courseNo, new Set()) }));
+  return courses.map((course) => colored(course, colors[course.courseNo]));
 }
 
 const TERMS_LISTED = 4;

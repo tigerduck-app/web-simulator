@@ -3,7 +3,7 @@ import type { MotionValue } from 'motion/react';
 import { useLatest } from '../lib/latest';
 
 type Live = number | string | MotionValue<number> | MotionValue<string>;
-const STYLES = ['x', 'y', 'scale', 'opacity', 'width', 'height', 'top', 'left', 'borderRadius', 'transformOrigin', 'filter'] as const;
+const STYLES = ['x', 'y', 'scale', 'opacity', 'width', 'height', 'left', 'borderRadius'] as const;
 type Styles = Partial<Record<(typeof STYLES)[number], Live>>;
 
 const isLive = (value: Live | undefined): value is MotionValue => typeof value === 'object';

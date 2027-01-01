@@ -15,9 +15,9 @@ const SWELL_LEFT = [0, 0.69, 1.65, 2.7, 3.85, 5.1, 5.85, 6.08, 6.1, 6.04, 5.92, 
 /** How much of the thumb's own colour is left. */
 const FILL = [1, 0.74, 0.71, 0.66, 0.48, 0.3, 0.18, 0.1, 0.06, 0.02, 0, 0, 0, 0, 0, 0, 0.03, 0.12, 0.22, 0.3, 0.4, 0.48, 0.56, 0.64, 0.7, 0.72, 0.72, 0.72, 0.72, 0.73, 0.75, 0.78, 0.81, 0.85, 0.89, 0.92, 0.95, 0.97, 0.98, 1];
 
-/** A tap on a tab: when the drop begins to settle, and every 60th of a second its sides, how far it reaches above and
- * below the tab in points, and how far the whole bar swells with it. */
-/** `up` is when the finger's effect ends, `greys` when the glass begins to turn into the grey of the chosen tab. */
+/** A tap on a tab: `up` is when the finger's effect ends and the drop begins to settle, `greys` when the glass begins to turn into the
+ * grey of the chosen tab, and the lists are every 60th of a second its sides, how far it reaches above and below the tab in points, and
+ * how far the whole bar swells with it. */
 interface Tap { up: number; greys: number; lead: number[]; trail: number[]; swell: number[]; bar: number[] }
 /*
  * The tab bar's drop, which shows what lies under it in the accent colour. It flattens as it stretches. Measured from
@@ -88,11 +88,11 @@ export const END = 0.967;
 export interface Sides { left: number; right: number }
 
 /** The drop on its way between two places, `seconds` after the touch. */
-export function between(from: Sides, to: Sides, seconds: number): Sides {
+export function between(from: Sides, to: Sides, seconds: number, lead = LEAD, trail = TRAIL): Sides {
   const right = to.left + to.right >= from.left + from.right;
   return {
-    left: from.left + (to.left - from.left) * at(right ? TRAIL : LEAD, seconds),
-    right: from.right + (to.right - from.right) * at(right ? LEAD : TRAIL, seconds),
+    left: from.left + (to.left - from.left) * at(right ? trail : lead, seconds),
+    right: from.right + (to.right - from.right) * at(right ? lead : trail, seconds),
   };
 }
 
@@ -122,14 +122,7 @@ export const dropLetsGo = (seconds: number) => ({ reach: at(REACH_LEFT, seconds)
 export const look = (seconds: number, left: boolean) => ({ swell: at(left ? SWELL_LEFT : SWELL, seconds), fill: at(FILL, seconds) });
 
 /** Without a tap it is under a finger that stays. */
-export function tabBetween(from: Sides, to: Sides, seconds: number, tap?: Tap): Sides {
-  const [first, second] = tap ? [tap.lead, tap.trail] : [HELD_LEAD, HELD_TRAIL];
-  const right = to.left + to.right >= from.left + from.right;
-  return {
-    left: from.left + (to.left - from.left) * at(right ? second : first, seconds),
-    right: from.right + (to.right - from.right) * at(right ? first : second, seconds),
-  };
-}
+export const tabBetween = (from: Sides, to: Sides, seconds: number, tap?: Tap) => between(from, to, seconds, tap?.lead ?? HELD_LEAD, tap?.trail ?? HELD_TRAIL);
 export const tabEnd = (tap: Tap) => (tap.lead.length - 1) * FRAME;
 export const tabLook = (tap: Tap, seconds: number) => ({
   height: 2 * at(tap.swell, seconds),
