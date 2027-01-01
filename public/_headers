@@ -18,6 +18,8 @@
 # A host may draw a picture into a canvas of its own.
 /ios/posters/*
   Access-Control-Allow-Origin: *
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
 /ios/version.json
   Access-Control-Allow-Origin: *
 /android/posters/*

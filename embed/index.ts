@@ -60,6 +60,8 @@ export class TigerDuckSimulator extends HTMLElement {
   #owesReady = false;
   /** It shows, on its way to the screen, and takes no touch yet. */
   #playing = false;
+  /** Whether its visitor has used it, and it may show something else than it was told. */
+  #used = false;
   #changes = 0;
   /** The one it was put on the page with: another one is another phone, and changes nothing until it is put there again. */
   #platform = 'ios';
@@ -153,7 +155,12 @@ export class TigerDuckSimulator extends HTMLElement {
   }
 
   attributeChangedCallback(name: string, last: string | null, value: string | null) {
-    if (!this.isConnected || last === value) return;
+    if (!this.isConnected) return;
+    if (last === value) {
+      // Asked for its screen again, one that was used goes back to it.
+      if (name !== 'screen' || !this.#used) return;
+      this.#told.screen = '';
+    }
     this.#show();
     if (name === 'theme') {
       this.#send({ type: MARK, theme: this.#state.theme });
@@ -245,6 +252,7 @@ export class TigerDuckSimulator extends HTMLElement {
     iframe.src = url.href;
     if (focus) iframe.addEventListener('load', () => iframe.focus({ preventScroll: true }), { once: true });
     this.#iframe = iframe;
+    this.#used = false;
     this.#turn = 0;
     this.toggleAttribute('data-running', true);
     this.#stage.insertBefore(iframe, this.#button);
@@ -332,6 +340,7 @@ export class TigerDuckSimulator extends HTMLElement {
       this.#catchUp();
       return;
     }
+    if (name === 'touched') this.#used = true;
     this.dispatchEvent(new Event(name));
   };
 }

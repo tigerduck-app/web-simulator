@@ -163,6 +163,22 @@ check('stays as it is when its host asks for the same again', async (t) => {
   assert.equal(hid, false);
 });
 
+check('goes back to its screen, in the same phone, when its host asks for it again after a touch', async (t) => {
+  const page = await host(t, '?lang=en&screen=library');
+  const frame = await simulator(page);
+  await frame.evaluate(() => (window.same = true));
+  for (let times = 0; times < 2; times++) {
+    await page.waitForTimeout(400);
+    await frame.getByRole('tab', { name: 'Home' }).tap();
+    await frame.waitForFunction(() => /Home/.test(document.querySelector('.tabbar-tab[aria-selected="true"]').textContent));
+    await page.evaluate(() => (window.told.length = 0));
+    await ask(page, { screen: 'library' });
+    await ready(page, SOON);
+    assert.match(await tabOf(frame), /Library/);
+    assert.equal(await frame.evaluate(() => window.same), true);
+  }
+});
+
 check('tells of its first screen although its host changed its mind while it was out of sight', async (t) => {
   const page = await open(t);
   // It comes up only after its host went away.
