@@ -1,11 +1,12 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { JSAnimation } from 'motion/react';
 import { clubOccurrences, useClubSubscriptions, type ClubOccurrence } from '../../lib/clubs';
 import { isClassDay } from '../../lib/academicCalendar';
+import { moveBelow } from '../../lib/fold';
 import { usePan } from '../../lib/gesture';
 import { useLocale } from '../../lib/i18n';
 import { useLatest } from '../../lib/latest';
-import { BOUNCY, CALM, useListMotion } from '../../lib/listMotion';
+import { BOUNCY, CALM, DEFAULT, useListMotion } from '../../lib/listMotion';
 import { useNumericText } from '../../lib/numericText';
 import { changedRoom, isAssessment, meetingsAround, tint, type Meeting } from '../../lib/schedule';
 import { prefersReducedMotion, spring } from '../../lib/springs';
@@ -37,6 +38,7 @@ const LAYS_AGAIN = 21 * DAY_MS;
 /** How high the classes stand on the track, together where they overlap. */
 const HIGH = 20;
 const DOUBLE_TAP_MS = 350;
+const SHRINKS_AFTER_MS = 1000;
 
 function around(items: TimeItem[], at: number): { items: TimeItem[]; dim: boolean } {
   const current = items.filter((item) => item.start <= at && at < item.end);
@@ -46,11 +48,8 @@ function around(items: TimeItem[], at: number): { items: TimeItem[]; dim: boolea
   return { items: [previous, next].filter((item) => item !== undefined), dim: true };
 }
 
-/** What the app compares to see whether its cards changed: of a class only which one it is, not its name or room. */
-const cardsOf = ({ items, dim }: { items: TimeItem[]; dim: boolean }) => JSON.stringify([dim, items.map((item) => (isClub(item) ? item : item.id))]);
-
 /** Home's time machine: the class at a moment, and a track to drag through the days around it. */
-export function TimeSlider({ now, opened, onOpen }: { now: number; opened: number; onOpen: (item: TimeItem) => void }) {
+export function TimeSlider({ now, onOpen }: { now: number; onOpen: (item: TimeItem) => void }) {
   const { t, locale } = useLocale();
   const { settings } = useSettings();
   const clubs = useClubSubscriptions();
@@ -105,24 +104,32 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
   };
 
   const shown = around(items, selected);
-  // So a course renamed elsewhere keeps its old name here until other classes show, the minute changes or Home opens a page. Its color the app looks up as it draws.
-  const drawnFor = [cardsOf(shown), now, opened, locale].join();
-  const cards = useRef({ drawnFor, items: shown.items });
-  if (cards.current.drawnFor !== drawnFor) cards.current = { drawnFor, items: shown.items };
   const row = useRef<HTMLDivElement>(null);
   // A card never moves: with another number of them or in another place it is a new one, which fades in over the old, as in the app.
-  const keys = cards.current.items.map((item, order) => [shown.dim, shown.items.length, order, nameOf(item)].join());
+  const keys = shown.items.map((item, order) => [shown.dim, shown.items.length, order, nameOf(item)].join());
   useListMotion(row, keys.join(), 'data-card', CALM);
-  // The app's EqualHeightHStack: the cards keep the height of the highest there was, until Home goes.
+  // The app's EqualHeightHStack: the cards keep the height of the highest there was for a second after lower ones took their place.
   const shows = useShows();
+  const lower = useRef({ height: 0, timer: 0 });
   useLayoutEffect(() => {
     const box = row.current;
     if (!box) return;
+    const kept = parseFloat(box.style.minHeight || '0');
+    box.style.minHeight = '';
+    const height = parseFloat(getComputedStyle(box).height) || 0;
+    const shrinks = shows && kept > height + 0.02 && document.documentElement.dataset.instant === undefined;
     // An invisible page measures nothing.
-    const height = shows ? parseFloat(getComputedStyle(box).height) || 0 : 0;
-    // A browser rounds what it is given down, which would take a little more with each drawing.
-    if (!shows || height > parseFloat(box.style.minHeight || '0') + 0.02) box.style.minHeight = shows ? `${height}px` : '';
+    if (shows) box.style.minHeight = `${shrinks ? kept : height}px`;
+    if (shrinks && lower.current.timer && lower.current.height === height) return;
+    clearTimeout(lower.current.timer);
+    const shrink = () => {
+      lower.current.timer = 0;
+      box.style.minHeight = `${height}px`;
+      if (!prefersReducedMotion()) moveBelow(box, kept - height, 0, DEFAULT);
+    };
+    lower.current = { height, timer: shrinks ? window.setTimeout(shrink, SHRINKS_AFTER_MS) : 0 };
   }, [shows, keys.join(), locale]);
+  useEffect(() => () => clearTimeout(lower.current.timer), []);
   const place = (time: number) => WIDTH / 2 + xFor(anchors, time) - xFor(anchors, selected);
   const shift = WIDTH / 2 - xFor(anchors, selected);
   const ticks = marks.filter(({ x }) => x + shift > -10 && x + shift < WIDTH + 10);
@@ -146,7 +153,7 @@ export function TimeSlider({ now, opened, onOpen }: { now: number; opened: numbe
       ) : (
         <>
           <div ref={row} className="slider-cards">
-            {cards.current.items.map((item, order) => <TimeCard key={keys[order]} id={keys[order]} item={{ ...item, color: shown.items[order].color }} now={now} dim={shown.dim} onOpen={() => onOpen(shown.items[order])} />)}
+            {shown.items.map((item, order) => <TimeCard key={keys[order]} id={keys[order]} item={item} now={now} dim={shown.dim} onOpen={() => onOpen(item)} />)}
           </div>
           <div ref={time} className="slider-time caption semibold" aria-hidden="true"><div data-numeric="">{label}</div></div>
           <div

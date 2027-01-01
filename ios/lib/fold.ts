@@ -2,6 +2,19 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { prefersReducedMotion } from './springs';
 
+/** `part` and what it lies in, up to the page's content. */
+function* around(part: HTMLElement) {
+  for (let at = part; !at.matches('.page-content') && at.parentElement; at = at.parentElement) yield at;
+}
+
+/** All that is below `part` on its page goes from `from` points under its place to `to`. */
+export const moveBelow = (part: HTMLElement, from: number, to: number, timing: KeyframeAnimationOptions): Animation[] =>
+  [...around(part)].flatMap((at) => {
+    const moves: Animation[] = [];
+    for (let next = at.nextElementSibling; next; next = next.nextElementSibling) moves.push(next.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], timing));
+    return moves;
+  });
+
 /**
  * Folds `by` points at the end of `part` away, or out, in SwiftUI's easeInOut(duration: 0.25): all that is
  * below moves with its edge, and the cards around it are cut there. `done` hears it before the parts are free.
@@ -10,21 +23,15 @@ function fold(part: HTMLElement, by: number, opens: boolean, done: () => void) {
   const [from, to] = opens ? [by, 0] : [0, by];
   const timing: KeyframeAnimationOptions = { duration: 250, easing: 'ease-in-out', fill: 'forwards' };
   const cut = (at: HTMLElement, hidden: number) => `inset(-12px -12px ${hidden}px${at.matches('.card') ? ' round 18px' : ''})`;
-  const moves: Animation[] = [];
-  for (let at = part; !at.matches('.page-content') && at.parentElement; at = at.parentElement) {
-    moves.push(at.animate([{ clipPath: cut(at, from) }, { clipPath: cut(at, to) }], timing));
-    for (let next = at.nextElementSibling; next; next = next.nextElementSibling) {
-      moves.push(next.animate([{ transform: `translateY(${-from}px)` }, { transform: `translateY(${-to}px)` }], timing));
-    }
-  }
+  const moves = [...around(part)].map((at) => at.animate([{ clipPath: cut(at, from) }, { clipPath: cut(at, to) }], timing)).concat(moveBelow(part, -from, -to, timing));
   void Promise.allSettled(moves.map((move) => move.finished)).then(() => {
     done();
     for (const move of moves) move.cancel();
   });
 }
 
-/** Whether what `part` can unfold shows, and what turns that around, which says whether it does: it waits for the last turn to end. */
-export function useFold(part: RefObject<HTMLElement | null>): [boolean, () => boolean] {
+/** Whether what `part` can unfold shows, and what turns that around, once the last turn has ended. */
+export function useFold(part: RefObject<HTMLElement | null>): [boolean, () => void] {
   const [open, setOpen] = useState(false);
   const closed = useRef(0);
   const moving = useRef(false);
@@ -34,18 +41,17 @@ export function useFold(part: RefObject<HTMLElement | null>): [boolean, () => bo
     fold(part.current!, part.current!.offsetHeight - closed.current, true, () => (moving.current = false));
   }, [open, part]);
   const turn = () => {
-    if (moving.current) return false;
+    if (moving.current) return;
     if (!open) closed.current = part.current!.offsetHeight;
     if (!open || prefersReducedMotion()) {
       setOpen(!open);
-      return true;
+      return;
     }
     moving.current = true;
     fold(part.current!, part.current!.offsetHeight - closed.current, false, () => {
       moving.current = false;
       flushSync(() => setOpen(false));
     });
-    return true;
   };
   return [open, turn];
 }

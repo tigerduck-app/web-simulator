@@ -52,12 +52,12 @@
 .home-filter + .home-row .home-assignment::after { top: -7.4px; }
 .home-row:last-child .home-assignment::after { bottom: 0; }
 .home-assignment { --lift-blur: 0 0 38px; --lift-shade: 0.288; position: relative; width: 370px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
-/* A Spacer of 4 pt at least, and as much again on each of its sides. */
-.home-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+/* A Spacer of 4 pt at least, and as much again on each of its sides; without a time after it only on one. */
+.home-line { display: flex; align-items: center; gap: 12px; }
+.home-line > :first-child { margin-right: auto; }
 .home-line > :last-child { flex: none; }
-.home-single { display: flex; justify-content: space-between; align-items: center; gap: 28.5px; }
-.home-single > :first-child { min-width: 0; display: grid; gap: 2px; }
-.home-single > .caption { flex: none; }
+.home-line > i { margin-left: -4px; }
+.home-line.caption { align-items: baseline; gap: 16px; }
 .home-name { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 /* Drawn out, an action keeps further from the row. */
 .home-row .swipe-action > button { width: calc(100% - max(0px, (100% - 50px) * 0.027)); }
@@ -75,10 +75,12 @@
 [data-preset='iosInspired'] .home-assignment::after { inset-block: 0.6px 0; }
 [data-preset='iosInspired'] .home-assignment::before { content: ''; position: absolute; z-index: -1; inset: -18px 0; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: linear-gradient(var(--separator) 0 0) 16px calc(100% - 18px) / 100% 0.33px no-repeat, var(--grouped); box-shadow: var(--edge); clip-path: inset(18px 0); }
 [data-preset='iosInspired'] .menu-lifted > .home-assignment.card { background: var(--bg); }
+[data-preset='iosInspired'] .home-assignment[data-first] > .ribbon { border-top-right-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); }
 [data-preset='iosInspired'] .home-assignment[data-first]::before { top: 0; clip-path: inset(0 0 18px); }
 [data-preset='iosInspired'] .home-assignment[data-last]::before { bottom: 0; background: var(--grouped); clip-path: inset(18px 0 0); }
 [data-preset='iosInspired'] .home-assignment[data-first][data-last]::before { clip-path: none; }
 .home-assignment { isolation: isolate; }
+.home-assignment > .ribbon { border-top-right-radius: inherit; corner-shape: inherit; }
 .home-assignment .disclosure { position: absolute; left: auto; right: 16px; top: 50%; translate: 0 -50%; }
 [data-under-sheet] .slider-card { --tint-spread: 0.34px; }
 [data-under-sheet] .slider-card::before { background: rgb(0 0 0 / 0.045); box-shadow: 0 0 0 0.34px rgb(0 0 0 / 0.14); }

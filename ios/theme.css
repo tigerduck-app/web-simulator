@@ -43,6 +43,9 @@
   --indigo: #6155f5;
   --red-text: #d70015;
   --change-ink: #7c2d12;
+  --ribbon-done: #7cc49a;
+  --ribbon-late: #f2be5c;
+  --ribbon-overdue: #e88b82;
   --assessment: #a8473f;
   --tint-green: #196f3d;
   --tint-blue: #216794;
@@ -95,6 +98,9 @@
   --indigo: #6d7cff;
   --red-text: #ff7a72;
   --change-ink: #fdba74;
+  --ribbon-done: #5fa97f;
+  --ribbon-late: #d6a347;
+  --ribbon-overdue: #cf7067;
   --assessment: #efaaa2;
   --tint-green: #2ecc71;
   --tint-blue: #3498db;

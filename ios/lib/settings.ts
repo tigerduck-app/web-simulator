@@ -13,6 +13,8 @@ export interface MuteRule {
 /** What the settings pages and the page menus switch, at the demo account's start. */
 const DEFAULTS = {
   invertSlider: false,
+  /** The demo account has no score for Home to show. */
+  assignmentScores: false,
   assignmentReminders: true,
   liveActivity: true,
   mailSignedIn: true,

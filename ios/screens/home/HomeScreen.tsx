@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { isInSession } from '../../lib/academicCalendar';
-import { assignments, IgnoredAssignments, IgnoredCourses, type Assignment } from '../../lib/assignments';
+import { assignments, IgnoredAssignments, IgnoredCourses, ReadSubmissions, type Assignment } from '../../lib/assignments';
 import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
+import { demoTime } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { later } from '../../lib/later';
 import { SNAPPY, useListMotion } from '../../lib/listMotion';
@@ -13,11 +14,11 @@ import { Disclosure, HeaderIcon, HeaderMenu, SectionHeader, Segmented } from '..
 import { EmptyState } from '../../ui/EmptyState';
 import { sf } from '../../ui/Icon';
 import { LinesSpan, setLine } from '../../ui/Lines';
-import { useJoined } from '../../ui/list';
 import { useNav } from '../../ui/NavStack';
 import type { MenuSection } from '../../ui/overlays';
 import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
+import { Ribbon, type Standing } from '../../ui/Ribbon';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { useCourseName } from '../classtable/tables';
 import { useOpenClub } from '../clubs/ClubSheet';
@@ -54,7 +55,6 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const { t, locale } = useLocale();
   const now = useNow();
   const [chosen, setFilter] = HomeFilter.useValue();
-  const [opened, setOpened] = useState(0);
   const [marked, setMarked] = IgnoredAssignments.useValue();
   const { settings, set } = useSettings();
   const openClub = useOpenClub();
@@ -77,10 +77,9 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const filter = filters.includes(chosen) ? chosen : 'all';
   useEffect(() => setFilter(filter), [filter, setFilter]);
   const list = useRef<HTMLDivElement>(null);
-  // With all of them shown, what is due comes first, the soonest on top, then what is past, the latest on top.
-  const shown = filter === 'all'
-    ? [...all.filter((item) => item.due > now), ...all.filter((item) => item.due <= now).sort((a, b) => b.due - a.due)]
-    : all.filter((item) => (filter === 'ignored' ? isIgnored(item) : !item.submitted && !isIgnored(item)));
+  const wanted = all.filter((item) => filter === 'all' || (filter === 'ignored' ? isIgnored(item) : !item.submitted && !isIgnored(item)));
+  // But for what is left to do, what is due comes first, the soonest on top, then what is past, the latest on top.
+  const shown = filter === 'incomplete' ? wanted : [...wanted.filter((item) => item.due >= now), ...wanted.filter((item) => item.due < now).sort((a, b) => b.due - a.due)];
   useListMotion(list, shown.map(({ id }) => id).join(), 'data-item', SNAPPY);
   // Neither a submitted assignment nor one that its course ignores takes a mark.
   const rowActions = (item: Assignment) => {
@@ -135,9 +134,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
           {section.type === 'todayCourses' ? (
             <TimeSlider
               now={now}
-              opened={opened}
               onOpen={(item) => {
-                setOpened(opened + 1);
                 if ('clubId' in item) openClub(item);
                 else openCourse(item.course, item);
               }}
@@ -155,10 +152,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
             {shown.map((item, i) => (
               <SwipeRow key={item.id} item={item.id} className="home-row" trailing={rowActions(item)}>
                 <ContextMenu sections={() => rowMenu(item)}>
-                  <AssignmentRow item={item} first={!i} last={i === shown.length - 1} now={now} ignored={isIgnored(item)} onClick={() => {
-                    setOpened(opened + 1);
-                    nav.push(<AssignmentPage assignment={item} from={t('feature_home')} />);
-                  }} />
+                  <AssignmentRow item={item} first={!i} last={i === shown.length - 1} now={now} ignored={isIgnored(item)} onClick={() => nav.push(<AssignmentPage assignment={item} from={t('feature_home')} />)} />
                 </ContextMenu>
               </SwipeRow>
             ))}
@@ -183,52 +177,39 @@ export function relative(t: ReturnType<typeof useLocale>['t'], ms: number): stri
   return t('assignment_time_minutes_with_suffix', Math.max(1, minutes), suffix);
 }
 
+const STATUS: Record<Standing, string> = {
+  submitted: k('assignment_status_submitted'),
+  submittedLate: k('assignment_status_submitted_late'),
+  overdue: k('assignment_status_overdue'),
+  ignored: k('assignment_filter_ignored'),
+};
+
 function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Assignment; first: boolean; last: boolean; now: number; ignored: boolean; onClick: () => void }) {
   const { t, locale } = useLocale();
-  const joined = useJoined();
   const { settings } = useSettings();
   const courseName = useCourseName(item);
-  const star = ignored ? '*' : '';
   const past = item.due <= now;
-  const absolute = dateTime(item.due, now);
-  const spoken = `${spokenShortDate(item.due, locale, now)} ${hhmm(item.due)}`;
-  const color = item.submitted ? 'var(--tint-green)' : ignored ? 'var(--text-2)' : past ? 'var(--red-text)' : 'var(--text)';
-  const status = item.submitted
-    ? t('assignment_status_submitted')
-    : ignored
-      ? [t('assignment_filter_ignored'), past && t('assignment_status_overdue')].filter(Boolean).join(', ')
-      : past
-        ? t('assignment_status_overdue')
-        : '';
-  // Another style leaves the name another width, and its lines are measured once.
-  const title = <LinesSpan key={settings.visualPreset} className="home-name" style={{ color: ignored ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>;
-  const opens = settings.visualPreset === 'iosInspired' ? <Disclosure /> : null;
-  const row = { 'data-first': first || undefined, 'data-last': last || undefined, onClick };
-  // One time stands beside both lines; two go one to each.
-  if (past) {
-    return (
-      <Pressable press="card" className="home-assignment home-single card" {...row} aria-label={joined(item.title, courseName, `${spoken}, ${status}`)}>
-        <span>
-          {title}
-          <span className="caption secondary one-line">{setLine(courseName)}</span>
-        </span>
-        <span className="caption" style={{ color }}>{absolute}{star}</span>
-        {opens}
-      </Pressable>
-    );
-  }
-  const left = relative(t, item.due - now);
+  const [read] = ReadSubmissions.useValue();
+  const at = read.has(item.id) ? demoTime(item.moodle?.submission?.time) : null;
+  const status: Standing | undefined = item.submitted ? (at !== null && at > item.due ? 'submittedLate' : 'submitted') : ignored ? 'ignored' : past ? 'overdue' : undefined;
+  const left = past ? '' : relative(t, item.due - now);
+  const spoken = [
+    item.title, courseName, left, `${spokenShortDate(item.due, locale, now)} ${hhmm(item.due)}`, status && t(STATUS[status]),
+    status === 'ignored' && past && t('assignment_status_overdue'),
+  ];
   return (
-    <Pressable press="card" className="home-assignment card" {...row} aria-label={[item.title, courseName, left, spoken, status].filter(Boolean).join(', ')}>
+    <Pressable press="card" className="home-assignment card" data-first={first || undefined} data-last={last || undefined} aria-label={spoken.filter(Boolean).join(', ')} onClick={onClick}>
       <span className="home-line">
-        {title}
-        <span className="caption" style={{ color }}>{left}{star}</span>
+        {/* Another style leaves the name another width, and its lines are measured once. */}
+        <LinesSpan key={settings.visualPreset} className="home-name" style={{ color: ignored ? 'var(--text-2)' : undefined }}>{item.title}</LinesSpan>
+        {left ? <span className="caption">{left}</span> : <i />}
       </span>
       <span className="home-line caption secondary">
         <span className="one-line">{setLine(courseName)}</span>
-        <span>{absolute}{star}</span>
+        <span>{dateTime(item.due, now)}</span>
       </span>
-      {opens}
+      {settings.visualPreset === 'iosInspired' ? <Disclosure /> : null}
+      <Ribbon status={status} />
     </Pressable>
   );
 }
