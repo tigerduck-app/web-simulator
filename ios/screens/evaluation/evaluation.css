@@ -2,12 +2,12 @@
 /* What takes its touches ends with the section's header, over the card below. */
 .evaluation-header { position: relative; z-index: 1; }
 .evaluation-header button { color: var(--accent); }
-.evaluation-header .touch-area::after { top: -10.4px; bottom: -11px; }
+.evaluation-header .touch-area::after { top: -10.33px; bottom: -11px; }
 .evaluation-header button:disabled { color: var(--label-3); }
 .evaluation-name { padding-right: 8px; }
 .evaluation-about { color: var(--text-2); }
 /* In Chinese iOS leaves a little room between a figure and the dot. */
-:lang(zh) .evaluation-about > span { margin-right: 2.29px; }
+:lang(zh) .evaluation-about > span { margin-right: 2.33px; }
 .evaluation-done { color: var(--green); }
 .evaluation-form .page-scroll { padding-bottom: 129.67px; }
 .evaluation-actions { position: absolute; z-index: 11; bottom: 91px; left: 16px; right: 16px; display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; pointer-events: none; }

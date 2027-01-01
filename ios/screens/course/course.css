@@ -51,9 +51,9 @@
 .discussions-list .search-row:has(> .search-field) { padding: 7px 16px; }
 .discussions-list .search-row:lang(en):has(> .search-field) { padding-bottom: 6.67px; }
 .moodle-rows { overflow: hidden; }
-.moodle-body > .nothing-found { margin: 10.23px -16px 0; }
-.moodle-body > .nothing-found:lang(en) { margin-top: 10.9px; }
-.discussions-list .nothing-found:lang(zh) { margin-top: 10.3px; }
+.moodle-body > .nothing-found { margin: 10.33px -16px 0; }
+.moodle-body > .nothing-found:lang(en) { margin-top: 11px; }
+.discussions-list .nothing-found:lang(zh) { margin-top: 10.33px; }
 .files-list .nothing-found.nothing-found { margin-top: -5px; }
 .files-list .nothing-found.nothing-found:lang(en) { margin-top: -4.33px; }
 .moodle-button { display: block; width: 100%; text-align: inherit; }
