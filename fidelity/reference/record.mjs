@@ -33,7 +33,8 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
 }
 /** Ends the movie. `written` resolves when its file is whole. */
 const stop = () => {
-  if (!recorder || recorder.exitCode !== null) return;
+  if (!recorder) return;
+  if (recorder.exitCode !== null) throw new Error('the recorder ended before the motion did');
   written = once(recorder, 'exit');
   recorder.kill('SIGINT');
   recorder = undefined;
@@ -78,6 +79,8 @@ await withSimulator(variant, async (udid) => {
       }
     });
   } finally {
+    // The next motion's recorder starts when the last movie is written, also when the test has ended.
+    await written;
     stop();
     await written;
   }

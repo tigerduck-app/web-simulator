@@ -17,7 +17,7 @@ const { values, positionals } = parseArgs({
     list: { type: 'boolean' },
   },
 });
-const variants = values.variant.split(',');
+const variants = [...new Set(values.variant.split(','))];
 for (const variant of variants) if (!VARIANTS.includes(variant)) throw new Error(`no variant ${variant}`);
 const screens = readScreens(values.screens);
 const names = inOrder(screens, pick(Object.keys(screens), positionals));

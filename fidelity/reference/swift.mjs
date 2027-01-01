@@ -18,9 +18,7 @@ export function inSimulator(source) {
 <key>CFBundleLocalizations</key><array><string>zh-Hant</string><string>en</string></array></dict></plist>`);
   xcrun('--sdk', 'iphonesimulator', 'swiftc', '-O', '-target', `arm64-apple-ios${xcrun('--sdk', 'iphonesimulator', '--show-sdk-version').trim()}-simulator`, source,
     '-o', tool, '-Xlinker', '-sectcreate', '-Xlinker', '__TEXT', '-Xlinker', '__info_plist', '-Xlinker', about);
-  if (device.state !== 'Booted') {
-    xcrun('simctl', 'bootstatus', device.udid, '-b');
-    process.on('exit', () => xcrun('simctl', 'shutdown', device.udid));
-  }
+  // It stays on, for shoot.mjs may use it meanwhile, whose `--stop` shuts it down.
+  if (device.state !== 'Booted') xcrun('simctl', 'bootstatus', device.udid, '-b');
   return { folder, run: (language, ...values) => xcrun('simctl', 'spawn', device.udid, tool, ...values, '-AppleLanguages', `(${language})`) };
 }

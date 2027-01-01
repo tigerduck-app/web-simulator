@@ -234,12 +234,14 @@ async function shootAll(phone) {
       continue;
     }
     const time = `${((performance.now() - began) / 1000).toFixed(1)} s`;
-    comparisons.push(compareScreen(pixels[comparisons.length % most], job, { diff: values.diff, error: shot.error }).then(({ pass, text }) => {
+    const thrown = [...new Set(shot.errors)].map((error) => `page: ${error}`);
+    const error = [shot.error, ...thrown].filter(Boolean).join('  ');
+    comparisons.push(compareScreen(pixels[comparisons.length % most], job, { diff: values.diff, error }).then(({ pass, text }) => {
       // The last word on a miss has a page of its own, with no other beside it, unless there are few enough for that at once.
-      if (!pass && !job.again && (shot.isKept || jobs.length > most * PAGES)) return void again.push({ ...job, again: true });
+      if (!pass && !thrown.length && !job.again && (shot.isKept || jobs.length > most * PAGES)) return void again.push({ ...job, again: true });
       const [line, ...rest] = text.split('\n');
-      console.log([`${line}  ${time}`, ...rest, ...new Set(shot.errors.map((error) => `    page: ${error}`))].join('\n'));
-      if (!pass || shot.errors.length) process.exitCode = 1;
+      console.log([`${line}  ${time}`, ...rest].join('\n'));
+      if (!pass) process.exitCode = 1;
     }));
   }
 }
