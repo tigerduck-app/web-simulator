@@ -6,7 +6,7 @@ import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { changeDays, changedRoom, courseColor, meetingsOn, roomFor, weekCode, type CourseChange, type Meeting } from '../../lib/schedule';
 import { dateTime, dayWeekday, hhmm, spokenDay, spokenShortDate, timeRange } from '../../lib/time';
 import { Disclosure } from '../../ui/controls';
-import { CopyValue, EmphasisCards, Fact } from '../../ui/detail';
+import { CopyFact, EmphasisCards, Fact } from '../../ui/detail';
 import { Icon, sf } from '../../ui/Icon';
 import { setLine, setText } from '../../ui/Lines';
 import { useJoined } from '../../ui/list';
@@ -99,12 +99,8 @@ export default function CoursePage({ course, meeting }: { course: DemoCourse; me
           time={{ label: t('course_detail_time_label'), value: time, spoken: spokenTime, changed: cancelled || meeting?.startsAnew || meeting?.endsAnew }}
         />
         <div className="detail-facts">
-          <CopyValue label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} hint={t('course_detail_copy_instructor')} toast={t('course_detail_instructor_copied')}>
-            <Fact label={t('course_detail_instructor_label')} value={text(course.instructor, locale) || '—'} />
-          </CopyValue>
-          <CopyValue label={t('course_detail_code_label')} value={course.courseNo} hint={t('course_detail_copy_code')} toast={t('course_detail_code_copied')}>
-            <Fact label={t('course_detail_code_label')} value={course.courseNo} />
-          </CopyValue>
+          <CopyFact label={t('course_detail_instructor_label')} value={text(course.instructor, locale)} hint={t('course_detail_copy_instructor')} toast={t('course_detail_instructor_copied')} />
+          <CopyFact label={t('course_detail_code_label')} value={course.courseNo} hint={t('course_detail_copy_code')} toast={t('course_detail_code_copied')} />
           {facts.map(([label, value]) => (value ? <Fact key={label} label={label!} value={value} /> : null))}
         </div>
         {meeting && changes.length ? (
