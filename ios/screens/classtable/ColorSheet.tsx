@@ -9,6 +9,7 @@ import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { BarButton } from '../../ui/bar';
+import { looksLike } from './colors';
 import './classtable.css';
 
 const PAUSE_MS = 300;
@@ -29,7 +30,7 @@ interface ColorSheetProps {
 export function ColorSheet({ title, name, detail, color, custom, badge, swatch, onPick }: ColorSheetProps) {
   const { t } = useLocale();
   const sheet = useSheet();
-  const chosen = PALETTE.indexOf(color.toUpperCase());
+  const chosen = PALETTE.findIndex((hex) => looksLike(hex, color));
   // The browser's picker reports every step of a drag, as iOS's does; the app applies the one it rests on.
   const waiting = useRef<{ timer: number; color: string } | null>(null);
   const flush = useLatest(() => {

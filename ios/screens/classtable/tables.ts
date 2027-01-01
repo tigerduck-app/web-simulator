@@ -6,6 +6,7 @@ import { demo, moodleCourse, text, type Allows, type DemoCourse, type DemoPenPal
 import { useLocale, type Locale } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
 import { currentTerm, PALETTE, termsBefore, type Term } from '../../lib/schedule';
+import { assignColor, freshColors, unusedColor, withColors, type Colors } from './colors';
 import type { SharedTerm } from './shareCode';
 
 /** Where the switcher lists someone: in the double tap's rotation, in the long press's menu on their own, or under Other. */
@@ -30,7 +31,7 @@ interface Tables {
   /** The term picked on the student's own table, until it is the current one. The others' tables have only the current one. */
   term: Term | null;
   names: Record<string, Partial<Record<Locale, string>>>;
-  colors: Record<string, string>;
+  colors: Colors;
   deleted: ReadonlySet<string>;
   /** What a change of the English abbreviations has rewritten. Nothing brings it back: the app keeps no original of the demo's courses. */
   relabeled?: 'rooms' | 'names';
@@ -60,37 +61,12 @@ const store = phoneState<Tables>('ClassTables', () => ({
 }));
 export const ClassTablesProvider = store.Provider;
 
-/** The app's ColorState.pickUnusedHex: a course's place in the palette, or the next free one. */
-function unusedColor(courseNo: string, used: ReadonlySet<string>): string {
-  let hash = 0;
-  for (const char of courseNo) hash = (hash * 31 + char.codePointAt(0)!) & 0x7fffffff;
-  const start = hash % PALETTE.length;
-  const order = [...PALETTE.slice(start), ...PALETTE.slice(0, start)];
-  return order.find((color) => !used.has(color)) ?? order[0];
-}
-
-/** Gives a course a color; another course that had it takes a free one. */
-export function assignColor(colors: Readonly<Record<string, string>>, courseNo: string, color: string): Record<string, string> {
-  const next = { ...colors, [courseNo]: color };
-  for (const other of Object.keys(colors).sort()) {
-    if (other === courseNo || colors[other] !== color) continue;
-    delete next[other];
-    next[other] = unusedColor(other, new Set(Object.values(next)));
-  }
-  return next;
-}
-
-const MOODLE_COLORS = [0x81ecec, 0x74b9ff, 0xa29bfe, 0xdfe6e9, 0x00b894, 0x0984e3, 0xb2bec3, 0xfdcb6e, 0xfd79a8, 0x6c5ce7];
-
-/** Moodle's own color for each course it has, and a free one of the palette for the rest. */
-function freshColors(courseNos: string[]): Record<string, string> {
-  const colors: Record<string, string> = {};
-  for (const courseNo of [...courseNos].sort()) {
-    const id = moodleCourse(courseNo)?.moodleId;
-    colors[courseNo] = id === undefined ? unusedColor(courseNo, new Set(Object.values(colors))) : hex(readable(MOODLE_COLORS[id % 10])).toUpperCase();
-  }
-  return colors;
-}
+/** Moodle's own colors for its courses. */
+const MOODLE_COLORS = [0x81ecec, 0x74b9ff, 0xa29bfe, 0xdfe6e9, 0x00b894, 0x0984e3, 0xb2bec3, 0xfdcb6e, 0xfd79a8, 0x6c5ce7].map((color) => hex(readable(color)).toUpperCase());
+const moodleColor = (courseNo: string) => {
+  const id = moodleCourse(courseNo)?.moodleId;
+  return id === undefined ? undefined : MOODLE_COLORS[id % 10];
+};
 
 /** The school's courses of the student's own in `term`, by the current one's `now`; of the current term with the one they left at the end. */
 function taken(term: Term | null, now = Date.now()): DemoCourse[] {
@@ -153,14 +129,10 @@ export function useClassTables() {
       allow: (id: string, shared: Shared, on: boolean) =>
         update((all) => ({ people: all.people.map((one) => (one.id === id && one.allows ? { ...one, allows: { ...one.allows, [shared]: on } } : one)) })),
       /** A course without a color takes a free one when its term first shows. */
-      pickTerm: (term: Term | null) => update((all) => {
-        const colors = { ...all.colors };
-        for (const { courseNo } of taken(term).toSorted((a, b) => (a.courseNo < b.courseNo ? -1 : 1))) colors[courseNo] ??= unusedColor(courseNo, new Set(Object.values(colors)));
-        return { term, colors };
-      }),
+      pickTerm: (term: Term | null) => update((all) => ({ term, colors: withColors(all.colors, taken(term).map(({ courseNo }) => courseNo), moodleColor, PALETTE) })),
       renameCourse: (courseNo: string, locale: Locale, name: string | undefined) => update((all) => ({ names: { ...all.names, [courseNo]: { ...all.names[courseNo], [locale]: name } } })),
-      setColor: (courseNo: string, color: string) => update((all) => ({ colors: assignColor(all.colors, courseNo, color) })),
-      resetColors: () => update((all) => ({ colors: freshColors((demo.courses ?? []).map(({ courseNo }) => courseNo).filter((courseNo) => !all.deleted.has(courseNo))) })),
+      setColor: (courseNo: string, color: string) => update((all) => ({ colors: assignColor(all.colors, courseNo, color, PALETTE, MOODLE_COLORS) })),
+      resetColors: () => update((all) => ({ colors: freshColors(all.colors, (demo.courses ?? []).map(({ courseNo }) => courseNo).filter((courseNo) => !all.deleted.has(courseNo)), moodleColor, PALETTE) })),
       /** The app writes all labels anew at any change of an abbreviation, the names only while theirs is on. */
       relabel: (names: boolean) => update((all) => ({ relabeled: names ? 'names' : all.relabeled ?? 'rooms' })),
       deleteCourse: (courseNo: string) => update((all) => ({ deleted: new Set([...all.deleted, courseNo]) })),
@@ -199,7 +171,7 @@ export function useSchoolCourses(term: Term | null = null): DemoCourse[] {
 }
 
 /** A course in its color, or in its own place of the palette without one. */
-const colored = (course: DemoCourse, color?: string): DemoCourse => ({ ...course, colorHex: color ?? unusedColor(course.courseNo, new Set()) });
+const colored = (course: DemoCourse, color?: string): DemoCourse => ({ ...course, colorHex: color ?? unusedColor(course.courseNo, new Set(), [], PALETTE) });
 
 /** The same courses, as renamed and recolored here. */
 export function useOwnCourses(term: Term | null = null): DemoCourse[] {

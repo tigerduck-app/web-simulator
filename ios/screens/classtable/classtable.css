@@ -83,6 +83,10 @@ i.tt-outline { position: absolute; inset: 0; border-radius: inherit; corner-shap
 .today-card { position: relative; flex: none; width: 172px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(var(--tint) 0 0), var(--card); }
 .today-now { width: 232px; }
 .today-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.today-card[data-cancelled] :is(.headline, .today-time > span) { text-decoration: line-through; }
+.today-time { display: flex; align-items: center; gap: 3px; }
+.today-anew { color: var(--change-ink); }
+.today-card .changed-room { white-space: pre; }
 .today-space { flex: 1; }
 .today-progress { height: 4px; border-radius: 2px; background: var(--fill); overflow: hidden; }
 .today-progress i { display: block; height: 100%; border-radius: 2px; }
