@@ -80,7 +80,7 @@ const led = Object.fromEntries(VARIANTS.map((variant) => [variant, Promise.withR
 
 async function hasChanged(variant, name) {
   await led[variant].promise;
-  if (failed.has(`${variant} ${name}`)) return true;
+  if (failed.has(variant) || failed.has(`${variant} ${name}`)) return true;
   const [before, after] = [values.since, version()].map((tag) => pathOf(tag, variant, name));
   if (![before, after].every((path) => existsSync(`${path}.png`) && existsSync(`${path}.json`))) return true;
   if (readFileSync(`${before}.json`, 'utf8') !== readFileSync(`${after}.json`, 'utf8')) return true;

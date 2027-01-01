@@ -68,9 +68,9 @@ async function drawBase(missing) {
   execFileSync('sh', ['-c', 'git archive "$1" | tar -x -C "$2"', 'sh', commit, tree], { cwd: ROOT });
   symlinkSync(join(ROOT, 'node_modules'), join(tree, 'node_modules'));
   const failed = [];
-  await draw(tree, missing, folder, (id, variant) => existsSync(join(folder, variant, `${id}.png`)) || failed.push(`${id} ${variant}`));
+  await draw(tree, missing, folder, (id, variant, errors) => errors.length && failed.push(`${id} ${variant}: ${errors[0]}`));
   // Kept, they would count as altered from then on.
-  if (failed.length) throw new Error(`${values.base} does not draw ${failed.join(', ')}`);
+  if (failed.length) throw new Error(`${values.base} does not draw\n${failed.join('\n')}`);
   for (const variant of missing) renameSync(join(folder, variant), baseOf(variant));
 }
 
