@@ -1,0 +1,3 @@
+.pager { position: relative; overflow: hidden; touch-action: pan-y; }
+.pager-strip { position: absolute; inset: 0; }
+.pager-page { position: absolute; top: 0; width: 402px; }

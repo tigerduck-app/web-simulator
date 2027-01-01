@@ -54,7 +54,7 @@ export function gpaText({ gpa, estimated }: Rank, t: Translate): { shown: string
 }
 
 /** The app's ScoreColor, by the grade's letter. */
-const gradeColor = (grade: string) => ({ A: 'var(--tint-green)', B: 'var(--tint-blue)', C: 'var(--tint-yellow)' }[grade[0]] ?? 'var(--tint-coral)');
+export const gradeColor = (grade: string) => ({ A: 'var(--tint-green)', B: 'var(--tint-blue)', C: 'var(--tint-yellow)', D: 'var(--tint-coral)', E: 'var(--tint-coral)' }[grade[0]] ?? 'var(--text)');
 
 /** What a pending course's menu offers after "pending". */
 export const MANUAL_GRADES = [...Object.keys(POINTS), 'withdrew'];

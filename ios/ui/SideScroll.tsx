@@ -11,9 +11,11 @@ const MARGIN = 16;
 /**
  * A row that scrolls sideways as iOS's, for a mouse too. It starts with its child number `at` in place and
  * moves to it when that changes; at its left end a finger going right is left to the page's way back.
+ * `of` tells which child that is where they can be put into another order, which scrolls nothing.
  */
-export function SideScroll({ at = 0, starts = 'center', follows = 'center', children }: {
+export function SideScroll({ at = 0, of = at, starts = 'center', follows = 'center', children }: {
   at?: number;
+  of?: number | string;
   starts?: 'nearest' | 'center';
   follows?: 'nearest' | 'center';
   children: ReactNode;
@@ -49,7 +51,7 @@ export function SideScroll({ at = 0, starts = 'center', follows = 'center', chil
       void animateTo(offset, within, spring('smooth'));
     }
     first.current = false;
-  }, [at]);
+  }, [of]);
 
   usePan(row, {
     axis: 'x',

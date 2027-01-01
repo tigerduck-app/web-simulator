@@ -3,7 +3,7 @@ import { PERIODS } from '../../lib/schedule';
 import { dayWeekday, spokenDay } from '../../lib/time';
 import { SheetClose } from '../../ui/controls';
 import { Icon, sf } from '../../ui/Icon';
-import { setText } from '../../ui/Lines';
+import { LinesSpan } from '../../ui/Lines';
 import { Page } from '../../ui/Page';
 import { Shrunk } from '../../ui/Shrunk';
 import { timesOf } from './EmptyClassroomsScreen';
@@ -19,7 +19,7 @@ export function RoomSheet({ room, place, day, period, ended, current }: { room: 
         <div className="room-day-top">
           <div>
             <h1 className="title-2 bold digits">{room.room}</h1>
-            <span className="room-day-place subheadline" aria-label={`${place}, ${spokenDay(day, locale)}`}><Icon name={sf('building.2')} size={15} />{setText(`${place} · ${dayWeekday(day, locale)}`)}</span>
+            <span className="room-day-place subheadline" aria-label={`${place}, ${spokenDay(day, locale)}`}><Icon name={sf('building.2')} size={15} /><LinesSpan>{`${place} · ${dayWeekday(day, locale)}`}</LinesSpan></span>
           </div>
           <SheetClose />
         </div>

@@ -1,8 +1,10 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { holidayName, holidaysOn, isInSession } from '../../lib/academicCalendar';
+import { useMemo, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { useArrange } from '../../lib/arrange';
 import { demo, text, type DemoCourse } from '../../lib/demo';
-import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
+import { k, useLocale, type Locale } from '../../lib/i18n';
+import { useListMotion } from '../../lib/listMotion';
 import { meetingsOn, PERIODS, roomFor } from '../../lib/schedule';
+import { onto } from '../../lib/slots';
 import { DAY_MS, dayLabel, dayWeekday, minutesOf, spokenDay, startOfTaipeiDay, taipei, timeRange, useNow } from '../../lib/time';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
@@ -14,8 +16,8 @@ import { Pressable } from '../../ui/Pressable';
 import { Shrunk } from '../../ui/Shrunk';
 import { SideScroll } from '../../ui/SideScroll';
 import { useOwnCourses } from '../classtable/tables';
-import { PickedBuilding } from './picked';
-import { buildingShown, buildingsOf, floorLabel, floorsOf, freeUntil, moveBetween, nearby, placeOf, suggest, type Building, type Move, type Room, type Slot, type Stop, type Suggestion } from './rooms';
+import { BuildingChoice } from './picked';
+import { buildingShown, buildingsOf, floorLabel, floorsOf, freeUntil, moveBetween, nearby, placeOf, reordered, suggest, type Building, type Move, type Room, type Slot, type Stop, type Suggestion } from './rooms';
 import { RoomSheet } from './RoomSheet';
 import './emptyclassrooms.css';
 
@@ -26,17 +28,11 @@ const NAMES: Record<string, string> = {
   T4: k('empty_classroom_building_t4'), E1: k('empty_classroom_building_e1'), MA: k('empty_classroom_building_ma'),
 };
 
-/** Why a day has no rooms to show, by the name it goes by; null on a day with classes. */
-function dayOff(day: number, locale: Locale, t: Translate): string | null {
-  const { weekday } = taipei(day);
-  if (weekday === 6 || weekday === 7) return t('empty_classroom_no_data');
-  const [holiday] = holidaysOn(day);
-  if (holiday) return holidayName(holiday, locale);
-  return isInSession(day) ? null : t('empty_classroom_no_data');
-}
+/** The school shows no rooms on a weekend, and the week's timetable on every other day, holidays too. */
+const isWeekend = (day: number) => taipei(day).weekday > 5;
 
-const nextClassDay = (after: number, last: number, isOff: (day: number) => boolean) => {
-  for (let day = after + DAY_MS; day <= last; day += DAY_MS) if (!isOff(day)) return day;
+const nextWeekday = (after: number, last: number) => {
+  for (let day = after + DAY_MS; day <= last; day += DAY_MS) if (!isWeekend(day)) return day;
   return null;
 };
 
@@ -82,13 +78,12 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
   const { hour, minute } = taipei(now);
   const ended = PERIODS.filter(({ end }) => minutesOf(end) <= hour * 60 + minute).length;
   const upcoming = ended < PERIODS.length ? ended : null;
-  const isOff = (at: number) => dayOff(at, locale, t) !== null;
   const lastDay = today + (DAYS - 1) * DAY_MS;
 
-  // It opens on the period that is on or comes next, or on the next day with classes.
+  // It opens on the period that is on or comes next, or on the next weekday.
   const [at, setAt] = useState(() => {
-    if (!isOff(today) && upcoming !== null) return { day: today, period: upcoming };
-    const next = nextClassDay(today, lastDay, isOff);
+    if (!isWeekend(today) && upcoming !== null) return { day: today, period: upcoming };
+    const next = nextWeekday(today, lastDay);
     return next === null ? { day: today, period: upcoming ?? 0 } : { day: next, period: 0 };
   });
   const day = Math.max(at.day, today);
@@ -96,16 +91,17 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
   const over = day === today ? ended : 0;
   const current = day === today ? upcoming : null;
 
-  const [picked, setPicked] = PickedBuilding.useValue();
-  const off = dayOff(day, locale, t);
+  const [{ picked, order }, setChoice] = BuildingChoice.useValue();
+  const pick = (code: string) => setChoice((choice) => ({ ...choice, picked: code }));
+  const off = isWeekend(day);
   const rooms = useMemo(() => roomsOn(day, locale), [day, locale]);
   const courses = useOwnCourses();
   const classes = useMemo(() => stopsOn(courses, day, locale), [courses, day, locale]);
   const suggestion = suggest(rooms, period, classes);
-  const buildings = buildingsOf(rooms, period);
-  const shown = buildingShown(buildings, picked, suggestion ? placeOf(suggestion.rooms[0].room.room)?.building : undefined);
+  const buildings = buildingsOf(rooms, period, order);
+  const shown = buildingShown(buildings, picked, period, classes);
   const nameOf = (code: string) => (NAMES[code] ? t(NAMES[code]) : demo.emptyClassroom?.buildings?.[code] ?? code);
-  const next = off === null ? null : nextClassDay(day, lastDay, isOff);
+  const next = off ? nextWeekday(day, lastDay) : null;
 
   const openRoom = (room: Room) => {
     const place = placeOf(room.room);
@@ -117,7 +113,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
   const row = (room: Room) => <RoomRow key={room.room} room={room} period={period} ended={over} onOpen={() => openRoom(room)} />;
 
   return (
-    <Page title={t('feature_empty_classroom')} hidesBack={embedded} onRefresh={off === null ? refreshed : () => {}} load={off === null ? day : undefined}>
+    <Page title={t('feature_empty_classroom')} hidesBack={embedded} onRefresh={off ? () => {} : refreshed} load={off ? undefined : day}>
       <div className="rooms">
         <div className="rooms-time">
           <Pressable
@@ -154,9 +150,9 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
             ))}
           </SideScroll>
         </div>
-        {off !== null ? (
+        {off ? (
           <div className="card rooms-off">
-            <EmptyState icon={sf('calendar')} title={off} compact />
+            <EmptyState icon={sf('calendar')} title={t('empty_classroom_no_data')} compact />
             {next === null ? null : (
               <Pressable className="rooms-next-day subheadline semibold" onClick={() => setAt((was) => ({ ...was, day: next }))}>
                 <span aria-label={spokenDay(next, locale)}>{dayWeekday(next, locale)}</span><Icon name={sf('chevron.right', 'bold')} size={13} />
@@ -169,9 +165,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
             {shown ? (
               <section className="rooms-building">
                 <h2 className="title-2 bold lines">{han(nameOf(shown.code))}</h2>
-                <SideScroll at={buildings.indexOf(shown)}>
-                  {buildings.map((building) => <BuildingChip key={building.code} building={building} name={nameOf(building.code)} on={building === shown} onPick={() => setPicked(building.code)} />)}
-                </SideScroll>
+                <BuildingChips buildings={buildings} shown={shown} nameOf={nameOf} onPick={pick} onMove={(moved) => setChoice((choice) => ({ ...choice, order: reordered(choice.order, moved) }))} />
                 {shown.free.length ? floorsOf(shown).map(({ level, rooms: free }) => (
                   <div key={level} className="rooms-floor">
                     <h3 className="footnote bold">{floorLabel(level)}</h3>
@@ -182,7 +176,7 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
                     <Icon name={sf('building.2')} size={34} />
                     <span className="headline lines">{t('empty_classroom_no_free_rooms')}</span>
                     <div className="rooms-ways">
-                      {nearby(buildings, shown.code).map((building) => <BuildingChip key={building.code} building={building} name={nameOf(building.code)} onPick={() => setPicked(building.code)} />)}
+                      {nearby(buildings, shown.code).map((building) => <BuildingChip key={building.code} building={building} name={nameOf(building.code)} onPick={() => pick(building.code)} />)}
                       {period + 1 < PERIODS.length ? (
                         <Pressable className="rooms-next" aria-label={t('a11y_empty_classroom_next_period')} onClick={() => setAt({ day, period: period + 1 })}><Icon name={sf('chevron.right', 'bold')} size={17} /></Pressable>
                       ) : null}
@@ -198,12 +192,29 @@ export default function EmptyClassroomsScreen({ embedded }: { embedded?: boolean
   );
 }
 
-function BuildingChip({ building, name, on, onPick }: { building: Building; name: string; on?: boolean; onPick: () => void }) {
+/** The app's BuildingChips, which a held finger puts into another order. */
+function BuildingChips({ buildings, shown, nameOf, onPick, onMove }: { buildings: Building[]; shown: Building; nameOf: (code: string) => string; onPick: (code: string) => void; onMove: (codes: string[]) => void }) {
+  const codes = buildings.map(({ code }) => code);
+  const { area, item, handle } = useArrange('row', codes, (code, to, held) => {
+    if (held) still();
+    onMove(onto(codes, code, to));
+  });
+  const still = useListMotion(area, codes.join());
+  return (
+    <div ref={area} className="rooms-codes">
+      <SideScroll at={buildings.indexOf(shown)} of={shown.code}>
+        {buildings.map((building) => <BuildingChip key={building.code} building={building} name={nameOf(building.code)} on={building === shown} onPick={() => onPick(building.code)} {...item(building.code)} {...handle(building.code)} />)}
+      </SideScroll>
+    </div>
+  );
+}
+
+function BuildingChip({ building, name, on, onPick, ...rest }: { building: Building; name: string; on?: boolean; onPick: () => void } & HTMLAttributes<HTMLDivElement>) {
   const { t } = useLocale();
   const joined = useJoined();
   const count = building.free.length;
   return (
-    <div role="group" aria-label={name}>
+    <div className="rooms-chip" role="group" aria-label={name} {...rest}>
       <Pressable className="chip rooms-code touch-area" aria-label={joined(building.code, String(count))} aria-description={t('a11y_empty_classroom_free_count', count)} aria-pressed={on ?? false} onClick={onPick}>
         <span className="subheadline bold">{building.code}</span>
         <span className="rooms-count footnote bold digits" data-none={count ? undefined : ''}>{count}</span>

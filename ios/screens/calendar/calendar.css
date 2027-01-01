@@ -3,9 +3,6 @@
 .calendar-turn { color: var(--accent); }
 /* A lazy grid is a whole number of points high. */
 .calendar-week { height: 15px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 12px 0; padding: 0 16px; text-align: center; color: var(--text-2); }
-.month-pager { position: relative; overflow: hidden; touch-action: pan-y; }
-.month-strip { position: absolute; inset: 0; }
-.month-page { position: absolute; top: 0; width: 402px; }
 .calendar-month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 0 16px; }
 .calendar-cell { position: relative; isolation: isolate; height: 40px; padding-top: 5.67px; display: grid; justify-items: center; align-content: start; }
 /* As the app names it, a day is its number and dots; its circle and what it takes touches in are larger. */

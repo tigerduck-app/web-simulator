@@ -29,6 +29,7 @@
     "pen-pals-report-end": {"title":"檢舉最底","from":"pen-pals-report","steps":[{"drag":[201,650],"to":[201,250]},{"wait":1500}]},
     "pen-pals-report-sent": {"title":"示範帳號不能檢舉","from":"pen-pals-report","steps":[{"tap":{"key":"action_send","kind":"button"}},{"wait":1000}]},
     "pen-pals-blocked": {"title":"封鎖名單","from":"pen-pals-menu","steps":[{"tap":"pen_pal_blocked_title"},{"wait":1500}]},
+    "pen-pals-blocked-one": {"title":"封鎖一位後的封鎖名單","from":"pen-pals-requests-more","steps":[{"tap":"pen_pal_refuse_and_block"},{"wait":1500},{"back":true},{"wait":1000},{"tap":"action_more_actions"},{"tap":"pen_pal_blocked_title"},{"wait":1500}]},
     "pen-pal": {"title":"筆友頁","from":"pen-pals","steps":[{"tap":{"demo":"penPals.0.nickname","match":"prefix","kind":"button"}},{"waitFor":"pen_pal_show_class_table"}]},
     "pen-pal-end": {"title":"筆友頁最底","from":"pen-pal","steps":[{"drag":[201,700],"to":[201,200]},{"wait":1500}]},
     "pen-pal-off": {"title":"關閉一項權限","from":"pen-pal-end","steps":[{"drag":[336,606],"to":[337,606]},{"wait":1500}]},

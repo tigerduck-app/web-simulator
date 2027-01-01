@@ -1,8 +1,8 @@
 import type { Feature } from '../../features';
 import { k, type Translate } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
+import { onto } from '../../lib/slots';
 import { sf, type Symbol } from '../../ui/Icon';
-import { onto } from './onto';
 
 export type SectionType = 'todayCourses' | 'upcomingAssignments' | 'quickWidgets' | 'custom';
 export interface HomeSection {

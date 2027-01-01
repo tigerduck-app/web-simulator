@@ -17,7 +17,7 @@ export function AssignmentsPage({ course }: { course: MoodleCourse }) {
   const grades = gradesOf(course, locale).listed;
   const now = Date.now();
   return (
-    <MoodleList title={t('course_detail_assignments_label')} page={moodlePage(`/mod/assign/index.php?id=${course.moodleId}`)}>
+    <MoodleList gradeScale title={t('course_detail_assignments_label')} page={moodlePage(`/mod/assign/index.php?id=${course.moodleId}`)}>
       <div className="moodle-inset">
         <Rows>
           {assignmentsOf(course, locale).map((item) => {

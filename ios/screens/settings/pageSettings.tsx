@@ -50,7 +50,7 @@ function Switches({ rows, onChange }: { rows: readonly (readonly [Switched, stri
   return rows.map(([key, label]) => <ToggleRow key={key} label={t(label)} on={settings[key]} onChange={(on) => { set(key, on); onChange?.(key, on); }} />);
 }
 
-const HomeSettings = () => <Section><Switches rows={[['invertSlider', k('settings_invert_slider_direction')]]} /></Section>;
+const HomeSettings = () => <Section><Switches rows={[['invertSlider', k('settings_invert_slider_direction')], ['assignmentScores', k('settings_show_assignment_scores')]]} /></Section>;
 
 const TABLE_ROWS = [
   ['pinTodayCourses', k('settings_class_table_pin_today')],

@@ -4,8 +4,9 @@ import type { MoodleFile } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
 import { asides } from '../../lib/marks';
 import { useBrowser } from '../browser/Browser';
+import { useGradeScaleItem } from '../scores/GradeScale';
 import { usePageSettings } from '../settings/pageSettings';
-import { BackButton, BarButtons } from '../../ui/bar';
+import { BackButton, BarButtons, type BarItem } from '../../ui/bar';
 import { ContextMenu } from '../../ui/ContextMenu';
 import { Disclosure, FloatingCapsule, UnreadDot } from '../../ui/controls';
 import { SearchField } from '../../ui/fields';
@@ -22,13 +23,15 @@ import './course.css';
 export const OPEN_ICON = sf('arrow.up.right.square');
 
 /** A Moodle page with a title: `moodleListChrome`. `search` gets the field a pull reveals. */
-export function MoodleList({ title, className, from, page, menu = [], search, children }: {
+export function MoodleList({ title, className, from, page, menu = [], gradeScale, search, children }: {
   className?: string;
   title: string;
   /** The title of the page below. */
   from?: string;
   page: string;
   menu?: MenuSection[];
+  /** Explains the grades in place of the settings. */
+  gradeScale?: boolean;
   search?: { query: string; onChange: (query: string) => void };
   children: ReactNode;
 }) {
@@ -36,6 +39,14 @@ export function MoodleList({ title, className, from, page, menu = [], search, ch
   const { menu: showMenu } = useOverlays();
   const open = useBrowser();
   const openSettings = usePageSettings();
+  const scale = useGradeScaleItem();
+  const inMoodle: BarItem = { icon: sf('arrow.up.right.square', 'medium', 'large'), label: t('action_open_in_moodle'), onClick: () => open(page) };
+  const more: BarItem = {
+    icon: sf('ellipsis', 'medium', 'large'),
+    label: t('action_more_actions'),
+    menu: true,
+    onClick: (button) => showMenu(button, [...menu, { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('moodle') }] }]),
+  };
   return (
     <Page
       title={title}
@@ -44,19 +55,7 @@ export function MoodleList({ title, className, from, page, menu = [], search, ch
       leading={<Back to={from} />}
       onRefresh={() => wait(300)}
       hiddenSearch={search && <SearchField prompt={t('action_search')} value={search.query} onChange={search.onChange} />}
-      trailing={
-        <BarButtons
-          items={[
-            { icon: sf('arrow.up.right.square', 'medium', 'large'), label: t('action_open_in_moodle'), onClick: () => open(page) },
-            {
-              icon: sf('ellipsis', 'medium', 'large'),
-              label: t('action_more_actions'),
-              menu: true,
-              onClick: (button) => showMenu(button, [...menu, { items: [{ label: t('action_settings'), icon: sf('gearshape'), onSelect: () => openSettings('moodle') }] }]),
-            },
-          ]}
-        />
-      }
+      trailing={<BarButtons items={gradeScale ? [scale, inMoodle] : [inMoodle, more]} />}
     >
       <div className="moodle-body">{children}</div>
     </Page>

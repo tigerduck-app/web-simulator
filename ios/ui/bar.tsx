@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Icon, sf, type Symbol } from './Icon';
 import { useHold } from '../lib/gesture';
 import { useNav } from './NavStack';
@@ -9,6 +10,8 @@ export interface BarItem {
   /** Shown as a word without an `icon`, and the name of the button either way. */
   label: string;
   icon?: Symbol;
+  /** What the app draws in place of a symbol. */
+  glyph?: ReactNode;
   /** Filled with the accent: a confirming button with a symbol. */
   prominent?: boolean;
   /** A confirming button with a word. */
@@ -18,7 +21,7 @@ export interface BarItem {
   disabled?: boolean;
   selected?: boolean;
   /** Opens a menu, also under a finger that stays. */
-  menu?: boolean;
+  menu?: boolean | 'dialog';
   onClick: (button: HTMLButtonElement) => void;
 }
 
@@ -26,9 +29,9 @@ export interface BarItem {
 export function BarButtons({ items }: { items: BarItem[] }) {
   return (
     <div className={items[0].prominent && !items[0].disabled ? 'bar-glass bar-prominent glass glass-tinted' : 'bar-glass glass'}>
-      {items.map(({ label, icon, strong, plain, disabled, selected, menu, onClick }) => (
-        <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : strong ? 'bar-item bar-strong' : 'bar-item'} aria-label={icon ? label : undefined} aria-haspopup={menu ? 'menu' : undefined} aria-pressed={selected} data-plain={plain ? '' : undefined} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
-          {icon ? <Icon name={icon} size={17} inBar /> : label}
+      {items.map(({ label, icon, glyph, strong, plain, disabled, selected, menu, onClick }) => (
+        <Pressable key={label} press="none" className={icon ? 'bar-item bar-symbol' : glyph ? 'bar-item bar-glyph' : strong ? 'bar-item bar-strong' : 'bar-item'} aria-label={icon || glyph ? label : undefined} aria-haspopup={menu === true ? 'menu' : menu || undefined} aria-pressed={selected} data-plain={plain ? '' : undefined} disabled={disabled} onClick={(event) => onClick(event.currentTarget)}>
+          {icon ? <Icon name={icon} size={17} inBar /> : glyph ?? label}
         </Pressable>
       ))}
     </div>

@@ -47,9 +47,11 @@
 .room-until { flex: none; min-width: 44px; text-align: right; color: var(--tint-green); }
 
 .rooms-building { margin-top: 31.17px; }
-.rooms-best + .rooms-building { margin-top: 40px; }
+.rooms-best + .rooms-building { margin-top: 32px; }
 .rooms-building > h2 { padding: 0 16px; }
-.rooms-building > .side-scroll { margin-top: 8px; }
+.rooms-codes { position: relative; display: flow-root; margin-top: 12px; }
+.rooms-codes:has([data-held]) { z-index: 1; }
+.rooms-chip { --plate: var(--bg); --plate-corner: 999px; --plate-shape: var(--capsule); position: relative; flex: none; }
 /* The hundredths make up for thirds of a point, which WebKit rounds down to its 64ths: the page ends a third further. */
 .rooms-floor { padding: 16px 16px 0; display: grid; gap: 4px; }
 .rooms-floor h3 { padding: 0 4px; color: var(--text-2); }
@@ -63,9 +65,11 @@
 .rooms-next { width: 36px; height: 36px; border-radius: 50%; display: grid; place-content: center; background: var(--accent); color: #fff; }
 
 .room-day { margin-top: -70px; padding: 16px; display: grid; gap: 16px; }
-.room-day-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.room-day-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
 .room-day-top > div { display: grid; gap: 4px; }
-.room-day-place { display: flex; align-items: center; gap: 8px; color: var(--text-2); }
+.room-day-place { display: flex; gap: 8px; color: var(--text-2); }
+/* The symbol is 2 pt taller than the first line, whose middle it stands on. */
+.room-day-place > .lines { padding-top: 1px; }
 .room-day-rows { padding: 8px 0; overflow: hidden; }
 .room-hour { position: relative; height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 12px; }
 .room-hour[data-on] { background: rgb(from var(--accent) r g b / 0.16); }

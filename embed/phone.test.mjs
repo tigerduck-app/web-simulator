@@ -196,7 +196,7 @@ check('opens a course on any day, and after another screen again in the morning'
   assert.match(await page.locator('.status-time').first().textContent(), /^0?9:41$/);
   await page.clock.setFixedTime('2027-03-07T04:30:00+08:00');
   await page.evaluate(() => window.dispatchEvent(new MessageEvent('message', { source: window, data: { type: 'tigerduck-simulator', screen: 'empty-classrooms-room' } })));
-  await page.locator('.sheet').getByText('TR-').first().waitFor();
+  await page.locator('.sheet').getByText('EE-').first().waitFor();
 });
 
 check('starts anew for a page that a new deployment took away, but only under the eyes of who waits for it', async (t) => {
@@ -793,7 +793,7 @@ check('centers a building picked while the row still springs back', async (t) =>
     }
   }, [at]);
   const chips = row.locator('.chip');
-  await chips.nth((await chips.count()) - 3).evaluate((chip) => chip.click());
+  await chips.nth((await chips.count()) - 4).evaluate((chip) => chip.click());
   await rests(page);
   const chosen = await row.locator('.chip[aria-pressed="true"]').boundingBox();
   assert.ok(Math.abs(chosen.x + chosen.width / 2 - 201) < 2, `its middle is at ${chosen.x + chosen.width / 2}`);
@@ -1078,8 +1078,201 @@ check('moves no club once the list it was held in has closed', async (t) => {
   assert.deepEqual(await rows.allInnerTexts(), names);
 });
 
+check('puts a held tab where the finger lets go of it, and moves it by the keys', async (t) => {
+  const page = await phone(t, 'settings-tabs');
+  const tabs = page.locator('.tab-strip > [data-item]');
+  const order = () => tabs.evaluateAll((all) => all.slice(0, 3).map((one) => one.dataset.item));
+  const stands = (...ids) => page.waitForFunction((ids) => ids.every((id, i) => document.querySelectorAll('.tab-strip > [data-item]')[i].dataset.item === id) && !document.querySelector('[data-held]'), ids);
+  const [first, second] = await Promise.all([0, 1].map(async (i) => page.evaluate((one) => window.middle(one), await tabs.nth(i).elementHandle())));
+  const finger = await realFinger(page);
+  const by = second[0] - first[0];
+  const drag = async () => {
+    await finger.down(...first);
+    await page.locator('[data-held]').waitFor();
+    for (const share of [0.3, 0.6, 1]) await finger.move(first[0] + by * share, first[1] + 20);
+  };
+  await drag();
+  assert.deepEqual(await order(), ['home', 'classTable', 'schoolMail']);
+  await finger.up();
+  await stands('classTable', 'home', 'schoolMail');
+  assert.equal(await tabs.evaluateAll((all) => all.filter(({ style }) => style.translate).length), 0);
+  await tabs.nth(1).getByRole('group').press('ArrowLeft');
+  await stands('home', 'classTable', 'schoolMail');
+  // Reset while one is still on its way: that one goes there first.
+  await drag();
+  await finger.up();
+  await page.getByRole('button', { name: 'Reset to default' }).click();
+  await stands('home', 'classTable', 'schoolMail');
+  // One that moves before it is held takes no tab.
+  await finger.down(...first);
+  await finger.move(first[0] + 30, first[1]);
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('[data-held]').count(), 0);
+  await finger.up();
+});
+
+check('lets one finger at a time hold a tab, and none that the keys have moved meanwhile', async (t) => {
+  const page = await phone(t, 'settings-tabs');
+  const tabs = page.locator('.tab-strip > [data-item]');
+  const [first, second] = await Promise.all([0, 1].map(async (i) => page.evaluate((one) => window.middle(one), await tabs.nth(i).elementHandle())));
+  const point = (...all) => page.evaluate((all) => window.point(...all), all);
+  const left = () => tabs.evaluateAll((all) => all.filter((one) => one.style.translate || one.matches('[data-held]')).length);
+  await point('pointerdown', 1, ...first);
+  await point('pointerdown', 2, ...second);
+  await page.locator('[data-held]').waitFor();
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('[data-held]').count(), 1);
+  await point('pointerup', 1, ...first);
+  await point('pointerup', 2, ...second);
+  await rests(page);
+  assert.equal(await left(), 0, 'both lie in the row again');
+
+  // Let go of where it was, it still goes down on its plate.
+  await point('pointerdown', 1, ...first);
+  await page.waitForFunction(() => Number(document.querySelector('[data-held]')?.style.getPropertyValue('--held')) > 0.9);
+  const goes = await page.evaluate(async ([x, y]) => {
+    window.point('pointerup', 1, x, y);
+    await window.frames2();
+    return Number(document.querySelector('[data-held]')?.style.getPropertyValue('--held') ?? 0);
+  }, first);
+  assert.ok(goes > 0.1, `its plate is at ${goes}`);
+  await rests(page);
+
+  await point('pointerdown', 1, ...first);
+  await page.locator('[data-held]').waitFor();
+  await tabs.nth(1).getByRole('group').press('ArrowRight');
+  await point('pointermove', 1, first[0] + 40, first[1]);
+  await point('pointerup', 1, first[0] + 40, first[1]);
+  await rests(page);
+  assert.equal(await left(), 0, 'a drag that the keys have ended moves nothing any more');
+});
+
+check('closes a popover that still opens, and gives its place in the page back', async (t) => {
+  const page = await phone(t, 'scores');
+  const button = page.getByRole('button', { name: 'Grade scale' });
+  const symbols = await button.evaluate(async (button) => {
+    button.focus();
+    button.click();
+    while (!document.querySelector('.popover .menu-glass')?.getAnimations().length) await new Promise(requestAnimationFrame);
+    await new Promise((done) => setTimeout(done, 80));
+    window.point('pointerdown', 1, 200, 700);
+    window.point('pointerup', 1, 200, 700);
+    await window.frames2();
+    return document.querySelectorAll('.popover .scale-glyph').length;
+  });
+  assert.equal(symbols, 1, 'the button is drawn once on its way back');
+  await page.locator('.popover').waitFor({ state: 'detached' });
+  assert.ok(await button.evaluate((button) => button === document.activeElement));
+});
+
+check('keeps the keys out of the months beside the one that shows', async (t) => {
+  const page = await phone(t, 'calendar');
+  const [beside, taken] = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('.pager-page')].filter((month) => Math.abs(month.getBoundingClientRect().left) > 100).flatMap((month) => [...month.querySelectorAll('button')]);
+    return [buttons.length, buttons.filter((button) => (button.focus(), document.activeElement === button)).length];
+  });
+  assert.ok(beside > 20, 'there are months beside it');
+  assert.equal(taken, 0);
+});
+
+check('counts no page beyond the last release, however fast a finger goes on', async (t) => {
+  const page = await phone(t, 'settings-whats-new');
+  const [count, beyond] = await page.evaluate(async () => {
+    const dots = document.querySelector('.news-dots');
+    const count = Number(/of (\d+)/.exec(dots.ariaLabel)[1]);
+    const seen = new Set();
+    const watch = new MutationObserver(() => seen.add(Number(/Page (\d+)/.exec(dots.ariaLabel)[1])));
+    watch.observe(dots, { attributeFilter: ['aria-label'] });
+    window.point('pointerdown', 1, 380, 400);
+    for (let x = 340; x >= 20; x -= 80) {
+      await new Promise(requestAnimationFrame);
+      window.point('pointermove', 1, x, 400);
+    }
+    window.point('pointerup', 1, 20, 400);
+    await new Promise((done) => setTimeout(done, 900));
+    return [count, [...seen].filter((one) => one > count)];
+  });
+  assert.ok(count > 20);
+  assert.deepEqual(beyond, []);
+});
+
+check('moves the sections of Home and what is in them each by its own hold', async (t) => {
+  const page = await phone(t, 'home-edit-shortcuts');
+  const ids = (selector) => page.locator(selector).evaluateAll((all) => all.map((one) => one.dataset.item));
+  const finger = await realFinger(page);
+  const drop = async (from, to) => {
+    await finger.down(...from);
+    await page.locator('[data-held]').waitFor();
+    for (const share of [0.4, 0.8, 1]) await finger.move(from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share);
+    await finger.up();
+  };
+  const drag = async (from, to) => {
+    await drop(from, to);
+    await page.locator('[data-held]').waitFor({ state: 'detached' });
+  };
+  const at = async (selector, i) => page.evaluate((one) => window.middle(one), await page.locator(selector).nth(i).elementHandle());
+  const widgets = '.home-widgets > [data-item]';
+  const before = await ids(widgets);
+  await drag(await at(widgets, 0), await at(widgets, 1));
+  assert.deepEqual(await ids(widgets), [before[1], before[0], ...before.slice(2)]);
+  const sections = '.home-outlines > [data-item]';
+  const order = await ids(sections);
+  const [x, y] = await at(`${sections} .home-handle`, 0);
+  await drag([x, y], [x, y + 260]);
+  assert.deepEqual(await ids(sections), [order[1], order[0], ...order.slice(2)]);
+  assert.deepEqual(await ids(widgets), [before[1], before[0], ...before.slice(2)]);
+  // What is pressed while one still lands finds it where it was let go: first another's remove button, then Done.
+  await drop(await at(widgets, 1), await at(widgets, 0));
+  await page.evaluate((id) => document.querySelector(`[data-item="${id}"] > .home-remove`).click(), before[2]);
+  await rests(page);
+  assert.deepEqual(await ids(widgets), [before[0], before[1], ...before.slice(3)]);
+  const [left, top] = await at(`${sections} .home-handle`, 0);
+  const shown = await ids(sections);
+  await drop([left, top], [left, top + 300]);
+  await page.evaluate(() => [...document.querySelectorAll('.bar-item')].find((button) => button.textContent === 'Done').click());
+  await page.locator('.home-outlines').waitFor({ state: 'detached' });
+  await rests(page);
+  const home = await page.locator('[data-section]').evaluateAll((all) => all.map((one) => one.dataset.section));
+  assert.deepEqual(home.slice(0, 2), [shown[1], shown[0]]);
+});
+
+check('holds the sixth pull within half a minute back, says so and shows the wait', async (t) => {
+  const page = await phone(t, 'home');
+  const finger = await realFinger(page);
+  const pull = async () => {
+    await finger.down(200, 300);
+    for (let y = 320; y <= 800; y += 60) await finger.move(200, y);
+  };
+  const turns = page.locator('.refresh-turning[data-shown]');
+  for (let i = 0; i < 5; i += 1) {
+    await pull();
+    await finger.up();
+    await turns.waitFor({ state: 'attached' });
+    await turns.waitFor({ state: 'detached' });
+    await rests(page);
+  }
+  assert.equal(await page.locator('.toast, .refresh-waits').count(), 0);
+  await pull();
+  assert.equal(await page.locator('.toast').innerText(), 'Too many refreshes. Please wait a moment.');
+  await finger.up();
+  await page.locator('.refresh-waits').waitFor();
+  assert.equal(await turns.count(), 0);
+  // Half a minute later the next one refreshes again, and the ring is gone.
+  await page.evaluate(() => {
+    const now = performance.now.bind(performance);
+    performance.now = () => now() + 30_000;
+  });
+  await pull();
+  await finger.up();
+  await turns.waitFor({ state: 'attached' });
+  await turns.waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.refresh-waits').count(), 0);
+});
+
 check('sets every text by the rules of the language that was chosen in Settings', async (t) => {
-  const page = await phone(t, 'settings');
+  // One of Home's texts has to take two lines in Chinese.
+  const title = '作業二：經濟訂購量與安全庫存';
+  const page = await phone(t, 'settings', (data) => data.replaceAll(title, title.repeat(3)));
   const languages = () => page.evaluate(() => [document.documentElement.lang.slice(0, 2), ...new Set([...document.querySelectorAll('[data-setting]')].map((text) => text.dataset.setting.slice(0, 2)))]);
   await page.evaluate(() => [...document.querySelectorAll('button')].find((button) => button.textContent.includes('Language')).click());
   await page.waitForFunction(() => document.documentElement.lang.startsWith('zh'));

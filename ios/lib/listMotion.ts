@@ -12,6 +12,8 @@ function springEasing(response: number, damping: number): { duration: number; ea
 export const SMOOTH = springEasing(0.35, 0.8);
 /** SwiftUI's snappy(duration: 0.28). */
 export const SNAPPY = springEasing(0.28, 0.85);
+/** SwiftUI's `.snappy`, half a second long. */
+export const SNAPPY_LONG = springEasing(0.5, 0.85);
 /** SwiftUI's bouncy(duration: 0.6). */
 export const BOUNCY = springEasing(0.6, 0.7);
 /** SwiftUI's smooth(duration: 0.35), which does not swing. */
@@ -31,10 +33,12 @@ interface Place {
  * Animates what SwiftUI does by itself when a list changes: every element of `box` with the attribute `name`, which must be
  * positioned, slides from its last place to its new one, a new one fades in and a gone one fades out where it was.
  * The rows of a `List` have their own spring for all of that, and a gone one lies behind the others.
+ * What it returns keeps the next change still, for one that a finger has made already.
  */
 export function useListMotion(box: RefObject<HTMLElement | null>, order: string, name = 'data-item', list?: typeof SNAPPY) {
   const places = useRef<Map<string, Place> | null>(null);
   const last = useRef(order);
+  const still = useRef(false);
   useLayoutEffect(() => {
     const parent = box.current;
     const before = places.current;
@@ -48,8 +52,9 @@ export function useListMotion(box: RefObject<HTMLElement | null>, order: string,
       now.set(element.getAttribute(name)!, { element, x, y, width: element.offsetWidth, height: element.offsetHeight });
     }
     places.current = now;
-    const changed = last.current !== order;
+    const changed = last.current !== order && !still.current;
     last.current = order;
+    still.current = false;
     if (!before || !changed || prefersReducedMotion() || !origin.width) return;
     const moved = (id: string) => {
       const [old, place] = [before.get(id), now.get(id)];
@@ -78,4 +83,5 @@ export function useListMotion(box: RefObject<HTMLElement | null>, order: string,
       ghost.animate([{ opacity: 1 }, { opacity: 0 }], { ...(list ?? { duration: 300, easing: 'ease-out' }), fill: 'forwards' }).finished.finally(() => ghost.remove());
     }
   });
+  return () => void (still.current = true);
 }

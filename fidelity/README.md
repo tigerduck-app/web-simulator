@@ -54,7 +54,7 @@ keeps that until the simulator starts again, so it is shot after all others.
 | `{ "press": target, "ms": 400 }` | Presses it for that long. The app opens a menu higher the longer its button is held, up to 4 pt: `20` gives the lowest, unless the computer is busy. Take such a shot again when its menu stands higher |
 | `{ "swipe": target, "dir": "left", "by": 80 }` | Drags from its middle by points, slowly, then lets go |
 | `{ "at": [x, y], "ms": 700 }` | Touches a point of the screen, to learn which control has it; without `ms` as a tap |
-| `{ "drag": [x, y], "to": [x, y] }` | Drags between two points of the screen, slowly, then holds before letting go |
+| `{ "drag": [x, y], "to": [x, y], "ms": 600 }` | Drags between two points of the screen, slowly, then holds before letting go. With `ms` it first holds what is there for that long, to lift it |
 | `{ "scrollTo": target }` | Drags the page until the element is wholly between y 120 and y 760. The simulator puts it where the app's shot has it, to the third of a point at which iOS rests; a browser's own scroll stops at whole points |
 | `{ "type": "text", "into": target }` | Taps a field and types |
 | `{ "back": true }` | Swipes back from the left edge |
@@ -80,7 +80,7 @@ begin with that one's. Where only something was opened since a screen further ba
 if the page then looks as in that screen's shot. Everywhere else it puts the signed-in state back and starts the app.
 What a tap changes without a trace on that page stays for the screens after it.
 
-`--since v4.3.0` is for a new release. A picture hangs on the language and on the look, so a change shows in one of two
+`--since v4.3.1` is for a new release. A picture hangs on the language and on the look, so a change shows in one of two
 variants that differ in both: `zh-light` and `en-dark` take one half of the screens, `zh-dark` and `en-light` the
 other. Then each takes of the other half what changed there, in a pixel or in an element, and copies the rest from that
 tag. A change that only one language has and only in one look is not seen. The files that a release changed do not tell

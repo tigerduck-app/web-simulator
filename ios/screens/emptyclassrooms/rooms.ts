@@ -122,14 +122,28 @@ export interface Building {
   free: Room[];
 }
 
-/** Every building with rooms that day and which of them are free, by code. */
-export function buildingsOf(rooms: Room[], period: number): Building[] {
+const USUAL_ORDER = ['TR', 'IB', 'T4', 'T3', 'EE', 'E1', 'E2'];
+/** Buildings in the student's own order, then the usual one, then by code. */
+function ordered(codes: string[], order: readonly string[]): string[] {
+  const known = [...order, ...USUAL_ORDER];
+  const rank = (code: string) => (known.includes(code) ? known.indexOf(code) : known.length);
+  return codes.toSorted((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
+}
+
+/** The student's order once the buildings shown stand as in `moved`. Those of other days keep their places. */
+export function reordered(order: readonly string[], moved: string[]): string[] {
+  const next = moved.values();
+  return ordered([...new Set([...order, ...moved, ...USUAL_ORDER])], order).map((code) => (moved.includes(code) ? next.next().value! : code));
+}
+
+/** Every building with rooms that day and which of them are free. */
+export function buildingsOf(rooms: Room[], period: number, order: readonly string[] = []): Building[] {
   const codes = new Map<string, Room[]>();
   for (const room of rooms) {
     const code = placeOf(room.room)?.building ?? room.room;
     codes.set(code, [...(codes.get(code) ?? []), room]);
   }
-  return [...codes].sort(([a], [b]) => (a < b ? -1 : 1)).map(([code, all]) => ({ code, free: all.filter((room) => isFree(room, period)) }));
+  return ordered([...codes.keys()], order).map((code) => ({ code, free: codes.get(code)!.filter((room) => isFree(room, period)) }));
 }
 
 /** A building's free rooms by floor, from the lowest up. */
@@ -152,8 +166,11 @@ export const nearby = (buildings: Building[], code: string) =>
     .slice(0, 2)
     .map(({ building }) => building);
 
-/** The building shown first: the picked one, else the best room's, else the one with the most free rooms. */
-export function buildingShown(buildings: Building[], picked: string | null, suggested?: string): Building | undefined {
-  const find = (code: string | null | undefined) => buildings.find((building) => building.code === code);
-  return find(picked) ?? find(suggested) ?? buildings.toSorted((a, b) => b.free.length - a.free.length || (a.code < b.code ? -1 : 1))[0];
+/** The building shown first: the picked one, else of those with a free room the closest to the next class, or to the last one after it. */
+export function buildingShown(buildings: Building[], picked: string | null, period: number, classes: Stop[]): Building | undefined {
+  const next = classes.filter(({ last }) => last >= period).sort((a, b) => a.first - b.first)[0] ?? classes.toSorted((a, b) => b.last - a.last)[0];
+  const near = next && placeOf(next.room)?.building;
+  const open = buildings.filter(({ free }) => free.length);
+  const away = (open.length ? open : buildings).map((building) => ({ building, metres: near ? metres(near, building.code) : Infinity }));
+  return buildings.find(({ code }) => code === picked) ?? away.sort((a, b) => (a.metres === b.metres ? 0 : a.metres - b.metres))[0]?.building;
 }

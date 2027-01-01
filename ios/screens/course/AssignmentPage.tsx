@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
-import type { Assignment } from '../../lib/assignments';
+import { use, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
+import { useReadsSubmission, type Assignment } from '../../lib/assignments';
 import { demoTime, moodleCourse, text } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { fullDateTime, monthShort, spokenDateTime, tagOf, taipei, useNow, weekdayTime } from '../../lib/time';
@@ -13,7 +13,7 @@ import { useNav } from '../../ui/NavStack';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
-import { useOpenCourse } from './CourseSheet';
+import { SheetCourseName, useOpenCourse } from './CourseSheet';
 import { displayName, gradesOf, moodlePage, scoreOf } from './moodle';
 import { Back, fileRows, MoodleText, Rows, Title, Wrapped } from './parts';
 
@@ -59,7 +59,9 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
   const now = useNow();
   const { due, submitted, moodle } = assignment;
   useReadsInbox(['assignment', 'graded'], assignment.id);
-  const courseName = useCourseName(assignment);
+  useReadsSubmission(assignment.id);
+  const ownName = useCourseName(assignment);
+  const courseName = use(SheetCourseName) ?? ownName;
   const held = useOwnCourses().find((one) => one.courseNo === assignment.courseNo);
   const openCourse = useOpenCourse();
   const { popToRoot } = useNav();

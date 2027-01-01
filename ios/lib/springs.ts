@@ -37,6 +37,10 @@ export const SPRINGS = {
   swipeBack: swiftSpring(0.3, 0.85),
   /** UISheetPresentationController presenting, dismissing and changing detent. */
   sheet: swiftSpring(0.344, 1),
+  /** An item that a hold has lifted, the others that make room for it, and it as it is let go: the app's `.snappy` (ReorderDrag). */
+  pickUp: swiftSpring(0.2, 0.85),
+  makesRoom: swiftSpring(0.24, 0.85),
+  lands: swiftSpring(0.28, 0.85),
   /** A swipe row settling open or closed. */
   swipe: swiftSpring(0.505, 1),
   /** A pulled list row that makes up for its way behind a finger that rests. */

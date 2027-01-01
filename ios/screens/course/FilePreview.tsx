@@ -23,7 +23,7 @@ const shrink = (table: HTMLTableElement | null) => {
 /** What iOS does by itself with a file, which stops here. */
 const system = () => {};
 
-/** Apple's Quick Look, in which the app shows a document. Its words are iOS's, not the app's. `source`: what a file of text or a CSV holds. */
+/** Apple's Quick Look, in which the app shows a document. Its words are iOS's, not the app's. `source`: what a CSV holds. */
 export default function FilePreview({ name, src, source }: { name: string; src: string; source?: string }) {
   const { locale } = useLocale();
   const sheet = useSheet()!;
@@ -31,13 +31,13 @@ export default function FilePreview({ name, src, source }: { name: string; src: 
   const say = (zh: string, en: string) => (locale === 'zh' ? zh : en);
   const title = name.replace(/\.[^.]+$/, '');
   const kind = kindOf(name);
-  const tools = kind === 'pdf' || kind === 'text';
+  const pdf = kind === 'pdf';
   const share = <BarButton label={say('分享', 'Share')} icon={sf('square.and.arrow.up', 'medium', 'large')} onClick={system} />;
   return (
     <Page
       title={title}
       heading="none"
-      className={`preview preview-${{ pdf: 'pdf', presentation: 'office preview-presentation', spreadsheet: 'office preview-spreadsheet', image: 'picture', archive: 'picture', text: 'text', other: 'picture' }[kind]}`}
+      className={`preview preview-${{ pdf: 'pdf', presentation: 'office preview-presentation', spreadsheet: 'office preview-spreadsheet', image: 'picture', archive: 'picture', text: 'picture', other: 'picture' }[kind]}`}
       leading={<>
         <BarButton label={say('關閉', 'close')} icon={sf('xmark', 'medium', 'large')} onClick={sheet.dismiss} />
         <div className="preview-title"><Pressable aria-label={say(`${title}, 「動作」選單`, `${title}, Actions Menu`)} onClick={system}>
@@ -45,17 +45,15 @@ export default function FilePreview({ name, src, source }: { name: string; src: 
           <span className="preview-more"><Icon name={sf('chevron.down', 'bold')} size={9} /></span>
         </Pressable></div>
       </>}
-      trailing={tools ? undefined : share}
-      overlay={tools ? <>
-        {kind === 'pdf' ? (
-          <Pressable press="glass" className="preview-pages glass" aria-label={say('頁面標籤', 'Page Label')} onClick={system}>
-            <Icon name={sf('sidebar.squares.left', 'regular')} size={17} />{say('1/1', '1 of 1')}
-          </Pressable>
-        ) : null}
+      trailing={pdf ? undefined : share}
+      overlay={pdf ? <>
+        <Pressable press="glass" className="preview-pages glass" aria-label={say('頁面標籤', 'Page Label')} onClick={system}>
+          <Icon name={sf('sidebar.squares.left', 'regular')} size={17} />{say('1/1', '1 of 1')}
+        </Pressable>
         <div className="bottom-bar preview-tools">
           <BarButtons
             items={[
-              ...(kind === 'pdf' ? [{ label: say('標示', 'Markup'), icon: sf('pencil.tip.crop.circle', 'medium', 'large'), onClick: system }] : []),
+              { label: say('標示', 'Markup'), icon: sf('pencil.tip.crop.circle', 'medium', 'large'), onClick: system },
               { label: say('搜尋', 'Search'), icon: sf('magnifyingglass', 'medium', 'large'), onClick: system },
             ]}
           />
@@ -66,10 +64,6 @@ export default function FilePreview({ name, src, source }: { name: string; src: 
       {source === undefined ? (
         <div className="preview-page" data-loaded={zoom ? '' : undefined} style={{ zoom }}>
           <img src={src} alt={name} draggable={false} onLoad={({ currentTarget }) => setZoom(zoomOf(kind, currentTarget.naturalWidth))} />
-        </div>
-      ) : kind === 'text' ? (
-        <div className="preview-plain">
-          {source.replace(/\r?\n$/, '').split(/\r?\n/).map((line, index) => <div key={index}>{line ? <span role="textbox" aria-readonly="true" aria-label={line}>{line}</span> : <br />}</div>)}
         </div>
       ) : (
         <div className="preview-page" data-loaded="">

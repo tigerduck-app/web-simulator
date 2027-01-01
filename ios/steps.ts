@@ -23,7 +23,7 @@ export type Step =
   | { press: Target; ms: number }
   | { at: Point; ms?: number }
   | { swipe: Target; dir: 'left' | 'right' | 'up' | 'down'; by: number }
-  | { drag: Point; to: Point }
+  | { drag: Point; to: Point; ms?: number }
   | { scrollTo: Target }
   | { type: string; into: Target }
   | { back: true }
@@ -211,7 +211,9 @@ function areaOf(element: Element): DOMRect {
   const { position, top, right, bottom, left } = getComputedStyle(element, '::after');
   if (position !== 'absolute') return box;
   const [up, east, down, west] = [top, right, bottom, left].map((side) => -parseFloat(side));
-  return new DOMRect(box.x - west, box.y - up, box.width + west + east, box.height + up + down);
+  // A row of Home takes touches from a little below the top of its frame, which lies on a whole point from its card.
+  const over = Math.ceil(up);
+  return new DOMRect(box.x - west, box.y - over, box.width + west + east, box.height + over + down);
 }
 
 /** What the screen shows, in the form of the reference shots' .json. */
@@ -367,10 +369,10 @@ function scrollerUnder(element: Element | null, axis: 'x' | 'y'): Element | null
   return still;
 }
 
-/** `pace`, in points a second: goes as the app's own test, not just fast. `late`: starts this share of a frame after one. */
-async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, late = 0, perFrame = DRAG_STEP) {
+/** `pace`, in points a second: goes as the app's own test, not just fast. `late`: starts this share of a frame after one. `pressMs`: first holds what is there. */
+async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, late = 0, perFrame = DRAG_STEP, pressMs = 0) {
   const finger = touch(x, y);
-  const scroller = scrollerUnder(finger.start, Math.abs(toX - x) > Math.abs(toY - y) ? 'x' : 'y');
+  const scroller = pressMs ? null : scrollerUnder(finger.start, Math.abs(toX - x) > Math.abs(toY - y) ? 'x' : 'y');
   if (scroller) finger.end('pointercancel');
   // A page that takes the touch itself, to pull its sheet or its search, keeps the browser from scrolling.
   const tell = (type: string, clientX: number, clientY: number) => {
@@ -385,7 +387,7 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, 
   const page = scroller instanceof HTMLElement && scroller.matches(':has(> .page-content)') ? scroller : null;
   const far = Math.hypot(toX - x, toY - y);
   const moves = pace ? (far / pace) * 60 : Math.max(4, Math.ceil(far / perFrame));
-  if (pace) await sleep(PRESS_MS);
+  if (pace || pressMs) await sleep(pressMs || PRESS_MS);
   for (let i = 1; i < moves + late + 1; i += 1) {
     await frame();
     const share = Math.min(1, (i - late) / moves);
@@ -416,7 +418,7 @@ async function drag([x, y]: Point, [toX, toY]: Point, holdMs: number, pace = 0, 
 async function scrollIntoReach(element: Element, fits: (label: string) => boolean, app: readonly ScreenElement[], glides: boolean) {
   let scroller = element.parentElement;
   while (scroller && !scrolls(scroller, 'y')) scroller = scroller.parentElement;
-  const { top, bottom } = element.getBoundingClientRect();
+  const { top, bottom } = areaOf(element);
   const same = app.find(({ kind, label, frame }) => kind === kindOf(element) && fits(plain(label)) && frame[1] >= SCROLL_TOP && frame[1] + frame[3] <= SCROLL_BOTTOM);
   const least = top < SCROLL_TOP ? top - SCROLL_TOP : Math.max(0, Math.min(bottom - SCROLL_BOTTOM, top - SCROLL_TOP));
   if (!scroller) return;
@@ -434,7 +436,7 @@ async function scrollIntoReach(element: Element, fits: (label: string) => boolea
   // The page then hears of it, and lets go of the fraction it stood at before.
   await frame();
   // At its end it sees to the fraction itself. Else the app rests at a third of a point, and a browser scrolls by whole ones.
-  const off = element.getBoundingClientRect().top - same.frame[1] - (parseFloat(content.style.top) || 0);
+  const off = areaOf(element).top - same.frame[1] - (parseFloat(content.style.top) || 0);
   if (scroller.scrollTop > scroller.scrollHeight - scroller.clientHeight - 0.5) content.style.removeProperty('top');
   else if (Math.abs(off) < 0.6) Object.assign(content.style, { position: 'relative', top: `${Math.round(-off * 3) / 3}px` });
 }
@@ -481,7 +483,7 @@ async function perform(step: Step, { lang, app = [], late, brisk = false, pauses
     const [x, y] = await reach(step.swipe);
     const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[step.dir];
     await drag([x, y], [x + dx * step.by, y + dy * step.by], 0, paced ? SLOW : 0, late);
-  } else if ('drag' in step) await drag(step.drag, step.to, paced ? HOLD_MS : brisk ? BRISK_HOLD_MS : 300, paced ? SLOW : 0, late, brisk ? BRISK_STEP : DRAG_STEP);
+  } else if ('drag' in step) await drag(step.drag, step.to, paced ? HOLD_MS : brisk ? BRISK_HOLD_MS : 300, paced ? SLOW : 0, late, brisk ? BRISK_STEP : DRAG_STEP, step.ms);
   else if ('scrollTo' in step) await scrollIntoReach(await find(step.scrollTo, lang, () => true, undefined, signal), fitting(step.scrollTo, lang), app, pauses !== undefined);
   else if ('type' in step) {
     const element = await find(step.into, lang, middle, undefined, signal);

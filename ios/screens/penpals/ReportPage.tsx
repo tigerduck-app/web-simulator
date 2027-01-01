@@ -25,7 +25,7 @@ export function ReportPage({ studentId, name }: { studentId: string; name?: stri
       title={t('pen_pal_report')}
       heading="center"
       leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}
-      trailing={<BarButton label={t('action_send')} strong onClick={() => alert({ title: t('pen_pal_unavailable_demo'), buttons: [{ label: t('action_got_it'), role: 'cancel' }] })} />}
+      trailing={<BarButton label={t('action_send')} strong onClick={() => alert({ title: t('demo_account_unavailable'), buttons: [{ label: t('action_got_it'), role: 'cancel' }] })} />}
     >
       <List>
         <Section>{name ? <Row title={name} value={studentId} /> : <Row title={studentId} />}</Section>

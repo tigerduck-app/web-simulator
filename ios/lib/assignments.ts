@@ -1,6 +1,7 @@
 import { demo, demoCourse, demoTime, moodleCourse, text, type MoodleAssignment } from './demo';
 import type { Locale } from './i18n';
-import { phoneState } from './phoneState';
+import { useEffect } from 'react';
+import { phoneState, withMark } from './phoneState';
 
 export interface Assignment {
   id: string;
@@ -33,5 +34,11 @@ export function assignments(locale: Locale): Assignment[] {
 
 /** The assignments the student ignores. */
 export const IgnoredAssignments = phoneState<ReadonlySet<string>>('IgnoredAssignments', () => new Set());
+/** The assignments whose submission the phone has read from Moodle: of the others Home does not know whether they were late. */
+export const ReadSubmissions = phoneState<ReadonlySet<string>>('ReadSubmissions', () => new Set());
+export function useReadsSubmission(id: string): void {
+  const [, setRead] = ReadSubmissions.useValue();
+  useEffect(() => setRead((all) => (all.has(id) ? all : withMark(all, id, true))), [id, setRead]);
+}
 /** The courses whose assignments the student ignores. */
 export const IgnoredCourses = phoneState<ReadonlySet<string>>('IgnoredCourses', () => new Set());

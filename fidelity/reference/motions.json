@@ -297,6 +297,12 @@
       {"name": "long page that goes to its top", "step": 6, "still": 7, "way": "y", "strip": [40, 420, 300, 280], "select": ".page-content"}
     ]
   },
+  "reorder-tab": {
+    "steps": [{"tab": "feature_more_short"}, {"wait": 500}, {"tap": {"key": "feature_settings", "kind": "button"}}, {"wait": 900}, {"tap": {"key": "tab_editor_title", "kind": "button"}}, {"wait": 1500}, {"drag": [60, 207], "to": [200, 212], "ms": 800}, {"wait": 1200}]
+  },
+  "reorder-section": {
+    "steps": [{"wait": 500}, {"tap": "home_more_actions"}, {"wait": 900}, {"tap": "home_edit"}, {"wait": 1500}, {"drag": [120, 180], "to": [120, 440], "ms": 1000}, {"wait": 1200}]
+  },
   "slider-drag": {
     "steps": [
       {"wait": 800},
@@ -416,5 +422,11 @@
     "follow": [
       {"name": "picker's menu as it pours out", "step": 4, "still": 3, "way": ["left", "right", "top", "bottom"], "strip": [60, 470, 342, 240], "pours": [242, 620.67, 124, 20.33], "select": ".list-picked, .menu-glass"}
     ]
+  },
+  "grade-scale": {
+    "steps": [{"tab": "feature_more_short"}, {"wait": 500}, {"tap": "feature_score"}, {"wait": 4000}, {"press": {"key": "score_grade_scale", "kind": "button"}, "ms": 200}, {"wait": 1500}, {"drag": [60, 760], "to": [60, 761]}, {"wait": 1200}]
+  },
+  "grade-scale-bar": {
+    "steps": [{"tab": "feature_class_table_short"}, {"wait": 500}, {"tap": {"demo": "courses.1.name", "match": "contains", "kind": "button"}}, {"waitFor": "course_detail_time_label"}, {"drag": [201, 452], "to": [201, 100]}, {"scrollTo": {"key": "course_detail_assignments_label", "match": "prefix", "kind": "button"}}, {"tap": {"key": "course_detail_assignments_label", "match": "prefix", "kind": "button"}}, {"wait": 4000}, {"press": {"key": "score_grade_scale", "kind": "button"}, "ms": 200}, {"wait": 1500}, {"drag": [60, 760], "to": [60, 761]}, {"wait": 1200}]
   }
 }

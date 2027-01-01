@@ -3,11 +3,11 @@ import { assignments, IgnoredAssignments, IgnoredCourses } from '../../lib/assig
 import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
 import { text, type DemoCourse } from '../../lib/demo';
 import { useLocale } from '../../lib/i18n';
-import { currentTerm, isAssessment, changedRoom, meetingsOn, PERIODS, tint, type Meeting } from '../../lib/schedule';
+import { currentTerm, isAssessment, changedRoom, meetingsOn, roomFor, tint, type Meeting } from '../../lib/schedule';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
 import { HolidayClasses } from '../calendar/holidayClasses';
-import { hhmm, MINUTE_MS, minutesOf, startOfTaipeiDay, timeRange, useNow } from '../../lib/time';
+import { hhmm, timeRange, useNow } from '../../lib/time';
 import { HeaderMenu, SectionHeader } from '../../ui/controls';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon, sf } from '../../ui/Icon';
@@ -99,7 +99,7 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
 
   const credits = courses.reduce((sum, course) => sum + (course.credits ?? 0), 0);
   const owner = person?.name ?? (ownNickname || OWN_ID);
-  const sum = t('class_table_total_credits_value', credits);
+  const name = hasTerm ? `${owner} · ${t('class_table_total_credits_value', credits)}` : owner;
   const empty = !courses.length && !clubs.length && !withdrawn?.length;
 
   const confirmReset = () =>
@@ -159,22 +159,24 @@ export function ClassTableScreen({ embedded }: { embedded?: boolean }) {
       <div className="classtable">
         {settings.pinTodayCourses && isCurrent ? <Today courses={courses} now={now} due={due} onOpen={openCourse} /> : null}
         <div className="tt-bar">
+          {/* Without a term it keeps its room. */}
           <Pressable
             className="tt-term"
-            aria-label={joined(t('class_table_semester_picker_label'), hasTerm && termLabel(term))}
-            aria-haspopup={hasTerm ? 'menu' : undefined}
-            onClick={(event) => hasTerm && menu(event.currentTarget, [{
+            style={{ visibility: hasTerm ? undefined : 'hidden' }}
+            aria-label={joined(t('class_table_semester_picker_label'), termLabel(term))}
+            aria-haspopup="menu"
+            onClick={(event) => menu(event.currentTarget, [{
               items: (person ? [current] : termsUntil(now)).map((one) => ({ label: termLabel(one), checked: sameTerm(one, term), onSelect: () => person || pickTerm(sameTerm(one, current) ? null : one) })),
             }])}
           >
-            <span>{hasTerm && termLabel(term)}</span><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} />
+            <span>{termLabel(term)}</span><Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} />
           </Pressable>
-          {people.length ? <Pressable ref={switcherButton} className="tt-switcher" aria-label={t('a11y_class_table_switch')} aria-description={`${owner} · ${person?.isPaused ? t('a11y_pen_pal_paused') : sum}`} aria-haspopup="menu" onClick={() => menu(switcherButton.current!, switcher)}>
+          {people.length ? <Pressable ref={switcherButton} className="tt-switcher" aria-label={t('a11y_class_table_switch')} aria-description={person?.isPaused ? `${owner} · ${t('a11y_pen_pal_paused')}` : name} aria-haspopup="menu" onClick={() => menu(switcherButton.current!, switcher)}>
             {person?.isPaused
               ? <><span className="one-line">{`${owner} ·`}</span><Icon name={sf('pause.circle', 'regular', 'small')} size={17} /></>
-              : <span className="one-line">{`${owner} · ${sum}`}</span>}
+              : <span className="one-line">{name}</span>}
             <Icon name={sf('chevron.up.chevron.down', 'regular', 'small')} size={17} />
-          </Pressable> : <span className="tt-switcher secondary one-line">{`${owner} · ${sum}`}</span>}
+          </Pressable> : <span className="tt-switcher secondary one-line">{name}</span>}
         </div>
         {empty ? (
           <div className="tt-none">
@@ -200,15 +202,12 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
   const cards = useMemo(() => {
     const byCourse = new Map<string, Meeting[]>();
     for (const meeting of meetingsOn(courses, now, locale)) byCourse.set(meeting.course.courseNo, [...(byCourse.get(meeting.course.courseNo) ?? []), meeting]);
-    return [...byCourse.values()];
+    // A card is of the classes that are held, and of cancelled ones only when there is no other.
+    return [...byCourse.values()].map((meetings) => (meetings.every(({ cancelled }) => cancelled) ? meetings : meetings.filter(({ cancelled }) => !cancelled))).sort(([a], [b]) => a.start - b.start);
   }, [courses, now, locale]);
   const row = useRef<HTMLDivElement>(null);
   useMouseScroll(row, 'x');
   const ongoing = (meetings: Meeting[], at: number) => meetings.find((meeting) => !meeting.cancelled && meeting.start <= at && at < meeting.end);
-  /** Only the class under way knows of a changed time; the other cards have the periods', a cancelled class's too. */
-  const usual = (meetings: Meeting[]): [string, string] => [
-    PERIODS.find(({ id }) => id === meetings[0].periods[0])!.start, PERIODS.find(({ id }) => id === meetings.at(-1)!.periods.at(-1))!.end,
-  ];
   if (!cards.length) return null;
   return (
     <section className="today">
@@ -226,27 +225,34 @@ function Today({ courses, now, due, onOpen }: { courses: DemoCourse[]; now: numb
         {cards.map((meetings) => {
           const meeting = ongoing(meetings, now) ?? meetings[0];
           const live = ongoing(meetings, now);
-          const room = meeting.cancelled ? null : changedRoom(meeting.changes, t);
-          const [start, end] = live ? [hhmm(live.start), hhmm(live.end)] : usual(meetings);
-          const minute = (now - startOfTaipeiDay(now)) / MINUTE_MS;
-          const progress = Math.max(0, (minute - minutesOf(start)) / (minutesOf(end) - minutesOf(start)));
-          const opacity = live || !progress ? undefined : progress >= 1 ? 0.35 : 1 - progress * 0.6;
-          const isDue = due.has(meeting.course.courseNo);
+          const { cancelled, course } = meeting;
+          // One under way is of that class alone, any other of all the course's today.
+          const of = live ? [live] : meetings;
+          const [start, end] = [of[0].start, Math.max(...of.map((one) => one.end))];
+          const [from, to] = [hhmm(start), hhmm(end)];
+          const opacity = live || now <= start ? undefined : now >= end ? 0.35 : 1 - ((now - start) / (end - start)) * 0.6;
+          const moved = !cancelled && of.some(({ changes }) => changedRoom(changes, t) !== null);
+          const rooms = of.flatMap((one) => (moved && changedRoom(one.changes, t)) || one.periods.map((period) => roomFor(course, one.weekday, period)));
+          const room = cancelled ? t('course_card_cancelled') : [...new Set(rooms)].filter(Boolean).join(', ');
+          const anew = !cancelled && of.some((one) => one.startsAnew || one.endsAnew);
+          const exam = of.some(({ changes }) => isAssessment(changes));
+          const isDue = due.has(course.courseNo);
           return (
             <Pressable
-              key={meeting.course.courseNo}
+              key={course.courseNo}
               className={live ? 'card today-card today-now' : 'card today-card'}
+              data-cancelled={cancelled ? '' : undefined}
               style={{ ['--tint' as string]: tint(meeting.color, 0.3), opacity }}
-              aria-label={joined(text(meeting.course.name, locale), room ?? meeting.room, live && t('course_card_current_class'), t('a11y_time_range', start, end), isDue && t('a11y_class_table_cell_assignment_indicator'))}
-              onClick={() => onOpen(meeting.course, meeting)}
+              aria-label={joined(text(course.name, locale), room, live && t('course_card_current_class'), t('a11y_time_range', from, to), isDue && t('a11y_class_table_cell_assignment_indicator'))}
+              onClick={() => onOpen(course, meeting)}
             >
-              {live && !isAssessment(meeting.changes)
-                ? <Clamped className="headline today-name">{text(meeting.course.name, locale)}</Clamped>
-                : <span className={live ? 'headline lines today-name' : 'headline one-line'}><CourseName name={text(meeting.course.name, locale)} assessment={isAssessment(meeting.changes)} /></span>}
-              {meeting.room || room ? <span className={room ? 'caption changed-room' : 'caption secondary'}>{room ?? meeting.room}</span> : null}
+              {live && !exam
+                ? <Clamped className="headline today-name">{text(course.name, locale)}</Clamped>
+                : <span className={live ? 'headline lines today-name' : 'headline one-line'}><CourseName name={text(course.name, locale)} assessment={exam} /></span>}
+              {moved ? <span className="caption changed-room"><Icon name={sf('arrow.left.arrow.right')} size={12} />{` ${room}`}</span> : room ? <span className={cancelled ? 'caption secondary semibold' : 'caption secondary'}>{room}</span> : null}
               <span className="today-space" />
               {live ? <span className="today-progress"><i style={{ width: `${((now - live.start) / (live.end - live.start)) * 100}%`, background: meeting.color }} /></span> : null}
-              <span className="caption secondary">{timeRange(start, end)}</span>
+              <span className={anew ? 'caption today-time today-anew' : 'caption secondary today-time'}>{anew ? <Icon name={sf('clock.fill')} size={11} /> : null}<span>{timeRange(from, to)}</span></span>
               {isDue ? <span className="today-badge"><Icon name={sf('book.fill')} size={14} /></span> : null}
             </Pressable>
           );
