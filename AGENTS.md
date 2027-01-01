@@ -40,7 +40,9 @@ patched over it from a screen's style.
 | `NavigationStack`, back button and swipe | `ui/NavStack`, `useNav()` |
 | `onAppear`, `onDisappear`; the dot of a load | `useShows()` of `ui/NavStack`; `load` of `ui/Page` |
 | A page with its toolbar, a large title, pull to refresh, a sheet's search field, the app's `SearchReveal` | `ui/Page` (`leading`, `trailing`, `heading`, `onRefresh`, `search`, `hiddenSearch`), `ui/bar` |
-| `.sheet`, `.alert`, `.confirmationDialog`, `Menu`, the app's toast | `useOverlays()` of `ui/overlays` |
+| `.sheet`, `.alert`, `.confirmationDialog`, `Menu`, the app's toast | `useOverlays()` of `ui/overlays` (`toast(message, 'top')` under a page's header) |
+| `.popover` that stays one on a phone | `usePopover()` of `ui/Popover` |
+| The app's `Pager` | `ui/Pager` |
 | `.contextMenu`, the app's `appContextMenu` | `ui/ContextMenu`: `peek` is the page over the menu, `icons` of a section its row of symbols, `part` what of the child lifts; the held element sets `--lift-corner`, `--lift-blur`, `--lift-shade`, `--lift-layer`, `--lift-card`, `--menu-tint` |
 | `Button` with its press, a glass button | `ui/Pressable` (`press`), `GlassCircle` |
 | `List`, `Section`, `Toggle`, `Picker`, `Slider` | `ui/list` |
@@ -48,11 +50,13 @@ patched over it from a screen's style.
 | The app's `ButtonDisclosureIndicator`, `PrimaryButton`, `FloatingButton`, `WarningBanner`, `RemoveBadge`, tinted badge, a sheet's close button | `Disclosure`, `PrimaryButton`, `FloatingCircle` and `FloatingCapsule`, `WarningBanner`, `RemoveBadge`, `TintBadge`, `SheetClose` of `ui/controls` |
 | The app's `HeaderIconButton`, a menu in the header, the unread filter | `HeaderIcon` (`dot`), `HeaderMenu` of `ui/controls`, `ui/UnreadFilter` |
 | A person's picture, the app's QR code, a course's cards and facts, its name with an exam | `ui/Avatar`, `ui/RoundedQr`, `ui/detail`, `screens/course/CourseName` |
+| The app's `AssignmentRibbon`, `GradeScaleButton` | `ui/Ribbon`, `GradeScaleButton` and `useGradeScaleItem` of `screens/scores/GradeScale` |
 | `.minimumScaleFactor`; `.lineLimit` that cuts between letters | `ui/Shrunk` (`plain` for a font of `.system(size:)`, whose large brackets stand further apart than a title's); `Clamped` of `screens/course/parts` |
 | `ProgressView` | `ui/Spinner` |
 | `Divider` | the class `hairline` |
 | The question before a sign-out | `useSignOut()` of `lib/signOut` |
 | `.swipeActions`, `.onMove` | `ui/SwipeRow` (`inList` in a `List`, `tall` for its rows of two lines), `lib/reorder` |
+| The app's `reorderItem`, `reorderHandle`, `reorderArea` | `useArrange` of `lib/arrange` |
 | `TextField`, one with `axis: .vertical`, `.searchable`, the app's search field | `ui/fields` (`TextBox` for several lines) |
 | `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
 | Glass | the class `glass`: `glass/` draws it from what the page shows behind (ADR 0003), `theme.css` where WebGL2 is missing; `data-glass-pill` marks the choice in it; on a sheet of its own ground, `--bar-lights` for the bar's symbols ; `glass-tinted` for `.glassProminent` and `.tint`, filled with `--fill` |
