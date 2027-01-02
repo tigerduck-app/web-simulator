@@ -121,8 +121,11 @@ function Words({ text, lines, onCut }: { text: string; lines?: number; onCut?: (
     // over the end of its place, also in the middle of a line.
     const isCentred = getComputedStyle(node.current!).textAlign === 'center' && node.current!.offsetHeight < 1.9 * size;
     const toPixels = (length: number) => Math.ceil(length * 3 - 0.05) / 3;
-    const short = isCentred ? Math.min(0, toPixels(rulerOf(text, setting)(0, text.length)) - node.current!.getBoundingClientRect().width / scale) : toPixels(inside) - inside;
-    if (!starts && Math.abs(short) > 1 / 64) setRest({ marginRight: short, textWrap: isCentred ? 'nowrap' : undefined });
+    const wide = node.current!.getBoundingClientRect().width / scale;
+    const short = isCentred ? Math.min(0, toPixels(rulerOf(text, setting)(0, text.length)) - wide) : toPixels(inside) - inside;
+    // Its box lies on a whole pixel, too: where the middle is half a pixel off, iOS takes the next.
+    const next = isCentred && Math.round((inside - toPixels(wide + short)) * 3) % 2 ? 1 / 3 : 0;
+    if (!starts && (next || Math.abs(short) > 1 / 64)) setRest({ marginLeft: next, marginRight: short, textWrap: isCentred ? 'nowrap' : undefined });
     if (isCut) setEnd(cut(text, limit > 1 ? starts[limit - 2]! : 0, setting)[0]);
     onCut?.(isCut);
   }, [text, look]);

@@ -318,6 +318,7 @@ export function TabBar<T extends string>({ tabs, selected, onSelect, onHold, lab
     >
       <div className="tabbar-tint"><Motion live={{ x, width }} /></div>
       <Motion className="tabbar-pill" data-glass-pill live={{ x, width }} />
+      <svg width="0" height="0" aria-hidden="true"><filter id="tabbar-edges" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncA type="gamma" exponent="3.6" /></feComponentTransfer></filter></svg>
       {/* The selected tab takes light from the glass under it, but none of its colour. */}
       {['tabbar-blue', 'tabbar-grey', 'tabbar-dim', 'tabbar-bright'].map((name) => <div key={name} className={`tabbar-tab ${name}`} aria-hidden="true" style={placed(places[index], tabs[index], true)}>{face(tabs[index])}</div>)}
       {tabs.map((tab, i) => (

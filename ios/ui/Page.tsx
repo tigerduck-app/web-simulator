@@ -133,7 +133,7 @@ export function Page({ title, name, heading = 'leading', headingWidth = HEADING_
   const scrollY = useMotionValue(0);
   const pull = useMotionValue(0);
   const edge = useTransform(scrollY, [0, 16], [0, 1]);
-  const wide = useTransform(edge, (it) => it * 0.6);
+  const wide = useTransform(edge, (it) => it * 0.53);
   /** How full the pull is, while a finger holds it. */
   const holds = useMotionValue(0);
   const [refreshing, setRefreshing] = useState(false);
