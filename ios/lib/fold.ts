@@ -16,13 +16,14 @@ export const moveBelow = (part: HTMLElement, from: number, to: number, timing: K
   });
 
 /**
- * Folds `by` points at the end of `part` away, or out, in SwiftUI's easeInOut(duration: 0.25): all that is
+ * Folds `by` points at the end of `part` away, or out, in SwiftUI's easeInOut(duration: 0.25) or with a motion of its own: all that is
  * below moves with its edge, and the cards around it are cut there. `done` hears it before the parts are free.
  */
-function fold(part: HTMLElement, by: number, opens: boolean, done: () => void) {
+export function fold(part: HTMLElement, by: number, opens: boolean, done: () => void, motion: KeyframeAnimationOptions = { duration: 250, easing: 'ease-in-out' }) {
   const [from, to] = opens ? [by, 0] : [0, by];
-  const timing: KeyframeAnimationOptions = { duration: 250, easing: 'ease-in-out', fill: 'forwards' };
-  const cut = (at: HTMLElement, hidden: number) => `inset(-12px -12px ${hidden}px${at.matches('.card') ? ' round 18px' : ''})`;
+  const timing: KeyframeAnimationOptions = { ...motion, fill: 'forwards' };
+  const cut = (at: HTMLElement, hidden: number) =>
+    at.matches('.list-card') ? `inset(0 0 ${hidden}px round 0 0 26px 26px)` : `inset(-12px -12px ${hidden}px${at.matches('.card') ? ' round 18px' : ''})`;
   const moves = [...around(part)].map((at) => at.animate([{ clipPath: cut(at, from) }, { clipPath: cut(at, to) }], timing)).concat(moveBelow(part, -from, -to, timing));
   void Promise.allSettled(moves.map((move) => move.finished)).then(() => {
     done();

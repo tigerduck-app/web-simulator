@@ -75,7 +75,7 @@ export default function InboxScreen() {
           className="inbox-row"
           leading={[{
             label: t(item.isRead ? k('inbox_mark_as_unread_action') : k('inbox_mark_as_read_action')),
-            icon: item.isRead ? sf('envelope.badge.fill') : sf('envelope.open.fill'),
+            icon: item.isRead ? sf('envelope.badge') : sf('envelope.open'),
             color: 'var(--accent)',
             onSelect: () => mark(!item.isRead, item),
           }]}

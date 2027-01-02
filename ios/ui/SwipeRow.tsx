@@ -1,9 +1,11 @@
 import { createContext, createElement, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react';
+import { fold } from '../lib/fold';
 import { UIKIT_SLOP, past, usePan, useSwallowNextClick } from '../lib/gesture';
-import { animateTo, spring, type SpringName } from '../lib/springs';
-import { pulledOut, reachOf, resisted, staysOpen, thrown, type Reach, type Side } from '../lib/swipe';
+import { CLOSES_UP, SHRINKS } from '../lib/listMotion';
+import { animateTo, prefersReducedMotion, spring, type SpringName } from '../lib/springs';
+import { LEAVES, pulledOut, reachOf, resisted, sentOn, staysOpen, thrown, type Reach, type Side } from '../lib/swipe';
 import { Icon, type Symbol } from './Icon';
 import { Motion } from './Motion';
 import './swiperow.css';
@@ -12,6 +14,8 @@ export interface SwipeAction {
   label: string;
   icon: Symbol;
   color: string;
+  /** The app's `isHardToUndo`: only a swipe to the row's other edge runs it. The list then closes over a row that `onSelect` takes out of it at once. */
+  hard?: boolean;
   onSelect: () => void;
 }
 
@@ -30,8 +34,13 @@ const LIST_BUTTON = 60;
 const APPEARS = 39.5;
 /** Drawn out over the others the first button ends this much further from the row. */
 const NARROWER = 2.3;
-/** How much is left of the others. */
+/** How much is left of the others. Beside what is hard to undo they keep their room, and fade with the row's way to `FADED`. */
 const LEFT = { own: 1, beyond: 0.3, full: 0 };
+const FADED = 0.3;
+/** The symbol of what is hard to undo then stands this far inside the button's edge that follows the row. */
+const ASIDE = 19;
+/** So much further than its width goes a row that closes up. */
+const GONE = 5;
 /** A finger without news for so long rests. */
 const RESTS_MS = 17;
 
@@ -83,20 +92,53 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
   const reach = useRef<Reach>('own');
   const takes = useMotionValue(0);
   const others = useMotionValue(1);
+  /** Where the finger has the row, which stands further out once it is sent on. */
+  const pulled = useMotionValue(0);
+  const held = useRef(false);
+  const sentAt = useRef(0);
+  const width = useRef(0);
   const right = useTransform(x, (v) => Math.max(0, v));
   const left = useTransform(x, (v) => Math.max(0, -v));
 
   const close = useRef(() => {
+    goTo('own', 'swipe');
     void animateTo(x, 0, spring('swipe'));
   }).current;
-  useMotionValueEvent(x, 'change', (at) => row.current?.toggleAttribute('data-swiped', at !== 0));
-  useMotionValueEvent(takes, 'change', (share) => row.current?.style.setProperty('--takes', `${share * (((x.get() > 0 ? leading : trailing).length - 1) * each - NARROWER)}px`));
-  useMotionValueEvent(others, 'change', (share) => row.current?.style.setProperty('--others', String(share)));
+  const actionsAt = (out: number) => (out > 0 ? leading : trailing);
+  const sideAt = (out: number): Side => ({ room: widthOf(actionsAt(out)), full: width.current, hard: actionsAt(out)[0]?.hard });
+  /** Lays the buttons out behind the row. */
+  const paint = (node = row.current) => {
+    if (!node) return;
+    const at = x.get();
+    const room = (actionsAt(at).length - 1) * each;
+    const { hard, full } = sideAt(at);
+    const aside = Math.sign(at) * takes.get() * Math.max(0, (Math.abs(at) - room) / 2 - GAP - ASIDE);
+    node.style.setProperty('--takes', `${hard ? (others.get() - 1) * NARROWER : takes.get() * (room - NARROWER)}px`);
+    node.style.setProperty('--others', String(hard ? 1 - (1 - others.get()) * (1 - FADED) * Math.min(1, Math.abs(at) / (full - LEAVES)) : others.get()));
+    node.style.setProperty('--aside', `${hard ? aside : 0}px`);
+  };
+  const follow = () => {
+    if (!held.current) return;
+    const out = pulled.get();
+    const way = Math.abs(out);
+    const side = sideAt(out);
+    x.set(side.hard ? Math.sign(out) * (way + takes.get() * (sentOn(way, side, sentAt.current) - way)) : out);
+  };
+  useMotionValueEvent(pulled, 'change', follow);
+  useMotionValueEvent(x, 'change', (at) => {
+    row.current?.toggleAttribute('data-swiped', at !== 0);
+    paint();
+  });
+  useMotionValueEvent(takes, 'change', () => {
+    follow();
+    paint();
+  });
+  useMotionValueEvent(others, 'change', () => paint());
   const goTo = (now: Reach, by: SpringName) => {
     if (reach.current === now) return;
     reach.current = now;
     void animateTo(takes, now === 'full' ? 1 : 0, spring(by));
-    void animateTo(others, LEFT[now], spring(by));
+    void animateTo(others, actionsAt(x.get())[0]?.hard && now !== 'own' ? 0 : LEFT[now], spring(by));
   };
 
   useEffect(() => {
@@ -114,13 +156,41 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
     };
   }, [close, open, swallow]);
 
-  const sideAt = (out: number): Side => ({ room: widthOf(out > 0 ? leading : trailing), full: row.current!.offsetWidth });
-
   const run = (action: SwipeAction) => {
     open.close = null;
+    const node = row.current!;
+    const around: [HTMLElement, HTMLElement, Node | null][] = [];
+    for (let at: HTMLElement = node; at.parentElement; at = at.parentElement) around.push([at, at.parentElement, at.nextSibling]);
     // One that leaves the list with this fades where it is.
     flushSync(action.onSelect);
-    if (row.current) close();
+    const [content, buttons] = ['.swipe-content', x.get() > 0 ? '.swipe-leading' : '.swipe-trailing'].map((part) => node.querySelector<HTMLElement>(`:scope > ${part}`)!);
+    const moves = action.hard && !prefersReducedMotion();
+    if (row.current) {
+      const kept = { width: buttons.style.width };
+      if (moves) {
+        buttons.animate([kept, kept], SHRINKS);
+        buttons.firstElementChild!.animate([{ scale: 1, opacity: 1 }, { scale: 0, opacity: 0 }], SHRINKS);
+      }
+      return close();
+    }
+    const gone = around.find(([at]) => !at.parentNode);
+    if (!moves || !gone) return;
+    // React has let go of it: it closes up in its old place, without its names.
+    const [ghost, parent, next] = gone;
+    parent.insertBefore(ghost, next?.parentNode === parent ? next : null);
+    ghost.inert = true;
+    for (const name of ['data-item', 'data-reorder']) for (const at of [ghost, node]) at.removeAttribute(name);
+    const off = x.on('change', (at) => {
+      content.style.transform = `translate3d(${at}px, 0, 0)`;
+      buttons.style.width = `${Math.abs(at)}px`;
+      paint(node);
+    });
+    goTo('full', 'swipeTakes');
+    void animateTo(x, Math.sign(x.get()) * (width.current + GONE), spring('swipeGoes'));
+    fold(ghost, parseFloat(getComputedStyle(ghost).height), false, () => {
+      off();
+      ghost.remove();
+    }, CLOSES_UP);
   };
 
   usePan(row, {
@@ -130,32 +200,40 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
     onStart: () => {
       if (open.close && open.close !== close) open.close();
       x.stop();
+      held.current = true;
+      width.current = row.current!.offsetWidth;
       // The last of a row's way back is no way.
       from.current = Math.abs(x.get()) < 1 ? 0 : x.get();
       behind.current = !from.current;
     },
     onMove: (info) => {
-      const follow = (speed: number) => {
+      const place = (speed: number) => {
         const out = from.current ? from.current + past(info.dx) : Math.sign(info.dx) * pulledOut(Math.abs(info.dx), behind.current);
         const at = resisted(Math.abs(out), sideAt(out));
-        goTo(reachOf(at, sideAt(out), Math.sign(out) * speed), 'swipeTakes');
+        const page = row.current!.closest('.page-scroll')!.getBoundingClientRect();
+        const grip = (out > 0 ? page.right - info.startX : info.startX - page.left) + Math.abs(from.current) - at;
+        const now = reachOf(at, sideAt(out), Math.sign(out) * speed, grip);
+        if (now === 'full' && reach.current !== 'full') sentAt.current = at;
+        goTo(now, 'swipeTakes');
         return Math.sign(out) * at;
       };
-      x.stop();
-      x.set(follow(info.vx));
+      pulled.stop();
+      pulled.set(place(info.vx));
+      follow();
       clearTimeout(rests.current);
       rests.current = setTimeout(() => {
         behind.current = false;
-        void animateTo(x, follow(0), spring('swipeFollows'));
+        void animateTo(pulled, place(0), spring('swipeFollows'));
       }, RESTS_MS);
     },
     onEnd: (info, cancelled) => {
       clearTimeout(rests.current);
+      pulled.stop();
+      held.current = false;
       const out = x.get();
       const speed = Math.sign(out) * info.vx;
-      const full = reach.current === 'full';
+      if (reach.current === 'full' && !cancelled) return run(actionsAt(out)[0]);
       goTo('own', 'swipe');
-      if (full && !cancelled) return run((out > 0 ? leading : trailing)[0]);
       const opens = !cancelled && staysOpen(Math.abs(out), sideAt(out), speed);
       open.close = opens ? close : null;
       void animateTo(x, opens ? Math.sign(out) * sideAt(out).room : 0, { ...spring('swipe'), velocity: thrown(info.vx) });

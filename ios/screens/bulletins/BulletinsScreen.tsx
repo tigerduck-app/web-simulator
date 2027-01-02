@@ -76,7 +76,7 @@ export default function BulletinsScreen({ embedded }: { embedded?: boolean }) {
               className="bulletin-row"
               leading={[{
                 label: t(isRead ? k('bulletin_mark_as_unread_action') : k('bulletin_mark_as_read_action')),
-                icon: isRead ? sf('envelope.badge.fill') : sf('envelope.open.fill'),
+                icon: isRead ? sf('envelope.badge') : sf('envelope.open'),
                 color: 'var(--accent)',
                 onSelect: () => mark([bulletin.id], !isRead),
               }]}

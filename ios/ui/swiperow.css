@@ -8,6 +8,7 @@
 .swipe-trailing { right: 0; flex-direction: row-reverse; }
 .swipe-action { flex: 1 0 50px; }
 .swipe-action > button { width: 100%; height: 50px; border-radius: 25px; color: #fff; display: grid; place-items: center; }
+.swipe-action:first-child > button > .sf { translate: var(--aside, 0); }
 /* Beyond their own room the first takes what there is more, and over the others all of it in a full swipe. */
 .swipe-several > .swipe-action { flex-grow: 0; display: flex; }
 .swipe-several > .swipe-action:first-child { flex-grow: 1; }
@@ -17,3 +18,8 @@
 .swipe-listed:not(.swipe-tall) .swipe-action { flex-basis: 60px; }
 .swipe-listed:not(.swipe-tall) .swipe-action > button { height: 44px; border-radius: 22px; corner-shape: var(--capsule); }
 .swipe-listed[data-swiped] > .swipe-content { border-radius: 0 calc(26px * var(--smooth)) calc(26px * var(--smooth)) 0; corner-shape: var(--smooth-shape); background: light-dark(#e5e5ea, #2c2c2e); }
+/* As a row of SwiftUI's `List` that is as low as its corners are round, which lies on the page while the others keep the card. */
+.list-card > .swipe-listed[data-swiped] > .swipe-content { border-radius: 0 26.17px 26.17px 0; corner-shape: var(--capsule); }
+.list-card:has(> .swipe-listed[data-swiped]) { background: none; }
+.list-card:has(> .swipe-listed[data-swiped]) > :not([data-swiped]) { background: var(--grouped); }
+.list-card > .swipe-listed[data-swiped] .list-row::after, .list-card > :has(+ .swipe-listed[data-swiped]) .list-row::after { display: none; }

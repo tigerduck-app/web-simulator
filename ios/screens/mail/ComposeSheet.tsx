@@ -162,7 +162,7 @@ export function ComposeSheet(context: ComposeContext) {
       sheet?.dismiss();
     };
     if (draft.subject.trim()) return go();
-    overlays.dialog({ title: t('school_mail_empty_subject_title'), buttons: [{ label: t('school_mail_send'), onSelect: go }, { label: t('school_mail_keep_editing'), role: 'cancel' }] }, button);
+    overlays.dialog({ title: t('school_mail_empty_subject_title'), buttons: [{ label: t('school_mail_send'), onSelect: go }, { label: t('action_keep_editing'), role: 'cancel' }] }, button);
   };
   const close = (button: HTMLButtonElement) => {
     if (!changed) return sheet?.dismiss();
@@ -179,7 +179,7 @@ export function ComposeSheet(context: ComposeContext) {
           discard();
         },
       },
-      ...(context.mode === 'draft' ? [{ label: t('school_mail_discard_changes'), onSelect: discard }] : []),
+      ...(context.mode === 'draft' ? [{ label: t('action_discard_changes'), onSelect: discard }] : []),
       {
         label: t('school_mail_save_draft'),
         onSelect: () => {
@@ -189,7 +189,7 @@ export function ComposeSheet(context: ComposeContext) {
           dismiss();
         },
       },
-      { label: t('school_mail_keep_editing'), role: 'cancel' },
+      { label: t('action_keep_editing'), role: 'cancel' },
     ];
     overlays.dialog({ buttons }, button);
   };
@@ -380,7 +380,7 @@ function Recipients({ item, title, value, focused, onFocus, onBlur, onChange, kn
                         requestAnimationFrame(() => input.current?.focus());
                       },
                     },
-                    { label: t('action_remove'), icon: sf('minus.circle'), destructive: true, onSelect: () => put(without(index), typed) },
+                    { label: t('action_remove'), icon: sf('trash'), destructive: true, onSelect: () => put(without(index), typed) },
                   ],
                 }], 'text');
               }}

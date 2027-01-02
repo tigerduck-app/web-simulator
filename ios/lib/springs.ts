@@ -47,6 +47,8 @@ export const SPRINGS = {
   swipeFollows: swiftSpring(0.03, 1),
   /** The first of a row's buttons that takes the room of the others. */
   swipeTakes: swiftSpring(0.13, 1),
+  /** It goes to its other edge as it closes up, after what is hard to undo. */
+  swipeGoes: swiftSpring(0.268, 1),
   /** A held element comes off the page, and back (UIContextMenuInteraction). */
   lift: { ...swiftSpring(0.3, 0.8), kick: 7 },
   lower: swiftSpring(0.37, 0.8),

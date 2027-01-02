@@ -32,12 +32,12 @@ export const groupsOf = ({ seen, flagged }: Mail) => [
   [{ action: 'move', label: k('school_mail_move_to'), icon: sf('folder') }],
 ] as const;
 
-/** Moves a mail to the trash, and one that is there goes for good once the student confirms. `then` runs when it has gone. */
+/** Moves a mail to the trash, and one that is there goes for good once the student confirms. `then` runs when it has gone, `stays` when it does not go. */
 export function useDeleteMail() {
   const { t } = useLocale();
   const { dialog } = useOverlays();
   const box = useMailbox();
-  return ({ id, folder }: Mail, then?: () => void) => {
+  return ({ id, folder }: Mail, then?: () => void, stays?: () => void) => {
     const leave = () => {
       if (folder === 'trash') box.remove(id);
       else box.move(id, 'trash');
@@ -47,7 +47,7 @@ export function useDeleteMail() {
     dialog({
       title: t('school_mail_delete_forever_title'),
       message: t('school_mail_delete_forever_message'),
-      buttons: [{ label: t('school_mail_delete'), role: 'destructive', onSelect: leave }, { label: t('action_cancel'), role: 'cancel' }],
+      buttons: [{ label: t('school_mail_delete'), role: 'destructive', onSelect: leave }, { label: t('action_cancel'), role: 'cancel', onSelect: stays }],
     });
   };
 }

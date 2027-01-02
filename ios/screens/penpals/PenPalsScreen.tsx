@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../lib/i18n';
+import { COMES_BACK, useListMotion } from '../../lib/listMotion';
 import { isClassDay } from '../../lib/academicCalendar';
 import { meetingsOn } from '../../lib/schedule';
 import { useReorder } from '../../lib/reorder';
@@ -39,6 +40,13 @@ export default function PenPalsScreen({ embedded }: { embedded?: boolean }) {
     const next = rows.find(({ middle }) => y < middle)?.id;
     if (penPals[penPals.findIndex((one) => one.id === id) + 1]?.id !== next) move(id, next);
   }, true);
+  /** The pen pal whose end is in question: the app takes them out of the list until the answer. */
+  const [leaving, setLeaving] = useState<string>();
+  const listed = penPals.filter(({ id }) => id !== leaving);
+  const left = useRef(leaving);
+  const still = useListMotion(list, listed.map(({ id }) => id).join(), 'data-reorder', COMES_BACK);
+  if (left.current === leaving || !listed.some(({ id }) => id === left.current)) still();
+  useLayoutEffect(() => void (left.current = leaving));
 
   const say = (title: string) => alert({ title, buttons: [{ label: t('action_got_it'), role: 'cancel' }] });
   const requests = () => nav.push(<RequestsPage />);
@@ -90,10 +98,10 @@ export default function PenPalsScreen({ embedded }: { embedded?: boolean }) {
       overlay={penPals.length ? null : <div className="page-empty"><EmptyState icon={sf('person.2')} title={t('pen_pal_list_empty')} /></div>}
     >
       <div ref={list} className="pen-pals">
-        {penPals.map((person) => (
+        {listed.map((person) => (
           <div key={person.id} className="pen-pal-row" {...row(person.id)}>
-            <SwipeRow trailing={[{ label: t('pen_pal_end'), icon: sf('minus.circle', 'medium'), color: 'var(--ios-red)', onSelect: () => end(person) }]}>
-              <div className="pen-pal-inset"><PenPalCard person={person} hold={handle(person.id)} onOpen={() => nav.push(<PenPalPage id={person.id} />)} /></div>
+            <SwipeRow trailing={[{ label: t('pen_pal_end'), icon: sf('trash'), color: 'var(--ios-red)', hard: true, onSelect: () => { setLeaving(person.id); end(person, () => setLeaving(undefined)); } }]}>
+              <div className="pen-pal-inset"><PenPalCard person={person} hold={leaving ? {} : handle(person.id)} onOpen={() => nav.push(<PenPalPage id={person.id} />)} /></div>
             </SwipeRow>
           </div>
         ))}
