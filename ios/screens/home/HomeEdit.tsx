@@ -20,10 +20,10 @@ import './homeedit.css';
 
 const BAR = 116;
 
-/** The section at the top of what shows, the app's HomeScrollAnchor; none while the page is at its start. */
+/** The section at the top of what shows, the app's HomeScrollAnchor; none while that is the first, which starts the page. */
 function sectionShown(page: Element): string | null {
   const line = page.getBoundingClientRect().top + BAR + 17;
-  return [...page.querySelectorAll<HTMLElement>('[data-section]')].filter((node) => node.getBoundingClientRect().top <= line).at(-1)?.dataset.section ?? null;
+  return [...page.querySelectorAll<HTMLElement>('[data-section]')].slice(1).filter((node) => node.getBoundingClientRect().top <= line).at(-1)?.dataset.section ?? null;
 }
 
 /** Turns Home's editing on and off. The page that opens starts at the section the other one showed, and the two fade over each other. */
@@ -40,7 +40,7 @@ export function useHomeEdit() {
   };
   useLayoutEffect(() => {
     const target = root.current?.querySelector<HTMLElement>(`[data-section="${place.current}"]`);
-    // The first section starts the page, which stays at its top.
+    // A page stays at its top for its own first section, too.
     if (target?.previousElementSibling?.matches('[data-section]')) root.current!.scrollTop += target.getBoundingClientRect().top - root.current!.getBoundingClientRect().top - BAR;
     place.current = null;
     if (!left.current) return;

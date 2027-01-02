@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Icon, sf, type Symbol } from './Icon';
 import { useHold } from '../lib/gesture';
+import { useLocale } from '../lib/i18n';
 import { useNav } from './NavStack';
-import { useOverlays } from './overlays';
+import { useOverlays, useSheet } from './overlays';
 import { Pressable } from './Pressable';
 import './bar.css';
 
@@ -40,6 +41,16 @@ export function BarButtons({ items }: { items: BarItem[] }) {
 
 /** One bar button. */
 export const BarButton = (item: BarItem) => <BarButtons items={[item]} />;
+
+/** The app's EditorCancelButton: with `changed` it asks first, and its sheet is not dragged away. */
+export function EditorCancel({ changed, close }: { changed: boolean; close: () => void }) {
+  const { t } = useLocale();
+  const { dialog } = useOverlays();
+  const sheet = useSheet();
+  useEffect(() => sheet?.keep(changed), [sheet, changed]);
+  const buttons = [{ label: t('action_discard_changes'), role: 'destructive' as const, onSelect: close }, { label: t('action_keep_editing'), role: 'cancel' as const }];
+  return <BarButton label={t('action_cancel')} onClick={(button) => (changed ? dialog({ buttons }, button) : close())} />;
+}
 
 const HOLD_MS = 615;
 
