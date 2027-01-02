@@ -37,16 +37,22 @@ export function usePersonDialogs() {
           { label: t('action_cancel'), role: 'cancel' },
         ],
       }),
-    end: (person: ShownPerson) =>
+    /** `answered` hears any answer. */
+    end: (person: ShownPerson, answered?: () => void) => {
+      const over = (ends?: () => void) => () => {
+        ends?.();
+        answered?.();
+      };
       alert({
         title: t('pen_pal_end_confirm', person.name),
         message: t('pen_pal_end_message'),
         buttons: [
-          { label: t('action_remove'), role: 'destructive', onSelect: () => remove(person.id) },
-          { label: t('pen_pal_end_and_block'), role: 'destructive', onSelect: () => { block(person.id, person.fallback); remove(person.id); } },
-          { label: t('action_cancel'), role: 'cancel' },
+          { label: t('action_remove'), role: 'destructive', onSelect: over(() => remove(person.id)) },
+          { label: t('pen_pal_end_and_block'), role: 'destructive', onSelect: over(() => { block(person.id, person.fallback); remove(person.id); }) },
+          { label: t('action_cancel'), role: 'cancel', onSelect: over() },
         ],
-      }),
+      });
+    },
   };
 }
 
@@ -145,6 +151,6 @@ export function useClubMenu(): (club: ClubOccurrence) => MenuSection[] {
           : { label: t('class_table_club_ignore_activity'), icon: sf('archivebox'), onSelect: () => ignore(club.id, true) },
       ],
     },
-    { items: [{ label: t('class_table_club_unsubscribe_action'), icon: sf('minus.circle'), destructive: true, onSelect: () => set(club.clubId, false) }] },
+    { items: [{ label: t('class_table_club_unsubscribe_action'), icon: sf('trash'), destructive: true, onSelect: () => set(club.clubId, false) }] },
   ];
 }

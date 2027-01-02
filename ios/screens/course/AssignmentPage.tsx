@@ -1,6 +1,6 @@
 import { use, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
-import { useReadsSubmission, type Assignment } from '../../lib/assignments';
-import { demoTime, moodleCourse, text } from '../../lib/demo';
+import type { Assignment } from '../../lib/assignments';
+import { demoTime, text } from '../../lib/demo';
 import { k, useLocale, type Locale, type Translate } from '../../lib/i18n';
 import { fullDateTime, monthShort, spokenDateTime, tagOf, taipei, useNow, weekdayTime } from '../../lib/time';
 import { useBrowser } from '../browser/Browser';
@@ -14,7 +14,7 @@ import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { SheetCourseName, useOpenCourse } from './CourseSheet';
-import { displayName, gradesOf, moodlePage, scoreOf } from './moodle';
+import { displayName, moodlePage, reportedGrade, scoreOf } from './moodle';
 import { Back, fileRows, MoodleText, Rows, Title, Wrapped } from './parts';
 
 const MINUTE = 60;
@@ -57,9 +57,8 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
   const { t, locale } = useLocale();
   const open = useBrowser();
   const now = useNow();
-  const { due, submitted, moodle } = assignment;
+  const { due, submitted, submittedAt, moodle } = assignment;
   useReadsInbox(['assignment', 'graded'], assignment.id);
-  useReadsSubmission(assignment.id);
   const ownName = useCourseName(assignment);
   const courseName = use(SheetCourseName) ?? ownName;
   const held = useOwnCourses().find((one) => one.courseNo === assignment.courseNo);
@@ -69,16 +68,14 @@ export function AssignmentPage({ assignment, from, atGrade }: { assignment: Assi
   const toCourse = useSheet() ? popToRoot : () => openCourse(held ?? { courseNo: assignment.courseNo, name: assignment.courseName });
   const page = moodlePage(`/mod/assign/view.php?id=${moodle?.cmid ?? ''}`);
   const submission = moodle?.submission;
-  const at = submitted ? demoTime(submission?.time) : null;
   const handsIn = !moodle?.noSubmissions;
   const left = deadline(due, submitted || !handsIn, now, t, locale);
-  const mark = badge(due, submitted, at, t, locale);
-  const course = moodleCourse(assignment.courseNo);
-  const reported = course && gradesOf(course, locale).listed.find((grade) => grade.assignment?.id === assignment.id);
+  const mark = badge(due, submitted, submittedAt, t, locale);
+  const reported = reportedGrade(assignment, locale);
   const intro = text(moodle?.intro, locale);
   const draft = text(submission?.text, locale);
   const files = submission?.files ?? [];
-  const handedIn = files.length > 0 || draft !== '' || at !== null;
+  const handedIn = files.length > 0 || draft !== '' || submittedAt !== null;
   const modified = demoTime(submission?.time);
   const graded = submission?.grade;
   const points = graded?.grade ? scoreOf(graded.grade) : !submission && reported?.grade ? { value: reported.grade, max: reported.max } : null;

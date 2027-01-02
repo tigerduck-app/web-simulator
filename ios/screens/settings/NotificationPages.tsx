@@ -115,7 +115,7 @@ export function MailNotificationsPage() {
       </Section>
       <Section header={t('school_mail_filter_custom')}>
         {settings.muteRules.map((rule) => (
-          <SwipeRow key={rule.id} trailing={off ? [] : [{ label: t('action_delete'), icon: sf('trash.fill'), color: 'var(--ios-red)', onSelect: () => set('muteRules', settings.muteRules.filter(({ id }) => id !== rule.id)) }]}>
+          <SwipeRow key={rule.id} inList trailing={off ? [] : [{ label: t('action_delete'), icon: sf('trash'), color: 'var(--ios-red)', hard: true, onSelect: () => set('muteRules', settings.muteRules.filter(({ id }) => id !== rule.id)) }]}>
             <Row
               className="settings-rule"
               label={joined(t(FIELDS[rule.field]), t(OPERATORS[rule.op]), rule.value)}

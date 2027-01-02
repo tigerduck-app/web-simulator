@@ -170,7 +170,7 @@
 .dialog { --alert-fill: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.14)); }
 .dialog .alert-button-destructive { color: #f02c31; }
 /* On dark glass red takes light from what is under it. A text that still fades is a layer of its own, which has nothing under it. */
-:root[data-theme='dark'] :is(.alert, .dialog):not(.alert-leaving):has(> [data-glass-drawn]:not(.menu-pouring)) .alert-button-destructive { mix-blend-mode: screen; color: rgb(255 73 76); text-shadow: 0 0 0.3px currentColor; }
+:root[data-theme='dark'] :is(.alert, .dialog):not(.alert-leaving):has(> [data-glass-drawn]:not(.menu-pouring)) .alert-button-destructive { mix-blend-mode: screen; color: rgb(255 81 84); text-shadow: 0 0 0.3px rgb(from currentColor r g b / 0.5); }
 :root[data-theme='dark'] .alert .alert-button-destructive { animation: red-alone 0.35s; }
 @keyframes red-alone { from, to { mix-blend-mode: normal; color: #ff696c; } }
 .dialog .alert-message { --pitch: 20px; margin: 6.67px 0 -1px; }

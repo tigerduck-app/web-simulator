@@ -3,26 +3,36 @@
 照著 App 逐頁重畫時遇到的例外：同一種東西在不同頁面長得不同、名稱不同或行為不同，而看不出原因。
 供 App 統一設計時挑選；統一後，模擬器這邊也能刪掉對應的特例，改用同一個元件。
 
-- 對照 v4.3.1（2027-01-01）。路徑以 `swift/TigerDuck/` 為起點，`F/` 是 `Features/`。
+- 對照 v4.3.2（2027-01-02）。路徑以 `swift/TigerDuck/` 為起點，`F/` 是 `Features/`。
 - 編號沿用第一版清單（v4.2.11），修好的不再列出。沒有檢查 Mac 版、小工具與登入導覽。
 
 ## 還在的
 
-舊項目在 v4.3.1 全部修好或決定不改了，這裡都是這版新增、或這次才注意到的。
+8.26 到 8.30 是 v4.3.1 留下的，8.32 起是 v4.3.2 新增、或這次才注意到的。
 
 | # | 現象 | 位置 | 建議 | 模擬器 |
 |---|---|---|---|---|
-| 8.24 | 示範帳號的首頁看不到這版新增的星號與分數，打開「顯示作業分數」也一樣，但課程裡的成績頁有分數。示範作業建立時沒有填 `moodleCmId`，成績對不到作業 | `Account/Demo/DemoFixtureModels.swift:24` | 建立 `SDAssignment` 時填入 `demo.json` 已有的 `cmid` | 無，照現狀不顯示 |
-| 8.25 | 示範帳號遲交的作業，在首頁先是綠色的「已繳交」，打開過那份作業再回首頁才變成黃色的「逾期繳交」 | 同上 | 示範帳號登入時一併存下繳交時間 | `lib/assignments.ts` 的 `ReadSubmissions` |
-| 8.26 | 從歷年成績的標題列打開「等第對照」時，先在畫面中間停一塊小面板約 0.35 秒，再跳到右邊放大。從課程頁的工具列打開則直接長出來 | `F/Score/Components/GradeScaleButton.swift:22`、`UI/ViewHelpers/View+CompactPopover.swift:5` | 原因還沒找到；兩處用的是同一個元件，差別只在按鈕外層的 `headerCircle()` | 無，直接從按鈕長出來 |
+| 8.26 | 從歷年成績的標題列打開「等第對照」時，先在畫面中間停一塊小面板約 0.35 秒，再跳到右邊放大。從課程頁的工具列打開則直接長出來。v4.3.2 仍然一樣，停約 0.4 秒 | `F/Score/Components/GradeScaleButton.swift:24`、`UI/ViewHelpers/View+CompactPopover.swift:5` | 原因還沒找到；兩處用的是同一個元件，差別只在按鈕外層的 `headerCircle()` | 無，直接從按鈕長出來 |
 | 8.27 | 課程裡的 Moodle 頁面，右上角都有設定選單，只有作業與成績頁換成「等第對照」後就沒有了 | `F/CourseMoodle/MoodleAssignmentsView.swift:29`、`MoodleGradesView.swift:59` | 兩個都放，或把等第對照收進同一個選單 | 無 |
 | 8.28 | 同一門課，成績面板的標題是學校的課名，課表面板是使用者自己改的課名 | `F/Score/Components/ScoreCourseDetailSheet.swift:20,42`、`F/ClassTable/Components/CourseDetailSheet.swift:32,90` | 都用使用者改過的課名 | `CourseSheet.tsx` 的 `SheetCourseName` |
-| 8.29 | 空教室的教室面板，標題與關閉鈕之間的 12 pt 間距算了兩次，較長的大樓名稱會提早折行 | `F/EmptyClassroom/Components/RoomDaySheet.swift:52` | 刪掉 `Spacer`，標題改用 `frame(maxWidth: .infinity, alignment: .leading)` | 無 |
 | 8.30 | 「新功能」頁面圓點的 VoiceOver 文字寫在程式裡，其他文字都在字串檔 | `F/Updates/WhatsNewPageViews.swift:222` | 移到字串檔 | `WhatsNew.tsx` 的 `Dots` |
-| 8.31 | 「新功能」往回翻到 1.7.0，中文標題是「有什麼新功能」，之後每一版都是「更新內容」 | `whatsnew.json:4` | 改成「1.7.0 更新內容」 | 無 |
+| 8.32 | 結束筆友時，筆友頁的那一列先從清單拿掉再問，按取消才回來；課表清單的同一個動作，那一列問的時候還留在原處 | `F/PenPals/PenPalsView.swift:112`、`F/ClassTable/Sharing/ClassTableListView.swift:205` | 兩處用同一種 | `SwipeRow` 的 `hard` 兩種都要處理 |
+| 8.33 | 「捨棄變更」在功能列、信件規則與檢舉頁是紅色，在寫信頁是一般的藍色 | `UI/SharedUI/EditorCancelButton.swift:13`、`F/SchoolMail/MailComposeView.swift:217` | 寫信頁也用 `role: .destructive` | 無 |
+| 8.34 | 新增信件規則要填內容才能按「加入」，新增公告規則什麼都沒選也能按「完成」。示範帳號到不了公告規則，只看了程式碼 | `F/SchoolMail/MailMuteRuleEditor.swift:116`、`F/Bulletins/Components/SubscriptionRuleEditorView.swift:130` | 沒有任何條件的公告規則也先擋下 | 無 |
+| 8.35 | 取消訂閱社團的紅色垃圾桶跟其他刪除長得一樣，但滑到一半就會執行，其他的要滑到底 | `F/ClassTable/Components/ClubSubscribeSheet.swift:94` | 換一個圖示，或同樣滑到底才執行 | 無 |
+| 8.36 | 編輯功能列的預覽用功能全名，真正的功能列用短名稱。英文的信箱在預覽裡是「School…」，在功能列是「Mail」 | `F/Settings/Components/TabEditorView.swift:191`、`App/ContentView.swift:214` | 預覽也用 `tabBarDisplayName` | 無 |
+| 8.37 | 把功能拖出功能列時，底板立刻消失，卡片卻是慢慢出現，中間有一瞬間只剩浮在空中的字 | `F/Settings/Components/TabEditorView.swift:320` | 底板跟著同一個動畫換 | `TabEditor.tsx` 的 `data-turned` |
+| 8.38 | 功能列已滿時，清單裡的加號都是灰色，只有手指拖著的那張卡片是藍色 | `F/Settings/Components/TabEditorView.swift:299` | 拖著的也照是否已滿決定 | 無 |
+| 8.39 | 沒有 Moodle 顏色的課程，自己的課表用 Moodle 的十色，同學的課表仍用舊的色盤，同一門課兩邊顏色不同 | `Stores/ColorState.swift:96,228` | 兩邊都用 `moodleCourseColor(forCourseNo:)` | `tables.ts` 的 `moodleColors` |
+| 8.40 | 上面的十色照課號分配，不避開重複。示範帳號上學期有三門課是同一個綠色，兩門是同一個棕色 | `UI/Theme/TigerDuckTheme.swift:108` | 同一學期內遇到重複時往下找一個沒用過的 | 無，照著重複 |
+| 8.41 | 同一份作業的分數，首頁是彩色外框裡的「72」，課程裡是灰色的「72 / 100」 | `F/Home/Components/UpcomingAssignmentRow.swift:86`、`F/CourseMoodle/MoodleAssignmentsView.swift:97` | 用同一種寫法，空間不夠時再省略滿分 | 無 |
+| 8.42 | 縮放的百分比按鈕按了會回到 100%。課名字體大小與信件的有把這件事告訴 VoiceOver，瀏覽器的只念數字，前兩者的說法也不同 | `F/Browser/BrowserMenu.swift:163`、`F/Settings/Components/FontSizeSettingsView.swift:44`、`UI/SharedUI/TextSizeControl.swift:22` | 三處都用 `text_size_reset` | `ZoomButtons` 的 `reset` 可以不填 |
+| 8.43 | 圖標「TD」與「td」只差大小寫，VoiceOver 念起來一樣 | `UI/Theme/AppIcon.swift` | 其中一個換名字 | 無 |
+| 8.44 | 示範帳號按「在 Moodle 開啟」只會看到「自動登入失敗」。這版替它做了一頁示範的 Moodle，但瀏覽器先去登入，走不到那一頁 | `Account/Demo/DemoPortal.swift:15`、`F/Browser/BrowserSignIn.swift:49`、`F/Browser/BrowserSessionSignIn.swift:24` | 示範帳號不登入，直接載入 | 無，照現狀顯示登入失敗 |
 
 ## 已修好
 
+- v4.3.2：8.24、8.25、8.29、8.31。
 - v4.3.1：2.13、5.7、6.14、8.1、8.3 到 8.6、8.8 到 8.23。
 - v4.3.0：沒有動到上面的舊項目。
 - v4.2.18：2.11、2.12、3.4、3.9、3.10、5.6、6.8、6.10、6.12，課程時間卡的小字，空教室日期選單的觸控範圍。其中 2.11 的網址列、3.4 的按鈕與圖示、3.10 的短面板、5.6 的加課照下面的決定不改。

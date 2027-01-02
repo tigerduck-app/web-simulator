@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { k, useLocale } from '../../lib/i18n';
-import { BarButton } from '../../ui/bar';
+import { BarButton, EditorCancel } from '../../ui/bar';
 import { TextBox } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { List, Row, Section, ToggleRow } from '../../ui/list';
@@ -24,7 +24,7 @@ export function ReportPage({ studentId, name }: { studentId: string; name?: stri
     <Page
       title={t('pen_pal_report')}
       heading="center"
-      leading={<BarButton label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}
+      leading={<EditorCancel changed={reason !== REASONS[0] || details !== '' || !blocks} close={() => sheet?.dismiss()} />}
       trailing={<BarButton label={t('action_send')} strong onClick={() => alert({ title: t('demo_account_unavailable'), buttons: [{ label: t('action_got_it'), role: 'cancel' }] })} />}
     >
       <List>

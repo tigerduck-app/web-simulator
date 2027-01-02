@@ -5,8 +5,8 @@ import type { Assignment } from '../../lib/assignments';
 import { demo, moodleCourse, text, type Allows, type DemoCourse, type DemoPenPal, type Shared } from '../../lib/demo';
 import { useLocale, type Locale } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
-import { currentTerm, PALETTE, termsBefore, type Term } from '../../lib/schedule';
-import { assignColor, freshColors, unusedColor, withColors, type Colors } from './colors';
+import { currentTerm, fnv1a, PALETTE, termsBefore, type Term } from '../../lib/schedule';
+import { assignColor, unusedColor, type Colors } from './colors';
 import type { SharedTerm } from './shareCode';
 
 /** Where the switcher lists someone: in the double tap's rotation, in the long press's menu on their own, or under Other. */
@@ -63,10 +63,8 @@ export const ClassTablesProvider = store.Provider;
 
 /** Moodle's own colors for its courses. */
 const MOODLE_COLORS = [0x81ecec, 0x74b9ff, 0xa29bfe, 0xdfe6e9, 0x00b894, 0x0984e3, 0xb2bec3, 0xfdcb6e, 0xfd79a8, 0x6c5ce7].map((color) => hex(readable(color)).toUpperCase());
-const moodleColor = (courseNo: string) => {
-  const id = moodleCourse(courseNo)?.moodleId;
-  return id === undefined ? undefined : MOODLE_COLORS[id % 10];
-};
+/** Each course in the color of its id on Moodle, or of its number where Moodle does not list it. */
+const moodleColors = (courseNos: string[]): Colors => Object.fromEntries(courseNos.map((courseNo) => [courseNo, MOODLE_COLORS[(moodleCourse(courseNo)?.moodleId ?? fnv1a(courseNo)) % MOODLE_COLORS.length]]));
 
 /** The school's courses of the student's own in `term`, by the current one's `now`; of the current term with the one they left at the end. */
 function taken(term: Term | null, now = Date.now()): DemoCourse[] {
@@ -128,11 +126,11 @@ export function useClassTables() {
       }),
       allow: (id: string, shared: Shared, on: boolean) =>
         update((all) => ({ people: all.people.map((one) => (one.id === id && one.allows ? { ...one, allows: { ...one.allows, [shared]: on } } : one)) })),
-      /** A course without a color takes a free one when its term first shows. */
-      pickTerm: (term: Term | null) => update((all) => ({ term, colors: withColors(all.colors, taken(term).map(({ courseNo }) => courseNo), moodleColor, PALETTE) })),
+      /** A course without a color takes Moodle's when its term first shows. */
+      pickTerm: (term: Term | null) => update((all) => ({ term, colors: { ...moodleColors(taken(term).map(({ courseNo }) => courseNo)), ...all.colors } })),
       renameCourse: (courseNo: string, locale: Locale, name: string | undefined) => update((all) => ({ names: { ...all.names, [courseNo]: { ...all.names[courseNo], [locale]: name } } })),
       setColor: (courseNo: string, color: string) => update((all) => ({ colors: assignColor(all.colors, courseNo, color, PALETTE, MOODLE_COLORS) })),
-      resetColors: () => update((all) => ({ colors: freshColors(all.colors, (demo.courses ?? []).map(({ courseNo }) => courseNo).filter((courseNo) => !all.deleted.has(courseNo)), moodleColor, PALETTE) })),
+      resetColors: () => update((all) => ({ colors: { ...all.colors, ...moodleColors((demo.courses ?? []).map(({ courseNo }) => courseNo).filter((courseNo) => !all.deleted.has(courseNo))) } })),
       /** The app writes all labels anew at any change of an abbreviation, the names only while theirs is on. */
       relabel: (names: boolean) => update((all) => ({ relabeled: names ? 'names' : all.relabeled ?? 'rooms' })),
       deleteCourse: (courseNo: string) => update((all) => ({ deleted: new Set([...all.deleted, courseNo]) })),

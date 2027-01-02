@@ -32,6 +32,13 @@
 /* As high as its letters' foot is under the one before, whatever a browser takes for the height of the font. */
 .tt-line { display: block; line-height: 0; }
 .tt-line::before { content: ''; display: inline-block; height: var(--foot); }
+.tt-name .assessment-line { text-decoration: none; }
+/* One pixel more than the line is high, of which the first and the last are as dense as the line covers them. */
+.assessment-line > .tt-line {
+  --top: calc(var(--dashes) + var(--under) * 1px / 3); --end: calc(var(--top) + var(--rows) * 1px / 3);
+  padding-bottom: 6px; margin-bottom: -6px; text-decoration: underline var(--assessment) calc((var(--rows) + 1) * 1px / 3); text-underline-offset: calc(var(--under) * 1px / 3);
+  -webkit-mask: linear-gradient(rgb(0 0 0 / calc(1 - var(--past))) calc(var(--top) + 1px / 3), #000 0 var(--end), rgb(0 0 0 / var(--past)) 0); mask: linear-gradient(rgb(0 0 0 / calc(1 - var(--past))) calc(var(--top) + 1px / 3), #000 0 var(--end), rgb(0 0 0 / var(--past)) 0);
+}
 .assessment-line > .tt-line::before { height: var(--dashes); }
 .tt-room { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: calc(10.47px * var(--size)); color: var(--text-2); display: flex; align-items: center; gap: 2px; }
 .tt-room[data-marked] { right: 14px; }

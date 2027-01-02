@@ -116,7 +116,7 @@ function usePull(box: RefObject<HTMLDivElement | null>, ground: RefObject<HTMLDi
   return { pull, small, expand: () => setSmall(false) };
 }
 
-function Browser({ url, title }: { url: string; title?: string }) {
+export function Browser({ url, title }: { url: string; title?: string }) {
   const { t, locale } = useLocale();
   const joined = useJoined();
   const { settings } = useSettings();

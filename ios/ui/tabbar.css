@@ -9,7 +9,7 @@
 .tabbar-tab { position: absolute; top: 4px; height: 54px; display: block; text-align: center; }
 .tabbar-icon { position: absolute; top: 4px; left: 0; right: 0; height: 32px; display: grid; place-items: center; }
 .tabbar-label { position: absolute; top: 35px; left: 0; right: 0; font-size: 10px; line-height: 12px; font-weight: var(--medium); }
-:is(.tabbar-tab[aria-selected='true'], .tabbar-grey, .tabbar-dim) .tabbar-label { font-weight: var(--semibold); }
+[role='tablist'] > :is([aria-selected='true'], [aria-hidden]) .tabbar-label { font-weight: var(--semibold); }
 /* Some lie between two pixels and are a little soft. WebKit rounds a place, but not a layer's transform. */
 @media (min-resolution: 3dppx) {
   .tabbar-icon { display: block; }
@@ -37,9 +37,9 @@
 }
 :root[data-theme='dark']:not(:has(.alert, .dialog, .popover, [data-under-sheet])) .tabbar[data-glass-drawn]:not(.tabbar-wet) {
   > .tabbar-blue { display: block; mix-blend-mode: multiply; color: rgb(0 24 255); }
+  > .tabbar-dim { display: none; }
   > .tabbar-bright { display: block; mix-blend-mode: color-dodge; color: rgb(186 186 186); }
-  > :is(.tabbar-blue, .tabbar-bright) > .tabbar-label, > .tabbar-dim > .tabbar-icon { visibility: hidden; }
-  > .tabbar-dim { color: rgb(0 0 0 / 0.26); }
+  > .tabbar-bright :is(.sf, .tabbar-label) { filter: url('#tabbar-edges'); }
   > .tabbar-tab.tabbar-tab[aria-selected='true'] { mix-blend-mode: plus-lighter; color: var(--accent); }
 }
 /* The drop: what it shows of the bar, and its glass. */

@@ -20,6 +20,11 @@ export const BOUNCY = springEasing(0.6, 0.7);
 export const CALM = springEasing(0.35, 0.999);
 /** SwiftUI's `Animation.default`. */
 export const DEFAULT = springEasing(0.505, 0.999);
+/** The system's own in a list: a row that a hard action takes away closes up, and others make room for one that comes back. */
+export const CLOSES_UP = springEasing(0.268, 0.999);
+export const COMES_BACK = springEasing(0.295, 0.999);
+/** The button of such an action goes away in its place under a row that stays. */
+export const SHRINKS = springEasing(0.37, 0.999);
 
 interface Place {
   element: HTMLElement;

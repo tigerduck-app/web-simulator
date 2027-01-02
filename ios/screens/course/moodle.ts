@@ -1,5 +1,5 @@
 import { assignments, type Assignment } from '../../lib/assignments';
-import { demo, demoTime, text, type DemoCourse, type DemoText, type MoodleCourse, type MoodleFile, type MoodleGrade, type MoodleMember, type MoodlePost } from '../../lib/demo';
+import { demo, demoTime, moodleCourse, text, type DemoCourse, type DemoText, type MoodleCourse, type MoodleFile, type MoodleGrade, type MoodleMember, type MoodlePost } from '../../lib/demo';
 import { fileSize } from '../../lib/fileSize';
 import { k, translator, type Locale, type Translate } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
@@ -263,7 +263,7 @@ export interface Grade {
   assignment?: Assignment;
 }
 
-function gradeOf(entry: MoodleGrade, index: number, course: MoodleCourse, locale: Locale): Grade {
+function gradeOf(entry: MoodleGrade, index: number, course: MoodleCourse, own: Assignment[], locale: Locale): Grade {
   const id = course.moodleId * 100 + index + 1;
   const number = entry.grade !== undefined && NUMBER.test(entry.grade);
   return {
@@ -274,13 +274,22 @@ function gradeOf(entry: MoodleGrade, index: number, course: MoodleCourse, locale
     max: number && entry.max !== undefined ? String(+entry.max.toFixed(2)) : null,
     feedback: entry.grade === undefined ? '' : text(entry.feedback, locale),
     page: entry.module ? moodlePage(`/mod/${entry.module}/view.php?id=${entry.cmid ?? id}`) : undefined,
-    assignment: entry.module === 'assign' ? assignmentsOf(course, locale).find((item) => item.moodle?.cmid === entry.cmid) : undefined,
+    assignment: entry.module === 'assign' ? own.find((item) => item.moodle?.cmid === entry.cmid) : undefined,
   };
 }
 
 export function gradesOf(course: MoodleCourse, locale: Locale): { total?: Grade; listed: Grade[] } {
-  const rows = (course.grades ?? []).map((entry, index) => ({ type: entry.type, row: gradeOf(entry, index, course, locale) }));
+  const own = assignmentsOf(course, locale);
+  const rows = (course.grades ?? []).map((entry, index) => ({ type: entry.type, row: gradeOf(entry, index, course, own, locale) }));
   return { total: rows.find(({ type }) => type === 'course')?.row, listed: rows.filter(({ type }) => type !== 'course').map(({ row }) => row) };
+}
+
+/** What Moodle reports an assignment got, the app's AssignmentGrades.grade(of:). */
+export function reportedGrade(item: Assignment, locale: Locale): Grade | undefined {
+  const course = moodleCourse(item.courseNo);
+  const entries = course?.grades ?? [];
+  const index = entries.findIndex(({ module, cmid, grade }) => module === 'assign' && cmid !== undefined && cmid === item.moodle?.cmid && grade !== undefined);
+  return course && entries[index] && gradeOf(entries[index], index, course, [item], locale);
 }
 
 export function spokenGrade(grade: Pick<Grade, 'grade' | 'max'>, t: Translate): string {

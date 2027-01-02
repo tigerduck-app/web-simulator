@@ -3,7 +3,7 @@ import { useSwallowNextClick } from '../../lib/gesture';
 import { k, useLocale } from '../../lib/i18n';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings, type MuteRule } from '../../lib/settings';
-import { BarButton } from '../../ui/bar';
+import { BarButton, EditorCancel } from '../../ui/bar';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
 import { LinesSpan } from '../../ui/Lines';
@@ -124,6 +124,9 @@ export function MuteRuleSheet({ rule, onSave }: { rule?: MuteRule; onSave: (rule
   const sheet = useSheet()!;
   const { menu } = useOverlays();
   const [draft, setDraft] = useState<MuteRule>(rule ?? { id: Date.now(), field: 'from', op: 'contains', value: '' });
+  const edited = { ...draft, value: draft.value.trim() };
+  const [opened] = useState(draft);
+  const changed = edited.field !== opened.field || edited.op !== opened.op || edited.value !== opened.value;
   const picker = <K extends 'field' | 'op'>(key: K, names: Record<MuteRule[K], string>) => (
     <Pressable
       className="list-picked settings-rule-picker"
@@ -138,14 +141,14 @@ export function MuteRuleSheet({ rule, onSave }: { rule?: MuteRule; onSave: (rule
     <Page
       title={t(rule ? k('school_mail_filter_edit') : k('school_mail_filter_add'))}
       heading="center"
-      leading={<BarButton label={t('action_cancel')} onClick={sheet.dismiss} />}
+      leading={<EditorCancel changed={changed} close={sheet.dismiss} />}
       trailing={
         <BarButton
           label={t(rule ? k('action_done') : k('action_add'))}
           strong
-          disabled={!draft.value.trim()}
+          disabled={!edited.value || (rule !== undefined && !changed)}
           onClick={() => {
-            onSave({ ...draft, value: draft.value.trim() });
+            onSave(edited);
             sheet.dismiss();
           }}
         />

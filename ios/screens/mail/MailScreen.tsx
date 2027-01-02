@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { wait } from '../../lib/background';
 import { k, useLocale, type Translate } from '../../lib/i18n';
-import { SNAPPY, useListMotion } from '../../lib/listMotion';
+import { COMES_BACK, SNAPPY, useListMotion } from '../../lib/listMotion';
 import { useMouseScroll } from '../../lib/mouseScroll';
 import { useSettings } from '../../lib/settings';
 import { prefersReducedMotion } from '../../lib/springs';
@@ -78,8 +78,11 @@ function MailList({ embedded }: { embedded?: boolean }) {
     () => all.filter((mail) => mail.id !== hidden && !(unreadOnly && mail.seen) && (!query || matches(mail, query, locale))),
     [all, hidden, unreadOnly, query, locale]
   );
+  /** The mail whose end for good is in question: the app takes it out of the list until the answer. */
+  const [leaving, setLeaving] = useState<number>();
+  const listed = shown.filter(({ id }) => id !== leaving);
   const rows = useRef<HTMLDivElement>(null);
-  useArrivals(rows, all, shown.map(({ id }) => id).join());
+  useArrivals(rows, all, listed.map(({ id }) => id).join(), leaving);
   const unread = shown.filter((mail) => !mail.seen);
   const pick = (id: Folder) => {
     // The app has the others' mails at hand.
@@ -90,7 +93,12 @@ function MailList({ embedded }: { embedded?: boolean }) {
   const compose = (context: ComposeContext) => overlays.sheet(<ComposeSheet {...context} />, { onDismiss: () => setLoads((count) => count + 1) });
   const open = (mail: Mail) => (mail.folder === 'drafts' ? compose({ mode: 'draft', mail }) : nav.push(<MessagePage mail={mail} />));
 
-  const remove = useDeleteMail();
+  const deleteMail = useDeleteMail();
+  const remove = (mail: Mail) => {
+    const answered = () => setLeaving(undefined);
+    if (mail.folder === 'trash') setLeaving(mail.id);
+    deleteMail(mail, answered, answered);
+  };
   const answer = (mode: 'reply' | 'replyAll' | 'forward', mail: Mail) => {
     box.change(mail.id, { seen: true });
     compose({ mode, mail });
@@ -179,7 +187,7 @@ function MailList({ embedded }: { embedded?: boolean }) {
             <Pressable key={id} className="chip subheadline touch-area" aria-pressed={folder === id} onClick={() => pick(id)}>{t(title)}</Pressable>
           ))}
         </div>
-        <div ref={rows} className="mail-rows">{shown.map((mail) => (
+        <div ref={rows} className="mail-rows">{listed.map((mail) => (
           <SwipeRow key={mail.id} item={String(mail.id)} {...swipes(mail, t, box.change, remove, more)}>
             <ContextMenu part=".mail-card" sections={() => rowMenu(mail)} peek={() => ({ page: <MailPeek mail={mail} />, open: () => open(mail) })}>
               <MailRow mail={mail} now={now} onOpen={() => open(mail)} />
@@ -191,16 +199,19 @@ function MailList({ embedded }: { embedded?: boolean }) {
   );
 }
 
-/** The app's NewItems: a mail that arrived fades in while the others make room. Any other change is there at once. */
-function useArrivals(rows: RefObject<HTMLDivElement | null>, all: Mail[], order: string) {
-  const still = useListMotion(rows, order, 'data-item', SNAPPY);
+/** The app's NewItems: a mail that arrived fades in while the others make room, as one does that was `leaving` and stays. Any other change is there at once. */
+function useArrivals(rows: RefObject<HTMLDivElement | null>, all: Mail[], order: string, leaving?: number) {
+  const left = useRef(leaving);
+  const returns = left.current !== leaving && all.some(({ id }) => id === left.current);
+  const still = useListMotion(rows, order, 'data-item', returns ? COMES_BACK : SNAPPY);
   const held = useRef<Mail[]>([]);
   const arrived = all.filter((mail) => {
     const known = held.current.filter(({ folder }) => folder === mail.folder);
     return known.length > 0 && known.every(({ uid }) => mail.uid > uid);
   });
-  if (!arrived.length) still();
+  if (!arrived.length && !returns) still();
   useLayoutEffect(() => {
+    left.current = leaving;
     if (all.length) held.current = all;
     if (prefersReducedMotion()) return;
     for (const { id } of arrived) rows.current!.querySelector(`[data-item="${id}"] .mail-card`)?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
@@ -210,13 +221,13 @@ function useArrivals(rows: RefObject<HTMLDivElement | null>, all: Mail[], order:
 function swipes(mail: Mail, t: Translate, change: ReturnType<typeof useMailbox>['change'], remove: (mail: Mail) => void, more: (mail: Mail) => void): { leading: SwipeAction[]; trailing: SwipeAction[] } {
   return {
     leading: [mail.seen
-      ? { label: t('school_mail_mark_unread'), icon: sf('envelope.badge.fill'), color: 'var(--accent)', onSelect: () => change(mail.id, { seen: false }) }
-      : { label: t('school_mail_mark_read'), icon: sf('envelope.open.fill'), color: 'var(--accent)', onSelect: () => change(mail.id, { seen: true }) }],
+      ? { label: t('school_mail_mark_unread'), icon: sf('envelope.badge'), color: 'var(--accent)', onSelect: () => change(mail.id, { seen: false }) }
+      : { label: t('school_mail_mark_read'), icon: sf('envelope.open'), color: 'var(--accent)', onSelect: () => change(mail.id, { seen: true }) }],
     trailing: [
-      { label: t('school_mail_delete'), icon: sf('trash.fill'), color: 'var(--ios-red)', onSelect: () => remove(mail) },
+      { label: t('school_mail_delete'), icon: sf('trash'), color: 'var(--ios-red)', hard: true, onSelect: () => remove(mail) },
       mail.flagged
-        ? { label: t('school_mail_unflag'), icon: sf('flag.slash.fill'), color: 'var(--ios-orange)', onSelect: () => change(mail.id, { flagged: false }) }
-        : { label: t('school_mail_flag'), icon: sf('flag.fill'), color: 'var(--ios-orange)', onSelect: () => change(mail.id, { flagged: true }) },
+        ? { label: t('school_mail_unflag'), icon: sf('flag.slash'), color: 'var(--ios-orange)', onSelect: () => change(mail.id, { flagged: false }) }
+        : { label: t('school_mail_flag'), icon: sf('flag'), color: 'var(--ios-orange)', onSelect: () => change(mail.id, { flagged: true }) },
       { label: t('school_mail_message_actions'), icon: sf('ellipsis'), color: 'var(--gray)', onSelect: () => more(mail) },
     ],
   };

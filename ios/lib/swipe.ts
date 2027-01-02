@@ -10,11 +10,19 @@ const CLOSER_AT = 47;
 const FULL = 0.54;
 /** A finger that moves is taken for where it would be after so many seconds. */
 const FORESEES = 0.05;
+/** What is hard to undo takes a row so far out, whose point that the finger took hold of is so near to the page's other edge. */
+const HARD_OUT = 250;
+const HARD_EDGE = 69;
+/** Or one of which only so much is left. */
+const HARD_LEFT = 26;
+/** The row then goes by itself, until this is left, and hardly follows the finger any more. */
+export const LEAVES = 28.4;
+const CREEPS = 0.268;
 /** A finger that leaves slower than this throws nothing: the row settles from rest. */
 const THROWS = 300;
 
-/** What the buttons of a side have: `room` for all of them, and in a `full` swipe the row's width. */
-export interface Side { room: number; full: number }
+/** What the buttons of a side have: `room` for all of them, and in a `full` swipe the row's width. `hard`: the first one's action is hard to undo. */
+export interface Side { room: number; full: number; hard?: boolean }
 
 /** `own`: within the room of its buttons, `beyond` it, or in a `full` swipe, which the first button takes for itself. */
 export type Reach = 'own' | 'beyond' | 'full';
@@ -27,16 +35,21 @@ export function pulledOut(gone: number, moving: boolean): number {
 }
 
 /** Where a row stands that is pulled `out` so far. */
-export function resisted(out: number, { room, full }: Side): number {
+export function resisted(out: number, { room, full, hard }: Side): number {
   if (!room) return 0;
+  if (hard) return out;
   const free = full * FULL;
   const over = out - free;
   return over <= 0 ? out : free + 60 * (1 - 1 / ((over * 0.34) / 60 + 1));
 }
 
-/** `speed`: the finger's, away from the edge, in points per second, and 0 for one that rests. */
-export function reachOf(out: number, { room, full }: Side, speed: number): Reach {
-  if (out + speed * FORESEES > full * FULL) return 'full';
+/** Where it stands that a full swipe of what is hard to undo sent on when the finger had it `sentAt`, and now has it `out` so far. */
+export const sentOn = (out: number, { full }: Side, sentAt: number) => full - LEAVES + (out - sentAt) * CREEPS;
+
+/** `speed`: the finger's, away from the edge, in points per second, and 0 for one that rests. `grip`: how far the point of the row that it took hold of is from the page's other edge. */
+export function reachOf(out: number, { room, full, hard }: Side, speed: number, grip = Infinity): Reach {
+  const then = out + speed * FORESEES;
+  if (hard ? then > full - HARD_LEFT || (then > HARD_OUT && grip - speed * FORESEES < HARD_EDGE) : then > full * FULL) return 'full';
   return out + (speed ? CLOSER : 0) > room ? 'beyond' : 'own';
 }
 

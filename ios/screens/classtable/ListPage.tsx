@@ -57,7 +57,7 @@ export function ListPage() {
                 {people.filter((person) => person.placement === place).map((person) => {
                   const label = [person.name, person.isPaused && t('a11y_pen_pal_paused')].filter(Boolean).join(', ');
                   return <div key={person.id} className="people-row" {...row(person.id)}>
-                    <SwipeRow inList trailing={[{ label: person.isPenPal ? t('pen_pal_end') : t('class_table_remove'), icon: sf('minus.circle', 'medium'), color: 'var(--ios-red)', onSelect: () => (person.isPenPal ? end(person) : remove(person)) }]}>
+                    <SwipeRow inList trailing={[{ label: person.isPenPal ? t('pen_pal_end') : t('class_table_remove'), icon: sf('trash'), color: 'var(--ios-red)', hard: true, onSelect: () => (person.isPenPal ? end(person) : remove(person)) }]}>
                       <div className="people-line">
                         <Pressable
                           press="none"

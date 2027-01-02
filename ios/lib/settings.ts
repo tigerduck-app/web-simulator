@@ -13,7 +13,6 @@ export interface MuteRule {
 /** What the settings pages and the page menus switch, at the demo account's start. */
 const DEFAULTS = {
   invertSlider: false,
-  /** The demo account has no score for Home to show. */
   assignmentScores: false,
   assignmentReminders: true,
   liveActivity: true,
@@ -30,6 +29,8 @@ const DEFAULTS = {
   codeSpaces: false,
   codeSize: 12,
   pinTodayCourses: false,
+  /** The line of the current time in the class table. */
+  marksNow: true,
   showClassroom: true,
   outlineRequiredCourses: false,
   showAllPeriods: false,
@@ -45,7 +46,8 @@ const DEFAULTS = {
   accent: { stops: [0x007aff], style: 'linear', direction: 1 } as Accent,
   accentOnWidgets: false,
   accentOnLiveActivities: false,
-  appIcon: 'default' as 'default' | 'TigerDuck' | 'Naihu' | 'TigerDuckChristmas',
+  /** The id of one of the app's icons. */
+  appIcon: 'default',
   /** The tab bar before More. */
   tabs: ['home', 'classTable', 'schoolMail', 'library'] as Feature[],
 

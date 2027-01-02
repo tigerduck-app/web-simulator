@@ -19,6 +19,9 @@
     "home-all-ignored": {"title":"忽略兩項作業後","from":"home-ignored","steps":[{"drag":[385,435],"to":[15,435]},{"wait":1200}]},
     "home-end": {"title":"首頁最底","from":"home","steps":[{"drag":[201,700],"to":[201,200]},{"drag":[201,700],"to":[201,200]},{"wait":1500}]},
     "home-all-end": {"title":"全部作業最底","from":"home-all","steps":[{"drag":[201,700],"to":[201,100]},{"drag":[201,700],"to":[201,100]},{"drag":[201,700],"to":[201,100]},{"wait":1500}]},
-    "home-late": {"title":"看過遲交作業後","from":"course-home-late","steps":[{"back":true},{"wait":1500}]}
+    "home-late": {"title":"從遲交的作業返回後","from":"course-home-late","steps":[{"back":true},{"wait":1500}]},
+    "home-graded": {"title":"評過分的作業","from":"home-all","steps":[{"scrollTo":{"demo":"assignments.7.title","match":"prefix","kind":"button"}},{"wait":1500}]},
+    "home-graded-menu": {"title":"長按評過分的作業","from":"home-graded","steps":[{"wait":4000},{"hold":{"demo":"assignments.7.title","match":"prefix","kind":"button"}}]},
+    "home-scores": {"title":"顯示作業分數","from":"settings-page-home","steps":[{"drag":[336,245],"to":[337,245]},{"tap":"action_done"},{"wait":1500},{"tap":"assignment_filter_all"},{"scrollTo":{"demo":"assignments.7.title","match":"prefix","kind":"button"}},{"wait":1500}]}
   }
 }

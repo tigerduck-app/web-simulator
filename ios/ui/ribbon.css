@@ -1,6 +1,7 @@
-.ribbon { --ribbon: var(--ribbon-done); position: absolute; top: 0; right: 0; width: 26px; height: 26px; overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 100%); pointer-events: none; }
+.ribbon { --ribbon: var(--ribbon-done); position: absolute; top: 0; right: 0; width: 26px; height: 26px; display: grid; place-content: center; overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 100%); pointer-events: none; }
 .ribbon[data-status='submittedLate'] { --ribbon: var(--ribbon-late); }
 .ribbon[data-status='overdue'] { --ribbon: var(--ribbon-overdue); }
 .ribbon > svg { position: absolute; inset: 0; fill: var(--ribbon); }
 .ribbon[data-status='ignored'] path:first-child { opacity: 0.25; }
 .ribbon-stripes { stroke: var(--ribbon); stroke-width: 2.4; }
+.ribbon > .sf { position: relative; translate: 4.5px -4.5px; color: #fff; }

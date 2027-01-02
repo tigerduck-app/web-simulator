@@ -45,8 +45,9 @@ patched over it from a screen's style.
 | The app's `Pager` | `ui/Pager` |
 | `.contextMenu`, the app's `appContextMenu` | `ui/ContextMenu`: `peek` is the page over the menu, `icons` of a section its row of symbols, `part` what of the child lifts; the held element sets `--lift-corner`, `--lift-blur`, `--lift-shade`, `--lift-layer`, `--lift-card`, `--menu-tint` |
 | `Button` with its press, a glass button | `ui/Pressable` (`press`), `GlassCircle` |
-| `List`, `Section`, `Toggle`, `Picker`, `Slider` | `ui/list` |
-| Segmented control | `Segmented` of `ui/controls` |
+| `List`, `Section`, `Toggle`, `Picker` | `ui/list` |
+| Segmented control, the app's `ZoomButtons` | `Segmented` of `ui/controls`, `ui/ZoomButtons` |
+| The app's `EditorCancelButton` with `blocksSwipeBack` | `EditorCancel` of `ui/bar` |
 | The app's `ButtonDisclosureIndicator`, `PrimaryButton`, `FloatingButton`, `WarningBanner`, `RemoveBadge`, tinted badge, a sheet's close button | `Disclosure`, `PrimaryButton`, `FloatingCircle` and `FloatingCapsule`, `WarningBanner`, `RemoveBadge`, `TintBadge`, `SheetClose` of `ui/controls` |
 | The app's `HeaderIconButton`, a menu in the header, the unread filter | `HeaderIcon` (`dot`), `HeaderMenu` of `ui/controls`, `ui/UnreadFilter` |
 | A person's picture, the app's QR code, a course's cards and facts, its name with an exam | `ui/Avatar`, `ui/RoundedQr`, `ui/detail`, `screens/course/CourseName` |
@@ -55,8 +56,8 @@ patched over it from a screen's style.
 | `ProgressView` | `ui/Spinner` |
 | `Divider` | the class `hairline` |
 | The question before a sign-out | `useSignOut()` of `lib/signOut` |
-| `.swipeActions`, `.onMove` | `ui/SwipeRow` (`inList` in a `List`, `tall` for its rows of two lines), `lib/reorder` |
-| The app's `reorderItem`, `reorderHandle`, `reorderArea` | `useArrange` of `lib/arrange` |
+| `.swipeActions`, `.onMove` | `ui/SwipeRow` (`inList` in a `List`, `tall` for its rows of two lines, `hard` for the app's `isHardToUndo`), `lib/reorder` |
+| The app's `reorderItem`, `reorderHandle`, `reorderArea` | `useArrange` of `lib/arrange` (`beyond` for what can leave for another list) |
 | `TextField`, one with `axis: .vertical`, `.searchable`, the app's search field | `ui/fields` (`TextBox` for several lines) |
 | `ContentUnavailableView.search`, the app's `EmptyStateView` | `ui/NothingFound`, `ui/EmptyState` |
 | Glass | the class `glass`: `glass/` draws it from what the page shows behind (ADR 0003), `theme.css` where WebGL2 is missing; `data-glass-pill` marks the choice in it; on a sheet of its own ground, `--bar-lights` for the bar's symbols ; `glass-tinted` for `.glassProminent` and `.tint`, filled with `--fill` |

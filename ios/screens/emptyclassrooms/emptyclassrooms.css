@@ -65,7 +65,7 @@
 .rooms-next { width: 36px; height: 36px; border-radius: 50%; display: grid; place-content: center; background: var(--accent); color: #fff; }
 
 .room-day { margin-top: -70px; padding: 16px; display: grid; gap: 16px; }
-.room-day-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.room-day-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .room-day-top > div { display: grid; gap: 4px; }
 .room-day-place { display: flex; gap: 8px; color: var(--text-2); }
 /* The symbol is 2 pt taller than the first line, whose middle it stands on. */

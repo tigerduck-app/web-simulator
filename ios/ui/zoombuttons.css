@@ -1,0 +1,5 @@
+.zoom-buttons { display: flex; align-items: center; gap: 4px; }
+.zoom-buttons button { width: 40px; height: 32px; display: grid; place-content: center; }
+.zoom-buttons > span { min-width: 52px; display: grid; place-content: center; }
+.zoom-buttons > span > button { width: auto; height: auto; line-height: var(--line-height); }
+.zoom-buttons button:disabled { opacity: 0.5; }
