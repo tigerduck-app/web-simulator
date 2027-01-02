@@ -691,6 +691,16 @@ check('deletes a mail only by a swipe to the other edge, and one in the trash on
   assert.equal(await mails(), all - 2);
   await rests(page);
   assert.equal(await page.locator('.swipe-row[inert]').count(), 0, 'what closes up leaves nothing behind');
+  // One whose other side is open goes the whole way too.
+  const finger = await realFinger(page);
+  await finger.down(150, 480);
+  for (let x = 160; x <= 250; x += 10) await finger.move(x, 480);
+  await finger.up();
+  await rests(page);
+  assert.equal(await page.locator('.swipe-row[data-swiped]').count(), 1);
+  await pull(page, 480, 15);
+  await rests(page);
+  assert.equal(await mails(), all - 3);
 
   await play(page, { swipe: 'school_mail_folder_drafts', dir: 'left', by: 300 }, { tap: 'school_mail_folder_trash' });
   const trash = await mails();

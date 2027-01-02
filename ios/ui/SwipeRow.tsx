@@ -221,7 +221,7 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
         const out = from.current ? from.current + past(info.dx) : Math.sign(info.dx) * pulledOut(Math.abs(info.dx), behind.current);
         const at = resisted(Math.abs(out), sideAt(out));
         const page = row.current!.closest('.page-scroll')!.getBoundingClientRect();
-        const grip = (out > 0 ? page.right - info.startX : info.startX - page.left) + Math.abs(from.current) - at;
+        const grip = (out > 0 ? page.right - info.startX : info.startX - page.left) + Math.sign(out) * from.current - at;
         const now = reachOf(at, sideAt(out), Math.sign(out) * speed, grip);
         if (now === 'full' && reach.current !== 'full') sentAt.current = at;
         goTo(now, 'swipeTakes');
