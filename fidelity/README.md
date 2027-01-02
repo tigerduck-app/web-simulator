@@ -80,7 +80,7 @@ begin with that one's. Where only something was opened since a screen further ba
 if the page then looks as in that screen's shot. Everywhere else it puts the signed-in state back and starts the app.
 What a tap changes without a trace on that page stays for the screens after it.
 
-`--since v4.3.1` is for a new release. A picture hangs on the language and on the look, so a change shows in one of two
+`--since v4.3.2` is for a new release. A picture hangs on the language and on the look, so a change shows in one of two
 variants that differ in both: `zh-light` and `en-dark` take one half of the screens, `zh-dark` and `en-light` the
 other. Then each takes of the other half what changed there, in a pixel or in an element, and copies the rest from that
 tag. A change that only one language has and only in one look is not seen. The files that a release changed do not tell
