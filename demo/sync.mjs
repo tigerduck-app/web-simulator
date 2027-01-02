@@ -119,6 +119,8 @@ const ICONS = path.join(OUT_DIR, 'app-icons');
 const previews = path.join(repo, 'swift/AppIcons/Previews.xcassets');
 mkdirSync(ICONS, { recursive: true });
 const pictures = readdirSync(previews, { recursive: true }).filter((name) => name.endsWith('.png')).map((name) => path.join(previews, name));
+const drawn = new Set(pictures.map((name) => `${path.basename(name, '.png')}.avif`));
+for (const name of readdirSync(ICONS)) if (!drawn.has(name)) rmSync(path.join(ICONS, name));
 execFileSync('uv', ['run', '--quiet', '--no-project', '--with', 'pillow', 'python', '-c', `
 import sys
 from pathlib import Path
