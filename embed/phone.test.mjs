@@ -668,6 +668,82 @@ check('keeps the actions of a closed row from the keys', async (t) => {
   assert.equal(shown.filter(Boolean).length, 1);
 });
 
+/** Pulls the row at that height to the left with the browser's own finger. */
+async function pull(page, y, to) {
+  const finger = await realFinger(page);
+  await finger.down(385, y);
+  for (let x = 375; x >= to; x -= 10) await finger.move(x, y);
+  await page.waitForTimeout(200);
+  await finger.up();
+}
+
+check('deletes a mail only by a swipe to the other edge, and one in the trash only after the question', async (t) => {
+  const page = await phone(t, 'mail');
+  const mails = () => page.locator('.mail-rows > .swipe-row:not([inert])').count();
+  const all = await mails();
+  await pull(page, 480, 85);
+  await rests(page);
+  assert.equal(await mails(), all, 'past half of its width it stays, with its buttons');
+  assert.equal(await page.locator('.swipe-row[data-swiped]').count(), 1);
+  await pull(page, 200, 15);
+  await rests(page);
+  await pull(page, 480, 15);
+  assert.equal(await mails(), all - 2);
+  await rests(page);
+  assert.equal(await page.locator('.swipe-row[inert]').count(), 0, 'what closes up leaves nothing behind');
+
+  await play(page, { swipe: 'school_mail_folder_drafts', dir: 'left', by: 300 }, { tap: 'school_mail_folder_trash' });
+  const trash = await mails();
+  await pull(page, 200, 15);
+  await page.locator('.dialog').waitFor();
+  assert.equal(await mails(), trash - 1, 'the list is without it until the answer');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((trash) => document.querySelectorAll('.mail-rows > .swipe-row:not([inert])').length === trash, trash);
+  await rests(page);
+  await pull(page, 200, 15);
+  await page.locator('.dialog .alert-button', { hasText: 'Delete' }).click();
+  await page.locator('.dialog').waitFor({ state: 'detached' });
+  await rests(page);
+  assert.equal(await mails(), trash - 1);
+});
+
+check('takes a pen pal out of the list while it asks, and puts them back where they were', async (t) => {
+  const page = await phone(t, 'pen-pals');
+  const names = () => page.locator('.pen-pal-row:not([inert]) .pen-pal-card').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label').split(',')[0]));
+  const all = await names();
+  await pull(page, 359, 15);
+  await page.locator('.alert').waitFor();
+  assert.deepEqual(await names(), all.toSpliced(2, 1));
+  await page.keyboard.press('Escape');
+  await page.locator('.alert').waitFor({ state: 'detached' });
+  await rests(page);
+  assert.deepEqual(await names(), all);
+});
+
+check('asks before the editor of a mail rule or a report drops a change, and saves no rule without one', async (t) => {
+  const page = await phone(t, 'settings-mail-rule-edit');
+  const [cancel, done] = [0, 1].map((i) => page.locator('.sheet .bar-item').nth(i));
+  const field = page.locator('.sheet input');
+  const value = await field.inputValue();
+  assert.ok(await done.isDisabled());
+  await field.fill(`${value}x`);
+  assert.ok(await done.isEnabled());
+  await cancel.click();
+  await page.locator('.dialog').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.dialog').waitFor({ state: 'detached' });
+  assert.equal(await field.inputValue(), `${value}x`);
+  await field.fill(value);
+  assert.ok(await done.isDisabled());
+  await cancel.click();
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+
+  const report = await phone(t, 'pen-pals-report-other');
+  await report.locator('.sheet .bar-item').first().click();
+  await report.locator('.dialog .alert-button', { hasText: 'Discard changes' }).click();
+  await report.locator('.sheet').waitFor({ state: 'detached' });
+});
+
 /** Takes steps of `fidelity/README.md` on the phone. */
 const play = (page, ...steps) => page.evaluate((steps) => window.__simulator.play(steps, { lang: 'en', instant: true }), steps);
 
@@ -1147,6 +1223,102 @@ check('lets one finger at a time hold a tab, and none that the keys have moved m
   assert.equal(await left(), 0, 'a drag that the keys have ended moves nothing any more');
 });
 
+check('takes a tab out of the bar and a feature into it, where the finger lets go of them', async (t) => {
+  const page = await phone(t, 'settings-tabs');
+  const finger = await realFinger(page);
+  const tabs = () => page.locator('.tab-strip > [data-item]:not([data-ghost])').evaluateAll((all) => all.map((one) => one.dataset.item).slice(0, -1));
+  const features = () => page.locator('.tab-slot:not([data-ghost])').evaluateAll((all) => all.filter((one) => getComputedStyle(one).visibility === 'visible').map((one) => one.dataset.item));
+  const middle = (selector) => page.evaluate((selector) => window.middle(document.querySelector(selector)), selector);
+  const tab = (id) => middle(`.tab-strip > [data-item=${id}]`);
+  const feature = (id) => middle(`.tab-slot[data-item=${id}]`);
+  const way = async (from, to) => {
+    for (const share of [0.3, 0.6, 1]) await finger.move(from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share);
+  };
+  const hold = async (from, to) => {
+    await finger.down(...from);
+    await page.locator('[data-held]').waitFor();
+    await way(from, to);
+  };
+  const down = async () => {
+    await page.locator('[data-held]').waitFor({ state: 'detached' });
+    await rests(page);
+  };
+  const all = ['home', 'classTable', 'schoolMail', 'library'];
+  assert.deepEqual(await tabs(), all);
+
+  // A full bar takes nothing more.
+  const offered = await features();
+  await finger.down(...await feature('calendar'));
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('[data-held]').count(), 0);
+  await finger.up();
+  assert.deepEqual(await tabs(), all);
+
+  // Out of the bar and back: nothing has changed.
+  const from = await tab('classTable');
+  await hold(from, [150, 420]);
+  await page.locator('.tab-preview[data-turned]').waitFor();
+  assert.deepEqual([await tabs(), await features()], [all, offered]);
+  await way([150, 420], from);
+  await page.locator('.tab-preview[data-turned]').waitFor({ state: 'detached' });
+  await finger.up();
+  await down();
+  assert.deepEqual([await tabs(), await features()], [all, offered]);
+
+  await hold(from, [150, 420]);
+  await finger.up();
+  await down();
+  assert.deepEqual([await tabs(), await features()], [['home', 'schoolMail', 'library'], ['classTable', ...offered]]);
+
+  // Let go beside the bar a feature goes back, over it into the gap under the finger.
+  const pals = await feature('penPals');
+  await hold(pals, [300, 560]);
+  await finger.up();
+  await down();
+  assert.deepEqual(await tabs(), ['home', 'schoolMail', 'library']);
+  await hold(pals, [100, from[1]]);
+  await page.locator('.tab-slot[data-turned]').waitFor();
+  assert.deepEqual(await tabs(), ['home', 'schoolMail', 'library']);
+  await finger.up();
+  await down();
+  assert.deepEqual([await tabs(), (await features()).includes('penPals')], [['home', 'penPals', 'schoolMail', 'library'], false]);
+
+  // What is pressed while a tab still goes into the list finds it there.
+  await hold(await tab('home'), [150, 420]);
+  await finger.up();
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  assert.deepEqual(await page.getByRole('tab').allInnerTexts(), ['Pen pals', 'Mail', 'Library', 'More']);
+});
+
+check('asks before the tab editor drops a change, and keeps its sheet until then', async (t) => {
+  const page = await phone(t, 'settings-tabs');
+  const button = (name) => page.getByRole('button', { name, exact: true });
+  const finger = await realFinger(page);
+  const pull = async () => {
+    await finger.down(200, 110);
+    for (let y = 160; y <= 760; y += 100) await finger.move(200, y);
+    await finger.up();
+    await rests(page);
+  };
+  assert.ok(await button('Apply').isDisabled());
+  await button('Remove').first().click();
+  assert.ok(await button('Apply').isEnabled());
+  await pull();
+  assert.equal(await page.locator('.tab-strip').count(), 1);
+  for (let left = 3; left > 0; left--) await button('Remove').first().click();
+  assert.ok(await button('Apply').isDisabled(), 'a bar without a tab is none');
+  await button('Cancel').click();
+  await button('Discard changes').click();
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  await button('Customize bottom bar').click();
+  await page.locator('.tab-strip').waitFor();
+  await rests(page);
+  assert.equal(await button('Remove').count(), 4);
+  await pull();
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+});
+
 check('closes a popover that still opens, and gives its place in the page back', async (t) => {
   const page = await phone(t, 'scores');
   const button = page.getByRole('button', { name: 'Grade scale' });
@@ -1234,6 +1406,27 @@ check('moves the sections of Home and what is in them each by its own hold', asy
   await rests(page);
   const home = await page.locator('[data-section]').evaluateAll((all) => all.map((one) => one.dataset.section));
   assert.deepEqual(home.slice(0, 2), [shown[1], shown[0]]);
+});
+
+check('tells of an assignment on Home that it was late and what it got', async (t) => {
+  // One that is still to do and graded already.
+  const page = await phone(t, 'home-scores', (data) => data.replace('"module":"assign","cmid":950104,', '$&"grade":"60.50",'));
+  const row = async (name) => {
+    const found = page.locator(`.home-assignment[aria-label^="${name}"]`);
+    const [, says = ''] = (await found.getAttribute('aria-label')).split('23:59, ');
+    return [says, await found.locator('.home-score').allInnerTexts(), await found.locator('.ribbon').getAttribute('data-status'), await found.locator('.ribbon .sf').count()];
+  };
+  assert.deepEqual(await row('Homework 2: RFM'), ['Submitted, Graded, 91, out of 100', ['91'], 'submitted', 1]);
+  assert.deepEqual(await row('Assignment 2: analysing'), ['Submitted late, Graded, 72, out of 100', ['72'], 'submittedLate', 1]);
+  assert.deepEqual(await row('Homework 3: capital'), ['Submitted', [], 'submitted', 0]);
+  assert.deepEqual(await row('Final project proposal'), ['Graded, 60.5, out of 100', ['60.5'], null, 1]);
+});
+
+check('gives a course that Moodle does not list one of its colors by the number', async (t) => {
+  const page = await phone(t, 'class-table-past');
+  const color = async (name) => (await page.locator('.tt-course', { hasText: name }).first().getAttribute('style')).match(/rgba?\(([^)]*), 0?\.3\)/)[1];
+  assert.equal(await color('Marketing Research'), '9, 132, 227');
+  assert.equal(await color('Human Resource'), '94, 150, 207');
 });
 
 check('holds the sixth pull within half a minute back, says so and shows the wait', async (t) => {
