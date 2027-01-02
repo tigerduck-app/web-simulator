@@ -156,6 +156,78 @@
       { "wait": 2500 },
       { "drag": [385, 522], "to": [15, 522] },
       { "wait": 1500 }
+    ],
+    "follow": [
+      {"name": "row on its way to its other edge", "first": true, "step": 2, "still": 1, "way": "x", "strip": [300, 466, 86, 40], "select": ".swipe-row:has([aria-label*='confusion matrix']) > .swipe-content"},
+      {"name": "rows that close up over a deleted mail", "step": 2, "still": 1, "way": "y", "strip": [30, 586, 300, 60], "select": ".swipe-row:has([aria-label*='NTUST Mail Admin'])"}
+    ]
+  },
+  "mail-trash-tap": {
+    "steps": [
+      {"tab": "feature_school_mail_short"},
+      {"wait": 2500},
+      {"drag": [385, 522], "to": [205, 522]},
+      {"wait": 900},
+      {"at": [367, 511]},
+      {"wait": 1500}
+    ],
+    "follow": [
+      {"name": "row sent to its other edge by its button", "step": 4, "still": 3, "way": "x", "strip": [108, 466, 86, 40], "select": ".swipe-row[data-swiped] > .swipe-content"},
+      {"name": "rows that close up over a deleted mail", "step": 4, "still": 3, "way": "y", "strip": [30, 586, 300, 60], "select": ".swipe-row:has([aria-label*='NTUST Mail Admin'])"}
+    ]
+  },
+  "mail-forever": {
+    "steps": [
+      {"tab": "feature_school_mail_short"},
+      {"wait": 2500},
+      {"swipe": "school_mail_folder_drafts", "dir": "left", "by": 300},
+      {"tap": "school_mail_folder_trash"},
+      {"wait": 1500},
+      {"drag": [385, 212], "to": [15, 212]},
+      {"wait": 1500},
+      {"at": [200, 560]},
+      {"wait": 1500}
+    ],
+    "follow": [
+      {"name": "row on its way to its other edge", "first": true, "step": 5, "still": 4, "way": "x", "strip": [300, 178, 86, 40], "select": ".swipe-row:has([aria-label*='Your reserved book']) > .swipe-content"},
+      {"name": "rows that close up over a mail in question", "step": 5, "still": 4, "way": "y", "strip": [30, 270, 120, 60], "select": ".swipe-row:has([aria-label*='Coursera'])"},
+      {"name": "rows that make room for one that comes back", "step": 7, "still": 8, "way": "y", "strip": [30, 270, 120, 60], "select": ".swipe-row:has([aria-label*='Coursera'])"}
+    ]
+  },
+  "pen-pal-end": {
+    "steps": [
+      {"tab": "feature_more_short"},
+      {"wait": 500},
+      {"scrollTo": {"key": "feature_pen_pals", "kind": "button"}},
+      {"tap": {"key": "feature_pen_pals", "kind": "button"}},
+      {"wait": 2000},
+      {"drag": [385, 359], "to": [15, 359]},
+      {"wait": 1500},
+      {"tap": "action_cancel"},
+      {"wait": 1500}
+    ],
+    "follow": [
+      {"name": "rows that make room for one that comes back", "step": 7, "still": 8, "way": "y", "strip": [80, 430, 120, 40], "select": ".pen-pal-row:has([aria-label*='Wu Pei-En'])"}
+    ]
+  },
+  "mail-rule-delete": {
+    "steps": [
+      {"tab": "feature_more_short"},
+      {"wait": 500},
+      {"tap": {"key": "feature_settings", "kind": "button"}},
+      {"wait": 900},
+      {"scrollTo": {"key": "school_mail_settings_notifications", "kind": "button"}},
+      {"tap": {"key": "school_mail_settings_notifications", "kind": "button"}},
+      {"wait": 900},
+      {"tap": {"key": "school_mail_filter_add", "kind": "button"}},
+      {"type": "news@mail.ntust.edu.tw", "into": {"key": "school_mail_filter_field_from", "kind": "field"}},
+      {"tap": {"key": "action_add", "kind": "button"}},
+      {"wait": 1500},
+      {"drag": [375, 638], "to": [10, 638]},
+      {"wait": 1500}
+    ],
+    "follow": [
+      {"name": "row that closes up in a list", "step": 11, "still": 10, "way": "y", "strip": [30, 672, 300, 36], "select": ".list-press[aria-label='Add rule']"}
     ]
   },
   "row-short": {
@@ -299,6 +371,12 @@
   },
   "reorder-tab": {
     "steps": [{"tab": "feature_more_short"}, {"wait": 500}, {"tap": {"key": "feature_settings", "kind": "button"}}, {"wait": 900}, {"tap": {"key": "tab_editor_title", "kind": "button"}}, {"wait": 1500}, {"drag": [60, 207], "to": [200, 212], "ms": 800}, {"wait": 1200}]
+  },
+  "tab-out": {
+    "steps": [{"tab": "feature_more_short"}, {"wait": 500}, {"tap": {"key": "feature_settings", "kind": "button"}}, {"wait": 900}, {"tap": {"key": "tab_editor_title", "kind": "button"}}, {"wait": 1500}, {"drag": [128, 207], "to": [150, 420], "ms": 800}, {"wait": 1200}]
+  },
+  "tab-in": {
+    "steps": [{"tab": "feature_more_short"}, {"wait": 500}, {"tap": {"key": "feature_settings", "kind": "button"}}, {"wait": 900}, {"tap": {"key": "tab_editor_title", "kind": "button"}}, {"wait": 1500}, {"tap": {"key": "action_remove", "index": 3}}, {"wait": 900}, {"drag": [290, 326], "to": [100, 207], "ms": 800}, {"wait": 1200}]
   },
   "reorder-section": {
     "steps": [{"wait": 500}, {"tap": "home_more_actions"}, {"wait": 900}, {"tap": "home_edit"}, {"wait": 1500}, {"drag": [120, 180], "to": [120, 440], "ms": 1000}, {"wait": 1200}]
