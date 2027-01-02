@@ -1256,11 +1256,13 @@ check('puts a held tab where the finger lets go of it, and moves it by the keys'
   await page.getByRole('button', { name: 'Reset to default' }).click();
   await stands('home', 'classTable', 'schoolMail');
   // One that moves before it is held takes no tab.
-  await finger.down(...first);
-  await finger.move(first[0] + 30, first[1]);
+  await page.evaluate(([x, y]) => {
+    point('pointerdown', 1, x, y);
+    point('pointermove', 1, x + 30, y);
+  }, first);
   await page.waitForTimeout(400);
   assert.equal(await page.locator('[data-held]').count(), 0);
-  await finger.up();
+  await page.evaluate(([x, y]) => point('pointerup', 1, x + 30, y), first);
 });
 
 check('lets one finger at a time hold a tab, and none that the keys have moved meanwhile', async (t) => {
