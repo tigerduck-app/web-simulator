@@ -14,7 +14,7 @@ import { drawn, widthsOf } from '../../ui/Lines';
 import type { MenuSection } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
 import { Shrunk } from '../../ui/Shrunk';
-import { CourseName } from '../course/CourseName';
+import { CourseName, dashesOf } from '../course/CourseName';
 import { sameTerm } from './tables';
 
 const WEEKDAYS = [
@@ -120,7 +120,7 @@ export function Timetable({ courses, withdrawn = NONE, clubs, term, now, due, ig
   const holidays = new Set(days.filter((day) => isDayOff(comingDay(day, now), attended)));
   const week = weekOf(term, startOfTaipeiDay(now));
   const minute = minutes(now);
-  const line = isCurrent && minute >= minutesOf(rows[0].start) && minute <= minutesOf(rows.at(-1)!.end) ? offsetOf(minute, rows) : null;
+  const line = settings.marksNow && isCurrent && minute >= minutesOf(rows[0].start) && minute <= minutesOf(rows.at(-1)!.end) ? offsetOf(minute, rows) : null;
 
   /** The line of the time over a block, for the copy that lifts when the block is held: iOS takes the line with it. */
   const lineOver = (weekday: number, top: number, height: number) =>
@@ -265,6 +265,7 @@ const PIXEL = 1 / 3;
 const toPixel = (points: number) => Math.round(points / PIXEL + 1e-6) * PIXEL;
 /** Without rounding first: iOS too gives 55.333333333333336 points 167 pixels. */
 const toWholePixel = (points: number) => Math.ceil(points / PIXEL) * PIXEL;
+const toPixelBefore = (points: number) => Math.floor(points / PIXEL) * PIXEL;
 
 /** A block's name, which shrinks to 0.7 of its size before it is cut. */
 function BlockName({ name, assessment = false, bottom, top = false, lines: most, size, middle, from = 0, width, height }: BlockNameProps) {
@@ -278,15 +279,19 @@ function BlockName({ name, assessment = false, bottom, top = false, lines: most,
     const measure = widthsOf(weight, getComputedStyle(document.body).fontFamily);
     return fit(name, { room: width - 2 * PADDING, height: room, lines: most, least: LEAST, size: NAME * size, weight: isMedium ? 500 : 600, styled: false, plain: true, measure });
   }, [name, width, room, most, size, isMedium, locale]);
-  // iOS begins the frame of a text and its first line's foot at a whole pixel, and puts the feet of the others down to the next, the dashes to the nearest.
+  // iOS begins the frame of a text and its first line's foot at a whole pixel, and puts the feet of the others down to the next. The dashes it draws between two.
   const pitch = (UP + DOWN) * set.size;
   const wide = toWholePixel(set.width);
   const tall = toWholePixel((set.starts.length + 1) * pitch);
-  const foot = toPixel(from + over + (room - tall) / 2) - from + toPixel(UP * set.size);
+  const origin = from + over + (room - tall) / 2;
+  const foot = toPixel(origin) - from + toPixel(UP * set.size);
   const step = (round: typeof toPixel, i: number) => `${i ? round(i * pitch) - round((i - 1) * pitch) : foot}px`;
-  const lines = drawn(name, set.starts, set.end, set.look).map((line, i) => (
-    <span key={i} className="tt-line" style={{ ['--foot' as string]: step(toWholePixel, i), ['--dashes' as string]: step(toPixel, i) }}>{line}</span>
-  ));
+  const spread = Math.round((toPixel(origin + 0.8) - toPixel(origin)) / PIXEL);
+  const lines = drawn(name, set.starts, set.end, set.look).map((line, i) => {
+    const text = name.slice(set.starts[i - 1] ?? 0, set.starts[i] ?? set.end).trimEnd();
+    const style = assessment && { ...dashesOf(text, set.size, isMedium ? 500 : 600, spread), '--dashes': step(toPixelBefore, i), '--past': i * pitch / PIXEL % 1 };
+    return <span key={i} className="tt-line" style={{ ['--foot' as string]: step(toWholePixel, i), ...style }}>{line}</span>;
+  });
   const style = {
     fontSize: set.size,
     // A browser's boxes end on 64ths, and the one before.

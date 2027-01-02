@@ -28,15 +28,3 @@ export function assignColor(colors: Colors, courseNo: string, color: string, pal
   for (const other of displaced) next[other] = unusedColor(other, new Set(Object.values(next)), [color], palette);
   return next;
 }
-
-/** The colors with one more for each of a term's courses that has none: its `own`, or a free one of the palette. */
-export function withColors(colors: Colors, courseNos: string[], own: (courseNo: string) => string | undefined, palette: readonly string[]): Colors {
-  const next = { ...colors };
-  for (const courseNo of [...courseNos].sort()) next[courseNo] ??= own(courseNo) ?? unusedColor(courseNo, new Set(Object.values(next)), courseNos.flatMap((other) => next[other] ?? []), palette);
-  return next;
-}
-
-/** The app's ColorState.reassignAll: the courses of a term get new colors, and every other course keeps its own.
-    shortcut: the app shuffles the palette first, which shows once a course of the current term is not on Moodle. */
-export const freshColors = (colors: Colors, courseNos: string[], own: (courseNo: string) => string | undefined, palette: readonly string[]) =>
-  withColors(Object.fromEntries(Object.entries(colors).filter(([courseNo]) => !courseNos.includes(courseNo))), courseNos, own, palette);
