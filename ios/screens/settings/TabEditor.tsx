@@ -51,8 +51,8 @@ export function TabEditor() {
   const strip = (): DOMRect => row.area.current!.getBoundingClientRect();
   const gapUnder = ({ x, y }: Way): number | null => {
     const { left, right, top, bottom } = strip();
-    if (x < left || x > right || y < top - BESIDE || y > bottom + BESIDE) return null;
     const { tabs, gap } = latest.current;
+    if (tabs.length >= MOST_TABS || x < left || x > right || y < top - BESIDE || y > bottom + BESIDE) return null;
     return tabs.filter((_, i) => left + FIRST + NEXT * (gap !== null && i >= gap ? i + 1 : i) < x).length;
   };
   /** Its card in the list, which is there, unseen, as long as the tab is out of the row. */

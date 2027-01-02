@@ -16,6 +16,9 @@ const ZONE = 56;
 const POINTS_PER_MS = 0.7;
 const TOWARDS = 8;
 
+/** One item at a time is lifted on the phone. */
+let isLifted = false;
+
 /** Whether it is the handle's own, not an item's within it nor its remove button's. */
 const isOn = ({ target, currentTarget }: { target: EventTarget; currentTarget: EventTarget }) => (target as Element).closest('[data-handle], .remove-badge') === currentTarget;
 
@@ -138,6 +141,7 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
     let frame = requestAnimationFrame(scroll);
 
     const over = (keeps: boolean) => {
+      isLifted = false;
       finish.current = null;
       cancelAnimationFrame(frame);
       holds.current = false;
@@ -157,6 +161,7 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
       item.style.removeProperty('--held');
       item.removeAttribute('data-held');
     };
+    isLifted = true;
     finish.current = over;
     tell();
     return {
@@ -185,13 +190,13 @@ export function useArrange(arrangement: Arrangement, ids: string[], onMove: (id:
   };
 
   const onPointerDown = (id: string, event: ReactPointerEvent) => {
-    if (event.button !== 0 || finish.current || !isOn(event)) return;
+    if (event.button !== 0 || isLifted || !isOn(event)) return;
     const { pointerId, clientX, clientY } = event;
     const finger = { x: clientX, y: clientY };
     let lifted: ReturnType<typeof lift> | undefined;
     const timer = setTimeout(() => {
       // Another finger has one, or this one has gone.
-      if (finish.current || !shown.current.includes(id)) return stop();
+      if (isLifted || !shown.current.includes(id)) return stop();
       take(pointerId);
       holds.current = true;
       lifted = lift(id, { ...finger }, finger);

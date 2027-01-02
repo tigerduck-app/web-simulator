@@ -19,10 +19,12 @@ export interface SwipeAction {
   onSelect: () => void;
 }
 
-/** The one open row of the screen: opening another, or touching elsewhere, closes it. */
-const OpenRow = createContext<{ close: (() => void) | null }>({ close: null });
+/** What ends the rows that still close up is in `gone`. */
+interface Open { close: (() => void) | null; held?: unknown; gone: Set<() => void> }
+/** The one open row of the screen: opening another, or touching elsewhere, closes it. While a finger has one, `held`, no other moves. */
+const OpenRow = createContext<Open>({ close: null, gone: new Set() });
 export function SwipeScope({ children }: { children: ReactNode }) {
-  const [row] = useState<{ close: (() => void) | null }>(() => ({ close: null }));
+  const [row] = useState<Open>(() => ({ close: null, gone: new Set() }));
   return createElement(OpenRow.Provider, { value: row }, children);
 }
 
@@ -95,6 +97,7 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
   /** Where the finger has the row, which stands further out once it is sent on. */
   const pulled = useMotionValue(0);
   const held = useRef(false);
+  const shrinks = useRef<Animation[]>([]);
   const sentAt = useRef(0);
   const width = useRef(0);
   const right = useTransform(x, (v) => Math.max(0, v));
@@ -141,9 +144,12 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
     void animateTo(others, actionsAt(x.get())[0]?.hard && now !== 'own' ? 0 : LEFT[now], spring(by));
   };
 
+  // One that comes back finds its place free.
+  useLayoutEffect(() => open.gone.forEach((end) => end()), [open]);
+
   useEffect(() => {
     const outside = (event: PointerEvent) => {
-      if (open.close !== close || row.current?.contains(event.target as Node)) return;
+      if (open.held || open.close !== close || row.current?.contains(event.target as Node)) return;
       open.close = null;
       close();
       swallow(event);
@@ -153,6 +159,7 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
       removeEventListener('pointerdown', outside, true);
       clearTimeout(rests.current);
       if (open.close === close) open.close = null;
+      if (open.held === close) open.held = undefined;
     };
   }, [close, open, swallow]);
 
@@ -168,8 +175,7 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
     if (row.current) {
       const kept = { width: buttons.style.width };
       if (moves) {
-        buttons.animate([kept, kept], SHRINKS);
-        buttons.firstElementChild!.animate([{ scale: 1, opacity: 1 }, { scale: 0, opacity: 0 }], SHRINKS);
+        shrinks.current = [buttons.animate([kept, kept], SHRINKS), buttons.firstElementChild!.animate([{ scale: 1, opacity: 1 }, { scale: 0, opacity: 0 }], SHRINKS)];
       }
       return close();
     }
@@ -187,20 +193,24 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
     });
     goTo('full', 'swipeTakes');
     void animateTo(x, Math.sign(x.get()) * (width.current + GONE), spring('swipeGoes'));
-    fold(ghost, parseFloat(getComputedStyle(ghost).height), false, () => {
+    const end = fold(ghost, parseFloat(getComputedStyle(ghost).height), false, () => {
+      open.gone.delete(end);
       off();
       ghost.remove();
     }, CLOSES_UP);
+    open.gone.add(end);
   };
 
   usePan(row, {
     axis: 'x',
     slop: UIKIT_SLOP,
-    canStart: (info) => (info.dx > 0 ? leading.length > 0 || x.get() < 0 : trailing.length > 0 || x.get() > 0),
+    canStart: (info) => !open.held && (info.dx > 0 ? leading.length > 0 || x.get() < 0 : trailing.length > 0 || x.get() > 0),
     onStart: () => {
       if (open.close && open.close !== close) open.close();
       x.stop();
+      for (const shrink of shrinks.current.splice(0)) shrink.cancel();
       held.current = true;
+      open.held = close;
       width.current = row.current!.offsetWidth;
       // The last of a row's way back is no way.
       from.current = Math.abs(x.get()) < 1 ? 0 : x.get();
@@ -230,11 +240,14 @@ export function SwipeRow({ leading = [], trailing = [], inList, tall, item, clas
       clearTimeout(rests.current);
       pulled.stop();
       held.current = false;
+      open.held = undefined;
       const out = x.get();
       const speed = Math.sign(out) * info.vx;
-      if (reach.current === 'full' && !cancelled) return run(actionsAt(out)[0]);
+      // What the row offers may have gone while the finger had it.
+      const action = actionsAt(out)[0];
+      if (action && reach.current === 'full' && !cancelled) return run(action);
       goTo('own', 'swipe');
-      const opens = !cancelled && staysOpen(Math.abs(out), sideAt(out), speed);
+      const opens = action && !cancelled && staysOpen(Math.abs(out), sideAt(out), speed);
       open.close = opens ? close : null;
       void animateTo(x, opens ? Math.sign(out) * sideAt(out).room : 0, { ...spring('swipe'), velocity: thrown(info.vx) });
     },

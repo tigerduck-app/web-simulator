@@ -720,6 +720,82 @@ check('takes a pen pal out of the list while it asks, and puts them back where t
   assert.deepEqual(await names(), all);
 });
 
+check('closes up over two rows at once, and for one that comes back halfway', async (t) => {
+  const page = await phone(t, 'pen-pals');
+  const tops = () => page.locator('.pen-pal-row:not([inert])').evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().top)));
+  const before = await tops();
+  await pull(page, 359, 15);
+  await page.locator('.pen-pal-row[inert]').waitFor({ state: 'attached' });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((count) => document.querySelectorAll('.pen-pal-row:not([inert])').length === count, before.length);
+  assert.equal(await page.locator('.pen-pal-row[inert]').count(), 0, 'its old place is gone as it comes back');
+  await rests(page);
+  assert.deepEqual(await tops(), before);
+
+  const mail = await phone(t, 'mail');
+  /** Takes the second row out twice, the second time while the list still closes up, and tells how far the last row goes back down. */
+  const back = await mail.evaluate(async () => {
+    const row = (i) => document.querySelectorAll('.mail-rows > .swipe-row:not([inert])')[i];
+    const away = async (id) => {
+      const [, y] = middle(row(1));
+      point('pointerdown', id, 385, y);
+      for (const x of [340, 200, 60, 15]) {
+        point('pointermove', id, x, y);
+        await frames2();
+      }
+      point('pointerup', id, 15, y);
+    };
+    const last = row(6);
+    let [low, most, runs] = [Infinity, 0, true];
+    const look = () => {
+      const { top } = last.getBoundingClientRect();
+      most = Math.max(most, top - low);
+      low = Math.min(low, top);
+      if (runs) requestAnimationFrame(look);
+    };
+    look();
+    await away(21);
+    await away(22);
+    await window.__simulator.settled();
+    runs = false;
+    return most;
+  });
+  assert.ok(back < 1, `the rows below go back down by ${back}`);
+});
+
+check('swipes one row at a time, and lets go of one whose action has gone meanwhile', async (t) => {
+  const page = await phone(t, 'pen-pals');
+  /** Draws a finger to the left edge over the row at that height, and leaves it there. */
+  const draw = (page, id, y) => page.evaluate(async ([id, y]) => {
+    point('pointerdown', id, 385, y);
+    for (let x = 375; x >= 15; x -= 20) {
+      point('pointermove', id, x, y);
+      await frames2();
+    }
+  }, [id, y]);
+  const lift = (page, id, y) => page.evaluate(([id, y]) => point('pointerup', id, 15, y), [id, y]);
+  const cards = page.locator('.pen-pal-row:not([inert])');
+  const all = await cards.count();
+  await Promise.all([draw(page, 11, 359), draw(page, 12, 460)]);
+  await lift(page, 11, 359);
+  await lift(page, 12, 460);
+  await page.locator('.alert').waitFor();
+  await rests(page);
+  assert.deepEqual([await page.locator('.alert').count(), await cards.count()], [1, all - 1]);
+
+  const rules = await phone(t, 'settings-mail-rule-added');
+  const failed = [];
+  rules.on('pageerror', ({ message }) => failed.push(message));
+  const row = rules.locator('.swipe-row:has(.settings-rule)');
+  const [, y] = await row.evaluate((row) => middle(row));
+  await draw(rules, 11, y);
+  await rules.locator('.nav-page').last().getByRole('switch').first().press('Space');
+  await row.locator('.swipe-trailing').waitFor({ state: 'detached', timeout: 5000 });
+  await lift(rules, 11, y);
+  await rests(rules);
+  assert.deepEqual([failed, await row.count(), await row.getAttribute('data-swiped')], [[], 1, null]);
+});
+
 check('asks before the editor of a mail rule or a report drops a change, and saves no rule without one', async (t) => {
   const page = await phone(t, 'settings-mail-rule-edit');
   const [cancel, done] = [0, 1].map((i) => page.locator('.sheet .bar-item').nth(i));
