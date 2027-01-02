@@ -71,9 +71,27 @@ function isReadable(image: HTMLImageElement): boolean {
   return ok;
 }
 
+const decoded = new Map<string, boolean>();
+
+/** Whether a picture is ready to be drawn. WebKit draws nothing of one that it has yet to decode, and does not say so. */
+function isDecoded(image: HTMLImageElement): boolean {
+  const source = image.currentSrc;
+  const known = decoded.get(source);
+  if (known !== undefined) return known;
+  decoded.set(source, false);
+  awaited += 1;
+  const done = () => {
+    awaited -= 1;
+    decoded.set(source, true);
+    onLoad();
+  };
+  image.decode().then(done, done);
+  return false;
+}
+
 /** An `<img>` as a picture. One from another origin is asked for again, with CORS. */
 export function pictureOf(image: HTMLImageElement): Picture | null {
-  if (!image.complete || image.naturalWidth === 0) return null;
+  if (!image.complete || image.naturalWidth === 0 || !isDecoded(image)) return null;
   return isReadable(image) ? image : picture(image.currentSrc);
 }
 

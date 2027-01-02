@@ -6,8 +6,7 @@ import { later } from '../../lib/later';
 import { useSettings, type Settings } from '../../lib/settings';
 import { TextField } from '../../ui/fields';
 import { Icon, sf } from '../../ui/Icon';
-import { Row, Section, Slider, ToggleRow, useJoined } from '../../ui/list';
-import { Shrunk } from '../../ui/Shrunk';
+import { Row, Section, ToggleRow, useJoined } from '../../ui/list';
 import { NavStack, useNav } from '../../ui/NavStack';
 import { useOverlays } from '../../ui/overlays';
 import { Pressable } from '../../ui/Pressable';
@@ -17,6 +16,7 @@ import { StorageSection } from './StoragePage';
 
 const ListPage = later(() => import('../classtable/ListPage').then((module) => module.ListPage));
 const ExportPage = later(() => import('../classtable/ExportPage').then((module) => module.ExportPage));
+export const CourseNameSizePage = later(() => import('./CourseNameSizePage').then((module) => module.CourseNameSizePage));
 
 /** The app's PageSettings: the pages whose own settings a menu can open. */
 export type SettingsOf = Extract<Feature, 'home' | 'classTable' | 'schoolMail'> | 'browser' | 'moodle';
@@ -54,13 +54,13 @@ const HomeSettings = () => <Section><Switches rows={[['invertSlider', k('setting
 
 const TABLE_ROWS = [
   ['pinTodayCourses', k('settings_class_table_pin_today')],
+  ['marksNow', k('settings_class_table_mark_now')],
   ['showClassroom', k('settings_class_table_show_classroom')],
   ['outlineRequiredCourses', k('settings_class_table_outline_required')],
   ['showAllPeriods', k('settings_class_table_all_periods')],
   ['showWithdrawnCourses', k('settings_class_table_show_withdrawn')],
 ] as const;
 const MANDARIN = { original: k('settings_classroom_mandarin_display_original'), pinyin: k('settings_classroom_mandarin_display_pinyin'), translated: k('settings_classroom_mandarin_display_translated') };
-const times = (scale: number) => `${scale.toFixed(2)}×`;
 
 function ClassTableSettings() {
   const { t, locale } = useLocale();
@@ -70,6 +70,7 @@ function ClassTableSettings() {
   const nav = useNav();
   const courses = useOwnCourses();
   const { resetColors, relabel } = useClassTables();
+  const nameSize = `${Math.round(settings.courseNameSize * 100)}%`;
   return (
     <>
       <Section>
@@ -78,7 +79,7 @@ function ClassTableSettings() {
       </Section>
       <Section><Switches rows={TABLE_ROWS} /></Section>
       <Section footer={t('settings_font_size_summary')}>
-        <Row title={t('settings_font_size_title')} value={<span className="digits">{times(settings.courseNameSize)}</span>} label={joined(t('settings_font_size_title'), times(settings.courseNameSize))} navigates onClick={() => nav.push(<CourseNameSizePage />)} />
+        <Row title={t('settings_font_size_title')} value={<span className="digits">{nameSize}</span>} label={joined(t('settings_font_size_title'), nameSize)} navigates onClick={() => nav.push(<CourseNameSizePage />)} />
       </Section>
       {locale === 'en' ? (
         <Section header={t('settings_section_abbreviation')}>
@@ -127,42 +128,6 @@ function MandarinNamesPage() {
             }}
           />
         ))}
-      </Section>
-    </SettingsPage>
-  );
-}
-
-export function CourseNameSizePage() {
-  const { t } = useLocale();
-  const { settings, set } = useSettings();
-  const scale = settings.courseNameSize;
-  // The app draws the preview's names at 8 pt times 1.54 times the size.
-  const name = (title: string, color: string) => <span style={{ background: color, fontSize: 12.32 * scale }}><Shrunk className="medium" least={0.7} lines={2} height={48} plain fits={scale}>{title}</Shrunk></span>;
-  return (
-    <SettingsPage title={t('settings_font_size_title')} back={t('feature_class_table')}>
-      <Section header={t('settings_font_size_preview_section')} footer={t('settings_font_size_preview_footer')}>
-        <Row mark={t('settings_font_size_preview_section')}>
-          <span className="settings-size-preview">
-            {name(t('settings_font_size_preview_course_name'), 'rgb(from var(--accent) r g b / 0.35)')}
-            <span>
-              {name(t('settings_font_size_preview_course_name_alt_1'), 'rgb(from var(--green) r g b / 0.4)')}
-              {name(t('settings_font_size_preview_course_name_alt_2'), 'rgb(from var(--ios-orange) r g b / 0.4)')}
-            </span>
-          </span>
-        </Row>
-      </Section>
-      <Section header={t('settings_font_size_picker_section')}>
-        <Row mark={t('settings_font_size_picker_section')}>
-          <span className="settings-size">
-            <span className="settings-size-slider">
-              <span style={{ fontSize: 13 }}>A</span>
-              <Slider value={scale} min={0.5} max={2} step={0.05} label={t('settings_font_size_picker_section')} valueText={times(scale)} onChange={(size) => set('courseNameSize', Math.round(size * 20) / 20)} />
-              <span className="semibold" style={{ fontSize: 24 }}>A</span>
-            </span>
-            <span className="callout digits settings-second">{times(scale)}</span>
-          </span>
-        </Row>
-        <Row title={t('settings_font_size_reset_button')} className="settings-reset" tint={scale === 1 ? undefined : 'accent'} disabled={scale === 1} onClick={() => set('courseNameSize', 1)} />
       </Section>
     </SettingsPage>
   );

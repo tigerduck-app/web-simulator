@@ -1,6 +1,7 @@
 import { FEATURES } from '../../features';
 import { k, type Locale, type Translate } from '../../lib/i18n';
 import type { Settings } from '../../lib/settings';
+import { ICONS } from './appIcons';
 import type { StorageKind } from './storage';
 import { STORAGE_SECTIONS, storageTitle } from './StoragePage';
 import { addable } from './TabEditor';
@@ -59,7 +60,7 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
     root(notifications, k('school_mail_settings_notifications'), 'mailNotifications', !settings.mailSignedIn),
     root(notifications, k('moodle_notification_settings_title')), root(notifications, k('inbox_notifications_title')), root(notifications, k('settings_pen_pal_notifications')),
     home(k('settings_invert_slider_direction')), home(k('settings_show_assignment_scores')),
-    table(k('class_table_list_title')), table(k('class_table_export')), table(k('settings_class_table_pin_today')), table(k('settings_class_table_show_classroom')),
+    table(k('class_table_list_title')), table(k('class_table_export')), table(k('settings_class_table_pin_today')), table(k('settings_class_table_mark_now')), table(k('settings_class_table_show_classroom')),
     table(k('settings_class_table_outline_required')), table(k('settings_class_table_all_periods')), table(k('settings_class_table_show_withdrawn')),
     table(k('settings_font_size_title'), 'nameSize'),
     ...(locale === 'en' ? [table(k('settings_use_english_course_abbreviation')), table(k('settings_use_english_classroom_abbreviation'))] : []),
@@ -92,7 +93,7 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
         ...under(k('sync_status_nav_label'), k('sync_status_device_registered'), k('cloud_sync_device_id')),
         ...own(k('settings_learn_more_backend'), k('onboarding_privacy_policy_label'), k('onboarding_privacy_delete_account_label')),
       ];
-      case 'appIcon': return own(k('settings_app_icon_default'), k('app_icon_name_tigerduck'), k('app_icon_name_naihu'), k('app_icon_name_tigerduck_christmas'));
+      case 'appIcon': return own(...ICONS.map(({ name }) => name));
       case 'endpoint': return own(k('settings_api_endpoint_effective_title'), k('settings_api_endpoint_change_title'));
       case 'storage': return [...own(k('settings_storage_total')), ...STORAGE_SECTIONS.flatMap(({ title, kinds }) => under(title, ...kinds.map(storageTitle)))];
       case 'tabEditor': return [
@@ -100,7 +101,7 @@ function catalog(t: Translate, locale: Locale, settings: Settings): { entries: E
         ...under(k('tab_editor_section_available_tabs'), ...addable(settings.tabs).map((id) => FEATURES[id].title)),
         ...own(k('tab_editor_reset_default')),
       ];
-      case 'nameSize': return own(k('settings_font_size_preview_section'), k('settings_font_size_picker_section'), k('settings_font_size_reset_button'));
+      case 'nameSize': return own(k('settings_font_size_picker_section'));
       default: return [];
     }
   };

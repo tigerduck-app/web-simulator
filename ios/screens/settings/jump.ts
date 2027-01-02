@@ -2,6 +2,7 @@ import { createContext, createElement, useContext, useEffect, useRef, type React
 import { useLatest } from '../../lib/latest';
 import { prefersReducedMotion } from '../../lib/springs';
 import { useNav, type Nav } from '../../ui/NavStack';
+import { restAt } from '../../ui/pageEnd';
 import type { Destination, Mark } from './search';
 
 /** Where a search result leads: the pages still to open, and what to light up on the last one. */
@@ -27,13 +28,18 @@ function find(page: HTMLElement, { title, section }: Mark): HTMLElement | null {
   return rows.find((row) => fits(row) && inSection(row)) ?? rows.find(fits) ?? null;
 }
 
-/** The app's SettingsJump: brings the part to the middle of the page and lights it up twice. */
+/** The app's SettingsJump: brings the part to the middle of what the bars leave of the page and lights it up twice. */
 export function flash(page: HTMLElement, mark: Mark) {
   const target = find(page, mark);
   if (!target) return;
-  const scroller = target.closest('.page-scroll')!;
-  const [box, view] = [target.getBoundingClientRect(), scroller.getBoundingClientRect()];
-  scroller.scrollTop += box.top + box.height / 2 - view.top - view.height / 2;
+  // What floats over the page is in sight already.
+  const scroller = target.closest<HTMLElement>('.page-scroll');
+  if (scroller) {
+    const [box, view] = [target.getBoundingClientRect(), scroller.getBoundingClientRect()];
+    const { paddingTop, paddingBottom } = getComputedStyle(scroller);
+    const offset = scroller.scrollTop + box.top + box.height / 2 - view.top - (view.height + parseFloat(paddingTop) - parseFloat(paddingBottom)) / 2;
+    restAt(scroller, Math.round(offset * 3) / 3);
+  }
   const glow = document.createElement('i');
   glow.className = target.classList.contains('list-row') ? 'settings-glow' : 'settings-glow settings-glow-tile';
   target.append(glow);

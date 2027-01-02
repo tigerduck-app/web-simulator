@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
-import { useMotionValue, useTransform } from 'motion/react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useMotionValue } from 'motion/react';
 import { usePan, useTrack } from '../lib/gesture';
 import { useLocale } from '../lib/i18n';
-import { useLatest } from '../lib/latest';
 import { animateTo, spring } from '../lib/springs';
 import { Lines, LinesSpan, setText } from './Lines';
 import { Icon, sf, type Symbol } from './Icon';
@@ -248,70 +247,3 @@ export function PickerRow<T extends string>({ title, value, options, onChange }:
   );
 }
 
-/** UISlider. `step` snaps the value; the thumb goes with the finger. */
-export function Slider({ value, min, max, step, onChange, label, valueText }: {
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (value: number) => void;
-  label: string;
-  valueText?: string;
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  const share = useMotionValue((value - min) / (max - min));
-  const [held, setHeld] = useState(false);
-  const from = useRef(0);
-  const last = useLatest(value);
-  const width = useTransform(share, (s) => `calc(${s} * (100% - 37px) + 18.5px)`);
-  const left = useTransform(share, (s) => `calc(${s} * (100% - 37px))`);
-
-  useEffect(() => {
-    if (!held) void animateTo(share, (value - min) / (max - min), spring('smooth'));
-  }, [value, min, max, held, share]);
-
-  const set = (next: number) => {
-    const snapped = Math.min(max, Math.max(min, min + Math.round((next - min) / step) * step));
-    if (Math.abs(snapped - last.current) > step / 1000) onChange(snapped);
-  };
-  usePan(box, {
-    axis: 'x',
-    canStart: (info) => info.target instanceof Element && info.target.closest('.slide-thumb') !== null,
-    onStart: () => {
-      share.stop();
-      from.current = share.get();
-      setHeld(true);
-    },
-    onMove: (info) => {
-      const to = Math.min(1, Math.max(0, from.current + info.dx / (box.current!.offsetWidth - 37)));
-      const snapped = Math.round((to * (max - min)) / step) * step;
-      share.set(snapped / (max - min));
-      set(min + snapped);
-    },
-    onEnd: () => setHeld(false),
-  });
-
-  return (
-    <div
-      ref={box}
-      className="slide"
-      role="slider"
-      tabIndex={0}
-      aria-label={label}
-      aria-valuemin={min}
-      aria-valuemax={max}
-      aria-valuenow={value}
-      aria-valuetext={valueText}
-      data-held={held ? '' : undefined}
-      onKeyDown={(event) => {
-        const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
-        if (!by) return;
-        event.preventDefault();
-        set(value + by * step);
-      }}
-    >
-      <span className="slide-track"><Motion className="slide-fill" live={{ width }} /></span>
-      <Motion className="slide-thumb" live={{ left }}><i /></Motion>
-    </div>
-  );
-}

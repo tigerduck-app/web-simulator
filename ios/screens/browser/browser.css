@@ -112,10 +112,7 @@
 .browser-action-icon { width: 24px; display: grid; place-content: center; color: var(--accent); }
 .browser-actions .browser-row:disabled { color: var(--label-3); }
 .browser-actions .disclosure { margin-left: auto; }
-.browser-zoom { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 19px; corner-shape: var(--capsule); background: var(--fill-3); }
-.browser-zoom button { width: 40px; height: 32px; display: grid; place-content: center; }
-.browser-zoom .browser-zoom-reset { width: auto; height: auto; min-width: 46.33px; margin-inline: 2.83px; line-height: var(--line-height); }
-.browser-zoom button:disabled { color: var(--label-3); }
+.browser-zoom { padding: 3px; border-radius: 19px; corner-shape: var(--capsule); background: var(--fill-3); }
 .browser-more-row { display: flex; gap: 12px; }
 .browser-more-row button { flex: 1; height: 52px; border-radius: calc(18px * var(--smooth)); corner-shape: var(--smooth-shape); background: var(--grouped); display: grid; place-content: center; color: var(--accent); }
 .browser-more-row button:disabled { color: var(--label-3); }

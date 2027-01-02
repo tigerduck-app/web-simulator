@@ -4,9 +4,9 @@ import { phoneState } from '../../lib/phoneState';
 export type StorageKind = 'moodleFiles' | 'moodleData' | 'mailAttachments' | 'mailCache' | 'mail' | 'browserDownloads' | 'websiteData';
 
 /** What the demo account has fetched by itself on the reference device, in bytes; the simulator itself stores nothing. */
-const FETCHED = { zh: { moodleData: 11300, mailCache: 9300 }, en: { moodleData: 11600, mailCache: 9600 } };
+const FETCHED = { zh: { moodleData: 21300, mailCache: 9300 }, en: { moodleData: 21600, mailCache: 9600 } };
 /** What the members of a course add to its Moodle data. */
-const COURSE_BYTES = 14400;
+const COURSE_BYTES = 13000;
 /** What the app keeps of a mail once it was opened, measured with the first. */
 const MAIL_BYTES = 2300;
 /** The index of the mails for its search, which the app makes as soon as the mailbox is open and counts among them. */

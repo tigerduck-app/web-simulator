@@ -10,6 +10,7 @@ import { NavStack, useNav } from '../../ui/NavStack';
 import { useSheet } from '../../ui/overlays';
 import { Page } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
+import { ZoomButtons } from '../../ui/ZoomButtons';
 
 /** Safari's page zoom steps. */
 const ZOOMS = [50, 75, 85, 100, 115, 125, 150, 175, 200];
@@ -92,8 +93,6 @@ function More({ host, usable, navigates, onFind, onSettings, onReload }: Paramet
   const sheet = useSheet()!;
   const peek = usePeek();
   const zoom = settings.browserZoom[host] ?? 100;
-  const larger = ZOOMS.find((step) => step > zoom);
-  const smaller = ZOOMS.findLast((step) => step < zoom);
   // The app keeps both choices by site, so on a page without an address nothing changes.
   const zoomTo = (percent: number) => peek(() => host && set('browserZoom', { ...settings.browserZoom, [host]: percent }));
   const closing = (then?: () => void) => () => {
@@ -114,11 +113,7 @@ function More({ host, usable, navigates, onFind, onSettings, onReload }: Paramet
           <div className="browser-card">
             <div className="browser-row">
               <span>{t('browser_zoom')}</span>
-              <div className="browser-zoom">
-                <Pressable aria-label={t('browser_zoom_out')} disabled={!smaller} onClick={() => zoomTo(smaller!)}><Icon name={sf('textformat.size.smaller', 'medium')} size={17} /></Pressable>
-                <Pressable className="browser-zoom-reset digits" onClick={() => zoomTo(100)}>{zoom}%</Pressable>
-                <Pressable aria-label={t('browser_zoom_in')} disabled={!larger} onClick={() => zoomTo(larger!)}><Icon name={sf('textformat.size.larger', 'medium')} size={17} /></Pressable>
-              </div>
+              <ZoomButtons className="browser-zoom" percent={zoom} steps={ZOOMS} smaller={t('browser_zoom_out')} larger={t('browser_zoom_in')} onChange={zoomTo} />
             </div>
             <div className="browser-row">
               <span>{t('browser_appearance')}</span>
