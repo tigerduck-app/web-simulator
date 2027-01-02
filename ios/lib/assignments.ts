@@ -1,7 +1,6 @@
 import { demo, demoCourse, demoTime, moodleCourse, text, type MoodleAssignment } from './demo';
 import type { Locale } from './i18n';
-import { useEffect } from 'react';
-import { phoneState, withMark } from './phoneState';
+import { phoneState } from './phoneState';
 
 export interface Assignment {
   id: string;
@@ -10,6 +9,8 @@ export interface Assignment {
   courseName: string;
   due: number;
   submitted: boolean;
+  /** When it was handed in, if it was. */
+  submittedAt: number | null;
   moodle?: MoodleAssignment;
 }
 
@@ -19,14 +20,17 @@ export function assignments(locale: Locale): Assignment[] {
       const due = demoTime(a.due);
       if (due === null) return [];
       const course = demoCourse(a.courseNo);
+      const moodle = moodleCourse(a.courseNo)?.assignments?.find((m) => String(m.id) === a.id);
+      const submitted = a.completed ?? false;
       return [{
         id: a.id,
         title: text(a.title, locale),
         courseNo: a.courseNo,
         courseName: text(course?.name ?? a.courseName, locale) || a.courseNo,
         due,
-        submitted: a.completed ?? false,
-        moodle: moodleCourse(a.courseNo)?.assignments?.find((m) => String(m.id) === a.id),
+        submitted,
+        submittedAt: submitted ? demoTime(moodle?.submission?.time) : null,
+        moodle,
       }];
     })
     .sort((a, b) => a.due - b.due);
@@ -34,11 +38,5 @@ export function assignments(locale: Locale): Assignment[] {
 
 /** The assignments the student ignores. */
 export const IgnoredAssignments = phoneState<ReadonlySet<string>>('IgnoredAssignments', () => new Set());
-/** The assignments whose submission the phone has read from Moodle: of the others Home does not know whether they were late. */
-export const ReadSubmissions = phoneState<ReadonlySet<string>>('ReadSubmissions', () => new Set());
-export function useReadsSubmission(id: string): void {
-  const [, setRead] = ReadSubmissions.useValue();
-  useEffect(() => setRead((all) => (all.has(id) ? all : withMark(all, id, true))), [id, setRead]);
-}
 /** The courses whose assignments the student ignores. */
 export const IgnoredCourses = phoneState<ReadonlySet<string>>('IgnoredCourses', () => new Set());

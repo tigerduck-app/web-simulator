@@ -1,5 +1,5 @@
 import { assignments, type Assignment } from '../../lib/assignments';
-import { demo, demoTime, text, type DemoCourse, type DemoText, type MoodleCourse, type MoodleFile, type MoodleGrade, type MoodleMember, type MoodlePost } from '../../lib/demo';
+import { demo, demoTime, moodleCourse, text, type DemoCourse, type DemoText, type MoodleCourse, type MoodleFile, type MoodleGrade, type MoodleMember, type MoodlePost } from '../../lib/demo';
 import { fileSize } from '../../lib/fileSize';
 import { k, translator, type Locale, type Translate } from '../../lib/i18n';
 import { phoneState } from '../../lib/phoneState';
@@ -281,6 +281,12 @@ function gradeOf(entry: MoodleGrade, index: number, course: MoodleCourse, locale
 export function gradesOf(course: MoodleCourse, locale: Locale): { total?: Grade; listed: Grade[] } {
   const rows = (course.grades ?? []).map((entry, index) => ({ type: entry.type, row: gradeOf(entry, index, course, locale) }));
   return { total: rows.find(({ type }) => type === 'course')?.row, listed: rows.filter(({ type }) => type !== 'course').map(({ row }) => row) };
+}
+
+/** What Moodle reports an assignment got, the app's AssignmentGrades.grade(of:). */
+export function reportedGrade(item: Assignment, locale: Locale): Grade | undefined {
+  const course = moodleCourse(item.courseNo);
+  return course && gradesOf(course, locale).listed.find(({ assignment, grade }) => assignment?.id === item.id && grade !== null);
 }
 
 export function spokenGrade(grade: Pick<Grade, 'grade' | 'max'>, t: Translate): string {

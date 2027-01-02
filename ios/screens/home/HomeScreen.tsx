@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { isInSession } from '../../lib/academicCalendar';
-import { assignments, IgnoredAssignments, IgnoredCourses, ReadSubmissions, type Assignment } from '../../lib/assignments';
+import { assignments, IgnoredAssignments, IgnoredCourses, type Assignment } from '../../lib/assignments';
 import { clubOccurrences, useClubSubscriptions } from '../../lib/clubs';
-import { demoTime } from '../../lib/demo';
 import { k, useLocale } from '../../lib/i18n';
 import { later } from '../../lib/later';
 import { SNAPPY, useListMotion } from '../../lib/listMotion';
@@ -15,7 +14,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { sf } from '../../ui/Icon';
 import { LinesSpan, setLine } from '../../ui/Lines';
 import { useNav } from '../../ui/NavStack';
-import type { MenuSection } from '../../ui/overlays';
+import { useOverlays, type MenuSection } from '../../ui/overlays';
 import { Page, refreshed } from '../../ui/Page';
 import { Pressable } from '../../ui/Pressable';
 import { Ribbon, type Standing } from '../../ui/Ribbon';
@@ -23,6 +22,7 @@ import { SwipeRow } from '../../ui/SwipeRow';
 import { useCourseName } from '../classtable/tables';
 import { useOpenClub } from '../clubs/ClubSheet';
 import { useOpenCourse } from '../course/CourseSheet';
+import { moodlePage, reportedGrade, spokenGrade, type Grade } from '../course/moodle';
 import { useInbox } from '../inbox/items';
 import { usePageSettings } from '../settings/pageSettings';
 import { HomeEditPage, Shortcuts, useHomeEdit } from './HomeEdit';
@@ -31,6 +31,7 @@ import { TimeSlider } from './TimeSlider';
 import './home.css';
 
 const InboxScreen = later(() => import('../inbox/InboxScreen').then((module) => module.default));
+const Browser = later(() => import('../browser/Browser').then((module) => module.Browser));
 const AssignmentPage = later(() => import('../course/AssignmentPage').then((module) => module.AssignmentPage));
 
 const TOGGLES = [
@@ -39,9 +40,9 @@ const TOGGLES = [
   ['liveActivity', k('live_activity_settings_nav_title'), sf('platter.filled.top.iphone')],
 ] as const;
 
-/** A row's swipe action, which its menu lists too. iOS fills the symbols of swipe actions. */
-const IGNORE = { label: k('assignment_ignore'), icon: sf('eye.slash.fill'), menuIcon: sf('eye.slash') };
-const UNIGNORE = { label: k('assignment_ignore_undo'), icon: sf('eye.fill'), menuIcon: sf('eye') };
+/** A row's swipe action, which its menu lists too. */
+const IGNORE = { label: k('assignment_ignore'), icon: sf('eye.slash') };
+const UNIGNORE = { label: k('assignment_ignore_undo'), icon: sf('eye') };
 
 const FILTERS = { incomplete: k('assignment_filter_incomplete'), all: k('assignment_filter_all'), ignored: k('assignment_filter_ignored') };
 const NONE = { incomplete: k('home_assignments_none_incomplete'), all: k('home_assignments_none'), ignored: k('home_assignments_no_ignored') };
@@ -59,6 +60,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const { settings, set } = useSettings();
   const openClub = useOpenClub();
   const openCourse = useOpenCourse();
+  const { sheet } = useOverlays();
   const nav = useNav();
   const openSettings = usePageSettings();
   const { hasUnread } = useInbox();
@@ -70,6 +72,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
   const { editing, turn, root } = useHomeEdit();
   const [ignored, setIgnored] = IgnoredCourses.useValue();
   const all = useMemo(() => assignments(locale), [locale]);
+  const grades = useMemo(() => new Map(all.map((item) => [item.id, reportedGrade(item, locale)])), [all, locale]);
 
   // What is submitted is not ignored, whatever was said before.
   const isIgnored = (item: Assignment) => !item.submitted && (marked.has(item.id) || ignored.has(item.courseNo));
@@ -91,7 +94,12 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
     const byCourse = ignored.has(item.courseNo);
     const ignoreCourse = () => setIgnored((courses) => withMark(courses, item.courseNo, !courses.has(item.courseNo)));
     return [
-      { items: rowActions(item).map(({ label, menuIcon, onSelect }) => ({ label, icon: menuIcon, onSelect })) },
+      {
+        items: [
+          ...rowActions(item).map(({ label, icon, onSelect }) => ({ label, icon, onSelect })),
+          ...(item.moodle ? [{ label: t('action_open_in_moodle'), icon: sf('arrow.up.right.square'), onSelect: () => sheet(<Browser url={moodlePage(`/mod/assign/view.php?id=${item.moodle!.cmid}`)} />, { full: true }) }] : []),
+        ],
+      },
       {
         items: [
           byCourse
@@ -102,7 +110,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
     ].filter(({ items }) => items.length);
   };
 
-  if (editing) return <HomeEditPage title={t(greeting(now))} hidesBack={embedded} sections={sections} root={root} onDone={() => turn(false)} />;
+  if (editing) return <HomeEditPage title={t(greeting(now))} hidesBack={embedded} sections={layout} root={root} onDone={() => turn(false)} />;
   return (
     <Page
       title={t(greeting(now))}
@@ -152,7 +160,7 @@ export function HomeScreen({ embedded }: { embedded?: boolean }) {
             {shown.map((item, i) => (
               <SwipeRow key={item.id} item={item.id} className="home-row" trailing={rowActions(item)}>
                 <ContextMenu sections={() => rowMenu(item)}>
-                  <AssignmentRow item={item} first={!i} last={i === shown.length - 1} now={now} ignored={isIgnored(item)} onClick={() => nav.push(<AssignmentPage assignment={item} from={t('feature_home')} />)} />
+                  <AssignmentRow item={item} first={!i} last={i === shown.length - 1} now={now} ignored={isIgnored(item)} grade={grades.get(item.id)} onClick={() => nav.push(<AssignmentPage assignment={item} from={t('feature_home')} />)} />
                 </ContextMenu>
               </SwipeRow>
             ))}
@@ -184,18 +192,21 @@ const STATUS: Record<Standing, string> = {
   ignored: k('assignment_filter_ignored'),
 };
 
-function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Assignment; first: boolean; last: boolean; now: number; ignored: boolean; onClick: () => void }) {
+/** What is not done, or ignored, shows a score in the green of what is. */
+const SCORE: Partial<Record<Standing, string>> = { submittedLate: 'var(--tint-orange)', overdue: 'var(--red-text)' };
+
+function AssignmentRow({ item, first, last, now, ignored, grade, onClick }: { item: Assignment; first: boolean; last: boolean; now: number; ignored: boolean; grade?: Grade; onClick: () => void }) {
   const { t, locale } = useLocale();
   const { settings } = useSettings();
   const courseName = useCourseName(item);
   const past = item.due <= now;
-  const [read] = ReadSubmissions.useValue();
-  const at = read.has(item.id) ? demoTime(item.moodle?.submission?.time) : null;
-  const status: Standing | undefined = item.submitted ? (at !== null && at > item.due ? 'submittedLate' : 'submitted') : ignored ? 'ignored' : past ? 'overdue' : undefined;
+  const score = settings.assignmentScores ? grade : undefined;
+  const late = item.submittedAt !== null && item.submittedAt > item.due;
+  const status: Standing | undefined = item.submitted ? (late ? 'submittedLate' : 'submitted') : ignored ? 'ignored' : past ? 'overdue' : undefined;
   const left = past ? '' : relative(t, item.due - now);
   const spoken = [
     item.title, courseName, left, `${spokenShortDate(item.due, locale, now)} ${hhmm(item.due)}`, status && t(STATUS[status]),
-    status === 'ignored' && past && t('assignment_status_overdue'),
+    status === 'ignored' && past && t('assignment_status_overdue'), grade && t('assignment_status_graded'), score && spokenGrade(score, t),
   ];
   return (
     <Pressable press="card" className="home-assignment card" data-first={first || undefined} data-last={last || undefined} aria-label={spoken.filter(Boolean).join(', ')} onClick={onClick}>
@@ -206,10 +217,11 @@ function AssignmentRow({ item, first, last, now, ignored, onClick }: { item: Ass
       </span>
       <span className="home-line caption secondary">
         <span className="one-line">{setLine(courseName)}</span>
+        {score ? <span className="home-score bold digits" style={{ color: (status && SCORE[status]) ?? 'var(--tint-green)' }}>{setLine(score.grade!)}</span> : null}
         <span>{dateTime(item.due, now)}</span>
       </span>
       {settings.visualPreset === 'iosInspired' ? <Disclosure /> : null}
-      <Ribbon status={status} />
+      <Ribbon status={status} graded={grade !== undefined} />
     </Pressable>
   );
 }

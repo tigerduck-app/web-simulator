@@ -58,10 +58,15 @@
 .home-line > :last-child { flex: none; }
 .home-line > i { margin-left: -4px; }
 .home-line.caption { align-items: baseline; gap: 16px; }
+/* The line around a score is a point higher than its text, and keeps half as far from the time as from the name. */
+.home-score { position: relative; flex: none; margin-right: -8px; padding: 0 6px; }
+.home-score::after { content: ''; position: absolute; inset: -1px 0; border: 1px solid; border-radius: 9px; corner-shape: var(--capsule); }
 .home-name { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 /* Drawn out, an action keeps further from the row. */
 .home-row .swipe-action > button { width: calc(100% - max(0px, (100% - 50px) * 0.027)); }
 .home-row .swipe-trailing button { margin-left: auto; }
+/* iOS centres it above the pixel that a list keeps for its line, which Home draws none of. */
+.home-row > .swipe-side { bottom: 0.33px; }
 /* The visual style "Apple": a class shows its color at its side only, and the assignments are rows of one list. */
 [data-preset='iosInspired'] .slider-card { padding-left: 29px; background: var(--grouped); box-shadow: var(--edge); }
 [data-preset='iosInspired'] .slider-card[data-dim] { opacity: 0.5; }
